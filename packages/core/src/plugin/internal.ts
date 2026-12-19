@@ -120,6 +120,13 @@ import { MultiSearchTool } from "../tool/plugin/multi-search.js"
 import { MultiPatchTool } from "../tool/plugin/multi-patch.js"
 import { MultiTaskTool } from "../tool/plugin/multi-task.js"
 import { TeamTool } from "../tool/plugin/team.js"
+import { InsightTool } from "../tool/plugin/insight.js"
+import { MemoryTool } from "../tool/plugin/memory.js"
+import { PlanTool } from "../tool/plugin/plan.js"
+import { RepoMapTool } from "../tool/plugin/repo-map.js"
+import { SwarmTool } from "../tool/plugin/swarm.js"
+import { VerifyTool } from "../tool/plugin/verify.js"
+import { ImpactTool } from "../tool/plugin/impact.js"
 import { AgentPlugin } from "./agent.js"
 import BrowserPlugin from "@openplan/plugin-browser"
 import { BrowserTunnelHost } from "@openplan/plugin-browser/experimental/tunnel-host"
@@ -288,6 +295,13 @@ const pre = [
   MultiPatchTool.Plugin,
   MultiTaskTool.Plugin,
   TeamTool.Plugin,
+  PlanTool.Plugin,
+  MemoryTool.Plugin,
+  InsightTool.Plugin,
+  RepoMapTool.Plugin,
+  SwarmTool.Plugin,
+  VerifyTool.Plugin,
+  ImpactTool.Plugin,
   WarmingPlugin.Plugin,
 ] as const satisfies readonly InternalPlugin[]
 
