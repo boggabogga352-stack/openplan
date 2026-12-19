@@ -4,7 +4,7 @@ description: "Terminal arayüzü için bir OpenPlan eklentisinin TUI parçasın�
 ---
 
 TUI eklentileri terminal arayüzünü komutlar, rotalar, yuvalar, Markdown render edicileri, bildirimler ve yerel durumla
-genişletir. Bir TUI eklentisi bir [eklenti paketinin](/build/plugins) `./tui` parçasıdır; genellikle bir
+genileştirir. Bir TUI eklentisi bir [eklenti paketinin](/build/plugins) `./tui` parçasıdır; genellikle bir
 [sunucu parçasının](/build/plugins/server) yanındadır.
 
 ```ts title="src/tui.tsx"
@@ -652,7 +652,7 @@ TUI eklentisini `./tui` üzerinden sunun; eklenti JSX render ediyorsa OpenTUI e�
     "./tui": "./src/tui.tsx"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@openplan/plugin": "latest"
   },
   "peerDependencies": {
     "@opentui/core": ">=0.8.0",
