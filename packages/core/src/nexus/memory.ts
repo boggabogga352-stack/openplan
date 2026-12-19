@@ -3,7 +3,7 @@ import { jaccard, oneLine, relevance, truncate, unique } from "./text.js"
 export type MemoryEntry = {
   id: string
   text: string
-  tags: string[]
+  tags: readonly string[]
   createdAt: number
   updatedAt: number
   importance: number
@@ -12,7 +12,7 @@ export type MemoryEntry = {
 
 export type MemoryQuery = {
   text?: string
-  tags?: string[]
+  tags?: readonly string[]
   limit?: number
   now?: number
   halfLifeDays?: number
