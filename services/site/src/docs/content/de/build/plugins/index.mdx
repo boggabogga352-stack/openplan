@@ -37,7 +37,7 @@ Jeder Teil ist ein Export des Pakets. Die SDKs für alle Teile stammen aus derse
   },
   "files": ["src", "gui"],
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@openplan/plugin": "latest"
   }
 }
 ```
@@ -97,7 +97,7 @@ npm publish
 - Exportiere `./rpc`, wenn andere Plugins und Clients deinen [RPC-Vertrag](/build/plugins/rpc) importieren sollen,
   ohne deine Implementierung zu laden.
 - Nimm den GUI-Ordner über `files` auf. Siehe [Paket](/build/plugins/gui#package).
-- Verwende Versionen, die mit dem OpenPlan-Release kompatibel sind, auf das du abzielst, und teste das installierte
+- Verwende Versionen, die mit dem OpenPlan-Release kompatibel sind, auf das du abzielst, und teste vas - das installierte
   Paket, nicht nur eine mit dem Workspace verlinkte Kopie. Veröffentliche ein kompatibles Plugin-Update, wenn du einen
   neueren API-Vertrag übernimmst.
 
