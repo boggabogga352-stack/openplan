@@ -29,7 +29,7 @@ export type GraphNode = {
   error?: string
 }
 
-export type NodeInput = { id: string; title: string; role?: string; deps?: string[] }
+export type NodeInput = { id: string; title: string; role?: string; deps?: readonly string[] }
 
 const MARKERS: Record<NodeState, string> = {
   pending: "[ ]",
@@ -309,15 +309,16 @@ export class WorkGraph {
  * Rebuilds a graph from a snapshot, preserving states, attempt counts and results.
  * Snapshots may describe a cycle: validation here only covers identity and
  * dependency integrity, and the traversals reject cycles when they meet one.
+ * Inputs are read-only; the graph owns mutable copies of their dependencies.
  */
-export const fromJSON = (nodes: ReadonlyArray<GraphNode>): WorkGraph => {
+export const fromJSON = (nodes: ReadonlyArray<Omit<GraphNode, "deps"> & { deps: readonly string[] }>): WorkGraph => {
   const graph = new WorkGraph()
   const ids = new Set(nodes.map((node) => node.id))
   if (ids.size !== nodes.length) throw new Error("duplicate node id in graph snapshot")
   for (const node of nodes) {
     const missing = node.deps.find((dep) => !ids.has(dep))
     if (missing !== undefined) throw new Error(`unknown dependency: ${missing} (node ${node.id})`)
-    graph[hydrate](node)
+    graph[hydrate]({ ...node, deps: [...node.deps] })
   }
   return graph
 }
