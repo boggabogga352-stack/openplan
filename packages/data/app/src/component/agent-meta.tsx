@@ -37,4 +37,4 @@ export function breadcrumbList(items: { name: string; url: string }[]) {
   }
 }
 
-export const openCodeOrganization = { "@type": "Organization", name: "OpenPlan", url: "https://openplan.ai" }
+export const openPlanOrganization = { "@type": "Organization", name: "OpenPlan", url: "https://openplan.ai" }
