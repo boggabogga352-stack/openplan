@@ -79,8 +79,8 @@ export const layer = Layer.effect(
       const connection = yield* findConnection(engine.provider)
       if (connection) return { provider: engine.provider, connection }
       if (engine.id !== "openai-live") return undefined
-      const hosted = yield* findConnection(openCodeLive.provider, ["key", "oauth"])
-      return hosted && { provider: openCodeLive.provider, connection: hosted }
+      const hosted = yield* findConnection(openPlanLive.provider, ["key", "oauth"])
+      return hosted && { provider: openPlanLive.provider, connection: hosted }
     })
 
     // Each engine's voice models from the provider that would start them, newest first, along with custom or local
@@ -129,24 +129,24 @@ export const layer = Layer.effect(
                   .map((voice) => offer({ model: voice.id, name: voice.name }))
               : matched.map((model) => offer({ model: model.id, name: model.name }, model))
 
-          if (engine.id !== "openai-live" || provider === openCodeLive.provider) return primary
-          const hosted = yield* findConnection(openCodeLive.provider, ["key", "oauth"])
+          if (engine.id !== "openai-live" || provider === openPlanLive.provider) return primary
+          const hosted = yield* findConnection(openPlanLive.provider, ["key", "oauth"])
           if (!hosted) return primary
-          const hostedVoices = (catalog.find((item) => item.info.id === openCodeLive.provider)?.voices ?? []).filter(
+          const hostedVoices = (catalog.find((item) => item.info.id === openPlanLive.provider)?.voices ?? []).filter(
             (voice) => voice.api === engine.api,
           )
           const hostedMatched = realtime
             .filter(
               (model) =>
-                model.providerID === openCodeLive.provider &&
+                model.providerID === openPlanLive.provider &&
                 model.realtime === undefined &&
                 hostedVoices.some((voice) => voice.id === model.modelID),
             )
             .map((model) =>
               offer(
-                { model: `${openCodeLive.provider}/${model.id}`, name: model.name },
+                { model: `${openPlanLive.provider}/${model.id}`, name: model.name },
                 model,
-                { provider: openCodeLive.provider, connection: hosted },
+                { provider: openPlanLive.provider, connection: hosted },
               ),
             )
           return [...primary, ...hostedMatched]
@@ -162,7 +162,7 @@ export const layer = Layer.effect(
             const transports = resolveTransports(engine, model)
             if (transports.length === 0) return undefined
             const methods =
-              model.providerID === openCodeLive.provider ? (["key", "oauth"] as const) : (["key"] as const)
+              model.providerID === openPlanLive.provider ? (["key", "oauth"] as const) : (["key"] as const)
             const connection = yield* findConnection(model.providerID, methods)
             const auth = model.realtime?.auth ?? "ephemeral"
             const hasEndpoint = model.providerID === engine.provider || configuredBaseURL(model) !== undefined
@@ -268,7 +268,7 @@ export const node = makeLocationNode({
 })
 
 /** OpenPlan hosts GPT-Live on its OpenAI account, billed to the workspace whose credential starts a session. */
-const openCodeLive = { provider: "openplan" } as const
+const openPlanLive = { provider: "openplan" } as const
 
 const configuredBaseURL = (model: Model.Info | undefined) => {
   const value = model?.settings?.baseURL
@@ -317,7 +317,7 @@ const sessionAccess = (
 ) => {
   const baseURL = configuredBaseURL(model)
   const headers = model?.headers
-  if (provider !== openCodeLive.provider) {
+  if (provider !== openPlanLive.provider) {
     if (credential.type !== "key") return undefined
     return {
       apiKey: Secret.make(credential.key),
