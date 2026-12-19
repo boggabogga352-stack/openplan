@@ -18,6 +18,31 @@ type Target = {
 const core = createRequire(path.resolve(import.meta.dirname, "../../core/package.json"))
 const pty = createRequire(core.resolve("@opencode/pty/package.json"))
 
+/**
+ * The published platform packages ship the daemon under the upstream name `opencode-pty`; builds produced from this
+ * repository's own `packages/process-daemon` use `openplan-pty`. Prefer the repository name so a locally built daemon
+ * wins, and fall back to the published name so a stock install can still be embedded.
+ */
+const helperNames = ["openplan-pty", "opencode-pty"] as const
+
+async function resolveHelperBinary(
+  name: string,
+  require: ReturnType<typeof createRequire>,
+  target: Target,
+): Promise<string> {
+  const extensible = target.platform === "win32"
+  // Resolve through package.json rather than the binary path: the package's `exports` map only names its own helper,
+  // so requiring a differently named file would throw ENOENT instead of letting us probe.
+  const root = path.dirname(require.resolve(`${name}/package.json`))
+  const tried: string[] = []
+  for (const helper of helperNames) {
+    const candidate = path.join(root, "bin", `${helper}${extensible ? ".exe" : ""}`)
+    tried.push(candidate)
+    if (await Bun.file(candidate).exists()) return candidate
+  }
+  throw new Error(`Missing PTY helper for ${name}. Looked for:\n${tried.map((item) => `  ${item}`).join("\n")}`)
+}
+
 export async function resolveOpenplanPty(target: Target): Promise<OpenplanPtyAsset | undefined> {
   if (target.platform !== "darwin" && target.platform !== "linux" && target.platform !== "win32") return undefined
   if (target.arch !== "arm64" && target.arch !== "x64") return undefined
@@ -40,7 +65,7 @@ export async function resolveOpenplanPty(target: Target): Promise<OpenplanPtyAss
   }
   const source = local
     ? path.resolve(local)
-    : (signed ?? pty.resolve(`${name}/bin/${target.platform === "win32" ? "openplan-pty.exe" : "openplan-pty"}`))
+    : (signed ?? (await resolveHelperBinary(name, pty, target)))
   const manifest: unknown = local
     ? { version: "local" }
     : JSON.parse(await readFile(pty.resolve(`${name}/package.json`), "utf8"))

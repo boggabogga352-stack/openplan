@@ -10,7 +10,7 @@
 export * as NexusTelemetry from "./telemetry.js"
 
 import { Clock, Effect, Option, Schema } from "effect"
-import type { KV } from "../kv.js"
+import { KV } from "../kv.js"
 import { percentile } from "./metrics.js"
 import { hash } from "./text.js"
 
@@ -66,7 +66,7 @@ const write = (kv: KV.Interface, name: string, labels: Labels, change: (reading:
       if (yield* kv.compareAndSet(key, stored, next, { ttl: TTL })) return next
     }
     return undefined
-  }).pipe(Effect.catchAllCause(() => Effect.succeed(undefined)))
+  }).pipe(Effect.catchCause(() => Effect.succeed(undefined)))
 
 export const observe = (kv: KV.Interface, name: string, value: number, labels: Labels = {}) =>
   write(kv, name, labels, (reading) => ({
@@ -119,7 +119,7 @@ export const snapshot = (kv: KV.Interface) =>
       const decoded = decode(row.value)
       return Option.isSome(decoded) ? [summarize(decoded.value)] : []
     })
-  }).pipe(Effect.catchAllCause(() => Effect.succeed([] as Summary[])))
+  }).pipe(Effect.catchCause(() => Effect.succeed([] as Summary[])))
 
 export const render = (summaries: ReadonlyArray<Summary>) => {
   if (summaries.length === 0) return "No telemetry recorded yet."
