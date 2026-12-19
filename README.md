@@ -42,49 +42,34 @@
 
 ## What this is
 
-OpenPlan is an AI coding agent that runs on your own machine. You point it at a
-directory, it reads files, runs commands, edits code, and keeps a transcript you
-can resume later. The terminal UI, the HTTP server, session storage, MCP servers,
-and the plugin host all live in this repository.
+OpenPlan is a local-first AI coding agent for the terminal. Point it at a directory and it reads
+files, runs commands, edits code, and keeps a transcript you can pick up again tomorrow. The TUI,
+the local HTTP server, SQLite sessions, MCP, and the plugin host all live in this repo.
 
-It descends from the MIT-licensed [opencode](https://github.com/sst/opencode)
-codebase, renamed and rebuilt as OpenPlan. Credit for the original architecture
-belongs to that project and its contributors.
+It descends from the MIT-licensed [opencode](https://github.com/sst/opencode) codebase, renamed as
+OpenPlan. The architecture is theirs; the copyright notice stays in LICENSE. No hosted service, no
+account, no cloud, no installer from a domain this project does not own.
 
-There is no hosted service. No account to create, no cloud to sign into, and no
-installer served from a domain the project does not own. Everything below is
-either a file in this repo or an artifact attached to a GitHub release here.
-
-## Requirements
-
-- [Bun](https://bun.sh) 1.4.4 or newer. The repo pins exactly that version in
-  `package.json` and `bun.lock`.
-- `git` on `PATH`.
-- Node.js 22+ only if you want the Node build (`bun run --cwd packages/cli
-  build:node`) instead of the compiled binary.
+The old README advertised install channels that never existed: a global npm package, a couple of
+system package managers, a curl script on a project domain. The package 404s and the domain does not
+resolve. Anyone who tried it assumed the project was dead. It is not, so this file lists what ships.
 
 ## Install
+
+[Bun](https://bun.sh) 1.4.4, pinned in `bun.lock`, plus `git`. Node 22 only for the Node build.
 
 ### From a release
 
 Every release on the [releases page](https://github.com/boggabogga352-stack/openplan/releases)
-carries the same set of artifacts:
+carries these, plus a source zip and a tarball. Unpack and run `bin/openplan`; the AppImage is
+self-contained, so chmod it and pass `--help`.
 
-| Asset                              | Platform                    |
-| ---------------------------------- | --------------------------- |
-| `openplan-linux-x64.tar.gz`        | Linux, glibc, x86-64        |
-| `OpenPlan-<version>-x64.AppImage`  | Linux, glibc, x86-64        |
-| `openplan-windows-x64.zip`         | Windows, x86-64 (`exe`)     |
-| `openplan-darwin-arm64.tar.gz`     | macOS, Apple silicon        |
-| `openplan-<version>-source.zip`    | Source, zipped              |
-| `openplan-<version>-source.tar.gz` | Source, tarball             |
-
-Unpack the archive and run `bin/openplan`. The AppImage is self-contained:
-
-```bash
-chmod +x OpenPlan-2.6.4-x64.AppImage
-./OpenPlan-2.6.4-x64.AppImage --help
-```
+| Asset                              | Platform             |
+| ---------------------------------- | -------------------- |
+| `openplan-linux-x64.tar.gz`        | Linux, glibc, x86-64 |
+| `OpenPlan-<version>-x64.AppImage`  | Linux, glibc, x86-64 |
+| `openplan-windows-x64.zip`         | Windows, x86-64      |
+| `openplan-darwin-arm64.tar.gz`     | macOS, Apple silicon |
 
 ### From source
 
@@ -96,75 +81,40 @@ bun run --cwd packages/cli script/build.ts --single
 # binary: packages/cli/dist/cli-<os>-<arch>/bin/openplan
 ```
 
-`--single` builds for the machine you are on. Add `--skip-web-ui` when you do not
-have the desktop web bundle at `packages/desktop/target/web`; the CLI works
-without it. Cross-compiling is supported by passing `OPENPLAN_TARGET`, for
-example `OPENPLAN_TARGET=win32-x64`, but the platform's native helper packages
-must be installed first.
-
-You can also run straight from source without building:
-
-```bash
-bun run dev          # TUI against a private server
-bun run dev:site     # the documentation site in services/site
-```
+`--single` builds for this machine. Add `--skip-web-ui` when `packages/desktop/target/web` is
+missing, which it is on a fresh clone; the CLI runs without it. `bun run dev` runs the TUI from
+source.
 
 ## Run it
 
 ```bash
-openplan --help              # every subcommand
-openplan auth login          # connect a model provider
-openplan serve               # start the HTTP API and web server
+openplan --help
+openplan auth login                 # connect a model provider
+openplan serve                      # local HTTP API and web server
 openplan run "fix the failing test"
 openplan session list
 ```
 
-Sessions, credentials, and config live under `~/.config/openplan`,
-`~/.local/share/openplan`, and `~/.local/state/openplan`. Set
-`OPENPLAN_CONFIG_DIR` to move the config directory.
-
-## Documentation
-
-The docs are Markdown/MDX in `services/site/src/docs`. Nothing is deployed
-publicly, so read them locally:
-
-```bash
-bun run dev:site
-```
+Config sits in `~/.config/openplan` (`OPENPLAN_CONFIG_DIR` moves it), with sessions and credentials
+under `~/.local/share/openplan` and `~/.local/state/openplan`. Docs are Markdown and MDX in
+`services/site/src/docs`. Nothing is deployed; `bun run dev:site` serves them.
 
 ## Backend
 
-The agent loop is split into two toolkits under `packages/core/src`:
-
-- `autonomy/` — planning, scheduling, delegation contracts, verification,
-  review, recovery, journals, replay, context paging, the repo graph.
-- `engine/` — runtime machinery: cache, model router, circuit breaker, rate
-  limiter, retry, metrics, health, audit log, secret redaction, request
-  coalescing, work queue, retrieval index, chunker, token budget, diff
-  application, JSON guard, shell-risk classifier, cost ledger, A/B experiments,
-  evidence ledger, offline evaluation, resumable workflows.
-
-Both are dependency-free and deterministic, and neither imports the UI. Run
-their suites with:
+Two toolkits under `packages/core/src`, neither importing the UI. `autonomy/` handles planning,
+scheduling, delegation contracts, verification, review, recovery, journals, replay, context paging,
+and the repo graph. `engine/` is runtime machinery: cache, model router, circuit breaker, rate
+limiter, retry, metrics, redaction. Both are dependency-free, deterministic, and testable alone:
 
 ```bash
 cd packages/core
 bun test test/autonomy-*.test.ts test/engine-*.test.ts
 ```
 
-Type checking and linting from the repo root:
-
-```bash
-bun run check        # oxlint + ast-grep rules + tsc project build
-bun run typecheck
-```
-
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. The short
-version: small commits, one concern each, and run `bun run check` before you push.
+Read [CONTRIBUTING.md](CONTRIBUTING.md). One concern per commit, and `bun run check` before you push.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). The original copyright notice from the opencode
-project is kept in that file and must stay there.
+MIT. See [LICENSE](LICENSE). The opencode copyright notice there is part of the terms and stays.
