@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://openplan.ai">
+  <a href="https://github.com/boggabogga352-stack/openplan">
     <picture>
       <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
       <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
@@ -10,8 +10,8 @@
 <p align="center">وكيل برمجة بالذكاء الاصطناعي مفتوح المصدر.</p>
 <p align="center">
   <a href="https://openplan.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@openplan/cli"><img alt="npm" src="https://img.shields.io/npm/v/@openplan/cli?style=flat-square" /></a>
-  <a href="https://github.com/boggabogga352-stack/openplan/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/openplan/release.yml?style=flat-square&branch=dev" /></a>
+  <a href="https://www.npmjs.com/package/@openplan/cli"><img alt="npm" src="https://img.shields.io/badge/npm-@openplan%2Fcli-CB3837?style=flat-square&logo=npm&logoColor=white" /></a>
+  <a href="https://github.com/boggabogga352-stack/openplan/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/badge/version-2.6.4-242424?style=flat-square" /></a>
 </p>
 
 <p align="center">
@@ -39,7 +39,15 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![OpenPlan Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://openplan.ai)
+<p align="center">
+  <a href="https://github.com/boggabogga352-stack/openplan">
+    <picture>
+      <source srcset="services/site/public/v1/docs/assets/lander/openplan-banner-dark.png" media="(prefers-color-scheme: dark)">
+      <source srcset="services/site/public/v1/docs/assets/lander/openplan-banner-light.png" media="(prefers-color-scheme: light)">
+      <img src="services/site/public/v1/docs/assets/lander/openplan-banner-light.png" alt="OpenPlan" width="100%">
+    </picture>
+  </a>
+</p>
 
 ---
 

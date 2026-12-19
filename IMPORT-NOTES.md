@@ -66,3 +66,27 @@ Deliberately not renamed:
 
 Any service endpoint that was `opencode.ai` is now `openplan.ai`; point those at
 your own backend (models, auth, updates) before shipping.
+
+## Branding artwork
+
+The original wordmark and app icons were still OpenCode drawings, so they were
+replaced with generated OpenPlan artwork (block-pixel wordmark `OPENPLAN` + `OP`
+mark, dark/light, accent `#D8F36A`):
+
+- `.github/assets/logo-ornate-{light,dark}.svg` - README header wordmark
+- `services/site/public/brand/files/*` - wordmark, logo, avatar, square variants (svg + png)
+- `services/site/public/docs/assets/logo-{light,dark}.svg`, `favicon.svg`, `favicon-v3.svg`
+- app icons: `packages/desktop/apps/desktop/assets/{icon,icon-dev,icon-prod}/`
+  (`icon.png`, `icon-1024.png`, `icon.ico`, `icon.icns` rebuilt, incl. `stray-icon.icns`
+  and the `icon.icon` bundle), dev icon uses the accent background
+- PWA icons `packages/desktop/apps/web/pwa/icons/*`
+- site favicons / apple-touch icons in `services/site/public/`
+- README hero banners: `services/site/public/v1/docs/assets/lander/openplan-banner-{dark,light}.png`
+
+All 22 READMEs now use those local images (picture element with dark/light
+variants) instead of `opencode.ai` URLs, and the status badges were replaced with
+static ones because no npm package or CI workflow exists for this copy yet.
+
+Screenshots that are raster captures of the running app (`screenshot.png`,
+`packages/desktop/docs/assets/app-hero-*.png`) still show the old UI text - they
+can only be refreshed by building and capturing the renamed app.
