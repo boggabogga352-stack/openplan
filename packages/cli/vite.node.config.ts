@@ -168,7 +168,7 @@ const __filename = import.meta.filename
 const __dirname = import.meta.dirname
 const require = __cjs_mod__.createRequire(import.meta.url)
 const __ocPluginModules = ${JSON.stringify({
-    "@opencode/plugin": "opencode:plugin-v2",
+    "@openplan/plugin": "openplan:plugin-v2",
     "@openplan/plugin/promise/plugin": "openplan:plugin-promise-plugin",
     "@openplan/plugin/promise/tool": "openplan:plugin-promise-tool",
     "@openplan/plugin/effect": "openplan:plugin-v2-effect",

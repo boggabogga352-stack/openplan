@@ -20,7 +20,7 @@ NC='\033[0m'
 
 OPENPLAN_DIR="${OPENPLAN_DIR:-$HOME/.openplan}"
 OPENPLAN_SRC="${OPENPLAN_SRC:-$HOME/.openplan-src}"
-FORK_REPO="${FORK_REPO:-https://github.com/claudianus/opencode.git}"
+FORK_REPO="${FORK_REPO:-https://github.com/claudianus/openplan.git}"
 FORK_BRANCH="${FORK_BRANCH:-fix-zhipuai-coding-plan-thinking}"
 
 info()  { echo -e "${MUTED}$*${NC}"; }
