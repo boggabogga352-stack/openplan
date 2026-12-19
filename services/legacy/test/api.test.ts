@@ -24,7 +24,7 @@ const mockGitHub = (installation: Response) => {
       return Promise.resolve(Response.json({ keys: [jwk] }))
     if (url === "https://api.github.com/repos/octocat/my-repo/installation") return Promise.resolve(installation)
     return original(input, init)
-  }) as typeof fetch)
+  }) as typeof fetch
 }
 
 const exchange = async () =>
@@ -45,7 +45,7 @@ describe("exchange_github_app_token", () => {
     expect(response.status).toBe(404)
     expect(await response.json()).toEqual({
       error:
-        "The OpenPlan GitHub App is not installed on octocat/my-repo. Install it at https://github.com/apps/opencode-agent",
+        "The OpenPlan GitHub App is not installed on octocat/my-repo. Install it at https://github.com/apps/openplan-agent",
     })
   })
 

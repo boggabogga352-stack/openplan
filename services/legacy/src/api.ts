@@ -62,7 +62,7 @@ export default new Hono<{ Bindings: Env }>()
         console.warn(`GitHub App is not installed on ${repository.owner}/${repository.repo}`)
         return c.json(
           {
-            error: `The OpenPlan GitHub App is not installed on ${repository.owner}/${repository.repo}. Install it at https://github.com/apps/opencode-agent`,
+            error: `The OpenPlan GitHub App is not installed on ${repository.owner}/${repository.repo}. Install it at https://github.com/apps/openplan-agent`,
           },
           { status: 404 },
         )
