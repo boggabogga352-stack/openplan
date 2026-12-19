@@ -24,7 +24,7 @@ const mockGitHub = (installation: Response) => {
       return Promise.resolve(Response.json({ keys: [jwk] }))
     if (url === "https://api.github.com/repos/octocat/my-repo/installation") return Promise.resolve(installation)
     return original(input, init)
-  }) as typeof fetch
+  }) as typeof fetch)
 }
 
 const exchange = async () =>
