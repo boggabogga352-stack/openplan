@@ -36,7 +36,7 @@ export default Plugin.define({
   },
   "files": ["src", "gui"],
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@openplan/plugin": "latest"
   }
 }
 ```
@@ -47,14 +47,14 @@ export default Plugin.define({
 - **TUI** (`./tui`) يعمل في واجهة الطرفية بـ`@openplan/plugin/tui`. راجع [TUI](/build/plugins/cli).
 - **GUI** (`./gui-experimental`) هو بيان `plugin.toml` ومصدر CommonJS يحمّلهما OpenPlan Desktop. راجع [GUI](/build/plugins/gui).
 - **RPC** (`./rpc`) عقد محدّد النوع يطبّقه جزء الخادم وتستدعيه الأجزاء الأخرى والعملاء. راجع
-  [RPC](/build/plugins/rpc).
+  [RPC(/build/plugins/rpc).
 
 يأتي `id` الملحق من `Plugin.define` في جزء الخادم. وإذا تضمّنت الحزمة جزء GUI دون جزء خادم، تستخدم اسم الحزمة (أو اسم المجلد المحلي) بوصفه `id`. ويصرّح جزء TUI بقيمة `id` مستقلة، ويصرّح جزء GUI بمعرّفه في `plugin.toml`.
 
 ## التحميل
 
 تُحمَّل الملحقات تحت `.openplan/plugins/` تلقائيًا، مثل المثال المحلي أعلاه. ولتحميل حزم منشورة أو
-مجلدات ملحقات من مواقع أخرى، أضفها إلى `plugins` في `openplan.json(c)`:
+mXجلدات ملحقات من مواقع أخرى، أضفها إلى `plugins` في `openplan.json(c)`:
 
 ```jsonc title="openplan.jsonc"
 {
@@ -80,9 +80,9 @@ export default Plugin.define({
 
 - إدخال واحد يحمّل كل الأجزاء. ويحمّل TUI أجزاء TUI من الملحقات التي يحمّلها خادمه، ويحمّل OpenPlan Desktop
   أجزاء GUI من الملحقات في `openplan.json(c)` العام.
-- والحزمة التي لها جزء TUI وحده تُوضع في [`cli.json`](/cli/plugins) بدلًا من ذلك.
-- ومجلد ملحق محلي فيه `name` و`exports` في `package.json` يحمّل أجزاءه عبرهما، مثل الحزمة المنشورة. وبدونهما يستخدم أسماء ملفات في جذره: `server` (وإلا `index`)، و`tui`، و`rpc` بامتداد `.ts` أو `.tsx` أو `.js`، و`plugin.toml` لجزء GUI.
-- راجع [إعداد الملحقات](/plugins) لمزيد من خيارات التحميل والإعداد.
+- والحزمة التي لها جزء TUI وحده تُوضع في [`cli.json`](/cli/plugins) بدًاً من ذلك.
+- ومجلدلحق محلي فيه `name` و`exports` في `package.json` يحمّل أجزاءه عبرهما، مثل الحزمة المنشورة. وبدونهما يستخدم أسماء ملفات في جذره: `server` (وإلا `index`)، و`tui`، و`rpc` بامتداد `.ts` أو `.tsx` أو `.js`، و`plugin.toml` لجزء GUI.
+- راجع [إعداد الملحقات](/plugins) لمزيد من خيارات التحميم وال٥��داد.
 
 ## النشر
 
@@ -95,13 +95,13 @@ npm publish
 
 - صدّر `./rpc` عندما ينبغي لملحقات وعملاء آخرين استيراد [عقد RPC](/build/plugins/rpc) دون تحميل
   تطبيقك.
-- أدرج مجلد GUI عبر `files`. راجع [الحزمة](/build/plugins/gui#package).
-- استخدم إصدارات متوافقة مع إصدار OpenPlan الذي تستهدفه، واختبر الحزمة المثبّتة، لا
-  نسخة مرتبطة بمساحة عمل فقط. وانشر تحديثًا متوافقًا للملحق عندما تتبنّى عقد API أحدث.
+- أدرج مجلد GUI عئرر `files`. راجع [الحزمة](/build/plugins/gui#package).
+- استخدم إملارةتوافقة مع إملارة OpenPlan اللي تستهده، واختبر الحزمة الكثضرية، لا
+  نسخة مرتبطة بمساحية علما فقا. وانشر تحديثيًا متوافقًا للملحق عندمات تت بنّى عقد API أحدث.
 
 <CardGroup cols={2}>
   <Card title="Server" href="/build/plugins/server">
-    أضف أدوات وخطافات وتكاملات وأوامر ووكلاء في خادم OpenPlan.
+    أضف أدوات وخطافات وتكاملات وأوامر ووكلاء في خادم طاهر المحلية.
   </Card>
   <Card title="TUI" href="/build/plugins/cli">
     أضف أوامر ومسارات ومواضع إدراج وعارضات Markdown إلى واجهة الطرفية.
