@@ -47,7 +47,9 @@ import { CodeModeTool } from "./codemode/tool.js"
 import { Flag } from "./flag.js"
 import { waitOffered } from "./tool/wait-guidance.js"
 import { Image } from "./image.js"
+import { KV } from "./kv.js"
 import { Mime } from "./mime.js"
+import { NexusTelemetry } from "./nexus/telemetry.js"
 import { Permission } from "./permission.js"
 import { PermissionPolicy } from "./permission/policy.js"
 import { PluginHooks } from "./plugin/hooks.js"
@@ -304,6 +306,19 @@ const layer = Layer.effect(
       }
     })
 
+    // A tool that actually runs is timed here and nowhere else: direct calls, Code Mode calls, nested `tool.call`
+    // calls and `check` all pass through `executeTool`. The label is the tool name alone, never its input, so
+    // cardinality is bounded by the registry. The optional lookup keeps KV out of this layer's dependencies, and the
+    // write is detached and swallowed so a missing, slow or failing store can neither delay a call nor change it.
+    const recordToolCall = (name: string, started: number, failed: boolean) =>
+      Effect.gen(function* () {
+        const kv = yield* Effect.serviceOption(KV.Service)
+        if (Option.isNone(kv)) return
+        const duration = (yield* NexusTelemetry.now) - started
+        yield* NexusTelemetry.observe(kv.value, "tool.duration_ms", duration, { tool: name })
+        if (failed) yield* NexusTelemetry.increment(kv.value, "tool.failures", 1, { tool: name })
+      }).pipe(Effect.ignoreCause, Effect.forkDetach({ startImmediately: true }), Effect.asVoid)
+
     const annotateCall = (name: string, id: Tool.CallID, context: Pick<Call, "sessionID" | "agent">) =>
       Effect.annotateCurrentSpan({
         "gen_ai.tool.name": name,
@@ -330,7 +345,9 @@ const layer = Layer.effect(
         !flags.current().full_codemode.enabled
           ? tool
           : { ...tool, execute: (decoded: unknown, call: Tool.Context) => runDurable(phases, decoded, call) }
+      const started = yield* NexusTelemetry.now
       const execution = yield* execute(runnable, input, { ...context, tool: calls(reachable, context) }).pipe(toResult)
+      yield* recordToolCall(name, started, Result.isFailure(execution))
       return yield* complete(tool, name, input, context, execution)
     })
 
