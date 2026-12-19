@@ -18,8 +18,8 @@ flag, and either `output` or `error`; the call also reports `succeeded` and
 tool takes a `concurrency` field, and results are returned in submission order
 regardless of the order they finish in.
 
-A call with more than 64 items is rejected before any work starts, and nothing
-is read or written:
+A call with more than 64 items, or with no items at all, is rejected before any
+work starts, and nothing is read or written:
 
 ```text
 Too many items: 80. Split the batch into groups of at most 64.
@@ -198,7 +198,7 @@ back relative to the working directory.
 | `type`    | Yes      | `glob` matches file paths; `grep` matches file contents.                                                                                            |
 | `pattern` | Yes      | Glob pattern for `glob`; regular expression or literal text for `grep`.                                                                             |
 | `path`    | No       | Search root relative to the working directory. `glob` needs a directory; `grep` accepts a directory or one file. Defaults to the working directory. |
-| `include` | No       | Glob filter for the files `grep` searches, such as `*.ts`. Ignored by `glob`.                                                                       |
+| `include` | No       | Glob filter for the files `grep` searches, such as `*.ts`. Rejected on a `glob` item instead of being ignored.                                      |
 
 Permission: `glob` or `grep` with the item's `pattern` as its resource.
 
@@ -210,8 +210,8 @@ Notes:
   characters and adds a truncation line when results were cut. Narrow the
   pattern or path and search again instead of reading a truncated item as
   complete.
-- `include` applies only to `grep`. A `glob` item with an `include` field
-  ignores it.
+- `include` applies only to `grep`. A `glob` item that sets it fails with a
+  message telling you to fold the filter into `pattern` instead.
 - An invalid glob or regular expression fails only its own item.
 
 ## multi_patch
@@ -318,7 +318,7 @@ and `message` posts a note to a member or the whole team.
 
 | Action    | Fields                                 | Behavior                                                                              |
 | --------- | -------------------------------------- | ------------------------------------------------------------------------------------- |
-| `create`  | `members`                              | Starts or replaces the team. Fails while any task is still running.                   |
+| `create`  | `members`, optional `reset`            | Starts a team. Fails while any task is running, and refuses to discard an existing board unless `reset: true`. |
 | `assign`  | `task`, `member`, optional `dependsOn` | Adds a pending task for a member; `dependsOn` names an existing task ID such as `t1`. |
 | `run`     | optional `id`                          | Runs every unblocked pending task, or only `id`, up to 4 at a time.                   |
 | `status`  | none                                   | Renders the board. Works even before a team exists.                                   |
@@ -356,8 +356,10 @@ Notes:
   call. Member sessions are not background continuations to prompt again; give
   a member more work by assigning another task.
 - `run` skips a task whose dependency has not completed; run again once it has.
-  A task whose dependency failed or was blocked is marked `blocked` and is not
-  run by later calls.
+  A task whose dependency failed or was blocked is marked `blocked` in the same
+  run, is not run by later calls, and is named in the "nothing to run" message.
+- `create` on a board that already has tasks or messages fails unless the input
+  sets `reset: true`, so work is never discarded silently.
 - An interrupted `run` marks its claimed tasks `failed` rather than leaving them
   `running`, so the board stays usable.
 - Nesting is limited by `experimental.subagent_depth`, like `multi_task`.

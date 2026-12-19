@@ -117,3 +117,37 @@ renamed in `bun.lock` and in two imports, which broke `bun install` and
 typecheck — restored. `packages/core/test/batch.test.ts` covers the batch
 runtime (order, isolation, concurrency, guard, summarisation). Docs page:
 `services/site/src/docs/content/batch-tools.mdx`.
+
+## Backend: batch family, second pass
+
+Ten parallel agents added test coverage and fixed the defects those tests exposed.
+
+Runtime (`packages/core/src/tool/batch.ts`) gained opt-in controls, all
+backward compatible: `failFast` (stop launching after the first failure, mark the
+rest `skipped`), `retry` (bounded retries of typed `ToolFailure` only, with an
+Effect delay), and `timeoutMs` (per attempt). Results are still ordered, still
+size-guarded, and defaults are unchanged.
+
+Fixes:
+
+- `multi_write`, `multi_read`, `multi_search`, `multi_patch`: per-item failures no
+  longer collapse into a generic string — the permission reason, not-found,
+  wrong-kind and IO cause now reach the model.
+- `multi_patch`: same-file ordering gates now key on canonical resolved paths, so
+  `a.txt` and `./a.txt` serialize instead of racing.
+- `multi_write`: removed a redundant size guard (the runtime already guards).
+- `multi_read`: `offset`/`limit` now use the same integer schema as `read`, so
+  fractional/negative paging is rejected instead of producing nonsense.
+- `multi_search`: `include` on a glob item is rejected with guidance instead of
+  silently ignored; truncation markers name both caps.
+- All `multi_*` tools reject an empty `items` array instead of returning a no-op
+  success.
+- `team`: dependents of a failed task are marked `blocked` in the same run, the
+  "nothing to run" message names blocking task ids, `create` refuses to discard a
+  non-empty board without `reset: true`, and `assign` trims member names.
+
+Coverage: `batch.test.ts` (7), `batch-control.test.ts` (9),
+`tool-multi-read` (10), `tool-multi-write` (8), `tool-multi-edit` (7),
+`tool-multi-search` (11), `tool-multi-patch` (9), `tool-multi-task` (9),
+`tool-team` (10), `tool-batch-registration` (7) — 87 cases, all green, plus the
+43-file tool suite (803 tests).

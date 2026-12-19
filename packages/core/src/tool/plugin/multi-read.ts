@@ -17,6 +17,7 @@ import { Environment } from "../../environment/index.js"
 import { FileAccess } from "../../file-access.js"
 import { Flag } from "../../flag.js"
 import { Permission } from "../../permission.js"
+import { SessionErrors } from "../../session/error.js"
 import { Batch } from "../batch.js"
 import { ReadToolFileSystem } from "../read-filesystem.js"
 import { toolFailure } from "../runtime.js"
@@ -28,10 +29,10 @@ export const Input = Schema.Struct({
   items: Schema.Array(
     Schema.Struct({
       path: Schema.String.annotate({ description: "File or directory to read" }),
-      offset: Schema.optional(Schema.Number).annotate({
+      offset: ReadToolFileSystem.PageInput.fields.offset.annotate({
         description: "The line or directory entry to start reading from (1-based)",
       }),
-      limit: Schema.optional(Schema.Number).annotate({
+      limit: ReadToolFileSystem.PageInput.fields.limit.annotate({
         description: "The maximum number of lines or directory entries to read (defaults to and capped at 2000)",
       }),
     }),
@@ -52,6 +53,14 @@ const failure = (item: ItemInput) => (error: unknown): ToolFailure => {
   if (error instanceof ToolFailure) return error
   if (error instanceof Environment.NotFound)
     return new ToolFailure({ message: `File not found: ${item.path}`, error })
+  // `read` turns a wrong-kind path into PathKindError, but resolution and the approval boundary can
+  // still surface it, so name the actual cause instead of falling through to the generic message.
+  if (error instanceof Environment.WrongKind)
+    return new ToolFailure({ message: `Path is not a file or directory: ${item.path}`, error })
+  if (error instanceof Environment.Failed) {
+    const cause = error.cause instanceof Error && error.cause.message.length > 0 ? `: ${error.cause.message}` : ""
+    return new ToolFailure({ message: `Unable to read ${item.path}${cause}`, error })
+  }
   if (
     error instanceof ReadToolFileSystem.BinaryFileError ||
     error instanceof ReadToolFileSystem.PathKindError ||
@@ -59,6 +68,9 @@ const failure = (item: ItemInput) => (error: unknown): ToolFailure => {
     error instanceof ReadToolFileSystem.MediaIngestLimitError
   )
     return new ToolFailure({ message: error.message, error })
+  // The batch's session can disappear between approval and the read; say so rather than blaming the path.
+  if (error instanceof SessionErrors.NotFoundError)
+    return new ToolFailure({ message: `Session not found: ${error.sessionID}`, error })
   // Permission failures carry the policy reason or the user's correction, and a batch has no
   // later settlement pass to recover them from, so that text is the item's message.
   if (error instanceof Permission.BlockedError || error instanceof Permission.CorrectedError)
@@ -121,6 +133,8 @@ export const Plugin = {
           execute: (input, context) =>
             Effect.gen(function* () {
               yield* Batch.guardSize(input.items.length)
+              if (input.items.length === 0)
+                return yield* new ToolFailure({ message: "No items: provide at least one item to read." })
               const result = yield* Batch.run({
                 inputs: input.items,
                 run: (item) => run(item, context),

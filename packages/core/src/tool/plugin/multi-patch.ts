@@ -13,6 +13,7 @@ import { ToolFailure } from "@openplan/ai/effect"
 import { FileDiff } from "@openplan/schema/file-diff"
 import { Deferred, Effect, Result, Schema } from "effect"
 import { Bom } from "@openplan/util/bom"
+import { FSUtil } from "@openplan/util/fs-util"
 import { Patch } from "@openplan/util/patch"
 import { Batch } from "../batch.js"
 import { Flag } from "../../flag.js"
@@ -22,6 +23,7 @@ import { Formatter } from "../../formatter.js"
 import { FileMutation } from "../../file-mutation.js"
 import { FileAccess } from "../../file-access.js"
 import { Permission } from "../../permission.js"
+import { AbsolutePath } from "../../schema.js"
 import { fileDiff } from "./file-diff.js"
 
 export const name = "multi_patch"
@@ -104,19 +106,31 @@ export const Plugin = {
             const apply = (item: PatchItem) => {
               const completed: string[] = []
               const parsed = Patch.parse(item.patch)
-              // The lock is taken before any path resolves, because resolving asks for approval one hunk at a time.
-              // The lock locates each typed path, so one that names a machine locks on that machine.
-              const lockTargets = Result.isSuccess(parsed)
-                ? parsed.success.flatMap((hunk) => [
-                    hunk.path,
-                    ...(hunk.type === "update" && hunk.movePath ? [hunk.movePath] : []),
-                  ])
-                : []
+              const names = patchPaths(parsed)
+              // A permission failure carries the policy reason or the user's correction, and a batch has no later
+              // settlement pass to recover it from, so that text becomes the item's message instead of a generic
+              // wrapper. Anything else names the paths the document was working on and the underlying reason.
+              const failure = (error: unknown): ToolFailure => {
+                if (error instanceof ToolFailure) return error
+                if (error instanceof Permission.BlockedError || error instanceof Permission.CorrectedError)
+                  return new ToolFailure({ message: error.message, error })
+                const where = names.length ? ` to ${names.join(", ")}` : ""
+                return new ToolFailure({ message: `Unable to apply patch${where}: ${errorMessage(error)}`, error })
+              }
               const fail = (operation: string, error: unknown) => {
                 return new ToolFailure({
                   message: `${operation}: ${errorMessage(error)}${completed.length ? `. Completed before failure: ${completed.join(", ")}` : ""}`,
                 })
               }
+              // Preparation resolves and approves each hunk, so it can fail with a permission error of its own.
+              // Pass those through untouched (like the item-level `failure`) rather than flattening them into the
+              // path-scoped message, which would hide that permission was denied.
+              const prepareFailure = (value: string) => (error: unknown) =>
+                error instanceof ToolFailure ||
+                error instanceof Permission.BlockedError ||
+                error instanceof Permission.CorrectedError
+                  ? error
+                  : toolFailure(`Unable to prepare patch at ${value}`)(error)
               return Effect.gen(function* () {
                 if (!item.patch) return yield* new ToolFailure({ message: "patch is required" })
                 const hunks = yield* Effect.fromResult(parsed).pipe(
@@ -218,7 +232,7 @@ export const Plugin = {
                     } else {
                       updates.set(file, { target, content: next })
                     }
-                  }).pipe(Effect.mapError(toolFailure(`Unable to prepare patch at ${hunk.path}`)))
+                  }).pipe(Effect.mapError(prepareFailure(hunk.path)))
                 }
 
                 const patchFiles = prepared.map((change) => patchFile(change))
@@ -317,38 +331,54 @@ export const Plugin = {
                     (file) => `${file.status === "added" ? "A" : file.status === "deleted" ? "D" : "M"} ${file.file}`,
                   ),
                 ].join("\n")
-              }).pipe(fileMutation.withLock(lockTargets), Effect.mapError(toolFailure("Unable to apply patch")))
+              }).pipe(
+                // The lock is taken before any path resolves, because resolving asks for approval one hunk at a time.
+                // The lock locates each typed path, so one that names a machine locks on that machine.
+                fileMutation.withLock(names),
+                Effect.mapError(failure),
+              )
             }
 
             return Effect.gen(function* () {
               yield* Batch.guardSize(input.items.length)
+              if (input.items.length === 0)
+                return yield* new ToolFailure({ message: "Empty batch: provide at least one patch item in `items`." })
               // Every path an item's patch names, including a move destination, gates later items on that path. Parse
-              // is pure, so the paths are known before any work starts; a document that does not parse names no paths
-              // and fails on its own inside `apply`.
-              const paths = input.items.map((item) => {
-                const parsed = Patch.parse(item.patch)
-                if (Result.isFailure(parsed)) return []
-                return [
-                  ...new Set(
-                    parsed.success.flatMap((hunk) => [
-                      hunk.path,
-                      ...(hunk.type === "update" && hunk.movePath ? [hunk.movePath] : []),
-                    ]),
+              // is pure, but two spellings of one file (`a.txt` and `./a.txt`) are different strings while the
+              // mutation lock keys on the resolved location. Resolve each item's typed paths to the same
+              // `FileAccess.key` here, before any item starts, so equivalent spellings share one gate. `locate` is
+              // lexical: it neither reads, writes, nor asks for approval, so this pass cannot prompt the user or
+              // touch the disk; a path that cannot be located leaves its item un-gated and that item fails on its
+              // own inside `apply`, exactly as a malformed document does.
+              const keys = yield* Effect.forEach(input.items, (item) =>
+                Effect.forEach(patchPaths(Patch.parse(item.patch)), (value) =>
+                  access.locate(value).pipe(
+                    Effect.map((place) =>
+                      FileAccess.key({
+                        absolute: AbsolutePath.make(FSUtil.resolve(place.absolute)),
+                        environment: place.environment,
+                      }),
+                    ),
+                    Effect.orElseSucceed(() => undefined),
                   ),
-                ]
-              })
+                ).pipe(
+                  Effect.map((located) => [
+                    ...new Set(located.filter((key): key is string => key !== undefined)),
+                  ]),
+                ),
+              )
               // Gates are built here, in submission order, so the wait order is the order the model submitted rather
               // than the order fibers happen to start. Each gate only points at an earlier item, so waiting on several
               // paths at once cannot cycle. A failing item still releases its gates: later items on those paths run
               // against whatever the successful writes left behind.
               const tails = new Map<string, Deferred.Deferred<void>>()
-              const gates = paths.map((names) => {
-                const deps = names.flatMap((name) => {
-                  const tail = tails.get(name)
+              const gates = keys.map((paths) => {
+                const deps = paths.flatMap((path) => {
+                  const tail = tails.get(path)
                   return tail ? [tail] : []
                 })
                 const done = Deferred.makeUnsafe<void>()
-                for (const name of names) tails.set(name, done)
+                for (const path of paths) tails.set(path, done)
                 return { deps, done }
               })
               const result = yield* Batch.run({
@@ -370,6 +400,19 @@ export const Plugin = {
       )
       .pipe(Effect.orDie)
   }),
+}
+
+/** Every typed path a parsed patch document names, including a move destination, in document order. */
+function patchPaths(parsed: ReturnType<typeof Patch.parse>) {
+  if (Result.isFailure(parsed)) return []
+  return [
+    ...new Set(
+      parsed.success.flatMap((hunk) => [
+        hunk.path,
+        ...(hunk.type === "update" && hunk.movePath ? [hunk.movePath] : []),
+      ]),
+    ),
+  ]
 }
 
 function errorMessage(error: unknown) {

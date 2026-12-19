@@ -13,8 +13,10 @@ export * as MultiWriteTool from "./multi-write.js"
 import type { Context } from "@openplan/plugin/effect/plugin"
 import { ToolFailure } from "@openplan/ai/effect"
 import { Effect, Schema } from "effect"
+import { Environment } from "../../environment/index.js"
 import { FileWrite } from "../../file-write.js"
 import { Flag } from "../../flag.js"
+import { Permission } from "../../permission.js"
 import { Batch } from "../batch.js"
 
 export const name = "multi_write"
@@ -36,6 +38,26 @@ export const Input = Schema.Struct({
 
 export const Output = Batch.Output
 export type Output = typeof Output.Type
+
+type ItemInput = typeof Input.Type["items"][number]
+
+const reason = (error: unknown): string => {
+  if (error instanceof Environment.NotFound) return "file does not exist"
+  if (error instanceof Environment.WrongKind)
+    return error.actual === "directory" ? "path is a directory" : `path is ${error.actual}`
+  if (error instanceof Environment.Failed) return reason(error.cause)
+  if (error instanceof Error) return error.message || String(error)
+  return String(error)
+}
+
+const failure = (item: ItemInput) => (error: unknown): ToolFailure => {
+  if (error instanceof ToolFailure) return error
+  // Permission failures carry the policy reason or the user's correction, and a batch has no
+  // later settlement pass to recover them from, so that text is the item's message.
+  if (error instanceof Permission.BlockedError || error instanceof Permission.CorrectedError)
+    return new ToolFailure({ message: error.message, error })
+  return new ToolFailure({ message: `Unable to write ${item.path}: ${reason(error)}`, error })
+}
 
 export const Plugin = {
   id: "openplan.tool.multi_write",
@@ -63,7 +85,10 @@ export const Plugin = {
           output: Output,
           execute: (input, context) =>
             Effect.gen(function* () {
-              yield* Batch.guardSize(input.items.length)
+              if (input.items.length === 0)
+                return yield* new ToolFailure({ message: "No items: submit at least one item to write." })
+              // `Batch.run` already rejects oversized batches before any item starts, so the tool
+              // level needs no `Batch.guardSize` call of its own.
               const result = yield* Batch.run({
                 inputs: input.items,
                 run: (item) =>
@@ -71,7 +96,7 @@ export const Plugin = {
                     Effect.map(
                       (written) => `${written.existed ? "Wrote" : "Created"} file successfully: ${written.resource}`,
                     ),
-                    Effect.mapError((error) => new ToolFailure({ message: `Unable to write ${item.path}`, error })),
+                    Effect.mapError(failure(item)),
                   ),
               })
               return {

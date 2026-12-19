@@ -45,6 +45,10 @@ export type MemberInput = typeof MemberInput.Type
 const CreateInput = Schema.Struct({
   action: Schema.Literal("create"),
   members: Schema.Array(MemberInput).annotate({ description: "The team's members. Names must be unique." }),
+  reset: Schema.optionalKey(Schema.Boolean).annotate({
+    description:
+      "Set to true to discard the existing board, including its tasks and messages. Without it, `create` refuses to replace a non-empty board.",
+  }),
 })
 
 const AssignInput = Schema.Struct({
@@ -172,6 +176,69 @@ const render = (board: TeamBoard): string => {
   return lines.join("\n")
 }
 
+const listIDs = (tasks: ReadonlyArray<TeamTask>) => tasks.map((task) => task.id).join(", ")
+
+/**
+ * Marks pending tasks whose dependency failed or is blocked as blocked, repeating until
+ * nothing changes. Running this in the same pass that records a failure lets dependents
+ * settle immediately instead of waiting for the next `run`.
+ */
+const propagateBlocked = (board: TeamBoard) => {
+  const byID = new Map(board.tasks.map((task) => [task.id, task]))
+  const ready = () =>
+    board.tasks.flatMap((task) => {
+      if (task.status !== "pending" || task.dependsOn === undefined) return []
+      const dependency = byID.get(task.dependsOn)
+      if (dependency === undefined) return []
+      if (dependency.status !== "failed" && dependency.status !== "blocked") return []
+      task.status = "blocked"
+      task.error = `Blocked by ${dependency.id}, which did not complete.`
+      return [task]
+    })
+  const blocked: Array<TeamTask> = []
+  let batch = ready()
+  while (batch.length > 0) {
+    blocked.push(...batch)
+    batch = ready()
+  }
+  return blocked
+}
+
+/**
+ * Explains why a run had nothing to do: an empty board, tasks still waiting on running
+ * work, tasks waiting on work that has not started, or tasks a failed dependency has
+ * permanently blocked. The last case names the blocking task ids so the model can see
+ * that rerunning will never help.
+ */
+const noRunnableMessage = (board: TeamBoard): string => {
+  const byID = new Map(board.tasks.map((task) => [task.id, task]))
+  const blocked = board.tasks.filter((task) => task.status === "blocked")
+  const waiting = board.tasks.filter(
+    (task) =>
+      task.status === "pending" && task.dependsOn !== undefined && byID.get(task.dependsOn)?.status === "running",
+  )
+  const lead = "No unblocked tasks to run."
+  if (blocked.length === 0 && waiting.length === 0) {
+    const pending = board.tasks.filter((task) => task.status === "pending")
+    if (pending.length === 0) return `${lead} Assign work with \`assign\` first.`
+    return `${lead} ${pending.length === 1 ? `Task ${listIDs(pending)} is` : `Tasks ${listIDs(pending)} are`} still waiting on tasks that have not run; run the ready tasks first.`
+  }
+  const notes: Array<string> = []
+  if (blocked.length > 0) {
+    const blockers = [...new Set(blocked.flatMap((task) => (task.dependsOn === undefined ? [] : [task.dependsOn])))]
+    notes.push(
+      `${blocked.length === 1 ? `Task ${blocked[0].id} is` : `Tasks ${listIDs(blocked)} are`} blocked by ${blockers.join(", ")}, which did not complete.`,
+    )
+  }
+  if (waiting.length > 0) {
+    const running = [...new Set(waiting.flatMap((task) => (task.dependsOn === undefined ? [] : [task.dependsOn])))]
+    notes.push(
+      `${waiting.length === 1 ? `Task ${waiting[0].id} is` : `Tasks ${listIDs(waiting)} are`} waiting on running ${running.length === 1 ? "task" : "tasks"} ${running.join(", ")}; run again when ${running.length === 1 ? "it finishes" : "they finish"}.`,
+    )
+  }
+  return `${lead} ${notes.join(" ")}`
+}
+
 const noTeam = () =>
   new ToolFailure({ message: "No team exists for this session yet. Call this tool with action `create` first." })
 
@@ -283,7 +350,7 @@ export const Plugin = {
         }
       })
 
-    const createTeam = (members: ReadonlyArray<MemberInput>, sessionID: SessionSchema.ID) =>
+    const createTeam = (members: ReadonlyArray<MemberInput>, sessionID: SessionSchema.ID, reset?: boolean) =>
       Effect.gen(function* () {
         if (members.length === 0)
           return yield* new ToolFailure({ message: "A team needs at least one member." })
@@ -308,6 +375,12 @@ export const Plugin = {
           Effect.gen(function* () {
             if (team.board.tasks.some((task) => task.status === "running"))
               return yield* new ToolFailure({ message: "A team is still running tasks; wait for `run` to finish." })
+            const tasks = team.board.tasks.length
+            const messages = team.board.messages.length
+            if (reset !== true && (tasks > 0 || messages > 0))
+              return yield* new ToolFailure({
+                message: `This session's board already has ${tasks} task(s) and ${messages} message(s); creating a team would discard them, along with its ${team.board.members.length} member(s). Pass \`reset: true\` to discard the board, or keep working with the existing team.`,
+              })
             team.board = { members: normalized, tasks: [], messages: [], nextTask: 1 }
             return render(team.board)
           }),
@@ -326,13 +399,14 @@ export const Plugin = {
         const task = input.task.trim()
         if (task === "") return yield* new ToolFailure({ message: "A task needs a description." })
         const dependsOn = input.dependsOn?.trim()
+        const memberName = input.member.trim()
         return yield* team.lock.withPermits(1)(
           Effect.gen(function* () {
             const board = team.board
-            const member = board.members.find((candidate) => candidate.name === input.member)
+            const member = board.members.find((candidate) => candidate.name === memberName)
             if (member === undefined)
               return yield* new ToolFailure({
-                message: `Unknown team member: ${input.member}. Members: ${board.members.map((candidate) => candidate.name).join(", ")}`,
+                message: `Unknown team member: ${memberName}. Members: ${board.members.map((candidate) => candidate.name).join(", ")}`,
               })
             if (dependsOn !== undefined && !board.tasks.some((candidate) => candidate.id === dependsOn))
               return yield* new ToolFailure({ message: `Unknown task id: ${dependsOn}` })
@@ -387,30 +461,25 @@ export const Plugin = {
             const board = team.board
             if (only !== undefined && !board.tasks.some((task) => task.id === only))
               return yield* new ToolFailure({ message: `Unknown task id: ${only}` })
+            propagateBlocked(board)
             const byID = new Map(board.tasks.map((task) => [task.id, task]))
             const runnable: Array<{ task: TeamTask; member: MemberInput }> = []
             for (const task of board.tasks) {
               if (task.status !== "pending") continue
               if (only !== undefined && task.id !== only) continue
               const dependency = task.dependsOn === undefined ? undefined : byID.get(task.dependsOn)
-              if (dependency !== undefined && (dependency.status === "failed" || dependency.status === "blocked")) {
-                task.status = "blocked"
-                task.error = `Blocked by ${dependency.id}, which did not complete.`
-                continue
-              }
               if (dependency !== undefined && dependency.status !== "completed") continue
               const member = board.members.find((candidate) => candidate.name === task.member)
               if (member === undefined) continue
               task.status = "running"
               runnable.push({ task: { ...task }, member: { ...member } })
             }
-            return { runnable, board: render(board) }
+            return { runnable, board: render(board), noRunnable: noRunnableMessage(board) }
           }),
         )
 
         if (prepared.runnable.length === 0) {
-          const message =
-            "No unblocked tasks to run. Assign work, or run again once dependencies have completed."
+          const message = prepared.noRunnable
           return { output: { action: "run" as const, message, board: prepared.board, results: [] }, content: message }
         }
 
@@ -425,6 +494,7 @@ export const Plugin = {
                 task.status = "failed"
                 task.error = "The run was interrupted before this task finished."
               }
+              propagateBlocked(team.board)
             }),
           )
 
@@ -463,9 +533,11 @@ export const Plugin = {
               task.result = result.result
               task.error = result.error
             }
+            const blocked = propagateBlocked(team.board)
             return {
               board: render(team.board),
               waiting: team.board.tasks.filter((task) => task.status === "pending").length,
+              blocked: blocked.length,
             }
           }),
         )
@@ -474,6 +546,7 @@ export const Plugin = {
         const message = [
           `Ran ${results.length} task(s): ${succeeded} completed, ${results.length - succeeded} failed.`,
           settled.waiting === 0 ? "" : ` ${settled.waiting} task(s) still pending.`,
+          settled.blocked === 0 ? "" : ` ${settled.blocked} task(s) blocked by failed dependencies.`,
         ].join("")
         return {
           output: { action: "run" as const, message, board: settled.board, results },
@@ -540,9 +613,9 @@ export const Plugin = {
           description: [
             "Run a small team of agents against a shared task board.",
             "",
-            "`create` starts a team for this session with named members and roles; `assign` puts a task on the board for a member, optionally after another task id; `run` executes every unblocked task as a subagent (up to 4 at a time) and returns each task's result; `status` renders the board; `message` posts a note to a member or the whole team.",
+            "`create` starts a team for this session with named members and roles; it refuses to replace a board that still has tasks or messages unless `reset: true` is passed. `assign` puts a task on the board for a member, optionally after another task id; `run` executes every unblocked task as a subagent (up to 4 at a time) and returns each task's result; `status` renders the board; `message` posts a note to a member or the whole team.",
             "",
-            "State belongs to this session. Tasks whose dependency has not completed stay pending, so call `run` again after those complete; a task blocked by a failed dependency is marked blocked and never run.",
+            "State belongs to this session. A task whose dependency is still running stays pending, so call `run` again after it finishes; when a dependency fails, its dependents are marked blocked in the same run and never run.",
           ].join("\n"),
           input: Input,
           output: Output,
@@ -558,7 +631,7 @@ export const Plugin = {
                 .pipe(Effect.mapError((error) => new ToolFailure({ message: "Unable to use the team board", error })))
               switch (input.action) {
                 case "create":
-                  return yield* createTeam(input.members, context.sessionID)
+                  return yield* createTeam(input.members, context.sessionID, input.reset)
                 case "assign":
                   return yield* assignTask(context.sessionID, input)
                 case "run":

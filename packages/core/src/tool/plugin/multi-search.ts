@@ -32,13 +32,13 @@ export const Input = Schema.Struct({
       }),
       include: Schema.optional(Schema.String).annotate({
         description:
-          'Glob filter for the files searched by `type: "grep"` (for example, "*.ts" or "*.{ts,tsx}"). Ignored by `glob`.',
+          'Glob filter for the files searched by `type: "grep"` (for example, "*.ts" or "*.{ts,tsx}"). Valid only for `grep`: a `glob` item that sets `include` is rejected, so fold the filter into `pattern` instead (for example, "**/*.ts").',
       }),
     }),
   ).annotate({ description: "Searches to run in this batch, in submission order." }),
 }).annotate({
   description:
-    "Run many glob and grep searches in one call. Each item is dispatched to the same ripgrep-backed implementation as the `glob` and `grep` tools, with the same permission checks, and results are returned in item order. A failing item never aborts the rest of the batch.",
+    "Run many glob and grep searches in one call. Each item is dispatched to the same ripgrep-backed implementation as the `glob` and `grep` tools, with the same permission checks, and results are returned in item order. `include` filters files for grep items only: a glob item that sets it is rejected, so fold that filter into `pattern` (for example, \"**/*.ts\"). A failing item never aborts the rest of the batch.",
 })
 
 export const Output = Batch.Output
@@ -49,25 +49,35 @@ type ItemInput = typeof Input.Type["items"][number]
 /** Per-item line budget: a 64-item batch must not be able to flood the model context. */
 const MAX_LINES = 200
 
+/** Per-item search cap, matching the single-item tools' default under `ToolSearch.bounded`. */
+const SEARCH_LIMIT = FileSystem.DEFAULT_SEARCH_LIMIT
+
 /** Per-line character budget, keeping one pathological match line from dominating an item. */
 const MAX_LINE_CHARS = 400
+
+/** Names both caps so a model can tell a display cut from an exhausted search. */
+const CAPS = `per-item render cap is ${MAX_LINES} lines and the search returns at most ${SEARCH_LIMIT} results`
 
 const clamp = (line: string) =>
   line.length <= MAX_LINE_CHARS ? line : `${line.slice(0, MAX_LINE_CHARS)}…`
 
-const truncate = (lines: ReadonlyArray<string>): string => {
+const truncate = (lines: ReadonlyArray<string>, searchTruncated: boolean): string => {
   const clamped = lines.map(clamp)
-  if (clamped.length <= MAX_LINES) return clamped.join("\n")
+  const rendered = clamped.length > MAX_LINES
+  // A search cut alone still needs a marker: the header count is a cap, not a total.
+  if (!searchTruncated && !rendered) return clamped.join("\n")
+  const detail = rendered
+    ? `showing the first ${MAX_LINES} of ${clamped.length} lines`
+    : `showing all ${clamped.length} lines from the first ${SEARCH_LIMIT} search results`
   return [
     ...clamped.slice(0, MAX_LINES),
-    `… truncated: showing the first ${MAX_LINES} of ${clamped.length} lines.`,
+    `… truncated: ${detail}; ${CAPS}. Narrow the path or pattern to see more.`,
   ].join("\n")
 }
 
 const renderGlob = (entries: ReadonlyArray<string>, truncated: boolean): string => {
   const lines = entries.length === 0 ? ["No files found"] : [`Found ${entries.length} files`, ...entries]
-  if (truncated) lines.push("(Results are truncated: consider a more specific path or pattern.)")
-  return truncate(lines)
+  return truncate(lines, truncated)
 }
 
 interface LocatedMatch {
@@ -87,19 +97,27 @@ const renderGrep = (matches: ReadonlyArray<LocatedMatch>, truncated: boolean): s
     }
     lines.push(`  Line ${match.line}: ${match.text}`)
   }
-  if (truncated) lines.push("", "(Results are truncated: consider a more specific path or pattern.)")
-  return truncate(lines)
+  return truncate(lines, truncated)
 }
+
+/** Explains a rejected `include` on a glob item; the per-item failure keeps the batch alive. */
+const INCLUDE_ON_GLOB =
+  'include applies only to type: "grep"; for a glob item fold the filter into pattern instead (for example, "**/*.md").'
 
 const failure = (item: ItemInput) => (error: unknown): ToolFailure => {
   if (error instanceof ToolFailure) return error
+  // Match the single-item tools: the runtime settles permission failures as the policy reason, so carry it verbatim.
+  if (error instanceof Permission.BlockedError) return new ToolFailure({ message: error.message })
+  if (error instanceof Permission.CorrectedError) return new ToolFailure({ message: error.feedback })
   if (error instanceof Ripgrep.InvalidGlobError)
     return new ToolFailure({
       message: `Invalid glob in ${item.type === "grep" ? "include" : "pattern"} ${error.message}`,
     })
   if (error instanceof Ripgrep.InvalidPatternError)
     return new ToolFailure({ message: `Invalid regex pattern: ${error.message}` })
-  return toolFailure(`Unable to ${item.type === "glob" ? "find files" : "grep"} for ${item.pattern}`)(error)
+  return toolFailure(
+    item.type === "glob" ? `Unable to find files matching ${item.pattern}` : `Unable to grep for ${item.pattern}`,
+  )(error)
 }
 
 export const Plugin = {
@@ -113,6 +131,8 @@ export const Plugin = {
     const run = (item: ItemInput, context: Tool.Context) =>
       Effect.gen(function* () {
         if (item.type === "glob") {
+          if (item.include !== undefined)
+            return yield* Effect.fail(new ToolFailure({ message: INCLUDE_ON_GLOB }))
           const searchPath = item.path ?? "."
           const target = yield* access.resolve({ path: searchPath, kind: "directory" })
           yield* ToolSearch.available(target.environment)
@@ -184,11 +204,17 @@ export const Plugin = {
           name,
           options: { codemode: false, permission: "read" },
           description:
-            "Run many glob and grep searches in one call. Each item dispatches to the same ripgrep-backed implementation as the `glob` and `grep` tools, with the same permission checks, and results come back in item order. Per-item output is trimmed, and one failing item never aborts the batch.",
+            "Run many glob and grep searches in one call. Each item dispatches to the same ripgrep-backed implementation as the `glob` and `grep` tools, with the same permission checks, and results come back in item order. `include` applies to grep items only (a glob item that sets it is rejected), per-item output is trimmed with both caps reported, and one failing item never aborts the batch.",
           input: Input,
           output: Output,
           execute: (input, context) =>
             Effect.gen(function* () {
+              if (input.items.length === 0)
+                return yield* Effect.fail(
+                  new ToolFailure({
+                    message: "Empty batch: provide at least one search item in `items` (for example, a glob or grep).",
+                  }),
+                )
               yield* Batch.guardSize(input.items.length)
               const result = yield* Batch.run({
                 inputs: input.items,
