@@ -5,7 +5,7 @@
 
 use std::sync::OnceLock;
 
-use opencode_feature_settings::{Renderer, RendererOverride};
+use openplan_feature_settings::{Renderer, RendererOverride};
 
 /// Explicit `--renderer auto|gpu|cpu` (or `--renderer=...`) CLI override, last flag wins.
 pub fn explicit_renderer_arg() -> Option<Renderer> {
@@ -89,7 +89,7 @@ pub fn launch_renderer() -> Renderer {
 
 /// Reconciles hydrated `Settings::renderer` with any pending GPU startup recovery and the
 /// 1-byte launch renderer marker (`renderer-boot`).
-pub fn reconcile_settings_renderer(settings: &mut opencode_feature_settings::Settings, persists: bool) {
+pub fn reconcile_settings_renderer(settings: &mut openplan_feature_settings::Settings, persists: bool) {
     #[cfg(not(target_arch = "wasm32"))]
     if gpu_probe::recovery_pending() {
         settings.renderer = Renderer::Auto;
@@ -191,7 +191,7 @@ mod boot_marker {
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicU8, Ordering};
 
-    use opencode_feature_settings::Renderer;
+    use openplan_feature_settings::Renderer;
 
     const MARKER: &str = "renderer-boot";
     const UNKNOWN: u8 = 0;
@@ -318,7 +318,7 @@ mod gpu_probe {
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicU8, Ordering};
 
-    use opencode_feature_settings::Renderer;
+    use openplan_feature_settings::Renderer;
 
     /// Tiny marker file in `dirs::data()` armed before opening a saved `Renderer::Gpu` window and
     /// removed once a settled GPU (or final `RenderTier::SoftwareCpu` fallback) frame draws
@@ -584,7 +584,7 @@ mod gpu_probe {
         let mut saved = super::super::load_cached_settings();
         if saved.renderer != Renderer::Auto {
             saved.renderer = Renderer::Auto;
-            opencode_feature_settings::save(&saved);
+            openplan_feature_settings::save(&saved);
             super::super::invalidate_settings_cache();
         }
         let confirmed = (env.storage_flush_close_confirmed)();

@@ -25,7 +25,7 @@ pub enum Outcome {
 pub struct Invocation {
     pub cli: Cli,
     /// `--standalone` and `--server` for the selected command: the root's own, or the global ones of the command
-    /// that declares them, wherever they were given (`opencode --server URL session list`).
+    /// that declares them, wherever they were given (`openplan --server URL session list`).
     pub server: ServerFlags,
 }
 
@@ -299,7 +299,7 @@ fn invalid_negation(token: &Token, flag: &Flag, value: &str) -> String {
 type FlagMap = HashMap<&'static str, Vec<String>>;
 
 /// `consumeGlobalFlags`: takes the global flags out of the line at every command level. A command's own flag of
-/// the same name wins, except at the root before its subcommand (`opencode --server URL session list`).
+/// the same name wins, except at the root before its subcommand (`openplan --server URL session list`).
 fn consume_globals(tokens: &[Token], globals: &[&'static Flag]) -> (FlagMap, Vec<Token>, Vec<String>) {
     let mut map = FlagMap::new();
     let mut errors = Vec::new();
@@ -753,8 +753,8 @@ fn parse_int(text: &str) -> Result<i64, &'static str> {
 // `search` and `hash` are then empty.
 fn server_url(value: &str) -> Result<String, &'static str> {
     let error = "Expected an HTTP(S) server URL without credentials, query parameters, or a fragment";
-    let url = opencode_api::js::parse_url(value).map_err(|parse| match parse {
-        opencode_api::js::UrlError::NonAsciiHost(_) => opencode_api::js::ASCII_HOST,
+    let url = openplan_api::js::parse_url(value).map_err(|parse| match parse {
+        openplan_api::js::UrlError::NonAsciiHost(_) => openplan_api::js::ASCII_HOST,
         _ => error,
     })?;
     let plain = matches!(url.scheme(), "http" | "https")
@@ -773,8 +773,8 @@ fn server_url(value: &str) -> Result<String, &'static str> {
 fn server_host(value: &str) -> Result<String, &'static str> {
     let error = "Expected an http(s) server URL or a host such as example.com";
     let parse = |url: &str| {
-        opencode_api::js::parse_url(url).map_err(|parse| match parse {
-            opencode_api::js::UrlError::NonAsciiHost(_) => opencode_api::js::ASCII_HOST,
+        openplan_api::js::parse_url(url).map_err(|parse| match parse {
+            openplan_api::js::UrlError::NonAsciiHost(_) => openplan_api::js::ASCII_HOST,
             _ => error,
         })
     };

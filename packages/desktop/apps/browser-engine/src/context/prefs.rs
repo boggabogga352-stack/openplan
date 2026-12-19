@@ -4,7 +4,7 @@ use cef::{CefString, ImplDictionaryValue, ImplPreferenceManager, ImplValue, Requ
 
 use crate::wire::RemoteProxyConfig;
 
-const DEFAULT_PROXY_REALM: &str = "OpenCode Browser Proxy";
+const DEFAULT_PROXY_REALM: &str = "OpenPlan Browser Proxy";
 
 /// Validates that a `RemoteProxyConfig` names a strict loopback IP literal (`127.0.0.1` / `::1`,
 /// never a hostname like `localhost`), non-zero port, and non-empty Basic credentials.
@@ -76,7 +76,7 @@ pub(super) fn apply_context_prefs(
     // 2 == NETWORK_PREDICTION_NEVER in Chromium's PrefService (supersedes `dns_prefetching.enabled`).
     let pred_ok = set_and_verify_int_pref(ctx, "net.network_prediction_options", 2);
     let quic_ok = set_and_verify_bool_pref(ctx, "net.quic_allowed", false);
-    if std::env::var_os("OPENCODE_BROWSER_ENGINE_TRACE").is_some() {
+    if std::env::var_os("OPENPLAN_BROWSER_ENGINE_TRACE").is_some() {
         eprintln!(
             "context_prefs: proxy_ok={ok} webrtc.ip_handling_policy={webrtc_ok} net.network_prediction_options={pred_ok} net.quic_allowed={quic_ok}"
         );
@@ -178,7 +178,7 @@ fn set_and_verify_pref(
 fn pref_settable(ctx: &RequestContext, key: &CefString, name: &str) -> bool {
     // Debug builds only: stands in for a policy-locked pref in the policy proof.
     #[cfg(debug_assertions)]
-    if std::env::var("OPENCODE_BROWSER_DEBUG_READONLY_PREFS").is_ok_and(|v| v.split(',').any(|n| n == name)) {
+    if std::env::var("OPENPLAN_BROWSER_DEBUG_READONLY_PREFS").is_ok_and(|v| v.split(',').any(|n| n == name)) {
         return false;
     }
     #[cfg(not(debug_assertions))]

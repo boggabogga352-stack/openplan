@@ -1,4 +1,4 @@
-//! Standalone `OpenCode Browser Engine` CEF 156 sidecar daemon.
+//! Standalone `OpenPlan Browser Engine` CEF 156 sidecar daemon.
 //!
 //! Listens on a private Unix domain socket (AF_UNIX on Windows too), streams GPU frames (2x
 //! Retina `IOSurface`s over Mach ports on macOS, D3D11 shared textures on Windows), survives UI
@@ -253,7 +253,7 @@ impl Presence {
 }
 
 /// Windows CEF bootstrap entry point (`include/cef_sandbox_win.h::RunWinMain`): invoked by
-/// CEF's `bootstrap.exe` (renamed to `opencode-browser-engine.exe`) for both the browser process
+/// CEF's `bootstrap.exe` (renamed to `openplan-browser-engine.exe`) for both the browser process
 /// and every sandboxed subprocess (renderer, GPU, utility). Subprocesses MUST execute and return
 /// from `cef::execute_process` immediately without touching files, sockets, pipes, or D3D11.
 #[cfg(windows)]
@@ -283,7 +283,7 @@ pub unsafe extern "C" fn RunWinMain(
 }
 
 /// Runs `f` inside a fresh macOS Objective-C autorelease pool so autoreleased AppKit objects
-/// (including synthetic `NSEvent`s returned by `-[OpenCodeCefApplication currentEvent]`) drain
+/// (including synthetic `NSEvent`s returned by `-[OpenPlanCefApplication currentEvent]`) drain
 /// promptly instead of accumulating on the main thread across sustained IPC input.
 #[cfg(target_os = "macos")]
 #[inline]
@@ -297,7 +297,7 @@ fn in_autorelease_pool<T>(f: impl FnOnce() -> T) -> T {
     f()
 }
 
-/// Runs `f` with synthetic macOS `-[OpenCodeCefApplication currentEvent]` enabled while outside
+/// Runs `f` with synthetic macOS `-[OpenPlanCefApplication currentEvent]` enabled while outside
 /// AppKit's `sendEvent:` and drained in an inner autorelease pool; no-op on other platforms.
 #[cfg(target_os = "macos")]
 pub(crate) use mac_app::with_synthetic_current_event;
@@ -475,7 +475,7 @@ fn run_browser_inner(
         main_args_override,
     );
     context::lockdown_global_native_messaging();
-    let menu_storage_dir = _cef.download_roots().profile.join("opencode-ext-menus");
+    let menu_storage_dir = _cef.download_roots().profile.join("openplan-ext-menus");
     let ext_host = ext_pipe_bundle.map(|(pipe, rx_in, wake)| {
         pipe.mark_adopted_by_cef();
         extensions::ExtensionHost::new(

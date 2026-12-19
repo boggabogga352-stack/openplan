@@ -22,8 +22,8 @@
 //!
 //! R replays, S sends now, F fails the start and goes back.
 
-use opencode_kit::client::Incoming;
-use opencode_kit::model::{Message, SessionInfo};
+use openplan_kit::client::Incoming;
+use openplan_kit::model::{Message, SessionInfo};
 use rune::{El, Play, Tx};
 use serde_json::json;
 
@@ -173,7 +173,7 @@ fn deliver_step_started_partial_page(s: &mut App, tx: &mut Tx) {
         "cursor": { "next": "cur_1" }
     });
     let Ok(bytes) = serde_json::to_vec(&payload) else { return };
-    let Ok(wire) = opencode_kit::model::parse_wire_page(&bytes) else { return };
+    let Ok(wire) = openplan_kit::model::parse_wire_page(&bytes) else { return };
     let asked = crate::session_pages::LATEST;
     let cursor = crate::session_pages::effective_next_cursor(wire.next_cursor, wire.stubs.len(), asked, false);
     let page = crate::session_pages::Page {
@@ -220,7 +220,7 @@ fn fail(s: &mut App, tx: &mut Tx) {
         Incoming::SendFailed {
             session: id,
             id: prompt,
-            error: opencode_kit::wire_error::WireError::new("POST", "/api/session", opencode_kit::wire_error::WireKind::Unreachable("Connection refused".into())),
+            error: openplan_kit::wire_error::WireError::new("POST", "/api/session", openplan_kit::wire_error::WireKind::Unreachable("Connection refused".into())),
         },
         tx,
     );
@@ -253,8 +253,8 @@ fn start_scene(s: &mut App, worktree: bool) {
         _ => String::new(),
     };
     let (id, prompt) = ("ses_zzzzstartscene".to_owned(), "msg_zzzzstartscene".to_owned());
-    s.sessions.insert(0, SessionInfo { id: id.as_str().into(), directory: opencode_kit::model::intern_directory(&directory), ..Default::default() });
-    s.transcripts.insert(id.clone(), opencode_kit::model::Transcript::new(id.clone(), vec![Message::User { id: prompt.clone(), text: TEXT.into() }]));
+    s.sessions.insert(0, SessionInfo { id: id.as_str().into(), directory: openplan_kit::model::intern_directory(&directory), ..Default::default() });
+    s.transcripts.insert(id.clone(), openplan_kit::model::Transcript::new(id.clone(), vec![Message::User { id: prompt.clone(), text: TEXT.into() }]));
     *s.route = Route::here(id.clone());
     let start = if worktree {
         super::machine::Start::Worktree { attempt: rune::machine::Attempt(1), draft: None, project_directory: directory, held: super::machine::Held { id: prompt }, due: f64::INFINITY }

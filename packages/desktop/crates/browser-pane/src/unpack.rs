@@ -1,6 +1,6 @@
 //! Unpacks the engine archive as it arrives via the shared `tar-zst` crate under
 //! `Policy::strict_bundle`: zstd (at most an 8 MiB window) around a strict POSIX `ustar` archive
-//! of plain files under `OpenCode Browser Engine/`. Any other entry (a link, a device, extended
+//! of plain files under `OpenPlan Browser Engine/`. Any other entry (a link, a device, extended
 //! headers, or an absolute / `..` / non-portable path) fails the install, so an archive can only
 //! ever write inside the folder it unpacks into.
 
@@ -59,14 +59,14 @@ mod fault {
 
     pub(super) fn memory() -> Result<(), super::UnpackError> {
         let on = *NO_MEMORY.get_or_init(|| {
-            std::env::var_os("OPENCODE_BROWSER_FAULT_NO_MEMORY").is_some_and(|v| v == "1")
+            std::env::var_os("OPENPLAN_BROWSER_FAULT_NO_MEMORY").is_some_and(|v| v == "1")
         });
         if on && !MEMORY.swap(true, Ordering::Relaxed) { Err(super::UnpackError::Memory) } else { Ok(()) }
     }
 
     pub(super) fn write() -> std::io::Result<()> {
         let fail_at = *DISK_FULL.get_or_init(|| {
-            std::env::var_os("OPENCODE_BROWSER_FAULT_DISK_FULL").and_then(|n| n.to_str()?.parse::<u64>().ok())
+            std::env::var_os("OPENPLAN_BROWSER_FAULT_DISK_FULL").and_then(|n| n.to_str()?.parse::<u64>().ok())
         });
         let Some(fail_at) = fail_at else {
             return Ok(());
@@ -95,7 +95,7 @@ impl UnpackError {
 
 /// Grants `ALL RESTRICTED APPLICATION PACKAGES` (`S-1-15-2-2`) and `ALL APPLICATION PACKAGES`
 /// (`S-1-15-2-1`) inherited read/execute (`(OI)(CI)(RX)`) strictly on the versioned Windows
-/// browser engine folder (`OpenCode Browser Engine/`) using handle-based Win32 security APIs
+/// browser engine folder (`OpenPlan Browser Engine/`) using handle-based Win32 security APIs
 /// (`CreateFileW` with `FILE_FLAG_OPEN_REPARSE_POINT` + `GetSecurityInfo` + `SetSecurityInfo`).
 #[cfg(windows)]
 #[allow(unsafe_code)]
@@ -206,7 +206,7 @@ pub(crate) fn grant_sandbox_rx(dir: &Path) -> std::io::Result<()> {
     let (ro_handle, _) = open_no_reparse(dir, READ_CONTROL.0, Some(true))?;
     // Guardrail: never touch a folder that isn't an engine bundle or CEF runtime directory.
     let _ = open_no_reparse(&dir.join("libcef.dll"), READ_CONTROL.0, Some(false))?;
-    if open_no_reparse(&dir.join("opencode-browser-engine.exe"), READ_CONTROL.0, Some(false)).is_err() {
+    if open_no_reparse(&dir.join("openplan-browser-engine.exe"), READ_CONTROL.0, Some(false)).is_err() {
         let _ = open_no_reparse(&dir.join("dxcompiler.dll"), READ_CONTROL.0, Some(false))?;
     }
     let mut fs_flags = 0u32;

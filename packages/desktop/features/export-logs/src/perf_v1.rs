@@ -1,6 +1,6 @@
 //! Snapshot-based performance export (`perf/rune-perf-v1.json`) for `Export Logs`.
 //!
-//! Synthesizes an `opencode.export.perf-lite.v1` snapshot aligned with `rune.perf.v1`
+//! Synthesizes an `openplan.export.perf-lite.v1` snapshot aligned with `rune.perf.v1`
 //! (`PerfAction::ExportTrace` in `shell/perf/export.rs`), populated even when the Perf Panel was
 //! never opened: live `procwatch::usage()` / `heap()`, `rune_perf_monitor::gauge_breakdown()`,
 //! `WindowHandle` residency + `layerPools`, and (when observed) rolling latency quantiles,
@@ -23,11 +23,11 @@ use super::perf_export::{
     build_perf_json_with, fast_paths_json, pose_telemetry_json, stage_name,
 };
 
-const PERF_LITE_SCHEMA_VERSION: &str = "opencode.export.perf-lite.v1";
+const PERF_LITE_SCHEMA_VERSION: &str = "openplan.export.perf-lite.v1";
 const MAX_SPIKES: usize = 16;
 
-/// Captures BOTH `perf.json` (`opencode.export.perf.v1`) and `perf/rune-perf-v1.json`
-/// (`opencode.export.perf-lite.v1`) on the UI thread with zero disk I/O and zero new perf sampling
+/// Captures BOTH `perf.json` (`openplan.export.perf.v1`) and `perf/rune-perf-v1.json`
+/// (`openplan.export.perf-lite.v1`) on the UI thread with zero disk I/O and zero new perf sampling
 /// leases.
 pub(super) fn build_perf_pair(
     host: &dyn ExportLogsHost,
@@ -121,7 +121,7 @@ fn build_meta_json(
     let display_hz = window.display_hz.filter(|hz| hz.is_finite());
 
     json!({
-        "app": match channel { "prod" => "opencode", "beta" => "opencode-rune", _ => "opencode-dev" },
+        "app": match channel { "prod" => "openplan", "beta" => "openplan-rune", _ => "openplan-dev" },
         "appVersion": build.version,
         "channel": channel,
         "os": std::env::consts::OS,
@@ -319,7 +319,7 @@ fn build_memory_json(
     if snap.plugins_vm_bytes > 0 {
         breakdown.insert("app.plugins.vm".into(), json!(snap.plugins_vm_bytes));
     }
-    let (sqlite_used, _) = opencode_storage::sqlite_memory();
+    let (sqlite_used, _) = openplan_storage::sqlite_memory();
     if let Ok(sqlite_bytes) = u64::try_from(sqlite_used)
         && sqlite_bytes > 0
     {

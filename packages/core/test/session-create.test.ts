@@ -4,41 +4,41 @@ import fs from "fs/promises"
 import path from "path"
 import { DateTime, Effect, Layer, Stream } from "effect"
 import { TestClock } from "effect/testing"
-import { Money } from "@opencode/schema/money"
-import { Shell } from "@opencode/schema/shell"
-import { Skill } from "@opencode/schema/skill"
-import { Agent } from "@opencode/core/agent"
+import { Money } from "@openplan/schema/money"
+import { Shell } from "@openplan/schema/shell"
+import { Skill } from "@openplan/schema/skill"
+import { Agent } from "@openplan/core/agent"
 import { and, asc, eq } from "drizzle-orm"
-import { Database } from "@opencode/core/database/database"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Hash } from "@opencode/util/hash"
-import { Bus } from "@opencode/core/bus"
-import { EventTable } from "@opencode/core/event/sql"
-import { Instructions } from "@opencode/core/instructions/index"
-import { Location } from "@opencode/core/location"
-import { Model } from "@opencode/core/model"
-import { Project } from "@opencode/core/project"
-import { ProjectTable } from "@opencode/core/project/sql"
-import { Provider } from "@opencode/core/provider"
-import { AbsolutePath, RelativePath } from "@opencode/core/schema"
-import { Automation } from "@opencode/schema/automation"
-import { AutomationTable } from "@opencode/core/automation/sql"
-import { Session } from "@opencode/core/session"
-import { SessionMessage } from "@opencode/core/session/message"
-import { SessionProjector } from "@opencode/core/session/projector"
-import { SessionExecution } from "@opencode/core/session/execution"
-import { SessionInbox } from "@opencode/core/session/inbox"
-import { InstructionEntry } from "@opencode/core/session/instruction-entry"
-import { SessionEvent } from "@opencode/core/session/event"
-import { SessionTable } from "@opencode/core/session/sql"
-import { SessionStore } from "@opencode/core/session/store"
-import { SessionTransfer } from "@opencode/core/session/transfer"
-import { Workspace } from "@opencode/core/workspace"
-import { Environments } from "@opencode/core/environments"
+import { Database } from "@openplan/core/database/database"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { LayerNode } from "@openplan/util/effect/layer-node"
+import { Hash } from "@openplan/util/hash"
+import { Bus } from "@openplan/core/bus"
+import { EventTable } from "@openplan/core/event/sql"
+import { Instructions } from "@openplan/core/instructions/index"
+import { Location } from "@openplan/core/location"
+import { Model } from "@openplan/core/model"
+import { Project } from "@openplan/core/project"
+import { ProjectTable } from "@openplan/core/project/sql"
+import { Provider } from "@openplan/core/provider"
+import { AbsolutePath, RelativePath } from "@openplan/core/schema"
+import { Automation } from "@openplan/schema/automation"
+import { AutomationTable } from "@openplan/core/automation/sql"
+import { Session } from "@openplan/core/session"
+import { SessionMessage } from "@openplan/core/session/message"
+import { SessionProjector } from "@openplan/core/session/projector"
+import { SessionExecution } from "@openplan/core/session/execution"
+import { SessionInbox } from "@openplan/core/session/inbox"
+import { InstructionEntry } from "@openplan/core/session/instruction-entry"
+import { SessionEvent } from "@openplan/core/session/event"
+import { SessionTable } from "@openplan/core/session/sql"
+import { SessionStore } from "@openplan/core/session/store"
+import { SessionTransfer } from "@openplan/core/session/transfer"
+import { Workspace } from "@openplan/core/workspace"
+import { Environments } from "@openplan/core/environments"
 import { Expected } from "./lib/session-message"
 import { testEffect } from "./lib/effect"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
+import { LocationServiceMap } from "@openplan/core/location-service-map"
 import { initGit } from "./fixture/git"
 import { countingSpawner } from "./fixture/spawn"
 import { offlineModels } from "./fixture/models"
@@ -46,7 +46,7 @@ import { promptLocationNode } from "./fixture/prompt-location"
 import { globalProjectNode } from "./lib/project"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { makeDurableObjectStorage } from "./fixture/durable-object-storage"
-import { sqliteLayer } from "@opencode/core/database/sqlite.workerd"
+import { sqliteLayer } from "@openplan/core/database/sqlite.workerd"
 
 const it = testEffect(
   AppNodeBuilder.build(
@@ -182,7 +182,7 @@ describe("Session.create", () => {
         const clone = AbsolutePath.make(path.join(directory, "other-clone"))
         yield* Effect.promise(async () => {
           await $`git init -q ${main}`.cwd(directory)
-          await $`git -c user.name=Test -c user.email=test@opencode.test -c commit.gpgsign=false commit --allow-empty -qm root`
+          await $`git -c user.name=Test -c user.email=test@openplan.test -c commit.gpgsign=false commit --allow-empty -qm root`
             .cwd(main)
             .quiet()
           await $`git remote add origin git@github.com:owner/repo.git`.cwd(main)
@@ -572,7 +572,7 @@ describe("Session.create", () => {
 
         expect(child).toMatchObject({ parentID: parent.id, location: ref })
 
-        // Removed outside opencode, so the parent still points at it.
+        // Removed outside openplan, so the parent still points at it.
         yield* Effect.promise(() => fs.rm(worktree, { recursive: true, force: true }))
         expect(yield* Effect.flip(session.create({ parentID: parent.id, title: "orphan" }))).toEqual(
           new Session.FolderNotFoundError({ directory: worktree }),
@@ -1241,12 +1241,12 @@ describe("Session.create", () => {
         const created = yield* session.create({
           location: Location.Ref.make({ directory: AbsolutePath.make(directory) }),
         })
-        yield* session.environment({ sessionID: created.id, variables: { OPENCODE_SESSION_ENV_TEST: "attached" } })
+        yield* session.environment({ sessionID: created.id, variables: { OPENPLAN_SESSION_ENV_TEST: "attached" } })
 
         const command =
           process.platform === "win32"
-            ? "[Console]::Out.Write($env:OPENCODE_SESSION_ENV_TEST)"
-            : 'printf %s "$OPENCODE_SESSION_ENV_TEST"'
+            ? "[Console]::Out.Write($env:OPENPLAN_SESSION_ENV_TEST)"
+            : 'printf %s "$OPENPLAN_SESSION_ENV_TEST"'
         yield* session.shell({ sessionID: created.id, command })
 
         const messages = yield* session.messages({ sessionID: created.id, order: "asc" })

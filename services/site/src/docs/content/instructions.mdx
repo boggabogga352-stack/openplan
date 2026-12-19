@@ -1,9 +1,9 @@
 ---
 title: "Instructions"
-description: "Give OpenCode persistent project guidance with AGENTS.md files, and see where they apply, the order they load in, and how the CLAUDE.md fallback works."
+description: "Give OpenPlan persistent project guidance with AGENTS.md files, and see where they apply, the order they load in, and how the CLAUDE.md fallback works."
 ---
 
-Add an `AGENTS.md` file to give OpenCode persistent project guidance. Use it for build commands, architecture notes, code conventions, and verification requirements.
+Add an `AGENTS.md` file to give OpenPlan persistent project guidance. Use it for build commands, architecture notes, code conventions, and verification requirements.
 
 ```md title="AGENTS.md"
 # Project instructions
@@ -17,10 +17,10 @@ Commit project instruction files so everyone working in the repository receives 
 
 ## Scope
 
-Place `AGENTS.md` in the directory where its guidance should apply. OpenCode loads the global file followed by every `AGENTS.md` from the current workspace directory toward the home directory. For workspaces outside the home directory, it stops at the project root.
+Place `AGENTS.md` in the directory where its guidance should apply. OpenPlan loads the global file followed by every `AGENTS.md` from the current workspace directory toward the home directory. For workspaces outside the home directory, it stops at the project root.
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 ~/code/my-project/AGENTS.md
 ~/code/my-project/packages/AGENTS.md
 ~/code/my-project/packages/web/AGENTS.md  ← current workspace
@@ -29,25 +29,25 @@ Place `AGENTS.md` in the directory where its guidance should apply. OpenCode loa
 In this example, all four files are loaded. They are combined in this order:
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 packages/web/AGENTS.md
 packages/AGENTS.md
 AGENTS.md
 ```
 
-Keep guidance that applies everywhere in the global file. Put repository-wide guidance at the project root and more specific guidance closer to the code it covers. OpenCode combines the files and does not resolve conflicts between them.
+Keep guidance that applies everywhere in the global file. Put repository-wide guidance at the project root and more specific guidance closer to the code it covers. OpenPlan combines the files and does not resolve conflicts between them.
 
-If the workspace is outside the project root, only the global file is loaded. Set `OPENCODE_DISABLE_PROJECT_CONFIG=1` to skip project `AGENTS.md` discovery without disabling the global file.
+If the workspace is outside the project root, only the global file is loaded. Set `OPENPLAN_DISABLE_PROJECT_CONFIG=1` to skip project `AGENTS.md` discovery without disabling the global file.
 
 ### CLAUDE.md fallback
 
-In any directory without an `AGENTS.md`, OpenCode reads `CLAUDE.md` instead. Without a global
-`~/.config/opencode/AGENTS.md`, it reads `~/.claude/CLAUDE.md`. A directory's `AGENTS.md` always wins over its
+In any directory without an `AGENTS.md`, OpenPlan reads `CLAUDE.md` instead. Without a global
+`~/.config/openplan/AGENTS.md`, it reads `~/.claude/CLAUDE.md`. A directory's `AGENTS.md` always wins over its
 `CLAUDE.md`, so a symlink between the two loads once.
 
-Set `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` to skip every `CLAUDE.md`, or `OPENCODE_DISABLE_CLAUDE_CODE=1` to also skip
+Set `OPENPLAN_DISABLE_CLAUDE_CODE_PROMPT=1` to skip every `CLAUDE.md`, or `OPENPLAN_DISABLE_CLAUDE_CODE=1` to also skip
 `.claude` skills. The server reads both when it starts. For the background service, persist them with
-`opencode service set env` and run `opencode service restart`.
+`openplan service set env` and run `openplan service restart`.
 
 ## Discovery
 
@@ -69,7 +69,7 @@ Edits to a nested file are not detected automatically after it loads. Start a ne
 
 ## Ordering
 
-The selected agent or provider system prompt is sent first. OpenCode then assembles initial instructions in this order:
+The selected agent or provider system prompt is sent first. OpenPlan then assembles initial instructions in this order:
 
 ```text
 1. Agent or provider system prompt
@@ -90,7 +90,7 @@ Edit a global or upward-discovered `AGENTS.md` while a session is running to upd
 $ printf '\n- Run the integration suite before committing.\n' >> AGENTS.md
 ```
 
-Before the next model request, OpenCode detects the change and adds an instruction update before delivering pending input:
+Before the next model request, OpenPlan detects the change and adds an instruction update before delivering pending input:
 
 ```text
 AGENTS.md changes
@@ -109,13 +109,13 @@ Instruction values remain privileged. Clients can see which sources changed, but
 
 Use the `instructions` array to add files, glob patterns, or HTTP(S) URLs alongside discovered `AGENTS.md` files:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "instructions": [
     "CONTRIBUTING.md",
     "docs/guidelines/*.md",
-    "~/rules/opencode.md",
+    "~/rules/openplan.md",
     "https://example.com/instructions.md",
   ],
 }
@@ -132,8 +132,8 @@ Configured instructions load after `AGENTS.md` files, in the order they are list
 
 - Local files update like `AGENTS.md` when they change. New files matching a glob load on the next config change.
 - Missing files are skipped. A URL that cannot be fetched is skipped, or keeps its last fetched content.
-- With `OPENCODE_DISABLE_PROJECT_CONFIG=1`, or when the workspace is outside the project, relative entries resolve against the global config directory.
+- With `OPENPLAN_DISABLE_PROJECT_CONFIG=1`, or when the workspace is outside the project, relative entries resolve against the global config directory.
 
-A connected [OpenCode Console](/console) workspace can also share instructions.
+A connected [OpenPlan Console](/console) workspace can also share instructions.
 
 See [Config](/config) for configuration locations and precedence.

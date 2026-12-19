@@ -4,8 +4,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use common::*;
 use futures_util::FutureExt;
-use opencode_api::generated::*;
-use opencode_store::{Data, Options, PendingStatus, Prompt, SessionStatus};
+use openplan_api::generated::*;
+use openplan_store::{Data, Options, PendingStatus, Prompt, SessionStatus};
 use serde_json::{Value, json};
 
 const SESSION: &str = "ses_pending";

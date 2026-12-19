@@ -1,5 +1,5 @@
 import { Effect, Schema, SchemaIssue } from "effect"
-import type { Content } from "@opencode/schema/tool"
+import type { Content } from "@openplan/schema/tool"
 import type { StandardJSONSchemaV1, StandardSchemaV1 } from "@standard-schema/spec"
 import { ToolFailure } from "./schema/errors.js"
 import type { ToolCallPart } from "./schema/messages.js"
@@ -63,7 +63,7 @@ export type ToolExecute<Input extends ToolInput, Success extends ToolOutputSchem
   context: ToolExecuteContext,
 ) => Effect.Effect<ToolOutputValue<Success>, ToolFailure>
 
-/** What `execute` does in a `tool` from `@opencode/ai`: returns a value or a Promise, and throws to fail. */
+/** What `execute` does in a `tool` from `@openplan/ai`: returns a value or a Promise, and throws to fail. */
 export type PromiseToolExecute<Input extends ToolInput, Success extends ToolOutputSchema> = (
   input: ToolInputType<Input>,
   context: ToolExecuteContext & { readonly signal: AbortSignal },
@@ -136,7 +136,7 @@ export interface Tool<
   readonly async?: boolean
 }
 
-/** A tool from `@opencode/ai`: its `execute` returns a value or a Promise. */
+/** A tool from `@openplan/ai`: its `execute` returns a value or a Promise. */
 export type PromiseTool<
   Input extends ToolInput = any, // as in `Tool`
   Success extends ToolOutputSchema = any,
@@ -167,7 +167,7 @@ export type ExecutableTool<
   readonly execute: Execute
 }
 
-/** A tool from `@opencode/ai` with an `execute` handler. */
+/** A tool from `@openplan/ai` with an `execute` handler. */
 export type PromiseExecutableTool<
   Input extends ToolInput = any, // as in `Tool`
   Success extends ToolOutputSchema = any,
@@ -198,7 +198,7 @@ export type ToolOptions<
   readonly toModelOutput?: ToolToModelOutput<Input, Success>
 } & { readonly output?: Input extends ToolOutputSchema ? Success : JsonSchema }
 
-/** Options for `tool` from `@opencode/ai`, whose `execute` returns a value or a Promise. */
+/** Options for `tool` from `@openplan/ai`, whose `execute` returns a value or a Promise. */
 export type PromiseToolOptions<
   Input extends ToolInput,
   Success extends ToolOutputSchema,

@@ -2,8 +2,8 @@
 //! at a time, a file found stays found, and a check that fails without an answer is retried after a delay that
 //! doubles up to a minute.
 
-use opencode_api::generated::{FileListInput, FileNotFoundError, FileSystemEntryType, LocationQueryInput, LocationRef};
-use opencode_util::path::Flavor;
+use openplan_api::generated::{FileListInput, FileNotFoundError, FileSystemEntryType, LocationQueryInput, LocationRef};
+use openplan_util::path::Flavor;
 
 use super::model::location_path;
 use crate::prelude::*;
@@ -145,7 +145,7 @@ fn finish(tui: &Rc<Tui>, file: String, location: LocationRef, result: Result<boo
 /// `serverFileExists`: a local server's file is checked here; a remote server is asked for a listing of its
 /// directory, and only inside `location`, the only place this terminal could read it from.
 pub(super) async fn server_file_exists(
-    client: opencode_api::client::Client,
+    client: openplan_api::client::Client,
     file: String,
     location: LocationRef,
     local: bool,

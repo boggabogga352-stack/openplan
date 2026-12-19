@@ -122,7 +122,7 @@ const CODE_SNIPPETS: Record<(typeof LANGUAGES)[number], string[]> = {
 
 /** Returns the default cache path for the generated busy fixture outside the repository. */
 export function defaultBusyFixturePath(): string {
-  const cacheDir = process.env.OPENCODE_PERF_CACHE ?? join(tmpdir(), "opencode-rune-perf")
+  const cacheDir = process.env.OPENPLAN_PERF_CACHE ?? join(tmpdir(), "openplan-rune-perf")
   return join(cacheDir, "busy-fixture.json")
 }
 
@@ -183,7 +183,7 @@ function normalizeOptions(options: BusyFixtureOptions): NormalizedOptions {
 }
 
 function resolveBaseFixturePath(explicit?: string): string {
-  const candidate = explicit ?? process.env.OPENCODE_PERF_BASE_FIXTURE ?? DEFAULT_BASE_FIXTURE
+  const candidate = explicit ?? process.env.OPENPLAN_PERF_BASE_FIXTURE ?? DEFAULT_BASE_FIXTURE
   const resolved = resolve(candidate)
   if (!existsSync(resolved)) throw new Error(`base fixture not found: ${resolved}`)
   return resolved

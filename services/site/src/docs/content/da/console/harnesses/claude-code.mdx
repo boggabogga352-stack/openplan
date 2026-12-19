@@ -7,12 +7,12 @@ Claude Code bruger Anthropic Messages API. Konfigurer Claude Code til at bruge C
 
 <Callout>
   [Console CLI](/console/harnesses#console-cli) opsætter Claude Code med én kommando, inklusive arbejdsområdets
-  politikker, MCP-servere, skills og instruktioner. Kør `npx @opencode/console setup claude-code`. Trinene nedenfor opsætter det
+  politikker, MCP-servere, skills og instruktioner. Kør `npx @openplan/console setup claude-code`. Trinene nedenfor opsætter det
   manuelt.
 </Callout>
 
 ```bash
-export ANTHROPIC_BASE_URL="https://opencode.ai/inference/anthropic"
+export ANTHROPIC_BASE_URL="https://openplan.ai/inference/anthropic"
 export ANTHROPIC_AUTH_TOKEN="oc_sk_..."
 claude --model claude-sonnet-5-5
 ```
@@ -27,7 +27,7 @@ til Console-modeller, så `/model` og baggrundsopgaver bruger dem.
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
@@ -50,7 +50,7 @@ Brug Gos base URL og en nøgle fra et arbejdsområde med et [Go](/console/go)-ab
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/go/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/go/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "minimax-m3",
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-5-5"
@@ -72,7 +72,7 @@ claude --model gpt-6.1-sol
 Tilføj [Console MCP](/console/harnesses#console-mcp)-serveren for alle dine projekter.
 
 ```bash
-claude mcp add --transport http --scope user opencode-console https://opencode.ai/console/mcp
+claude mcp add --transport http --scope user openplan-console https://openplan.ai/console/mcp
 ```
 
-Kør `/mcp` i Claude Code, vælg `opencode-console`, og log ind i browseren.
+Kør `/mcp` i Claude Code, vælg `openplan-console`, og log ind i browseren.

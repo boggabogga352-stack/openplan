@@ -22,7 +22,7 @@ function drawnText(draft: NonNullable<ReturnType<typeof modelSpeedCard>>, option
       return true
     },
   }) as unknown as CanvasRenderingContext2D
-  drawShareCard(ctx, { ...draft, updatedAt: null, url: "opencode.ai/data" }, { ...defaultShareOptions, ...options }, 99)
+  drawShareCard(ctx, { ...draft, updatedAt: null, url: "openplan.ai/data" }, { ...defaultShareOptions, ...options }, 99)
   return texts
 }
 

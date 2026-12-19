@@ -3,7 +3,7 @@
 // `viewport-preset-menu.tsx`, and `viewport-controls.tsx`.
 // Uses existing bounds-checked `BrowserTab.SetViewport` (`HostMsg::Emulate`, #245).
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 
 const QUICK_PRESETS = [
     { id: "galaxy-s26", width: 360, height: 780, profile: "phone" },

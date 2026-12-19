@@ -1,5 +1,5 @@
 //! Staged plugin boot, on-demand deferred adoption, `wasm32` single-flight pacing, and parent
-//! plugin-root watching for OpenCode (Rune), decoupled behind [`host::PluginBootHost`].
+//! plugin-root watching for OpenPlan (Rune), decoupled behind [`host::PluginBootHost`].
 //!
 //! - [`host`]: object-safe [`host::PluginBootHost`] boundary and pure-data DTOs (`ReadMode`,
 //!   `PluginLifeKind`, `PluginEntry`, `PluginVisit`, `FirstScreenPlan`, `AppHalfStamp`,

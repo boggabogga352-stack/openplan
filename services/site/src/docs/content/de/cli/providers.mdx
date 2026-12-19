@@ -33,21 +33,21 @@ Nutze `auth login` für dieselben Anbietermethoden, ohne die TUI zu öffnen. Ohn
 interaktiven Anbieter-Picker.
 
 ```bash
-opencode auth login
+openplan auth login
 ```
 
 Übergib eine Integrations-ID oder einen Namen, um den ersten Picker zu überspringen. Nutze `--method key`, um die
 Eingabe eines API-Schlüssels ausdrücklich zu wählen.
 
 ```bash
-opencode auth login anthropic --method key
+openplan auth login anthropic --method key
 ```
 
 Methoden-IDs sind anbieterspezifisch. Führe den Befehl ohne `--method` aus, um die verfügbaren Methoden zu sehen, wenn
 ein Anbieter mehr als eine hat.
 
 ```bash
-opencode auth login openai
+openplan auth login openai
 ```
 
 Die Eingabe eines API-Schlüssels und Anbieterformulare erfordern ein interaktives Terminal. OAuth-Methoden, die dich
@@ -55,7 +55,7 @@ bitten, einen Autorisierungscode einzufügen, erfordern ebenfalls eines.
 
 ## Methoden
 
-OpenCode erhält Anbieter-Zugangsdaten über vier Integrationsmethoden:
+OpenPlan erhält Anbieter-Zugangsdaten über vier Integrationsmethoden:
 
 | Methode | Verhalten |
 | --- | --- |
@@ -73,15 +73,15 @@ Setze die unterstützte Umgebungsvariable eines Anbieters im Serverprozess, der 
 einmaligen privaten Server übergib sie beim Start im Standalone-Modus.
 
 ```bash
-ANTHROPIC_API_KEY=sk-ant-... opencode --standalone
+ANTHROPIC_API_KEY=sk-ant-... openplan --standalone
 ```
 
 Für den gemeinsamen Hintergrundserver füge die Variable seiner verwalteten Umgebung hinzu. Das stoppt einen laufenden
-Dienst; der nächste OpenCode-Befehl startet ihn mit dem neuen Wert.
+Dienst; der nächste OpenPlan-Befehl startet ihn mit dem neuen Wert.
 
 ```bash
-opencode service set env ANTHROPIC_API_KEY sk-ant-...
-opencode auth list
+openplan service set env ANTHROPIC_API_KEY sk-ant-...
+openplan auth list
 ```
 
 Umgebungsverbindungen erscheinen in `auth list` mit dem Typ `environment`. Sie sind keine Konten: `auth logout` kann
@@ -89,8 +89,8 @@ sie nicht entfernen, hebe die Variable also auf, um die Verbindung zu trennen. E
 einer Umgebungsverbindung für dieselbe Integration.
 
 ```bash
-opencode auth list
-opencode service unset env ANTHROPIC_API_KEY
+openplan auth list
+openplan service unset env ANTHROPIC_API_KEY
 ```
 
 Manche Anbieter suchen Zugangsdaten auch über ihre eigene Standardkette, statt einen API-Schlüssel aus einer
@@ -105,7 +105,7 @@ Umgebungsvariable zu lesen:
 
 ```bash
 gcloud auth application-default login
-GOOGLE_CLOUD_PROJECT=my-project opencode
+GOOGLE_CLOUD_PROJECT=my-project openplan
 ```
 
 Siehe [Anbieter](/providers) für anbieterspezifische und serverseitige Einrichtung.
@@ -116,15 +116,15 @@ Jede erfolgreiche Anmeldung per API-Schlüssel, OAuth oder Befehl erstellt ein g
 wird aktiv; wechsle das aktive Konto über seine Bezeichnung oder Credential-ID.
 
 ```bash
-opencode auth list
-opencode auth switch anthropic work
+openplan auth list
+openplan auth switch anthropic work
 ```
 
 Entferne ein gespeichertes Konto mit `auth logout`. Beide Befehle öffnen Picker, wenn ihre Argumente fehlen. Ohne
 interaktives Terminal übergib sowohl die Integration als auch das Label oder die Credential-ID des Kontos.
 
 ```bash
-opencode auth logout anthropic work
+openplan auth logout anthropic work
 ```
 
 In der TUI bietet `/connect` dieselben Operationen zum Hinzufügen, Aktivieren, Umbenennen und Löschen gespeicherter
@@ -136,13 +136,13 @@ Gespeicherte API-Schlüssel und OAuth-Tokens liegen in der SQLite-Datenbank des 
 Pfad seiner Datenbank aus:
 
 ```bash
-opencode debug paths db
+openplan debug paths db
 ```
 
-Der übliche Release-Pfad ist `~/.local/share/opencode/opencode.db`; `XDG_DATA_HOME`, der Release-Kanal und `OPENCODE_DB`
+Der übliche Release-Pfad ist `~/.local/share/openplan/openplan.db`; `XDG_DATA_HOME`, der Release-Kanal und `OPENPLAN_DB`
 können ihn ändern. Bearbeite die Datenbank nicht, um Zugangsdaten zu verwalten; nutze `/connect` oder die
 `auth`-Befehle.
 
-V2 importiert unterstützte Zugangsdaten aus der alten `auth.json` im OpenCode-Datenverzeichnis während seiner
+V2 importiert unterstützte Zugangsdaten aus der alten `auth.json` im OpenPlan-Datenverzeichnis während seiner
 Datenbankmigration. Neue und aktualisierte Zugangsdaten werden in SQLite gespeichert und nicht in diese Datei
 zurückgeschrieben.

@@ -1,7 +1,7 @@
 export * as ProviderRefresh from "./refresh.js"
 
 import { Context, Duration, Effect, Equal, Fiber, FiberHandle, Layer, Scope, Semaphore, Stream } from "effect"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { makeLocationNode } from "@openplan/util/effect/app-node"
 import { Bus } from "../../bus.js"
 import { Credential } from "../../credential.js"
 import { IntegrationConnection } from "../../integration/connection.js"
@@ -24,7 +24,7 @@ export interface Interface {
   readonly request: (integrationID: string) => Effect.Effect<void>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/ProviderRefresh") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/ProviderRefresh") {}
 
 const layer = Layer.effect(
   Service,

@@ -122,15 +122,15 @@ function status(state, name, probingAddable) {
     if (!probe.hasBash || !probe.hasCurl) {
         return { label: { key: "onboarding.distroStatus.missingTools" }, tone: "warning" };
     }
-    const check = hasOwn(state.opencodeChecks, name) ? state.opencodeChecks[name] : null;
+    const check = hasOwn(state.openplanChecks, name) ? state.openplanChecks[name] : null;
     if (!check) {
         return probing ? checking() : null;
     }
     if (!check.resolvedPath) {
-        return { label: { key: "onboarding.distroStatus.opencodeMissing" }, tone: "warning" };
+        return { label: { key: "onboarding.distroStatus.openplanMissing" }, tone: "warning" };
     }
     if (check.error) {
-        return { label: { key: "onboarding.installOpencode" }, tone: "warning" };
+        return { label: { key: "onboarding.installOpenplan" }, tone: "warning" };
     }
     return { label: { key: "onboarding.distroStatus.ready" }, tone: "success" };
 }
@@ -143,16 +143,16 @@ function settled(state, selected) {
     if ((installed && installed.version === 1) || !hasOwn(state.distroProbes, selected) || !state.distroProbes[selected]) {
         return false;
     }
-    return !ready(state, selected) || (hasOwn(state.opencodeChecks, selected) && state.opencodeChecks[selected] != null);
+    return !ready(state, selected) || (hasOwn(state.openplanChecks, selected) && state.openplanChecks[selected] != null);
 }
 
-function primary(state, selected, check, busy, installingOpencode, adding, probingAddable) {
+function primary(state, selected, check, busy, installingOpenplan, adding, probingAddable) {
     const isReady = selected !== null && state !== null && ready(state, selected);
     const probingSelected = probingAddable && !settled(state, selected);
     const job = selected && state ? state.distroJobs[selected] : null;
-    const probingOpencode = probingSelected || (isReady && (check == null || job === "probing"));
-    const installing = job === "updating" || installingOpencode;
-    if (!isReady || probingOpencode) {
+    const probingOpenplan = probingSelected || (isReady && (check == null || job === "probing"));
+    const installing = job === "updating" || installingOpenplan;
+    if (!isReady || probingOpenplan) {
         return {
             variant: "contrast",
             label: probingSelected ? { key: "onboarding.distroStatus.checking" } : { key: "server.add" },
@@ -162,13 +162,13 @@ function primary(state, selected, check, busy, installingOpencode, adding, probi
             width: null,
         };
     }
-    const opencodeReady = check != null && check.resolvedPath != null && check.error == null;
-    if (!opencodeReady) {
+    const openplanReady = check != null && check.resolvedPath != null && check.error == null;
+    if (!openplanReady) {
         return {
             variant: "neutral",
-            label: installing ? { key: "onboarding.updatingOpencode" } : { key: "onboarding.installOpencode" },
+            label: installing ? { key: "onboarding.updatingOpenplan" } : { key: "onboarding.installOpenplan" },
             disabled: busy,
-            action: "install-opencode",
+            action: "install-openplan",
             loading: installing,
             width: 129,
         };
@@ -274,7 +274,7 @@ model.build = function build(state, dialog, search, probingAddable) {
         }
     }
     const selected = selectedDistro(dialog.selectedDistro, visibleInstalled, addable);
-    const check = selected && state && hasOwn(state.opencodeChecks, selected) ? state.opencodeChecks[selected] : null;
+    const check = selected && state && hasOwn(state.openplanChecks, selected) ? state.openplanChecks[selected] : null;
     const installableDistros = installable(visibleInstalled, visibleOnline);
     const filtered = filter(installableDistros, search);
     let target = dialog.catalogTarget ?? null;
@@ -290,10 +290,10 @@ model.build = function build(state, dialog, search, probingAddable) {
     const busyDialog =
         dialog.status === "main-running" || dialog.status === "catalog-installing" || dialog.status === "completed";
     const adding = (dialog.status === "main-running" && dialog.op.kind === "add-server") || dialog.status === "completed";
-    const installingOpencode =
+    const installingOpenplan =
         selected !== null &&
         dialog.status === "main-running" &&
-        dialog.op.kind === "install-opencode" &&
+        dialog.op.kind === "install-openplan" &&
         dialog.op.distro === selected;
     const working = (state !== null && dialogJobRunning(state)) || busyDialog;
     const statuses = {};
@@ -317,7 +317,7 @@ model.build = function build(state, dialog, search, probingAddable) {
         addable,
         selected,
         statuses,
-        primary: primary(state, selected, check, working, installingOpencode, adding, probingAddable),
+        primary: primary(state, selected, check, working, installingOpenplan, adding, probingAddable),
         installable: installableDistros,
         filtered,
         catalogTarget: target,
@@ -359,8 +359,8 @@ model.plan = function plan(state, view, busy, selected, addable) {
             distros.push(i.name);
             if (!hasOwn(state.distroProbes, i.name) || !state.distroProbes[i.name]) {
                 pending.push(`distro:${i.name}`);
-            } else if (ready(state, i.name) && (!hasOwn(state.opencodeChecks, i.name) || !state.opencodeChecks[i.name])) {
-                pending.push(`opencode:${i.name}`);
+            } else if (ready(state, i.name) && (!hasOwn(state.openplanChecks, i.name) || !state.openplanChecks[i.name])) {
+                pending.push(`openplan:${i.name}`);
             }
         }
     }
@@ -370,15 +370,15 @@ model.plan = function plan(state, view, busy, selected, addable) {
     return { kind: "addable", key: "addable:" + pending.join("|"), distros };
 };
 
-// A configured distro's row (`wslRowView`): its OpenCode version, its install or update button,
+// A configured distro's row (`wslRowView`): its OpenPlan version, its install or update button,
 // whether Retry start and Remove are offered.
 model.row = function row(state, distro) {
     const job = state && hasOwn(state.distroJobs, distro) ? state.distroJobs[distro] : null;
-    const check = state && hasOwn(state.opencodeChecks, distro) ? state.opencodeChecks[distro] : null;
+    const check = state && hasOwn(state.openplanChecks, distro) ? state.openplanChecks[distro] : null;
     let action = null;
     if (check) {
         if (!check.resolvedPath) {
-            action = "onboarding.installOpencode";
+            action = "onboarding.installOpenplan";
         }
     }
     let runtime = null;

@@ -4,7 +4,7 @@
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 use rune::machine::{Attempt, Effects, Seq};
 
@@ -171,7 +171,7 @@ impl App {
 }
 
 pub(crate) fn choices_failed(s: &mut App) {
-    crate::status_toast::say(s, opencode_i18n::t!("rune.send.failed"), opencode_i18n::t!("rune.send.choicesFailed"));
+    crate::status_toast::say(s, openplan_i18n::t!("rune.send.failed"), openplan_i18n::t!("rune.send.choicesFailed"));
 }
 
 /// Each frame: a held send goes through once the session has opened, or ends when its draft,

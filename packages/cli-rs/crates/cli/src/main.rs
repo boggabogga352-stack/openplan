@@ -15,14 +15,14 @@ mod wizard;
 #[cfg(test)]
 mod tests;
 
-use opencode_util::error;
+use openplan_util::error;
 use std::process::ExitCode;
 
 use parse::Outcome;
 
 fn main() -> ExitCode {
     // `mallopt` is MT-Unsafe, so the allocator is tuned before the log and signal threads start.
-    opencode_util::memory::tune();
+    openplan_util::memory::tune();
     env::apply_no_proxy();
     let resume_token = env::take_resume_token();
     // OpenSSH runs this binary as its askpass helper; that mode skips the CLI and its logs.
@@ -73,7 +73,7 @@ fn main() -> ExitCode {
         args = logged.as_str();
         "cli starting"
     );
-    if let Some(server) = opencode_util::bundle::server() {
+    if let Some(server) = openplan_util::bundle::server() {
         log::info!(path = server.display().to_string().as_str(); "bundled server");
     }
     let context = commands::Context { server: invocation.server.clone(), args, resume_token };
@@ -106,5 +106,5 @@ fn exit(result: error::Result<()>) -> ExitCode {
 #[allow(unsafe_code)]
 fn set_print_logs() {
     // SAFETY: no other thread runs yet; handlers start their runtimes after this.
-    unsafe { std::env::set_var("OPENCODE_PRINT_LOGS", "1") };
+    unsafe { std::env::set_var("OPENPLAN_PRINT_LOGS", "1") };
 }

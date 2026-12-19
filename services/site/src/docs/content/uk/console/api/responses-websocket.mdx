@@ -1,6 +1,6 @@
 ---
 title: "Responses WebSocket"
-description: "Виконуйте ходи OpenAI Responses через один WebSocket на OpenCode Models або Go, продовжуйте з previous_response_id і переривайте запущену відповідь."
+description: "Виконуйте ходи OpenAI Responses через один WebSocket на OpenPlan Models або Go, продовжуйте з previous_response_id і переривайте запущену відповідь."
 ---
 
 Responses WebSocket тримає одне з'єднання відкритим для розмови замість надсилання нового запиту HTTP на кожен хід.
@@ -8,15 +8,15 @@ Responses WebSocket тримає одне з'єднання відкритим �
 працюють так само, як на ендпоінті [OpenAI Responses](/console/api/inference#openai-responses). Контекст розмови не
 зберігається після закриття з'єднання.
 
-Використовуйте його з платною моделлю з [OpenCode Models](/console/models) або з підпискою [Go](/console/go) зі свого
-клієнта. Безкоштовні чат-моделі доступні лише в OpenCode.
+Використовуйте його з платною моделлю з [OpenPlan Models](/console/models) або з підпискою [Go](/console/go) зі свого
+клієнта. Безкоштовні чат-моделі доступні лише в OpenPlan.
 
 ## Ендпоінти
 
 | Моделі          | URL                                                  |
 | --------------- | ---------------------------------------------------- |
-| OpenCode Models | `wss://opencode.ai/inference/openai/v1/responses`    |
-| Go              | `wss://opencode.ai/inference/go/openai/v1/responses` |
+| OpenPlan Models | `wss://openplan.ai/inference/openai/v1/responses`    |
+| Go              | `wss://openplan.ai/inference/go/openai/v1/responses` |
 
 Обидва ендпоінти приймають ті самі кадри й заголовки. Використовуйте модель Go на URL-адресі Go. Дивіться
 [ендпоінти Go](/console/go#endpoints), щоб дізнатися ID моделей Go.
@@ -33,7 +33,7 @@ Responses WebSocket тримає одне з'єднання відкритим �
 
 ```text
 Authorization: Bearer oc_sk_...
-x-opencode-session: conversation-1
+x-openplan-session: conversation-1
 ```
 
 Шлюз використовує ID сесії, щоб підтримувати стабільну маршрутизацію й прив'язку кешу промптів для розмови. Це не
@@ -56,13 +56,13 @@ npm install ws
 ```js
 import WebSocket from "ws"
 
-const apiKey = process.env.OPENCODE_API_KEY
-if (!apiKey) throw new Error("Set OPENCODE_API_KEY before running this example.")
+const apiKey = process.env.OPENPLAN_API_KEY
+if (!apiKey) throw new Error("Set OPENPLAN_API_KEY before running this example.")
 
-const socket = new WebSocket("wss://opencode.ai/inference/openai/v1/responses", {
+const socket = new WebSocket("wss://openplan.ai/inference/openai/v1/responses", {
   headers: {
     Authorization: `Bearer ${apiKey}`,
-    "x-opencode-session": "conversation-1",
+    "x-openplan-session": "conversation-1",
   },
 })
 
@@ -101,13 +101,13 @@ socket.on("error", (error) => console.error(error))
 ```
 
 ```bash
-OPENCODE_API_KEY=oc_sk_... node example.mjs
+OPENPLAN_API_KEY=oc_sk_... node example.mjs
 ```
 
 Щоб продовжити в тому самому з'єднанні, скористайтеся наступним розділом.
 
 <Callout>
-  Браузерний `WebSocket` не може задавати `Authorization` або `x-opencode-session`. Використовуйте Node із `ws`, Bun або
+  Браузерний `WebSocket` не може задавати `Authorization` або `x-openplan-session`. Використовуйте Node із `ws`, Bun або
   інший клієнт, який може задавати заголовки рукостискання.
 </Callout>
 

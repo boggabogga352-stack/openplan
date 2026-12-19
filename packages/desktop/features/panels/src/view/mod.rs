@@ -5,9 +5,9 @@ mod pane;
 mod region;
 mod strip;
 
-use opencode_ui::focus::FocusExt;
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::Pal;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::keymap::Bind;
+use openplan_ui::palette::Pal;
 use rune::{Anim, Cursor, Drag, El, Icon, Phase, Spring, Tx, el, icon};
 
 use crate::SessionPane;
@@ -48,7 +48,7 @@ static LAYOUT_RIGHT_FULL: Icon = Icon {
 };
 
 /// The split's `ResizeHandle` (`direction="vertical" edge="start"`, `resize-handle.css`,
-/// `opencode#67765`): 8 tall across the lower pane's top edge, sizing it between `SPLIT_MIN_H`
+/// `openplan#67765`): 8 tall across the lower pane's top edge, sizing it between `SPLIT_MIN_H`
 /// and the column less `SPLIT_MIN_H`.
 fn split_handle<H: PanelsHost + 'static>(col_h: f32, split_h: f32, anchor_h: f32) -> El {
     el().key("side-split-resize")
@@ -63,7 +63,7 @@ fn split_handle<H: PanelsHost + 'static>(col_h: f32, split_h: f32, anchor_h: f32
 /// the session header and the open side strip (`side-toggle-slot`) without unmounting or clipping
 /// inside `side-region-clip` while its glyph cross-fades `LAYOUT_RIGHT` <-> `LAYOUT_RIGHT_FULL`.
 /// While the open strip owns the toggle (`toggle_in_strip`), `side-toggle-slot` holds the Tab stop
-/// right after the strip's `+` (`opencode#65213`, `UP-131`) and `side-toggle` draws its focus ring.
+/// right after the strip's `+` (`openplan#65213`, `UP-131`) and `side-toggle` draws its focus ring.
 pub fn side_toggle<H: PanelsHost + 'static>(host: &H, p: &Pal) -> Option<El> {
     Some(
         side_toggle_shell(host, p)?
@@ -80,7 +80,7 @@ fn side_toggle_shown(host: &dyn PanelsHost) -> bool {
 }
 
 /// Whether the open side region's first strip reserves the toggle's slot and Tab stop instead of
-/// the chat header (`opencode#65213`, `UP-131`). Returns `false` when the open `Side` pane is a
+/// the chat header (`openplan#65213`, `UP-131`). Returns `false` when the open `Side` pane is a
 /// chromeless sole-tab compact strip so the chat header reserves `header-side-slot` beside the
 /// sliding toggle.
 /// Like [`toggle_in_strip`], ignoring `side_open(host)` so retained closed side bodies hash and
@@ -111,13 +111,13 @@ fn side_toggle_shell(host: &dyn PanelsHost, p: &Pal) -> Option<El> {
     } else {
         0.0
     };
-    let sw = opencode_ui::style::settled_software();
+    let sw = openplan_ui::style::settled_software();
     let icon_fade: Anim = if sw { INSTANT } else { SIDE_SPRING.into() };
     let mut toggle = el()
         .key("side-toggle")
         .pin(None, Some(host.panel_chrome().top + 10.0), Some(20.0 + side_offset), None)
         .motion(if sw { Spring::NONE } else { SIDE_SPRING })
-        .help(opencode_i18n::t!("command.review.toggle"))
+        .help(openplan_i18n::t!("command.review.toggle"))
         .help_keys(Bind::SideToggle.keycaps())
         .size(28.0, 28.0)
         .radius(6.0)
@@ -131,15 +131,15 @@ fn side_toggle_shell(host: &dyn PanelsHost, p: &Pal) -> Option<El> {
             .a11y_hidden()
             .focus_ring_for(
                 "side-toggle-slot",
-                opencode_ui::focus::WIDTH,
-                opencode_ui::focus::INSET,
-                opencode_ui::focus::color(p),
+                openplan_ui::focus::WIDTH,
+                openplan_ui::focus::INSET,
+                openplan_ui::focus::color(p),
             )
     } else {
         toggle
             .role("button")
             // `SessionHeaderActions`: "Toggle review" and its keybind in the tooltip under it.
-            .label_static(opencode_i18n::t!("command.review.toggle"))
+            .label_static(openplan_i18n::t!("command.review.toggle"))
             .expanded(open)
             .focus_inset(p)
     };
@@ -312,7 +312,7 @@ fn on_chat_resize_drag(host: &mut dyn PanelsHost, chat: f32, max: f32, d: &Drag,
             }
         }
     }
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = openplan_i18n::direction() == openplan_i18n::Direction::Rtl;
     let event = match d.phase {
         Phase::Down => ResizeEvent::Down { size: chat, min: lo_w, max: hi_w, stored, clicks: d.clicks },
         // The chat grows toward the side region: right, or left in a right-to-left window.

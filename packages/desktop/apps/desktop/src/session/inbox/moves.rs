@@ -1,8 +1,8 @@
 //! Archive and Unarchive, sent. Desktop adapter over
-//! [`opencode_runtime::machines::archive_trail::Moves`].
+//! [`openplan_runtime::machines::archive_trail::Moves`].
 
-pub(super) use opencode_runtime::machines::archive_trail::{Moves, TabWas, Was};
-use opencode_runtime::machines::archive_trail::{MoveEffect as Effect, MoveEvent as Event};
+pub(super) use openplan_runtime::machines::archive_trail::{Moves, TabWas, Was};
+use openplan_runtime::machines::archive_trail::{MoveEffect as Effect, MoveEvent as Event};
 use rune::Tx;
 
 use crate::App;
@@ -29,7 +29,7 @@ impl App {
             Was::Listed { .. } => {}
             Was::Archived(at) => {
                 // Search sessions' copies too, which its row's Unarchive cleared.
-                opencode_feature_switcher::SwitcherHost::switcher_mut(s).set_archived_on(
+                openplan_feature_switcher::SwitcherHost::switcher_mut(s).set_archived_on(
                     &active_server,
                     &server,
                     &session,
@@ -37,7 +37,7 @@ impl App {
                     crate::servers::runtime::same_peer_key,
                 );
                 let Some(info) = s.sessions.iter_mut().find(|i| i.id == session) else { return };
-                info.set_archived(opencode_kit::model::OptTimestamp::some(at));
+                info.set_archived(openplan_kit::model::OptTimestamp::some(at));
                 let info = info.clone();
                 s.inbox_file(info);
             }

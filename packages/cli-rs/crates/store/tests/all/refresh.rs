@@ -5,9 +5,9 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use common::*;
-use opencode_api::generated::*;
-use opencode_store::location::SETTLE;
-use opencode_store::{Catalog, Data, Options};
+use openplan_api::generated::*;
+use openplan_store::location::SETTLE;
+use openplan_store::{Catalog, Data, Options};
 use serde_json::{Value, json};
 
 fn id(value: &str) -> SessionID {
@@ -397,8 +397,8 @@ async fn an_agent_update_without_a_location_refreshes_the_agents_of_every_loaded
         }),
         Options::default(),
     );
-    let project = opencode_store::Location::new("/project");
-    let other = opencode_store::Location::new("/other");
+    let project = openplan_store::Location::new("/project");
+    let other = openplan_store::Location::new("/other");
     futures_util::future::try_join(
         data.catalog_sync(Catalog::Agent, Some(&project)),
         data.catalog_sync(Catalog::Agent, Some(&other)),
@@ -410,7 +410,7 @@ async fn an_agent_update_without_a_location_refreshes_the_agents_of_every_loaded
     emit(&data, json!({ "id": "evt_agents_registered", "created": 1, "type": "agent.updated", "data": {} }));
     wait(|| {
         data.read(|state| {
-            let first = |loc: &opencode_store::Location| {
+            let first = |loc: &openplan_store::Location| {
                 state
                     .location(Some(loc))
                     .and_then(|data| data.agent.as_deref())

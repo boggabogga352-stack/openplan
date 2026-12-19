@@ -2,7 +2,7 @@
 // wire-order tape, and tool section splitting. All opacity dimming stays on leaf nodes and
 // padded preview frames omit redundant rounded `clip: true` wrappers.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 const palette = require("./palette");
 const analyze = require("./analyze");
 

@@ -1,17 +1,17 @@
 ---
 title: "JavaScript"
-description: "เชื่อมต่อแอปของคุณกับเซิร์ฟเวอร์ OpenCode ด้วย @opencode/client ซึ่งเป็นไคลเอนต์ TypeScript สำหรับ OpenCode HTTP API"
+description: "เชื่อมต่อแอปของคุณกับเซิร์ฟเวอร์ OpenPlan ด้วย @openplan/client ซึ่งเป็นไคลเอนต์ TypeScript สำหรับ OpenPlan HTTP API"
 ---
 
-`@opencode/client` เป็นไคลเอนต์ TypeScript สำหรับ OpenCode HTTP
-API ใช้เมื่อแอปของคุณเชื่อมต่อกับเซิร์ฟเวอร์ OpenCode ผ่าน
+`@openplan/client` เป็นไคลเอนต์ TypeScript สำหรับ OpenPlan HTTP
+API ใช้เมื่อแอปของคุณเชื่อมต่อกับเซิร์ฟเวอร์ OpenPlan ผ่าน
 เครือข่าย ชนิดและเมธอดเนทีฟสร้างจากสัญญาเดียวกับ
 [เอกสารอ้างอิง API](/build/api) ชนิด RPC ของปลั๊กอินมาจากคำจำกัดความ RPC ที่นำเข้า
 
 ## การติดตั้ง
 
 ```sh
-bun add @opencode/client
+bun add @openplan/client
 ```
 
 ## สร้างไคลเอนต์
@@ -19,9 +19,9 @@ bun add @opencode/client
 สร้างไคลเอนต์ด้วย URL ของเซิร์ฟเวอร์ แล้วเรียกเมธอดที่จัดกลุ่มตามทรัพยากร API
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { OpenPlan } from "@openplan/client"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -37,17 +37,17 @@ await client.session.prompt({
 
 ## เฮดเดอร์และคำขอ
 
-ส่งเฮดเดอร์การตรวจสอบสิทธิ์หรือเฮดเดอร์แอปพลิเคชันเริ่มต้นให้ `OpenCode.make` ด้วย
+ส่งเฮดเดอร์การตรวจสอบสิทธิ์หรือเฮดเดอร์แอปพลิเคชันเริ่มต้นให้ `OpenPlan.make` ด้วย
 `headers` คุณยังให้การใช้งาน `fetch` กำหนดเองได้ แต่ละการดำเนินการ
 รับตัวเลือกคำขอเป็นอาร์กิวเมนต์สุดท้ายสำหรับ `AbortSignal` หรือ
 เฮดเดอร์ต่อคำขอ การสมัครรับอีเวนต์เป็นข้อยกเว้น: รับเฉพาะ
 การยกเลิกภายในของผู้สมัครและใช้เฮดเดอร์ของไคลเอนต์ฐาน
 
 ```ts
-const client = OpenCode.make({
-  baseUrl: "https://opencode.example.com",
+const client = OpenPlan.make({
+  baseUrl: "https://openplan.example.com",
   headers: {
-    authorization: `Bearer ${process.env.OPENCODE_TOKEN}`,
+    authorization: `Bearer ${process.env.OPENPLAN_TOKEN}`,
   },
 })
 
@@ -88,8 +88,8 @@ for await (const event of client.event.subscribe({ types: ["config.updated"] }))
 นำเข้าสัญญาที่ใช้ร่วมกันของปลั๊กอินและส่งให้ `client.rpc`
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
 const result = await acme.search(
@@ -142,7 +142,7 @@ callback แบบ async จะถูก await ตามลำดับ คว�
 ## บริการเบื้องหลังในเครื่อง
 
 จุดนำเข้าหลักของไคลเอนต์รองรับเบราว์เซอร์ แต่ไม่มีฟังก์ชันจัดการโปรเซสในเครื่อง
-ในแอป Node ให้นำเข้า API บริการ Promise เนทีฟจาก `@opencode/client/service`
+ในแอป Node ให้นำเข้า API บริการ Promise เนทีฟจาก `@openplan/client/service`
 
 - `Service.discover()` คืนเอนด์พอยต์ที่ลงทะเบียนไว้และทำงานได้ตามปกติ โดยไม่เริ่มโปรเซส
 - `Service.ensure()` คืนบริการที่เข้ากันได้ โดยเริ่มเมื่อจำเป็น
@@ -150,11 +150,11 @@ callback แบบ async จะถูก await ตามลำดับ คว�
 - `Service.headers(endpoint)` สร้างเฮดเดอร์การตรวจสอบสิทธิ์สำหรับไคลเอนต์
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Service } from "@opencode/client/service"
+import { OpenPlan } from "@openplan/client"
+import { Service } from "@openplan/client/service"
 
 const endpoint = await Service.ensure()
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: endpoint.url,
   headers: Service.headers(endpoint),
 })
@@ -167,9 +167,9 @@ const info = await client.server.info()
 
 ```ts
 const endpoint = await Service.ensure({
-  file: "/var/run/opencode/service.json",
+  file: "/var/run/openplan/service.json",
   version: (version) => version.startsWith("2."),
-  command: ["opencode", "serve", "--service"],
+  command: ["openplan", "serve", "--service"],
   onStart(reason, previousVersion) {
     console.log(reason, previousVersion)
   },
@@ -177,4 +177,4 @@ const endpoint = await Service.ensure({
 ```
 
 ละตัวเลือกเหล่านี้เพื่อใช้เส้นทางการลงทะเบียนมาตรฐานและคำสั่ง
-`opencode serve --service`
+`openplan serve --service`

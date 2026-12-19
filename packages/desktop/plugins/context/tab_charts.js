@@ -2,7 +2,7 @@
 // for the unified Context tab. Avoids container-level fractional `opacity` and redundant rounded
 // `clip: true` wrappers so the panel flattens into a single main render pass.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 const palette = require("./palette");
 const analyze = require("./analyze");
 const {

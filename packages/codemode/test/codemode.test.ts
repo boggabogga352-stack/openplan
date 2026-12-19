@@ -1626,7 +1626,7 @@ describe("CodeMode globalThis", () => {
     })
   })
 
-  test("adopts the globalThis OpenCode seeded in sessions before it", async () => {
+  test("adopts the globalThis OpenPlan seeded in sessions before it", async () => {
     const seeded = Runtime.make().experimental.session()
     await seeded.eval("const globalThis = {}")
     await seeded.eval("globalThis.kept = 9")

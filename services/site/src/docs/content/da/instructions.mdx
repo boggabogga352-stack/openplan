@@ -1,9 +1,9 @@
 ---
 title: "Instruktioner"
-description: "Giv OpenCode vedvarende projektvejledning med AGENTS.md-filer, og se, hvor de gælder, i hvilken rækkefølge de indlæses, og hvordan CLAUDE.md-fallbacket virker."
+description: "Giv OpenPlan vedvarende projektvejledning med AGENTS.md-filer, og se, hvor de gælder, i hvilken rækkefølge de indlæses, og hvordan CLAUDE.md-fallbacket virker."
 ---
 
-Tilføj en `AGENTS.md`-fil for at give OpenCode vedvarende projektvejledning. Brug den til build-kommandoer, arkitekturnoter, kodekonventioner og verifikationskrav.
+Tilføj en `AGENTS.md`-fil for at give OpenPlan vedvarende projektvejledning. Brug den til build-kommandoer, arkitekturnoter, kodekonventioner og verifikationskrav.
 
 ```md title="AGENTS.md"
 # Project instructions
@@ -17,10 +17,10 @@ Commit projektets instruktionsfiler, så alle, der arbejder i repositoryet, får
 
 ## Omfang
 
-Placér `AGENTS.md` i den mappe, hvor vejledningen skal gælde. OpenCode indlæser først den globale fil og derefter hver `AGENTS.md` fra arbejdsområdets aktuelle mappe op mod hjemmemappen. For arbejdsområder uden for hjemmemappen stopper OpenCode ved projektroden.
+Placér `AGENTS.md` i den mappe, hvor vejledningen skal gælde. OpenPlan indlæser først den globale fil og derefter hver `AGENTS.md` fra arbejdsområdets aktuelle mappe op mod hjemmemappen. For arbejdsområder uden for hjemmemappen stopper OpenPlan ved projektroden.
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 ~/code/my-project/AGENTS.md
 ~/code/my-project/packages/AGENTS.md
 ~/code/my-project/packages/web/AGENTS.md  ← current workspace
@@ -29,25 +29,25 @@ Placér `AGENTS.md` i den mappe, hvor vejledningen skal gælde. OpenCode indlæs
 I dette eksempel indlæses alle fire filer. De kombineres i denne rækkefølge:
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 packages/web/AGENTS.md
 packages/AGENTS.md
 AGENTS.md
 ```
 
-Læg vejledning, der gælder overalt, i den globale fil. Læg repositorydækkende vejledning i projektroden og mere specifik vejledning tættere på den kode, den dækker. OpenCode kombinerer filerne og løser ikke konflikter mellem dem.
+Læg vejledning, der gælder overalt, i den globale fil. Læg repositorydækkende vejledning i projektroden og mere specifik vejledning tættere på den kode, den dækker. OpenPlan kombinerer filerne og løser ikke konflikter mellem dem.
 
-Hvis arbejdsområdet ligger uden for projektroden, indlæses kun den globale fil. Angiv `OPENCODE_DISABLE_PROJECT_CONFIG=1` for at springe søgningen efter projektets `AGENTS.md` over uden at deaktivere den globale fil.
+Hvis arbejdsområdet ligger uden for projektroden, indlæses kun den globale fil. Angiv `OPENPLAN_DISABLE_PROJECT_CONFIG=1` for at springe søgningen efter projektets `AGENTS.md` over uden at deaktivere den globale fil.
 
 ### CLAUDE.md-fallback
 
-I enhver mappe uden en `AGENTS.md` læser OpenCode i stedet `CLAUDE.md`. Uden en global
-`~/.config/opencode/AGENTS.md` læses `~/.claude/CLAUDE.md`. En mappes `AGENTS.md` vinder altid over dens
+I enhver mappe uden en `AGENTS.md` læser OpenPlan i stedet `CLAUDE.md`. Uden en global
+`~/.config/openplan/AGENTS.md` læses `~/.claude/CLAUDE.md`. En mappes `AGENTS.md` vinder altid over dens
 `CLAUDE.md`, så et symlink mellem de to indlæses kun én gang.
 
-Angiv `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` for at springe alle `CLAUDE.md` over, eller `OPENCODE_DISABLE_CLAUDE_CODE=1` for også at springe
+Angiv `OPENPLAN_DISABLE_CLAUDE_CODE_PROMPT=1` for at springe alle `CLAUDE.md` over, eller `OPENPLAN_DISABLE_CLAUDE_CODE=1` for også at springe
 `.claude`-skills over. Serveren læser begge ved start. For baggrundstjenesten skal du gøre dem varige med
-`opencode service set env` og køre `opencode service restart`.
+`openplan service set env` og køre `openplan service restart`.
 
 ## Søgning
 
@@ -69,7 +69,7 @@ Indlejrede filer indlæses nærmest først og deduplikeres, så længe deres ins
 
 ## Rækkefølge
 
-Den valgte agents eller udbyders systemprompt sendes først. OpenCode sammensætter derefter de indledende instruktioner i denne rækkefølge:
+Den valgte agents eller udbyders systemprompt sendes først. OpenPlan sammensætter derefter de indledende instruktioner i denne rækkefølge:
 
 ```text
 1. Agent or provider system prompt
@@ -84,13 +84,13 @@ Disse kilder kombineres i stedet for at bruges som tilsidesættelser. Indlejrede
 
 ## Opdateringer
 
-For at opdatere vejledningen i en kørende session kan du redigere den globale `AGENTS.md` eller en af dem, OpenCode fandt ved at søge opad i mappestrukturen.
+For at opdatere vejledningen i en kørende session kan du redigere den globale `AGENTS.md` eller en af dem, OpenPlan fandt ved at søge opad i mappestrukturen.
 
 ```bash
 $ printf '\n- Run the integration suite before committing.\n' >> AGENTS.md
 ```
 
-Før den næste modelanmodning registrerer OpenCode ændringen og tilføjer en instruktionsopdatering, før den leverer ventende input:
+Før den næste modelanmodning registrerer OpenPlan ændringen og tilføjer en instruktionsopdatering, før den leverer ventende input:
 
 ```text
 AGENTS.md changes
@@ -109,13 +109,13 @@ Instruktionsværdier forbliver privilegerede. Klienter kan se, hvilke kilder der
 
 Brug `instructions`-arrayet til at tilføje filer, globmønstre eller HTTP(S)-URL'er ved siden af de fundne `AGENTS.md`-filer:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "instructions": [
     "CONTRIBUTING.md",
     "docs/guidelines/*.md",
-    "~/rules/opencode.md",
+    "~/rules/openplan.md",
     "https://example.com/instructions.md",
   ],
 }
@@ -132,8 +132,8 @@ Konfigurerede instruktioner indlæses efter `AGENTS.md`-filerne i den rækkeføl
 
 - Lokale filer opdateres som `AGENTS.md`, når de ændres. Nye filer, der matcher en glob, indlæses ved den næste konfigurationsændring.
 - Manglende filer springes over. En URL, der ikke kan hentes, springes over eller beholder sit senest hentede indhold.
-- Med `OPENCODE_DISABLE_PROJECT_CONFIG=1`, eller når arbejdsområdet ligger uden for projektet, fortolkes relative poster i forhold til den globale konfigurationsmappe.
+- Med `OPENPLAN_DISABLE_PROJECT_CONFIG=1`, eller når arbejdsområdet ligger uden for projektet, fortolkes relative poster i forhold til den globale konfigurationsmappe.
 
-Et tilsluttet [OpenCode Console](/console)-arbejdsområde kan også dele instruktioner.
+Et tilsluttet [OpenPlan Console](/console)-arbejdsområde kan også dele instruktioner.
 
 Se [Konfiguration](/config) for placeringer og prioritet.

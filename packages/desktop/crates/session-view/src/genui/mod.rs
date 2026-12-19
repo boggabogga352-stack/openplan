@@ -17,7 +17,7 @@ pub mod inline;
 
 use std::ops::Range;
 
-use opencode_ui::virtual_key::{format_index_key, with_prefixed_key, with_u64_key};
+use openplan_ui::virtual_key::{format_index_key, with_prefixed_key, with_u64_key};
 use rune::{El, col};
 use rune_kit::markdown::{self, Block, Case};
 use rune_parts::Node;
@@ -114,7 +114,7 @@ pub fn split(body: &str, streaming: bool) -> Option<Vec<Seg>> {
 
 /// Case folding as the interface's language searches (Turkish dotless i).
 fn folded() -> Case {
-    Case::Folded(rune_kit::search::Fold::for_language(opencode_i18n::locale().tag()))
+    Case::Folded(rune_kit::search::Fold::for_language(openplan_i18n::locale().tag()))
 }
 
 /// Matches of `query` in a reply's text as drawn, folded as the interface's language searches:
@@ -213,7 +213,7 @@ pub fn reply_in<S: TimelineHost>(s: &S, p: &Pal, session: &str, scope: &str, hit
                 let marks: Vec<inline::Mark> = hits_in(hits, &at).into_iter().map(|(i, m, on)| (ordinal(i), shift(m, at.start), on)).collect();
                 let lines: Vec<(usize, u64)> = nodes_lines(&nodes);
                 let ui_fade = if animate && (!streaming || (open && i + 1 == count)) { fade } else { 0.0 };
-                let ver = (lines, src_at, width.to_bits(), ui_fade.to_bits(), p.dark, (p.theme, p.generation, opencode_ui::readability::stamp()), &marks);
+                let ver = (lines, src_at, width.to_bits(), ui_fade.to_bits(), p.dark, (p.theme, p.generation, openplan_ui::readability::stamp()), &marks);
                 let version = {
                     use std::hash::{Hash, Hasher};
                     let mut h = std::hash::DefaultHasher::new();

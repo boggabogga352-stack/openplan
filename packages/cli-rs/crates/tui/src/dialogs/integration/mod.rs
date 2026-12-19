@@ -2,8 +2,8 @@
 
 mod form;
 
-use opencode_api::error::Error;
-use opencode_api::generated::{
+use openplan_api::error::Error;
+use openplan_api::generated::{
     ConnectionCredentialInfo, ConnectionInfo, CredentialActivateInput, CredentialID, CredentialRemoveInput,
     CredentialUpdateInput, FormAnswer, IntegrationAttempt, IntegrationAttemptMode, IntegrationAttemptStatus,
     IntegrationAttemptTime, IntegrationCommandAttempt, IntegrationCommandAttemptStatus, IntegrationCommandCancelInput,
@@ -13,21 +13,21 @@ use opencode_api::generated::{
     IntegrationOauthCancelInput, IntegrationOauthCompleteInput, IntegrationOauthConnectInput,
     IntegrationOauthStatusInput, LocationQueryInput,
 };
-use opencode_api::js::locale_compare;
-use opencode_store::Catalog;
-use opencode_tui_ui::dialog::{
+use openplan_api::js::locale_compare;
+use openplan_store::Catalog;
+use openplan_tui_ui::dialog::{
     DIALOG_INSET, DIALOG_LIST_INSET, DialogCx, DialogSize, FooterAction, FooterProps, footer, layout_view,
 };
-use opencode_tui_ui::keymap::Slash;
-use opencode_tui_ui::prompt::{PromptAction, PromptProps, prompt};
-use opencode_tui_ui::select::{Gutter, SelectAction, truncate};
+use openplan_tui_ui::keymap::Slash;
+use openplan_tui_ui::prompt::{PromptAction, PromptProps, prompt};
+use openplan_tui_ui::select::{Gutter, SelectAction, truncate};
 
 use crate::local::Local;
 use crate::prelude::*;
 
 /// `INTEGRATION_PRIORITY`: these come first, as "Popular".
 const PRIORITY: [&str; 8] =
-    ["opencode", "opencode-go", "google-ai-plan", "openai", "anthropic", "claude-agent", "github-copilot", "google"];
+    ["openplan", "openplan-go", "google-ai-plan", "openai", "anthropic", "claude-agent", "github-copilot", "google"];
 /// `LISTED_UNDER`: Claude Agent is its own integration and provider. Anthropic's row offers its sign-in and lists its
 /// account, since that is where people look for a Claude subscription.
 const LISTED_UNDER: [(&str, &str); 1] = [("claude-agent", "anthropic")];
@@ -160,10 +160,10 @@ fn listed_under(integration: &IntegrationInfo) -> Option<&'static str> {
     LISTED_UNDER.iter().find(|(id, _)| *id == integration.id.0).map(|(_, under)| *under)
 }
 
-/// `integrationOptions`: popular first, then by name and ID. OpenCode Go connects through OpenCode, so it's only
+/// `integrationOptions`: popular first, then by name and ID. OpenPlan Go connects through OpenPlan, so it's only
 /// listed for people who already saved a Go key.
 fn sorted(mut list: Vec<IntegrationInfo>) -> Vec<IntegrationInfo> {
-    list.retain(|integration| integration.id.0 != "opencode-go" || !credentials(integration).is_empty());
+    list.retain(|integration| integration.id.0 != "openplan-go" || !credentials(integration).is_empty());
     let ids: Vec<String> = list.iter().map(|integration| integration.id.0.clone()).collect();
     list.retain(|integration| listed_under(integration).is_none_or(|under| !ids.iter().any(|id| id == under)));
     let priority = |id: &IntegrationID| PRIORITY.iter().position(|name| *name == id.0).unwrap_or(99);
@@ -341,7 +341,7 @@ fn build_list(cx: &Rc<DialogCx>, flow: Flow, only: Option<IntegrationID>) -> Vie
 fn list_options(
     local: &Local,
     only: Option<&IntegrationID>,
-    theme: &opencode_tui_ui::theme::Theme,
+    theme: &openplan_tui_ui::theme::Theme,
 ) -> Vec<SelectOption<IntegrationID>> {
     let success = theme.text.feedback.success.base;
     let warning = theme.text.feedback.warning.base;
@@ -410,7 +410,7 @@ struct Manage {
     select: RefCell<Option<select::Select<Account>>>,
     built: (bool, Vec<CredentialID>),
     reopened: Cell<bool>,
-    theme: opencode_tui_ui::theme::Theme,
+    theme: openplan_tui_ui::theme::Theme,
 }
 
 fn manage(flow: &Flow, members: Vec<IntegrationInfo>, choices: Vec<Choice>) {
@@ -563,7 +563,7 @@ impl Manage {
         select.and_then(|select| select.selected()).map(|option| option.value)
     }
 
-    fn options(&self, theme: &opencode_tui_ui::theme::Theme) -> Vec<SelectOption<Account>> {
+    fn options(&self, theme: &openplan_tui_ui::theme::Theme) -> Vec<SelectOption<Account>> {
         let delete_key = self.flow.local.dialogs.keymap().shortcut("dialog.integration.delete").unwrap_or_default();
         let deleting = self.deleting.borrow().clone();
         let current = self.current();
@@ -796,7 +796,7 @@ fn open_method(flow: &Flow, integration: IntegrationInfo, method: Method) {
 fn with_form(
     flow: &Flow,
     title: String,
-    fields: Option<Vec<opencode_api::generated::FormField>>,
+    fields: Option<Vec<openplan_api::generated::FormField>>,
     then: impl FnOnce(Option<FormAnswer>) + 'static,
 ) {
     match fields {
@@ -961,7 +961,7 @@ struct Oauth {
 /// registration, which is missing while plugins load or reload. Nothing waits past the attempt's expiry.
 fn unloaded(error: &Error, time: &IntegrationAttemptTime) -> bool {
     error.declared().is_some_and(|error| error.is::<IntegrationNotFoundError>())
-        && (opencode_util::time::now_ms() as f64) < time.expires
+        && (openplan_util::time::now_ms() as f64) < time.expires
 }
 
 /// A pending device flow keeps polling; an unrecognized status expires it.
@@ -1506,7 +1506,7 @@ fn connected(flow: &Flow, integration: &IntegrationInfo) {
         };
         local.toasts.show(ToastOptions::new(Variant::Success, message));
         match &flow.on_connected {
-            // One integration can serve several providers, such as OpenCode's workspace models and OpenCode Go, so the
+            // One integration can serve several providers, such as OpenPlan's workspace models and OpenPlan Go, so the
             // model picker that follows lists all of them rather than the first. A gateway such as LiteLLM has no
             // provider until it discovers its models, so the picker decides once they have had time to arrive.
             Some(on_connected) => on_connected(local, Some(integration.id.0.clone())),
@@ -1541,12 +1541,12 @@ mod tests {
                 integration("anthropic", "Anthropic", ""),
                 integration("google", "Google", ""),
                 integration("google-ai-plan", "Google AI Ultra plan", ""),
-                integration("opencode", "OpenCode Zen", ""),
-                integration("opencode-go", "OpenCode Go", go),
+                integration("openplan", "OpenPlan Zen", ""),
+                integration("openplan-go", "OpenPlan Go", go),
             ]),
             [
-                "opencode",
-                "opencode-go",
+                "openplan",
+                "openplan-go",
                 "google-ai-plan",
                 "openai",
                 "anthropic",
@@ -1559,13 +1559,13 @@ mod tests {
     }
 
     #[test]
-    fn integration_options_hide_opencode_go_until_a_go_key_is_saved() {
+    fn integration_options_hide_openplan_go_until_a_go_key_is_saved() {
         assert_eq!(
             ids(vec![
-                integration("opencode", "OpenCode Zen", ""),
-                integration("opencode-go", "OpenCode Go", r#"{"type":"env","name":"OPENCODE_API_KEY"}"#),
+                integration("openplan", "OpenPlan Zen", ""),
+                integration("openplan-go", "OpenPlan Go", r#"{"type":"env","name":"OPENPLAN_API_KEY"}"#),
             ]),
-            ["opencode"]
+            ["openplan"]
         );
     }
 }

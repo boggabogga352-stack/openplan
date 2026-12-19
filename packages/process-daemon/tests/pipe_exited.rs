@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::env;
 use std::path::PathBuf;
 
-use opencode_pty::service::{CreatePipe, PipeMetadata, ProcessMode, TerminalService};
+use openplan_pty::service::{CreatePipe, PipeMetadata, ProcessMode, TerminalService};
 
 fn open_descriptors() -> usize {
     std::fs::read_dir("/dev/fd").expect("/dev/fd").count()
@@ -27,7 +27,7 @@ fn exit_now(output: PathBuf) -> CreatePipe {
 #[test]
 fn exited_pipe_processes_stay_listed_without_holding_their_pipes() {
     let directory = env::temp_dir().join(format!(
-        "opencode-pty-exited-{:032x}",
+        "openplan-pty-exited-{:032x}",
         rand::random::<u128>()
     ));
     std::fs::create_dir_all(&directory).unwrap();

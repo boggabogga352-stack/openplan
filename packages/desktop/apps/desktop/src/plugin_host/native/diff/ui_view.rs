@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use opencode_plugin_runtime::js::Data;
+use openplan_plugin_runtime::js::Data;
 use rune::{El, Tx, col};
 use rune_kit::diff::DiffMode;
 use rune_psychoscript::NodeArgs;

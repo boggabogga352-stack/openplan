@@ -4,7 +4,7 @@
 //! next took over, and only the newest runs on and finishes. S steers it again, F finishes it,
 //! R replays.
 
-use opencode_kit::model::{Assistant, Message, Part, SessionInfo, ToolStatus, Transcript};
+use openplan_kit::model::{Assistant, Message, Part, SessionInfo, ToolStatus, Transcript};
 use rune::{Play, Tx};
 use serde_json::json;
 
@@ -74,11 +74,11 @@ pub fn call(s: &mut App, tx: &mut Tx) {
         let from = s.session(&parent).cloned().unwrap_or_default();
         s.sessions.push(SessionInfo {
             id: CHILD.into(),
-            parent: opencode_kit::model::intern_parent(&parent),
+            parent: openplan_kit::model::intern_parent(&parent),
             project: from.project,
             directory: from.directory,
             title: CALLS[0].0.into(),
-            agent: opencode_kit::model::intern_agent_opt("explore"),
+            agent: openplan_kit::model::intern_agent_opt("explore"),
             created: *s.now_ms,
             updated: *s.now_ms,
             ..Default::default()
@@ -89,7 +89,7 @@ pub fn call(s: &mut App, tx: &mut Tx) {
     if k > 0 {
         input["sessionID"] = CHILD.into();
     }
-    let part = Part::tool(id.as_str(), "subagent", ToolStatus::Completed, Vec::new(), opencode_kit::model::ToolPayload::new("subagent", input, json!({ "sessionID": CHILD, "status": "running" })));
+    let part = Part::tool(id.as_str(), "subagent", ToolStatus::Completed, Vec::new(), openplan_kit::model::ToolPayload::new("subagent", input, json!({ "sessionID": CHILD, "status": "running" })));
     if let Some(a) = last_answer(s, &parent) {
         if !said.is_empty() {
             a.parts.push(Part::Text { text: said.into() });

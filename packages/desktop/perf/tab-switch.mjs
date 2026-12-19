@@ -1,5 +1,5 @@
 // Synthetic three-tab workload. `bun perf/tab-switch.mjs /tmp/tab-switch.json`
-// Then: cargo run --profile perf --features frame-profile --bin opencode-desktop --
+// Then: cargo run --profile perf --features frame-profile --bin openplan-desktop --
 //   --profile-tabs --snap unused.png --fixture /tmp/tab-switch.json --tab-layout horizontal
 import { writeFileSync } from "node:fs";
 

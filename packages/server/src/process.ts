@@ -2,19 +2,19 @@ export * as ServerProcess from "./process"
 
 import { NodeHttpServer } from "@effect/platform-node"
 import { NodeHttpCompression, NodeStream } from "@effect/platform-node-shared"
-import { BrowserTunnelGateway } from "@opencode/core/experimental/browser-tunnel"
-import { Bus } from "@opencode/core/bus"
-import { SessionRestart } from "@opencode/core/session/execution/restart"
-import { Automation } from "@opencode/core/automation"
-import { SessionSearchBuild } from "@opencode/core/session/search-build"
-import { InstallationEvent } from "@opencode/schema/installation-event"
-import { hasPtyConnectTicketURL } from "@opencode/protocol/groups/pty"
-import { hasPersistentPtyConnectTicketURL } from "@opencode/protocol/groups/persistent-pty"
-import { hasBrowserTunnelUpgrade } from "@opencode/protocol/groups/experimental/browser-tunnel"
-import { hasMcpClientTicketURL } from "@opencode/protocol/groups/mcp"
-import { hasMachineFileTicketURL, isMachineLinkUpgrade } from "@opencode/protocol/groups/machine"
-import { isPairingConnectURL } from "@opencode/protocol/groups/server"
-import { Global } from "@opencode/util/global"
+import { BrowserTunnelGateway } from "@openplan/core/experimental/browser-tunnel"
+import { Bus } from "@openplan/core/bus"
+import { SessionRestart } from "@openplan/core/session/execution/restart"
+import { Automation } from "@openplan/core/automation"
+import { SessionSearchBuild } from "@openplan/core/session/search-build"
+import { InstallationEvent } from "@openplan/schema/installation-event"
+import { hasPtyConnectTicketURL } from "@openplan/protocol/groups/pty"
+import { hasPersistentPtyConnectTicketURL } from "@openplan/protocol/groups/persistent-pty"
+import { hasBrowserTunnelUpgrade } from "@openplan/protocol/groups/experimental/browser-tunnel"
+import { hasMcpClientTicketURL } from "@openplan/protocol/groups/mcp"
+import { hasMachineFileTicketURL, isMachineLinkUpgrade } from "@openplan/protocol/groups/machine"
+import { isPairingConnectURL } from "@openplan/protocol/groups/server"
+import { Global } from "@openplan/util/global"
 import { Cause, Context, Effect, Exit, Latch, Layer, Option, Ref, Scope } from "effect"
 import { HttpBody, HttpMiddleware, HttpRouter, HttpServerRequest, HttpServerResponse, UrlParams } from "effect/http"
 import { NetAddress } from "effect/net"
@@ -201,7 +201,7 @@ export const start = Effect.fn("ServerProcess.start")(function* <E, R>(
     if (lifecycle) {
       yield* installRestartContinuity(context).pipe(Effect.provideService(Scope.Scope, applicationScope))
     }
-    // Automations run from any server process (`service`, `opencode serve`, or `--standalone`); the table holds all their state.
+    // Automations run from any server process (`service`, `openplan serve`, or `--standalone`); the table holds all their state.
     yield* Effect.forkIn(Context.get(context, Automation.Service).run, applicationScope)
     // Likewise the one-time session search build, once a location has sqlite_fts on.
     yield* Effect.forkIn(Context.get(context, SessionSearchBuild.Service).run, applicationScope)
@@ -288,7 +288,7 @@ function dispatch(
   urls: () => ReadonlyArray<string>,
   tmp: string,
 ): App {
-  const auth = ServerAuth.Config.of({ password: Option.some(password), username: "opencode" })
+  const auth = ServerAuth.Config.of({ password: Option.some(password), username: "openplan" })
   return Effect.gen(function* () {
     const request = yield* HttpServerRequest.HttpServerRequest
     const url = rawRequestURL(request.url)
@@ -355,7 +355,7 @@ function unavailable(status: Status.State) {
       {
         code: "service_failed",
         message: "The background service could not start.",
-        action: "Run `opencode service restart` after checking the service logs.",
+        action: "Run `openplan service restart` after checking the service logs.",
       },
       { status: 503 },
     )

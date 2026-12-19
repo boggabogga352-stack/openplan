@@ -23,8 +23,8 @@ stilguide for oversættere. Hold den engelske kolonne uændret, og tilføj nye t
 
 ## Behold på engelsk
 
-- Produkt- og firmanavne: OpenCode, opencode (binær/kommando), OpenCode Models, Zen, Go, Go Plus,
-  Go Teams, OpenCode Console, Console, Desktop, OpenCode Desktop, Anomaly.
+- Produkt- og firmanavne: OpenPlan, openplan (binær/kommando), OpenPlan Models, Zen, Go, Go Plus,
+  Go Teams, OpenPlan Console, Console, Desktop, OpenPlan Desktop, Anomaly.
 - Rolleordene agent og subagent, også i sammensætninger som kodningsagent og agentisk kodning.
 - Udbyder-, model-, app- og værktøjsnavne: Anthropic, Claude, Claude Code, OpenAI, Codex, GitHub,
   GitHub Copilot, Cursor, Zed, Neovim, VS Code, Docker, WSL, Cloudflare, Stripe, Slack, Figma, osv.
@@ -60,7 +60,7 @@ stilguide for oversættere. Hold den engelske kolonne uændret, og tilføj nye t
 | token | token | tokens; access token → adgangstoken |
 | prompt | prompt | prompts, prompten |
 | session | session | sessioner, sessionen |
-| child session / parent session | undersession / overordnet session | Behold identifikatorer som `opencode/child-session` uændret |
+| child session / parent session | undersession / overordnet session | Behold identifikatorer som `openplan/child-session` uændret |
 | transcript | samtalelog | Ikke transskription; transskription bruges om lyd til tekst |
 | reasoning effort | ræsonneringsniveau | Behold f.eks. `effort` og `reasoningEffort` som feltnavne |
 | tool | værktøj | værktøjer; tool call → værktøjskald |
@@ -72,7 +72,7 @@ stilguide for oversættere. Hold den engelske kolonne uændret, og tilføj nye t
 | schema | skema | Behold identifikatorer som `Schema` uændret |
 | command | kommando | slash command → slash-kommando |
 | keybind | tastebinding | tastebindinger |
-| config / configuration | konfiguration | config-fil → konfigurationsfil; `opencode.json` bevares |
+| config / configuration | konfiguration | config-fil → konfigurationsfil; `openplan.json` bevares |
 | formatter | formatter | formattere |
 | linter | linter | |
 | snapshot | snapshot | |

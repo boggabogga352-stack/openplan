@@ -71,7 +71,7 @@ pub(super) fn field(s: &App, p: &Pal, selected: Option<&model::Project>, width: 
             row()
                 .key("search-clear")
                 .role("button")
-                .label_static(opencode_i18n::t!("common.clear"))
+                .label_static(openplan_i18n::t!("common.clear"))
                 .size(size, size)
                 .center()
                 .radius(4.0)
@@ -101,13 +101,13 @@ pub(super) fn field(s: &App, p: &Pal, selected: Option<&model::Project>, width: 
 /// servers, "Search sessions in <server>"; else "Search sessions".
 fn placeholder(s: &App, selected: Option<&model::Project>) -> String {
     if let Some(proj) = selected {
-        return opencode_i18n::t!("home.sessions.search.placeholder.scoped", scope = proj.name);
+        return openplan_i18n::t!("home.sessions.search.placeholder.scoped", scope = proj.name);
     }
     let key = crate::projects::home::server(s);
     let servers = &s.kernel.slots.get(&crate::projects::HOME_STATE).servers;
     match servers.iter().find(|v| v.key == key).filter(|_| servers.len() > 1) {
-        Some(v) => opencode_i18n::t!("home.sessions.search.placeholder.scoped", scope = v.label),
-        None => opencode_i18n::t!("home.sessions.search.placeholder").into(),
+        Some(v) => openplan_i18n::t!("home.sessions.search.placeholder.scoped", scope = v.label),
+        None => openplan_i18n::t!("home.sessions.search.placeholder").into(),
     }
 }
 
@@ -132,10 +132,10 @@ fn panel(s: &App, p: &Pal, selected: Option<&model::Project>, results: &[&Sessio
             .px(16.0)
             .pb(8.0)
             .my(6.0)
-            .child(text(opencode_i18n::t!("home.sessions.search.noResults", query = s.search.text.trim())).font(UI).color(p.muted).truncate())
+            .child(text(openplan_i18n::t!("home.sessions.search.noResults", query = s.search.text.trim())).font(UI).color(p.muted).truncate())
     } else {
         let q = s.search.text.trim();
-        let fold = opencode_search::SearchFold::for_query(q);
+        let fold = openplan_search::SearchFold::for_query(q);
         let snap = super::list::HomeStatusSnap::of(s);
         let rows = col()
             .key("home-search-rows")
@@ -160,7 +160,7 @@ fn panel(s: &App, p: &Pal, selected: Option<&model::Project>, results: &[&Sessio
                     .a11y_hidden()
                     .on_press(move |s: &mut App, tx: &mut Tx| s.open_home_result(&id, tx))
                     .child(crate::switcher::snippet_line_parts(p, hit.kind, &hit.snippet, hit.more));
-                opencode_ui::virtual_key::with_prefixed_key("srf-", ses.id.as_str(), |k| {
+                openplan_ui::virtual_key::with_prefixed_key("srf-", ses.id.as_str(), |k| {
                     col().key(k)
                 })
                 .w_full()
@@ -171,7 +171,7 @@ fn panel(s: &App, p: &Pal, selected: Option<&model::Project>, results: &[&Sessio
             .key("home-search-results")
             .w_full()
             // `my-1.5 pl-[18px] pr-6`.
-            .child(row().key("home-search-label").w_full().pl(18.0).pr(24.0).my(6.0).a11y_hidden().child(text(opencode_i18n::t!("home.sessions.search.sessions")).font(UI).color(p.muted)))
+            .child(row().key("home-search-label").w_full().pl(18.0).pr(24.0).my(6.0).a11y_hidden().child(text(openplan_i18n::t!("home.sessions.search.sessions")).font(UI).color(p.muted)))
             // `max-h-[min(20rem,40dvh)]`.
             // `MenuScroll` (`home/sessions/view.tsx:459`): its thumb shows while the list scrolls.
             .child(
@@ -193,7 +193,7 @@ fn panel(s: &App, p: &Pal, selected: Option<&model::Project>, results: &[&Sessio
     col()
         .key("home-search-panel")
         .role("listbox")
-        .label_static(opencode_i18n::t!("home.sessions.search.sessions"))
+        .label_static(openplan_i18n::t!("home.sessions.search.sessions"))
         .pin(Some(-6.0), Some(-6.0), Some(-6.0), None)
         .pt(36.0 + 16.0)
         .radius(12.0)
@@ -205,7 +205,7 @@ fn panel(s: &App, p: &Pal, selected: Option<&model::Project>, results: &[&Sessio
         .keeps_text_selection()
         .child(body)
         .children(partial.then(|| row().key("home-search-indexing").role("status").px(18.0).pb(8.0)
-            .child(text(opencode_i18n::t!("rune.search.partial")).font(session_view::style::UI_SMALL).color(p.muted))))
+            .child(text(openplan_i18n::t!("rune.search.partial")).font(session_view::style::UI_SMALL).color(p.muted))))
 }
 
 /// `HomeSessionSearchResultRow`: 40 tall, `pl-[18px] pr-6`, the overlay when hovered or

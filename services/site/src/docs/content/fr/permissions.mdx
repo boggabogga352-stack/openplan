@@ -1,17 +1,17 @@
 ---
 title: Autorisations
-description: Contrôlez les actions des agents OpenCode avec des règles allow, deny et ask évaluées dans l’ordre, selon l’action et la ressource, par exemple un chemin ou une commande.
+description: Contrôlez les actions des agents OpenPlan avec des règles allow, deny et ask évaluées dans l’ordre, selon l’action et la ressource, par exemple un chemin ou une commande.
 ---
 
 Les autorisations déterminent si un agent peut effectuer une action sur une ressource.
 
 ## Configuration
 
-Une configuration courante consiste à demander une confirmation avant d’exécuter des commandes shell, à autoriser les inspections Git de routine et à toujours bloquer les push. Ajoutez ces règles ordonnées à `opencode.jsonc` :
+Une configuration courante consiste à demander une confirmation avant d’exécuter des commandes shell, à autoriser les inspections Git de routine et à toujours bloquer les push. Ajoutez ces règles ordonnées à `openplan.jsonc` :
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
@@ -53,7 +53,7 @@ Chaque règle requiert trois champs de type chaîne :
 | `deny` | Bloque l’opération |
 | `ask` | Attend une décision du client |
 
-Si aucune règle ne correspond, OpenCode utilise `ask`.
+Si aucune règle ne correspond, OpenPlan utilise `ask`.
 
 ## Correspondance
 
@@ -83,7 +83,7 @@ Un motif shell terminé par ` *` correspond aussi à la commande sans arguments�
 
 Ceci correspond à `git status` comme à `git status --short`.
 
-OpenCode combine les règles dans l’ordre et utilise la dernière correspondance. La configuration de priorité inférieure est chargée en premier, les règles globales sont ajoutées ensuite, et les règles d’agent sont ajoutées en dernier.
+OpenPlan combine les règles dans l’ordre et utilise la dernière correspondance. La configuration de priorité inférieure est chargée en premier, les règles globales sont ajoutées ensuite, et les règles d’agent sont ajoutées en dernier.
 
 ```jsonc
 {
@@ -115,8 +115,8 @@ Les noms d’action V2 sont des chaînes, donc les plugins peuvent en définir d
 | `generate_image` | Modèle d’image sélectionné sous la forme `providerID/modelID`, plus `#variant` lorsqu’il est défini |
 | `external_directory` | Limite canonique du répertoire externe, se terminant normalement par `/*` |
 | `<server>_<tool>` | `*` pour un outil MCP ; dans les deux noms, les lettres, les chiffres, `_` et `-` sont conservés et tout autre caractère devient `_` |
-| `opencode_list_mcp_resources` | Nom du serveur MCP |
-| `opencode_read_mcp_resource` | `<server>:<uri>` |
+| `openplan_list_mcp_resources` | Nom du serveur MCP |
+| `openplan_read_mcp_resource` | `<server>:<uri>` |
 | `execute` | `*` ; un refus désactive Code Mode et présente ses outils directement. Les outils imbriqués continuent d’appliquer leurs propres règles. |
 
 Les noms d’action MCP conservent les traits d’union. Ainsi, les outils d’un serveur nommé `mcp-atlassian` correspondent au motif `mcp-atlassian_*`, et non à `mcp_atlassian_*`.
@@ -136,11 +136,11 @@ Par exemple, autorisez un skill et refusez tous les autres :
 
 ## Répertoires
 
-Pour un chemin qui se trouve à la fois hors de la Location active et hors du worktree non racine de son projet, OpenCode vérifie `external_directory` avant les règles `read` ou `edit`. La politique par défaut autorise `external_directory` : les chemins externes ne nécessitent donc pas de confirmation, sauf si vous ajoutez une règle. Pour demander une confirmation avant tout accès hors du projet :
+Pour un chemin qui se trouve à la fois hors de la Location active et hors du worktree non racine de son projet, OpenPlan vérifie `external_directory` avant les règles `read` ou `edit`. La politique par défaut autorise `external_directory` : les chemins externes ne nécessitent donc pas de confirmation, sauf si vous ajoutez une règle. Pour demander une confirmation avant tout accès hors du projet :
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "external_directory", "resource": "*", "effect": "ask" },
   ],
@@ -151,7 +151,7 @@ Ajoutez ensuite des règles plus ciblées pour autoriser ou refuser l’accès �
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "external_directory", "resource": "~/projects/reference/*", "effect": "allow" },
     { "action": "read", "resource": "~/projects/reference/*", "effect": "allow" },
@@ -180,11 +180,11 @@ Les chemins de modification relatifs peuvent sortir de la Location active tout e
 
 ## Scanner
 
-Les vérifications d’autorisation shell utilisent le scanner de shell intégré d’OpenCode pour Bash, Zsh, POSIX `sh` et PowerShell. Certaines commandes ne peuvent pas être analysées de façon sûre, par exemple une syntaxe mal formée ou une évaluation dynamique comme `eval`. Si une règle `shell` deny s’applique, une telle commande échoue avec une erreur de scanner, car ses sous-commandes ne peuvent pas être vérifiées par rapport à la règle deny. Sinon, elle nécessite une approbation pour la commande entière comme une seule ressource `shell` et pour `external_directory` `*`. Seule une règle autorisant tous les répertoires, ou l’utilisateur, peut accorder la seconde approbation, et aucune des deux n’est enregistrée comme motif.
+Les vérifications d’autorisation shell utilisent le scanner de shell intégré d’OpenPlan pour Bash, Zsh, POSIX `sh` et PowerShell. Certaines commandes ne peuvent pas être analysées de façon sûre, par exemple une syntaxe mal formée ou une évaluation dynamique comme `eval`. Si une règle `shell` deny s’applique, une telle commande échoue avec une erreur de scanner, car ses sous-commandes ne peuvent pas être vérifiées par rapport à la règle deny. Sinon, elle nécessite une approbation pour la commande entière comme une seule ressource `shell` et pour `external_directory` `*`. Seule une règle autorisant tous les répertoires, ou l’utilisateur, peut accorder la seconde approbation, et aucune des deux n’est enregistrée comme motif.
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [
     {
       "permissions": [
@@ -196,7 +196,7 @@ Les vérifications d’autorisation shell utilisent le scanner de shell intégr�
 }
 ```
 
-Pour chaque sous-commande extraite et chaque cible de `cd`, OpenCode applique les règles d’autorisation et les motifs d’approbation enregistrés, et tente de déterminer les répertoires utilisés. Il n’existe pas de mode d’approbation supplémentaire ni de restriction globale pour les répertoires inconnus.
+Pour chaque sous-commande extraite et chaque cible de `cd`, OpenPlan applique les règles d’autorisation et les motifs d’approbation enregistrés, et tente de déterminer les répertoires utilisés. Il n’existe pas de mode d’approbation supplémentaire ni de restriction globale pour les répertoires inconnus.
 
 ## Valeurs par défaut
 
@@ -216,7 +216,7 @@ Les agents fournis ajoutent ces politiques :
 | Agent | Politique supplémentaire |
 | --- | --- |
 | `build` | Autorise les questions |
-| `plan` | Autorise les questions ; refuse les modifications sauf les fichiers sous `~/.opencode/plan` |
+| `plan` | Autorise les questions ; refuse les modifications sauf les fichiers sous `~/.openplan/plan` |
 | `general` | Refuse les questions et le lancement de subagents |
 | `explore` | Refuse tout sauf shell, lectures, globs, grep, requêtes web, recherches web et répertoires externes ; demande pour les lectures de `.env` |
 | `title` | Refuse toutes les actions |
@@ -231,7 +231,7 @@ Placez les règles communes au niveau supérieur et les règles plus précises s
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
@@ -266,7 +266,7 @@ Par exemple, choisir **Allow always** pour `git status --short` peut enregistrer
 shell: git status * → allow
 ```
 
-Les approbations enregistrées sont des règles `allow` durables et limitées au projet. Elles ne remplacent jamais un `deny` configuré. Les outils choisissent le motif enregistré proposé : certains proposent `*`, le shell propose des préfixes de commande, les requêtes web proposent le site de l’URL (par exemple `https://opencode.ai/*`), et les skills et subagents proposent leurs ID. Vérifiez les approbations larges et supprimez celles qui ne sont plus nécessaires.
+Les approbations enregistrées sont des règles `allow` durables et limitées au projet. Elles ne remplacent jamais un `deny` configuré. Les outils choisissent le motif enregistré proposé : certains proposent `*`, le shell propose des préfixes de commande, les requêtes web proposent le site de l’URL (par exemple `https://openplan.ai/*`), et les skills et subagents proposent leurs ID. Vérifiez les approbations larges et supprimez celles qui ne sont plus nécessaires.
 
 Les clients peuvent joindre un retour lors d’un refus. Les clients non interactifs doivent décider comment traiter les demandes d’approbation ; les règles `deny` configurées restent toujours appliquées.
 

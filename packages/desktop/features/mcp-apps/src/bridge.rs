@@ -1,10 +1,10 @@
 //! JSON-RPC 2.0 request and notification dispatch between loopback MCP App wrapper pages and the
-//! OpenCode server (`POST /api/experimental/mcp/:server/app/{resource,call}`).
+//! OpenPlan server (`POST /api/experimental/mcp/:server/app/{resource,call}`).
 
 use std::rc::Rc;
 use std::sync::Arc;
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 use rustc_hash::FxHashSet;
 use serde_json::{Map, Value, json};
@@ -156,7 +156,7 @@ fn handle_request(
             let version = host.app_version();
             let result = json!({
                 "protocolVersion": proto,
-                "hostInfo": { "name": "opencode", "version": version },
+                "hostInfo": { "name": "openplan", "version": version },
                 "hostCapabilities": {
                     "openLinks": {},
                     "serverTools": {},
@@ -200,7 +200,7 @@ fn handle_request(
                 &rpc_error(
                     id,
                     -32000,
-                    "OpenCode does not accept this from MCP Apps yet",
+                    "OpenPlan does not accept this from MCP Apps yet",
                 ),
             );
         }
@@ -247,7 +247,7 @@ fn dispatch_tool_call(
     if let Err(err) = std::thread::Builder::new()
         .name("mcp-app-call".into())
         .spawn(move || {
-            let reply = match opencode_kit::async_task::block_on_fast(client.mcp_app_call(
+            let reply = match openplan_kit::async_task::block_on_fast(client.mcp_app_call(
                 &mcp_server,
                 dir.as_deref(),
                 &sid,
@@ -293,7 +293,7 @@ fn dispatch_resource_read(
     if let Err(err) = std::thread::Builder::new()
         .name("mcp-app-read".into())
         .spawn(move || {
-            let reply = match opencode_kit::async_task::block_on_fast(client.mcp_app_resource(
+            let reply = match openplan_kit::async_task::block_on_fast(client.mcp_app_resource(
                 &mcp_server,
                 dir.as_deref(),
                 &sid,
@@ -315,7 +315,7 @@ fn dispatch_resource_read(
 fn rpc_target(
     host: &dyn McpAppsHost,
     key: &ViewKey,
-) -> Option<(opencode_kit::client::Server, String, Option<String>)> {
+) -> Option<(openplan_kit::client::Server, String, Option<String>)> {
     let client = host.live_server_for_key(&key.server)?;
     let mcp_server = host
         .mcp_apps_untracked()

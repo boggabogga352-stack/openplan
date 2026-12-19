@@ -1,7 +1,7 @@
 {
-  "name": "opencode",
-  "displayName": "opencode",
-  "description": "opencode for VS Code",
+  "name": "openplan",
+  "displayName": "openplan",
+  "description": "openplan for VS Code",
   "version": "2.6.4",
   "publisher": "sst-dev",
   "repository": {
@@ -25,57 +25,57 @@
   "contributes": {
     "commands": [
       {
-        "command": "opencode.openTerminal",
+        "command": "openplan.openTerminal",
         "title": "Open Terminal",
-        "category": "OpenCode",
+        "category": "OpenPlan",
         "icon": {
           "light": "images/button-dark.svg",
           "dark": "images/button-light.svg"
         }
       },
       {
-        "command": "opencode.openNewTerminal",
-        "title": "New OpenCode Terminal",
-        "category": "OpenCode",
+        "command": "openplan.openNewTerminal",
+        "title": "New OpenPlan Terminal",
+        "category": "OpenPlan",
         "icon": {
           "light": "images/button-dark.svg",
           "dark": "images/button-light.svg"
         }
       },
       {
-        "command": "opencode.addFilepathToTerminal",
+        "command": "openplan.addFilepathToTerminal",
         "title": "Add Filepath to Terminal",
-        "category": "OpenCode"
+        "category": "OpenPlan"
       }
     ],
     "menus": {
       "editor/title": [
         {
-          "command": "opencode.openNewTerminal",
+          "command": "openplan.openNewTerminal",
           "group": "navigation"
         }
       ]
     },
     "keybindings": [
       {
-        "command": "opencode.openTerminal",
-        "title": "Run opencode",
+        "command": "openplan.openTerminal",
+        "title": "Run openplan",
         "key": "cmd+escape",
         "mac": "cmd+escape",
         "win": "ctrl+escape",
         "linux": "ctrl+escape"
       },
       {
-        "command": "opencode.openNewTerminal",
-        "title": "Run opencode",
+        "command": "openplan.openNewTerminal",
+        "title": "Run openplan",
         "key": "cmd+shift+escape",
         "mac": "cmd+shift+escape",
         "win": "ctrl+shift+escape",
         "linux": "ctrl+shift+escape"
       },
       {
-        "command": "opencode.addFilepathToTerminal",
-        "title": "opencode: Insert At-Mentioned",
+        "command": "openplan.addFilepathToTerminal",
+        "title": "openplan: Insert At-Mentioned",
         "key": "cmd+alt+k",
         "mac": "cmd+alt+k",
         "win": "ctrl+alt+K",

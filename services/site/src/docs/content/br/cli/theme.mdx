@@ -1,19 +1,19 @@
 ---
 title: "Tema da CLI"
-description: "Escolha um tema integrado para a interface de terminal do OpenCode, use as cores do próprio terminal ou adicione um tema seu."
+description: "Escolha um tema integrado para a interface de terminal do OpenPlan, use as cores do próprio terminal ou adicione um tema seu."
 ---
 
-O OpenCode vem com muitos temas integrados para os modos claro e escuro. Escolha um nas configurações ou combine as suas próprias cores.
+O OpenPlan vem com muitos temas integrados para os modos claro e escuro. Escolha um nas configurações ou combine as suas próprias cores.
 
 ## Escolher um tema
 
-Pressione `Ctrl+P`, selecione **Open settings** e abra **Theme**. O tema padrão é `opencode`. O padrão anterior continua disponível como `opencode-classic`.
+Pressione `Ctrl+P`, selecione **Open settings** e abra **Theme**. O tema padrão é `openplan`. O padrão anterior continua disponível como `openplan-classic`.
 
 Você também pode definir o tema e o modo nas [configurações globais da CLI](/cli/config):
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
-  "$schema": "https://opencode.ai/v2/cli.json",
+  "$schema": "https://openplan.ai/v2/cli.json",
   "theme": {
     "name": "tokyonight",
     "mode": "dark"
@@ -25,7 +25,7 @@ Execute `/themes` para mudar de tema sem abrir as configurações.
 
 ## Cores do sistema
 
-Quando o OpenCode consegue ler a paleta do seu terminal, o seletor de temas inclui o tema `system`. Ele deriva as cores do primeiro plano, do fundo e da paleta ANSI do seu terminal.
+Quando o OpenPlan consegue ler a paleta do seu terminal, o seletor de temas inclui o tema `system`. Ele deriva as cores do primeiro plano, do fundo e da paleta ANSI do seu terminal.
 
 O nome de tema `system` seleciona cores derivadas do terminal. O modo `system` segue a aparência clara ou escura do terminal.
 
@@ -39,28 +39,28 @@ Use `system` para seguir a aparência do seu terminal, ou fixe o tema no modo cl
 | `dark` | Sempre usa as cores escuras do tema. |
 | `light` | Sempre usa as cores claras do tema. |
 
-Isso corresponde ao campo `mode` dentro de `theme` na configuração da CLI. Se um tema personalizado fornecer apenas um modo, o OpenCode usa esse modo quando o outro é solicitado.
+Isso corresponde ao campo `mode` dentro de `theme` na configuração da CLI. Se um tema personalizado fornecer apenas um modo, o OpenPlan usa esse modo quando o outro é solicitado.
 
 ## Adicionar um tema
 
 Para adicionar um tema que você baixou ou recebeu de alguém, copie o arquivo JSON dele para o diretório global de temas:
 
 ```bash
-cp theme.json ~/.config/opencode/themes/
+cp theme.json ~/.config/openplan/themes/
 ```
 
-Você também pode colocar o tema no diretório `.opencode/themes` de um projeto para disponibilizá-lo apenas nesse projeto.
+Você também pode colocar o tema no diretório `.openplan/themes` de um projeto para disponibilizá-lo apenas nesse projeto.
 
-O nome do arquivo vira o nome do tema. Por exemplo, `my-theme.json` aparece como `my-theme`. Reinicie o OpenCode depois de adicionar o arquivo e execute `/themes` para selecioná-lo.
+O nome do arquivo vira o nome do tema. Por exemplo, `my-theme.json` aparece como `my-theme`. Reinicie o OpenPlan depois de adicionar o arquivo e execute `/themes` para selecioná-lo.
 
-O OpenCode lê apenas arquivos `.json`. Um tema mais próximo do diretório atual substitui um tema global ou pai com o mesmo nome.
+O OpenPlan lê apenas arquivos `.json`. Um tema mais próximo do diretório atual substitui um tema global ou pai com o mesmo nome.
 
 ## Usar temas em plugins
 
 Os [plugins de TUI](/build/plugins/cli) leem as cores resolvidas por `context.theme` e o modo ativo por `context.themeMode`. Use tokens semânticos para que o seu plugin siga o tema selecionado:
 
 ```tsx title="Inside a TUI plugin component"
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -72,7 +72,7 @@ A API pública de plugins de TUI não registra temas. Adicione definições de t
 
 ## Criar um tema
 
-Use a nossa [ferramenta de temas](https://opencode.ai/theme/) para criar ou editar temas. Esta ferramenta facilita entender a estrutura, alterá-la e definir cores personalizadas. A explicação abaixo é para referência.
+Use a nossa [ferramenta de temas](https://openplan.ai/theme/) para criar ou editar temas. Esta ferramenta facilita entender a estrutura, alterá-la e definir cores personalizadas. A explicação abaixo é para referência.
 
 Um tema separa os tokens semânticos compartilhados das paletas específicas de modo:
 
@@ -81,7 +81,7 @@ Um tema separa os tokens semânticos compartilhados das paletas específicas de 
 | `base` | A árvore de tokens completa compartilhada por todos os modos. |
 | `light`, `dark` | Uma paleta de matizes completa e, se necessário, valores próprios para alguns tokens do modo. |
 
-Todo tema fornece uma `base` completa e define pelo menos um de `light` ou `dark`. Os modos herdam da `base` do arquivo; eles não herdam do tema integrado do OpenCode nem uns dos outros.
+Todo tema fornece uma `base` completa e define pelo menos um de `light` ou `dark`. Os modos herdam da `base` do arquivo; eles não herdam do tema integrado do OpenPlan nem uns dos outros.
 
 Os exemplos abaixo mostram apenas as seções relevantes para cada conceito. Use o editor de temas para gerar um arquivo completo antes de personalizá-lo.
 
@@ -91,7 +91,7 @@ Coloque em `base` as cores usadas pelos dois modos e depois as substitua em `lig
 
 ```json title="theme.json (excerpt)"
 {
-  "$schema": "https://opencode.ai/theme.json",
+  "$schema": "https://openplan.ai/theme.json",
   "base": {
     "text": {
       "base": "$hue.neutral.200",

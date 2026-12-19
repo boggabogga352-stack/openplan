@@ -4,9 +4,9 @@ use crate::support::{self, Fake, Harness, Log, WAIT, deref_harness, user};
 
 use std::sync::Arc;
 
-use opencode_api::generated::SessionMessageInfo;
-use opencode_local::cli_config::{Info, Session, Verbosity};
-use opencode_tui::{Deps, Route};
+use openplan_api::generated::SessionMessageInfo;
+use openplan_local::cli_config::{Info, Session, Verbosity};
+use openplan_tui::{Deps, Route};
 use serde_json::{Value, json};
 
 const ID: &str = "ses_m";
@@ -71,7 +71,7 @@ fn open(height: u16, session: Value, messages: Vec<Value>, inbox: Vec<Value>, in
     let log = fake.log();
     let deps = Deps {
         config: support::config(Info { animations: Some(false), ..info }),
-        route: Route::Session { id: opencode_api::generated::SessionID(ID.into()) },
+        route: Route::Session { id: openplan_api::generated::SessionID(ID.into()) },
         ..support::deps(Arc::new(fake))
     };
     Screen { harness: support::mount(80, height, deps), log }
@@ -234,8 +234,8 @@ fn a_summary_that_folds_around_the_reader_leaves_its_line_on_top() {
     let summary: String = (0..40).map(|index| format!("Step {index}.\n\n")).collect();
     messages[10] = compaction("msg_10", 10, &summary);
     let fold = |h: &Screen| {
-        opencode_tui::dialogs::settings::update(&h.tui, |draft| {
-            opencode_tui::dialogs::settings::set_path(draft, &["session", "verbosity"], json!("low"))
+        openplan_tui::dialogs::settings::update(&h.tui, |draft| {
+            openplan_tui::dialogs::settings::set_path(draft, &["session", "verbosity"], json!("low"))
         });
     };
     for away in [false, true] {
@@ -366,7 +366,7 @@ fn errors_notices_and_retries_follow_the_footer_rules() {
     let words = screen.split_whitespace().collect::<Vec<_>>().join(" ");
     assert!(words.contains("You've used today's free messages."), "{screen}");
     assert!(!words.contains("reset at"), "{screen}");
-    assert!(screen.contains("   Upgrade to OpenCode Go → /connect · Switch model → /models"), "{screen}");
+    assert!(screen.contains("   Upgrade to OpenPlan Go → /connect · Switch model → /models"), "{screen}");
     // A usage limit is a bordered notice with the model-list key.
     assert!(screen.contains("  ┃ Usage limit reached"), "{screen}");
     assert!(screen.contains("  ┃ Resets "), "{screen}");
@@ -390,22 +390,22 @@ fn a_go_limit_notice_names_its_window_and_every_step_console_offers() {
             2000,
             json!({
                 "type": "provider.go-limit", "message": "weekly limit reached", "status": 429,
-                "response": { "body": r#"{"metadata":{"workspace":"wrk_1","limitName":"weekly","product":"go","resetsAt":"2026-01-15T12:00:00Z","action":{"kind":"extra_usage","url":"https://opencode.ai/console/wrk_1/go"},"secondary":{"kind":"upgrade","url":"https://opencode.ai/upgrade"}}}"# },
+                "response": { "body": r#"{"metadata":{"workspace":"wrk_1","limitName":"weekly","product":"go","resetsAt":"2026-01-15T12:00:00Z","action":{"kind":"extra_usage","url":"https://openplan.ai/console/wrk_1/go"},"secondary":{"kind":"upgrade","url":"https://openplan.ai/upgrade"}}}"# },
             }),
         ),
     ];
     let h = open(40, session(json!({})), messages, Vec::new(), Info::default());
-    let screen = h.wait_for("OpenCode Go weekly limit reached");
+    let screen = h.wait_for("OpenPlan Go weekly limit reached");
     // The notice's left border sits between wrapped lines, so take it out before matching across them.
     let words = screen.replace('┃', " ").split_whitespace().collect::<Vec<_>>().join(" ");
-    assert!(screen.contains("  ┃ OpenCode Go weekly limit reached"), "{screen}");
+    assert!(screen.contains("  ┃ OpenPlan Go weekly limit reached"), "{screen}");
     assert!(words.contains("Resets "), "{screen}");
     assert!(words.contains("Switch to a free model with"), "{screen}");
     assert!(!screen.contains("An owner or admin"), "{screen}");
     assert!(screen.contains("Turn on Use balance:"), "{screen}");
-    assert!(screen.contains("https://opencode.ai/console/wrk_1/go"), "{screen}");
+    assert!(screen.contains("https://openplan.ai/console/wrk_1/go"), "{screen}");
     assert!(screen.contains("Upgrade to Go Plus:"), "{screen}");
-    assert!(screen.contains("https://opencode.ai/upgrade"), "{screen}");
+    assert!(screen.contains("https://openplan.ai/upgrade"), "{screen}");
 }
 
 #[test]
@@ -423,7 +423,7 @@ fn go_access_notices_follow_the_reason_and_stay_plain_without_a_step() {
             2000,
             json!({
                 "type": "provider.go-access", "message": "refused", "status": 403,
-                "response": { "body": r#"{"metadata":{"reason":"ended","product":"go","workspace":"wrk_1","action":{"kind":"renew","url":"https://opencode.ai/console/wrk_1/go"}}}"# },
+                "response": { "body": r#"{"metadata":{"reason":"ended","product":"go","workspace":"wrk_1","action":{"kind":"renew","url":"https://openplan.ai/console/wrk_1/go"}}}"# },
             }),
         ),
         failed(
@@ -431,7 +431,7 @@ fn go_access_notices_follow_the_reason_and_stay_plain_without_a_step() {
             3000,
             json!({
                 "type": "provider.go-access", "message": "refused", "status": 403,
-                "response": { "body": r#"{"metadata":{"reason":"lapsed","product":"go-teams","action":{"kind":"pay","url":"https://opencode.ai/console/wrk_1/go"},"secondary":{"kind":"update_payment","url":"https://opencode.ai/console/wrk_1/billing"}}}"# },
+                "response": { "body": r#"{"metadata":{"reason":"lapsed","product":"go-teams","action":{"kind":"pay","url":"https://openplan.ai/console/wrk_1/go"},"secondary":{"kind":"update_payment","url":"https://openplan.ai/console/wrk_1/billing"}}}"# },
             }),
         ),
         failed(
@@ -439,7 +439,7 @@ fn go_access_notices_follow_the_reason_and_stay_plain_without_a_step() {
             4000,
             json!({
                 "type": "provider.go-access", "message": "refused", "status": 403,
-                "response": { "body": r#"{"metadata":{"reason":"paused","product":"go","workspace":"wrk_1","resumesAt":"2026-01-15T12:00:00Z","action":{"kind":"resume","url":"https://opencode.ai/console/wrk_1/go"}}}"# },
+                "response": { "body": r#"{"metadata":{"reason":"paused","product":"go","workspace":"wrk_1","resumesAt":"2026-01-15T12:00:00Z","action":{"kind":"resume","url":"https://openplan.ai/console/wrk_1/go"}}}"# },
             }),
         ),
         failed(
@@ -455,20 +455,20 @@ fn go_access_notices_follow_the_reason_and_stay_plain_without_a_step() {
     let screen = h.wait_for("Access ended without a step");
     let words = screen.replace('┃', " ").split_whitespace().collect::<Vec<_>>().join(" ");
     // Ended: what is unchanged, and the step that brings Go back.
-    assert!(screen.contains("  ┃ OpenCode Go has ended"), "{screen}");
+    assert!(screen.contains("  ┃ OpenPlan Go has ended"), "{screen}");
     assert!(words.contains("Your sessions and settings are unchanged. Switch to a free model with"), "{screen}");
     assert!(screen.contains("Renew Go:"), "{screen}");
     // Lapsed: Go Teams' next month, and the primary step that says how it comes back.
-    assert!(screen.contains("  ┃ OpenCode Go Teams is waiting for its renewal"), "{screen}");
+    assert!(screen.contains("  ┃ OpenPlan Go Teams is waiting for its renewal"), "{screen}");
     assert!(
         words.contains("Go Teams comes back as soon as next month is paid. Switch to a free model with"),
         "{screen}"
     );
     assert!(screen.contains("Pay for next month:"), "{screen}");
     assert!(screen.contains("Update payment method:"), "{screen}");
-    assert!(screen.contains("https://opencode.ai/console/wrk_1/billing"), "{screen}");
+    assert!(screen.contains("https://openplan.ai/console/wrk_1/billing"), "{screen}");
     // Paused: when it resumes on its own.
-    assert!(screen.contains("  ┃ OpenCode Go is paused until "), "{screen}");
+    assert!(screen.contains("  ┃ OpenPlan Go is paused until "), "{screen}");
     assert!(words.contains("It resumes on its own then. Switch to a free model with"), "{screen}");
     assert!(screen.contains("Resume Go:"), "{screen}");
     // No step offered: the plain error line, since Console says only what a member could do.
@@ -480,7 +480,7 @@ fn a_402_from_another_provider_stays_a_plain_error() {
     let mut message = assistant("msg_2", 2000, json!([]));
     message["error"] = json!({
         "type": "provider", "message": "payment required", "status": 402,
-        "response": { "body": r#"{"metadata":{"source":"balance","workspace":"wrk_1","action":{"kind":"add_balance","url":"https://opencode.ai/console/wrk_1/usage"}}}"# },
+        "response": { "body": r#"{"metadata":{"source":"balance","workspace":"wrk_1","action":{"kind":"add_balance","url":"https://openplan.ai/console/wrk_1/usage"}}}"# },
     });
     message["time"]["completed"] = json!(2100);
     let h = open(40, session(json!({})), vec![user("msg_1", 1000, "Go"), message], Vec::new(), Info::default());
@@ -711,15 +711,15 @@ fn tool_result_images_are_dropped_while_previews_are_off_and_restored_when_turne
     h.wait_for("Take screenshots");
     let stored = || {
         h.tui.data.read(|state| {
-            let message = serde_json::to_value(state.message(&opencode_api::generated::SessionID(ID.into()), "msg_2"));
+            let message = serde_json::to_value(state.message(&openplan_api::generated::SessionID(ID.into()), "msg_2"));
             message.unwrap()["content"][0]["state"]["content"][0]["uri"].as_str().unwrap_or_default().to_owned()
         })
     };
     assert_eq!(stored(), "data:image/png;base64,");
     assert!(!h.app.text().contains("more"), "{}", h.app.text());
 
-    opencode_tui::dialogs::settings::update(&h.tui, |draft| {
-        opencode_tui::dialogs::settings::set_path(draft, &["session", "image_preview"], json!(true))
+    openplan_tui::dialogs::settings::update(&h.tui, |draft| {
+        openplan_tui::dialogs::settings::set_path(draft, &["session", "image_preview"], json!(true))
     });
     let screen = h.wait_for("+1 more");
     assert_eq!(stored(), uri);
@@ -748,7 +748,7 @@ fn a_live_free_limit_stop_restores_the_prompt_and_offers_go() {
 
 #[test]
 fn a_wrapped_url_in_a_prompt_opens_in_full_from_any_row_without_the_message_dialog() {
-    let capture = opencode_tui::features::links::testing::capture();
+    let capture = openplan_tui::features::links::testing::capture();
     let url =
         "https://example.com/some/really/long/path/segment/that/keeps/going/and/going/index.html?query=value&other=1";
     let messages = vec![user("msg_1", 1000, &format!("Read {url}. Then reply"))];
@@ -760,7 +760,7 @@ fn a_wrapped_url_in_a_prompt_opens_in_full_from_any_row_without_the_message_dial
         let line = screen.lines().nth(usize::from(row)).unwrap();
         line[..line.find(text).unwrap()].chars().count() as u16
     };
-    let link = |x: u16, y: u16| opencode_tui::features::links::link_at(h.app.app(), x, y);
+    let link = |x: u16, y: u16| openplan_tui::features::links::link_at(h.app.app(), x, y);
     assert_eq!(link(column(head, "https://example"), head).as_deref(), Some(url));
     assert_eq!(link(column(tail, "other=1"), tail).as_deref(), Some(url));
     // Punctuation after the URL is plain text.

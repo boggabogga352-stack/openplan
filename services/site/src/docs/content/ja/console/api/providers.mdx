@@ -3,10 +3,10 @@ title: "プロバイダー API"
 description: "Console のキーを使って、ワークスペースに接続したプロバイダーを Console のゲートウェイ経由で呼び出します。"
 ---
 
-ワークスペースに接続したすべての[プロバイダー](/console/providers)は、それぞれ固有の URL で Console のゲートウェイから提供されます。OpenCode は `/connect` の後に自動的に使用します。自分のツールから同じプロバイダーを使うには、直接呼び出してください。Console は転送前にプロバイダーの認証情報を追加するため、プロバイダーのシークレットがワークスペースの外に出ることはありません。
+ワークスペースに接続したすべての[プロバイダー](/console/providers)は、それぞれ固有の URL で Console のゲートウェイから提供されます。OpenPlan は `/connect` の後に自動的に使用します。自分のツールから同じプロバイダーを使うには、直接呼び出してください。Console は転送前にプロバイダーの認証情報を追加するため、プロバイダーのシークレットがワークスペースの外に出ることはありません。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -20,7 +20,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 **Providers** のプロバイダーページから **Console API URL** をコピーします。
 
 ```text
-https://opencode.ai/inference/custom/<connection_id>
+https://openplan.ai/inference/custom/<connection_id>
 ```
 
 ## 認証
@@ -50,7 +50,7 @@ Console API URL にプロバイダーの API パスを追加します。Console 
 ### Chat Completions
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -62,7 +62,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 ### Responses API
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../responses" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -76,7 +76,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
 `max_tokens` は必須です。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../messages" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -91,7 +91,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
 モデルとメソッドはパスの一部です。レスポンスをストリーミングするには、`:generateContent` を `:streamGenerateContent` に置き換えます。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{

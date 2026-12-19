@@ -26,7 +26,7 @@
   "memory.env": "ENV",
   "memory.label": "MEMLOG",
   "memory.tip": "Diagnostik memori: catat memori aplikasi ke log desktop setiap 30 detik. Tetap aktif setelah dimulai ulang hingga dinonaktifkan; bilah tetap terbuka selama berjalan.",
-  "memory.tipEnv": "Diagnostik memori aktif untuk peluncuran ini: OPENCODE_DESKTOP_MEMORY_LOG disetel.",
+  "memory.tipEnv": "Diagnostik memori aktif untuk peluncuran ini: OPENPLAN_DESKTOP_MEMORY_LOG disetel.",
   "motion.close": "Tutup Kenop",
   "motion.enabled": "Aktif",
   "motion.focus": "Fokus",

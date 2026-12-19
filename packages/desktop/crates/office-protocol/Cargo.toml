@@ -1,7 +1,7 @@
 [package]
 name = "office-protocol"
 version = "0.1.0"
-description = "Shared versioned binary-framed stdio wire protocol and metadata types for opencode-feature-office and opencode-office-engine"
+description = "Shared versioned binary-framed stdio wire protocol and metadata types for openplan-feature-office and openplan-office-engine"
 edition = "2024"
 license = "MIT"
 publish = false

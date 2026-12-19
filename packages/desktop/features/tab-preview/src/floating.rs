@@ -6,7 +6,7 @@
 mod imp {
     use std::sync::Arc;
 
-    use opencode_ui::palette::Pal;
+    use openplan_ui::palette::Pal;
     use rune::{Cx, Tx, Waker};
 
     use super::super::card::CardContent;
@@ -76,7 +76,7 @@ mod imp {
     use std::rc::Rc;
     use std::sync::Arc;
 
-    use opencode_ui::palette::Pal;
+    use openplan_ui::palette::Pal;
     use rune::popup::{PopupHost, sanitize_scale_factor};
     use rune::{Cx, Tx, WakeKey, Waker, WindowHandle};
 

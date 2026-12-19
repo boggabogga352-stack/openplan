@@ -1,4 +1,4 @@
-//! Desktop `COST_BUMPS` slot and `App` adapter over [`opencode_runtime::session_cost`].
+//! Desktop `COST_BUMPS` slot and `App` adapter over [`openplan_runtime::session_cost`].
 //!
 //! What a session cost, as Desktop's data store sums it (`session.cost` in
 //! `client/src/solid/data.ts`): a subagent's session its own server total, a root its own plus
@@ -6,10 +6,10 @@
 //! (`session.sync(id, { children: true })`), and `session.usage.updated` keeps each total current
 //! while a step or a subagent runs (`session::events`).
 
-use opencode_kit::client::Request;
-use opencode_kit::model::SessionInfo;
-pub(crate) use opencode_runtime::session_cost::session_info_eq;
-use opencode_runtime::session_cost::{
+use openplan_kit::client::Request;
+use openplan_kit::model::SessionInfo;
+pub(crate) use openplan_runtime::session_cost::session_info_eq;
+use openplan_runtime::session_cost::{
     BumpCounter, SharedCostBumps, apply_children_listed, apply_usage_updated, family_cost_linear,
     find_session_index,
 };
@@ -33,7 +33,7 @@ thread_local! {
 #[derive(Default)]
 pub(crate) struct CostOnlyBumps;
 
-pub(crate) static COST_BUMPS: opencode_kernel::Slot<CostOnlyBumps> = opencode_kernel::Slot::new();
+pub(crate) static COST_BUMPS: openplan_kernel::Slot<CostOnlyBumps> = openplan_kernel::Slot::new();
 
 /// Non-cost structural version of a `sessions` cell given its `(Tracked::id, Tracked::version)`:
 /// advances on every non-cost mutation (and on any server checkout swap via `Tracked::id`), while

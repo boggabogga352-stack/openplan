@@ -3,7 +3,7 @@
 
 use std::cell::RefCell;
 
-use opencode_plugin_runtime::ui_nodes::dir;
+use openplan_plugin_runtime::ui_nodes::dir;
 use rune::{El, ScrollSpec, TextEdit, TextStyle, Tx, col, el, row, text};
 use rune_psychoscript::NodeArgs;
 use rustc_hash::FxHashMap;

@@ -1,4 +1,4 @@
-//! Loads the user's login shell environment on macOS/Linux and applies OpenCode Desktop's service
+//! Loads the user's login shell environment on macOS/Linux and applies OpenPlan Desktop's service
 //! environment variables (`packages/desktop/src/main/service/shell-env.ts`,
 //! `packages/desktop/src/main/lifecycle/environment.ts:49-60,127-147`).
 
@@ -36,7 +36,7 @@ pub(super) fn lookup_env(env: Option<&BTreeMap<String, String>>, key: &str) -> O
 static SHELL_ENV: OnceLock<Option<BTreeMap<String, String>>> = OnceLock::new();
 
 /// Set by the AppImage runtime for Desktop itself. Tools that inherit them can mistake Desktop's
-/// AppImage for their own (`packages/client/src/service-contender.ts:13-14`, `opencode#67594`).
+/// AppImage for their own (`packages/client/src/service-contender.ts:13-14`, `openplan#67594`).
 const APPIMAGE_ENV: &[&str] = &["APPIMAGE", "APPDIR", "ARGV0", "OWD"];
 
 /// Collects inherited UTF-8 environment variables without panicking on non-UTF-8 OS bytes.
@@ -52,10 +52,10 @@ fn strip_appimage_env(env: &mut BTreeMap<String, String>) {
     }
 }
 
-/// Builds the full environment map for spawning `opencode serve --service`, matching official
+/// Builds the full environment map for spawning `openplan serve --service`, matching official
 /// Desktop's `preferApplicationEnvironment` + `ensureLoopbackNoProxy` + AppImage env stripping
 /// (`packages/desktop/src/main/lifecycle/environment.ts:49-60,136-147`,
-/// `packages/client/src/service-contender.ts:13-25`, `opencode#67594`).
+/// `packages/client/src/service-contender.ts:13-25`, `openplan#67594`).
 pub(super) fn service_env(isolated: bool) -> BTreeMap<String, String> {
     let mut env = utf8_env_vars();
     strip_appimage_env(&mut env);
@@ -93,9 +93,9 @@ fn apply_unix_shell_env(env: &mut BTreeMap<String, String>, shell_env: &BTreeMap
 }
 
 fn apply_service_overrides(env: &mut BTreeMap<String, String>, isolated: bool) {
-    env.insert("OPENCODE_EXPERIMENTAL_ICON_DISCOVERY".into(), "true".into());
-    env.insert("OPENCODE_EXPERIMENTAL_FILEWATCHER".into(), "true".into());
-    env.insert("OPENCODE_CLIENT".into(), "desktop".into());
+    env.insert("OPENPLAN_EXPERIMENTAL_ICON_DISCOVERY".into(), "true".into());
+    env.insert("OPENPLAN_EXPERIMENTAL_FILEWATCHER".into(), "true".into());
+    env.insert("OPENPLAN_CLIENT".into(), "desktop".into());
 
     if isolated && let Some(data) = super::host::data_dir() {
         env.insert("XDG_STATE_HOME".into(), data.to_string_lossy().into_owned());
@@ -149,16 +149,16 @@ fn apply_loopback_no_proxy(env: &mut BTreeMap<String, String>) {
 }
 
 /// Resolves the CLI's config directory (`packages/desktop/src/main/service/service-options.ts:50-52`,
-/// `opencode#70010`): `OPENCODE_CONFIG_DIR`, else `<XDG_CONFIG_HOME || <home>/.config>/opencode`.
+/// `openplan#70010`): `OPENPLAN_CONFIG_DIR`, else `<XDG_CONFIG_HOME || <home>/.config>/openplan`.
 fn config_dir_with(var: impl Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
-    if let Some(custom) = var("OPENCODE_CONFIG_DIR").filter(|v| !v.is_empty()) {
+    if let Some(custom) = var("OPENPLAN_CONFIG_DIR").filter(|v| !v.is_empty()) {
         return Some(PathBuf::from(custom));
     }
     let base = var("XDG_CONFIG_HOME")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
         .or_else(|| rune::dirs::home_from(&var).map(|home| home.join(".config")))?;
-    Some(base.join("opencode"))
+    Some(base.join("openplan"))
 }
 
 #[derive(serde::Deserialize)]
@@ -167,10 +167,10 @@ struct SavedServiceConfig {
     env: Option<BTreeMap<String, String>>,
 }
 
-/// Reads the environment saved with `opencode service set env` from the CLI's config directory
+/// Reads the environment saved with `openplan service set env` from the CLI's config directory
 /// beside `registration`'s filename (`service.json` or `service-local.json`), dropping
 /// `XDG_STATE_HOME` so a saved state directory cannot move the registration away from Desktop
-/// (`packages/desktop/src/main/service/service-options.ts:36-48`, `opencode#70010`).
+/// (`packages/desktop/src/main/service/service-options.ts:36-48`, `openplan#70010`).
 pub(super) fn saved_service_env(
     registration: &Path,
     base_env: &BTreeMap<String, String>,
@@ -192,7 +192,7 @@ pub(super) fn saved_service_env(
     Some(saved)
 }
 
-/// Merges saved service environment variables into `env` for spawning `opencode serve --service`.
+/// Merges saved service environment variables into `env` for spawning `openplan serve --service`.
 /// Bun reads startup variables such as `NODE_EXTRA_CA_CERTS` only when the process starts, so
 /// they must be present in the spawn environment
 /// (`packages/desktop/src/main/service/service-options.ts:21-23`).
@@ -224,15 +224,15 @@ fn is_nushell(shell: &str) -> bool {
 }
 
 #[cfg(unix)]
-const SHELL_ENV_START: &[u8] = b"\0__OPENCODE_SHELL_ENV_START__\0";
+const SHELL_ENV_START: &[u8] = b"\0__OPENPLAN_SHELL_ENV_START__\0";
 #[cfg(unix)]
-const SHELL_ENV_END: &[u8] = b"\0__OPENCODE_SHELL_ENV_END__\0";
+const SHELL_ENV_END: &[u8] = b"\0__OPENPLAN_SHELL_ENV_END__\0";
 
 // Format-split so `BASH_EXECUTION_STRING` under `set -a` never contains the literal assembled sentinel.
 #[cfg(unix)]
-const POSIX_PROBE_CMD: &str = "printf '\\000__OPENCODE_%s__\\000' SHELL_ENV_START && env -0 && printf '\\000__OPENCODE_%s__\\000' SHELL_ENV_END";
+const POSIX_PROBE_CMD: &str = "printf '\\000__OPENPLAN_%s__\\000' SHELL_ENV_START && env -0 && printf '\\000__OPENPLAN_%s__\\000' SHELL_ENV_END";
 #[cfg(unix)]
-const POSIX_PROBE_CMD_ABS: &str = "printf '\\000__OPENCODE_%s__\\000' SHELL_ENV_START && /usr/bin/env -0 && printf '\\000__OPENCODE_%s__\\000' SHELL_ENV_END";
+const POSIX_PROBE_CMD_ABS: &str = "printf '\\000__OPENPLAN_%s__\\000' SHELL_ENV_START && /usr/bin/env -0 && printf '\\000__OPENPLAN_%s__\\000' SHELL_ENV_END";
 
 #[cfg(unix)]
 fn find_subslice(haystack: &[u8], needle: &[u8]) -> Option<usize> {
@@ -300,7 +300,7 @@ fn probe_shell(shell: &str, args: &[&str]) -> Probe {
         return Probe::Unavailable;
     };
     let (tx, rx) = mpsc::channel();
-    let reader = std::thread::Builder::new().name("opencode-shell-env".into()).spawn(move || {
+    let reader = std::thread::Builder::new().name("openplan-shell-env".into()).spawn(move || {
         let mut buf = Vec::new();
         stdout.take(1 << 20).read_to_end(&mut buf).ok();
         tx.send(buf).ok();
@@ -357,7 +357,7 @@ fn load_nushell_env(shell: String) -> Option<BTreeMap<String, String>> {
     let printf = if Path::new("/usr/bin/printf").is_file() { "/usr/bin/printf" } else { "^printf" };
     let env_bin = if has_usr_bin_env { "/usr/bin/env" } else { "^env" };
     let nu_cmd = format!(
-        "{printf} '\\000__OPENCODE_%s__\\000' SHELL_ENV_START; {env_bin} -0; let c = $env.LAST_EXIT_CODE; if $c == 0 {{ {printf} '\\000__OPENCODE_%s__\\000' SHELL_ENV_END }}; exit $c"
+        "{printf} '\\000__OPENPLAN_%s__\\000' SHELL_ENV_START; {env_bin} -0; let c = $env.LAST_EXIT_CODE; if $c == 0 {{ {printf} '\\000__OPENPLAN_%s__\\000' SHELL_ENV_END }}; exit $c"
     );
     let nu_probe = match probe_shell(&shell, &["-i", "-l", "-c", &nu_cmd]) {
         Probe::Unavailable => probe_shell(&shell, &["-l", "-c", &nu_cmd]),
@@ -378,8 +378,8 @@ fn load_nushell_env(shell: String) -> Option<BTreeMap<String, String>> {
 /// `loadShellEnv` (`packages/desktop/src/main/service/shell-env.ts:99-129`): tries `-il` first,
 /// returns `None` on timeout without falling back, falls back to `-l` on non-zero/error.
 /// Unlike the legacy Electron implementation, probes frame output with NUL-delimited sentinels
-/// (`opencode#67777`) and Nushell is probed via [`load_nushell_env`] instead of returning `None`
-/// immediately (`opencode#70716`).
+/// (`openplan#67777`) and Nushell is probed via [`load_nushell_env`] instead of returning `None`
+/// immediately (`openplan#70716`).
 #[cfg(unix)]
 fn load_unix_shell_env() -> Option<BTreeMap<String, String>> {
     let env_shell = std::env::var_os("SHELL").and_then(|s| s.into_string().ok());

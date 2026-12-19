@@ -207,7 +207,7 @@ pub(super) fn install(browser: &Browser, frame: &Frame, ctx: &V8Context) {
     let (mut retval, mut exception) = (None, None);
     let ok = ctx.eval(
         Some(&CefString::from(PASSKEY_REFUSAL_JS)),
-        Some(&CefString::from("opencode-passkey-refusal.js")),
+        Some(&CefString::from("openplan-passkey-refusal.js")),
         1,
         Some(&mut retval),
         Some(&mut exception),

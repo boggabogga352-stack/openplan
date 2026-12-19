@@ -1,6 +1,6 @@
-//! The model dialog lives in `opencode_pickers`; this module keeps its story.
+//! The model dialog lives in `openplan_pickers`; this module keeps its story.
 
-pub use opencode_pickers::hover;
+pub use openplan_pickers::hover;
 
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
 mod preset_story;

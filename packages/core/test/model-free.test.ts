@@ -1,17 +1,17 @@
-import { Agent } from "@opencode/core/agent"
+import { Agent } from "@openplan/core/agent"
 import { expect } from "bun:test"
 import { DateTime, Effect, Layer } from "effect"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Location } from "@opencode/core/location"
-import { Model } from "@opencode/core/model"
-import { ModelResolver } from "@opencode/core/model-resolver"
-import { Project } from "@opencode/core/project"
-import { Provider } from "@opencode/core/provider"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Session } from "@opencode/core/session"
-import { SessionRunnerModel } from "@opencode/core/session/runner/model"
-import { Money } from "@opencode/schema/money"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { LayerNode } from "@openplan/util/effect/layer-node"
+import { Location } from "@openplan/core/location"
+import { Model } from "@openplan/core/model"
+import { ModelResolver } from "@openplan/core/model-resolver"
+import { Project } from "@openplan/core/project"
+import { Provider } from "@openplan/core/provider"
+import { AbsolutePath } from "@openplan/core/schema"
+import { Session } from "@openplan/core/session"
+import { SessionRunnerModel } from "@openplan/core/session/runner/model"
+import { Money } from "@openplan/schema/money"
 import { withEnv } from "./fixture/env"
 import { location } from "./fixture/location"
 import { it } from "./lib/effect"
@@ -27,9 +27,9 @@ const local = Model.ID.make("local")
 const other = Provider.ID.make("other")
 
 for (const flag of [undefined, "1"]) {
-  for (const providerID of [Provider.ID.opencode, Provider.ID.make("opencode-go")])
-    it.effect(`${providerID} catalog with OPENCODE_DISABLE_FREE_MODELS=${flag}`, () =>
-      withEnv({ OPENCODE_DISABLE_FREE_MODELS: flag }, () =>
+  for (const providerID of [Provider.ID.openplan, Provider.ID.make("openplan-go")])
+    it.effect(`${providerID} catalog with OPENPLAN_DISABLE_FREE_MODELS=${flag}`, () =>
+      withEnv({ OPENPLAN_DISABLE_FREE_MODELS: flag }, () =>
         Effect.gen(function* () {
           const providers = yield* Provider.Service
           const models = yield* Model.Service

@@ -33,7 +33,7 @@ fn setup(s: &mut App) {
     let body = "\
 ## What causes long-session eye fatigue
 
-Staring at a busy agent timeline mixes **sustained reading** with rapid scanning of file paths like `crates/opencode-ui/src/style.rs` and code diffs. When primary text sits at `#fafafa` (`Lc -103.7`) over `#161616`, halation blooms while `faint` (`#808080`, `Lc -33.8`) and code punctuation (`#707070`, `Lc -26.6`) drop into the squint zone.
+Staring at a busy agent timeline mixes **sustained reading** with rapid scanning of file paths like `crates/openplan-ui/src/style.rs` and code diffs. When primary text sits at `#fafafa` (`Lc -103.7`) over `#161616`, halation blooms while `faint` (`#808080`, `Lc -33.8`) and code punctuation (`#707070`, `Lc -26.6`) drop into the squint zone.
 
 - **Prose-only `560 pt` measure:** Wraps paragraphs and lists around `~70` characters per line while code blocks and diffs keep the full `696 pt` column.
 - **X-height matched inline code:** Scales `OpenMono` to `0.92x` at weight `400` (`lib.rs`, `md_font()`, `prose_width`) with calmer `#dee0e1` ink on slate `#17191b`.

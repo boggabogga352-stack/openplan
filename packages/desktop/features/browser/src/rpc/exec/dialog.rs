@@ -3,7 +3,7 @@
 //! with a legacy CDP fallback when `Ready.prompts == false`.
 
 use browser_pane::DialogKind;
-use opencode_kit::browser_rpc::{Command, Outcome, failure_code};
+use openplan_kit::browser_rpc::{Command, Outcome, failure_code};
 use serde_json::{Value, json};
 
 use super::super::session::SessionAttachment;

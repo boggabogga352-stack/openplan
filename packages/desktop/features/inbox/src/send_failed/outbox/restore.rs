@@ -1,6 +1,6 @@
 //! Restoring failed or rejected prompts back into the composer and matching them on retry.
 
-use opencode_ui::prompt_history::Entry;
+use openplan_ui::prompt_history::Entry;
 
 use super::outbox_action;
 use super::super::{Event, Phase, SendFailedHost, Sent, step_send};
@@ -116,7 +116,7 @@ pub(super) fn edit_in_composer(host: &mut dyn SendFailedHost, s: Sent) {
             host.restore_composer_secrets(None, prompt.secrets);
         }
     }
-    if !opencode_ui::style::touch_controls() {
+    if !openplan_ui::style::touch_controls() {
         host.composer_mut().focused = true;
     }
 }

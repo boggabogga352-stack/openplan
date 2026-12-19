@@ -1,5 +1,5 @@
 //! A browser page's sign-in to its server: the page (apps/web's index.html) asks for the password,
-//! may keep it on the device when the user says so, and signs out (`window.opencodeSignOut`).
+//! may keep it on the device when the user says so, and signs out (`window.openplanSignOut`).
 //! A native window has none: its servers' credentials are the app's own.
 
 /// Whether this window is a page that can sign out of its server.
@@ -19,7 +19,7 @@ pub(crate) fn is_page_server(url: &str) -> bool {
 #[cfg(target_arch = "wasm32")]
 pub(crate) fn sign_out() {
     crate::terminal::flush_persisted();
-    crate::storage::flush(opencode_storage::FlushReason::Close, false);
+    crate::storage::flush(openplan_storage::FlushReason::Close, false);
     if let Some(f) = sign_out_fn() {
         let _ = f.call0(&wasm_bindgen::JsValue::UNDEFINED);
     }
@@ -29,16 +29,16 @@ pub(crate) fn sign_out() {
 fn sign_out_fn() -> Option<js_sys::Function> {
     use wasm_bindgen::JsCast;
     let window = web_sys::window()?;
-    js_sys::Reflect::get(&window, &"opencodeSignOut".into()).ok()?.dyn_into().ok()
+    js_sys::Reflect::get(&window, &"openplanSignOut".into()).ok()?.dyn_into().ok()
 }
 
-/// Persists a verified token for `base` via `window.opencodeSetPageToken(base, token)` so
+/// Persists a verified token for `base` via `window.openplanSetPageToken(base, token)` so
 /// subsequent visits stay signed in without cookies.
 #[cfg(target_arch = "wasm32")]
 pub(crate) fn store_page_token(base: &str, token: &str) {
     use wasm_bindgen::{JsCast, JsValue};
     let Some(window) = web_sys::window() else { return };
-    let Some(f) = js_sys::Reflect::get(&window, &JsValue::from_str("opencodeSetPageToken"))
+    let Some(f) = js_sys::Reflect::get(&window, &JsValue::from_str("openplanSetPageToken"))
         .ok()
         .and_then(|v| v.dyn_into::<js_sys::Function>().ok())
     else {
@@ -52,7 +52,7 @@ pub(crate) fn store_page_token(base: &str, token: &str) {
 pub(crate) fn take_initial_pair_error() -> Option<String> {
     use wasm_bindgen::JsValue;
     let window = web_sys::window()?;
-    let key = JsValue::from_str("opencodeInitialPairError");
+    let key = JsValue::from_str("openplanInitialPairError");
     let value = js_sys::Reflect::get(&window, &key).ok()?.as_string()?;
     let _ = js_sys::Reflect::delete_property(&window, &key);
     (!value.is_empty()).then_some(value)

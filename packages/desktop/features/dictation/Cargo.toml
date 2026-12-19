@@ -1,7 +1,7 @@
 [package]
-name = "opencode-feature-dictation"
+name = "openplan-feature-dictation"
 version = "0.0.1"
-description = "Hex voice dictation state machine, presence watcher, and composer toolbar controls for OpenCode (Rune)"
+description = "Hex voice dictation state machine, presence watcher, and composer toolbar controls for OpenPlan (Rune)"
 edition.workspace = true
 license.workspace = true
 publish = false
@@ -10,9 +10,9 @@ publish = false
 harness-log = { path = "../../crates/harness-log" }
 hex-client = { path = "../../crates/hex-client" }
 notify = "8"
-opencode-i18n = { path = "../../crates/opencode-i18n" }
-opencode-kernel = { path = "../../crates/opencode-kernel" }
-opencode-ui = { path = "../../crates/opencode-ui" }
+openplan-i18n = { path = "../../crates/openplan-i18n" }
+openplan-kernel = { path = "../../crates/openplan-kernel" }
+openplan-ui = { path = "../../crates/openplan-ui" }
 rune.workspace = true
 
 [lints]

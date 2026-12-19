@@ -1,21 +1,21 @@
 //! Desktop host adapter implementing `McpAppsHost`, `McpAppsFeature`, panel provider bridges, and
-//! concrete `App` entry-point wrappers for `opencode-feature-mcp-apps` (native and `wasm32`).
+//! concrete `App` entry-point wrappers for `openplan-feature-mcp-apps` (native and `wasm32`).
 
 #[cfg(not(target_arch = "wasm32"))]
 mod native {
     use browser_pane::{BrowserHost, EngineStatus, Fault};
-    use opencode_feature_mcp_apps::host::{EngineProgressKeys, McpAppsHost, QuietHostCells};
-    use opencode_feature_mcp_apps::{McpApps, panel, poll, state, view};
-    use opencode_feature_panels::{
+    use openplan_feature_mcp_apps::host::{EngineProgressKeys, McpAppsHost, QuietHostCells};
+    use openplan_feature_mcp_apps::{McpApps, panel, poll, state, view};
+    use openplan_feature_panels::{
         CloseButtonMode, PanelRegistration, PanelSessionCtx, PanelTabDesc, PanelViewCtx,
         SessionPane,
     };
-    use opencode_kernel::{Feature, KernelBuilder, Slot};
-    use opencode_kit::client::Server;
-    use opencode_kit::servers::ServerKey;
-    use opencode_ui::palette::Pal;
+    use openplan_kernel::{Feature, KernelBuilder, Slot};
+    use openplan_kit::client::Server;
+    use openplan_kit::servers::ServerKey;
+    use openplan_ui::palette::Pal;
     use rune::{El, TextStyle, Tracked, Tx};
-    use rune_theme_opencode::icons as ic;
+    use rune_theme_openplan::icons as ic;
 
     use crate::App;
 
@@ -170,23 +170,23 @@ mod native {
         }
 
         fn side_panel_open(&self) -> bool {
-            opencode_feature_panels::side_open(self)
+            openplan_feature_panels::side_open(self)
         }
 
         fn side_tab_visible(&self, key: &str) -> bool {
-            opencode_feature_panels::side_tab_visible(self, key)
+            openplan_feature_panels::side_tab_visible(self, key)
         }
 
         fn show_side_tab(&mut self, session: &str, key: &str) {
-            opencode_feature_panels::show_side_tab(self, session, key, Some(SessionPane::Side));
+            openplan_feature_panels::show_side_tab(self, session, key, Some(SessionPane::Side));
         }
 
         fn close_side_tab(&mut self, session: &str, key: &str, tx: &mut Tx) {
-            opencode_feature_panels::close_side_tab_for_session(self, session, key, true, tx);
+            openplan_feature_panels::close_side_tab_for_session(self, session, key, true, tx);
         }
 
         fn toggle_side_panel(&mut self, tx: &mut Tx) {
-            opencode_feature_panels::toggle_side_region(self, tx);
+            openplan_feature_panels::toggle_side_region(self, tx);
         }
 
         fn bump_panels_scope(&mut self) {
@@ -323,8 +323,8 @@ pub use native::{
 
 #[cfg(target_arch = "wasm32")]
 mod web {
-    use opencode_feature_mcp_apps::{McpApps, web as stubs};
-    use opencode_kernel::{Feature, KernelBuilder, Slot};
+    use openplan_feature_mcp_apps::{McpApps, web as stubs};
+    use openplan_kernel::{Feature, KernelBuilder, Slot};
 
     use crate::App;
 

@@ -1,6 +1,6 @@
 //! The live app's motion log: every drawn frame of real use is watched for the glitches the
 //! motion gate looks for on fixtures, and each one seen is appended as one JSON line to
-//! `motion.jsonl` in the app's log folder (`~/Library/Logs/opencode-rune` on macOS; see
+//! `motion.jsonl` in the app's log folder (`~/Library/Logs/openplan-rune` on macOS; see
 //! `crate::dirs`).
 //!
 //! It runs in debug builds, and in a release build started with `--motion-log` ([`wanted`]);
@@ -489,7 +489,7 @@ impl Worker {
 }
 
 /// Whether this run keeps the motion log: always in a debug build; in a release build only when
-/// started with `--motion-log` or with `OPENCODE_MOTION_LOG=1` set (a user reporting a glitch;
+/// started with `--motion-log` or with `OPENPLAN_MOTION_LOG=1` set (a user reporting a glitch;
 /// Export logs packs `motion.jsonl`).
 /// Off, it costs nothing: no buffer, no thread, no work per frame.
 pub fn wanted() -> bool {
@@ -500,7 +500,7 @@ pub fn wanted() -> bool {
     #[cfg(not(target_arch = "wasm32"))]
     {
         static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        *WANTED.get_or_init(|| cfg!(debug_assertions) || rune::extra_args().iter().any(|a| a == "--motion-log") || std::env::var_os("OPENCODE_MOTION_LOG").is_some_and(|v| v == "1"))
+        *WANTED.get_or_init(|| cfg!(debug_assertions) || rune::extra_args().iter().any(|a| a == "--motion-log") || std::env::var_os("OPENPLAN_MOTION_LOG").is_some_and(|v| v == "1"))
     }
 }
 
@@ -553,7 +553,7 @@ impl Log {
         let input = rune::last_input().is_some_and(|t| last.is_none_or(|last| t > last));
         *last = Some(now);
         static ANCHOR: std::sync::OnceLock<(Instant, f64)> = std::sync::OnceLock::new();
-        let (at, wall) = *ANCHOR.get_or_init(|| (now, opencode_platform::wall_ms() as f64));
+        let (at, wall) = *ANCHOR.get_or_init(|| (now, openplan_platform::wall_ms() as f64));
         let ms = wall + now.saturating_duration_since(at).as_secs_f64() * 1000.0;
         feed.spare.extend(back.try_iter());
         if let Err(TrySendError::Full(f) | TrySendError::Disconnected(f)) = tx.try_send(take(feed, input, ms)) {

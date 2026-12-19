@@ -4,10 +4,10 @@
 //! timeline's own surface: the run's state and duration, the agent, provider / model and variant,
 //! and the way back (`Main session` / `Esc`).
 
-use opencode_kit::client::{Prompt, Write};
-use opencode_kit::model::{self, SessionInfo};
+use openplan_kit::client::{Prompt, Write};
+use openplan_kit::model::{self, SessionInfo};
 use rune::{El, Key, KeyEvent, TextStyle, Tx, col, el, icon, row, text};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 use session_view::focus::FocusExt;
 use session_view::palette::Pal;
 use session_view::style::{INSTANT, activity_ring_sized, activity_ring_static};
@@ -92,7 +92,7 @@ fn build_back_shell(p: &Pal, show_esc: bool) -> El {
     row()
         .key("back")
         .role("button")
-        .label_static(opencode_i18n::t!("session.child.backToParent"))
+        .label_static(openplan_i18n::t!("session.child.backToParent"))
         .h(24.0)
         .px(6.0)
         .gap(6.0)
@@ -102,9 +102,9 @@ fn build_back_shell(p: &Pal, show_esc: bool) -> El {
         .hover(p.hover)
         .press(p.pressed)
         .hover_motion(INSTANT, INSTANT)
-        .child(text(opencode_i18n::t!("session.child.backToParent")).font(BACK).color(p.faint))
+        .child(text(openplan_i18n::t!("session.child.backToParent")).font(BACK).color(p.faint))
         // The key shows only in a window at least 640 wide (`hidden sm:block`, `subagent-bar.tsx:110`).
-        .children(show_esc.then(|| session_view::keycap::cap(p, opencode_i18n::t!("common.key.esc"), session_view::keycap::Size::Sm, session_view::keycap::Tone::Row).key("esc")))
+        .children(show_esc.then(|| session_view::keycap::cap(p, openplan_i18n::t!("common.key.esc"), session_view::keycap::Size::Sm, session_view::keycap::Tone::Row).key("esc")))
 }
 
 fn model_view(p: &Pal, m: SubagentModel) -> (El, f32) {
@@ -136,13 +136,13 @@ fn build_status_line(host: &dyn SubagentsHost, p: &Pal, id: &str, back: El) -> O
     // one amber, its mark and word both, as the timeline marks them.
     let quiet = (p.faint, p.icon_faint);
     let (glyph, status, (tone, icon_tone)) = if running {
-        (None, Some(opencode_i18n::t!("session.child.status.running")), quiet)
+        (None, Some(openplan_i18n::t!("session.child.status.running")), quiet)
     } else {
         match info.outcome_str() {
-            Some("succeeded") => (Some(&ic::CHECK), Some(opencode_i18n::t!("session.child.status.succeeded")), quiet),
+            Some("succeeded") => (Some(&ic::CHECK), Some(openplan_i18n::t!("session.child.status.succeeded")), quiet),
             // Official `subagent-bar.tsx:53-55` uses `close` for both failed and interrupted runs.
-            Some("failed") => (Some(&ic::OUTLINE_XMARK), Some(opencode_i18n::t!("session.child.status.failed")), (p.danger, p.danger)),
-            Some("interrupted") => (Some(&ic::OUTLINE_XMARK), Some(opencode_i18n::t!("session.child.status.interrupted")), (p.warning, p.warning)),
+            Some("failed") => (Some(&ic::OUTLINE_XMARK), Some(openplan_i18n::t!("session.child.status.failed")), (p.danger, p.danger)),
+            Some("interrupted") => (Some(&ic::OUTLINE_XMARK), Some(openplan_i18n::t!("session.child.status.interrupted")), (p.warning, p.warning)),
             _ => (None, None, quiet),
         }
     };

@@ -12,7 +12,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_ui::keymap::{Bind, Section, all, overrides, sequence};
+use openplan_ui::keymap::{Bind, Section, all, overrides, sequence};
 use rune::{Chord, KeyBindings, KeyPlatform, KeySequence, Keybind};
 
 use super::conflicts::bindings_equal;
@@ -215,7 +215,7 @@ pub(crate) fn cached_entries(s: &dyn SettingsHost) -> CachedEntries {
     let instance_id = s.settings_pages().shortcuts.instance_id.get();
     let overrides_ver = overrides::version();
     let catalog_ver = s.commands_catalog_version();
-    let locale = opencode_i18n::locale().id();
+    let locale = openplan_i18n::locale().id();
     // `SettingsHost::commands_catalog_version` defaults to 0 when unimplemented; only skip
     // `commands_catalog()` when a host publishes a non-zero version (`App`'s epoch starts at 1).
     if catalog_ver != 0

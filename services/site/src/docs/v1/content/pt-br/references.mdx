@@ -3,20 +3,20 @@ title: Referências
 description: Adicione diretórios locais e repositórios Git como referências do projeto.
 ---
 
-As referências dão ao OpenCode acesso a diretórios fora do projeto atual. Use-as para disponibilizar documentação, bibliotecas compartilhadas, exemplos ou outro repositório enquanto você trabalha.
+As referências dão ao OpenPlan acesso a diretórios fora do projeto atual. Use-as para disponibilizar documentação, bibliotecas compartilhadas, exemplos ou outro repositório enquanto você trabalha.
 
-As referências são configuradas por alias no `opencode.json` ou no `opencode.jsonc`.
+As referências são configuradas por alias no `openplan.json` ou no `openplan.jsonc`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
       "description": "Use for product behavior and documentation conventions",
     },
     "sdk": {
-      "repository": "anomalyco/opencode-sdk-js",
+      "repository": "anomalyco/openplan-sdk-js",
       "branch": "main",
       "description": "Use for JavaScript SDK implementation details",
     },
@@ -30,7 +30,7 @@ As referências são configuradas por alias no `opencode.json` ou no `opencode.j
 
 Use `path` para referenciar um diretório local.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "references": {
     "docs": {
@@ -48,7 +48,7 @@ Os caminhos podem ser:
 
 Você também pode usar uma forma abreviada em string:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "references": {
     "docs": "../docs",
@@ -60,9 +60,9 @@ Você também pode usar uma forma abreviada em string:
 
 ## Repositórios Git
 
-Use `repository` para referenciar um repositório Git. O OpenCode materializa o repositório no seu cache local de repositórios e disponibiliza o código-fonte obtido como um diretório de referência.
+Use `repository` para referenciar um repositório Git. O OpenPlan materializa o repositório no seu cache local de repositórios e disponibiliza o código-fonte obtido como um diretório de referência.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "references": {
     "effect": {
@@ -73,11 +73,11 @@ Use `repository` para referenciar um repositório Git. O OpenCode materializa o 
 }
 ```
 
-`repository` aceita URLs Git, referências no formato host/caminho e a forma abreviada do GitHub `owner/repo`. O campo opcional `branch` seleciona um branch ou ref. Sem `branch`, o OpenCode usa o branch padrão do repositório.
+`repository` aceita URLs Git, referências no formato host/caminho e a forma abreviada do GitHub `owner/repo`. O campo opcional `branch` seleciona um branch ou ref. Sem `branch`, o OpenPlan usa o branch padrão do repositório.
 
 Você pode usar a forma abreviada em string quando não precisar de branch, descrição ou outras opções:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "references": {
     "effect": "Effect-TS/effect",
@@ -95,7 +95,7 @@ As referências Git são atualizadas de forma assíncrona. Um repositório recé
 
 Adicione `description` para explicar quando um agente deve usar uma referência.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "references": {
     "design-system": {
@@ -106,7 +106,7 @@ Adicione `description` para explicar quando um agente deve usar uma referência.
 }
 ```
 
-O OpenCode inclui as referências com descrição no contexto do agente. As descrições devem ser curtas e específicas o bastante para distinguir referências com conteúdo semelhante. Referências sem descrição continuam disponíveis pelo preenchimento automático e pelo uso direto, mas não são apresentadas aos agentes.
+O OpenPlan inclui as referências com descrição no contexto do agente. As descrições devem ser curtas e específicas o bastante para distinguir referências com conteúdo semelhante. Referências sem descrição continuam disponíveis pelo preenchimento automático e pelo uso direto, mas não são apresentadas aos agentes.
 
 ---
 
@@ -114,7 +114,7 @@ O OpenCode inclui as referências com descrição no contexto do agente. As desc
 
 Defina `hidden` como `true` para omitir uma referência do preenchimento automático de `@` no TUI.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "references": {
     "internal": {
@@ -140,7 +140,7 @@ Compare this implementation with @sdk/src/client.ts
 
 Os agentes também recebem, no contexto de sistema, os caminhos resolvidos e as descrições das referências configuradas que têm descrição. Assim, eles podem inspecionar uma referência quando ela for relevante, sem que você precise anexá-la manualmente.
 
-O OpenCode permite automaticamente os diretórios de referência na barreira de permissão de diretórios externos. As permissões normais das ferramentas continuam valendo; por exemplo, um agente que não pode editar arquivos não ganha acesso de edição só porque um diretório está configurado como referência.
+O OpenPlan permite automaticamente os diretórios de referência na barreira de permissão de diretórios externos. As permissões normais das ferramentas continuam valendo; por exemplo, um agente que não pode editar arquivos não ganha acesso de edição só porque um diretório está configurado como referência.
 
 ---
 

@@ -1,6 +1,6 @@
 //! The storybook's Usage dialog (`Dialogs/Usage`) and `--scene usage`, rendered by the built-in
 //! `usage` plugin (`plugins/usage/`) with Desktop's story data
-//! (`usage/dialog.standalone.stories.tsx`): an Acme workspace with OpenCode Go, an Anthropic
+//! (`usage/dialog.standalone.stories.tsx`): an Acme workspace with OpenPlan Go, an Anthropic
 //! budget and a shared pool; a per-model budget the model in use reached; the model budget or
 //! the workspace's reached; out of credits; no budgets; and signed out.
 //! `--playground Dialogs/Usage --variant <name> --whole-window --snap out.png`.
@@ -31,7 +31,7 @@ fn setup(s: &mut App) {
     s.finish_stream();
     let resets_at = session_view::turn_errors::parse_iso("2026-11-01T00:00:00Z").unwrap_or_default();
     let model = |id: &str, name: &str, spent: Option<f64>| {
-        let mut m = json!({ "providerID": "opencode", "modelID": id, "name": name });
+        let mut m = json!({ "providerID": "openplan", "modelID": id, "name": name });
         if let Some(spent) = spent {
             m["spent"] = json!(spent);
         }
@@ -49,13 +49,13 @@ fn setup(s: &mut App) {
     let now = *s.now_ms;
     let meter = |percent: f64, hours: i64| json!({ "percent": percent, "limited": false, "resetsAt": now + hours * HOUR });
     let info = |budgets: Vec<Value>, go: bool| {
-        let mut obj = json!({ "workspace": { "name": "Acme", "usageURL": "https://opencode.ai/wrk_1/activity/overview" }, "budgets": budgets });
+        let mut obj = json!({ "workspace": { "name": "Acme", "usageURL": "https://openplan.ai/wrk_1/activity/overview" }, "budgets": budgets });
         if go {
             obj["go"] = json!({ "rolling": meter(42.0, 3), "weekly": meter(18.0, 100), "monthly": meter(7.0, 500) });
         }
         obj
     };
-    let current = json!({ "provider": "opencode", "model": "claude-opus-5", "name": "Claude Opus 5" });
+    let current = json!({ "provider": "openplan", "model": "claude-opus-5", "name": "Claude Opus 5" });
 
     let variant = *s.fixture_run.variant;
     // A loaded dialog: its budgets (with Go's meters when `go`), the model in use when `model`, and whether credits ran out.

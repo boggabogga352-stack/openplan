@@ -20,14 +20,14 @@ pub fn confirm(message: impl Into<String>) -> Confirm {
 }
 
 impl Confirm {
-    #[allow(dead_code, reason = "only opencode-prompt-demo uses it")]
+    #[allow(dead_code, reason = "only openplan-prompt-demo uses it")]
     /// The label of `true` (default "Yes").
     pub fn active(mut self, label: impl Into<String>) -> Self {
         self.active = label.into();
         self
     }
 
-    #[allow(dead_code, reason = "only opencode-prompt-demo uses it")]
+    #[allow(dead_code, reason = "only openplan-prompt-demo uses it")]
     /// The label of `false` (default "No").
     pub fn inactive(mut self, label: impl Into<String>) -> Self {
         self.inactive = label.into();

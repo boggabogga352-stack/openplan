@@ -47,7 +47,7 @@ import {
   type SessionInfo,
   type ModelInfo,
   type PermissionRequest,
-} from "@opencode/client"
+} from "@openplan/client"
 import { useLocal } from "../../context/local"
 import { Locale } from "../../util/locale"
 import { FilePath } from "../../ui/file-path"
@@ -130,9 +130,9 @@ import { switchLabel } from "../../util/model"
 import { findMessageBoundary, messageNavigationSlack } from "./message-navigation"
 import { stringWidth } from "../../util/string-width"
 import { useArgs } from "../../context/args"
-import { withTimestampedFallback } from "@opencode/util/session-title-fallback"
-import { SessionTurn } from "@opencode/util/session-turn"
-import { TextBoundary } from "@opencode/util/text-boundary"
+import { withTimestampedFallback } from "@openplan/util/session-title-fallback"
+import { SessionTurn } from "@openplan/util/session-turn"
+import { TextBoundary } from "@openplan/util/text-boundary"
 import { useSessionTabs, type ScrollAnchor } from "../../context/session-tabs"
 import { createSingleFlight } from "../../util/single-flight"
 import { createDelayedPresence } from "../../util/delayed-presence"
@@ -753,7 +753,7 @@ export function Session(props: {
   onCleanup(() => {
     sessionDisposed = true
   })
-  // Restore the prompt when the free allowance, an OpenCode Go limit or Go's standing stops it, and offer OpenCode Go on
+  // Restore the prompt when the free allowance, an OpenPlan Go limit or Go's standing stops it, and offer OpenPlan Go on
   // the first free allowance hit in a day.
   onCleanup(
     data.on("session.step.failed", async (event) => {
@@ -2966,14 +2966,14 @@ function QueuedPromptDock(props: { prompts: { id: string; text: string }[]; onOp
   )
 }
 
-// OpenCode Console jitters a free-tier refusal's retry-after on purpose, so it is not a reset time to show.
+// OpenPlan Console jitters a free-tier refusal's retry-after on purpose, so it is not a reset time to show.
 function FreeLimitNotice() {
   const theme = useTheme()
   return (
     <box paddingLeft={3} flexDirection="column">
       <text fg={theme.text.muted}>You've used today's free messages.</text>
       <text fg={theme.text.muted}>
-        Upgrade to OpenCode Go → <span style={{ fg: theme.text.base }}>/connect</span> · Switch model →{" "}
+        Upgrade to OpenPlan Go → <span style={{ fg: theme.text.base }}>/connect</span> · Switch model →{" "}
         <span style={{ fg: theme.text.base }}>/models</span>
       </text>
     </box>

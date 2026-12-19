@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Builds, trims, Developer ID signs (hardened runtime + secure timestamp), notarizes and staples
 # macOS browser engine artifacts (arm64 or x64):
-#   --component combined (default): OpenCode Browser Engine.app (wrapper + CEF framework)
+#   --component combined (default): OpenPlan Browser Engine.app (wrapper + CEF framework)
 #   --component cef:                Chromium Embedded Framework.framework (no Cargo build)
-#   --component wrapper:            OpenCode Browser Engine.app (main binary + 5 helper .apps, no CEF framework)
+#   --component wrapper:            OpenPlan Browser Engine.app (main binary + 5 helper .apps, no CEF framework)
 #
 # Modes:
 #   package-release.sh [--arch arm64|x64] [--component combined|cef|wrapper] <out-dir>
@@ -207,11 +207,11 @@ assemble_app() {
   cef_dir="$(prepare_cef)"
   local target_dir="${CARGO_TARGET_DIR:-$(cd "$ENGINE_DIR/../.." && pwd)/target/browser-engine}"
 
-  echo "Building opencode-browser-engine $ENGINE_VERSION (--release, $RUST_TARGET)..."
+  echo "Building openplan-browser-engine $ENGINE_VERSION (--release, $RUST_TARGET)..."
   cargo build -j 4 --locked --release --target "$RUST_TARGET" --manifest-path "$MANIFEST" --target-dir "$target_dir" --bins
 
-  local main_bin="$target_dir/$RUST_TARGET/release/opencode-browser-engine"
-  local helper_bin="$target_dir/$RUST_TARGET/release/opencode-browser-engine-helper"
+  local main_bin="$target_dir/$RUST_TARGET/release/openplan-browser-engine"
+  local helper_bin="$target_dir/$RUST_TARGET/release/openplan-browser-engine-helper"
   local host_arch
   host_arch="$(uname -m)"
   if { [ "$ARCH" = "arm64" ] && [ "$host_arch" = "arm64" ]; } ||
@@ -224,24 +224,24 @@ assemble_app() {
   fi
 
   mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources"
-  cp "$main_bin" "$app/Contents/MacOS/opencode-browser-engine"
+  cp "$main_bin" "$app/Contents/MacOS/openplan-browser-engine"
 
   cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>opencode-browser-engine</string>
-  <key>CFBundleDisplayName</key><string>OpenCode Browser Engine</string>
-  <key>CFBundleIdentifier</key><string>co.anomaly.opencode.browser-engine</string>
-  <key>CFBundleExecutable</key><string>opencode-browser-engine</string>
+  <key>CFBundleName</key><string>openplan-browser-engine</string>
+  <key>CFBundleDisplayName</key><string>OpenPlan Browser Engine</string>
+  <key>CFBundleIdentifier</key><string>co.anomaly.openplan.browser-engine</string>
+  <key>CFBundleExecutable</key><string>openplan-browser-engine</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>$ENGINE_VERSION</string>
   <key>CFBundleShortVersionString</key><string>$ENGINE_VERSION</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSUIElement</key><string>1</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSCameraUsageDescription</key><string>OpenCode lets websites you allow in the browser pane use your camera.</string>
-  <key>NSMicrophoneUsageDescription</key><string>OpenCode uses your microphone for voice calls and lets websites you allow in the browser pane use it.</string>
+  <key>NSCameraUsageDescription</key><string>OpenPlan lets websites you allow in the browser pane use your camera.</string>
+  <key>NSMicrophoneUsageDescription</key><string>OpenPlan uses your microphone for voice calls and lets websites you allow in the browser pane use it.</string>
   <key>LSEnvironment</key><dict>
     <key>MallocNanoZone</key><string>0</string>
   </dict>
@@ -254,7 +254,7 @@ PLIST
   fi
 
   for suffix in "Helper" "Helper (GPU)" "Helper (Renderer)" "Helper (Plugin)" "Helper (Alerts)"; do
-    local hname="opencode-browser-engine $suffix"
+    local hname="openplan-browser-engine $suffix"
     local happ="$app/Contents/Frameworks/$hname.app"
     mkdir -p "$happ/Contents/MacOS"
     cp "$helper_bin" "$happ/Contents/MacOS/$hname"
@@ -266,7 +266,7 @@ PLIST
 <plist version="1.0"><dict>
   <key>CFBundleName</key><string>$hname</string>
   <key>CFBundleDisplayName</key><string>$hname</string>
-  <key>CFBundleIdentifier</key><string>co.anomaly.opencode.browser-engine.$id_suffix</string>
+  <key>CFBundleIdentifier</key><string>co.anomaly.openplan.browser-engine.$id_suffix</string>
   <key>CFBundleExecutable</key><string>$hname</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>$ENGINE_VERSION</string>
@@ -326,7 +326,7 @@ sign_cef_and_notarize() {
 
   mkdir -p "$out_dir"
   out_dir="$(cd "$out_dir" && pwd)"
-  local zip_name="OpenCode-Browser-CEF-$CEF_BUILD-macos-$ARCH.zip"
+  local zip_name="OpenPlan-Browser-CEF-$CEF_BUILD-macos-$ARCH.zip"
   local zip_path="$out_dir/$zip_name"
   rm -f "$zip_path" "$out_dir/SHA256SUMS"
   /usr/bin/ditto -c -k --norsrc --keepParent "$fw" "$zip_path"
@@ -389,7 +389,7 @@ sign_and_notarize() {
   fi
 
   for suffix in "Helper" "Helper (GPU)" "Helper (Renderer)" "Helper (Plugin)" "Helper (Alerts)"; do
-    sign_macho --entitlements "$ENTITLEMENTS" "$app/Contents/Frameworks/opencode-browser-engine $suffix.app"
+    sign_macho --entitlements "$ENTITLEMENTS" "$app/Contents/Frameworks/openplan-browser-engine $suffix.app"
   done
 
   sign_macho --entitlements "$ENTITLEMENTS" "$app"
@@ -425,9 +425,9 @@ sign_and_notarize() {
   out_dir="$(cd "$out_dir" && pwd)"
   local zip_name
   if [ "$include_cef" = "true" ]; then
-    zip_name="OpenCode-Browser-Engine-$ENGINE_VERSION-macos-$ARCH.zip"
+    zip_name="OpenPlan-Browser-Engine-$ENGINE_VERSION-macos-$ARCH.zip"
   else
-    zip_name="OpenCode-Browser-Engine-Wrapper-$ENGINE_VERSION-macos-$ARCH.zip"
+    zip_name="OpenPlan-Browser-Engine-Wrapper-$ENGINE_VERSION-macos-$ARCH.zip"
   fi
   local zip_path="$out_dir/$zip_name"
   rm -f "$zip_path" "$out_dir/SHA256SUMS"
@@ -451,7 +451,7 @@ if [ "$MODE" = "assemble-only" ]; then
     assemble_cef "$FW"
     /usr/bin/ditto -c -k --norsrc --keepParent "$FW" "$UNSIGNED_ZIP"
   else
-    APP="$WORK/OpenCode Browser Engine.app"
+    APP="$WORK/OpenPlan Browser Engine.app"
     assemble_app "$APP" "$([ "$COMPONENT" = "combined" ] && echo true || echo false)"
     /usr/bin/ditto -c -k --norsrc --keepParent "$APP" "$UNSIGNED_ZIP"
   fi
@@ -467,7 +467,7 @@ if [ "$MODE" = "sign-zip" ]; then
   if [ "$COMPONENT" = "cef" ]; then
     sign_cef_and_notarize "$WORK/unpacked/Chromium Embedded Framework.framework" "$OUT_DIR" "$WORK"
   else
-    sign_and_notarize "$WORK/unpacked/OpenCode Browser Engine.app" "$OUT_DIR" "$WORK" "$([ "$COMPONENT" = "combined" ] && echo true || echo false)"
+    sign_and_notarize "$WORK/unpacked/OpenPlan Browser Engine.app" "$OUT_DIR" "$WORK" "$([ "$COMPONENT" = "combined" ] && echo true || echo false)"
   fi
   exit 0
 fi
@@ -479,7 +479,7 @@ if [ "$COMPONENT" = "cef" ]; then
   assemble_cef "$FW"
   sign_cef_and_notarize "$FW" "$OUT_DIR" "$WORK"
 else
-  APP="$WORK/OpenCode Browser Engine.app"
+  APP="$WORK/OpenPlan Browser Engine.app"
   INCLUDE_CEF="$( [ "$COMPONENT" = "combined" ] && echo true || echo false )"
   assemble_app "$APP" "$INCLUDE_CEF"
   sign_and_notarize "$APP" "$OUT_DIR" "$WORK" "$INCLUDE_CEF"

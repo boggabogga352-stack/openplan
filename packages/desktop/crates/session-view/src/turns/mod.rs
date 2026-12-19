@@ -6,13 +6,13 @@
 //! show, a failure included. What folds gathers across a turn's steps, up to the next row of its
 //! own: thoughts, tool calls, notices and, where commentary folds, the text a later tool call
 //! follows. Each subagent event, a launch, a follow-up or a report, is a row of its own in
-//! timeline order, never counted (anomalyco/opencode#64017). Background shells are events: where
+//! timeline order, never counted (anomalyco/openplan#64017). Background shells are events: where
 //! their setting groups them their launch joins the group, else launches one after another share
 //! one events row ("Started 2 shells"), as reports one after another do; a report right after the
 //! group that launched it finishes there. The thought the model is writing stands at
 //! the turn's end as Thinking; finished, it settles where thoughts go. A group names what the
 //! agent did (`activity::label`); one of thoughts alone is those thoughts, without a group.
-//! Thoughts one after another with nothing between read as one thought (anomalyco/opencode#66349),
+//! Thoughts one after another with nothing between read as one thought (anomalyco/openplan#66349),
 //! and while the turn runs the thoughts it ends on read as Thinking until something else shows.
 
 mod blocks;
@@ -32,7 +32,7 @@ pub use labels::{Label, label};
 pub use view::{group, group_disclosure_key, group_step_path};
 pub(crate) use view::planned_group;
 
-use opencode_kit::model::{Assistant, Attachment, Notice, Part, ProseText, ReasoningText, ToolFileSummary, ToolPayload, ToolStatus, ToolSummary};
+use openplan_kit::model::{Assistant, Attachment, Notice, Part, ProseText, ReasoningText, ToolFileSummary, ToolPayload, ToolStatus, ToolSummary};
 
 use crate::activity::{events, rules};
 use crate::detail::{Category, Detail, Placement};
@@ -71,7 +71,7 @@ impl<'a> ToolRef<'a> {
 pub enum Step<'a> {
     Thought { msg: &'a str, index: usize, body: &'a ReasoningText, took_ms: Option<i64>, started: i64 },
     Tool { id: &'a str, name: &'a str, status: &'a ToolStatus, files: &'a [Attachment], payload: &'a ToolPayload },
-    /// A synthetic tool call or script error flattened from a Code Mode `execute` part (`opencode#67341`).
+    /// A synthetic tool call or script error flattened from a Code Mode `execute` part (`openplan#67341`).
     Synthetic(std::rc::Rc<codemode::SyntheticTool>),
     Notice(&'a Notice),
     Text { body: &'a ProseText },
@@ -125,8 +125,8 @@ pub struct Loc {
 }
 
 impl Loc {
-    pub fn step<'a>(self, messages: &'a [opencode_kit::model::Message], script_diffs: bool) -> Option<Step<'a>> {
-        use opencode_kit::model::Message;
+    pub fn step<'a>(self, messages: &'a [openplan_kit::model::Message], script_diffs: bool) -> Option<Step<'a>> {
+        use openplan_kit::model::Message;
         let m = messages.get(self.entry as usize)?;
         if self.kind == LocKind::Notice {
             return match m {
@@ -167,7 +167,7 @@ pub enum Block<'a> {
     /// row (`groupContent`'s `events`, `groupNotices`): "Started 2 shells".
     Events { key: String, steps: Vec<Step<'a>>, at: Vec<Loc> },
     /// One subagent event, a call or a report, on a row of its own (`groupContent`'s
-    /// `subagent`, anomalyco/opencode#64017); `at` locates its step directly inside the turn.
+    /// `subagent`, anomalyco/openplan#64017); `at` locates its step directly inside the turn.
     Subagent { key: String, step: Step<'a>, at: Loc },
     /// A question call, once answered, dismissed or failed (`question_row`).
     Question { id: &'a str, status: &'a ToolStatus, payload: &'a ToolPayload, at: Loc },
@@ -263,7 +263,7 @@ impl<'a, 'd> GroupAccum<'a, 'd> {
         (self.group.split_off(from), self.at.split_off(from))
     }
 
-    /// Places one direct or flattened tool step according to `self.detail` (`turnRows`, `opencode#67341`).
+    /// Places one direct or flattened tool step according to `self.detail` (`turnRows`, `openplan#67341`).
     fn place_tool(&mut self, (mi, pi): (usize, usize), step: Step<'a>, loc_kind: LocKind, group_id: Option<&str>) {
         let Some(t) = step.tool_ref() else { return };
         let sum = t.summary();
@@ -274,7 +274,7 @@ impl<'a, 'd> GroupAccum<'a, 'd> {
         let failed = rules::failed_summary(t.name, t.status, sum);
         // Claimed results replace standalone notices, even when the Tools group is hidden.
         let placement = if t.name == "wait" {
-            let claimed = *t.status == ToolStatus::Completed && sum.wait_output() != opencode_kit::model::WaitOutput::StatusOnly;
+            let claimed = *t.status == ToolStatus::Completed && sum.wait_output() != openplan_kit::model::WaitOutput::StatusOnly;
             if !claimed && !failed { return; }
             Placement::Separate
         } else {
@@ -354,7 +354,7 @@ pub(crate) fn step_halted(a: &Assistant) -> bool {
 /// Whether the active run at the end of `messages` ends in thoughts (`projection.ts`'s `quietTail`
 /// and `trailingThoughts`): its last part since the last `Idle` marker is a thought, with only empty
 /// words or hidden notices/calls after it.
-pub fn ends_in_thought(messages: &[opencode_kit::model::Message], detail: &Detail, executing: bool) -> bool {
+pub fn ends_in_thought(messages: &[openplan_kit::model::Message], detail: &Detail, executing: bool) -> bool {
     crate::working::walk_trailing_thoughts(messages, detail, executing, |_, _, _, _| false)
 }
 
@@ -408,7 +408,7 @@ pub fn fold_with<'a>(entries: &[Entry<'a>], live: bool, detail: &Detail) -> Vec<
 }
 
 /// Like [`fold_with`], scoped to `(session, entry_base)` and gated by `script_diffs` (the server's
-/// `full_codemode` flag, `opencode#66509`) and `flatten_code_mode` (`opencode#67515`): with
+/// `full_codemode` flag, `openplan#66509`) and `flatten_code_mode` (`openplan#67515`): with
 /// `flatten_code_mode`, scripts flatten into native rows while `script_diffs` keeps script file diff cards active.
 pub fn fold_with_flags<'a>(
     scope: (&str, usize),
@@ -622,7 +622,7 @@ pub(crate) fn fold_turn<'a>(
 }
 
 /// The turn's commentary (`turnCommentary`, `session-ui/src/timeline/commentary.ts`,
-/// anomalyco/opencode#64917), by entry and part, run by run: a prompt starts a turn, but wake-ups
+/// anomalyco/openplan#64917), by entry and part, run by run: a prompt starts a turn, but wake-ups
 /// from watches, subagents and jobs add idle-bounded runs to it, and each run keeps its own answer
 /// out of the activity group. A run an idle marker closed is settled; the turn's last run is
 /// settled once the turn is (`settled`). Sorted, for `binary_search`.
@@ -689,7 +689,7 @@ fn commentary(entries: &[Entry], settled: bool) -> Vec<(usize, usize)> {
 /// commentary keeps its last as the answer, so an interrupted or tool-ending run still leaves
 /// something to read.
 fn run_commentary(entries: &[Entry], run: std::ops::Range<usize>, settled: bool, out: &mut Vec<(usize, usize)>) {
-    use opencode_kit::model::TextPhase;
+    use openplan_kit::model::TextPhase;
     let parts = || entries[run.clone()].iter().zip(run.clone()).flat_map(|(e, mi)| {
         let step = match e {
             Entry::Step(a) => Some(*a),
@@ -728,7 +728,7 @@ fn run_commentary(entries: &[Entry], run: std::ops::Range<usize>, settled: bool,
 
 /// A tool's name in a group's label (`toolTitle`).
 pub fn tool_title(name: &str) -> &str {
-    use opencode_i18n::t;
+    use openplan_i18n::t;
     match name {
         "read" => t!("ui.tool.read"),
         "list" => t!("ui.tool.list"),
@@ -753,7 +753,7 @@ pub fn tool_title(name: &str) -> &str {
 /// How long something took, as Desktop counts it (`ui.message.duration.*`): "3s",
 /// "1m 5s", "1h 2m".
 pub fn elapsed(ms: i64) -> String {
-    use opencode_i18n::{integer, t};
+    use openplan_i18n::{integer, t};
     let total = (ms / 1000).max(0);
     if total < 60 {
         return t!("ui.message.duration.seconds", count = integer(total));
@@ -769,7 +769,7 @@ fn call<'a>(st: &'a Step<'a>) -> Option<crate::tools::Call<'a>> {
     Some(crate::tools::Call::from_payload(t.id, t.name, t.status, t.payload))
 }
 
-/// Plain read sharing a line (`facts.ts:220-225`, `opencode#67341`): not failed, not image, no loaded instructions, not repeated.
+/// Plain read sharing a line (`facts.ts:220-225`, `openplan#67341`): not failed, not image, no loaded instructions, not repeated.
 fn grouped_read(st: &Step) -> bool {
     let Some(t) = st.tool_ref().filter(|t| t.name == "read") else { return false };
     let sum = t.summary();

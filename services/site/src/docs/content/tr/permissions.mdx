@@ -1,6 +1,6 @@
 ---
 title: "İzinler"
-description: "OpenCode agent'larının hangi eylemleri hangi kaynaklarda gerçekleştirebileceğini sıralı allow, deny ve ask kurallarıyla belirleyin. Kaynaklar dosya yolu veya komut olabilir."
+description: "OpenPlan agent'larının hangi eylemleri hangi kaynaklarda gerçekleştirebileceğini sıralı allow, deny ve ask kurallarıyla belirleyin. Kaynaklar dosya yolu veya komut olabilir."
 ---
 
 İzinler, bir agent'ın belirli bir kaynak üzerinde bir eylemi gerçekleştirip gerçekleştiremeyeceğini belirler.
@@ -8,11 +8,11 @@ description: "OpenCode agent'larının hangi eylemleri hangi kaynaklarda gerçek
 ## Yapılandırma
 
 Yaygın bir yapılandırmada kabuk komutları çalıştırılmadan önce onay istenir, depoyu inceleyen rutin Git komutlarına izin
-verilir ve push işlemleri her zaman engellenir. Aşağıdaki kuralları bu sırayla `opencode.jsonc` dosyasına ekleyin:
+verilir ve push işlemleri her zaman engellenir. Aşağıdaki kuralları bu sırayla `openplan.jsonc` dosyasına ekleyin:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
@@ -54,7 +54,7 @@ Her kuralda dize türünde üç alan bulunmalıdır:
 | `deny`  | İşlemi engeller                     |
 | `ask`   | İstemcinin kararını bekler          |
 
-Hiçbir kural eşleşmezse OpenCode `ask` kullanır.
+Hiçbir kural eşleşmezse OpenPlan `ask` kullanır.
 
 ## Eşleştirme
 
@@ -85,7 +85,7 @@ büyük ve küçük harf ayrımı yapılmaz.
 
 Bu hem `git status` hem de `git status --short` ile eşleşir.
 
-OpenCode kuralları sırayla birleştirir ve son eşleşmeyi kullanır. Düşük öncelikli yapılandırma önce yüklenir, ardından
+OpenPlan kuralları sırayla birleştirir ve son eşleşmeyi kullanır. Düşük öncelikli yapılandırma önce yüklenir, ardından
 genel kurallar ve en son agent kuralları eklenir.
 
 ```jsonc
@@ -121,8 +121,8 @@ kaynakları kullanır:
 | `generate_image` | Seçilen görsel modelinin kimliği. Varyant ayarlanmışsa `#variant` ekiyle birlikte `providerID/modelID` biçiminde belirtilir. |
 | `external_directory` | Kanonik biçimdeki dış dizin sınırı. Genellikle `/*` ile biter. |
 | `<server>_<tool>`    | Bir MCP aracı için `*`. Her iki adda da harfler, rakamlar, `_` ve `-` korunur; diğer karakterler `_` ile değiştirilir. |
-| `opencode_list_mcp_resources` | MCP sunucu adı                                                    |
-| `opencode_read_mcp_resource`  | `<server>:<uri>`                                                   |
+| `openplan_list_mcp_resources` | MCP sunucu adı                                                    |
+| `openplan_read_mcp_resource`  | `<server>:<uri>`                                                   |
 | `execute`            | `*`. Ret kararı verilirse Code Mode devre dışı kalır ve araçları doğrudan listelenir. İç içe çağrılan araçlara kendi kuralları uygulanır. |
 
 MCP eylem adlarında kısa çizgiler korunur. Bu nedenle `mcp-atlassian` adlı bir sunucunun araçları `mcp-atlassian_*`
@@ -150,7 +150,7 @@ için şu kuralı ekleyin:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "external_directory", "resource": "*", "effect": "ask" },
   ],
@@ -161,7 +161,7 @@ Ardından daha dar kapsamlı kurallar ekleyerek belirli dizinlere erişime izin 
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "external_directory", "resource": "~/projects/reference/*", "effect": "allow" },
     { "action": "read", "resource": "~/projects/reference/*", "effect": "allow" },
@@ -193,7 +193,7 @@ izin verin.
 
 ## Kabuk komutu tarayıcısı
 
-OpenCode, Bash, Zsh, POSIX `sh` ve PowerShell komutlarının izinlerini yerleşik kabuk tarayıcısıyla denetler. Sözdizimi
+OpenPlan, Bash, Zsh, POSIX `sh` ve PowerShell komutlarının izinlerini yerleşik kabuk tarayıcısıyla denetler. Sözdizimi
 bozuk komutlar veya `eval` gibi dinamik değerlendirme içeren komutlar güvenli biçimde çözümlenemeyebilir. Geçerli bir
 `shell` ret kuralı varsa alt komutlar bu kurala göre denetlenemediğinden tarayıcı hata verir. Böyle bir kural yoksa iki
 onay gerekir: tek bir `shell` kaynağı olarak komutun tamamı ve `external_directory` için `*`. İkinci onayı yalnızca
@@ -201,7 +201,7 @@ tüm dizinlere izin veren bir kural veya kullanıcı verebilir. İki onay da des
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [
     {
       "permissions": [
@@ -229,12 +229,12 @@ belirlenmeye çalışılır. Bilinmeyen dizinler için ayrı bir onay modu veya 
 ]
 ```
 
-OpenCode ile gelen agent'lar şu politikaları ekler:
+OpenPlan ile gelen agent'lar şu politikaları ekler:
 
 | Agent        | Ek politika                                                                    |
 | ------------ | ------------------------------------------------------------------------------ |
 | `build`      | Sorulara izin verir                                                            |
-| `plan`       | Sorulara izin verir; `~/.opencode/plan` altındaki dosyalar dışındaki düzenlemeleri reddeder |
+| `plan`       | Sorulara izin verir; `~/.openplan/plan` altındaki dosyalar dışındaki düzenlemeleri reddeder |
 | `general`    | Soruları ve subagent başlatmayı reddeder                                       |
 | `explore`    | Kabuk komutları, dosya okuma, glob, grep, web'den içerik alma, web araması ve dış dizinlere erişim dışında her şeyi reddeder. `.env` dosyalarını okumak için onay ister. |
 | `title`      | Tüm eylemleri reddeder                                                         |
@@ -252,7 +252,7 @@ Paylaşılan kuralları üst düzeye, daha dar kuralları `agents.<id>.permissio
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
@@ -291,7 +291,7 @@ shell: git status * → allow
 
 Kaydedilen onaylar, proje için geçerli kalıcı `allow` kurallarıdır. Yapılandırılmış bir `deny` kuralının önüne geçemezler.
 Kaydedilmesi önerilen deseni araç belirler. Bazı araçlar `*`, kabuk aracı komut önekleri, web'den içerik alan araç ise
-URL'nin ait olduğu siteyi (örneğin `https://opencode.ai/*`) önerir. Skill'ler ve subagent'lar kendi kimliklerini önerir.
+URL'nin ait olduğu siteyi (örneğin `https://openplan.ai/*`) önerir. Skill'ler ve subagent'lar kendi kimliklerini önerir.
 Geniş kapsamlı onayları gözden geçirin ve artık gerek duymadıklarınızı kaldırın.
 
 İstemciler reddederken geri bildirim ekleyebilir. Etkileşimli olmayan istemciler izin isteklerini nasıl ele alacaklarına

@@ -3,12 +3,12 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_feature_settings::preferences::{PreferenceRow, SwitchWrite};
-use opencode_feature_settings::{ReduceMotion, Renderer, Settings, TextRenderer};
-use opencode_kit::client::Write;
-use opencode_kit::model::Transcript;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::Menu;
+use openplan_feature_settings::preferences::{PreferenceRow, SwitchWrite};
+use openplan_feature_settings::{ReduceMotion, Renderer, Settings, TextRenderer};
+use openplan_kit::client::Write;
+use openplan_kit::model::Transcript;
+use openplan_ui::palette::Pal;
+use openplan_ui::popup::Menu;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::Waker;
 use rune::{Direction, El, KeyEvent, Tracked, Tx};
@@ -34,7 +34,7 @@ pub(super) const NON_PERSISTED_KNOBS: &[&str] =
     &[crate::view::tab_preview::TAB_PREVIEW_SURFACE.name];
 
 #[allow(unused_imports)]
-pub use opencode_feature_subagents::{CAPSULE_FILL, CAPSULE_RING};
+pub use openplan_feature_subagents::{CAPSULE_FILL, CAPSULE_RING};
 
 pub(super) fn launch_env() -> LaunchEnv {
     LaunchEnv {
@@ -54,7 +54,7 @@ pub(super) fn launch_env() -> LaunchEnv {
         storage_boot_writes_drained: crate::storage::boot_writes_drained,
         #[cfg(not(target_arch = "wasm32"))]
         storage_flush_close_confirmed: || {
-            crate::storage::flush_confirmed(opencode_storage::FlushReason::Close)
+            crate::storage::flush_confirmed(openplan_storage::FlushReason::Close)
         },
         #[cfg(target_os = "linux")]
         saved_appearance_dark: || crate::windows::store::load_appearance().and_then(|a| a.dark),

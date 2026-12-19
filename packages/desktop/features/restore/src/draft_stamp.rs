@@ -5,10 +5,10 @@
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
 
-use opencode_kit::client::PathAttachment;
-use opencode_kit::model::{Attachment, PromptComment};
-use opencode_kit::servers::{ServerKey, TabKey};
-use opencode_runtime::composer_mode::Mode;
+use openplan_kit::client::PathAttachment;
+use openplan_kit::model::{Attachment, PromptComment};
+use openplan_kit::servers::{ServerKey, TabKey};
+use openplan_runtime::composer_mode::Mode;
 use rustc_hash::{FxHashSet, FxHasher};
 
 use crate::draft_doc::{BlobStub, PartsFiles};

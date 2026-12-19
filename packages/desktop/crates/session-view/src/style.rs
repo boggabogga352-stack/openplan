@@ -1,7 +1,7 @@
 //! Timeline-specific Markdown, reasoning disclosure, and stopped-turn helpers.
 //!
 //! Shared pure UI tokens, typography, layout metrics, Markdown styling, Find marks, and spinners
-//! live in [`opencode_ui::style`] and are re-exported here for compatibility.
+//! live in [`openplan_ui::style`] and are re-exported here for compatibility.
 
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
@@ -31,7 +31,7 @@ pub(crate) use self::wrap::{
     CodeSourceRef, may_have_mermaid_diagram, strip_fence_container as wrap_strip_fence_container,
     with_code_source,
 };
-pub use opencode_ui::style::*;
+pub use openplan_ui::style::*;
 
 /// Parse dialect for assistant replies, reasoning thoughts, GenUI Markdown, and tinted Markdown
 /// views: enables clickable HTTP(S) URLs inside inline code spans.
@@ -175,8 +175,8 @@ fn apply_markdown_core(
         .wrap_code(wrap_default)
         .code_frame_key((
             (pal.theme, pal.generation, pal.dark, pal.forced, pal.readable),
-            opencode_ui::readability::stamp(),
-            opencode_i18n::locale().id(),
+            openplan_ui::readability::stamp(),
+            openplan_i18n::locale().id(),
             copied,
             wrap_default,
             wrap_scope,
@@ -281,7 +281,7 @@ fn configure_markdown_offset<S: TimelineHost>(
                 }
                 Some(_) => {}
                 None if session_of_raw_link(url).is_some() => {}
-                // Block attacker-authored `[click](opencode-code-path:...)` links in Markdown: only
+                // Block attacker-authored `[click](openplan-code-path:...)` links in Markdown: only
                 // app-verified inline code spans present in `code_links` may use `CODE_LINK`.
                 None if unverified_code_link(url, code_click.as_deref()) => {}
                 None => {
@@ -302,17 +302,17 @@ fn configure_markdown_offset<S: TimelineHost>(
                 pal.dark,
                 pal.forced,
                 pal.readable,
-                opencode_ui::readability::stamp(),
-                opencode_i18n::locale().id(),
+                openplan_ui::readability::stamp(),
+                openplan_i18n::locale().id(),
                 crate::diagram::shown_id(),
             ));
     }
     if let Some(ver) = S::reply_link_help_version() {
-        md = md.link_help_key((code_key, &*tips, ver, opencode_i18n::locale().id()));
+        md = md.link_help_key((code_key, &*tips, ver, openplan_i18n::locale().id()));
     }
     // A verified inline-code path shows its resolved target when workspace suffix search
     // redirected a bare/partial name (or when shadowed by an external path), and `None` when
-    // it opens the exact path written. Attacker-authored `opencode-code-path:` Markdown links
+    // it opens the exact path written. Attacker-authored `openplan-code-path:` Markdown links
     // NEVER suppress their hover URL.
     md = if code_links.is_none() && tips.is_empty() {
         md.link_help(|url| {
@@ -787,7 +787,7 @@ pub fn interrupted_label(p: &Pal) -> El {
         .center_y()
         .transition(rune::Transition::none())
         .child(
-            text(opencode_i18n::t!("ui.message.interrupted"))
+            text(openplan_i18n::t!("ui.message.interrupted"))
                 .font(TextStyle::new(12.0, 440.0).lh(18.0).tracking(0.05))
                 .color(p.faint),
         )

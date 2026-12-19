@@ -4,11 +4,11 @@ import { Context, Effect, Layer, Stream } from "effect"
 import { HttpClient, HttpClientRequest } from "effect/http"
 import { ChildProcess } from "effect/process"
 import { ChildProcessSpawner } from "effect/process/ChildProcessSpawner"
-import { CrossSpawnSpawner } from "@opencode/util/cross-spawn-spawner"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
-import { httpClient } from "@opencode/util/effect/app-node-platform"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Global } from "@opencode/util/global"
+import { CrossSpawnSpawner } from "@openplan/util/cross-spawn-spawner"
+import { makeGlobalNode } from "@openplan/util/effect/app-node"
+import { httpClient } from "@openplan/util/effect/app-node-platform"
+import { FSUtil } from "@openplan/util/fs-util"
+import { Global } from "@openplan/util/global"
 import { install, privateDirectory, sha256, write } from "../util/private-executable.js"
 import { which } from "../util/which.js"
 import bundled from "./bundled.js"
@@ -21,7 +21,7 @@ export namespace RipgrepBinary {
     readonly installed: Effect.Effect<string | undefined>
   }
 
-  export class Service extends Context.Service<Service, Interface>()("@opencode/RipgrepBinary") {}
+  export class Service extends Context.Service<Service, Interface>()("@openplan/RipgrepBinary") {}
 
   const toError = (cause: unknown) => (cause instanceof Error ? cause : new Error(String(cause)))
 
@@ -86,19 +86,19 @@ export namespace RipgrepBinary {
 
       const executable = process.platform === "win32" ? "rg.exe" : "rg"
       const root = path.join(global.bin, "ripgrep")
-      // Downloads go in one folder per pinned version, so a new pin replaces the copy an older OpenCode installed. The
+      // Downloads go in one folder per pinned version, so a new pin replaces the copy an older OpenPlan installed. The
       // archive is checked against the pinned hash; the extracted copy isn't checked again on reuse.
       const target = path.join(root, VERSION, executable)
       const existing = Effect.gen(function* () {
         const system = yield* Effect.sync(() => which(executable))
         if (system && (yield* fs.isFile(system).pipe(Effect.orDie))) return system
-        // The Node build ships rg as an executable asset its prelude unpacks, like opencode-pty.
-        const shipped = process.env.OPENCODE_RIPGREP_PATH
+        // The Node build ships rg as an executable asset its prelude unpacks, like openplan-pty.
+        const shipped = process.env.OPENPLAN_RIPGREP_PATH
         if (shipped && (yield* fs.isFile(shipped).pipe(Effect.orDie))) return shipped
         if (bundled) return
         if (yield* fs.isFile(target).pipe(Effect.orDie)) return target
       })
-      // Like opencode-pty: `<root>/<version>-<sha16>/rg`, checked against the embedded hash, reinstalled if it differs.
+      // Like openplan-pty: `<root>/<version>-<sha16>/rg`, checked against the embedded hash, reinstalled if it differs.
       const installBundled = (asset: NonNullable<typeof bundled>) =>
         Effect.tryPromise({
           try: () =>

@@ -46,8 +46,8 @@ pub(super) fn to_session_pane(pane: BrowserPaneTarget) -> SessionPane {
 }
 
 impl BrowserLinksHost for App {
-    fn browser_links_in_opencode(&self) -> bool {
-        App::browser_links_in_opencode(self)
+    fn browser_links_in_openplan(&self) -> bool {
+        App::browser_links_in_openplan(self)
     }
 
     fn browser_unsupported(&self) -> bool {
@@ -188,12 +188,12 @@ fn with_tooltip_surface(f: &mut dyn FnMut(&str)) {
 pub struct BrowserFeature;
 
 #[cfg(not(target_arch = "wasm32"))]
-impl opencode_kernel::Feature<App> for BrowserFeature {
+impl openplan_kernel::Feature<App> for BrowserFeature {
     fn id(&self) -> &'static str {
         "browser-prompts"
     }
 
-    fn register(&self, builder: &mut opencode_kernel::KernelBuilder<App>) {
+    fn register(&self, builder: &mut openplan_kernel::KernelBuilder<App>) {
         super::keys::configure(crate::shortcuts::claims_from_browser, crate::updater::build_channel);
         super::extensions::configure_dirs(crate::dirs::rooted, crate::dirs::data);
         super::view::configure_current_surface(with_tooltip_surface);
@@ -202,12 +202,12 @@ impl opencode_kernel::Feature<App> for BrowserFeature {
         // Page JS dialogs and HTTP auth challenges isolate keys inside the MODAL band so shell
         // shortcuts cannot leak behind them (`prompt-keys.ts`).
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::new("browser-page-prompt").with_key_in(
+            openplan_kernel::OverlayRegistration::new("browser-page-prompt").with_key_in(
                 crate::overlays::key_band::MODAL,
                 |s, ev, tx| super::prompts::modal_key(s, ev, tx),
             ),
         );
-        builder.register_escape_layer(opencode_kernel::EscapeLayer::new(
+        builder.register_escape_layer(openplan_kernel::EscapeLayer::new(
             "browser-page-bar",
             crate::overlays::escape_band::CHROME,
             |s| super::prompts::has_dismissible_bar(s),

@@ -7,12 +7,12 @@ use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 use std::time::Duration;
 
-use opencode_kernel::Slot;
-use opencode_kit::model::{Message, Part, Transcript};
-use opencode_kit::servers::ServerKey;
-use opencode_plugin_runtime::bindings::{Encoded, services::timeline as binding};
-use opencode_plugin_spec as spec;
-pub use opencode_plugin_spec::TurnSummary;
+use openplan_kernel::Slot;
+use openplan_kit::model::{Message, Part, Transcript};
+use openplan_kit::servers::ServerKey;
+use openplan_plugin_runtime::bindings::{Encoded, services::timeline as binding};
+use openplan_plugin_spec as spec;
+pub use openplan_plugin_spec::TurnSummary;
 use rune::Tx;
 use session_view::timeline::RowContent;
 
@@ -230,7 +230,7 @@ pub fn collect_turns(app: &App, sid: &str) -> Vec<TurnSummary> {
     let Some(t) = app.transcripts.get(sid) else {
         return Vec::new();
     };
-    let revert = app.session(sid).and_then(opencode_kit::model::SessionInfo::revert);
+    let revert = app.session(sid).and_then(openplan_kit::model::SessionInfo::revert);
     let busy = app.busy(sid);
     let mut out = Vec::new();
     struct PendingAssistant {
@@ -259,7 +259,7 @@ pub fn collect_turns(app: &App, sid: &str) -> Vec<TurnSummary> {
         match msg {
             Message::User { id, text } => {
                 flush(&mut cur, &mut out, false);
-                let ts = opencode_kit::model::user_created(id).unwrap_or(0) as f64;
+                let ts = openplan_kit::model::user_created(id).unwrap_or(0) as f64;
                 out.push(TurnSummary {
                     id: id.clone(),
                     message_id: id.clone(),
@@ -306,7 +306,7 @@ pub fn turns_version_for(app: &App, sid: &str) -> u64 {
     sid.hash(&mut h);
     if !sid.is_empty() {
         (rune::Tracked::id(&app.transcripts), app.own_transcript_version(sid)).hash(&mut h);
-        app.session(sid).and_then(opencode_kit::model::SessionInfo::revert).hash(&mut h);
+        app.session(sid).and_then(openplan_kit::model::SessionInfo::revert).hash(&mut h);
         app.busy(sid).hash(&mut h);
     }
     h.finish()
@@ -353,7 +353,7 @@ pub fn active_anchor_stamp(app: &App) -> u64 {
             (
                 app.own_transcript_summary_version(sid),
                 app.session_untracked(sid)
-                    .and_then(opencode_kit::model::SessionInfo::revert),
+                    .and_then(openplan_kit::model::SessionInfo::revert),
             )
                 .hash(&mut h);
             if row_key.starts_with("pending-footer-") {

@@ -2,7 +2,7 @@
 // pinned `All | Input | Output [| Error]` bar, on-demand image previews, and
 // non-image media metadata cards.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 const palette = require("./palette");
 const analyze = require("./analyze");
 const views = require("./raw_modal_views");

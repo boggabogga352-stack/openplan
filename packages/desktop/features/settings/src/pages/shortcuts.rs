@@ -10,8 +10,8 @@ mod machine;
 mod render;
 mod row;
 
-use opencode_i18n::t;
-use opencode_ui::keymap::{Bind, overrides, types_plain_text_in_field, valid_prompt_first_stroke};
+use openplan_i18n::t;
+use openplan_ui::keymap::{Bind, overrides, types_plain_text_in_field, valid_prompt_first_stroke};
 use rune::{Chord, ChordKey, ChordMod, Key, KeyEvent, KeyPlatform, KeySequence, TextEdit, Tx};
 
 pub use self::conflicts::{ConflictCheck, ConflictTarget};
@@ -27,7 +27,7 @@ use crate::host::SettingsHost;
 /// Reserved capture id for the single-chord terminal leader key (`Settings::terminal_leader_key`).
 pub const LEADER_KEY_ID: &str = "terminal.leaderKey";
 
-/// Element key for the shortcuts search bar's Record-keys toggle button (`opencode#63521`).
+/// Element key for the shortcuts search bar's Record-keys toggle button (`openplan#63521`).
 const RECORD_KEYS_BUTTON_KEY: &str = "settings-shortcuts-record-keys";
 
 fn dispatch(s: &mut dyn SettingsHost, event: Event, tx: &mut Tx) {

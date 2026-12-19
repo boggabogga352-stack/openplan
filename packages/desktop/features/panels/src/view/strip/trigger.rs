@@ -2,12 +2,12 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_ui::focus::FocusExt;
-use opencode_ui::one_line::one_line;
-use opencode_ui::palette::Pal;
-use opencode_ui::tab::TabExt;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::one_line::one_line;
+use openplan_ui::palette::Pal;
+use openplan_ui::tab::TabExt;
 use rune::{Color, Drag, El, PointerPress, Tx, el, icon, row, text};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use crate::drag::{choose_side_new_tab, side_new_tab_gesture, side_tab_gesture};
 use crate::host::PanelsHost;
@@ -135,7 +135,7 @@ pub(super) fn new_tab_trigger<H: PanelsHost + 'static>(
     let middle_sid = sid.clone();
     let shown = active && focused;
     tab_pill_shell(p, pane, format!("side-new-{nid}"), width, 10.0, 4.0, active)
-        .label_static(opencode_i18n::t!("session.tab.new"))
+        .label_static(openplan_i18n::t!("session.tab.new"))
         // Selected as the mouse button goes down, as the pane's other tabs are (Kobalte's
         // `Tabs.Trigger`); a key or a tap selects it on the press.
         .on_drag(move |s: &mut H, d: &mut Drag, tx: &mut Tx| {
@@ -143,7 +143,7 @@ pub(super) fn new_tab_trigger<H: PanelsHost + 'static>(
         })
         .on_press(move |s: &mut H, tx: &mut Tx| on_new_tab_press(s, pane, &press_nid, tx))
         .child(
-            text(opencode_i18n::t!("session.tab.new"))
+            text(openplan_i18n::t!("session.tab.new"))
                 .font(TAB_UI)
                 .color(if active && focused { p.text } else { p.muted })
                 .truncate_fade()
@@ -152,7 +152,7 @@ pub(super) fn new_tab_trigger<H: PanelsHost + 'static>(
         .child(close_button::<H>(
             p,
             format!("side-new-close-{nid}"),
-            opencode_i18n::t!("session.tab.new"),
+            openplan_i18n::t!("session.tab.new"),
             active,
             move |s: &mut H, tx: &mut Tx| {
                 on_mouse_dismiss_new_tab(
@@ -208,10 +208,10 @@ pub(super) fn tab_trigger<H: PanelsHost + 'static>(
     hash_icon_source(entry.tab.icon.as_ref(), &mut h);
     (
         (
-            (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-            opencode_ui::scroller::device_scale().to_bits(),
+            (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp()),
+            openplan_ui::scroller::device_scale().to_bits(),
             rune::text::font_epoch(),
-            opencode_i18n::locale().id(),
+            openplan_i18n::locale().id(),
         ),
         (
             pane as u8,
@@ -404,7 +404,7 @@ fn close_button<H: PanelsHost + 'static>(
     shown: bool,
     close: impl Fn(&mut H, &mut Tx) + 'static,
 ) -> El {
-    let close_word = opencode_i18n::t!("common.closeTab");
+    let close_word = openplan_i18n::t!("common.closeTab");
     let btn = el().key(key).ml(2.0).role("button");
     let btn = if title.is_empty() {
         btn.label_static(close_word)

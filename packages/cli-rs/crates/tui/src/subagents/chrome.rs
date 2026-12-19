@@ -7,8 +7,8 @@
 //! the agent last on a very wide row) on the left, and on the right the root's own footer surface (the context ring,
 //! tokens, cost and `⠖ N working`) mounted for this session, then the few keys that fit.
 
-use opencode_plugin::slot;
-use opencode_tui_ui::motion::{ScannerOptions, ScannerStyle, Spinner, SpinnerColor, scanner_colors, scanner_frames};
+use openplan_plugin::slot;
+use openplan_tui_ui::motion::{ScannerOptions, ScannerStyle, Spinner, SpinnerColor, scanner_colors, scanner_frames};
 
 use super::{Family, Glyph, cut, width};
 use crate::prelude::*;
@@ -46,7 +46,7 @@ struct Inner {
     identity: Text,
     /// The root's footer surface, mounted for this session: the context ring and `⠖ N working`.
     usage: View,
-    footer: RefCell<Option<opencode_plugin::SlotMount>>,
+    footer: RefCell<Option<openplan_plugin::SlotMount>>,
     stop: Text,
     back: Text,
     model: RefCell<Option<Model>>,
@@ -421,10 +421,10 @@ impl Inner {
         if self.footer.borrow().is_some() {
             return;
         }
-        let input = opencode_plugin::SlotInput {
+        let input = openplan_plugin::SlotInput {
             session_id: Some(self.session.0.clone()),
             prompt: Some(slot::PromptFooter { shell: false, show_details: true }),
-            ..opencode_plugin::SlotInput::default()
+            ..openplan_plugin::SlotInput::default()
         };
         let footer = tui.plugins.batch(|| crate::plugins::host::slot(tui, &self.usage, slot::PROMPT_FOOTER, &input));
         *self.footer.borrow_mut() = Some(footer);
@@ -549,7 +549,7 @@ impl Inner {
 
     fn render_strip(self: &Rc<Self>, tui: &Tui, theme: &Theme, model: &Model, cols: usize) {
         let working = model.glyph == Glyph::Working;
-        let animations = opencode_tui_ui::motion::enabled(tui.config().info.animations);
+        let animations = openplan_tui_ui::motion::enabled(tui.config().info.animations);
         // Left: the scanner while it works, else a quiet state; then who runs it.
         if working && self.spinner.borrow().is_none() {
             let color = if animations {
@@ -620,7 +620,7 @@ impl Inner {
         let status = if working { 5 } else { width(model.glyph.symbol()) + 14 };
         let room = cols.saturating_sub(right + status + 4);
         self.stop.visible(!stop.is_empty()).set_text(stop);
-        self.back.set_text(back).mouse_pointer(opencode_tui_ui::click_pointer(!dock));
+        self.back.set_text(back).mouse_pointer(openplan_tui_ui::click_pointer(!dock));
         let agent = (tui.app.size().0 >= AGENT_WIDTH).then_some(model.agent.as_str());
         let identity = match &model.model {
             Some(identity) => identity_spans(theme, identity, agent, room),

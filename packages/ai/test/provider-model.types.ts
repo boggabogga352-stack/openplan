@@ -5,7 +5,7 @@ import { Google } from "../src/providers/google.js"
 import { Groq } from "../src/providers/groq.js"
 import { OpenAI } from "../src/providers/openai.js"
 import { OpenAICompatible } from "../src/providers/openai-compatible.js"
-import { OpenCode } from "../src/providers/opencode.js"
+import { OpenPlan } from "../src/providers/openplan.js"
 import { OpenRouter } from "../src/providers/openrouter.js"
 import { VercelAIGateway } from "../src/providers/vercel-ai-gateway.js"
 import { XAI } from "../src/providers/xai.js"
@@ -20,15 +20,15 @@ Google.model("gemini-2.5-flash")
 Groq.model("llama-3.3-70b-versatile")
 OpenRouter.openrouter().decision("openai/gpt-5", { api: "system-one" })
 XAI.model("grok-4")
-OpenCode.opencode().decision("decision", { api: "system-one" })
+OpenPlan.openplan().decision("decision", { api: "system-one" })
 
 // A bundled model takes the provider options of the API models.dev recommends for it; any other ID, the default API's.
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
-const claude = OpenCode.opencode().model("claude-opus-5-5")
-const unknown = OpenCode.opencode().model("new-model")
-const claudeDefined = OpenCode.opencode().model("claude-opus-5-5", { limits: { context: 200_000 } })
-const claudePath = OpenCode.model("claude-opus-5-5", { apiKey: "key", custom: true })
-const unknownPath = OpenCode.model("new-model", { apiKey: "key" })
+const claude = OpenPlan.openplan().model("claude-opus-5-5")
+const unknown = OpenPlan.openplan().model("new-model")
+const claudeDefined = OpenPlan.openplan().model("claude-opus-5-5", { limits: { context: 200_000 } })
+const claudePath = OpenPlan.model("claude-opus-5-5", { apiKey: "key", custom: true })
+const unknownPath = OpenPlan.model("new-model", { apiKey: "key" })
 true satisfies Same<NativeOptionsOf<typeof claude>, Anthropic.AnthropicNativeOptionsInput>
 true satisfies Same<NativeOptionsOf<typeof unknown>, OpenAINativeOptionsInput>
 true satisfies Same<NativeOptionsOf<typeof claudePath>, Anthropic.AnthropicNativeOptionsInput>

@@ -1,20 +1,20 @@
-//! The composer's agent, model and effort live in `opencode_pickers`, shared with other Rune apps.
+//! The composer's agent, model and effort live in `openplan_pickers`, shared with other Rune apps.
 //! This module is the app's side: where picks are kept, what the open session runs with, the
 //! project picker, and the server's word on a switch.
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use opencode_kernel::Slot;
-use opencode_kit::client::Prompt;
+use openplan_kernel::Slot;
+use openplan_kit::client::Prompt;
 use rune::{El, KeyEvent, Tx};
 use serde_json::Value;
 
 use crate::palette::Pal;
 use crate::send_failed::State;
 use crate::{App, Route};
-use opencode_kit::model::ModelRef;
+use openplan_kit::model::ModelRef;
 
-pub use opencode_pickers::*;
+pub use openplan_pickers::*;
 
 /// Background staleness threshold for refreshing provider/model catalogs on picker open or when
 /// viewing a synced session whose model is absent from the currently loaded catalog.
@@ -72,7 +72,7 @@ impl PickerHost for App {
     }
     fn picker_reverted(&self) -> bool {
         let Route::Session { id, .. } = rune::Tracked::untracked(&self.route) else { return false };
-        self.session_untracked(id).is_some_and(opencode_kit::model::SessionInfo::has_revert)
+        self.session_untracked(id).is_some_and(openplan_kit::model::SessionInfo::has_revert)
     }
     /// Desktop's order, not another session's model: a server with no sessions still names one.
     fn picker_fallback_model(&self) -> Option<ModelRef> {
@@ -195,7 +195,7 @@ impl PickerHost for App {
         rune::Tracked::untracked(&self.plugins).model_budget_left(key)
     }
     fn picker_workspace_header(&self) -> Option<WorkspaceHeaderInfo> {
-        let group = opencode_pickers::workspace::console_provider_group(&self.composer_ext.pickers)?;
+        let group = openplan_pickers::workspace::console_provider_group(&self.composer_ext.pickers)?;
         let dir = match &*self.route {
             Route::Session { id, .. } => self.session_untracked(id).map(|s| s.directory.as_str()).filter(|d| !d.is_empty()),
             _ => Some(self.draft_dir()).filter(|d| !d.is_empty()),
@@ -220,9 +220,9 @@ impl PickerHost for App {
         })
     }
     fn picker_activate_account(&mut self, account_id: &str, label: &str, _tx: &mut Tx) {
-        self.activate_provider_account(opencode_i18n::t!("provider.connect.opencode.name"), account_id, label);
+        self.activate_provider_account(openplan_i18n::t!("provider.connect.openplan.name"), account_id, label);
     }
-    fn picker_connect_opencode(&mut self, accounts: bool, tx: &mut Tx) {
+    fn picker_connect_openplan(&mut self, accounts: bool, tx: &mut Tx) {
         self.close_picker(false);
         if accounts {
             self.open_connect_accounts(CONSOLE_INTEGRATION, false, tx);
@@ -252,7 +252,7 @@ impl PickerHost for App {
     }
     fn picker_projects(&self) -> Vec<Item> {
         self.projects.iter().map(|p| Item::new(p.id.clone(), p.name.clone()))
-            .chain(std::iter::once(Item::new(ADD_PROJECT_KEY, opencode_i18n::t!("session.new.project.add"))))
+            .chain(std::iter::once(Item::new(ADD_PROJECT_KEY, openplan_i18n::t!("session.new.project.add"))))
             .collect()
     }
     fn picker_project_current(&self) -> String {
@@ -277,7 +277,7 @@ impl App {
     /// Resolves the active composer selection `(agent, provider, id, variant)` matching
     /// [`PickerHost::selection`] and its `Tracked` reads without cloning owned selection `String`s
     /// (zero-allocation for `"{provider}:{id}"` keys `<= 128` bytes; longer keys fall back to a
-    /// heap `String` inside `opencode_pickers`).
+    /// heap `String` inside `openplan_pickers`).
     pub(crate) fn with_selection<R>(&self, f: impl FnOnce(&str, &str, &str, &str) -> R) -> R {
         let pk = self.pickers();
         let scope = match rune::Tracked::untracked(&self.route) {
@@ -371,7 +371,7 @@ impl App {
 
     /// Whether agent switching is enabled for a session or draft: `settings.show_agent`, a
     /// subagent session, or on Rune Web touch when another selectable primary agent is available
-    /// (`opencode#62332`: multiple primary agents exist, or the current agent differs from a
+    /// (`openplan#62332`: multiple primary agents exist, or the current agent differs from a
     /// listed primary agent so the session can switch back).
     fn agent_enabled_for(&self, is_subagent: bool, current_agent: Option<&str>) -> bool {
         if self.settings.show_agent || is_subagent {
@@ -420,10 +420,10 @@ impl App {
             if set_agent.is_some() || set_model.is_some() {
                 self.write_session_meta_at(idx, |info| {
                     if let Some(a) = set_agent {
-                        info.agent = opencode_kit::model::intern_agent_opt(a);
+                        info.agent = openplan_kit::model::intern_agent_opt(a);
                     }
                     if let Some(m) = set_model {
-                        info.model = opencode_kit::model::intern_model_opt(m);
+                        info.model = openplan_kit::model::intern_model_opt(m);
                     }
                 });
             }
@@ -532,7 +532,7 @@ impl App {
     /// choice, without switching the running session, so its pick stays held.
     pub(crate) fn note_pick(&mut self, id: &str, prompt: &Prompt) {
         let scope = self.picker_scope();
-        let pick = if prompt.delivery != Some(opencode_kit::model::Delivery::Queue)
+        let pick = if prompt.delivery != Some(openplan_kit::model::Delivery::Queue)
             && matches!(*self.route, Route::Session { .. })
         {
             self.track_pick_commit(&scope, prompt.agent.as_deref(), prompt.model.as_ref())
@@ -550,7 +550,7 @@ impl App {
     /// Records a non-queued model switch sent for `session` so rapid sends ahead of SSE echo still
     /// re-switch when the user picks back to the previously confirmed model (`submit.ts` `switched`).
     pub(crate) fn note_switched(&mut self, session: &str, prompt: &Prompt) {
-        if prompt.delivery == Some(opencode_kit::model::Delivery::Queue) {
+        if prompt.delivery == Some(openplan_kit::model::Delivery::Queue) {
             return;
         }
         if let Some(model) = &prompt.model
@@ -605,7 +605,7 @@ impl App {
 
     /// The fixture's server: a prompt that switches the session says so in its stream, before
     /// its reply, as a live server does.
-    pub fn serve_choice(&mut self, session: &str, prompt: &opencode_kit::client::Prompt, at: f64) {
+    pub fn serve_choice(&mut self, session: &str, prompt: &openplan_kit::client::Prompt, at: f64) {
         if let Some(agent) = &prompt.agent {
             self.schedule(at, "session.agent.selected", serde_json::json!({ "sessionID": session, "agent": agent }));
         }
@@ -616,7 +616,7 @@ impl App {
     }
 
     /// The project a new session would start in: the one whose folder holds the draft's.
-    pub fn draft_project(&self) -> Option<&opencode_kit::model::Project> {
+    pub fn draft_project(&self) -> Option<&openplan_kit::model::Project> {
         self.project_at(self.draft_dir())
     }
 }

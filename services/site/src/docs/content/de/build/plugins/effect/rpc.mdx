@@ -11,7 +11,7 @@ Streams zurückgeben.
 Nutze `Rpc.define` mit Effect Schema, um den RPC zu definieren.
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@openplan/plugin/rpc"
 import { Schema } from "effect"
 
 export const Acme = Rpc.define({
@@ -83,7 +83,7 @@ events: {
 Registriere die Implementierung aus dem Plugin-Effect:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 import { Acme } from "./rpc.js"
 
@@ -122,13 +122,13 @@ Sobald der RPC registriert ist, kann er über HTTP oder aus einem anderen Plugin
 Erstelle den Effect-Client und dann den RPC-Subclient:
 
 ```ts
-import { OpenCode } from "@opencode/client/effect"
+import { OpenPlan } from "@openplan/client/effect"
 import { Effect } from "effect"
 import { FetchHttpClient } from "effect/http"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 const program = Effect.gen(function* () {
-  const client = yield* OpenCode.make({ baseUrl: "http://localhost:4096" })
+  const client = yield* OpenPlan.make({ baseUrl: "http://localhost:4096" })
   const acme = client.rpc(Acme)
   return yield* acme.search({ query: "hello" })
 })

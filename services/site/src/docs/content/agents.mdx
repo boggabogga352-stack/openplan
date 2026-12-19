@@ -5,7 +5,7 @@ description: "Define reusable agents in Markdown or config, each with its own sy
 
 Create a Markdown file to add a reusable agent. This example adds a read-only reviewer that the main agent can launch for code reviews:
 
-```md title=".opencode/agents/reviewer.md"
+```md title=".openplan/agents/reviewer.md"
 ---
 description: Reviews changes for correctness and regressions
 mode: subagent
@@ -35,17 +35,17 @@ An agent combines a system prompt, model preference, permissions, and display de
 Save Markdown agents globally for all projects or inside a project:
 
 ```text
-~/.config/opencode/agents/<name>.md
-.opencode/agents/<name>.md
+~/.config/openplan/agents/<name>.md
+.openplan/agents/<name>.md
 ```
 
-OpenCode discovers project `.opencode` directories from the current directory to the filesystem root. A nested path becomes part of the agent ID:
+OpenPlan discovers project `.openplan` directories from the current directory to the filesystem root. A nested path becomes part of the agent ID:
 
 ```text
-.opencode/agents/team/reviewer.md  →  team/reviewer
+.openplan/agents/team/reviewer.md  →  team/reviewer
 ```
 
-To set the agent ID explicitly instead of deriving it from the file path, add a string `name` field to the Markdown frontmatter. Any `agents.<id>` entry in `opencode.jsonc` must match that same ID to merge with the file, or omit `name` to keep the path-derived ID.
+To set the agent ID explicitly instead of deriving it from the file path, add a string `name` field to the Markdown frontmatter. Any `agents.<id>` entry in `openplan.jsonc` must match that same ID to merge with the file, or omit `name` to keep the path-derived ID.
 
 ## Formats
 
@@ -53,7 +53,7 @@ To set the agent ID explicitly instead of deriving it from the file path, add a 
 
 Frontmatter accepts the same fields as an `agents` configuration entry, plus an optional `name` string that overrides the path-derived agent ID. The Markdown body becomes the agent's `system` prompt:
 
-```md title=".opencode/agents/explainer.md"
+```md title=".openplan/agents/explainer.md"
 ---
 description: Explains code without changing it
 mode: subagent
@@ -66,11 +66,11 @@ V1 frontmatter fields are deprecated. See [Agent files](/migrate-v1#agent-files)
 
 ### JSONC
 
-Define agents under `agents` in any [OpenCode configuration file](/config):
+Define agents under `agents` in any [OpenPlan configuration file](/config):
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "reviewer": {
       "description": "Reviews current changes",
@@ -88,9 +88,9 @@ Define agents under `agents` in any [OpenCode configuration file](/config):
 
 Set the primary agent used when a session has not selected one:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "default_agent": "writer",
   "agents": {
     "writer": { "mode": "primary" },
@@ -98,7 +98,7 @@ Set the primary agent used when a session has not selected one:
 }
 ```
 
-The selected default must exist, be visible, and support primary use. Otherwise OpenCode uses `build`, then the first visible primary-capable agent. Changing this setting does not replace the agent stored on an existing session.
+The selected default must exist, be visible, and support primary use. Otherwise OpenPlan uses `build`, then the first visible primary-capable agent. Changing this setting does not replace the agent stored on an existing session.
 
 ## Modes
 
@@ -138,12 +138,12 @@ which agents it may launch; the child uses its own configured permissions.
 
 ## Built-ins
 
-OpenCode includes these visible agents:
+OpenPlan includes these visible agents:
 
 | Agent | Mode | Purpose |
 | --- | --- | --- |
 | **Build** (`build`) | `primary` | Default coding agent. Tools and access outside the workspace are allowed by default; sensitive environment-file reads ask for approval. |
-| **Plan** (`plan`) | `primary` | Explores and plans without editing normal project files. It may write OpenCode plan files when asked, and shell commands remain permission-controlled. |
+| **Plan** (`plan`) | `primary` | Explores and plans without editing normal project files. It may write OpenPlan plan files when asked, and shell commands remain permission-controlled. |
 | **General** (`general`) | `subagent` | Handles research and multi-step work with broad tool access, but cannot launch more subagents. |
 | **Explore** (`explore`) | `subagent` | Searches and reads code or web sources without editing files. |
 
@@ -188,7 +188,7 @@ Global `permissions` apply before agent-specific rules, so later agent rules can
 
 ### Description
 
-`description` explains the agent's purpose. Add it to subagents because OpenCode shows it to the model choosing which agent to launch:
+`description` explains the agent's purpose. Add it to subagents because OpenPlan shows it to the model choosing which agent to launch:
 
 ```yaml
 description: Reviews database migrations for safety
@@ -277,7 +277,7 @@ The last matching rule wins, so put broad rules before exceptions. Common action
 | `webfetch`, `websearch` | Web tools |
 | `skill` | Skill loading |
 
-For `read`, `edit`, and `external_directory` resources, OpenCode expands `~` and `$HOME`:
+For `read`, `edit`, and `external_directory` resources, OpenPlan expands `~` and `$HOME`:
 
 ```jsonc
 { "action": "read", "resource": "~/notes/**", "effect": "allow" }
@@ -293,7 +293,7 @@ Shell resources remain raw command text and do not expand those values.
 steps: 8
 ```
 
-On the final step, OpenCode removes tools and asks the model to summarize in text. New user input resets the allowance.
+On the final step, OpenPlan removes tools and asks the model to summarize in text. New user input resets the allowance.
 
 ### Hidden
 

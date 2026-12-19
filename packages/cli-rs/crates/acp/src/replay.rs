@@ -3,9 +3,9 @@
 use std::borrow::Cow;
 use std::sync::Arc;
 
-use opencode_api::client::Client;
-use opencode_api::generated::{MessageListInput, MessageListInputOrder};
-use opencode_util::json_object;
+use openplan_api::client::Client;
+use openplan_api::generated::{MessageListInput, MessageListInputOrder};
+use openplan_util::json_object;
 use serde_json::{Value, json};
 
 use crate::capabilities::Capabilities;

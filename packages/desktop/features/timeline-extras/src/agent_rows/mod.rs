@@ -10,7 +10,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::hash::{Hash, Hasher};
 
-use opencode_kit::model::{SessionInfo, ToolStatus, Transcript};
+use openplan_kit::model::{SessionInfo, ToolStatus, Transcript};
 use rune::{Tx, WakeKey};
 use serde_json::Value;
 use session_view::activity::tiles::SubagentTimer;
@@ -34,7 +34,7 @@ const SESSIONS_CAP: usize = 512;
 
 /// Object-safe host boundary for live subagent row tracking, steered-call windowing, and
 /// shared whole-second run-clock ticking.
-pub trait AgentRowsHost: opencode_kernel::AppEnv {
+pub trait AgentRowsHost: openplan_kernel::AppEnv {
     fn agent_rows(&self) -> &Live;
     fn agent_rows_mut(&mut self) -> &mut Live;
     /// Server scope key isolating live subagent tracking across servers.
@@ -443,7 +443,7 @@ pub fn step_of(name: &str, input: &Value) -> String {
     let get = |k: &str| input[k].as_str().map(str::to_owned);
     let target = match name {
         "shell" | "bash" => get("description").or_else(|| get("command")),
-        "read" | "write" | "edit" => get("filePath").or_else(|| get("path")).map(|p| opencode_kit::path::basename(&p).to_owned()),
+        "read" | "write" | "edit" => get("filePath").or_else(|| get("path")).map(|p| openplan_kit::path::basename(&p).to_owned()),
         "grep" | "glob" => get("pattern"),
         "task" | "subagent" => get("description"),
         "webfetch" => get("url"),
@@ -453,13 +453,13 @@ pub fn step_of(name: &str, input: &Value) -> String {
     format_step_target(name, target.as_deref())
 }
 
-pub fn step_of_summary(name: &str, sum: &opencode_kit::model::ToolSummary) -> String {
+pub fn step_of_summary(name: &str, sum: &openplan_kit::model::ToolSummary) -> String {
     let base;
     let target = match name {
         "shell" | "bash" => sum.input.description().or_else(|| sum.input.command()),
         "read" | "write" | "edit" => match sum.input.raw_file_or_path() {
             Some(p) => {
-                base = opencode_kit::path::basename(p).to_owned();
+                base = openplan_kit::path::basename(p).to_owned();
                 Some(base.as_str())
             }
             None => None,
@@ -504,7 +504,7 @@ pub fn note_agent(host: &mut dyn AgentRowsHost, ty: &str, data: &Value, sid: &st
     }
     let step = match ty {
         "session.tool.called" => step_of(data["name"].as_str().unwrap_or(""), &data["input"]),
-        "session.reasoning.started" => opencode_i18n::t!("ui.sessionTurn.status.thinking").to_owned(),
+        "session.reasoning.started" => openplan_i18n::t!("ui.sessionTurn.status.thinking").to_owned(),
         "session.execution.started" => {
             let key = (host.server_scope().to_owned(), sid.to_owned());
             return host.agent_rows_mut().step(LiveEvent::ExecutionStarted { key, now_ms });

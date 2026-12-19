@@ -1,10 +1,10 @@
-//! Desktop host adapter for `opencode-feature-composer-input::slash`
+//! Desktop host adapter for `openplan-feature-composer-input::slash`
 //! (`features/composer-input`).
 
-pub use opencode_feature_composer_input::slash::*;
+pub use openplan_feature_composer_input::slash::*;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::{SessionInfo, Transcript};
+use openplan_kit::client::Server;
+use openplan_kit::model::{SessionInfo, Transcript};
 use rune::{Cx, El, TextEdit, Tx};
 use session_view::palette::Pal;
 
@@ -136,7 +136,7 @@ impl SlashHost for App {
         &mut self.composer
     }
 
-    fn slash_server_key(&self) -> opencode_kit::servers::ServerKey {
+    fn slash_server_key(&self) -> openplan_kit::servers::ServerKey {
         crate::servers::runtime::active(self).clone()
     }
 
@@ -174,7 +174,7 @@ impl SlashHost for App {
                 (sid, id.as_str())
             }
             crate::Route::Draft(id) => (None, id.as_str()),
-            _ => (None, opencode_pickers::DRAFT),
+            _ => (None, openplan_pickers::DRAFT),
         };
         let active_dir = self.composer_directory();
         let picked_model = self.composer_ext.pickers.selections.get(scope).map(|s| &s.model);
@@ -189,7 +189,7 @@ impl SlashHost for App {
         (
             crate::keymap::overrides::version(),
             contrib_epoch,
-            opencode_i18n::locale().id(),
+            openplan_i18n::locale().id(),
             session_id,
             active_server,
             active_dir.as_str(),
@@ -284,7 +284,7 @@ impl SlashHost for App {
 }
 
 impl App {
-    /// Runs `/btw` with pending composer quotes formatted via [`opencode_kit::quote::model_text`]
+    /// Runs `/btw` with pending composer quotes formatted via [`openplan_kit::quote::model_text`]
     /// (including an unsaved open quote-comment draft, and leaving in-flight sends, file review
     /// comments, and plugin notes untouched), removing consumed quotes only when dispatch succeeds.
     fn run_btw_slash(&mut self, args: &str, tx: &mut Tx) {
@@ -324,7 +324,7 @@ impl App {
             crate::plugin_host::run_slash(self, "btw.ask", args, tx);
             return;
         }
-        let input = opencode_kit::quote::model_text(body, &quotes);
+        let input = openplan_kit::quote::model_text(body, &quotes);
         crate::plugin_host::run_slash_then(self, "btw.ask", &input, Some(args), tx, move |app| {
             let slot = app.kernel.slots.get_mut(&crate::quote::QUOTE);
             for key in keys {
@@ -334,43 +334,43 @@ impl App {
     }
 
     pub fn slash_query(&self) -> Option<String> {
-        opencode_feature_composer_input::slash::slash_query(self)
+        openplan_feature_composer_input::slash::slash_query(self)
     }
 
     pub fn slash_list(&self) -> Vec<Item> {
-        opencode_feature_composer_input::slash::slash_list(self)
+        openplan_feature_composer_input::slash::slash_list(self)
     }
 
     pub fn slash_items(&self) -> Vec<Item> {
-        opencode_feature_composer_input::slash::slash_items(self)
+        openplan_feature_composer_input::slash::slash_items(self)
     }
 
     pub fn slash_item_ids(&self) -> Vec<String> {
-        opencode_feature_composer_input::slash::slash_item_ids(self)
+        openplan_feature_composer_input::slash::slash_item_ids(self)
     }
 
     pub fn slash_active(&self) -> Option<String> {
-        opencode_feature_composer_input::slash::slash_active(self)
+        openplan_feature_composer_input::slash::slash_active(self)
     }
 
     pub fn pick_command(&mut self, id: &str, menu: bool, tx: &mut Tx) {
-        opencode_feature_composer_input::slash::pick_command(self, id, menu, tx);
+        openplan_feature_composer_input::slash::pick_command(self, id, menu, tx);
     }
 
     pub fn run_slash(&mut self, text: &str, tx: &mut Tx) -> bool {
-        opencode_feature_composer_input::slash::run_slash(self, text, tx)
+        openplan_feature_composer_input::slash::run_slash(self, text, tx)
     }
 
     pub fn poll_commands(&mut self, tx: &mut Tx) -> bool {
-        opencode_feature_composer_input::slash::poll_commands(self, tx)
+        openplan_feature_composer_input::slash::poll_commands(self, tx)
     }
 
     pub fn slash_command(&self, text: &str) -> Option<(String, String)> {
-        opencode_feature_composer_input::slash::slash_command(self, text)
+        openplan_feature_composer_input::slash::slash_command(self, text)
     }
 }
 
 /// The `/` popover over the composer.
 pub fn commands_view(s: &App, p: &Pal, cx: &Cx<App>) -> Option<El> {
-    opencode_feature_composer_input::slash::commands_view::<App>(s, p, cx)
+    openplan_feature_composer_input::slash::commands_view::<App>(s, p, cx)
 }

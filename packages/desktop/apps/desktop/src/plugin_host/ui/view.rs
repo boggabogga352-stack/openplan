@@ -1,7 +1,7 @@
 //! Settings › Plugins: each plugin with where it runs from, its state, Reload and its switch,
 //! then the settings rows each running plugin registered, under its name.
 
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{El, Tx, col, row, text};
 
 use crate::App;
@@ -10,7 +10,7 @@ use crate::plugin_host::icons::intern;
 use crate::plugin_host::{Life, Plugin, Tier, dormant, reload_plugin, toggle};
 use crate::view::UI_MED;
 
-const STABLE: bool = match option_env!("OPENCODE_RUNE_BUILD_CHANNEL") {
+const STABLE: bool = match option_env!("OPENPLAN_RUNE_BUILD_CHANNEL") {
     Some(channel) => matches!(channel.as_bytes(), b"stable"),
     None => false,
 };
@@ -149,13 +149,13 @@ fn status(lp: &Plugin, dev: bool) -> String {
     }
     let mut parts = vec![meta];
     parts.extend(lp.manifest.description.clone().filter(|d| !d.is_empty()));
-    if !opencode_plugin_runtime::capabilities::is_privileged_tier(lp.tier) {
-        let declared = opencode_plugin_runtime::capabilities::CapabilitySet::declared(&lp.manifest);
+    if !openplan_plugin_runtime::capabilities::is_privileged_tier(lp.tier) {
+        let declared = openplan_plugin_runtime::capabilities::CapabilitySet::declared(&lp.manifest);
         if declared.is_empty() {
-            parts.push(opencode_i18n::t!("rune.plugins.capabilities.readOnly").to_owned());
+            parts.push(openplan_i18n::t!("rune.plugins.capabilities.readOnly").to_owned());
         } else {
-            let list = opencode_plugin_runtime::capabilities::summary(declared);
-            parts.push(opencode_i18n::t!("rune.plugins.capabilities.list", list = &list));
+            let list = openplan_plugin_runtime::capabilities::summary(declared);
+            parts.push(openplan_i18n::t!("rune.plugins.capabilities.list", list = &list));
         }
     }
     parts.extend(lp.life.why().map(str::to_owned));
@@ -189,7 +189,7 @@ fn controls(p: &Pal, lp: &Plugin, dev: bool) -> El {
     });
     let inspect = dev.then(|| {
         let id = id.clone();
-        let label = opencode_i18n::t!("rune.plugins.inspect");
+        let label = openplan_i18n::t!("rune.plugins.inspect");
         with_prefixed_key("plugin-inspect-", &id, |k| row().key(k))
             .role("button")
             .label(label)
@@ -206,7 +206,7 @@ fn controls(p: &Pal, lp: &Plugin, dev: bool) -> El {
             .child(text(label).font(UI_MED).color(p.text))
     });
     let reload = matches!(lp.life, Life::Running(_) | Life::Errored { .. } | Life::Dormant).then(|| {
-        let label = opencode_i18n::t!("rune.plugins.reload");
+        let label = openplan_i18n::t!("rune.plugins.reload");
         with_prefixed_key("plugin-reload-", &id, |k| row().key(k))
             .role("button")
             .label(label)

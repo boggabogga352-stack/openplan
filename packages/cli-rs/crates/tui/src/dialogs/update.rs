@@ -1,7 +1,7 @@
 //! Update check and installation dialog.
 
-use opencode_tui_ui::dialog::{DialogButton, DialogButtons, DialogCx};
-use opencode_tui_ui::motion::Spinner;
+use openplan_tui_ui::dialog::{DialogButton, DialogButtons, DialogCx};
+use openplan_tui_ui::motion::Spinner;
 
 use crate::features::update_notification::{self as updates, UpdateState};
 use crate::prelude::*;
@@ -143,7 +143,7 @@ fn draw(tui: &Tui, cx: &Rc<DialogCx>, root: &View, check: &Check) -> Option<Dial
     let theme = &cx.theme;
     let shown = shown(tui, check);
     let title = match &shown {
-        Shown::Update(UpdateState::Installing(_)) => "Updating OpenCode",
+        Shown::Update(UpdateState::Installing(_)) => "Updating OpenPlan",
         Shown::Update(UpdateState::Available(_) | UpdateState::Failed(_)) => "Update available",
         _ => "Update",
     };
@@ -155,13 +155,13 @@ fn draw(tui: &Tui, cx: &Rc<DialogCx>, root: &View, check: &Check) -> Option<Dial
     let body = match &shown {
         Shown::Checking => spinner("Checking for updates…".to_owned()),
         Shown::Update(UpdateState::Available(_)) => {
-            muted("An update is available. After installing, you'll be prompted to restart OpenCode.")
+            muted("An update is available. After installing, you'll be prompted to restart OpenPlan.")
         }
-        Shown::Update(UpdateState::Installing(version)) => spinner(format!("Installing OpenCode {version}…")),
+        Shown::Update(UpdateState::Installing(version)) => spinner(format!("Installing OpenPlan {version}…")),
         Shown::Update(UpdateState::Installed(_)) => {
-            muted("Update successful! Restart closes OpenCode, then run opencode to use the new version.")
+            muted("Update successful! Restart closes OpenPlan, then run openplan to use the new version.")
         }
-        Shown::Current => muted("OpenCode is already up to date."),
+        Shown::Current => muted("OpenPlan is already up to date."),
         Shown::Unavailable(message) => muted(message),
         Shown::Update(UpdateState::Failed(message)) | Shown::CheckFailed(message) => {
             Text::new(app, message.clone()).fg(theme.text.feedback.error.base).as_any()
@@ -185,12 +185,12 @@ fn draw(tui: &Tui, cx: &Rc<DialogCx>, root: &View, check: &Check) -> Option<Dial
         DialogButtons::new(cx, buttons, last)
     });
     root.clear();
-    root.add(&opencode_tui_ui::dialog::layout_view(
+    root.add(&openplan_tui_ui::dialog::layout_view(
         cx,
         &header(cx, HeaderProps::new(title)),
         &View::new(app).child(&body),
         row.as_ref().map(|row| &row.view),
-        opencode_tui_ui::dialog::DIALOG_INSET,
+        openplan_tui_ui::dialog::DIALOG_INSET,
         1,
     ));
     row

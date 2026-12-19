@@ -55,7 +55,7 @@ pub fn present_subagent(
 
     match stage {
         SubagentStage::Waiting => {
-            let w = opencode_i18n::t!("navigation.section.attention");
+            let w = openplan_i18n::t!("navigation.section.attention");
             SubagentPresentation {
                 tile_state: TileState::Waiting,
                 inline_verb: None,
@@ -64,7 +64,7 @@ pub fn present_subagent(
             }
         }
         SubagentStage::Failed => {
-            let w = opencode_i18n::t!("ui.toolErrorCard.failed");
+            let w = openplan_i18n::t!("ui.toolErrorCard.failed");
             SubagentPresentation {
                 tile_state: TileState::Failed,
                 inline_verb: None,
@@ -79,26 +79,26 @@ pub fn present_subagent(
             a11y_word: fallback_word,
         },
         SubagentStage::RunningUpdated => {
-            let w = opencode_i18n::t!("ui.timeline.subagent.updated");
+            let w = openplan_i18n::t!("ui.timeline.subagent.updated");
             quiet(TileState::Running, w, w, false, true)
         }
         SubagentStage::Updated => {
-            let w = opencode_i18n::t!("ui.timeline.subagent.updated");
+            let w = openplan_i18n::t!("ui.timeline.subagent.updated");
             quiet(TileState::Updated, w, w, false, false)
         }
         SubagentStage::Started => {
-            let w = opencode_i18n::t!("ui.timeline.event.started");
+            let w = openplan_i18n::t!("ui.timeline.event.started");
             quiet(TileState::Idle, w, w, false, false)
         }
         SubagentStage::Done => quiet(
             TileState::Done,
-            opencode_i18n::t!("session.child.status.succeeded"),
-            opencode_i18n::t!("ui.timeline.subagent.completed"),
+            openplan_i18n::t!("session.child.status.succeeded"),
+            openplan_i18n::t!("ui.timeline.subagent.completed"),
             false,
             false,
         ),
         SubagentStage::Stopped => {
-            let w = opencode_i18n::t!("ui.timeline.event.stopped");
+            let w = openplan_i18n::t!("ui.timeline.event.stopped");
             quiet(TileState::Stopped, w, w, true, true)
         }
     }
@@ -109,10 +109,10 @@ pub fn present_subagent(
 /// `Inline verb`, and `Check pip`.
 pub fn present_script(
     p: &Pal,
-    outcome: opencode_kit::model::Outcome,
+    outcome: openplan_kit::model::Outcome,
     status: TileStatus,
 ) -> SubagentPresentation {
-    use opencode_kit::model::Outcome;
+    use openplan_kit::model::Outcome;
     let stage = match outcome {
         Outcome::Completed => SubagentStage::Done,
         Outcome::Error => SubagentStage::Failed,

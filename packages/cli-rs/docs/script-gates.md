@@ -7,13 +7,13 @@ decoding into contract types.
 Reproduce from `packages/cli-rs`:
 
 ```sh
-bun run cargo test --release -p opencode-plugin --lib script::measure:: -- --ignored --nocapture --test-threads=1
+bun run cargo test --release -p openplan-plugin --lib script::measure:: -- --ignored --nocapture --test-threads=1
 ```
 
 ## Gates
 
 G1–G6 measured on an x86-64 Linux laptop (16 threads), release build, on psychoscript 0.6.0 (`0a0a8db`) with
-psychoscript-std 0.4.0's ES modules; in parentheses, the same run of the opencode-carrier-0.2 build (`aeba13a`) on the
+psychoscript-std 0.4.0's ES modules; in parentheses, the same run of the openplan-carrier-0.2 build (`aeba13a`) on the
 same machine. G7–G9 were measured on the carrier.
 
 | Gate | Requirement | Script | Status |
@@ -25,7 +25,7 @@ same machine. G7–G9 were measured on the carrier.
 | Idle memory per plugin (G5) | Idle activation live heap ≤ 256 KB | 47,810 B (42,026, `hello`); 45,812 B (40,412, 1,200 lines). A run of `hello`'s modules allocates 410,250 B (`AllocatedBytes`) | holds |
 | Runaway stop time (G6) | Runaway stopped within 125 ms (loop, regex, crossing value, built-in) | loop: 106.5 ms; `/(a\|a)*b/`: refused at load (stopped at 106.6 ms); 2^22-leaf value: 32.8 ms (11.1); `replace`/`sort`: within slice; a loop of `"a".repeat(512 * 1024)`: 6.22 s | holds, but for one O(N) built-in |
 | Shipped binary size (G7) | `--profile dist`, stripped, `ts` enabled | 101.86 MiB (29.20 MiB gz): +9.60 MiB vs. 92.26 MiB baseline (+3.90 MiB without `intl`; 88.72 MiB `ts`-only) | accepted with `intl` |
-| Cold build time (G8) | `CARGO_BUILD_JOBS=4`, `CPUQuota=400%` | 494.3 s `--release --workspace` (423.0 s quiet vs. 385.3 s baseline); 937.1 s `--profile dist --bin opencode-native` | accepted (+9.8%–28%) |
+| Cold build time (G8) | `CARGO_BUILD_JOBS=4`, `CPUQuota=400%` | 494.3 s `--release --workspace` (423.0 s quiet vs. 385.3 s baseline); 937.1 s `--profile dist --bin openplan-native` | accepted (+9.8%–28%) |
 | Large session regrouping (G9) | `session-manager` with 16,000 sessions regroups in ≤ 50 ms CPU | measured in phase (c) | holds |
 
 What changed with 0.6.0, and why:

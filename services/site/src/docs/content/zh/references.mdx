@@ -1,13 +1,13 @@
 ---
 title: "引用"
-description: "为 OpenCode 提供对当前项目之外本地目录和 Git 仓库的具名访问，并把它们附加到提示词中。"
+description: "为 OpenPlan 提供对当前项目之外本地目录和 Git 仓库的具名访问，并把它们附加到提示词中。"
 ---
 
-引用让 OpenCode 可以通过名称访问当前项目之外的目录。在 `opencode.json` 或 `opencode.jsonc` 中添加引用，需要时再在客户端中附加它的别名。
+引用让 OpenPlan 可以通过名称访问当前项目之外的目录。在 `openplan.json` 或 `openplan.jsonc` 中添加引用，需要时再在客户端中附加它的别名。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
@@ -100,7 +100,7 @@ Read the attached docs reference and summarize api/authentication.md.
 }
 ```
 
-未设置 `branch` 时，OpenCode 会检出并刷新远程仓库的默认分支。分支名可以包含字母、数字、`/`、`_`、`.` 和 `-`，但不能以 `-` 开头，也不能包含 `..`。
+未设置 `branch` 时，OpenPlan 会检出并刷新远程仓库的默认分支。分支名可以包含字母、数字、`/`、`_`、`.` 和 `-`，但不能以 `-` 开头，也不能包含 `..`。
 
 ```jsonc
 {
@@ -115,27 +115,27 @@ Read the attached docs reference and summarize api/authentication.md.
 
 ## 存储
 
-OpenCode 会规范化每个远程地址，并在全局数据目录下为每个远程仓库和分支的组合保存一份检出副本。未显式指定分支时，路径格式如下：
+OpenPlan 会规范化每个远程地址，并在全局数据目录下为每个远程仓库和分支的组合保存一份检出副本。未显式指定分支时，路径格式如下：
 
 ```text
-opencode/repos/<host>/<repository-path>
+openplan/repos/<host>/<repository-path>
 ```
 
 在典型的 Linux 安装中，`Effect-TS/effect` 存储在：
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
+~/.local/share/openplan/repos/github.com/Effect-TS/effect
 ```
 
 显式指定分支时，会添加经过编码的 `@<branch>` 后缀：
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect@main
+~/.local/share/openplan/repos/github.com/Effect-TS/effect@main
 ```
 
 ## 刷新
 
-缺失的仓库会异步克隆。对于已有的检出副本，OpenCode 会在引用加载或重新加载时，以及其所在 Location 接收新的用户提示词后，在后台检查是否需要刷新。
+缺失的仓库会异步克隆。对于已有的检出副本，OpenPlan 会在引用加载或重新加载时，以及其所在 Location 接收新的用户提示词后，在后台检查是否需要刷新。
 
 ```text
 Prompt admitted → refresh check starts in background → agent continues

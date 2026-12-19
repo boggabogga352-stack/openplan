@@ -1,15 +1,15 @@
 ---
 title: "المراجع"
-description: "امنح OpenCode وصولًا مسمّى إلى مجلدات محلية ومستودعات Git خارج المشروع الحالي، ثم اربطها بالمطالبات."
+description: "امنح OpenPlan وصولًا مسمّى إلى مجلدات محلية ومستودعات Git خارج المشروع الحالي، ثم اربطها بالمطالبات."
 ---
 
-تتيح المراجع لـ OpenCode الوصول إلى مجلدات خارج المشروع
-الحالي بأسماء مستعارة. أضف مرجعًا في `opencode.json` أو `opencode.jsonc`، ثم أرفقه باسمه المستعار من
+تتيح المراجع لـ OpenPlan الوصول إلى مجلدات خارج المشروع
+الحالي بأسماء مستعارة. أضف مرجعًا في `openplan.json` أو `openplan.jsonc`، ثم أرفقه باسمه المستعار من
 العميل عند الحاجة.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
@@ -104,7 +104,7 @@ Read the attached docs reference and summarize api/authentication.md.
 }
 ```
 
-وبدون `branch`، يسحب OpenCode الفرع الافتراضي للمستودع البعيد ويحدّثه.
+وبدون `branch`، يسحب OpenPlan الفرع الافتراضي للمستودع البعيد ويحدّثه.
 وقد تحتوي أسماء الفروع حروفًا وأرقامًا و`/` و`_` و`.` و`-`، لكنها لا يمكن أن
 تبدأ بـ `-` أو تحتوي `..`.
 
@@ -121,24 +121,24 @@ Read the attached docs reference and summarize api/authentication.md.
 
 ## التخزين
 
-يطبّع OpenCode كل مستودع بعيد ويخزّن نسخة سحب واحدة لكل مستودع وفرع
+يطبّع OpenPlan كل مستودع بعيد ويخزّن نسخة سحب واحدة لكل مستودع وفرع
 تحت مجلد بياناته العام. وبدون فرع صريح، يتخذ المسار هذا
 الشكل:
 
 ```text
-opencode/repos/<host>/<repository-path>
+openplan/repos/<host>/<repository-path>
 ```
 
 وفي تثبيت Linux نموذجي، يُخزَّن `Effect-TS/effect` في:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
+~/.local/share/openplan/repos/github.com/Effect-TS/effect
 ```
 
 والفرع الصريح يضيف لاحقة `@<branch>` مرمّزة:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect@main
+~/.local/share/openplan/repos/github.com/Effect-TS/effect@main
 ```
 
 ## التحديث

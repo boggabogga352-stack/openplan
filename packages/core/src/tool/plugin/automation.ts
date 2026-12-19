@@ -1,8 +1,8 @@
 export * as AutomationTools from "./automation.js"
 
-import { ToolFailure } from "@opencode/ai/effect"
-import type { Context } from "@opencode/plugin/effect/plugin"
-import { optional } from "@opencode/schema/schema"
+import { ToolFailure } from "@openplan/ai/effect"
+import type { Context } from "@openplan/plugin/effect/plugin"
+import { optional } from "@openplan/schema/schema"
 import { absurd, DateTime, Effect, Option, Schema } from "effect"
 import { Automation } from "../../automation.js"
 import { Config } from "../../config.js"
@@ -47,7 +47,7 @@ const UpdateInput = Schema.Struct({ ...IDInput.fields, ...Automation.Update.fiel
 const RemoveOutput = Schema.Struct({ id: Automation.ID, removed: Schema.Boolean })
 
 export const Plugin = {
-  id: "opencode.tool.automation",
+  id: "openplan.tool.automation",
   effect: Effect.fn("AutomationTools.Plugin")(function* (ctx: Context) {
     const environment = yield* Environment.Service
     // Automations target the server Location (not a workspace sandbox), so none of their tools or

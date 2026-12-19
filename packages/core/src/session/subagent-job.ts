@@ -1,8 +1,8 @@
 export * as SubagentJob from "./subagent-job.js"
 
 import { Context, Effect, Layer } from "effect"
-import { Node } from "@opencode/util/effect/app-node"
-import type { LayerNode } from "@opencode/util/effect/layer-node"
+import { Node } from "@openplan/util/effect/app-node"
+import type { LayerNode } from "@openplan/util/effect/layer-node"
 import { CodeModeAgents } from "../codemode/agents.js"
 import { Job } from "../job.js"
 import { Session } from "../session.js"
@@ -17,7 +17,7 @@ export interface Interface {
   readonly start: (recovery: Recovery) => Effect.Effect<Job.Info>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/SubagentJob") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/SubagentJob") {}
 
 const interruptOnCancel =
   (jobs: Job.Interface, execution: SessionExecution.Interface, id: SessionSchema.ID) =>

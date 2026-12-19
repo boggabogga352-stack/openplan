@@ -1,13 +1,13 @@
 # แนวทางการแปลภาษาไทย (th)
 
 การแปล V2 docs (`src/docs/content/th/`) และพจนานุกรมการตลาดของ Console (`packages/site/src/i18n/th/` ใน
-anomalyco/opencode-console) ใช้แนวทางเดียวกันนี้ รักษาแถวของ `../glossary.md` ไว้ และไฟล์นี้บันทึกวิธีที่ภาษาไทย
+anomalyco/openplan-console) ใช้แนวทางเดียวกันนี้ รักษาแถวของ `../glossary.md` ไว้ และไฟล์นี้บันทึกวิธีที่ภาษาไทย
 แสดงแถวเหล่านั้นและคำที่ไฟล์กลางเปิดให้แต่ละภาษาเลือกเอง
 
 ## สำนวนและรูปแบบ
 
 - ภาษาไทยเขียนเอกสารนักพัฒนาที่สุภาพ เป็นธรรมชาติ กระชับ ใช้ "คุณ" กับผู้อ่าน และไม่ลงท้ายด้วย ครับ/ค่ะ
-- ใส่ช่องว่างระหว่างข้อความไทยกับอักษรละตินและตัวเลข (`ติดตั้ง OpenCode`, `ใช้ 5 นาที`, `โมเดล 200 ราย`)
+- ใส่ช่องว่างระหว่างข้อความไทยกับอักษรละตินและตัวเลข (`ติดตั้ง OpenPlan`, `ใช้ 5 นาที`, `โมเดล 200 ราย`)
 - ไม่แปลคำสั่ง ตัวเลือกการกำหนดค่า พาธ URL ตัวแปรสภาพแวดล้อม ชื่อแพ็กเกจ หรือโค้ดใน backtick
 - รักษาหัวข้อให้มีจำนวน ลำดับ และระดับเดียวกับภาษาอังกฤษ เพราะ anchor ใช้หัวข้ออังกฤษ
 - รักษาลิงก์ภายในแบบ root-relative (`/config`) แปลเฉพาะข้อความลิงก์
@@ -16,7 +16,7 @@ anomalyco/opencode-console) ใช้แนวทางเดียวกัน�
 
 ## คำที่ไม่แปล
 
-- ชื่อผลิตภัณฑ์: OpenCode, OpenCode Console, Console, OpenCode Models, Zen, Go, Go Plus, Go Teams, Desktop,
+- ชื่อผลิตภัณฑ์: OpenPlan, OpenPlan Console, Console, OpenPlan Models, Zen, Go, Go Plus, Go Teams, Desktop,
   Enterprise, Anomaly
 - ชื่อผู้ให้บริการ โมเดล บริษัท แอป เครื่องมือ: Anthropic, OpenAI, Claude, Codex, Gemini, GPT, Kimi, Qwen, DeepSeek,
   MiniMax, GLM, Grok, Muse, Nemotron, Big Pickle, Ollama, LM Studio, vLLM, Zed, Raycast, Hermes, OpenClaw, Pi,
@@ -36,7 +36,7 @@ anomalyco/opencode-console) ใช้แนวทางเดียวกัน�
 | --- | --- | --- |
 | agent, subagent | เอเจนต์, ซับเอเจนต์ | `coding agent` → เอเจนต์เขียนโค้ด; `child agent`/`child session` → เอเจนต์ลูก/เซสชันลูก |
 | open source coding agent | เอเจนต์เขียนโค้ดแบบโอเพนซอร์ส | ห้ามเติม "AI" ในวลีนี้ |
-| Console (ผลิตภัณฑ์) | Console | `OpenCode Console` คงทั้งวลี; รูปทั่วไปอาจเป็น "คอนโซล" ได้ |
+| Console (ผลิตภัณฑ์) | Console | `OpenPlan Console` คงทั้งวลี; รูปทั่วไปอาจเป็น "คอนโซล" ได้ |
 | workspace / team / member | เวิร์กสเปซ / ทีม / สมาชิก | Go Teams คงอังกฤษ |
 | owner / admin / role | เจ้าของ / ผู้ดูแล / บทบาท | |
 | account | บัญชี | |

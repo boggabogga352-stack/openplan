@@ -1,5 +1,5 @@
-import { Plugin, type Artifact } from "@opencode/plugin"
-import type { ArtifactProviderDefinition, ArtifactPublishInput } from "@opencode/plugin/promise/artifact"
+import { Plugin, type Artifact } from "@openplan/plugin"
+import type { ArtifactProviderDefinition, ArtifactPublishInput } from "@openplan/plugin/promise/artifact"
 
 export interface Options {
   readonly accountId: string
@@ -18,7 +18,7 @@ export interface Receipt {
 const API = "https://api.cloudflare.com/client/v4"
 const COMPATIBILITY_DATE = "2026-11-01"
 const BATCH_BYTES = 15 * 1024 * 1024
-const ENTRY = "__opencode_entry.mjs"
+const ENTRY = "__openplan_entry.mjs"
 const APP = "app.mjs"
 
 const prompt = `Publishes to a Cloudflare Worker at https://<worker>.<subdomain>.workers.dev. Every artifact is public.
@@ -34,7 +34,7 @@ A folder without artifact.json is served as static files. For more, add an artif
 Deleting an artifact deletes its Worker only; its D1 databases, KV namespaces and R2 buckets stay in the account. A new Worker's URL can take a minute to answer.`
 
 export default Plugin.define({
-  id: "opencode.cloudflare-artifacts",
+  id: "openplan.cloudflare-artifacts",
   async setup(ctx) {
     const accountId = ctx.options.accountId ?? process.env.CLOUDFLARE_ACCOUNT_ID
     const apiToken = ctx.options.apiToken ?? process.env.CLOUDFLARE_API_TOKEN
@@ -47,7 +47,7 @@ export default Plugin.define({
 
 export function provider(options: Options): ArtifactProviderDefinition {
   const call = options.fetch ?? fetch
-  const prefix = options.prefix ?? "opencode"
+  const prefix = options.prefix ?? "openplan"
 
   const api = async <T>(signal: AbortSignal, method: string, path: string, body?: unknown): Promise<T> => {
     const form = body instanceof FormData
@@ -296,7 +296,7 @@ function entry(server: boolean, origin: string, crons: readonly Artifact.Cron[])
 const origin = ${JSON.stringify(origin)};
 const crons = ${JSON.stringify(targets)};
 const secret = ${JSON.stringify(crypto.randomUUID())};
-const header = "x-opencode-cron";
+const header = "x-openplan-cron";
 const normalize = (path) => decodeURIComponent(path).replace(/\\/+/g, "/").replace(/(.)\\/$/, "$1").toLowerCase();
 const paths = new Set(Object.values(crons).flat().filter((path) => path !== null).map(normalize));
 const invoke = (method, input, env, ctx) =>

@@ -1,11 +1,11 @@
-use opencode_service::ts_command::TsCommand;
-use opencode_util::error;
+use openplan_service::ts_command::TsCommand;
+use openplan_util::error;
 
 use super::Context;
 use crate::args::{AcpArgs, AuthArgs, AuthCommand, AuthLoginArgs, Cli, Command};
 use crate::output::Exit;
 
-/// Names the client `acp` in logs and in the server it starts (TS sets `OPENCODE_CLIENT` in the
+/// Names the client `acp` in logs and in the server it starts (TS sets `OPENPLAN_CLIENT` in the
 /// handler). Runs before the logger and any other thread start.
 #[allow(unsafe_code)]
 pub fn before_logger(cli: &Cli) {
@@ -13,7 +13,7 @@ pub fn before_logger(cli: &Cli) {
         && !args.login
     {
         // SAFETY: called from `main` before the logger, signal, and runtime threads start.
-        unsafe { std::env::set_var("OPENCODE_CLIENT", "acp") };
+        unsafe { std::env::set_var("OPENPLAN_CLIENT", "acp") };
     }
 }
 
@@ -23,9 +23,9 @@ pub fn run(context: &Context, args: &AcpArgs) -> error::Result<()> {
         let login = AuthLoginArgs { target: None, method: None, answer: Vec::new() };
         return super::auth::run(context, &AuthArgs { command: Some(AuthCommand::Login(login)) });
     }
-    let print_logs = std::env::var("OPENCODE_PRINT_LOGS").as_deref() == Ok("1");
-    let failure = opencode_acp::run(&TsCommand::from_env().standalone(), print_logs, crate::help::VERSION)?;
+    let print_logs = std::env::var("OPENPLAN_PRINT_LOGS").as_deref() == Ok("1");
+    let failure = openplan_acp::run(&TsCommand::from_env().standalone(), print_logs, crate::help::VERSION)?;
     let Some(failure) = failure else { return Ok(()) };
-    eprintln!("opencode acp: {failure}");
+    eprintln!("openplan acp: {failure}");
     Err(Exit(1).into())
 }

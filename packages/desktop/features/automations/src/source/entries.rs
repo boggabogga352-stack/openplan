@@ -4,8 +4,8 @@ use std::borrow::Cow;
 use std::cell::OnceCell;
 use std::rc::Rc;
 
-use opencode_kit::model::{AutomationAction, AutomationInfo, AutomationTarget, AutomationTrigger};
-use opencode_kit::servers::ServerKey;
+use openplan_kit::model::{AutomationAction, AutomationInfo, AutomationTarget, AutomationTrigger};
+use openplan_kit::servers::ServerKey;
 use rustc_hash::FxHashMap;
 use serde_json::{Map, Value};
 
@@ -337,7 +337,7 @@ pub fn projection(s: &dyn AutomationsHost) -> Projection {
         projects: s.projects_stamp(),
         sessions: s.sessions_structural_version(),
         tabs: s.tabs_stamp(),
-        locale: opencode_i18n::I18N.locale(),
+        locale: openplan_i18n::I18N.locale(),
         tz_offsets: local_tz_offsets(s.now_ms()),
     };
     if let Ok(cache) = st.entries_cache.try_borrow()
@@ -399,7 +399,7 @@ pub fn projection(s: &dyn AutomationsHost) -> Projection {
     let mut session_titles: Option<FxHashMap<&str, &str>> = None;
     if active_session_refs > 1
         && !sessions.is_empty()
-        && sessions.len() < opencode_runtime::catalog::THRESHOLD
+        && sessions.len() < openplan_runtime::catalog::THRESHOLD
     {
         let mut map: FxHashMap<&str, &str> = FxHashMap::default();
         map.reserve(sessions.len());

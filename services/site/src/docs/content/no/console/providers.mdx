@@ -1,6 +1,6 @@
 ---
 title: "Console-leverandører"
-description: "Koble dine egne modellleverandørkontoer til et OpenCode Console-arbeidsområde og velg hvilke modeller medlemmene kan bruke."
+description: "Koble dine egne modellleverandørkontoer til et OpenPlan Console-arbeidsområde og velg hvilke modeller medlemmene kan bruke."
 ---
 
 Koble til leverandørkontoer du allerede betaler for, som Anthropic, OpenAI eller AWS Bedrock, og del modellene deres
@@ -8,7 +8,7 @@ med alle i arbeidsområdet. Console lagrer tilgangsopplysningene og gir tilgang 
 bruker modellene uten å se leverandørnøkkelen. Den samme gatewayen er tilgjengelig for dine egne verktøy gjennom
 [API-et for leverandører](/console/api/providers).
 
-Eiere og administratorer administrerer leverandører fra fanen **Providers**. Medlemmene får de aktiverte modellene i OpenCode etter
+Eiere og administratorer administrerer leverandører fra fanen **Providers**. Medlemmene får de aktiverte modellene i OpenPlan etter
 å ha kjørt `/connect`.
 
 ## Koble til en leverandør
@@ -83,7 +83,7 @@ Legg til et **Context**-nivå når en modell koster mer over en viss kontekstst�
 Klikk **Add Model** for å legge til en modell katalogen ikke inneholder, med **Display name** og **Model ID**. Bruk
 **⋯ › Duplicate...** på en eksisterende modell for å starte fra innstillingene dens.
 
-## OpenCode-modeller
+## OpenPlan-modeller
 
 Fanen **Models** administrerer [modellene](/console/models) Console tilbyr, som betales fra arbeidsområdets kreditter. Den
 fungerer som en leverandørside:
@@ -94,7 +94,7 @@ fungerer som en leverandørside:
 
 Slå av hele leverandøren fra **⋯ › Disable** for å bruke bare dine egne leverandører.
 
-## Bruk i OpenCode
+## Bruk i OpenPlan
 
 Medlemmene kjører `/connect` og velger arbeidsområdet. Hver aktiverte leverandør vises som arbeidsområdenavnet etterfulgt av
 leverandørnavnet, og `/models` lister opp de aktiverte modellene.
@@ -103,23 +103,23 @@ leverandørnavnet, og `/models` lister opp de aktiverte modellene.
 Acme Inc. / Anthropic
 ```
 
-Slå på **Managed providers only** i **Settings › General** for å begrense OpenCode til arbeidsområdets leverandører for
+Slå på **Managed providers only** i **Settings › General** for å begrense OpenPlan til arbeidsområdets leverandører for
 alle.
 
 ## Send identitet
 
-Hvis leverandøren er en gateway du drifter selv, slår du på **Send identity** på leverandørsiden. Console legger da til headeren `x-opencode-actor`
+Hvis leverandøren er en gateway du drifter selv, slår du på **Send identity** på leverandørsiden. Console legger da til headeren `x-openplan-actor`
 i hver modellforespørsel den sender dit. Headeren identifiserer medlemmet eller tjenestekontoen bak forespørselen, slik at
 gatewayen din kan logge eller begrense forespørsler etter avsender.
 
 ```text
-x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
+x-openplan-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
 ```
 
 - Den er av som standard, og endring av basis-URLen slår den av.
 - En leverandør som fortsatt bruker leverandørens eget API, for eksempel `https://api.openai.com/v1`, viser ikke innstillingen, siden
   leverandøren ignorerer headeren.
-- Console fjerner alle `x-opencode-*`-headere en klient sender, så den eneste `x-opencode-actor` gatewayen din mottar, er den
+- Console fjerner alle `x-openplan-*`-headere en klient sender, så den eneste `x-openplan-actor` gatewayen din mottar, er den
   Console signerte.
 - Ved tilkoblingstest med **Test connection** og henting av modellisten sendes `GET <base URL>/models` med bare tilgangsopplysningene.
   Ikke krev headeren på den ruten.
@@ -131,8 +131,8 @@ Headeren er et JWT som Console signerer for hver forespørsel.
 | Felt         | Verdi                                            |
 | ------------ | ------------------------------------------------ |
 | `alg`        | `ES256`                                          |
-| `typ`        | `opencode-actor+jwt`                             |
-| `iss`        | `https://opencode.ai/inference`                  |
+| `typ`        | `openplan-actor+jwt`                             |
+| `iss`        | `https://openplan.ai/inference`                  |
 | `aud`        | Leverandørens basis-URL uten etterfølgende skråstreker |
 | `iat`, `exp` | `exp` er 120 sekunder etter `iat`                |
 
@@ -143,13 +143,13 @@ Headeren er et JWT som Console signerer for hver forespørsel.
 | `user_id`, `email`   | Medlemmet, når et medlem sendte forespørselen                          |
 | `service_account_id` | Tjenestekontoen, når en tjenestekonto sendte den (agenter inkludert)   |
 | `session_id`         | Klientens økt-ID, når den sendte en                                    |
-| `request_id`         | ID-en klienten får tilbake i `x-opencode-log-id`-svareheaderen          |
+| `request_id`         | ID-en klienten får tilbake i `x-openplan-log-id`-svareheaderen          |
 
 En forespørsel fra et medlem har en payload som denne:
 
 ```json
 {
-  "iss": "https://opencode.ai/inference",
+  "iss": "https://openplan.ai/inference",
   "aud": "https://llm.example.com/v1",
   "sub": "user_...",
   "workspace_id": "org_...",
@@ -164,23 +164,23 @@ En forespørsel fra et medlem har en payload som denne:
 
 ### Verifiser tokenet
 
-Console publiserer de offentlige nøklene sine på `https://opencode.ai/inference/.well-known/jwks.json`, servert med
+Console publiserer de offentlige nøklene sine på `https://openplan.ai/inference/.well-known/jwks.json`, servert med
 `Cache-Control: public, max-age=300`. Sjekk signaturen, utstederen, målgruppen, typen og alderen, og deretter arbeidsområdet. Dette
 eksempelet bruker [jose](https://github.com/panva/jose).
 
 ```ts
 import { createRemoteJWKSet, jwtVerify } from "jose"
 
-const keys = createRemoteJWKSet(new URL("https://opencode.ai/inference/.well-known/jwks.json"))
+const keys = createRemoteJWKSet(new URL("https://openplan.ai/inference/.well-known/jwks.json"))
 
 export async function sender(request: Request) {
-  const token = request.headers.get("x-opencode-actor")
-  if (!token) throw new Error("Missing x-opencode-actor")
+  const token = request.headers.get("x-openplan-actor")
+  if (!token) throw new Error("Missing x-openplan-actor")
   const { payload } = await jwtVerify(token, keys, {
-    issuer: "https://opencode.ai/inference",
+    issuer: "https://openplan.ai/inference",
     audience: "https://llm.example.com/v1",
     algorithms: ["ES256"],
-    typ: "opencode-actor+jwt",
+    typ: "openplan-actor+jwt",
     maxTokenAge: "120s",
     clockTolerance: "5s",
   })
@@ -208,4 +208,4 @@ Hvis du vil bytte nøkkel, klikker du på tilgangsopplysningene på leverandørs
 Leverandøren fakturerer deg for tokens; Console trekker ikke kreditter for dem. Console registrerer fortsatt hver forespørsel og
 kostnaden ved hjelp av modellens priser, så bruksrapporter og [budsjetter](/console/budgets) inkluderer den.
 
-Bruk [API-et for leverandører](/console/api/providers) hvis du vil kalle leverandøren fra egne verktøy i stedet for OpenCode.
+Bruk [API-et for leverandører](/console/api/providers) hvis du vil kalle leverandøren fra egne verktøy i stedet for OpenPlan.

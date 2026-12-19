@@ -1,5 +1,5 @@
 //! Lazy WebAssembly code-splitting boundary (`#[rune::split("terminal_surface")]`) for
-//! `opencode-feature-terminal-surface` and `crates/terminal`.
+//! `openplan-feature-terminal-surface` and `crates/terminal`.
 //!
 //! Lightweight constants (`TERM_FONT`, `PASTE_OVERLAY_ID`, `osc8::OSC8_OVERLAY_ID`,
 //! `grid::SCREEN_KEY`, `TerminalKeyIntercept`) stay in `main.wasm`. On split `wasm32` builds,
@@ -14,11 +14,11 @@ pub(crate) use self::vtable::TerminalSurfaceModule;
 use std::collections::VecDeque;
 use std::sync::{Arc, OnceLock};
 
-use opencode_feature_terminal_surface::{self as feat, persist};
-use opencode_kernel::Slot;
-use opencode_kit::client::Server;
-use opencode_kit::persistent_pty::PersistentPtyInfo;
-use opencode_kit::servers::ServerKey;
+use openplan_feature_terminal_surface::{self as feat, persist};
+use openplan_kernel::Slot;
+use openplan_kit::client::Server;
+use openplan_kit::persistent_pty::PersistentPtyInfo;
+use openplan_kit::servers::ServerKey;
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 use rune::lazy::LazyView;
 use rune::split::{SplitSlot, slot};

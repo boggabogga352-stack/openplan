@@ -26,7 +26,7 @@
   "memory.env": "ENV",
   "memory.label": "MEMLOG",
   "memory.tip": "Memóriadiagnosztika: az alkalmazás memóriahasználatát 30 másodpercenként az asztali naplókba írja. Újraindítás után is bekapcsolva marad, amíg ki nem kapcsolja; futás közben a sáv nyitva marad.",
-  "memory.tipEnv": "A memóriadiagnosztika ehhez az indításhoz be van kapcsolva: az OPENCODE_DESKTOP_MEMORY_LOG be van állítva.",
+  "memory.tipEnv": "A memóriadiagnosztika ehhez az indításhoz be van kapcsolva: az OPENPLAN_DESKTOP_MEMORY_LOG be van állítva.",
   "motion.close": "Vezérlők bezárása",
   "motion.enabled": "Engedélyezve",
   "motion.focus": "Fókusz",

@@ -6,7 +6,7 @@
 //!   checkpoint indexing via a single active `"runecap-viewer"` worker with latest-request
 //!   generation fencing (`io.rs`).
 //! - Explicit [`CaptureDrawerState`] machine (`machine.rs`) stored in a per-window kernel
-//!   [`opencode_kernel::Slot`] (`0` new `struct App` fields, `0` idle threads or timers, full
+//!   [`openplan_kernel::Slot`] (`0` new `struct App` fields, `0` idle threads or timers, full
 //!   memory release on close).
 //! - Pure-memory [`open_bytes`] entry point works on both native and `wasm32`.
 
@@ -24,7 +24,7 @@ mod view;
 use std::sync::mpsc::TryRecvError;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_i18n::t;
+use openplan_i18n::t;
 use rune::rewind::capture::viewer::{CaptureViewer, PlaybackState};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{FileDialogOptions, FileDialogResult};

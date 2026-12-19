@@ -1,47 +1,47 @@
-import { TestAI } from "@opencode/ai/testing"
+import { TestAI } from "@openplan/ai/testing"
 import { expect, test } from "bun:test"
-import { AIError, StreamEvent, Message, ToolDefinition, type LLMRequest } from "@opencode/ai/effect"
-import { ChatCompletions } from "@opencode/ai/apis"
-import { Google } from "@opencode/ai/providers/google"
-import { Database } from "@opencode/core/database/database"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { aiClient } from "@opencode/core/effect/app-node-platform"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Bus } from "@opencode/core/bus"
-import { EventTable } from "@opencode/core/event/sql"
-import { Instructions } from "@opencode/core/instructions/index"
-import { Flag } from "@opencode/core/flag"
-import { Job } from "@opencode/core/job"
-import { SessionCompaction } from "@opencode/core/session/compaction"
-import { SessionCompactionBackground } from "@opencode/core/session/compaction-background"
-import { CodeModeAgents } from "@opencode/core/codemode/agents"
-import { SessionCompactionSubagents } from "@opencode/core/session/compaction-subagents"
-import type { SessionContext } from "@opencode/core/session/context"
-import { MessageDecodeError } from "@opencode/core/session/error"
-import { SessionEvent } from "@opencode/core/session/event"
-import { SessionHistory } from "@opencode/core/session/history"
-import { SessionMessage } from "@opencode/core/session/message"
-import { SessionModelRequest } from "@opencode/core/session/model-request"
-import { PluginHooks } from "@opencode/core/plugin/hooks"
-import { Token } from "@opencode/core/util/token"
-import { SessionProjector } from "@opencode/core/session/projector"
-import { SessionRecentText } from "@opencode/core/session/recent-text"
-import { SessionRunnerModel } from "@opencode/core/session/runner/model"
-import { toLLMMessages } from "@opencode/core/session/runner/to-llm-message"
-import { SessionMessageTable, SessionTable } from "@opencode/core/session/sql"
-import { SessionStore } from "@opencode/core/session/store"
-import { Session } from "@opencode/core/session"
-import { Location } from "@opencode/core/location"
-import { Project } from "@opencode/core/project"
-import { ProjectTable } from "@opencode/core/project/sql"
-import { App } from "@opencode/core/app"
-import { Agent } from "@opencode/core/agent"
-import { Model } from "@opencode/core/model"
-import { Provider } from "@opencode/core/provider"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Money } from "@opencode/schema/money"
-import { Skill } from "@opencode/schema/skill"
-import { Shell } from "@opencode/schema/shell"
+import { AIError, StreamEvent, Message, ToolDefinition, type LLMRequest } from "@openplan/ai/effect"
+import { ChatCompletions } from "@openplan/ai/apis"
+import { Google } from "@openplan/ai/providers/google"
+import { Database } from "@openplan/core/database/database"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { aiClient } from "@openplan/core/effect/app-node-platform"
+import { LayerNode } from "@openplan/util/effect/layer-node"
+import { Bus } from "@openplan/core/bus"
+import { EventTable } from "@openplan/core/event/sql"
+import { Instructions } from "@openplan/core/instructions/index"
+import { Flag } from "@openplan/core/flag"
+import { Job } from "@openplan/core/job"
+import { SessionCompaction } from "@openplan/core/session/compaction"
+import { SessionCompactionBackground } from "@openplan/core/session/compaction-background"
+import { CodeModeAgents } from "@openplan/core/codemode/agents"
+import { SessionCompactionSubagents } from "@openplan/core/session/compaction-subagents"
+import type { SessionContext } from "@openplan/core/session/context"
+import { MessageDecodeError } from "@openplan/core/session/error"
+import { SessionEvent } from "@openplan/core/session/event"
+import { SessionHistory } from "@openplan/core/session/history"
+import { SessionMessage } from "@openplan/core/session/message"
+import { SessionModelRequest } from "@openplan/core/session/model-request"
+import { PluginHooks } from "@openplan/core/plugin/hooks"
+import { Token } from "@openplan/core/util/token"
+import { SessionProjector } from "@openplan/core/session/projector"
+import { SessionRecentText } from "@openplan/core/session/recent-text"
+import { SessionRunnerModel } from "@openplan/core/session/runner/model"
+import { toLLMMessages } from "@openplan/core/session/runner/to-llm-message"
+import { SessionMessageTable, SessionTable } from "@openplan/core/session/sql"
+import { SessionStore } from "@openplan/core/session/store"
+import { Session } from "@openplan/core/session"
+import { Location } from "@openplan/core/location"
+import { Project } from "@openplan/core/project"
+import { ProjectTable } from "@openplan/core/project/sql"
+import { App } from "@openplan/core/app"
+import { Agent } from "@openplan/core/agent"
+import { Model } from "@openplan/core/model"
+import { Provider } from "@openplan/core/provider"
+import { AbsolutePath } from "@openplan/core/schema"
+import { Money } from "@openplan/schema/money"
+import { Skill } from "@openplan/schema/skill"
+import { Shell } from "@openplan/schema/shell"
 import { DateTime, Deferred, Effect, Fiber, Layer, Schema, Stream, Tracer } from "effect"
 import { TestClock } from "effect/testing"
 import { asc, eq, inArray, sql } from "drizzle-orm"
@@ -729,15 +729,15 @@ it.effect("manual compaction summarizes short context instead of no-op", () =>
     expect(requests).toHaveLength(1)
     expect(requests[0]?.affinity).toBe(parentID)
     expect(requests[0]?.http?.headers).toEqual({
-      "x-opencode-session-id": session.id,
-      "x-opencode-parent-session-id": parentID,
+      "x-openplan-session-id": session.id,
+      "x-openplan-parent-session-id": parentID,
       "x-session-affinity": parentID,
       "X-Session-Id": parentID,
       "x-parent-session-id": parentID,
       "User-Agent": App.useragent(App.make()),
-      "x-opencode-project": Project.ID.global,
-      "x-opencode-session": parentID,
-      "x-opencode-client": "opencode",
+      "x-openplan-project": Project.ID.global,
+      "x-openplan-session": parentID,
+      "x-openplan-client": "openplan",
     })
     expect(requests[0]?.maxTokens).toBe(30_000)
     expect(JSON.stringify(requests[0]?.messages)).toContain("Manual compaction should include this short conversation.")

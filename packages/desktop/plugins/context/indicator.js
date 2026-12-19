@@ -2,7 +2,7 @@
 // that leads the Context tab's title. The session header button itself is rendered natively by
 // the desktop shell and wakes this plugin on click.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 
 const indicator = {};
 
@@ -17,7 +17,7 @@ indicator.usage = function (env, s, unmeasured) {
         }
     }
     // Spend anywhere in the family shows the cost, even on a free model; an unknown model too,
-    // except OpenCode Go at zero spend (`indicator.tsx`).
+    // except OpenPlan Go at zero spend (`indicator.tsx`).
     let provider = s.providerId;
     let model = s.modelId;
     if (model == null || model === "") {
@@ -26,7 +26,7 @@ indicator.usage = function (env, s, unmeasured) {
     }
     let showCost = s.cost > 0;
     if (!showCost) {
-        if (provider === "opencode-go") {
+        if (provider === "openplan-go") {
             showCost = false;
         } else if (model == null || model === "") {
             showCost = true;

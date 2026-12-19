@@ -1,7 +1,7 @@
 export * as Workspace from "./workspace.js"
 
-import { CreateConflict, Info, NotFound, Workspace } from "@opencode/schema/workspace"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
+import { CreateConflict, Info, NotFound, Workspace } from "@openplan/schema/workspace"
+import { makeGlobalNode } from "@openplan/util/effect/app-node"
 import { eq } from "drizzle-orm"
 import {
   Cause,
@@ -169,7 +169,7 @@ export interface Options {
   readonly onIdleCleared?: () => Effect.Effect<void, unknown>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/Workspace") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/Workspace") {}
 
 interface Connection {
   readonly provider: WorkspaceProvider.Interface

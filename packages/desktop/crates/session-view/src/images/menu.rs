@@ -25,15 +25,15 @@ pub struct MenuAt {
 /// The image items, in order, as `(id, title)`.
 pub fn items() -> [(&'static str, &'static str); 3] {
     let open = if cfg!(target_arch = "wasm32") {
-        opencode_i18n::t!("rune.image.open")
+        openplan_i18n::t!("rune.image.open")
     } else if cfg!(target_os = "macos") {
-        opencode_i18n::t!("rune.image.revealFinder")
+        openplan_i18n::t!("rune.image.revealFinder")
     } else if cfg!(windows) {
-        opencode_i18n::t!("rune.image.revealExplorer")
+        openplan_i18n::t!("rune.image.revealExplorer")
     } else {
-        opencode_i18n::t!("rune.image.revealFolder")
+        openplan_i18n::t!("rune.image.revealFolder")
     };
-    [(COPY, opencode_i18n::t!("rune.image.copy")), (SAVE, opencode_i18n::t!("rune.image.save")), (OPEN, open)]
+    [(COPY, openplan_i18n::t!("rune.image.copy")), (SAVE, openplan_i18n::t!("rune.image.save")), (OPEN, open)]
 }
 
 /// `e` opens the timeline's menu for `at` on a right-click, in the open session unless `at`
@@ -122,7 +122,7 @@ fn run_inner(s: &mut dyn ops::MenuOps, d: &Dragged, id: &str, tx: &mut Tx) -> bo
         SAVE => {
             let Some((bytes, hint)) = s.media_store().image_bytes(d) else { return true };
             let options = FileDialogOptions {
-                title: opencode_i18n::t!("rune.image.save").trim_end_matches('\u{2026}').to_owned(),
+                title: openplan_i18n::t!("rune.image.save").trim_end_matches('\u{2026}').to_owned(),
                 file_name: Some(save_file_name(&hint, &bytes)),
                 ..Default::default()
             };

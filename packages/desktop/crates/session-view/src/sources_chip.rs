@@ -3,16 +3,16 @@
 //! with the first three sites' tiles, opening the turn in the Sources plugin's tab through a
 //! link only that plugin takes. Off unless Knobs › Experiments › Sources is on.
 
-use opencode_kit::model::{Message, Part, ToolStatus, Transcript};
+use openplan_kit::model::{Message, Part, ToolStatus, Transcript};
 use rune::{El, Shadow, Tx, el, icon, row, text};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use crate::TimelineHost;
 use crate::focus::FocusExt as _;
 use crate::palette::Pal;
 
 /// The link the chip opens: the turn's user message id after it (the Sources plugin's `LINK`).
-pub const LINK: &str = "opencode-sources:";
+pub const LINK: &str = "openplan-sources:";
 
 const COLORS: [&str; 8] = ["orange", "yellow", "cyan", "green", "red", "pink", "blue", "purple"];
 
@@ -83,7 +83,7 @@ pub fn of(t: &Transcript, message: usize) -> Option<Chip> {
 
 /// Hashes the source-chip inputs of assistant step `a` into `h` for `projection::shape` without
 /// allocating temporary URL or host strings.
-pub(crate) fn hash_assistant_sources(a: &opencode_kit::model::Assistant, h: &mut impl std::hash::Hasher) {
+pub(crate) fn hash_assistant_sources(a: &openplan_kit::model::Assistant, h: &mut impl std::hash::Hasher) {
     use std::hash::Hash as _;
     for part in &a.parts {
         let Part::Tool(tool) = part else { continue };
@@ -160,8 +160,8 @@ fn page(url: &str) -> Option<(String, String, String)> {
 /// muted ink; hovered, the pressed overlay and base ink.
 pub fn chip<S: TimelineHost>(s: &S, p: &Pal, chip: &Chip) -> El {
     let label = match chip.count {
-        0 => opencode_i18n::t!("ui.sources.none").to_owned(),
-        n => opencode_i18n::plural!("ui.sources.count", n),
+        0 => openplan_i18n::t!("ui.sources.none").to_owned(),
+        n => openplan_i18n::plural!("ui.sources.count", n),
     };
     let token = |name: &str| crate::palette::token(p.dark, name);
     // The chip's own surface: the hover overlay over the page.

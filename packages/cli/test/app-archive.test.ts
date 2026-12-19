@@ -33,14 +33,14 @@ describe("app archive", () => {
   })
 
   test("buildAppArchive requires Rune Web bundle unless skipBuild is set, and skips .br/.map sidecars", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "opencode-rune-web-"))
-    const previous = process.env.OPENCODE_WEB_DIR
+    const dir = await mkdtemp(path.join(tmpdir(), "openplan-rune-web-"))
+    const previous = process.env.OPENPLAN_WEB_DIR
     try {
-      process.env.OPENCODE_WEB_DIR = path.join(dir, "missing")
+      process.env.OPENPLAN_WEB_DIR = path.join(dir, "missing")
       expect(AppArchive.decode(await buildAppArchive("beta", "0.0.0-test", { skipBuild: true }))).toEqual({})
       await expect(buildAppArchive("beta", "0.0.0-test")).rejects.toThrow("Rune Web bundle not found")
 
-      process.env.OPENCODE_WEB_DIR = dir
+      process.env.OPENPLAN_WEB_DIR = dir
       await writeFile(path.join(dir, "index.html"), "<html>rune</html>")
       await expect(buildAppArchive("beta", "0.0.0-test")).rejects.toThrow("incomplete")
 
@@ -63,8 +63,8 @@ describe("app archive", () => {
       expect(brotliDecompressSync(archive["index.html"]!).toString()).toBe("<html>rune</html>")
       expect(new Uint8Array(brotliDecompressSync(archive["app_bg.wasm"]!))).toEqual(new Uint8Array([0, 97, 115, 109]))
     } finally {
-      if (previous === undefined) delete process.env.OPENCODE_WEB_DIR
-      else process.env.OPENCODE_WEB_DIR = previous
+      if (previous === undefined) delete process.env.OPENPLAN_WEB_DIR
+      else process.env.OPENPLAN_WEB_DIR = previous
       await rm(dir, { recursive: true, force: true })
     }
   })

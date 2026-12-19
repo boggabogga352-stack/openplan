@@ -85,7 +85,7 @@ describe("OpenAI Transcription recorded", () => {
         timestamps: "word",
       })
 
-      expect(response.words?.map((word) => word.text.toLowerCase())).toEqual(["hello", "from", "opencode"])
+      expect(response.words?.map((word) => word.text.toLowerCase())).toEqual(["hello", "from", "openplan"])
       expect(response.words?.every((word) => word.endSeconds > word.startSeconds)).toBe(true)
       expect(response.language).toBe("english")
       expect(response.usage).toMatchObject({ audio: { input: { seconds: expect.any(Number) } } })

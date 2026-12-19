@@ -1,4 +1,4 @@
-// Workspace architecture guardrails for anomalyco/opencode-rune.
+// Workspace architecture guardrails for anomalyco/openplan-rune.
 // Runs on Bun or Node >= 18 (no Python dependency). Usage: scripts/arch-check.sh
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -17,80 +17,80 @@ const root = join(fileURLToPath(new URL("../..", import.meta.url)));
 // Ratchet ceiling for effective fields on `pub struct App` in apps/desktop/src/app.rs,
 // expanding plain field-cluster wrappers in apps/desktop/src/shell/app_state.rs (and any
 // other apps/desktop/src struct whose fields hold `Tracked<...>`).
-// Ceilings only go down; new feature state belongs in opencode_kernel::StateSlots or JS plugins.
+// Ceilings only go down; new feature state belongs in openplan_kernel::StateSlots or JS plugins.
 const APP_FIELD_CEILING = 94;
 const DESKTOP_ROOT_MAX_FILES = 10;
 const HARD_LINE_CAP = 800;
 
 const CORE_FORBID_UNSAFE = [
-  "crates/opencode-kernel/src/lib.rs",
-  "crates/opencode-pickers/src/lib.rs",
-  "crates/opencode-platform/src/lib.rs",
-  "crates/opencode-plugin-spec/src/lib.rs",
-  "crates/opencode-runtime/src/lib.rs",
-  "crates/opencode-search/src/lib.rs",
-  "crates/opencode-ui/src/lib.rs",
+  "crates/openplan-kernel/src/lib.rs",
+  "crates/openplan-pickers/src/lib.rs",
+  "crates/openplan-platform/src/lib.rs",
+  "crates/openplan-plugin-spec/src/lib.rs",
+  "crates/openplan-runtime/src/lib.rs",
+  "crates/openplan-search/src/lib.rs",
+  "crates/openplan-ui/src/lib.rs",
 ];
 
 const FEATURE_UNSAFE_ALLOWLIST = new Set(["egg", "office", "open-in"]);
 
 const CORE_ISOLATION = {
-  "opencode-kernel": new Set([
+  "openplan-kernel": new Set([
     "session-view",
     "terminal",
     "browser-pane",
     "office-preview",
-    "opencode-storage",
+    "openplan-storage",
   ]),
-  "opencode-runtime": new Set([
+  "openplan-runtime": new Set([
     "session-view",
     "terminal",
     "browser-pane",
     "office-preview",
-    "opencode-storage",
+    "openplan-storage",
   ]),
-  "opencode-ui": new Set([
+  "openplan-ui": new Set([
     "session-view",
-    "opencode-storage",
+    "openplan-storage",
     "terminal",
     "browser-pane",
     "office-preview",
-    "opencode-runtime",
+    "openplan-runtime",
   ]),
-  "opencode-code-view": new Set([
+  "openplan-code-view": new Set([
     "session-view",
-    "opencode-storage",
+    "openplan-storage",
     "terminal",
     "browser-pane",
     "office-preview",
-    "opencode-runtime",
+    "openplan-runtime",
   ]),
-  "opencode-pickers": new Set([
+  "openplan-pickers": new Set([
     "session-view",
     "rune-parts",
-    "opencode-storage",
+    "openplan-storage",
     "terminal",
     "browser-pane",
     "office-preview",
-    "opencode-runtime",
+    "openplan-runtime",
   ]),
   "session-view": new Set([
-    "opencode-pickers",
+    "openplan-pickers",
   ]),
-  "opencode-search": new Set([
+  "openplan-search": new Set([
     "session-view",
-    "opencode-ui",
-    "opencode-code-view",
-    "opencode-pickers",
-    "opencode-storage",
+    "openplan-ui",
+    "openplan-code-view",
+    "openplan-pickers",
+    "openplan-storage",
     "terminal",
     "browser-pane",
     "office-preview",
-    "opencode-runtime",
+    "openplan-runtime",
   ]),
-  "opencode-plugin-runtime": new Set([
+  "openplan-plugin-runtime": new Set([
     "session-view",
-    "opencode-storage",
+    "openplan-storage",
     "terminal",
     "browser-pane",
     "office-preview",
@@ -261,7 +261,7 @@ for (const src of [...wsMeta.values()].sort((a, b) => a.name.localeCompare(b.nam
 
       // Rule 2: Zero cross-feature crate dependencies
       if (src.tier === "feature" && dst.tier === "feature" && dst.id !== src.id) {
-        const msg = `${src.manifestRel}: cross-feature dependency ${src.name} -> ${dst.name} via ${chain}; decouple via opencode-kernel`;
+        const msg = `${src.manifestRel}: cross-feature dependency ${src.name} -> ${dst.name} via ${chain}; decouple via openplan-kernel`;
         if (!checkException(exceptions, "cross-feature", src.name, dst.name, msg)) {
           errors.push(msg);
         }
@@ -277,9 +277,9 @@ for (const src of [...wsMeta.values()].sort((a, b) => a.name.localeCompare(b.nam
       }
     }
 
-    // Rule 2b (external): opencode-search must stay strictly free of rune / rune-* crates
-    if (src.name === "opencode-search" && /^rune(?:-|$)/.test(depPkg.name)) {
-      const msg = `${src.manifestRel}: opencode-search must stay free of rune/UI dependencies (found ${depPkg.name} via ${chain})`;
+    // Rule 2b (external): openplan-search must stay strictly free of rune / rune-* crates
+    if (src.name === "openplan-search" && /^rune(?:-|$)/.test(depPkg.name)) {
+      const msg = `${src.manifestRel}: openplan-search must stay free of rune/UI dependencies (found ${depPkg.name} via ${chain})`;
       if (!checkException(exceptions, "isolation", src.name, depPkg.name, msg)) {
         errors.push(msg);
       }
@@ -452,7 +452,7 @@ let appFieldStats = { direct: 0, wrappers: 0, wrapperSubfields: 0, effective: 0 
         errors.push(
           `${appRs}: struct App has ${effective} effective fields ` +
             `(${directFields.length} direct, ${wrappers} wrapper(s) expanding to ${wrapperSubfields} subfields; ` +
-            `ceiling ${APP_FIELD_CEILING}); store new feature state in opencode_kernel::StateSlots or build a JS plugin`,
+            `ceiling ${APP_FIELD_CEILING}); store new feature state in openplan_kernel::StateSlots or build a JS plugin`,
         );
       }
     }
@@ -462,18 +462,18 @@ let appFieldStats = { direct: 0, wrappers: 0, wrapperSubfields: 0, effective: 0 
 // ── Rule 6: Unified web library (resolved from cargo metadata) ────────────────
 
 {
-  const web = wsByName.get("opencode-web");
+  const web = wsByName.get("openplan-web");
   if (!web) {
-    errors.push("apps/web/Cargo.toml: opencode-web missing from workspace members");
+    errors.push("apps/web/Cargo.toml: openplan-web missing from workspace members");
   } else {
     const webNode = nodeById.get(web.id);
     const hasDesktopNormal = webNode.deps.some(
       (d) =>
-        wsMeta.get(d.pkg)?.name === "opencode-desktop" &&
+        wsMeta.get(d.pkg)?.name === "openplan-desktop" &&
         d.dep_kinds.some((k) => k.kind === null),
     );
     if (!hasDesktopNormal) {
-      errors.push(`${web.manifestRel}: must have a normal dependency on opencode-desktop`);
+      errors.push(`${web.manifestRel}: must have a normal dependency on openplan-desktop`);
     }
     const dupFeatures = webNode.deps
       .filter((d) => wsMeta.get(d.pkg)?.tier === "feature" && d.dep_kinds.some((k) => k.kind === null || k.kind === "build"))
@@ -481,7 +481,7 @@ let appFieldStats = { direct: 0, wrappers: 0, wrapperSubfields: 0, effective: 0 
       .sort();
     if (dupFeatures.length > 0) {
       errors.push(
-        `${web.manifestRel}: duplicates features/* dependencies (${dupFeatures.join(", ")}); depend on opencode-desktop instead`,
+        `${web.manifestRel}: duplicates features/* dependencies (${dupFeatures.join(", ")}); depend on openplan-desktop instead`,
       );
     }
   }
@@ -511,7 +511,7 @@ for (const f of trackedRs) {
     f.startsWith("apps/desktop/") ||
     f.startsWith("features/") ||
     (f.startsWith("crates/") &&
-      !f.startsWith("crates/opencode-plugin-spec/src/generated/") &&
+      !f.startsWith("crates/openplan-plugin-spec/src/generated/") &&
       !f.startsWith("crates/browser-pane/"));
   if (inHardCapScope) {
     const lines = countLines(raw);
@@ -555,11 +555,11 @@ for (const feat of FEATURE_UNSAFE_ALLOWLIST) {
 
 // ── Rule 11: Structural workspace conventions ─────────────────────────────────
 
-// 11a: Feature crates follow `opencode-feature-<dir>` naming
+// 11a: Feature crates follow `openplan-feature-<dir>` naming
 for (const info of wsMeta.values()) {
   if (info.tier === "feature") {
     const dirName = info.relDir.split("/")[1];
-    const expected = `opencode-feature-${dirName}`;
+    const expected = `openplan-feature-${dirName}`;
     if (info.name !== expected) {
       errors.push(`${info.manifestRel}: feature crate name "${info.name}" must match "${expected}"`);
     }

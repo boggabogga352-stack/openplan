@@ -10,24 +10,24 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 use std::time::Duration;
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::popup::{self, Item, Menu, PopupHost};
-use opencode_ui::virtual_key::with_prefixed_key;
-use opencode_ui::widgets::{self, badge};
-use opencode_ui::model_paint::Event as PaintEvent;
+use openplan_i18n::t;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::popup::{self, Item, Menu, PopupHost};
+use openplan_ui::virtual_key::with_prefixed_key;
+use openplan_ui::widgets::{self, badge};
+use openplan_ui::model_paint::Event as PaintEvent;
 use rune::{Align, Color, Cursor, Drag, DragHandler, El, Phase, PointerButton, Tx, col, el, icon, row, rule, text};
 use rune_kit::Switch;
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 use serde_json::{Value, json};
-use opencode_ui::palette::{Pal, kit};
-use opencode_kit::model::Model;
+use openplan_ui::palette::{Pal, kit};
+use openplan_kit::model::Model;
 
 use super::{NAME, NAME_REGULAR, catalog, filter_field, header_with, page, tab_no_results};
 use crate::host::{ProviderRow, SettingsHost};
 use crate::stored;
 
-const CONSOLE_GROUP_KEY: &str = "console:opencode";
+const CONSOLE_GROUP_KEY: &str = "console:openplan";
 /// How long a Providers -> Models reveal waits for its provider to appear (`MODELS_REVEAL_TIMEOUT_MS`).
 const REVEAL_TIMEOUT_MS: i64 = 5_000;
 
@@ -40,7 +40,7 @@ pub enum Reveal {
     Scroll { provider: String, server: Option<String> },
 }
 
-/// A signed-in OpenCode connection's providers, found by integration id. Provider names are
+/// A signed-in OpenPlan connection's providers, found by integration id. Provider names are
 /// Console's display values: shown as sent, never read to decide anything.
 pub(super) struct ConsoleGroup {
     /// The active Console connection's label.
@@ -64,29 +64,29 @@ impl ConsoleIds {
 
 fn console_workspace(s: &dyn SettingsHost) -> Option<String> {
     let integrations = s.integrations(None)?;
-    Some(integrations.iter().find(|i| i.id == "opencode")?.accounts().first()?.label.clone())
+    Some(integrations.iter().find(|i| i.id == "openplan")?.accounts().first()?.label.clone())
 }
 
 fn console_ids(s: &dyn SettingsHost) -> Option<ConsoleIds> {
     // Check integrations first (same `CATALOGS` slot read) so signed-out hosts skip `provider_rows`.
     let workspace = console_workspace(s)?;
     let providers = s.provider_rows(None);
-    if !providers.iter().any(|p| p.id == "opencode" && p.integration.as_deref() == Some("opencode")) {
+    if !providers.iter().any(|p| p.id == "openplan" && p.integration.as_deref() == Some("openplan")) {
         return None;
     }
-    let ids = providers.into_iter().filter(|p| p.integration.as_deref() == Some("opencode")).map(|p| p.id).collect();
+    let ids = providers.into_iter().filter(|p| p.integration.as_deref() == Some("openplan")).map(|p| p.id).collect();
     Some(ConsoleIds { workspace, ids })
 }
 
 pub(super) fn console_group(s: &dyn SettingsHost) -> Option<ConsoleGroup> {
     let workspace = console_workspace(s)?;
     let providers = s.provider_rows(None);
-    if !providers.iter().any(|p| p.id == "opencode" && p.integration.as_deref() == Some("opencode")) {
+    if !providers.iter().any(|p| p.id == "openplan" && p.integration.as_deref() == Some("openplan")) {
         return None;
     }
-    let grouped: Vec<ProviderRow> = providers.into_iter().filter(|p| p.integration.as_deref() == Some("opencode")).collect();
+    let grouped: Vec<ProviderRow> = providers.into_iter().filter(|p| p.integration.as_deref() == Some("openplan")).collect();
     let ids = grouped.iter().map(|p| p.id.clone()).collect();
-    Some(ConsoleGroup { workspace, root_id: "opencode".to_owned(), ids, providers: grouped })
+    Some(ConsoleGroup { workspace, root_id: "openplan".to_owned(), ids, providers: grouped })
 }
 
 /// Switches to Settings › Models, clears its filter, expands the path to `provider`, and scrolls
@@ -225,7 +225,7 @@ impl Folds {
         let srv = server(s);
         if let Some(base) = srv.as_deref() {
             let collapsed: serde_json::Map<String, Value> = shut.iter().map(|p| (p.clone(), Value::Bool(true))).collect();
-            opencode_platform::storage::update_json(stored::GLOBAL, KEY, |all| {
+            openplan_platform::storage::update_json(stored::GLOBAL, KEY, |all| {
                 all.insert(base.to_owned(), json!({ "collapsed": collapsed }));
             });
         }
@@ -236,7 +236,7 @@ impl Folds {
 const KEY: &str = "settings-v2.models.providers";
 
 fn read() -> Value {
-    opencode_platform::storage::read_json(stored::GLOBAL, KEY).unwrap_or_else(|| json!({}))
+    openplan_platform::storage::read_json(stored::GLOBAL, KEY).unwrap_or_else(|| json!({}))
 }
 
 /// The server the folds are kept for; none while nothing persists (headless, a fixture).
@@ -244,8 +244,8 @@ fn server(s: &dyn SettingsHost) -> Option<String> {
     s.persists().then(|| s.live_server_base()).flatten()
 }
 
-// `packages/app/src/providers/catalog/order.ts` (`opencode#66736`).
-pub(super) const POPULAR: [&str; 10] = ["opencode-go", "opencode", "google-ai-plan", "openai", "anthropic", "claude-agent", "github-copilot", "google", "openrouter", "vercel"];
+// `packages/app/src/providers/catalog/order.ts` (`openplan#66736`).
+pub(super) const POPULAR: [&str; 10] = ["openplan-go", "openplan", "google-ai-plan", "openai", "anthropic", "claude-agent", "github-copilot", "google", "openrouter", "vercel"];
 
 /// Groups non-speed models by provider in Desktop's order (popular providers first, then by
 /// provider display name, then by model name), optionally filtered by `query`.
@@ -258,7 +258,7 @@ pub(super) fn group_models<'a>(models: &'a [Model], query: &str) -> Vec<(String,
     for &idx in order.iter() {
         let m = &models[idx];
         if !query.is_empty()
-            && opencode_search::model_search::score(query, &[m.group.as_ref(), m.name.as_ref(), m.id()]).is_none()
+            && openplan_search::model_search::score(query, &[m.group.as_ref(), m.name.as_ref(), m.id()]).is_none()
         {
             continue;
         }
@@ -353,7 +353,7 @@ fn set_provider_visibility(s: &mut dyn SettingsHost, provider: &str, visible: bo
 }
 
 #[inline(never)]
-fn retain_mounted_models(s: &dyn SettingsHost, split: &opencode_kit::model::FreeSplit<'_>, managed: Option<&ConsoleIds>, searching: bool) -> bool {
+fn retain_mounted_models(s: &dyn SettingsHost, split: &openplan_kit::model::FreeSplit<'_>, managed: Option<&ConsoleIds>, searching: bool) -> bool {
     let pages = s.settings_pages();
     pages.collapsed.with(s, |collapsed| {
         let open = |key: &str| searching || !collapsed.contains(key);
@@ -413,7 +413,7 @@ fn is_section_open(s: &dyn SettingsHost, key: &str, searching: bool) -> bool {
 }
 
 #[inline(never)]
-fn collect_console_nested<'a, 'm>(split: &'a opencode_kit::model::FreeSplit<'m>, cg: &ConsoleIds) -> Vec<(&'a String, &'a Vec<&'m Model>)> {
+fn collect_console_nested<'a, 'm>(split: &'a openplan_kit::model::FreeSplit<'m>, cg: &ConsoleIds) -> Vec<(&'a String, &'a Vec<&'m Model>)> {
     split.groups.iter().filter(|x| cg.contains(&x.category)).map(|x| (&x.category, &x.items)).collect()
 }
 
@@ -448,7 +448,7 @@ fn record_model_rect(s: &dyn SettingsHost, key: &str, rect: [f32; 4], tx: &mut T
 #[inline(never)]
 pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
     let searching = !s.settings_pages().search.text.trim().is_empty();
-    let split = opencode_kit::model::split_free_models(groups(s));
+    let split = openplan_kit::model::split_free_models(groups(s));
     let managed = console_ids(s);
     let console_open = retain_mounted_models(s, &split, managed.as_ref(), searching);
     let mut sections = Vec::new();
@@ -489,7 +489,7 @@ fn section_header_trigger_face(p: &Pal, key: &str, icon_el: El, title: &str, bad
         .child(
             el().size(20.0, 20.0).center()
                 // `.settings-models-group-chevron` (`provider-group.tsx:100`): default 16 pt `<Icon name="chevron-down" />`.
-                .child(opencode_ui::style::turn_icon(icon(&ic::CHEVRON_DOWN, 16.0).color(p.icon_muted), if open { 0.0 } else { -std::f32::consts::FRAC_PI_2 }).mirror_in_rtl()),
+                .child(openplan_ui::style::turn_icon(icon(&ic::CHEVRON_DOWN, 16.0).color(p.icon_muted), if open { 0.0 } else { -std::f32::consts::FRAC_PI_2 }).mirror_in_rtl()),
         )
         .child(label)
 }
@@ -540,8 +540,8 @@ fn console_section_frame(trigger: El, open: bool, rail_and_cards: Option<(El, Ve
     section
 }
 
-/// OpenCode Console workspace section (`ProviderModelSections` managed branch, `provider-group.tsx:172-218`):
-/// collapsible `OpenCode` + workspace badge over indented provider cards with a clickable collapse rail.
+/// OpenPlan Console workspace section (`ProviderModelSections` managed branch, `provider-group.tsx:172-218`):
+/// collapsible `OpenPlan` + workspace badge over indented provider cards with a clickable collapse rail.
 #[inline(never)]
 fn console_section<H: SettingsHost + PopupHost + 'static>(
     s: &H,
@@ -552,8 +552,8 @@ fn console_section<H: SettingsHost + PopupHost + 'static>(
     searching: bool,
 ) -> El {
     let trigger = section_header_trigger::<H>(
-        p, "trigger", CONSOLE_GROUP_KEY.to_owned(), widgets::provider_mark("opencode", p.icon),
-        t!("provider.connect.opencode.name").to_owned(), Some(&cg.workspace), open, searching,
+        p, "trigger", CONSOLE_GROUP_KEY.to_owned(), widgets::provider_mark("openplan", p.icon),
+        t!("provider.connect.openplan.name").to_owned(), Some(&cg.workspace), open, searching,
     );
     let rail_and_cards = open.then(|| {
         let count = nested.len();
@@ -595,8 +595,8 @@ fn console_provider_card<H: SettingsHost + PopupHost + 'static>(
         menu_open,
         rows_hash,
         super::pal_key(p),
-        opencode_i18n::locale().id(),
-        opencode_ui::style::settled_software(),
+        openplan_i18n::locale().id(),
+        openplan_ui::style::settled_software(),
     );
     with_prefixed_key(PROVIDER_KEY_PREFIX, provider, |key| {
         rune::memo(key, version, || {
@@ -612,7 +612,7 @@ fn console_provider_trigger_face(p: &Pal, provider: &str, name: &str, open: bool
         .grow(1.0).shrink().min_w(0.0).min_h(48.0).px(16.0).py(12.0).gap(8.0).center_y().radius(8.0).focus_inset(p)
         .child(widgets::provider_mark(provider, p.icon))
         .child(text(name.to_owned()).font(NAME).color(p.text).truncate().shrink().min_w(0.0))
-        .child(opencode_ui::style::turn_icon(icon(&ic::CHEVRON_DOWN, 14.0).color(p.icon_muted), if open { 0.0 } else { -std::f32::consts::FRAC_PI_2 }).mirror_in_rtl())
+        .child(openplan_ui::style::turn_icon(icon(&ic::CHEVRON_DOWN, 14.0).color(p.icon_muted), if open { 0.0 } else { -std::f32::consts::FRAC_PI_2 }).mirror_in_rtl())
 }
 
 #[inline(never)]
@@ -657,7 +657,7 @@ fn build_console_provider_card<H: SettingsHost + PopupHost + 'static>(
 }
 
 /// Provider header `⋯` menu offering bulk Enable all / Disable all models
-/// (`ProviderVisibilityMenu`, `provider-group.tsx:250-271`, `opencode#67756`).
+/// (`ProviderVisibilityMenu`, `provider-group.tsx:250-271`, `openplan#67756`).
 #[inline(never)]
 fn provider_visibility_menu<H: SettingsHost + PopupHost + 'static>(p: &Pal, anchor: String, provider: &str, free: bool, menu_open: bool) -> El {
     let (provider_for_menu, anchor_click) = (provider.to_owned(), anchor.clone());
@@ -670,7 +670,7 @@ fn provider_visibility_menu<H: SettingsHost + PopupHost + 'static>(p: &Pal, anch
 }
 
 /// A direct provider's section: its header folds it and offers the bulk visibility menu; its models
-/// sit in a catalog list with their switches (`provider-group.tsx`, `opencode#67756`).
+/// sit in a catalog list with their switches (`provider-group.tsx`, `openplan#67756`).
 #[inline(never)]
 #[allow(clippy::too_many_arguments)]
 fn group<H: SettingsHost + PopupHost + 'static>(
@@ -696,8 +696,8 @@ fn group<H: SettingsHost + PopupHost + 'static>(
         menu_open,
         rows_hash,
         super::pal_key(p),
-        opencode_i18n::locale().id(),
-        opencode_ui::style::settled_software(),
+        openplan_i18n::locale().id(),
+        openplan_ui::style::settled_software(),
     );
     with_prefixed_key(PROVIDER_KEY_PREFIX, category, |key| {
         rune::memo(key, version, || {
@@ -709,9 +709,9 @@ fn group<H: SettingsHost + PopupHost + 'static>(
 
 #[inline(never)]
 fn group_display_name(category: &str, models: &[&Model], free: bool) -> String {
-    // Free models sit in their own section labeled "OpenCode Free"; paid providers keep their own name (`provider-group.tsx:106-107`).
+    // Free models sit in their own section labeled "OpenPlan Free"; paid providers keep their own name (`provider-group.tsx:106-107`).
     if free {
-        t!("provider.connect.opencode.freeName").to_owned()
+        t!("provider.connect.openplan.freeName").to_owned()
     } else {
         models.first().map_or_else(|| category.to_owned(), |m| m.group.to_string())
     }
@@ -743,7 +743,7 @@ fn build_group<H: SettingsHost + PopupHost + 'static>(
 #[inline(never)]
 fn model_row<H: SettingsHost + 'static>(s: &H, p: &Pal, m: &Model) -> El {
     let shown = s.model_visible(m);
-    let version = (&*m.key, &*m.name, shown, super::pal_key(p), opencode_i18n::locale().id());
+    let version = (&*m.key, &*m.name, shown, super::pal_key(p), openplan_i18n::locale().id());
     with_prefixed_key("settings-model-", &m.key, |key| {
         rune::memo(key, version, || build_model_row::<H>(p, m, shown))
     })

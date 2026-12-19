@@ -1,17 +1,17 @@
 //! Show the most recent completed todo list before the revert boundary.
 
-use opencode_api::generated::{SessionMessageAssistantContentItem, SessionMessageAssistantToolState};
-use opencode_plugin::abi::v2::{Node, Place, Surface};
-use opencode_plugin::abi::{self, Changed, Command, Layout, Placement, Span};
-use opencode_plugin::slot;
-use opencode_tui_ui::tool_info::{Todo, TodoStatus, parse_todos, todo_marker};
+use openplan_api::generated::{SessionMessageAssistantContentItem, SessionMessageAssistantToolState};
+use openplan_plugin::abi::v2::{Node, Place, Surface};
+use openplan_plugin::abi::{self, Changed, Command, Layout, Placement, Span};
+use openplan_plugin::slot;
+use openplan_tui_ui::tool_info::{Todo, TodoStatus, parse_todos, todo_marker};
 
 use super::sidebar_mcp::{section, unfolded};
 use super::{hidden, kept, recent};
 use crate::prelude::*;
 
 pub fn plugin() -> abi::Plugin {
-    abi::Plugin { id: "opencode.sidebar.todo", setup }
+    abi::Plugin { id: "openplan.sidebar.todo", setup }
 }
 
 const FOLD: &str = "sidebar.todo.fold";

@@ -2,10 +2,10 @@
 
 use crate::locale::{string_width, truncate_width};
 use indexmap::IndexMap;
-use opencode_api_types::js::{is_whitespace, js_string};
-pub use opencode_api_types::tool::*;
-use opencode_api_types::{SessionMessageAssistantTool, SessionMessageAssistantToolState, ToolContent};
-use opencode_util::json_object;
+use openplan_api_types::js::{is_whitespace, js_string};
+pub use openplan_api_types::tool::*;
+use openplan_api_types::{SessionMessageAssistantTool, SessionMessageAssistantToolState, ToolContent};
+use openplan_util::json_object;
 use serde_json::{Map, Value};
 
 /// The summary of one tool call.
@@ -205,7 +205,7 @@ fn parse_http_url(value: &str) -> Option<HttpUrl> {
         .find(|scheme| trimmed.get(..scheme.len()).is_some_and(|start| start.eq_ignore_ascii_case(scheme)))?
         .len();
     let authority = trimmed[scheme..].find(['/', '?', '#', '\\']).unwrap_or(trimmed.len() - scheme);
-    let url = opencode_api_types::js::parse_url(trimmed).ok()?;
+    let url = openplan_api_types::js::parse_url(trimmed).ok()?;
     if authority == 0 || !matches!(url.scheme(), "http" | "https") || url.host_str().is_none_or(str::is_empty) {
         return None;
     }
@@ -246,8 +246,8 @@ pub fn call_summary<'a>(tool: &str, input: impl IntoIterator<Item = (&'a String,
 
 pub fn web_search_provider_name(provider: &Value) -> String {
     let Some(provider) = provider.as_str().filter(|provider| !provider.is_empty()) else { return String::new() };
-    if provider == "opencode" {
-        return "OpenCode".to_owned();
+    if provider == "openplan" {
+        return "OpenPlan".to_owned();
     }
     let mut chars = provider.chars();
     chars.next().map(|first| first.to_uppercase().chain(chars).collect()).unwrap_or_default()

@@ -1,8 +1,8 @@
 export * as CodeModeTool from "./tool.js"
 
 import { isDeepStrictEqual } from "node:util"
-import { ToolFailure, type ToolDefinition } from "@opencode/ai/effect"
-import { CodeMode, Namespace, Tool } from "@opencode/codemode"
+import { ToolFailure, type ToolDefinition } from "@openplan/ai/effect"
+import { CodeMode, Namespace, Tool } from "@openplan/codemode"
 import type {
   Content,
   Context as ToolContext,
@@ -11,9 +11,9 @@ import type {
   Metadata,
   Namespace as ToolNamespace,
   Result,
-} from "@opencode/schema/tool"
-import { Identifier } from "@opencode/schema/identifier"
-import { TextBoundary } from "@opencode/util/text-boundary"
+} from "@openplan/schema/tool"
+import { Identifier } from "@openplan/schema/identifier"
+import { TextBoundary } from "@openplan/util/text-boundary"
 import {
   CallID,
   durable as durableExecute,
@@ -21,7 +21,7 @@ import {
   durablePhases,
   Error as ToolError,
   isIdempotent,
-} from "@opencode/schema/tool"
+} from "@openplan/schema/tool"
 import { Clock, Context, Deferred, Duration, Effect, Exit, Fiber, Option, Ref, Schema, Scope, Semaphore } from "effect"
 import type { SessionSchema } from "../session/schema.js"
 import { toSessionError } from "../session/to-session-error.js"
@@ -136,16 +136,16 @@ class Run extends Context.Service<
     readonly hooks: CodeMode.Hooks
     readonly offers: (id: string) => boolean
   }
->()("@opencode/CodeModeTool/Run") {}
+>()("@openplan/CodeModeTool/Run") {}
 
 /** The `execute` call a script's tool calls run under. */
-export const Parent = Context.Reference<CallID | undefined>("@opencode/CodeModeTool/Parent", {
+export const Parent = Context.Reference<CallID | undefined>("@openplan/CodeModeTool/Parent", {
   defaultValue: () => undefined,
 })
 
 /** Per-execution override for offered direct tools (e.g. post-hook `input.definitions`). */
 export const DirectOffers = Context.Reference<((id: string) => boolean) | undefined>(
-  "@opencode/CodeModeTool/DirectOffers",
+  "@openplan/CodeModeTool/DirectOffers",
   { defaultValue: () => undefined },
 )
 
@@ -194,7 +194,7 @@ export const services: Effect.Effect<Context.Context<Services>, never, Services>
   return Option.isSome(environment) ? Context.add(picked, Environment.Service, environment.value) : picked
 })
 
-/** What `opencode://` fetch acts through: this process's OpenCode API and the session's Location. */
+/** What `openplan://` fetch acts through: this process's OpenPlan API and the session's Location. */
 export type Api = CodeModeApi.Service | Location.Service
 
 export type Inventory = {
@@ -363,8 +363,8 @@ type RunData = typeof RunData.Type
  * The format of the run state saved beside a snapshot. Bump it on any change to the data a saved run holds: `RunState`
  * and the calls it records, `agent()`'s `AgentData`, any durable tool's start data, what a durable wait or cancel
  * expects to receive, or what the extensions expect on resume. psychoscript pins the program bytes to the engine build
- * that wrote them and refuses another's with a `SnapshotError`, so no OpenCode version check is needed and a run saved
- * before an update resumes after it. It does not pin OpenCode's host data: without a bump, old snapshots resume with
+ * that wrote them and refuses another's with a `SnapshotError`, so no OpenPlan version check is needed and a run saved
+ * before an update resumes after it. It does not pin OpenPlan's host data: without a bump, old snapshots resume with
  * stale data. On the update that bumps it, the new build still cancels the old run's in-flight durable work by passing
  * the old saved data to the new cancel (when the old `RunState` still decodes), so cancel must accept the previous
  * shape; its errors are ignored, so the work could be left running.
@@ -373,7 +373,7 @@ const RUN_STATE_FORMAT = "run-state/1"
 
 const lost = (runID: string) =>
   new ToolError({
-    message: `Script ${runID} was lost: its saved state is gone or can't be resumed by this OpenCode build.`,
+    message: `Script ${runID} was lost: its saved state is gone or can't be resumed by this OpenPlan build.`,
   })
 
 /** A saved run this build can resume. */
@@ -661,7 +661,7 @@ export const create = (options: {
   readonly permission: Permission.Interface
   /** The session's services, which full Code Mode's `path` and `Bun` globals act through. */
   readonly services?: Context.Context<Services>
-  /** What `opencode://` fetch sends requests through. Without it, `opencode://` fails as unavailable. */
+  /** What `openplan://` fetch sends requests through. Without it, `openplan://` fails as unavailable. */
   readonly api?: Context.Context<Api>
   /** What runs agent() and llm() with `mode.agents`. */
   readonly agents?: CodeModeAgents.Interface
@@ -1463,7 +1463,7 @@ function flattenTools(node: ToolNode, path: ReadonlyArray<string>, tools: Tools)
   for (const [name, child] of node.children) flattenTools(child, [...path, name], tools)
 }
 
-/** An inventory tool and its registry ID, by registry ID or by the path a program calls it at (`opencode.session.search`). */
+/** An inventory tool and its registry ID, by registry ID or by the path a program calls it at (`openplan.session.search`). */
 export const find = (inventory: Inventory, name: string) => {
   const registration = inventory.tools.get(name)
   if (registration) return { id: name, registration }

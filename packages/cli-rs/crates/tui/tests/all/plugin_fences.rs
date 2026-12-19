@@ -5,10 +5,10 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_plugin::claim::mounted;
-use opencode_plugin::pipe::{Config, Tamper};
-use opencode_tui::plugins::host::{External, external_with};
-use opencode_tui::{Deps, Route};
+use openplan_plugin::claim::mounted;
+use openplan_plugin::pipe::{Config, Tamper};
+use openplan_tui::plugins::host::{External, external_with};
+use openplan_tui::{Deps, Route};
 use serde_json::{Value, json};
 
 use crate::plugin_pipe::{EXAMPLES, Pipe, config, copy};
@@ -28,7 +28,7 @@ impl Fences {
     }
 
     fn open_with(config: Config, options: Option<Value>, other: bool) -> Self {
-        let root = opencode_util::temp::tempdir().unwrap();
+        let root = openplan_util::temp::tempdir().unwrap();
         let config_dir = root.path().join("config");
         let dir = config_dir.join("plugins").join("fences");
         copy(&Path::new(EXAMPLES).join("fences"), &dir);
@@ -129,7 +129,7 @@ impl Fences {
         toasts
     }
 
-    fn status(&self) -> Option<opencode_plugin::Status> {
+    fn status(&self) -> Option<openplan_plugin::Status> {
         self.pipe.status(ID)
     }
 
@@ -187,7 +187,7 @@ fn a_js_fence_claim_draws_its_box_after_the_frame() {
     let screen = fences.settled();
     assert!(screen.contains("let b = 2;") && screen.contains("After.") && !screen.contains("```"), "{screen}");
     assert_eq!(drawn(), 1, "{:?}", mounted());
-    assert_eq!(fences.status(), Some(opencode_plugin::Status::Active));
+    assert_eq!(fences.status(), Some(openplan_plugin::Status::Active));
 }
 
 #[test]
@@ -205,7 +205,7 @@ fn a_renderer_that_throws_falls_back_its_part_alone() {
     let screen = fences.settled();
     assert!(screen.contains("more thrown") && screen.contains("After."), "{screen}");
     assert_eq!(fences.toasts(), Vec::<String>::new());
-    assert_eq!(fences.status(), Some(opencode_plugin::Status::Active));
+    assert_eq!(fences.status(), Some(openplan_plugin::Status::Active));
     assert_eq!(drawn(), 2, "{:?}", mounted());
 }
 
@@ -226,13 +226,13 @@ fn three_hundred_fences_mounted_at_once_all_fill_in() {
     // A queue to the JS host that takes a few parts at a time: the answer's 300 parts back it up.
     config.limits.queued = 4 << 10;
     let fences = Fences::open(config, None);
-    let before = opencode_plugin::pipe::crossed();
+    let before = openplan_plugin::pipe::crossed();
     let text: String = (0..300).map(|index| format!("```probe\nfence {index}\n```\n\n")).collect();
     fences.answer_backed_up(&text);
     fences.settled();
     let shown = mounted();
     assert_eq!((shown.len(), drawn()), (300, 300), "{shown:?}");
-    let after = opencode_plugin::pipe::crossed();
+    let after = openplan_plugin::pipe::crossed();
     assert!(after.deferred_parts > before.deferred_parts, "no part waited for the queue");
     assert_eq!(after.refused_sends, before.refused_sends, "the queue refused a part");
 }
@@ -242,13 +242,13 @@ fn a_part_another_plugin_held_back_is_offered_once_the_queue_drained() {
     let Some(mut config) = config() else { return };
     config.limits.queued = 4 << 10;
     let fences = Fences::open_with(config, None, true);
-    let before = opencode_plugin::pipe::crossed();
+    let before = openplan_plugin::pipe::crossed();
     let text: String = (0..300).map(|index| format!("```probe\nfence {index}\n```\n\n")).collect();
     fences.answer_backed_up(&format!("{text}```other\nlast\n```\n\nAfter.\n"));
     fences.settled();
     let other: Vec<_> = mounted().into_iter().filter(|shown| shown.id.surface == "other").collect();
     assert!(other.len() == 1 && other[0].shows, "the other plugin's part never drew: {other:?}");
-    assert!(opencode_plugin::pipe::crossed().deferred_parts > before.deferred_parts, "no part waited");
+    assert!(openplan_plugin::pipe::crossed().deferred_parts > before.deferred_parts, "no part waited");
 }
 
 #[test]
@@ -257,13 +257,13 @@ fn a_fence_past_the_frame_cap_keeps_the_host_view() {
     let fences = Fences::open(config, None);
     let code: String = (0..30_000).map(|line| format!("line {line:05}\n")).collect();
     assert!(code.len() > 256 << 10);
-    let refused = opencode_plugin::pipe::crossed().refused_sends;
+    let refused = openplan_plugin::pipe::crossed().refused_sends;
     fences.answer(&format!("```probe\n{code}```\n\nAfter.\n"));
     let screen = fences.settled();
-    assert_eq!(opencode_plugin::pipe::crossed().refused_sends, refused, "the part went to the queue");
+    assert_eq!(openplan_plugin::pipe::crossed().refused_sends, refused, "the part went to the queue");
     assert!(screen.contains("line 29999") && !screen.contains("| probe"), "{screen}");
     assert_eq!(drawn(), 0, "{:?}", mounted());
-    assert_eq!(fences.status(), Some(opencode_plugin::Status::Active));
+    assert_eq!(fences.status(), Some(openplan_plugin::Status::Active));
 }
 
 #[test]
@@ -293,12 +293,12 @@ fn a_tree_for_a_gone_part_is_dropped() {
     for _ in 0..5 {
         fences.now();
     }
-    let dropped = opencode_plugin::pipe::crossed().dropped;
+    let dropped = openplan_plugin::pipe::crossed().dropped;
     fences.pipe.scripts().replay();
     fences.settled();
-    assert_eq!(opencode_plugin::pipe::crossed().dropped, dropped + 1, "the tree was not dropped");
+    assert_eq!(openplan_plugin::pipe::crossed().dropped, dropped + 1, "the tree was not dropped");
     assert_eq!(mounted(), Vec::new());
-    assert_eq!(fences.status(), Some(opencode_plugin::Status::Active));
+    assert_eq!(fences.status(), Some(openplan_plugin::Status::Active));
 }
 
 #[test]
@@ -327,7 +327,7 @@ fn a_parts_mount_ends_on_the_js_host_after_a_reload() {
     }
     assert_eq!(mounted(), Vec::new());
     assert_eq!(fences.in_flight(), Some(false), "the JS host holds a part in flight");
-    assert_eq!(fences.status(), Some(opencode_plugin::Status::Active));
+    assert_eq!(fences.status(), Some(openplan_plugin::Status::Active));
 }
 
 #[test]
@@ -360,7 +360,7 @@ fn a_part_whose_tree_fails_in_flight_falls_back_and_settles() {
         assert!(screen.contains(shown) && drawn() == 0, "{case}: the part did not fall back:\n{screen}");
         let crashed = fences.toasts().into_iter().filter(|toast| toast.contains("crashed")).count();
         assert_eq!(crashed, usize::from(case == "a throw"), "{case}: the renderer ran again");
-        assert_eq!(fences.status(), Some(opencode_plugin::Status::Active), "{case}");
+        assert_eq!(fences.status(), Some(openplan_plugin::Status::Active), "{case}");
     }
 }
 
@@ -377,7 +377,7 @@ fn a_js_host_that_never_answers_leaves_every_fence_as_code() {
     let failed = app.wait_until(Duration::from_secs(20), || {
         app.advance(Duration::from_millis(5));
         app.render();
-        matches!(fences.status(), Some(opencode_plugin::Status::Failed(_)))
+        matches!(fences.status(), Some(openplan_plugin::Status::Failed(_)))
     });
     let screen = fences.now();
     assert!(failed, "the plugin never failed: {:?}\n{screen}", fences.status());
@@ -405,12 +405,12 @@ fn a_tree_of_an_ended_mount_is_dropped_after_a_rebuild_or_a_disable() {
     tui.theme.borrow_mut().set("tokyonight");
     tui.theme_changed();
     held();
-    let dropped = opencode_plugin::pipe::crossed().dropped;
+    let dropped = openplan_plugin::pipe::crossed().dropped;
     fences.pipe.scripts().replay();
     let screen = fences.settled();
     let now: Vec<_> = mounted().into_iter().map(|shown| shown.id).collect();
     assert!(now.len() == 1 && first.len() == 1 && now != first, "{first:?} {now:?}");
-    assert_eq!(opencode_plugin::pipe::crossed().dropped, dropped + 1, "the old mount's tree was not dropped");
+    assert_eq!(openplan_plugin::pipe::crossed().dropped, dropped + 1, "the old mount's tree was not dropped");
     // Each render numbers its label: the first, the old mount's, never shows.
     assert!(screen.contains("| probe") && !screen.contains("(1)") && drawn() == 1, "{screen}");
     // The plugin is disabled while its next tree is in flight.
@@ -418,7 +418,7 @@ fn a_tree_of_an_ended_mount_is_dropped_after_a_rebuild_or_a_disable() {
     fences.answer("```probe\nlet b = 2;\n```\n\nAfter.\n");
     held();
     hold_came(&fences);
-    let host = opencode_tui::plugins::host::host(tui);
+    let host = openplan_tui::plugins::host::host(tui);
     assert_eq!(tui.plugins.toggle(&host, ID, false), Some(Ok(())));
     // As the manager does: the route mounts again without the plugin's renderers.
     tui.navigate(Route::clone(&tui.route()));

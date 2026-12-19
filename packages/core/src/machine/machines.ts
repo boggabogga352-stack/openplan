@@ -1,7 +1,7 @@
 export * as Machines from "./machines.js"
 
-import { Info, type InviteReach, Name, Status } from "@opencode/schema/machine"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
+import { Info, type InviteReach, Name, Status } from "@openplan/schema/machine"
+import { makeGlobalNode } from "@openplan/util/effect/app-node"
 import { createHash, randomBytes } from "node:crypto"
 import { eq } from "drizzle-orm"
 import { Cause, Clock, Context, Effect, Layer, Option, Schema, Semaphore } from "effect"
@@ -181,7 +181,7 @@ export interface Interface {
   ) => Effect.Effect<Machine.UpdateResult, UpdateError>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/Machines") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/Machines") {}
 
 const SECRET_BYTES = 32
 const KEY_BYTES = 32

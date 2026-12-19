@@ -4,8 +4,8 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::client::{Incoming, Ticket, TicketKind};
-use opencode_kit::model::{Project, SessionInfo};
+use openplan_kit::client::{Incoming, Ticket, TicketKind};
+use openplan_kit::model::{Project, SessionInfo};
 use rune::{Tracked, Tx};
 
 use crate::{App, Route, attachments, fork, permission, reconnect, status_toast, stop};
@@ -21,11 +21,11 @@ pub(crate) use batch::{
 };
 pub(crate) use resync::{alerts_held, flush_resync_sound, on_focus, on_hidden, on_minimized, on_power, on_visibility};
 
-fn has_session_tab(s: &App, server: &opencode_kit::servers::ServerKey, id: &str) -> bool {
+fn has_session_tab(s: &App, server: &openplan_kit::servers::ServerKey, id: &str) -> bool {
     Tracked::untracked(&s.tabs).iter().any(|t| !t.is_draft() && t.server == *server && t.id == id)
 }
 
-fn deleted_ids(s: &App, server: &opencode_kit::servers::ServerKey, id: &str, deleted: &[String]) -> (Vec<String>, bool) {
+fn deleted_ids(s: &App, server: &openplan_kit::servers::ServerKey, id: &str, deleted: &[String]) -> (Vec<String>, bool) {
     let mut ids = Vec::with_capacity(deleted.len().max(1));
     ids.push(id.to_owned());
     for del in deleted {
@@ -264,7 +264,7 @@ fn message(s: &mut App, m: Incoming, tx: &mut Tx) -> bool {
 
 /// A read or write that failed: the link hears it, a reply's dock takes its own, and the rest
 /// is the toast for a failed write (a read stays in the debug bar: the app retries those).
-fn failed(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut Tx) {
+fn failed(s: &mut App, e: openplan_kit::wire_error::WireError, tx: &mut Tx) {
     reconnect::call_failed(s, &e, tx);
     if reconnect::shared_failed(s, &e, tx) || permission::failed(s, &e) {
         return;
@@ -273,7 +273,7 @@ fn failed(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut Tx) {
 }
 
 /// A tracked write's outcome, for the machine that asked under the attempt it asked with.
-fn settled(s: &mut App, ticket: Ticket, result: Result<Option<SessionInfo>, opencode_kit::wire_error::WireError>, tx: &mut Tx) {
+fn settled(s: &mut App, ticket: Ticket, result: Result<Option<SessionInfo>, openplan_kit::wire_error::WireError>, tx: &mut Tx) {
     let (session, attempt) = (ticket.session.as_str(), ticket.attempt);
     match ticket.kind {
         TicketKind::Stop => {
@@ -399,7 +399,7 @@ pub(crate) fn reply(s: &mut App, m: Incoming, tx: &mut Tx) -> bool {
                         .to_owned();
                     let tab_before = s.tab_status(&root);
                     let rows = &mut *s.sessions;
-                    opencode_runtime::recent_page::reserve_sessions_for_push(rows, 1);
+                    openplan_runtime::recent_page::reserve_sessions_for_push(rows, 1);
                     rows.push(info);
                     (true, false, Some((root, tab_before)))
                 }
@@ -627,8 +627,8 @@ pub(crate) fn reply(s: &mut App, m: Incoming, tx: &mut Tx) -> bool {
             if s.request_reads.is_stale(&session, directory.as_deref(), epoch) {
                 return false;
             }
-            let is_not_found = |e: &opencode_kit::wire_error::WireError| {
-                matches!(e.kind, opencode_kit::wire_error::WireKind::Status { status: 404, .. })
+            let is_not_found = |e: &openplan_kit::wire_error::WireError| {
+                matches!(e.kind, openplan_kit::wire_error::WireKind::Status { status: 404, .. })
             };
             let perm_failed = matches!(&permissions, Err(e) if !is_not_found(e));
             let form_failed = matches!(&forms, Err(e) if !is_not_found(e));
@@ -684,7 +684,7 @@ pub(crate) fn reply(s: &mut App, m: Incoming, tx: &mut Tx) -> bool {
             let next: std::collections::HashSet<String> = merged.into_iter().filter(|id| !s.stops.pending(id)).collect();
             if *Tracked::untracked(&s.running) != next {
                 let old = std::mem::replace(&mut *s.running, next);
-                if !old.is_empty() { opencode_ui::drop_off_ui(old); }
+                if !old.is_empty() { openplan_ui::drop_off_ui(old); }
             }
             resync::on_active_landed(s, epoch, tx);
         }
@@ -699,13 +699,13 @@ pub(crate) fn reply(s: &mut App, m: Incoming, tx: &mut Tx) -> bool {
             let key = |p: &Project| latest.get(p.id.as_str()).copied().unwrap_or(0).max(p.active);
             projects.sort_by(|a, b| crate::projects::cmp_projects_at(a, key(a), b, key(b)));
             if resync::projects_eq(Tracked::untracked(&s.projects), &projects) {
-                if !projects.is_empty() { opencode_ui::drop_off_ui(projects); }
+                if !projects.is_empty() { openplan_ui::drop_off_ui(projects); }
                 return link_changed;
             }
             s.session_search.invalidate();
             tx.animated();
             let old = std::mem::replace(&mut *s.projects, projects);
-            if !old.is_empty() { opencode_ui::drop_off_ui(old); }
+            if !old.is_empty() { openplan_ui::drop_off_ui(old); }
         }
         Incoming::DefaultDirectory(seq, directory) => { let empty = directory.is_empty(); crate::start_location::answered(s, seq, directory); if empty { return false; } }
         Incoming::Flags { directory, req, outcome } => crate::session::meta::flags::answered(s, req, directory, outcome, tx),
@@ -735,7 +735,7 @@ pub(crate) fn reply(s: &mut App, m: Incoming, tx: &mut Tx) -> bool {
             let open_now = s.promote_created(req_id.as_deref(), &id, &info.directory, tx);
             if s.session(&id).is_none() {
                 let rows = &mut *s.sessions;
-                opencode_runtime::recent_page::reserve_sessions_for_push(rows, 1);
+                openplan_runtime::recent_page::reserve_sessions_for_push(rows, 1);
                 rows.insert(0, info);
             }
             *s.diag.status = s.live_status();

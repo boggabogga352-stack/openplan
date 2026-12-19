@@ -9,10 +9,10 @@ use std::cell::Cell;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use opencode_kit::client::{
+use openplan_kit::client::{
     Incoming, Request, StreamDelta, StreamPartLifecycle, StreamStep, StreamUsageUpdated,
 };
-use opencode_kit::model::Transcript;
+use openplan_kit::model::Transcript;
 use rune::Tx;
 use serde_json::Value;
 
@@ -53,7 +53,7 @@ pub(crate) enum TailChange {
     Page,
 }
 
-pub(crate) static TAIL_CHANGE: opencode_kernel::Slot<TailChange> = opencode_kernel::Slot::new();
+pub(crate) static TAIL_CHANGE: openplan_kernel::Slot<TailChange> = openplan_kernel::Slot::new();
 
 pub struct StreamEvent {
     pub ty: Cow<'static, str>,
@@ -158,11 +158,11 @@ fn tail_event(ty: &str) -> bool {
     ];
     PREFIXES.iter().any(|p| ty.starts_with(p))
         || matches!(ty, "session.retry.scheduled" | "session.user.message" | "session.prompted")
-        || opencode_kit::model::is_notice_event(ty)
+        || openplan_kit::model::is_notice_event(ty)
 }
 
 fn animates_transcript(ty: &str) -> bool {
-    opencode_kit::model::is_notice_event(ty)
+    openplan_kit::model::is_notice_event(ty)
         || ty.starts_with("session.compaction.")
         || matches!(
             ty,
@@ -230,7 +230,7 @@ impl App {
                 }
                 let session_id = Box::from(data["sessionID"].as_str().unwrap_or(""));
                 let hub_at = (ty == "session.text.delta")
-                    .then(|| opencode_kit::client::heard_at(&data))
+                    .then(|| openplan_kit::client::heard_at(&data))
                     .flatten();
                 Heard::Event(StreamEvent {
                     ty: Cow::Owned(ty),
@@ -307,12 +307,12 @@ impl App {
         let running_child = ty == "session.execution.succeeded" && self.has_running_child(sid);
         let mut done = Done { status: self.apply_status(ty, data, sid), running_child, ..Done::default() };
         if ty.starts_with("session.inbox.") && !sid.is_empty() {
-            let in_inbox = |inboxes: &HashMap<String, opencode_kit::model::Inbox>, of: fn(&opencode_kit::model::Inbox, &str) -> bool| {
+            let in_inbox = |inboxes: &HashMap<String, openplan_kit::model::Inbox>, of: fn(&openplan_kit::model::Inbox, &str) -> bool| {
                 data["inboxID"].as_str().is_some_and(|id| inboxes.get(sid).is_some_and(|i| of(i, id)))
             };
-            let waiting = |i: &opencode_kit::model::Inbox, id: &str| i.waiting_notices().any(|n| n.id == id) || i.compaction.as_deref() == Some(id);
-            let delivered = |of: fn(&opencode_kit::model::Inbox, &str) -> bool| ty == "session.inbox.delivered" && in_inbox(&self.inboxes, of);
-            let queued = |i: &opencode_kit::model::Inbox, id: &str| i.queued().any(|item| item.id == id);
+            let waiting = |i: &openplan_kit::model::Inbox, id: &str| i.waiting_notices().any(|n| n.id == id) || i.compaction.as_deref() == Some(id);
+            let delivered = |of: fn(&openplan_kit::model::Inbox, &str) -> bool| ty == "session.inbox.delivered" && in_inbox(&self.inboxes, of);
+            let queued = |i: &openplan_kit::model::Inbox, id: &str| i.queued().any(|item| item.id == id);
             done.queued_delivery = delivered(queued);
             let cancelled = ty == "session.inbox.cancelled" && in_inbox(&self.inboxes, queued);
             if done.queued_delivery && let Some(id) = data["inboxID"].as_str() {
@@ -352,14 +352,14 @@ impl App {
             self.prune_empty_inbox(sid);
             done.inbox = true;
             match item.delivery {
-                opencode_kit::model::Delivery::Queue => {
+                openplan_kit::model::Delivery::Queue => {
                     // `apply_transcript_event` mounted `Message::User` from wire `data["text"]`
                     // (non-blank on path-attachment prompts even when `item.text` is empty).
                     let has_words = data["text"].as_str().is_some_and(|t| !t.trim().is_empty());
                     done.queued_delivery = true;
                     done.queued_face = crate::queue::ends_for(&item.id, has_words, !item.files.is_empty());
                 }
-                opencode_kit::model::Delivery::Steer => done.steer_delivery = true,
+                openplan_kit::model::Delivery::Steer => done.steer_delivery = true,
             }
         }
         if !sid.is_empty()
@@ -384,16 +384,16 @@ impl App {
                 self.sessions[idx].set_workspace_id(workspace.map(Box::from));
                 done.info = true;
             }
-            if dir_diff { self.sessions[idx].directory = opencode_kit::model::intern_directory(directory); done.info = true; }
-            if let Some(project) = proj { self.sessions[idx].project = opencode_kit::model::intern_project(project); done.info = true; }
+            if dir_diff { self.sessions[idx].directory = openplan_kit::model::intern_directory(directory); done.info = true; }
+            if let Some(project) = proj { self.sessions[idx].project = openplan_kit::model::intern_project(project); done.info = true; }
         }
         // A desktop attached to the session's browser, or the last one let it go (`data.ts`).
         if ty == "session.permissions" && let Some(idx) = self.session_index(sid) {
-            let next = opencode_kit::model::BrowserGrant::of(&data["permissions"]);
+            let next = openplan_kit::model::BrowserGrant::of(&data["permissions"]);
             if rune::Tracked::untracked(&self.sessions)[idx].browser != next { self.write_session_meta_at(idx, |s| s.browser = next); }
         }
         if crate::recent_page::reloads_on(ty, data) { self.schedule_recent_reload(); }
-        if ty == "project.updated" && let Some(mut updated) = opencode_kit::model::parse_project(data) {
+        if ty == "project.updated" && let Some(mut updated) = openplan_kit::model::parse_project(data) {
             crate::projects::preserve_project_activity(rune::Tracked::untracked(&self.projects), std::slice::from_mut(&mut updated));
             match self.projects.iter_mut().find(|p| crate::projects::same_project_entry(p, &updated)) {
                 Some(p) => *p = updated,
@@ -424,12 +424,12 @@ impl App {
         self.stops.active_sync.note_execution(sid, true);
         let mut changed = false;
         if let Some(idx) = self.session_index(sid) {
-            let busy = opencode_kit::model::OptTimestamp::some(started);
+            let busy = openplan_kit::model::OptTimestamp::some(started);
             let info = &rune::Tracked::untracked(&self.sessions)[idx];
             if info.busy != busy || info.idle.is_some() || info.outcome_str().is_some() {
                 self.write_session_meta_at(idx, |s| {
                     s.busy = busy;
-                    s.idle = opencode_kit::model::OptTimestamp::NONE;
+                    s.idle = openplan_kit::model::OptTimestamp::NONE;
                     s.set_outcome(None);
                 });
                 changed = true;
@@ -475,7 +475,7 @@ impl App {
                 crate::stop::confirmed(self, sid);
                 if is_shutdown_interrupt(ty, data) { return was; }
                 if let Some(idx) = self.session_index(sid) {
-                    let idle = opencode_kit::model::OptTimestamp::some(event_ms(data, *self.now_ms));
+                    let idle = openplan_kit::model::OptTimestamp::some(event_ms(data, *self.now_ms));
                     let outcome = ty.strip_prefix("session.execution.").or_else(|| data["outcome"].as_str());
                     self.write_session_meta_at(idx, |s| {
                         s.idle = idle;
@@ -494,7 +494,7 @@ impl App {
             }
             "session.viewed" => {
                 let Some(idx) = self.session_index(sid) else { return false };
-                let incoming = opencode_kit::model::OptTimestamp::from_option(data["idle"].as_i64());
+                let incoming = openplan_kit::model::OptTimestamp::from_option(data["idle"].as_i64());
                 let old = rune::Tracked::untracked(&self.sessions)[idx].viewed;
                 let resolved = old.max(incoming);
                 let changed = resolved != old;
@@ -510,7 +510,7 @@ impl App {
                 changed
             }
             "permission.asked" | "form.created" => {
-                let parsed = if ty == "form.created" { opencode_kit::model::parse_form(data) } else { opencode_kit::model::parse_permission(data) };
+                let parsed = if ty == "form.created" { openplan_kit::model::parse_form(data) } else { openplan_kit::model::parse_permission(data) };
                 let Some(p) = parsed else { return false };
                 self.request_reads.note_sse(p.id());
                 self.add_pending(p)
@@ -530,7 +530,7 @@ impl App {
     }
 
     /// Applies `session.revert.*` to session info, cold chunks, and pending inbox; returns
-    /// `(changed, reread_inbox)` (`opencode#68219`).
+    /// `(changed, reread_inbox)` (`openplan#68219`).
     fn apply_revert(&mut self, ty: &str, data: &Value, sid: &str) -> (bool, bool) {
         let Some(next) = crate::rewind::reported(ty, data) else { return (false, false) };
         let (mut changed, mut reread_inbox) = (false, false);
@@ -598,32 +598,32 @@ impl App {
         crate::shell::navigation::subagents::note(self, parent, true);
         if let Some(idx) = self.session_index(sid) {
             if rune::Tracked::untracked(&self.sessions)[idx].parent.is_none() {
-                self.sessions[idx].parent = opencode_kit::model::intern_parent(parent);
+                self.sessions[idx].parent = openplan_kit::model::intern_parent(parent);
                 return true;
             }
             return false;
         }
         let created = event_ms(data, now);
         let rows = &mut *self.sessions;
-        opencode_runtime::recent_page::reserve_sessions_for_push(rows, 1);
-        rows.push(opencode_kit::model::SessionInfo {
-            id: opencode_kit::model::SharedStr::new(sid),
-            parent: opencode_kit::model::intern_parent(parent),
-            project: opencode_kit::model::intern_project(data["projectID"].as_str().unwrap_or("")),
+        openplan_runtime::recent_page::reserve_sessions_for_push(rows, 1);
+        rows.push(openplan_kit::model::SessionInfo {
+            id: openplan_kit::model::SharedStr::new(sid),
+            parent: openplan_kit::model::intern_parent(parent),
+            project: openplan_kit::model::intern_project(data["projectID"].as_str().unwrap_or("")),
             title: Box::from(data["title"].as_str().unwrap_or("")),
-            directory: opencode_kit::model::intern_directory(data["location"]["directory"].as_str().unwrap_or("")),
+            directory: openplan_kit::model::intern_directory(data["location"]["directory"].as_str().unwrap_or("")),
             updated: created,
-            model: opencode_kit::model::intern_model_opt(opencode_kit::model::ModelRef::parse(&data["model"])),
-            agent: opencode_kit::model::intern_agent_opt(data["agent"].as_str().unwrap_or("")),
+            model: openplan_kit::model::intern_model_opt(openplan_kit::model::ModelRef::parse(&data["model"])),
+            agent: openplan_kit::model::intern_agent_opt(data["agent"].as_str().unwrap_or("")),
             created,
-            browser: opencode_kit::model::BrowserGrant::of(&data["permissions"]),
+            browser: openplan_kit::model::BrowserGrant::of(&data["permissions"]),
             ..Default::default()
         });
         self.fetch_info(sid);
         true
     }
 
-    /// Archives changed from other clients (`inbox-archive.ts`, `opencode#67546`).
+    /// Archives changed from other clients (`inbox-archive.ts`, `openplan#67546`).
     fn apply_archive(&mut self, ty: &str, data: &Value, sid: &str) -> bool {
         match ty {
             "session.unarchived" => {
@@ -636,7 +636,7 @@ impl App {
                     if !data["parentID"].as_str().is_some_and(|p| !p.is_empty()) { crate::inbox_model::reset_archived(self); }
                     return false;
                 };
-                let at = opencode_kit::model::OptTimestamp::some(event_ms(data, *self.now_ms));
+                let at = openplan_kit::model::OptTimestamp::some(event_ms(data, *self.now_ms));
                 self.write_session_meta_at(idx, |i| i.set_archived(at));
                 self.inbox_file(rune::Tracked::untracked(&self.sessions)[idx].clone());
                 true

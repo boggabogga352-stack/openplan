@@ -5,7 +5,7 @@ use std::sync::mpsc::{self, Receiver};
 
 use base64::Engine;
 use browser_pane::tools::diagnostics::TabDiagnostics;
-use opencode_kit::browser_rpc::{
+use openplan_kit::browser_rpc::{
     Command, MAX_FILE_BYTES, Outcome, TargetMeta, WireFile, failure_code, is_valid_file_id,
     new_file_id,
 };

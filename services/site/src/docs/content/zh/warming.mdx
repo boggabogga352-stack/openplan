@@ -5,24 +5,24 @@ description: "在你两次提示词之间暂停时，定期发送请求，避免
 
 会话预热会定期发送模型请求，在你两次提示词之间停顿时保留提供商端的提示词缓存或其他短期状态。该功能默认禁用。
 
-在任意 [OpenCode 配置文件](/config)中启用预热：
+在任意 [OpenPlan 配置文件](/config)中启用预热：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": true,
 }
 ```
 
-使用此配置后，OpenCode 会在最近活跃会话的提示词缓存即将过期时进行预热：时间为模型 [`cache.ttl`](/models#cache-lifetime) 的 90%，模型没有该设置时则每四分钟一次。预热会持续到距最近一次非预热请求满 30 分钟为止。
+使用此配置后，OpenPlan 会在最近活跃会话的提示词缓存即将过期时进行预热：时间为模型 [`cache.ttl`](/models#cache-lifetime) 的 90%，模型没有该设置时则每四分钟一次。预热会持续到距最近一次非预热请求满 30 分钟为止。
 
 ## 选项
 
 使用对象形式可以修改预热提示词、空闲间隔或活跃窗口：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": {
     "prompt": "Do not perform any work. Reply with exactly: OK",
     "interval": "5 minutes",
@@ -39,7 +39,7 @@ description: "在你两次提示词之间暂停时，定期发送请求，避免
 
 对象中省略的字段保持默认值。例如，以下配置只修改间隔：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "2 minutes",
@@ -49,9 +49,9 @@ description: "在你两次提示词之间暂停时，定期发送请求，避免
 
 ## 自动间隔
 
-默认情况下，`interval` 为 `"auto"`，会在每个模型的提示词缓存过期前进行预热。OpenCode 使用模型 [`cache.ttl`](/models#cache-lifetime) 设置的 90%，因此 `"5m"` 的缓存会每 4.5 分钟预热一次。没有 `cache.ttl` 的模型每四分钟预热一次。
+默认情况下，`interval` 为 `"auto"`，会在每个模型的提示词缓存过期前进行预热。OpenPlan 使用模型 [`cache.ttl`](/models#cache-lifetime) 设置的 90%，因此 `"5m"` 的缓存会每 4.5 分钟预热一次。没有 `cache.ttl` 的模型每四分钟预热一次。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": { "duration": "2 hours" },
   "providers": {
@@ -60,13 +60,13 @@ description: "在你两次提示词之间暂停时，定期发送请求，避免
 }
 ```
 
-缓存持续时间超过 `duration` 时（例如 `"1h"` 搭配默认的 30 分钟），不会进行预热，因为它的寿命本来就会超过预热窗口。OpenCode 会为每个会话记录一次日志。请增大 `duration` 以便预热。
+缓存持续时间超过 `duration` 时（例如 `"1h"` 搭配默认的 30 分钟），不会进行预热，因为它的寿命本来就会超过预热窗口。OpenPlan 会为每个会话记录一次日志。请增大 `duration` 以便预热。
 
 ## 按提供商和模型设置
 
 在提供商或模型上设置 `settings.cache.warming`，可以只预热其会话，或为它们指定单独的时间安排。它接受与顶层 `warming` 相同的值（`prompt` 除外），并会覆盖顶层设置。模型设置会覆盖提供商设置。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "anthropic": {
@@ -83,9 +83,9 @@ description: "在你两次提示词之间暂停时，定期发送请求，避免
 
 ## 时长格式
 
-`interval` 和 `duration` 接受时长字符串。两者都必须解析为大于零的有限值，并且 `interval` 必须短于 `duration`；否则 OpenCode 会跳过预热并输出一条警告日志。
+`interval` 和 `duration` 接受时长字符串。两者都必须解析为大于零的有限值，并且 `interval` 必须短于 `duration`；否则 OpenPlan 会跳过预热并输出一条警告日志。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "30 seconds",
@@ -115,7 +115,7 @@ description: "在你两次提示词之间暂停时，定期发送请求，避免
 00:50  warming stops
 ```
 
-OpenCode 绝不会在模型请求（包括压缩）运行期间发送预热请求。如果间隔到期时请求仍在运行，预热会等待其结束，然后立即发送，前提是该请求产生的缓存尚未过期。如果已过期，预热会停止，直到下一次普通请求。
+OpenPlan 绝不会在模型请求（包括压缩）运行期间发送预热请求。如果间隔到期时请求仍在运行，预热会等待其结束，然后立即发送，前提是该请求产生的缓存尚未过期。如果已过期，预热会停止，直到下一次普通请求。
 
 ```text
 00:00  normal model request sent
@@ -126,7 +126,7 @@ OpenCode 绝不会在模型请求（包括压缩）运行期间发送预热请�
 
 ## 请求
 
-预热请求使用会话当前的模型、agent、指令和对话上下文。OpenCode 会临时追加配置的提示词，发起一次模型调用，然后丢弃响应。
+预热请求使用会话当前的模型、agent、指令和对话上下文。OpenPlan 会临时追加配置的提示词，发起一次模型调用，然后丢弃响应。
 
 ```text
 [current session context]
@@ -134,11 +134,11 @@ OpenCode 绝不会在模型请求（包括压缩）运行期间发送预热请�
 → one model response, discarded
 ```
 
-该请求不会接收输入、不会向历史添加消息，也不会修改持久化的会话状态。OpenCode 不会分派本地工具调用，也不会继续工具循环；默认提示词也会告诉模型不要使用工具。
+该请求不会接收输入、不会向历史添加消息，也不会修改持久化的会话状态。OpenPlan 不会分派本地工具调用，也不会继续工具循环；默认提示词也会告诉模型不要使用工具。
 
 ## 失败处理
 
-预热失败只会记录到日志，不会导致会话失败或改变会话。OpenCode 会等到下一个间隔再重试，而原有的活跃窗口会继续倒计时。
+预热失败只会记录到日志，不会导致会话失败或改变会话。OpenPlan 会等到下一个间隔再重试，而原有的活跃窗口会继续倒计时。
 
 ```text
 00:04  warming request fails; session is unchanged
@@ -167,7 +167,7 @@ OpenCode 绝不会在模型请求（包括压缩）运行期间发送预热请�
 
 将 `warming` 设为 `false` 可以显式禁用预热。省略该字段时，预热同样处于禁用状态。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": false,
 }

@@ -1,7 +1,7 @@
 export * as EnvironmentPath from "./path.js"
 
-import { Machine } from "@opencode/schema/machine"
-import { Workspace } from "@opencode/schema/workspace"
+import { Machine } from "@openplan/schema/machine"
+import { Workspace } from "@openplan/schema/workspace"
 import { Effect, Schema } from "effect"
 import type { PlatformPath } from "node:path"
 import { Environment } from "./index.js"

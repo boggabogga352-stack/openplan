@@ -1,11 +1,11 @@
 ---
 title: "Políticas"
-description: "Permita ou bloqueie ações do OpenCode em recursos identificados pelo nome. Políticas gerenciadas e da organização têm precedência sobre configurações do usuário e do projeto."
+description: "Permita ou bloqueie ações do OpenPlan em recursos identificados pelo nome. Políticas gerenciadas e da organização têm precedência sobre configurações do usuário e do projeto."
 ---
 
-As políticas decidem se o OpenCode pode executar uma ação em um recurso nomeado. Elas são
+As políticas decidem se o OpenPlan pode executar uma ação em um recurso nomeado. Elas são
 escritas em `policies` e também podem ser entregues por um espaço de trabalho conectado do
-[OpenCode Console](/console).
+[OpenPlan Console](/console).
 
 As políticas são independentes das [permissões](/permissions). As permissões definem regras de uso de ferramentas para cada agente
 e podem resultar em `allow`, `deny` ou `ask`. As políticas só permitem ou bloqueiam, nunca pedem aprovação e só restringem
@@ -13,11 +13,11 @@ o que as permissões e os provedores permitiriam sem elas.
 
 ## Configurar
 
-Para bloquear um provedor em toda parte, adicione uma regra a `opencode.jsonc`:
+Para bloquear um provedor em toda parte, adicione uma regra a `openplan.jsonc`:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
@@ -83,14 +83,14 @@ Apenas a Anthropic continua disponível.
 ## Provedores
 
 `provider.use` controla se um provedor pode ser usado. O recurso é o
-ID do provedor: `anthropic`, `openai`, `opencode` ou um ID personalizado de
+ID do provedor: `anthropic`, `openai`, `openplan` ou um ID personalizado de
 [`providers`](/providers).
 
 ```jsonc
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -102,7 +102,7 @@ ID do provedor: `anthropic`, `openai`, `opencode` ou um ID personalizado de
 ```
 
 A entrada `providers` configura o endpoint, e as regras o tornam o único
-provedor que o OpenCode usará. A política vale seja qual for a forma como um provedor ficou conhecido: dados de
+provedor que o OpenPlan usará. A política vale seja qual for a forma como um provedor ficou conhecido: dados de
 catálogo, variáveis de ambiente, contas salvas, plugins integrados ou configuração.
 
 Use `provider.use` em vez das listas `enabled_providers` e `disabled_providers` da V1.
@@ -153,8 +153,8 @@ valem as regras do próprio agente.
 
 ## Integrações
 
-Uma integração é qualquer coisa que você conecta em `/connect`: o OpenCode Console
-(`opencode`), um provedor como `anthropic`, um serviço de pesquisa na web como `exa`,
+Uma integração é qualquer coisa que você conecta em `/connect`: o OpenPlan Console
+(`openplan`), um provedor como `anthropic`, um serviço de pesquisa na web como `exa`,
 ou uma origem de configuração conhecida como `https://ai.acme.com`. O login em um servidor
 MCP não é afetado por políticas de integração; use `mcp.use` para controlar servidores
 MCP.
@@ -164,9 +164,9 @@ conectadas. O recurso é o ID da integração.
 
 `integration.use` controla tudo o que uma integração fornece: os provedores e modelos dela, a pesquisa na web dela, e os servidores MCP e a configuração que um espaço de trabalho do Console ou uma origem conhecida
 entrega. O recurso é `<integration>#<account>`, em que a conta é o ID da organização ou da conta conectada, como
-`opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1`. Sem uma conta conectada, é o
-ID da integração sem sufixo: o acesso grátis sem login é `opencode`, uma variável de ambiente `ANTHROPIC_API_KEY`
-é `anthropic`, e um provedor de `opencode.json` é o ID de provedor dele.
+`openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1`. Sem uma conta conectada, é o
+ID da integração sem sufixo: o acesso grátis sem login é `openplan`, uma variável de ambiente `ANTHROPIC_API_KEY`
+é `anthropic`, e um provedor de `openplan.json` é o ID de provedor dele.
 
 Esta política de MDM exige um espaço de trabalho do Console e nada mais. Consulte [Enterprise](/enterprise) para mais exemplos:
 
@@ -174,16 +174,16 @@ Esta política de MDM exige um espaço de trabalho do Console e nada mais. Consu
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
 `/connect` oferece apenas o Console, para que os membros possam entrar. O acesso grátis, as contas pessoais
 do Console, outras organizações, as chaves de API de ambiente e os provedores de
-`opencode.json` ficam todos indisponíveis. Os provedores, servidores MCP e a pesquisa na web do espaço de trabalho funcionam, e alterá-los no Console não exige um novo perfil
+`openplan.json` ficam todos indisponíveis. Os provedores, servidores MCP e a pesquisa na web do espaço de trabalho funcionam, e alterá-los no Console não exige um novo perfil
 de MDM.
 
 Apenas políticas gerenciadas podem retirar os servidores MCP e a configuração que uma integração
@@ -202,16 +202,16 @@ entrega; as políticas dela continuam valendo de qualquer forma.
   "policies": [
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
     { "action": "mcp.use", "resource": "github", "effect": "allow" },
-    { "action": "plugin.use", "resource": "opencode-acme-cli", "effect": "deny" },
+    { "action": "plugin.use", "resource": "openplan-acme-cli", "effect": "deny" },
   ],
 }
 ```
 
-O OpenCode remove servidores MCP e skills bloqueados e não carrega plugins bloqueados, independentemente de como foram configurados.
+O OpenPlan remove servidores MCP e skills bloqueados e não carrega plugins bloqueados, independentemente de como foram configurados.
 
 ### Atualização a partir de `integration.use`
 
-Antes do OpenCode 2.2.3, `integration.use` cobria servidores MCP, skills e plugins
+Antes do OpenPlan 2.2.3, `integration.use` cobria servidores MCP, skills e plugins
 por meio de um prefixo `mcp:`, `skill:` ou `plugin:`. Regras com prefixo ainda são carregadas e
 são convertidas para `mcp.use`, `skill.use` ou `plugin.use`.
 
@@ -245,7 +245,7 @@ onde você depender deles.
 ## Pesquisa na web
 
 `websearch.use` controla os provedores de pesquisa na web que a ferramenta `websearch` pode usar. O
-recurso é o ID do provedor: `opencode` para o OpenCode Web Search do Console, um
+recurso é o ID do provedor: `openplan` para o OpenPlan Web Search do Console, um
 provedor integrado como `exa`, `firecrawl`, `parallel`, `tavily` ou `tinyfish`, ou
 o ID de um provedor adicionado por um plugin.
 
@@ -253,7 +253,7 @@ o ID de um provedor adicionado por um plugin.
 {
   "policies": [
     { "action": "websearch.use", "resource": "*", "effect": "deny" },
-    { "action": "websearch.use", "resource": "opencode", "effect": "allow" },
+    { "action": "websearch.use", "resource": "openplan", "effect": "allow" },
   ],
 }
 ```
@@ -270,22 +270,22 @@ e o Console conectado sempre têm precedência sobre arquivos do usuário e do p
 
 | Autoridade   | Origem                                                                                                         |
 | ----------- | -------------------------------------------------------------------------------------------------------------- |
-| 1 (mais alta) | Preferências gerenciadas do macOS (`/Library/Managed Preferences/ai.opencode.managed.plist`)                           |
-| 2           | `opencode.json(c)` do sistema (`/Library/Application Support/opencode`, `/etc/opencode`, `%ProgramData%\opencode`) |
-| 3           | Espaço de trabalho conectado do OpenCode Console                                                                           |
-| 4           | `~/.config/opencode/opencode.json(c)` global                                                                   |
-| 5           | `opencode.json(c)` direto; diretórios acima têm precedência sobre os subdiretórios                                                   |
-| 6 (mais baixa)  | `.opencode/opencode.json(c)`; diretórios acima têm precedência sobre os subdiretórios                                               |
+| 1 (mais alta) | Preferências gerenciadas do macOS (`/Library/Managed Preferences/ai.openplan.managed.plist`)                           |
+| 2           | `openplan.json(c)` do sistema (`/Library/Application Support/openplan`, `/etc/openplan`, `%ProgramData%\openplan`) |
+| 3           | Espaço de trabalho conectado do OpenPlan Console                                                                           |
+| 4           | `~/.config/openplan/openplan.json(c)` global                                                                   |
+| 5           | `openplan.json(c)` direto; diretórios acima têm precedência sobre os subdiretórios                                                   |
+| 6 (mais baixa)  | `.openplan/openplan.json(c)`; diretórios acima têm precedência sobre os subdiretórios                                               |
 
 Um repositório não consegue reativar um provedor que você nega globalmente:
 
-```jsonc title="~/.config/opencode/opencode.jsonc"
+```jsonc title="~/.config/openplan/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
 
-```jsonc title="project/opencode.jsonc"
+```jsonc title="project/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "allow" }],
 }
@@ -295,8 +295,8 @@ Um repositório não consegue reativar um provedor que você nega globalmente:
 
 ## Console
 
-Um espaço de trabalho no [OpenCode Console](/console) compila as políticas de Provedores e Ferramentas
-em regras comuns de `policies` na configuração do espaço de trabalho. O OpenCode
+Um espaço de trabalho no [OpenPlan Console](/console) compila as políticas de Provedores e Ferramentas
+em regras comuns de `policies` na configuração do espaço de trabalho. O OpenPlan
 mescla essa configuração como um arquivo de configuração que fica logo abaixo das preferências gerenciadas
 e do arquivo do sistema, então um `deny` da organização não pode ser removido por um `allow` de
 repositório ou de usuário, e um `allow` da organização remove um `deny` de autoridade menor.

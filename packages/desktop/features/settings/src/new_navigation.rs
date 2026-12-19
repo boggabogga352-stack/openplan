@@ -1,5 +1,5 @@
 //! Navigation settings (Tabs or the Sidebar list)
-//! (`packages/app/src/shell/navigation/{contract,seed}.ts`, `settings/model.tsx`, `opencode#67793`).
+//! (`packages/app/src/shell/navigation/{contract,seed}.ts`, `settings/model.tsx`, `openplan#67793`).
 
 use serde_json::{Value, json};
 

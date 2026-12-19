@@ -3,11 +3,11 @@ export * as VcsHgPlugin from "./hg.js"
 import path from "path"
 import { Effect } from "effect"
 import { ChildProcess } from "effect/process"
-import { define } from "@opencode/plugin/effect/plugin"
-import { FileDiff } from "@opencode/schema/file-diff"
-import { FileStatus, Info, Mode } from "@opencode/schema/vcs"
-import { FSUtil } from "@opencode/util/fs-util"
-import { AppProcess } from "@opencode/util/process"
+import { define } from "@openplan/plugin/effect/plugin"
+import { FileDiff } from "@openplan/schema/file-diff"
+import { FileStatus, Info, Mode } from "@openplan/schema/vcs"
+import { FSUtil } from "@openplan/util/fs-util"
+import { AppProcess } from "@openplan/util/process"
 import { Environment } from "../../environment/index.js"
 import { Location } from "../../location.js"
 import type { Adapter, DiffOptions } from "../../vcs.js"
@@ -24,7 +24,7 @@ import {
 } from "../../vcs/patch.js"
 
 export const Plugin = define({
-  id: "opencode.vcs.hg",
+  id: "openplan.vcs.hg",
   effect: Effect.fn("VcsHgPlugin")(function* (ctx) {
     const environment = yield* Environment.Service
     if (!environment.local) return

@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { describe, expect, test } from "bun:test"
-import { install, sha256 } from "@opencode/core/util/private-executable"
+import { install, sha256 } from "@openplan/core/util/private-executable"
 import { tmpdir } from "./fixture/tmpdir"
 
 const bytes = new TextEncoder().encode("#!/bin/sh\necho ok\n")

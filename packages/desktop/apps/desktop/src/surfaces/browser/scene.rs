@@ -16,12 +16,12 @@ fn scene(s: &mut App) {
     s.composer.focused = true;
 }
 
-/// `--scene browser-note-cards` (`opencode#67505`): exercises browser element notes in both the
+/// `--scene browser-note-cards` (`openplan#67505`): exercises browser element notes in both the
 /// composer cards (with comment -> selector subtitle; without comment -> selector title over
 /// "Browser annotation") and a sent user bubble inline reference (selector only, no repeated
 /// "Browser annotation").
 fn browser_note_cards(s: &mut App) {
-    use opencode_kit::model::{Message, NoteComment, PromptComment};
+    use openplan_kit::model::{Message, NoteComment, PromptComment};
     crate::open_scene(s);
     s.finish_stream();
     let commented = NoteComment {
@@ -53,7 +53,7 @@ fn browser_note_cards(s: &mut App) {
     q.push(bare);
     if let crate::Route::Session { id: sid, .. } = (*s.route).clone() {
         let msg_id = "msg_zzzzbrowsernotes0001".to_owned();
-        opencode_kit::model::set_user_comments(&msg_id, vec![PromptComment::Note(commented)]);
+        openplan_kit::model::set_user_comments(&msg_id, vec![PromptComment::Note(commented)]);
         if let Some(t) = s.transcripts.get_mut(&sid) {
             t.messages.push(Message::User { id: msg_id, text: "Check the button alignment".into() });
         }

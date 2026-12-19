@@ -22,7 +22,7 @@ valgono sempre; questa pagina aggiunge le scelte italiane. La colonna inglese re
 | agent, subagent | agente, subagente | `coding agent` → agente di coding; `child agent` → agente figlio |
 | workspace | spazio di lavoro | Con la maiuscola è un'etichetta UI: **Workspace** resta in inglese |
 | team | team | Invariabile; `team member` → membro del team |
-| Console (product) | Console | OpenCode Console resta OpenCode Console; **Console** come etichetta resta |
+| Console (product) | Console | OpenPlan Console resta OpenPlan Console; **Console** come etichetta resta |
 | provider | provider | Invariabile; `model provider` → provider di modelli |
 | model | modello | I nomi dei modelli restano invariati |
 | session | sessione | |

@@ -1,12 +1,12 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@opencode/protocol",
+  "name": "@openplan/protocol",
   "version": "2.6.4",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anomalyco/opencode.git",
+    "url": "git+https://github.com/boggabogga352-stack/openplan",
     "directory": "packages/protocol"
   },
   "publishConfig": {
@@ -29,7 +29,7 @@
     "typecheck:tsc": "tsc --noEmit"
   },
   "dependencies": {
-    "@opencode/schema": "workspace:*",
+    "@openplan/schema": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

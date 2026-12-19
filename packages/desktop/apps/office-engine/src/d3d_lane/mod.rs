@@ -1,4 +1,4 @@
-//! Cross-process GPU frame producer lanes for `opencode-office-engine`:
+//! Cross-process GPU frame producer lanes for `openplan-office-engine`:
 //! - Windows: same-adapter D3D12 shared texture + per-slot `ID3D12Fence` (`win.rs`, `dx12.rs`).
 //! - macOS: Metal `IOSurface` transferred via Mach port rights (`mac.rs`, `iosurface.rs`).
 //! - Linux / other targets: zero-unsafe fallback stub keeping the RGBA8 stdio byte pipe.
@@ -139,13 +139,13 @@ pub enum ExportOutcome {
 
 #[allow(clippy::disallowed_methods)]
 pub fn force_cpu_env() -> bool {
-    std::env::var("OPENCODE_OFFICE_USE_CPU").is_ok_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+    std::env::var("OPENPLAN_OFFICE_USE_CPU").is_ok_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
 }
 
 #[allow(clippy::disallowed_methods)]
 pub fn gpu_lane_disabled_env() -> bool {
     force_cpu_env()
-        || std::env::var("OPENCODE_OFFICE_GPU_LANE")
+        || std::env::var("OPENPLAN_OFFICE_GPU_LANE")
             .is_ok_and(|v| v == "0" || v.eq_ignore_ascii_case("false"))
 }
 

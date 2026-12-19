@@ -6,7 +6,7 @@
 use std::rc::Rc;
 
 use browser_pane::{ContextKind, EngineStatus, TabDriver};
-use opencode_plugin_runtime::js::{Data, HostCtx, JsError, JsResult};
+use openplan_plugin_runtime::js::{Data, HostCtx, JsError, JsResult};
 use rune::{Tracked, Tx};
 
 use super::host::{EmbedsHost, HostAction, HostDeliverer, TabNav};

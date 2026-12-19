@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@opencode/data-app",
+  "name": "@openplan/data-app",
   "version": "2.6.4",
   "private": true,
   "type": "module",
@@ -22,10 +22,10 @@
   },
   "dependencies": {
     "@kobalte/core": "catalog:",
-    "@opencode/nav-menus": "workspace:*",
-    "@opencode/locale": "workspace:*",
-    "@opencode/data-core": "workspace:*",
-    "@opencode/ui": "workspace:*",
+    "@openplan/nav-menus": "workspace:*",
+    "@openplan/locale": "workspace:*",
+    "@openplan/data-core": "workspace:*",
+    "@openplan/ui": "workspace:*",
     "@resvg/resvg-wasm": "2.6.2",
     "@solidjs/meta": "catalog:",
     "@solidjs/router": "catalog:",

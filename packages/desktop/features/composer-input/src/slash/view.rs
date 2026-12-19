@@ -1,10 +1,10 @@
 //! Windowed `/` command popover over the composer, backed by
-//! [`opencode_ui::popover::composer_popup_with`] so rows read lazily from the shared
+//! [`openplan_ui::popover::composer_popup_with`] so rows read lazily from the shared
 //! `Slash::projection` `Rc<[Item]>` without constructing owned rows for offscreen entries.
 
 use std::borrow::Cow;
 
-use opencode_ui::popover::{
+use openplan_ui::popover::{
     ComposerPopupRowRef, ComposerPopupSpec, ComposerPopupStyle, ComposerRowTrailRef,
     composer_popup_with,
 };
@@ -57,7 +57,7 @@ pub fn commands_view<H: SlashHost + SuggestionsHost + 'static>(
     let list_ref = list.as_ref();
     let indices_ref = indices.as_deref();
     let count = indices_ref.map_or(list_ref.len(), |ids| ids.len());
-    let label = opencode_i18n::t!("ui.promptInput.commands");
+    let label = openplan_i18n::t!("ui.promptInput.commands");
     // The commands menu searches in a field of its own, its placeholder the slash (`editor.tsx:201-211`).
     let search = has_search.then(|| {
         let active_key = active.and_then(|id| {
@@ -71,7 +71,7 @@ pub fn commands_view<H: SlashHost + SuggestionsHost + 'static>(
     let spec = ComposerPopupSpec {
         key: "commands",
         label,
-        empty: opencode_i18n::t!("ui.promptInput.noMatchingItems"),
+        empty: openplan_i18n::t!("ui.promptInput.noMatchingItems"),
         width,
         boundary: timeline_h,
         search,

@@ -1,14 +1,14 @@
-//! Desktop JS server sources adapter over `opencode_plugin_runtime::server_sources`: persists
+//! Desktop JS server sources adapter over `openplan_plugin_runtime::server_sources`: persists
 //! inventories via `crate::storage` and dispatches `connect`/`reconnect`/`remove` callbacks.
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use opencode_plugin_runtime::js::{Data, JsError, JsFn, JsResult, Val};
-use opencode_plugin_runtime::server_sources::{Registry, ServerRec};
-use opencode_plugin_spec::ServerEntry;
+use openplan_plugin_runtime::js::{Data, JsError, JsFn, JsResult, Val};
+use openplan_plugin_runtime::server_sources::{Registry, ServerRec};
+use openplan_plugin_spec::ServerEntry;
 use rune::Tx;
-use opencode_plugin_runtime::machines::LiveVm;
+use openplan_plugin_runtime::machines::LiveVm;
 
 use crate::App;
 
@@ -42,7 +42,7 @@ return (function(f, id, done) {
 "#;
 
 fn load_stored() -> Option<serde_json::Value> {
-    crate::storage::json("opencode.global.dat", "plugin.servers")
+    crate::storage::json("openplan.global.dat", "plugin.servers")
 }
 
 /// `AddServerSource`: source `source` of plugin `plugin`, in `order`, nothing listed yet.
@@ -55,7 +55,7 @@ pub fn add(plugin: &str, source: &str, order: i64) {
 pub fn set_entries(plugin: &str, source: &str, entries: Vec<ServerEntry>, ready: bool) {
     let save = REGISTRY.with_borrow_mut(|r| r.set_entries(plugin, source, entries, ready, load_stored));
     if let Some(value) = save {
-        crate::storage::set_json("opencode.global.dat", "plugin.servers", &value);
+        crate::storage::set_json("openplan.global.dat", "plugin.servers", &value);
     }
     crate::plugin_host::bump();
 }
@@ -173,7 +173,7 @@ pub(in crate::plugin_host) fn run_impl(script: &dyn LiveVm, f: &JsFn, id: &str, 
         let wrapper = match ctx.get_user_data::<SourceRunner>() {
             Some(r) => r.0,
             None => {
-                let w_val = opencode_plugin_runtime::chunk::eval(ctx, "=opencode.server_source", SOURCE_RUN_JS)?;
+                let w_val = openplan_plugin_runtime::chunk::eval(ctx, "=openplan.server_source", SOURCE_RUN_JS)?;
                 let w = JsFn::pin(ctx, w_val).ok_or_else(|| JsError::runtime("server_source: runner not callable"))?;
                 ctx.set_user_data(SourceRunner(w.clone()));
                 w

@@ -104,7 +104,7 @@ describe("EgressPolicy protection and dev loopback support", () => {
   })
 
   test("allows unambiguous OS hosts-file loopback aliases on first use while blocking unapproved DNS aliases and reserved ports", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "opencode-hosts-"))
+    const dir = mkdtempSync(path.join(tmpdir(), "openplan-hosts-"))
     const hostsPath = path.join(dir, "hosts")
     writeFileSync(
       hostsPath,
@@ -146,7 +146,7 @@ describe("EgressPolicy protection and dev loopback support", () => {
   })
 
   test("rejects mixed-class answers and sticky class changes including ungranted live hosts-file edits and granted hosts", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "opencode-hosts-rebind-"))
+    const dir = mkdtempSync(path.join(tmpdir(), "openplan-hosts-rebind-"))
     const hostsPath = path.join(dir, "hosts")
     writeFileSync(hostsPath, "")
     try {
@@ -216,7 +216,7 @@ describe("EgressPolicy protection and dev loopback support", () => {
   })
 
   test("preserves strict class continuity and local dev access at public pin capacity", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "opencode-hosts-cap-"))
+    const dir = mkdtempSync(path.join(tmpdir(), "openplan-hosts-cap-"))
     const hostsPath = path.join(dir, "hosts")
     writeFileSync(hostsPath, "127.0.0.1 app.dev.example assets.dev.example\n")
     try {

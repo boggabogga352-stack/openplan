@@ -1,10 +1,10 @@
 ---
 title: "Огляд SDK"
-description: "Розмістіть OpenCode усередині свого застосунку за допомогою @opencode/sdk, який обслуговує API в пам'яті без HTTP-слухача."
+description: "Розмістіть OpenPlan усередині свого застосунку за допомогою @openplan/sdk, який обслуговує API в пам'яті без HTTP-слухача."
 ---
 
-`@opencode/sdk` розміщує OpenCode безпосередньо у вашому застосунку. На відміну від
-[мережевого клієнта](/build/client), він збирає сервер OpenCode й маршрутизує виклики
+`@openplan/sdk` розміщує OpenPlan безпосередньо у вашому застосунку. На відміну від
+[мережевого клієнта](/build/client), він збирає сервер OpenPlan й маршрутизує виклики
 API через його HTTP-маршрутизатор у пам'яті. Він не відкриває HTTP-слухач і не додає
 мережевого переходу між клієнтом і сервером.
 
@@ -13,33 +13,33 @@ API через його HTTP-маршрутизатор у пам'яті. Він
 Встановіть SDK:
 
 ```sh
-bun add @opencode/sdk
+bun add @openplan/sdk
 ```
 
 ## Створення хоста
 
-`OpenCode.create()` повертає хост із явним володінням. Використовуйте `await using`, щоб
+`OpenPlan.create()` повертає хост із явним володінням. Використовуйте `await using`, щоб
 звільнити його маршрутизатор, служби Location, файбери й реєстрації плагінів зі Scope:
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenPlan } from "@openplan/sdk"
 
-await using opencode = await OpenCode.create()
-const session = await opencode.sessions.create({
+await using openplan = await OpenPlan.create()
+const session = await openplan.sessions.create({
   location: { directory: "/workspace" },
 })
 
-await opencode.sessions.prompt({
+await openplan.sessions.prompt({
   sessionID: session.id,
   text: "Review the current changes",
 })
 ```
 
-Викличте `await opencode.close()` явно, якщо явне керування ресурсами
+Викличте `await openplan.close()` явно, якщо явне керування ресурсами
 недоступне.
 
 Вбудований хост використовує ті самі Promise-значення, оголошені помилки, параметри
-запитів і потоки `AsyncIterable`, що й `@opencode/client`. Він надає
+запитів і потоки `AsyncIterable`, що й `@openplan/client`. Він надає
 повний згенерований клієнт і додає зручні псевдоніми `sessions` та `events`
 для груп сесій і подій.
 
@@ -51,9 +51,9 @@ await opencode.sessions.prompt({
 
 ```ts
 const projectID = session.projectID
-const worktree = await opencode.worktree.create({ projectID, name: "task" })
-await opencode.worktree.refresh({ projectID })
-await opencode.worktree.remove({ projectID, directory: worktree.directory, force: false })
+const worktree = await openplan.worktree.create({ projectID, name: "task" })
+await openplan.worktree.refresh({ projectID })
+await openplan.worktree.remove({ projectID, directory: worktree.directory, force: false })
 ```
 
 Оновлення знаходить робочі дерева в усіх відомих коренях копій, використовуючи всі доступні стратегії. Зареєструйте власну стратегію
@@ -62,7 +62,7 @@ await opencode.worktree.remove({ projectID, directory: worktree.directory, force
 ## Потокові події
 
 ```ts
-for await (const event of opencode.events.subscribe()) {
+for await (const event of openplan.events.subscribe()) {
   console.log(event.type)
 }
 ```
@@ -72,13 +72,13 @@ for await (const event of opencode.events.subscribe()) {
 
 ## Налаштування
 
-Налаштуйте свій екземпляр OpenCode, зареєструвавши плагіни. Передайте плагіни в
-`OpenCode.create()`, щоб налаштувати агентів, моделі, інструменти та іншу поведінку, коли
+Налаштуйте свій екземпляр OpenPlan, зареєструвавши плагіни. Передайте плагіни в
+`OpenPlan.create()`, щоб налаштувати агентів, моделі, інструменти та іншу поведінку, коли
 вбудований хост запускається:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@openplan/plugin"
+import { OpenPlan } from "@openplan/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",
@@ -91,10 +91,10 @@ const plugin = Plugin.define({
   },
 })
 
-await using opencode = await OpenCode.create({ plugins: [plugin] })
+await using openplan = await OpenPlan.create({ plugins: [plugin] })
 ```
 
-Викличте `await opencode.plugin(plugin)`, щоб зареєструвати ще один плагін після запуску.
+Викличте `await openplan.plugin(plugin)`, щоб зареєструвати ще один плагін після запуску.
 
 Дивіться [повну документацію з плагінів](/build/plugins/server), щоб дізнатися про хуки плагінів,
 перетворення, інструменти й повний контекст плагіна.

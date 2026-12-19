@@ -1,6 +1,6 @@
 ---
 title: "SSO"
-description: "Входите в рабочее пространство OpenCode Console через своего поставщика удостоверений по OIDC или SAML."
+description: "Входите в рабочее пространство OpenPlan Console через своего поставщика удостоверений по OIDC или SAML."
 ---
 
 Единый вход (SSO) позволяет участникам рабочего пространства входить через поставщика удостоверений вашей компании. SSO доступен для любого рабочего пространства; владельцы настраивают его в **Settings › Security**.
@@ -21,7 +21,7 @@ description: "Входите в рабочее пространство OpenCode
 4. Скопируйте **Callback URL** из подключения в разрешённые URI перенаправления провайдера.
 
 ```text
-https://opencode.ai/console/auth/sso/ssoconn_.../callback
+https://openplan.ai/console/auth/sso/ssoconn_.../callback
 ```
 
 При сохранении Console проверяет доступность сервера, выпускающего токены. SSO начинает работать сразу после сохранения подключения.
@@ -36,8 +36,8 @@ https://opencode.ai/console/auth/sso/ssoconn_.../callback
 4. Проверьте данные и нажмите **Activate SSO**.
 
 ```text
-ACS URL:       https://opencode.ai/console/auth/sso/ssoconn_.../callback
-SP Entity ID:  https://opencode.ai/console/auth/sso/ssoconn_.../metadata
+ACS URL:       https://openplan.ai/console/auth/sso/ssoconn_.../callback
+SP Entity ID:  https://openplan.ai/console/auth/sso/ssoconn_.../metadata
 ```
 
 Провайдер должен подписывать ответ или утверждение и передавать почту пользователя как атрибут `email` или как
@@ -45,12 +45,12 @@ NameID.
 
 ## Подтверждение доменов электронной почты
 
-Люди, входящие в [Console](https://opencode.ai/console) с почтой на подтверждённом домене, направляются к вашему
+Люди, входящие в [Console](https://openplan.ai/console) с почтой на подтверждённом домене, направляются к вашему
 поставщику удостоверений. Когда SSO активен, нажмите **Add domain** в разделе **Email domains**, введите домен и
 опубликуйте показанную запись TXT.
 
 ```text
-Name:   _opencode-console-challenge.example.com
+Name:   _openplan-console-challenge.example.com
 Type:   TXT
 Value:  oc-verify=...
 ```
@@ -61,7 +61,7 @@ Value:  oc-verify=...
 ## Обязательный SSO
 
 Если в рабочем пространстве настроен SSO, администраторы и участники должны входить через него, чтобы получить доступ к рабочему пространству.
-Console перенаправляет их автоматически. То же правило действует при подключении OpenCode через `/connect`.
+Console перенаправляет их автоматически. То же правило действует при подключении OpenPlan через `/connect`.
 
 Владельцы также могут входить без SSO, чтобы неправильно настроенный провайдер не заблокировал доступ к настройкам
 рабочего пространства.

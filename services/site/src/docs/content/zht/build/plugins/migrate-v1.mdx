@@ -19,7 +19,7 @@ description: "將 V1 外掛的工具與掛鉤移植到 V2 外掛 API。"
 // V1
 {
   "plugin": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     ["./plugin/local.ts", { "enabled": true }]
   ]
 }
@@ -27,7 +27,7 @@ description: "將 V1 外掛的工具與掛鉤移植到 V2 外掛 API。"
 // V2
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugin/local",
       "options": { "enabled": true }
@@ -36,7 +36,7 @@ description: "將 V1 外掛的工具與掛鉤移植到 V2 外掛 API。"
 }
 ```
 
-V2 會從 `.opencode/plugin/` 與 `.opencode/plugins/` 探索本機外掛；V2 檔案請使用 `.opencode/plugins/`。
+V2 會從 `.openplan/plugin/` 與 `.openplan/plugins/` 探索本機外掛；V2 檔案請使用 `.openplan/plugins/`。
 設定的本機路徑必須指向目錄。以上述範例而言，請將移植後的實作移到
 `./plugin/local/index.ts`；設定的 `./plugin/local.ts` 檔案會略過，並在日誌中留下警告。
 移動外掛時，請將支援模組保留在外掛旁。本機外掛與套件外掛使用相同的實作
@@ -48,7 +48,7 @@ API。
 `setup`。
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
   await client.app.log({
@@ -62,7 +62,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -74,12 +74,12 @@ export default Plugin.define({
 ```
 
 每個 V2 外掛都需要穩定的 `id`。外掛儲存會以此 ID 為範圍，ID 也會在狀態
-與診斷中識別外掛。已發布的外掛應相依於與其目標 OpenCode 版本相容的 `@opencode/plugin`
+與診斷中識別外掛。已發布的外掛應相依於與其目標 OpenPlan 版本相容的 `@openplan/plugin`
 版本。
 
 ## 移轉上下文
 
-V2 上下文既是 OpenCode 用戶端，也是外掛 API。大多數操作會依功能領域分組，而不是
+V2 上下文既是 OpenPlan 用戶端，也是外掛 API。大多數操作會依功能領域分組，而不是
 放在獨立的 `client` 屬性上。
 
 | V1 | V2 |
@@ -100,7 +100,7 @@ V2 上下文既是 OpenCode 用戶端，也是外掛 API。大多數操作會依
 
 ### 移轉目錄網域
 
-較早版本的外掛透過 `ctx.catalog` 發布供應商與模型。現在 OpenCode 分別透過 `ctx.provider` 和 `ctx.model` 提供這兩個網域，因此呼叫 `ctx.catalog.transform` 的外掛將無法載入。
+較早版本的外掛透過 `ctx.catalog` 發布供應商與模型。現在 OpenPlan 分別透過 `ctx.provider` 和 `ctx.model` 提供這兩個網域，因此呼叫 `ctx.catalog.transform` 的外掛將無法載入。
 
 | 舊版目錄 API | 目前的對應用法 |
 | --- | --- |
@@ -128,7 +128,7 @@ V1 以字串鍵傳回掛鉤。V2 會在擁有該操作的網域上註冊每個�
 可變事件，而不是分開的 `input` 與 `output` 物件。
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const GuardPlugin: Plugin = async () => ({
   "tool.execute.before": async (input, output) => {
@@ -143,7 +143,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -206,7 +206,7 @@ V2 的工作階段、供應商、模型與事件 API，重新評估使用
 V2 將提示詞收錄、模型可見的上下文、語意層的模型選項及原生 HTTP 分開處理。請選擇能滿足外掛需求且範圍最小的層級。
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const RequestPlugin: Plugin = async () => ({
   "chat.params": async (_input, output) => {
@@ -223,7 +223,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -251,7 +251,7 @@ V1 會傳回以舊 `tool()` 輔助函式建立的 `tool` 對照表。V2 會透�
 `ctx.tool.transform` 編輯器註冊工具定義。工具 schema 使用 JSON Schema，執行則傳回結構化內容。
 
 ```ts title="V1"
-import { tool } from "@opencode-ai/plugin"
+import { tool } from "@openplan-ai/plugin"
 
 export const ToolsPlugin = async () => ({
   tool: {
@@ -267,7 +267,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -320,7 +320,7 @@ V1 的 `event` 回呼會變成對公開伺服器事件串流的非同步訂閱�
 傳回的清理函式予以中止。
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -358,7 +358,7 @@ const settings = await ctx.storage.get("settings")
 `setup()`。API 仍各自獨立；此形式不會自動轉譯掛鉤。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -379,7 +379,7 @@ export default {
 }
 ```
 
-OpenCode `1.18.29` 與更新版本支援 V1 物件進入點。若你支援較舊的 V1
+OpenPlan `1.18.29` 與更新版本支援 V1 物件進入點。若你支援較舊的 V1
 版本，請使用不同的套件版本或進入點，並測試你聲稱支援的最舊版本。支援期
 結束後，請移除 V1 實作。
 

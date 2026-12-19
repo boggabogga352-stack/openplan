@@ -3,8 +3,8 @@ import { Effect, Stream } from "effect"
 import { tmpdir } from "node:os"
 import * as path from "node:path"
 import { fileURLToPath } from "node:url"
-import { AI, ai, Media } from "@opencode/ai/effect"
-import { openai } from "@opencode/ai/providers"
+import { AI, ai, Media } from "@openplan/ai/effect"
+import { openai } from "@openplan/ai/providers"
 
 // #region assets
 const assets = Effect.gen(function* () {

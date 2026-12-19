@@ -1,18 +1,18 @@
 //! ChatGPT usage limit dialog (`packages/app/src/providers/connect/chatgpt-usage-limit.tsx`,
-//! `packages/app/src/session/usage-exceeded-dialogs.tsx`, `anomalyco/opencode#64926`).
+//! `packages/app/src/session/usage-exceeded-dialogs.tsx`, `anomalyco/openplan#64926`).
 //!
 //! Shows when `session.step.failed` reports `provider.chatgpt-limit` (personal limit) or
 //! `provider.chatgpt-workspace-limit` (ChatGPT Business workspace limit, newer servers only —
 //! older servers emit `provider.chatgpt-limit` and fall back to the personal dialog). Throttled
 //! to at most once per 24 hours via `chatgpt_usage_limit_seen_at`.
 
-use opencode_i18n::t;
-use opencode_ui::dialog::DialogSize;
-use opencode_ui::palette::{Pal, kit};
+use openplan_i18n::t;
+use openplan_ui::dialog::DialogSize;
+use openplan_ui::palette::{Pal, kit};
 use rune::{Align, Cx, El, Key, KeyEvent, Spring, TextStyle, Transition, Tx, col, icon, text};
 #[allow(deprecated)]
 use rune_kit::{ButtonSize, ButtonVariant};
-use rune_theme_opencode::provider_icons;
+use rune_theme_openplan::provider_icons;
 
 use crate::ui::{self, BODY, Fit};
 use crate::{ConnectHost, CopyStatus, Modal, ModalEvent};

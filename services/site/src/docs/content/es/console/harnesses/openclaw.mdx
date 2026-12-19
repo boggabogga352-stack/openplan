@@ -3,26 +3,26 @@ title: "OpenClaw"
 description: "Usa los modelos de Console y Go desde OpenClaw."
 ---
 
-[OpenClaw](https://openclaw.ai) incluye proveedores de OpenCode para el pago por uso y Go. Elige la API correcta para cada
-modelo de pago o de Go y envía un ID de sesión con cada solicitud de Go. Los modelos de chat del nivel gratuito requieren OpenCode;
+[OpenClaw](https://openclaw.ai) incluye proveedores de OpenPlan para el pago por uso y Go. Elige la API correcta para cada
+modelo de pago o de Go y envía un ID de sesión con cada solicitud de Go. Los modelos de chat del nivel gratuito requieren OpenPlan;
 si los llamas desde OpenClaw, recibes HTTP `403`.
 
 <Callout>
   La [CLI de Console](/console/harnesses#console-cli) configura OpenClaw con un solo comando, incluidas las políticas del
-  espacio de trabajo, los servidores MCP, las skills y las instrucciones. Ejecuta `npx @opencode/console setup openclaw` y luego `openclaw gateway
+  espacio de trabajo, los servidores MCP, las skills y las instrucciones. Ejecuta `npx @openplan/console setup openclaw` y luego `openclaw gateway
   restart`. Los pasos siguientes lo configuran a mano.
 </Callout>
 
 | Proveedor     | Plan          | Prefijo de modelo |
 | ------------- | ------------- | ----------------- |
-| `opencode`    | Pago por uso  | `opencode/...`    |
-| `opencode-go` | Go            | `opencode-go/...` |
+| `openplan`    | Pago por uso  | `openplan/...`    |
+| `openplan-go` | Go            | `openplan-go/...` |
 
 El proveedor de Go viene con OpenClaw. El proveedor de pago por uso es un plugin; instálalo si `openclaw models list`
 no lo muestra.
 
 ```bash
-openclaw plugins install @openclaw/opencode-provider
+openclaw plugins install @openclaw/openplan-provider
 ```
 
 ## Iniciar sesión
@@ -30,36 +30,36 @@ openclaw plugins install @openclaw/opencode-provider
 Inicia sesión desde el navegador en lugar de pegar una clave. Requiere OpenClaw 2026.11.7 o posterior.
 
 ```bash
-openclaw models auth login --provider opencode-go --method oauth
+openclaw models auth login --provider openplan-go --method oauth
 ```
 
 Abre el enlace que imprime OpenClaw, confirma el código en Console y elige un espacio de trabajo con una suscripción de [Go](/console/go).
 OpenClaw conserva y renueva la sesión automáticamente.
 
-Debes iniciar sesión por separado para cada proveedor. Inicia sesión también en `opencode` para usar los modelos de pago por uso.
+Debes iniciar sesión por separado para cada proveedor. Inicia sesión también en `openplan` para usar los modelos de pago por uso.
 
 ```bash
-openclaw models auth login --provider opencode --method oauth
+openclaw models auth login --provider openplan --method oauth
 ```
 
-También puedes elegir **OpenCode Go (browser sign-in)** durante `openclaw onboard`, con `/login` en el chat o desde
+También puedes elegir **OpenPlan Go (browser sign-in)** durante `openclaw onboard`, con `/login` en el chat o desde
 **Settings › Models › Add account**.
 
 ## Usar una clave de API
 
-Ambos proveedores leen la misma clave de `OPENCODE_API_KEY`. Crea una [clave de API personal](/console/harnesses#get-an-api-key)
+Ambos proveedores leen la misma clave de `OPENPLAN_API_KEY`. Crea una [clave de API personal](/console/harnesses#get-an-api-key)
 y pásala al asistente de configuración inicial.
 
 ```bash
-openclaw onboard --opencode-go-api-key "$OPENCODE_API_KEY"
+openclaw onboard --openplan-go-api-key "$OPENPLAN_API_KEY"
 ```
 
 O defínela en `~/.openclaw/openclaw.json`.
 
 ```json5 title="~/.openclaw/openclaw.json"
 {
-  env: { vars: { OPENCODE_API_KEY: "oc_sk_..." } },
-  agents: { defaults: { model: { primary: "opencode-go/kimi-k3" } } },
+  env: { vars: { OPENPLAN_API_KEY: "oc_sk_..." } },
+  agents: { defaults: { model: { primary: "openplan-go/kimi-k3" } } },
 }
 ```
 
@@ -71,13 +71,13 @@ Selecciona un modelo como `<provider>/<model-id>`, usando los ID de la tabla de 
 [Go](/console/go#endpoints). OpenClaw lee la lista de modelos desde Console, así que los modelos nuevos aparecen sin actualizar.
 
 ```bash
-openclaw models list --provider opencode-go
+openclaw models list --provider openplan-go
 ```
 
 Define el modelo predeterminado para tus agentes.
 
 ```bash
-openclaw config set agents.defaults.model.primary "opencode-go/kimi-k3"
+openclaw config set agents.defaults.model.primary "openplan-go/kimi-k3"
 ```
 
 ## MCP de Console
@@ -86,6 +86,6 @@ Agrega el servidor [MCP de Console](/console/harnesses#console-mcp) con OAuth y 
 está en ejecución.
 
 ```bash
-openclaw mcp set opencode-console '{"url":"https://opencode.ai/console/mcp","transport":"streamable-http","auth":"oauth"}'
-openclaw mcp login opencode-console
+openclaw mcp set openplan-console '{"url":"https://openplan.ai/console/mcp","transport":"streamable-http","auth":"oauth"}'
+openclaw mcp login openplan-console
 ```

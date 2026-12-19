@@ -2,15 +2,15 @@ use std::future::Future;
 use std::io::IsTerminal;
 use std::time::Duration;
 
-use opencode_api::client::Client;
-use opencode_api::error::Error as ApiError;
-use opencode_api::generated::types::{
+use openplan_api::client::Client;
+use openplan_api::error::Error as ApiError;
+use openplan_api::generated::types::{
     ExperimentalSessionStatsInput, ExperimentalSessionStatsInputTools, LocationGetInput, ProjectID, SessionStatsInfo,
     SessionStatsTools,
 };
-use opencode_tui_ui::activity_calendar::{activity_calendar, time_zone};
-use opencode_util::time::{self, Date, Zone};
-use opencode_util::{bail, err, error};
+use openplan_tui_ui::activity_calendar::{activity_calendar, time_zone};
+use openplan_util::time::{self, Date, Zone};
+use openplan_util::{bail, err, error};
 use serde_json::Value;
 
 use super::Context;
@@ -21,7 +21,7 @@ use crate::output::{Exit, print};
 pub fn run(context: &Context, args: &StatsArgs) -> error::Result<()> {
     // The handler catches every failure and prints its bare message with exit 1.
     let Err(error) = stats(context, args) else { return Ok(()) };
-    eprintln!("{}", opencode_tui_ui::terminal_text(&message(&error)));
+    eprintln!("{}", openplan_tui_ui::terminal_text(&message(&error)));
     Err(Exit(1).into())
 }
 
@@ -171,7 +171,7 @@ pub struct Palette {
 impl Palette {
     pub fn from_colorfgbg(value: Option<&str>) -> Self {
         let background =
-            value.and_then(|value| opencode_api::js::parse_number(value.rsplit(';').next().unwrap_or(value)));
+            value.and_then(|value| openplan_api::js::parse_number(value.rsplit(';').next().unwrap_or(value)));
         match background.filter(|background| background.is_finite()) {
             Some(background) if background >= 7.0 => Self {
                 primary: "38;2;59;125;216",
@@ -233,13 +233,13 @@ pub fn render_stats(stats: &SessionStatsInfo, options: &RenderOptions, palette: 
     let empty = stats.sessions == 0 && stats.prompts == 0 && stats.steps == 0;
     let heading = format!(
         "{} {}",
-        style("opencode stats", &primary),
+        style("openplan stats", &primary),
         style(&format!("· {} · {}", options.label, options.scope), "2")
     );
     let mut lines: Vec<String> = if details {
         vec![style(&format!("{} · {}", options.label, options.scope), "2")]
     } else if empty {
-        vec![heading, String::new(), style("no activity in this range", "2"), String::new(), style("opencode.ai", "2")]
+        vec![heading, String::new(), style("no activity in this range", "2"), String::new(), style("openplan.ai", "2")]
     } else {
         let mut lines = vec![heading, String::new()];
         lines.extend(render_activity(stats, options, palette, zone));
@@ -259,7 +259,7 @@ pub fn render_stats(stats: &SessionStatsInfo, options: &RenderOptions, palette: 
                 if stats.streak == 1 { "" } else { "s" }
             ),
             String::new(),
-            style("opencode.ai", "2"),
+            style("openplan.ai", "2"),
         ]);
         lines
     };
@@ -349,7 +349,7 @@ fn render_models(stats: &SessionStatsInfo, limit: usize, width: usize) -> Vec<St
     }
     let models = &stats.models[..limit.min(stats.models.len())];
     let more = stats.models.len() - models.len();
-    let name = |item: &opencode_api::generated::types::SessionStatsModelUsage| {
+    let name = |item: &openplan_api::generated::types::SessionStatsModelUsage| {
         let variant = item
             .model
             .variant
@@ -357,7 +357,7 @@ fn render_models(stats: &SessionStatsInfo, limit: usize, width: usize) -> Vec<St
             .filter(|variant| !variant.is_empty())
             .map(|variant| format!("#{variant}"))
             .unwrap_or_default();
-        opencode_tui_ui::terminal_text(&format!("{}/{}{variant}", item.model.provider_id, item.model.id)).into_owned()
+        openplan_tui_ui::terminal_text(&format!("{}/{}{variant}", item.model.provider_id, item.model.id)).into_owned()
     };
     let mut lines = vec![title];
     if width < 68 {
@@ -400,18 +400,18 @@ fn render_tools(stats: &SessionStatsInfo, limit: usize, width: usize) -> Vec<Str
     }
     let tools = &detail.usage[..limit.min(detail.usage.len())];
     let more = detail.usage.len() - tools.len();
-    let error = |tool: &opencode_api::generated::types::SessionStatsToolUsage| {
+    let error = |tool: &openplan_api::generated::types::SessionStatsToolUsage| {
         let terminal = tool.succeeded + tool.failed;
         if terminal == 0 {
             return "-".to_owned();
         }
         format_percent(tool.failed as f64 / terminal as f64 * 100.0)
     };
-    let p50 = |tool: &opencode_api::generated::types::SessionStatsToolUsage| {
+    let p50 = |tool: &openplan_api::generated::types::SessionStatsToolUsage| {
         tool.duration_p50.map_or_else(|| "-".to_owned(), format_duration)
     };
-    let name = |tool: &opencode_api::generated::types::SessionStatsToolUsage| {
-        opencode_tui_ui::terminal_text(&tool.name).into_owned()
+    let name = |tool: &openplan_api::generated::types::SessionStatsToolUsage| {
+        openplan_tui_ui::terminal_text(&tool.name).into_owned()
     };
     let mut lines = vec![title];
     if width < 68 {
@@ -442,7 +442,7 @@ fn render_tools(stats: &SessionStatsInfo, limit: usize, width: usize) -> Vec<Str
 }
 
 // `TokenUsage.total`.
-fn total(tokens: &opencode_api::generated::types::TokenUsageInfo) -> f64 {
+fn total(tokens: &openplan_api::generated::types::TokenUsageInfo) -> f64 {
     tokens.input + tokens.output + tokens.reasoning + tokens.cache.read + tokens.cache.write
 }
 

@@ -1,5 +1,5 @@
-import type { Plugin } from "@opencode/plugin/tui"
-import type { SessionMessageInfo } from "@opencode/client"
+import type { Plugin } from "@openplan/plugin/tui"
+import type { SessionMessageInfo } from "@openplan/client"
 import { useTerminalDimensions } from "../../../util/terminal-dimensions"
 import { createMemo, createSignal, For } from "solid-js"
 import { SidebarTodo } from "../../sidebar/todo"

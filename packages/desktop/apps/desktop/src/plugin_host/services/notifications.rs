@@ -8,11 +8,11 @@ use std::rc::Rc;
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_kit::servers::ServerKey;
-use opencode_plugin_runtime::bindings::{
+use openplan_kit::servers::ServerKey;
+use openplan_plugin_runtime::bindings::{
     RecordWithRaw, records::notification_spec as notif_keys, services::notifications as binding,
 };
-use opencode_plugin_spec as spec;
+use openplan_plugin_spec as spec;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::Tx;
 use rustc_hash::FxHashMap;
@@ -104,8 +104,8 @@ impl PluginNotifications {
 }
 
 /// Per-window kernel state slot for plugin notification `onClick` callbacks.
-pub static PLUGIN_NOTIFICATIONS: opencode_kernel::Slot<PluginNotifications> =
-    opencode_kernel::Slot::new();
+pub static PLUGIN_NOTIFICATIONS: openplan_kernel::Slot<PluginNotifications> =
+    openplan_kernel::Slot::new();
 
 thread_local! {
     /// Process-wide app-half notification `onClick` callbacks (pruned on `app_half::stop`).
@@ -266,7 +266,7 @@ pub fn deliver(app: &mut App, plugin: &Rc<str>, req: NotifyRequest) {
             let desc = (!req.body.trim().is_empty()).then_some(req.body);
             let mut entry = crate::status_toast::Entry::new(req.title, desc, true);
             entry.buttons = crate::status_toast::plugin_buttons(vec![crate::status_toast::PluginButton {
-                label: opencode_i18n::t!("common.open").to_owned(),
+                label: openplan_i18n::t!("common.open").to_owned(),
                 secondary: false,
                 plugin: plugin.clone(),
                 run: Some(run),

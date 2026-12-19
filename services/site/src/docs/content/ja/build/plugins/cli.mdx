@@ -1,12 +1,12 @@
 ---
 title: "TUI プラグインの作成"
-description: "@opencode/plugin/tui を使って、ターミナル UI 向けの OpenCode プラグインの TUI 部分を作成します。"
+description: "@openplan/plugin/tui を使って、ターミナル UI 向けの OpenPlan プラグインの TUI 部分を作成します。"
 ---
 
 TUI プラグインは、コマンド、ルート、スロット、Markdown レンダラー、通知、ローカル状態でターミナル UI を拡張します。TUI プラグインは[プラグインパッケージ](/build/plugins)の `./tui` 部分で、通常は[サーバー部分](/build/plugins/server)の隣に置きます。
 
 ```ts title="src/tui.tsx"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@openplan/plugin/tui"
 
 export default Plugin.define({
   id: "acme.cli",
@@ -16,11 +16,11 @@ export default Plugin.define({
 })
 ```
 
-`@opencode/plugin/tui` を直接インポートします。OpenCode は実行時にこのインポートを解決するため、ローカルの TUI プラグインに OpenCode のチェックアウトへの絶対パスは不要です。
+`@openplan/plugin/tui` を直接インポートします。OpenPlan は実行時にこのインポートを解決するため、ローカルの TUI プラグインに OpenPlan のチェックアウトへの絶対パスは不要です。
 
 ## コンテキスト
 
-`setup` は、設定、アプリのメタデータ、現在の location、OpenCode クライアント、キャッシュされたデータ、テーマのトークン、OpenTUI レンダラー、および以下で説明する UI の API を受け取ります。
+`setup` は、設定、アプリのメタデータ、現在の location、OpenPlan クライアント、キャッシュされたデータ、テーマのトークン、OpenTUI レンダラー、および以下で説明する UI の API を受け取ります。
 
 ```ts
 setup(context) {
@@ -45,7 +45,7 @@ setup(context) {
 
 ## クライアント
 
-`context.client` は生成された OpenCode クライアントで、接続しているサーバー（リモートサーバーを含む）を呼び出せます。
+`context.client` は生成された OpenPlan クライアントで、接続しているサーバー（リモートサーバーを含む）を呼び出せます。
 
 ```ts
 const response = await context.client.plugin.list({
@@ -109,7 +109,7 @@ context.data.session.permission.invalidate(sessionID)
 フォームは location で一覧表示、更新、応答、キャンセルができます。
 
 ```ts
-import type { SessionFormCancelInput, SessionFormReplyInput } from "@opencode/client"
+import type { SessionFormCancelInput, SessionFormReplyInput } from "@openplan/client"
 
 async function handleForm(reply: SessionFormReplyInput, cancel: SessionFormCancelInput) {
   const location = context.location
@@ -199,7 +199,7 @@ context.data.location.model.invalidate(location)
 
 ```ts
 const result = await context.attention.notify({
-  title: "OpenCode",
+  title: "OpenPlan",
   message: "Session done",
   notification: { when: "blurred" },
   sound: { name: "done", volume: 0.5, when: "always" },
@@ -230,10 +230,10 @@ return () => context.renderer.idle().then(() => style.destroy())
 
 ### OpenTUI 0.5 向けに作られたプラグイン
 
-OpenCode は独自の OpenTUI でプラグインを実行します。OpenTUI 0.6 以降は次のとおりです。
+OpenPlan は独自の OpenTUI でプラグインを実行します。OpenTUI 0.6 以降は次のとおりです。
 
-- `SyntaxStyle.create()`、`SyntaxStyle.fromStyles()`、`SyntaxStyle.fromTheme()`、`TextBuffer.create()`、`EditBuffer.create()` は、最後の引数で所有者を受け取ります。`OptimizedBuffer.create()` は `owner` オプションで受け取ります。`context.renderer.nativeScene` を渡してください。OpenTUI 0.5 は余分な引数を無視するため、プラグインは古い OpenCode のリリースでも動作します。
-- `@opencode/theme/tui` の `generateSyntax()` は 2 番目の引数で所有者を受け取ります（`generateSyntax(context.theme, context.renderer.nativeScene)`）。古い `@opencode/theme` のバージョンは所有者なしでスタイルを構築するため、パッケージも更新してください。
+- `SyntaxStyle.create()`、`SyntaxStyle.fromStyles()`、`SyntaxStyle.fromTheme()`、`TextBuffer.create()`、`EditBuffer.create()` は、最後の引数で所有者を受け取ります。`OptimizedBuffer.create()` は `owner` オプションで受け取ります。`context.renderer.nativeScene` を渡してください。OpenTUI 0.5 は余分な引数を無視するため、プラグインは古い OpenPlan のリリースでも動作します。
+- `@openplan/theme/tui` の `generateSyntax()` は 2 番目の引数で所有者を受け取ります（`generateSyntax(context.theme, context.renderer.nativeScene)`）。古い `@openplan/theme` のバージョンは所有者なしでスタイルを構築するため、パッケージも更新してください。
 - `getLayoutNode()` は削除されました。`getLayoutNode().getMaxWidth()` などのスタイルのゲッターは、OpenTUI 0.6.5 以降では同じ名前のレンダラブルのメソッドに置き換えてください。`getComputedLayout()` などの計算済みの位置とサイズのゲッターは `getLayout()` に、`markDirty()` は `invalidateIntrinsicSize()` に置き換えます。計算済みのパディング、マージン、境界線には代替がなく、`getPadding(edge)` はそのエッジに設定されたパディングのみを読み取ります。ゲッターが未設定（`Unit.Undefined`）と報告するスタイルを復元するには、OpenTUI 0.6.6 以降でプロパティに `undefined` を代入します。
 
 [OpenTUI 0.6.0 のリリースノート](https://opentui.com/docs/releases/0.6.0)にすべての変更が記載されています。
@@ -243,7 +243,7 @@ OpenCode は独自の OpenTUI でプラグインを実行します。OpenTUI 0.6
 ルート、ダイアログ、スロットがレンダリングする JSX の内部で現在のコンテキストにアクセスするには `usePlugin` を使用します。
 
 ```tsx
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -290,7 +290,7 @@ context.keymap.layer(() => ({
 - プラグインが無効化、再読み込み、または setup に失敗したとき。
 - それを作成したコンポーネントまたはリアクティブな計算（スロット、ルート、ダイアログなど）が破棄されたとき。
 
-レイヤーのファクトリは純粋である必要があります。OpenCode は初期のコマンドの形を検証するために依存関係の追跡なしで一度評価し、その後はリアクティブに評価します。ID のないパレットコマンドなど、初期のコマンドの形のエラーは `layer()` から throw されます。バインディングの解析エラーは OpenTUI が処理します。以降のリアクティブな更新のエラーは Solid のエラー処理に従います。
+レイヤーのファクトリは純粋である必要があります。OpenPlan は初期のコマンドの形を検証するために依存関係の追跡なしで一度評価し、その後はリアクティブに評価します。ID のないパレットコマンドなど、初期のコマンドの形のエラーは `layer()` から throw されます。バインディングの解析エラーは OpenTUI が処理します。以降のリアクティブな更新のエラーは Solid のエラー処理に従います。
 
 ```ts
 async setup(context) {
@@ -515,7 +515,7 @@ context.ui.slot({ after: "home.footer", render: () => <text>After footer slot</t
 context.ui.slot({ replace: "home.footer", render: () => <text>New footer</text> })
 ```
 
-組み込みのフッター行を置き換えずにコンテンツを追加するには `home.footer.status` を使用します。追加したステータス表示は、OpenCode の稼働状況インジケーターとバージョン表示の間に表示されます。
+組み込みのフッター行を置き換えずにコンテンツを追加するには `home.footer.status` を使用します。追加したステータス表示は、OpenPlan の稼働状況インジケーターとバージョン表示の間に表示されます。
 
 ```tsx
 context.ui.slot({ append: "home.footer.status", render: () => <text>SYNCED</text> })
@@ -568,8 +568,8 @@ context.ui.slot({
 スロットは、リアクティブな `name`、`sessionID`、`width`、`presentation`、`focused` のプロパティと、`focus`、`close`、`toggleFullscreen` のアクションを受け取ります。ホストは狭いターミナルでは全画面を維持し、サイドパネルの余地ができるまで `toggleFullscreen` は効果がありません。
 
 ```tsx
-import type { PanelInput } from "@opencode/plugin/tui/context"
-import { usePlugin } from "@opencode/plugin/tui"
+import type { PanelInput } from "@openplan/plugin/tui/context"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function ReviewPanel(props: { panel: PanelInput }) {
   const context = usePlugin()
@@ -608,7 +608,7 @@ TUI プラグインは `./tui` で公開します。プラグインが JSX を�
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-plugin",
+  "name": "openplan-acme-plugin",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -628,7 +628,7 @@ TUI プラグインは `./tui` で公開します。プラグインが JSX を�
 自動読み込みのために、[サーバー部分](/build/plugins/server)または [GUI 部分](/build/plugins/gui)の隣で `./tui` をエクスポートします。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "acme.server",
@@ -640,6 +640,6 @@ TUI 専用のパッケージは、リモートサーバーに対しても有効�
 
 ```json title="cli.json"
 {
-  "plugins": ["opencode-acme-plugin"]
+  "plugins": ["openplan-acme-plugin"]
 }
 ```

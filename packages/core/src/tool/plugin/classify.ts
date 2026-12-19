@@ -1,7 +1,7 @@
 export * as ClassifyTool from "./classify.js"
 
-import { ToolFailure } from "@opencode/ai/effect"
-import type { Context } from "@opencode/plugin/effect/plugin"
+import { ToolFailure } from "@openplan/ai/effect"
+import type { Context } from "@openplan/plugin/effect/plugin"
 import {
   ChoiceAnswer,
   ChoiceQuestion,
@@ -14,8 +14,8 @@ import {
   PredicateQuestion,
   ScoreAnswer,
   ScoreQuestion,
-} from "@opencode/schema/generate"
-import { Model } from "@opencode/schema/model"
+} from "@openplan/schema/generate"
+import { Model } from "@openplan/schema/model"
 import { Effect, Schema, SchemaGetter, Stream, Struct } from "effect"
 import { toolFailure, withoutDescriptions } from "../runtime.js"
 import { SessionSchema } from "../../session/schema.js"
@@ -97,7 +97,7 @@ export const Output = Schema.Record(
   ),
 )
 export const Plugin = {
-  id: "opencode.tool.classify",
+  id: "openplan.tool.classify",
   effect: Effect.fn("ClassifyTool.Plugin")(function* (ctx: Context) {
     const available = ctx.model.list({ types: ["decision"] }).pipe(Effect.map((response) => response.data))
 

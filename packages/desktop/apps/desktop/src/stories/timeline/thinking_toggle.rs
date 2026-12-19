@@ -5,7 +5,7 @@
 //! opening and closing at the timeline's pinned end. Recorded headless with
 //! `--playground 'Timeline/Thinking toggle' --stage-only --video out.mp4`.
 
-use opencode_kit::model::{Assistant, Message, Notice, NoticeKind, Part, ToolPayload, ToolStatus};
+use openplan_kit::model::{Assistant, Message, Notice, NoticeKind, Part, ToolPayload, ToolStatus};
 use rune::{Play, Tx};
 use serde_json::json;
 use session_view::TimelineHost;

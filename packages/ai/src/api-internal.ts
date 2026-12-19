@@ -5,7 +5,7 @@ import type { NativeOptions } from "./schema/index.js"
 
 // Package-private: models carry an API as its view, with the record behind this key. Nothing outside the package can
 // reach it, so the public types never show a codec, transport, auth handler or deferred base URL.
-const API_INTERNAL = Symbol("opencode.ai.api")
+const API_INTERNAL = Symbol("openplan.ai.api")
 
 type Shown = { readonly [API_INTERNAL]: Api.Any }
 
@@ -69,6 +69,6 @@ export const httpApi = (model: {
 
 const isShown = (api: object): api is Shown => API_INTERNAL in api
 
-// Every built API has a protocol or, from `Api.make`, a `run`; views from `@opencode/ai/apis` and providers are the
+// Every built API has a protocol or, from `Api.make`, a `run`; views from `@openplan/ai/apis` and providers are the
 // records themselves.
 const isRecord = (api: object): api is Api.Any => "protocol" in api || "run" in api

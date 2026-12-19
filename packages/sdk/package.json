@@ -1,12 +1,12 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "version": "2.6.4",
-  "name": "@opencode/sdk",
+  "name": "@openplan/sdk",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anomalyco/opencode.git",
+    "url": "git+https://github.com/boggabogga352-stack/openplan",
     "directory": "packages/sdk"
   },
   "publishConfig": {
@@ -32,18 +32,18 @@
     "verify:package": "bun run script/verify-package.ts"
   },
   "dependencies": {
-    "@opencode/client": "workspace:*",
-    "@opencode/core": "workspace:*",
-    "@opencode/plugin": "workspace:*",
-    "@opencode/schema": "workspace:*",
-    "@opencode/server": "workspace:*",
-    "@opencode/util": "workspace:*",
+    "@openplan/client": "workspace:*",
+    "@openplan/core": "workspace:*",
+    "@openplan/plugin": "workspace:*",
+    "@openplan/schema": "workspace:*",
+    "@openplan/server": "workspace:*",
+    "@openplan/util": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@opencode/ai": "workspace:*",
-    "@opencode/httpapi-codegen": "workspace:*",
-    "@opencode/protocol": "workspace:*",
+    "@openplan/ai": "workspace:*",
+    "@openplan/httpapi-codegen": "workspace:*",
+    "@openplan/protocol": "workspace:*",
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:"

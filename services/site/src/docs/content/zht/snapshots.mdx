@@ -8,7 +8,7 @@ description: "使用 /undo 與 /redo 復原與重做最近的對話和檔案變�
 
 ## 工作流程
 
-看到想修改的回應後，執行 `/undo`。OpenCode 會先暫存這次復原操作，還原受影響的檔案，並把移除的提示詞放回輸入框，讓你編輯。
+看到想修改的回應後，執行 `/undo`。OpenPlan 會先暫存這次復原操作，還原受影響的檔案，並把移除的提示詞放回輸入框，讓你編輯。
 
 ```text
 /undo
@@ -34,7 +34,7 @@ Add validation without changing the public API.
 
 ## 擷取
 
-對於每個模型步驟，OpenCode 會嘗試在模型呼叫前立即建立快照，並在步驟達到
+對於每個模型步驟，OpenPlan 會嘗試在模型呼叫前立即建立快照，並在步驟達到
 記錄的成功或失敗時再建立一個。助理訊息會記錄這些快照之間變更了哪些路徑。
 
 ```text
@@ -82,7 +82,7 @@ git diff
 
 ## 儲存
 
-OpenCode 會將快照存放在其資料目錄下一個獨立的內部 Git 物件資料庫中。
+OpenPlan 會將快照存放在其資料目錄下一個獨立的內部 Git 物件資料庫中。
 快照擷取不會建立提交、移動分支，也不會刻意變更儲存庫的索引。
 
 ```sh
@@ -90,7 +90,7 @@ OpenCode 會將快照存放在其資料目錄下一個獨立的內部 Git 物件
 git status --short
 ```
 
-快照物件可能包含受追蹤與合格未追蹤檔案的完整內容。請將 OpenCode 資料
+快照物件可能包含受追蹤與合格未追蹤檔案的完整內容。請將 OpenPlan 資料
 目錄視為敏感的本機資料。
 
 ## 設定
@@ -98,9 +98,9 @@ git status --short
 快照預設為啟用。在[設定](/config#snapshots)中將 `snapshots` 設為 `false`，即可停止之後的
 檔案系統擷取。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "snapshots": false,
 }
 ```
@@ -115,7 +115,7 @@ git status --short
   檔案。還原快照不會逆轉這些影響。
 - 中斷或失敗的工作可能在擷取失敗或沒有可用快照配對時留下變更。
 - 還原受影響的路徑會覆寫其目前內容。取消暫存的復原操作也可能覆寫之後的編輯。
-- 工作階段執行時，OpenCode 會拒絕復原操作，但外部編輯器與指令仍可能在擷取與還原之間變更
+- 工作階段執行時，OpenPlan 會拒絕復原操作，但外部編輯器與指令仍可能在擷取與還原之間變更
   worktree。
 - 確認復原後，訊息會從目前的對話畫面移除，但不會從持久的工作階段記錄或既有
   快照儲存中移除。這不是安全抹除。

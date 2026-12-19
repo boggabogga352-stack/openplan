@@ -1,11 +1,11 @@
 //! Editing a queued prompt in the composer, as Desktop's queue does (`queue.ts:70-121, 430-479`,
 //! `composer/model.ts:540-560`, `editor/interaction.ts:535-540`, `editor/editor.tsx:358-362`).
 
-use opencode_kit::client::rewrite::{edited_admission, is_composer_file, queued_text};
-use opencode_kit::client::{PathAttachment, Prompt, message_id};
-use opencode_kit::model::{self, Attachment, Delivery, PromptComment};
-use opencode_runtime::ContextFile;
-use opencode_ui::prompt_history::Entry;
+use openplan_kit::client::rewrite::{edited_admission, is_composer_file, queued_text};
+use openplan_kit::client::{PathAttachment, Prompt, message_id};
+use openplan_kit::model::{self, Attachment, Delivery, PromptComment};
+use openplan_runtime::ContextFile;
+use openplan_ui::prompt_history::Entry;
 use rune::{Key, KeyEvent, Tx};
 
 use super::QueueHost;
@@ -92,8 +92,8 @@ pub fn edit_queued(host: &mut dyn QueueHost, session: &str, id: &str) -> bool {
     }
     if host.has_pending_draft_blobs(session) {
         host.toast_say(
-            opencode_i18n::t!("rune.send.loadingAttachments.title").into(),
-            opencode_i18n::t!("rune.send.loadingAttachments.description").into(),
+            openplan_i18n::t!("rune.send.loadingAttachments.title").into(),
+            openplan_i18n::t!("rune.send.loadingAttachments.description").into(),
         );
         return false;
     }
@@ -116,7 +116,7 @@ pub fn edit_queued(host: &mut dyn QueueHost, session: &str, id: &str) -> bool {
                 let att_key = match by_key.get(&dedupe_key) {
                     Some(existing) => existing.clone(),
                     None => {
-                        let k = opencode_kit::prompt::inline_attachment_key(&att);
+                        let k = openplan_kit::prompt::inline_attachment_key(&att);
                         by_key.insert(dedupe_key, k.clone());
                         files.push(att);
                         k
@@ -124,8 +124,8 @@ pub fn edit_queued(host: &mut dyn QueueHost, session: &str, id: &str) -> bool {
                 };
                 if let (Some(start), Some(end)) = (f["mention"]["start"].as_u64(), f["mention"]["end"].as_u64())
                     && let (Some(a), Some(b)) = (
-                        opencode_kit::mention::utf16_to_byte(&text, start as usize),
-                        opencode_kit::mention::utf16_to_byte(&text, end as usize),
+                        openplan_kit::mention::utf16_to_byte(&text, start as usize),
+                        openplan_kit::mention::utf16_to_byte(&text, end as usize),
                     )
                     && a < b
                     && f["mention"]["text"].as_str().is_none_or(|t| t == &text[a..b])
@@ -133,13 +133,13 @@ pub fn edit_queued(host: &mut dyn QueueHost, session: &str, id: &str) -> bool {
                     pills.push((a..b, format!("attachment:{att_key}")));
                 }
             }
-            let paths = opencode_kit::mention::path_attachments(&payload["metadata"]).unwrap_or_default();
+            let paths = openplan_kit::mention::path_attachments(&payload["metadata"]).unwrap_or_default();
             for path_att in &paths {
-                let att_key = opencode_kit::prompt::path_attachment_key(&path_att.path);
+                let att_key = openplan_kit::prompt::path_attachment_key(&path_att.path);
                 for m in &path_att.mentions {
                     if let (Some(a), Some(b)) = (
-                        opencode_kit::mention::utf16_to_byte(&text, m.start),
-                        opencode_kit::mention::utf16_to_byte(&text, m.end),
+                        openplan_kit::mention::utf16_to_byte(&text, m.start),
+                        openplan_kit::mention::utf16_to_byte(&text, m.end),
                     ) && a < b
                         && text.get(a..b) == Some(m.text.as_str())
                     {
@@ -153,7 +153,7 @@ pub fn edit_queued(host: &mut dyn QueueHost, session: &str, id: &str) -> bool {
         None => {
             let files = model::user_files(id);
             let files = if files.is_empty() { item.files.clone() } else { files.to_vec() };
-            let paths = opencode_kit::mention::user_path_attachments(id).to_vec();
+            let paths = openplan_kit::mention::user_path_attachments(id).to_vec();
             Draft { caret: item.text.len(), entry: Entry { text: item.text.clone(), pills: Vec::new() }, files, paths, ..Default::default() }
         }
     };
@@ -191,13 +191,13 @@ pub fn confirm_edit(host: &mut dyn QueueHost, alternate: bool) -> ConfirmedEdit 
     for r in &mut refs {
         r.mentions = wire
             .attachment_mentions
-            .get(&opencode_kit::prompt::path_attachment_key(&r.path))
+            .get(&openplan_kit::prompt::path_attachment_key(&r.path))
             .cloned()
             .unwrap_or_default();
     }
-    let inline = opencode_kit::prompt::attachment_inputs_with_mentions(host.composer_files(), &wire.attachment_mentions);
+    let inline = openplan_kit::prompt::attachment_inputs_with_mentions(host.composer_files(), &wire.attachment_mentions);
     let prompt = Prompt {
-        text: opencode_kit::prompt::path_lines(&wire.text, &refs),
+        text: openplan_kit::prompt::path_lines(&wire.text, &refs),
         files: wire.files.into_iter().chain(inline).collect(),
         agents: wire.agents,
         skills: wire.skills,
@@ -345,7 +345,7 @@ fn put_draft(host: &mut dyn QueueHost, draft: Draft, focus: bool) {
     host.set_composer_attachments(draft.files, draft.paths);
     host.set_composer_context(draft.context);
     host.set_composer_quotes(draft.quotes);
-    if focus && !opencode_ui::style::touch_controls() {
+    if focus && !openplan_ui::style::touch_controls() {
         host.composer_mut().focused = true;
     }
 }
@@ -398,7 +398,7 @@ pub(super) fn apply_draft_effect(host: &mut dyn QueueHost, session: &str, effect
             let composer = host.composer_mut();
             composer.replace_text(merged);
             composer.set_caret(caret);
-            if !opencode_ui::style::touch_controls() {
+            if !openplan_ui::style::touch_controls() {
                 composer.focused = true;
             }
             host.extend_composer_attachments(files, paths);

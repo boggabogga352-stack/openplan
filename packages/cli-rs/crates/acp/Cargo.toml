@@ -1,5 +1,5 @@
 [package]
-name = "opencode-acp"
+name = "openplan-acp"
 description = "The ACP agent (C.11)."
 version.workspace = true
 edition.workspace = true
@@ -14,9 +14,9 @@ base64.workspace = true
 futures-util.workspace = true
 indexmap.workspace = true
 log = { workspace = true, features = ["kv"] }
-opencode-api.workspace = true
-opencode-service.workspace = true
-opencode-util.workspace = true
+openplan-api.workspace = true
+openplan-service.workspace = true
+openplan-util.workspace = true
 percent-encoding.workspace = true
 regex.workspace = true
 serde.workspace = true

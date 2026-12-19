@@ -1,11 +1,11 @@
 //! `Server.RequestAsync` dispatch: routes a request to the target server and settles the
 //! promise with the normalized response.
 
-use opencode_kit::client::Server;
-use opencode_kit::model::ModelRef;
-use opencode_plugin_runtime::bindings::EncodeData as _;
-use opencode_plugin_runtime::js::{Completer, Data, JsError, JsResult, encode_uri, json_to_data, map};
-use opencode_plugin_spec as spec;
+use openplan_kit::client::Server;
+use openplan_kit::model::ModelRef;
+use openplan_plugin_runtime::bindings::EncodeData as _;
+use openplan_plugin_runtime::js::{Completer, Data, JsError, JsResult, encode_uri, json_to_data, map};
+use openplan_plugin_spec as spec;
 
 use super::ServerReqParams;
 use super::super::fs_net_adapter::{fs_net_env, with_host_opt};
@@ -50,7 +50,7 @@ pub(super) fn dispatch_server_response(
             let clean = stripped.unwrap_or(path);
             match host.live_server_for_target(&target) {
                 Some(srv) => {
-                    opencode_plugin_runtime::tasks::run_async(async move {
+                    openplan_plugin_runtime::tasks::run_async(async move {
                         finish_server_request(
                             &srv, &method, &clean, body, &params, done, None, None,
                         )
@@ -72,7 +72,7 @@ pub(super) fn dispatch_server_response(
         let stripped = path.strip_prefix("local:").map(str::to_owned);
         match (stripped, own) {
             (Some(local), Some(own)) => {
-                opencode_plugin_runtime::tasks::run_async(async move {
+                openplan_plugin_runtime::tasks::run_async(async move {
                     finish_server_request(
                         &own, &method, &local, body, &params, done, None, None,
                     )
@@ -112,7 +112,7 @@ pub(super) fn dispatch_server_response(
                                 return;
                             }
                         };
-                        opencode_plugin_runtime::tasks::run_async(async move {
+                        openplan_plugin_runtime::tasks::run_async(async move {
                             finish_server_request(
                                 &srv, &method, &path, body, &params, done, None, choice,
                             )
@@ -123,8 +123,8 @@ pub(super) fn dispatch_server_response(
                 }
                 let goal_probe = (is_builtin_goal
                     && normalize_method(&method) == "POST"
-                    && (path == "/api/rpc/opencode.goal/get"
-                        || path.starts_with("/api/rpc/opencode.goal/get?")))
+                    && (path == "/api/rpc/openplan.goal/get"
+                        || path.starts_with("/api/rpc/openplan.goal/get?")))
                 .then(|| {
                     let sid = body
                         .as_ref()?
@@ -139,7 +139,7 @@ pub(super) fn dispatch_server_response(
                     Some((srv_id, sid, epoch, queue))
                 })
                 .flatten();
-                opencode_plugin_runtime::tasks::run_async(async move {
+                openplan_plugin_runtime::tasks::run_async(async move {
                     finish_server_request(
                         &srv, &method, &path, body, &params, done, goal_probe, None,
                     )
@@ -271,7 +271,7 @@ async fn finish_server_request(
         let answer = srv
             .get_text_ready(path)
             .await
-            .map(|text| (opencode_kit::json::from_str::<serde_json::Value>(&text).ok(), text))
+            .map(|text| (openplan_kit::json::from_str::<serde_json::Value>(&text).ok(), text))
             .map_err(|e| e.to_string());
         done.complete(match answer {
             Ok((json, text)) => map([

@@ -1,33 +1,33 @@
 import { describe, expect, spyOn } from "bun:test"
-import { SessionContextUsage as SessionContextUsageSchema } from "@opencode/schema/session-context-usage"
-import { Agent } from "@opencode/core/agent"
-import { Database } from "@opencode/core/database/database"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Instructions } from "@opencode/core/instructions/index"
-import { Location } from "@opencode/core/location"
-import { Project } from "@opencode/core/project"
-import { ProjectTable } from "@opencode/core/project/sql"
-import { AbsolutePath } from "@opencode/core/schema"
-import { BlobStore } from "@opencode/core/blob-store"
-import { SessionBlob } from "@opencode/core/session/blob"
-import { BlobV2Table } from "@opencode/core/blob-store/sql"
-import { SessionCompaction } from "@opencode/core/session/compaction"
-import { SessionContext } from "@opencode/core/session/context"
-import { SessionContextUsage } from "@opencode/core/session/context-usage"
-import { routeSystemUpdate } from "@opencode/core/session/context-usage-classify"
-import { SessionMessage } from "@opencode/core/session/message"
-import { SessionSchema } from "@opencode/core/session/schema"
+import { SessionContextUsage as SessionContextUsageSchema } from "@openplan/schema/session-context-usage"
+import { Agent } from "@openplan/core/agent"
+import { Database } from "@openplan/core/database/database"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { Instructions } from "@openplan/core/instructions/index"
+import { Location } from "@openplan/core/location"
+import { Project } from "@openplan/core/project"
+import { ProjectTable } from "@openplan/core/project/sql"
+import { AbsolutePath } from "@openplan/core/schema"
+import { BlobStore } from "@openplan/core/blob-store"
+import { SessionBlob } from "@openplan/core/session/blob"
+import { BlobV2Table } from "@openplan/core/blob-store/sql"
+import { SessionCompaction } from "@openplan/core/session/compaction"
+import { SessionContext } from "@openplan/core/session/context"
+import { SessionContextUsage } from "@openplan/core/session/context-usage"
+import { routeSystemUpdate } from "@openplan/core/session/context-usage-classify"
+import { SessionMessage } from "@openplan/core/session/message"
+import { SessionSchema } from "@openplan/core/session/schema"
 import {
   BlobRefTable,
   InstructionBlobTable,
   InstructionStateTable,
   SessionMessageTable,
   SessionTable,
-} from "@opencode/core/session/sql"
-import { SessionStored } from "@opencode/core/session/stored"
-import type { Tool } from "@opencode/core/tool"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Global } from "@opencode/util/global"
+} from "@openplan/core/session/sql"
+import { SessionStored } from "@openplan/core/session/stored"
+import type { Tool } from "@openplan/core/tool"
+import { LayerNode } from "@openplan/util/effect/layer-node"
+import { Global } from "@openplan/util/global"
 import { DateTime, Effect, Layer, Schema } from "effect"
 import { testEffect } from "./lib/effect"
 
@@ -41,7 +41,7 @@ const t0 = 1_700_000_000_000
 const claudeRef = { providerID: "anthropic", id: "claude-sonnet-4" }
 const mockGlobal = Layer.succeed(Global.Service, {
   home: "/home/dev",
-  config: "/home/dev/.config/opencode",
+  config: "/home/dev/.config/openplan",
 } as Global.Interface)
 
 const seedSession = (db: Database.Interface["db"], id: SessionSchema.ID) =>
@@ -126,7 +126,7 @@ describe("SessionContextUsage", () => {
 
         // Cold persisted instruction baseline with global + local AGENTS.md files + codemode catalog
         const instFiles = [
-          { path: "/home/dev/.config/opencode/AGENTS.md", content: "Global rules: be concise." },
+          { path: "/home/dev/.config/openplan/AGENTS.md", content: "Global rules: be concise." },
           { path: "/project/AGENTS.md", content: "Local rules: keep PRs small." },
         ]
         const hInst = Instructions.hash(instFiles)
@@ -394,7 +394,7 @@ describe("SessionContextUsage", () => {
           key: Instructions.Key.make("core/instructions"),
           codec: Schema.toCodecJson(Schema.String),
           read: Effect.succeed(
-            "Instructions from: /home/dev/.config/opencode/AGENTS.md\nGlobal\n\nInstructions from: /project/AGENTS.md\nLocal",
+            "Instructions from: /home/dev/.config/openplan/AGENTS.md\nGlobal\n\nInstructions from: /project/AGENTS.md\nLocal",
           ),
           render: { initial: (v) => v, changed: (_p, v) => v },
         })

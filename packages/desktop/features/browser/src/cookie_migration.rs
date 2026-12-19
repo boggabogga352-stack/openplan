@@ -2,7 +2,7 @@
 //!
 //! Lifecycle invariants:
 //! - Never runs on app launch and never spawns the CEF browser engine.
-//! - Claims migration atomically in `opencode.sqlite` (`plugin.browser/rune.electronCookiesMigrated`)
+//! - Claims migration atomically in `openplan.sqlite` (`plugin.browser/rune.electronCookiesMigrated`)
 //!   with stale-crash recovery so sibling windows opening simultaneously can never race.
 //! - Runs lazily once the CEF browser engine first reaches `Ready` with cookie support AND Rune's
 //!   live CEF profile confirms `0` non-probe cookies (engine errors defer cleanly without assuming
@@ -70,7 +70,7 @@ fn classify_marker(raw: Option<&str>, now_ms: i64, current_pid: u32, build_versi
     let pid = val.get("pid").and_then(|v| v.as_u64()).and_then(|v| u32::try_from(v).ok());
     let at = val.get("at").and_then(|v| v.as_i64()).unwrap_or(0);
     if pid == Some(current_pid) { return MarkerStatus::InProgressOther; }
-    if opencode_storage::holds_profile() == Some(true) || now_ms.saturating_sub(at) >= CLAIM_STALE_MS {
+    if openplan_storage::holds_profile() == Some(true) || now_ms.saturating_sub(at) >= CLAIM_STALE_MS {
         MarkerStatus::Claimable
     } else {
         MarkerStatus::InProgressOther
@@ -142,7 +142,7 @@ pub(super) enum State {
     Sending(Box<SendingState>),
     /// Transiently deferred for this run (e.g. another window holds claim, engine error/lost).
     Deferred,
-    /// Permanently settled (terminal marker already existed or was persisted to `opencode.sqlite`).
+    /// Permanently settled (terminal marker already existed or was persisted to `openplan.sqlite`).
     Settled,
 }
 
@@ -488,7 +488,7 @@ pub(super) fn preempt_electron_cookie_migration(app: &mut dyn BrowserSurfaceHost
     }
     let persist_marker = app.persists()
         && app.storage_on_disk()
-        && opencode_platform::storage::is_ready()
+        && openplan_platform::storage::is_ready()
         && !is_marker_settled(app.storage_text(MARKER_NAMESPACE, MARKER_KEY).as_deref(), app.build_version());
     let effects = step(
         &mut app.browser_mut().cookies.migration,
@@ -516,28 +516,28 @@ pub(super) fn pump_electron_cookie_migration(app: &mut dyn BrowserSurfaceHost, c
 
     // 1. Trigger once lazily when the engine is already live & ready and storage is hydrated.
     if matches!(app.browser_untracked().cookies.migration, State::Idle) {
-        if !connected || !ready || !opencode_platform::storage::is_ready() {
+        if !connected || !ready || !openplan_platform::storage::is_ready() {
             return false;
         }
         let pane = app.browser_untracked();
         if !engine_up(&pane.host) || pane.cookies.import.is_some() || pane.cookies.clear.is_some() {
             return false;
         }
-        let now_ms = opencode_platform::wall_ms();
+        let now_ms = openplan_platform::wall_ms();
         let current_pid = std::process::id();
         let build_version = app.build_version();
         let claim = build_claim_payload(now_ms);
         let event = match app.storage_try_claim(MARKER_NAMESPACE, MARKER_KEY, claim.clone(), Box::new(move |existing| {
             classify_marker(existing, now_ms, current_pid, build_version) == MarkerStatus::Claimable
         })) {
-            opencode_storage::StateClaim::Claimed => Event::ClaimWon { claim },
-            opencode_storage::StateClaim::Rejected(existing) => {
+            openplan_storage::StateClaim::Claimed => Event::ClaimWon { claim },
+            openplan_storage::StateClaim::Rejected(existing) => {
                 match classify_marker(existing.as_deref(), now_ms, current_pid, build_version) {
                     MarkerStatus::Settled => Event::MarkerPresent,
                     MarkerStatus::InProgressOther | MarkerStatus::Claimable => Event::ClaimBusy,
                 }
             }
-            opencode_storage::StateClaim::Unavailable => return false,
+            openplan_storage::StateClaim::Unavailable => return false,
         };
         let effects = step(&mut app.browser_mut().cookies.migration, event);
         changed |= apply_migration_effects(app, effects, now);
@@ -681,7 +681,7 @@ fn apply_migration_effects(app: &mut dyn BrowserSurfaceHost, effects: Vec<Effect
                 let filled = slot.clone();
                 let waker = app.raw_waker();
                 let official_dirs = app.official_dirs();
-                let now_secs = (opencode_platform::wall_ms() as f64) / 1000.0;
+                let now_secs = (openplan_platform::wall_ms() as f64) / 1000.0;
                 let spawned = std::thread::Builder::new()
                     .name("browser-electron-cookie-migrate".into())
                     .spawn(move || {
@@ -746,7 +746,7 @@ fn apply_migration_effects(app: &mut dyn BrowserSurfaceHost, effects: Vec<Effect
                     "protected": protected,
                     "skipped": skipped,
                     "app_version": app.build_version(),
-                    "at": opencode_platform::wall_ms(),
+                    "at": openplan_platform::wall_ms(),
                 });
                 if let Some(code) = os_status { payload["os_status"] = serde_json::json!(code); }
                 if let Some(stage) = stage { payload["stage"] = serde_json::json!(stage); }

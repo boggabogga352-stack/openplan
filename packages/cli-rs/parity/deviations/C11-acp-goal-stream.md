@@ -5,8 +5,8 @@
 decode fails that stream: the adapter logs "ACP goal event stream failed" and sends no goal update for any session
 until the agent restarts. Renames and model and agent selections keep arriving on their own stream.
 
-**Rust.** `opencode-native acp` reads goal changes from the one event stream it also uses for renames, selections
-and shutdowns (`Sessions::follow` in `crates/acp/src/sessions.rs`). An `rpc.opencode.goal.changed` event with no
+**Rust.** `openplan-native acp` reads goal changes from the one event stream it also uses for renames, selections
+and shutdowns (`Sessions::follow` in `crates/acp/src/sessions.rs`). An `rpc.openplan.goal.changed` event with no
 string `sessionID`, or with a goal that is neither an object nor `null`, is dropped (`goal_update`), and the stream
 goes on. Later goal changes still reach the client. A well-formed event sends the same `session_info_update` as TS.
 

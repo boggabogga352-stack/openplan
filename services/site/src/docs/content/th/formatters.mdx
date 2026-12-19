@@ -1,26 +1,26 @@
 ---
 title: "ฟอร์แมตเตอร์"
-description: "จัดรูปแบบไฟล์หลัง OpenCode แก้ไข ด้วยฟอร์แมตเตอร์ในตัวเช่น Prettier, Biome, gofmt และ Ruff หรือคำสั่งของคุณเอง"
+description: "จัดรูปแบบไฟล์หลัง OpenPlan แก้ไข ด้วยฟอร์แมตเตอร์ในตัวเช่น Prettier, Biome, gofmt และ Ruff หรือคำสั่งของคุณเอง"
 ---
 
-OpenCode จัดรูปแบบไฟล์หลังเครื่องมือ `write`, `edit` หรือ `patch` เปลี่ยนไฟล์ได้
+OpenPlan จัดรูปแบบไฟล์หลังเครื่องมือ `write`, `edit` หรือ `patch` เปลี่ยนไฟล์ได้
 ฟอร์แมตเตอร์ปิดโดยค่าเริ่มต้น จึงต้องเปิดในการกำหนดค่าของคุณ
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
 
 ## เปิดใช้งาน
 
-ตั้ง `formatter` เป็น `true` เพื่อเปิดฟอร์แมตเตอร์ในตัวทั้งหมด OpenCode รัน
+ตั้ง `formatter` เป็น `true` เพื่อเปิดฟอร์แมตเตอร์ในตัวทั้งหมด OpenPlan รัน
 ฟอร์แมตเตอร์ในตัวเฉพาะเมื่อไฟล์ปฏิบัติการและข้อกำหนดเฉพาะโปรเจกต์พร้อมใช้งาน
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
@@ -28,16 +28,16 @@ OpenCode จัดรูปแบบไฟล์หลังเครื่อ�
 ออบเจกต์ก็เปิดฟอร์แมตเตอร์ในตัวและให้คุณแทนที่หรือเพิ่มฟอร์แมตเตอร์กำหนดเองได้
 ออบเจกต์ว่างจะคงการตั้งค่าฟอร์แมตเตอร์ที่สืบทอดมา ส่วน `true` จะรีเซ็ตเป็นค่าในตัว
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {},
 }
 ```
 
 ## ฟอร์แมตเตอร์ในตัว
 
-OpenCode มีฟอร์แมตเตอร์ในตัวตามรายการด้านล่าง ส่วนใหญ่จะทำงานได้เมื่อมีคำสั่งที่ระบุ ฟอร์แมตเตอร์ที่มีเงื่อนไขตรวจหาเพิ่มเติมจะระบุไว้ในตาราง
+OpenPlan มีฟอร์แมตเตอร์ในตัวตามรายการด้านล่าง ส่วนใหญ่จะทำงานได้เมื่อมีคำสั่งที่ระบุ ฟอร์แมตเตอร์ที่มีเงื่อนไขตรวจหาเพิ่มเติมจะระบุไว้ในตาราง
 
 | ฟอร์แมตเตอร์ | นามสกุลไฟล์ | สิ่งที่ต้องมี |
 | --- | --- | --- |
@@ -68,10 +68,10 @@ OpenCode มีฟอร์แมตเตอร์ในตัวตามร�
 | `cljfmt` | `.clj`, `.cljs`, `.cljc`, `.edn` | คำสั่ง `cljfmt` |
 | `dfmt` | `.d` | คำสั่ง `dfmt` |
 
-ตัวอย่างเช่น การเปิดฟอร์แมตเตอร์ในตัวทำให้ OpenCode ค้นพบและรันแพ็กเกจ Prettier
+ตัวอย่างเช่น การเปิดฟอร์แมตเตอร์ในตัวทำให้ OpenPlan ค้นพบและรันแพ็กเกจ Prettier
 ภายในโปรเจกต์สำหรับไฟล์ที่ตรงกัน
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": true,
 }
@@ -81,9 +81,9 @@ OpenCode มีฟอร์แมตเตอร์ในตัวตามร�
 
 เพิ่มรายการโดยระบุชื่อฟอร์แมตเตอร์ที่ต้องการแก้ไขหรือสร้างขึ้นเอง สำหรับฟอร์แมตเตอร์ที่สร้างขึ้นเอง ต้องระบุทั้ง `command` และ `extensions` จึงจะใช้งานได้
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {
     "prettier": {
       "environment": {
@@ -109,7 +109,7 @@ OpenCode มีฟอร์แมตเตอร์ในตัวตามร�
 ทุกฟิลด์เป็นทางเลือก รายการที่มีอยู่ในตัวจะสืบทอดค่าที่ไม่ระบุ ส่วนรายการใหม่ที่ไม่มีคำสั่ง
 หรือนามสกุลไฟล์จะทำงานไม่ได้
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {
@@ -121,10 +121,10 @@ OpenCode มีฟอร์แมตเตอร์ในตัวตามร�
 
 ## คำสั่ง
 
-`command` เป็นอาร์เรย์อาร์กิวเมนต์ ไม่ใช่สตริงคำสั่ง shell OpenCode แทนที่
+`command` เป็นอาร์เรย์อาร์กิวเมนต์ ไม่ใช่สตริงคำสั่ง shell OpenPlan แทนที่
 `$FILE` ด้วยพาธสัมบูรณ์ของไฟล์และรันคำสั่งจากไดเรกทอรีโปรเจกต์ที่ใช้งาน
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "custom": {
@@ -137,11 +137,11 @@ OpenCode มีฟอร์แมตเตอร์ในตัวตามร�
 
 ## การจับคู่
 
-OpenCode เปรียบเทียบนามสกุลไฟล์สุดท้ายของไฟล์กับ `extensions` การจับคู่
+OpenPlan เปรียบเทียบนามสกุลไฟล์สุดท้ายของไฟล์กับ `extensions` การจับคู่
 แยกตัวพิมพ์เล็กใหญ่ และรายการแบบผสมอย่าง `.part.md` ไม่ตรงกับ
 `notes.part.md` เพราะนามสกุลสุดท้ายคือ `.md`
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "markdown": {
@@ -152,11 +152,11 @@ OpenCode เปรียบเทียบนามสกุลไฟล์ส�
 }
 ```
 
-หากมีฟอร์แมตเตอร์หลายตัวตรงกับไฟล์ OpenCode จะลองตามลำดับที่ลงทะเบียนและหยุดเมื่อคำสั่งแรกทำงานสำเร็จ
+หากมีฟอร์แมตเตอร์หลายตัวตรงกับไฟล์ OpenPlan จะลองตามลำดับที่ลงทะเบียนและหยุดเมื่อคำสั่งแรกทำงานสำเร็จ
 ฟอร์แมตเตอร์ในตัวใช้ลำดับเดิม ส่วนฟอร์แมตเตอร์ที่กำหนดเองจะตามมาตามลำดับในออบเจกต์
-หากคำสั่งจบโดยไม่สำเร็จ OpenCode จะบันทึกข้อผิดพลาดและลองฟอร์แมตเตอร์ตัวถัดไปที่ตรงกับไฟล์
+หากคำสั่งจบโดยไม่สำเร็จ OpenPlan จะบันทึกข้อผิดพลาดและลองฟอร์แมตเตอร์ตัวถัดไปที่ตรงกับไฟล์
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "preferred": {
@@ -176,9 +176,9 @@ OpenCode เปรียบเทียบนามสกุลไฟล์ส�
 การจัดรูปแบบจะปิดเมื่อไม่มีไฟล์กำหนดค่าใดตั้ง `formatter` หากต้องการปิดการจัดรูปแบบ
 ที่ไฟล์ลำดับต่ำกว่าเปิดไว้ ให้ตั้งเป็น `false`
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": false,
 }
 ```
@@ -186,7 +186,7 @@ OpenCode เปรียบเทียบนามสกุลไฟล์ส�
 หากต้องการปิดฟอร์แมตเตอร์ในตัวหนึ่งตัวโดยที่ตัวอื่นยังเปิด ให้ทำเครื่องหมายรายการที่มีชื่อนั้น
 ว่าปิดใช้งาน
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {

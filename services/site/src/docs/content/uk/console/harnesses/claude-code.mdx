@@ -9,12 +9,12 @@ Claude Code працює через API Anthropic Messages. Підключіть
 
 <Callout>
   [Console CLI](/console/harnesses#console-cli) налаштовує Claude Code однією командою, включно з політиками,
-  MCP-серверами, навичками та інструкціями робочого простору. Виконайте `npx @opencode/console setup claude-code`.
+  MCP-серверами, навичками та інструкціями робочого простору. Виконайте `npx @openplan/console setup claude-code`.
   Кроки нижче показують ручне налаштування.
 </Callout>
 
 ```bash
-export ANTHROPIC_BASE_URL="https://opencode.ai/inference/anthropic"
+export ANTHROPIC_BASE_URL="https://openplan.ai/inference/anthropic"
 export ANTHROPIC_AUTH_TOKEN="oc_sk_..."
 claude --model claude-sonnet-5-5
 ```
@@ -29,7 +29,7 @@ claude --model claude-sonnet-5-5
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
@@ -53,7 +53,7 @@ Claude Code додає `/v1/messages` до базової URL-адреси, то
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/go/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/go/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "minimax-m3",
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-5-5"
@@ -75,7 +75,7 @@ claude --model gpt-6.1-sol
 Додайте сервер [Console MCP](/console/harnesses#console-mcp) для всіх ваших проєктів.
 
 ```bash
-claude mcp add --transport http --scope user opencode-console https://opencode.ai/console/mcp
+claude mcp add --transport http --scope user openplan-console https://openplan.ai/console/mcp
 ```
 
-Виконайте `/mcp` у Claude Code, виберіть `opencode-console` і увійдіть через браузер.
+Виконайте `/mcp` у Claude Code, виберіть `openplan-console` і увійдіть через браузер.

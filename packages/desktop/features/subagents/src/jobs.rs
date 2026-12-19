@@ -1,7 +1,7 @@
 //! The server's running background jobs (`packages/app/src/session/requests/model.ts`,
-//! `packages/app/src/session/requests/background.ts`, anomalyco/opencode#64790, #64966).
+//! `packages/app/src/session/requests/background.ts`, anomalyco/openplan#64790, #64966).
 //!
-//! Uses `opencode_kit::model::JobTracker` per server scope so in-flight `experimental.job.updated`
+//! Uses `openplan_kit::model::JobTracker` per server scope so in-flight `experimental.job.updated`
 //! events merge over late HTTP list responses (`merge_job_list`), older servers returning
 //! 404/405/501 cache `JobLoadPhase::Unsupported` until reconnect, and multi-server switches never
 //! bleed jobs or capability state across servers.
@@ -9,7 +9,7 @@
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use opencode_kit::model::{
+use openplan_kit::model::{
     JobInfo, JobKind, JobListScope, JobProgress, JobStatus, JobTracker, JobTrackerEffect, JobTrackerEvent, Message, Part, ToolStatus,
     is_job_event, parse_job_updated,
 };
@@ -87,7 +87,7 @@ pub fn event(host: &mut dyn SubagentsHost, ty: &str, data: &Value) -> bool {
     }
     let Some(info) = parse_job_updated(data) else { return false };
     // The terminal job update may be the only evidence of exit after an abort.
-    let retired = !info.is_running() && matches!(&info.kind, opencode_kit::model::JobKind::Shell { shell_id, .. }
+    let retired = !info.is_running() && matches!(&info.kind, openplan_kit::model::JobKind::Shell { shell_id, .. }
         if crate::shells::retire(host, shell_id));
     let changes = tracker(host).map_or_else(|| info.is_running(), |t| t.would_change(&info));
     if !changes {
@@ -189,7 +189,7 @@ pub fn scripts(host: &dyn SubagentsHost, id: &str) -> Vec<Script> {
         named.insert(c.job_id.as_str(), c.label.as_deref());
     }
     // Every script runs as a job, so one still in the foreground only counts once its `execute`
-    // call has ended with the job's id (opencode#65303).
+    // call has ended with the job's id (openplan#65303).
     let mut out: Vec<Script> = running
         .into_iter()
         .filter(|j| named.contains_key(j.id.as_str()))
@@ -320,7 +320,7 @@ pub fn first_line(code: Option<&str>) -> Option<String> {
 
 /// Commands of running shells inside a foreground `execute` call's `metadata.toolCalls`
 /// (`executeShellCommands` in `requests/background.ts`).
-pub fn script_shell_commands(payload: &opencode_kit::model::ToolPayload) -> Vec<&str> {
+pub fn script_shell_commands(payload: &openplan_kit::model::ToolPayload) -> Vec<&str> {
     payload
         .summary()
         .execute()

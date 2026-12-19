@@ -25,7 +25,7 @@ pub(super) struct ListMarker<'a> {
 
 #[inline]
 pub(super) fn table_margin() -> [f32; 2] {
-    if opencode_ui::readability::table_look() == opencode_ui::readability::TableLook::LegacyTray {
+    if openplan_ui::readability::table_look() == openplan_ui::readability::TableLook::LegacyTray {
         [12.0, 16.0]
     } else {
         [16.0, 16.0]
@@ -33,7 +33,7 @@ pub(super) fn table_margin() -> [f32; 2] {
 }
 
 /// Top/bottom margins matching `rune-kit-core/src/markdown/style.rs:244-249` and
-/// `crates/opencode-ui/src/style.rs:438, 525`.
+/// `crates/openplan-ui/src/style.rs:438, 525`.
 #[inline]
 fn block_margins(kind: BlockKind, tbl: [f32; 2]) -> (f32, f32) {
     match kind {

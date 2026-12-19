@@ -12,13 +12,13 @@
 use std::path::PathBuf;
 use std::rc::Rc;
 
-use opencode_kit::async_task::BoxFuture;
-use opencode_kit::client::Server;
-use opencode_kit::model::ModelRef;
-use opencode_plugin_runtime::capabilities::{self, CapabilitySet};
-use opencode_plugin_runtime::js::{Completer, JsError, JsResult};
-use opencode_plugin_runtime::sources::Tier;
-use opencode_plugin_spec as spec;
+use openplan_kit::async_task::BoxFuture;
+use openplan_kit::client::Server;
+use openplan_kit::model::ModelRef;
+use openplan_plugin_runtime::capabilities::{self, CapabilitySet};
+use openplan_plugin_runtime::js::{Completer, JsError, JsResult};
+use openplan_plugin_runtime::sources::Tier;
+use openplan_plugin_spec as spec;
 use rune::{FileDialogOptions, Waker};
 
 /// Deferred UI-thread mutation scheduled onto the owning [`PluginFsNetHost`].
@@ -35,7 +35,7 @@ pub(super) type SwitchFailHook = Box<dyn FnOnce() + Send>;
 /// capability set on each invocation rather than at service registration time.
 pub(super) type RequireCap = Box<dyn Fn(spec::Capability, &str) -> JsResult<()>>;
 
-/// Opaque one-shot sink recording a settled `opencode.goal/get` probe into the host's dormant
+/// Opaque one-shot sink recording a settled `openplan.goal/get` probe into the host's dormant
 /// settlement queue without exposing desktop-only `event_wakes` types.
 pub(super) struct GoalSettlementSink(Box<dyn FnOnce(String, String, u64, bool) + Send>);
 

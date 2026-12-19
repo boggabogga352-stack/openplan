@@ -2,13 +2,13 @@
 
 use std::rc::Rc;
 
-use opencode_i18n::t;
-use opencode_kit::model::{AutomationAction, AutomationOutcome, AutomationStatus, AutomationTarget, AutomationTrigger};
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::widgets::button;
+use openplan_i18n::t;
+use openplan_kit::model::{AutomationAction, AutomationOutcome, AutomationStatus, AutomationTarget, AutomationTrigger};
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::widgets::button;
 use rune::{Direction, El, Tx, col, el, row, text};
 use rune_kit::{ButtonVariant, ControlSize};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 use serde_json::Value;
 
 use super::AutomationsHost;

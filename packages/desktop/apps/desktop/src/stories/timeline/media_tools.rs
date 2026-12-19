@@ -5,7 +5,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use opencode_kit::model::{Assistant, Message, Part, ToolPart, ToolPayload, ToolStatus};
+use openplan_kit::model::{Assistant, Message, Part, ToolPart, ToolPayload, ToolStatus};
 use rune::El;
 use serde_json::json;
 
@@ -13,9 +13,9 @@ use crate::App;
 use crate::palette::Pal;
 use crate::stories::{Story, frame, sid, stage};
 
-const IMAGE: &str = "C:\\Users\\you\\AppData\\Local\\Temp\\opencode\\session\\media\\sunburst.png";
-const CLIP: &str = "C:\\Users\\you\\AppData\\Local\\Temp\\opencode\\session\\media\\bay-time.mp4";
-const VOICE: &str = "C:\\Users\\you\\AppData\\Local\\Temp\\opencode\\session\\media\\intro-voice.wav";
+const IMAGE: &str = "C:\\Users\\you\\AppData\\Local\\Temp\\openplan\\session\\media\\sunburst.png";
+const CLIP: &str = "C:\\Users\\you\\AppData\\Local\\Temp\\openplan\\session\\media\\bay-time.mp4";
+const VOICE: &str = "C:\\Users\\you\\AppData\\Local\\Temp\\openplan\\session\\media\\intro-voice.wav";
 
 fn picture() -> &'static [u8] {
     static PIC: OnceLock<Vec<u8>> = OnceLock::new();

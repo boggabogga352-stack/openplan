@@ -1,7 +1,7 @@
 //! Both session commands keep the agent and model. Only `/clear` closes the current tab.
 
-use opencode_local::cli_config::NewLocation;
-use opencode_store::Location;
+use openplan_local::cli_config::NewLocation;
+use openplan_store::Location;
 
 use crate::prelude::*;
 

@@ -3,7 +3,7 @@
 // and `site-machine.ts`: two views in one popover — status-first connection info + "Site settings"
 // entry, then detailed cookies/cache/permissions/agent/network controls with Back navigation.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 const address = require("./address");
 const hostDisplay = require("./host_display");
 

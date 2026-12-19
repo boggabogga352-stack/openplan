@@ -6,10 +6,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use opencode_api::generated::SessionID;
-use opencode_api::transport::{BoxFuture, Request, Response, Transport};
-use opencode_tui::dialogs::settings;
-use opencode_tui::{Deps, Route};
+use openplan_api::generated::SessionID;
+use openplan_api::transport::{BoxFuture, Request, Response, Transport};
+use openplan_tui::dialogs::settings;
+use openplan_tui::{Deps, Route};
 use opentui::prelude::*;
 use serde_json::{Value, json};
 
@@ -127,38 +127,38 @@ pub(crate) struct Setup {
     seen: Seen,
     catalog: Arc<AtomicBool>,
     reject: Arc<AtomicBool>,
-    _home: opencode_util::temp::TempDir,
+    _home: openplan_util::temp::TempDir,
 }
 
 deref_harness!(Setup);
 
 impl Setup {
     pub(crate) fn new(route: Route) -> Self {
-        let home = opencode_util::temp::tempdir().unwrap();
+        let home = openplan_util::temp::tempdir().unwrap();
         Self::with_home(route, home)
     }
 
     /// The agent and model reads wait for `catalog` to be set.
     fn held(route: Route) -> Self {
-        Self::build(route, opencode_util::temp::tempdir().unwrap(), false)
+        Self::build(route, openplan_util::temp::tempdir().unwrap(), false)
     }
 
-    fn with_home(route: Route, home: opencode_util::temp::TempDir) -> Self {
+    fn with_home(route: Route, home: openplan_util::temp::TempDir) -> Self {
         Self::build(route, home, true)
     }
 
     pub(crate) fn serving(route: Route, reads: Vec<(&str, Value)>, width: u16) -> Self {
         let reads = reads.into_iter().map(|(path, value)| (path.to_owned(), value)).collect();
-        Self::build_with(route, opencode_util::temp::tempdir().unwrap(), true, reads, width)
+        Self::build_with(route, openplan_util::temp::tempdir().unwrap(), true, reads, width)
     }
 
-    fn build(route: Route, home: opencode_util::temp::TempDir, catalog: bool) -> Self {
+    fn build(route: Route, home: openplan_util::temp::TempDir, catalog: bool) -> Self {
         Self::build_with(route, home, catalog, Vec::new(), 90)
     }
 
     fn build_with(
         route: Route,
-        home: opencode_util::temp::TempDir,
+        home: openplan_util::temp::TempDir,
         catalog: bool,
         reads: Vec<(String, Value)>,
         width: u16,
@@ -510,13 +510,13 @@ fn drafts_survive_route_changes() {
 fn escape_twice_interrupts_a_running_session() {
     let setup = Setup::new(session_route());
     setup.ready();
-    setup.tui.data.set_status(&SessionID("ses_a".into()), opencode_store::SessionStatus::Running);
+    setup.tui.data.set_status(&SessionID("ses_a".into()), openplan_store::SessionStatus::Running);
     setup.wait_for("esc interrupt");
     setup.app.press("escape");
     setup.wait_for("esc again to interrupt");
-    setup.tui.data.set_status(&SessionID("ses_a".into()), opencode_store::SessionStatus::Idle);
+    setup.tui.data.set_status(&SessionID("ses_a".into()), openplan_store::SessionStatus::Idle);
     setup.wait_gone("esc again to interrupt");
-    setup.tui.data.set_status(&SessionID("ses_a".into()), opencode_store::SessionStatus::Running);
+    setup.tui.data.set_status(&SessionID("ses_a".into()), openplan_store::SessionStatus::Running);
     setup.wait_for("esc interrupt");
 
     setup.app.press("escape");
@@ -685,7 +685,7 @@ fn history_file_is_shared_with_typescript() {
     let typescript = std::fs::read_to_string(state.join("prompt-history.jsonl")).unwrap();
     assert_eq!(typescript, format!("{rust}{}\n", entry));
 
-    let home = opencode_util::temp::TempDir::new().unwrap();
+    let home = openplan_util::temp::TempDir::new().unwrap();
     std::fs::create_dir_all(home.path().join("state")).unwrap();
     std::fs::copy(state.join("prompt-history.jsonl"), home.path().join("state/prompt-history.jsonl")).unwrap();
     let again = Setup::with_home(session_route(), home);
@@ -708,7 +708,7 @@ fn interrupt_undo_harness(
     content: Value,
     pending: Value,
     interrupted: bool,
-) -> (Harness, support::Log, opencode_util::temp::TempDir) {
+) -> (Harness, support::Log, openplan_util::temp::TempDir) {
     let dir = support::DIRECTORY;
     let id = "ses_interrupt_undo";
     let ask = json!({ "type": "user", "id": "msg_ask", "text": "Reword this prompt", "time": { "created": 1 } });
@@ -733,7 +733,7 @@ fn interrupt_undo_harness(
         _ => support::base(seen, dir),
     });
     let log = fake.log();
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let deps = Deps {
         directory: dir.into(),
         roots: support::roots(support::home_paths(home.path()), "test"),
@@ -741,7 +741,7 @@ fn interrupt_undo_harness(
         ..support::deps(Arc::new(fake))
     };
     let h = support::mount(100, 30, deps);
-    h.tui.data.set_status(&SessionID(id.into()), opencode_store::SessionStatus::Running);
+    h.tui.data.set_status(&SessionID(id.into()), openplan_store::SessionStatus::Running);
     assert!(
         h.app.wait_until(WAIT, || {
             let screen = h.app.text();

@@ -6,8 +6,8 @@ use std::collections::VecDeque;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
-use opencode_ui::one_line::one_line;
-use opencode_ui::style::{UI, UI_SMALL};
+use openplan_ui::one_line::one_line;
+use openplan_ui::style::{UI, UI_SMALL};
 use rune::TextStyle;
 
 use crate::TERMINAL_PLUGIN;
@@ -103,7 +103,7 @@ fn cached_advance(text: &str, style_tag: StyleTag, style: TextStyle) -> f32 {
     }
     ensure_rest_hook();
     let epoch = rune::text::font_epoch();
-    let scale_bits = opencode_ui::scroller::device_scale().to_bits();
+    let scale_bits = openplan_ui::scroller::device_scale().to_bits();
     let text_hash = hash_str(text);
     MEASURE_CACHE.with_borrow_mut(|cache| {
         if cache.font_epoch != epoch {
@@ -146,8 +146,8 @@ fn cached_advance(text: &str, style_tag: StyleTag, style: TextStyle) -> f32 {
 pub(super) fn new_tab_natural() -> f32 {
     ensure_rest_hook();
     let epoch = rune::text::font_epoch();
-    let scale_bits = opencode_ui::scroller::device_scale().to_bits();
-    let locale_id = opencode_i18n::locale().id();
+    let scale_bits = openplan_ui::scroller::device_scale().to_bits();
+    let locale_id = openplan_i18n::locale().id();
     MEASURE_CACHE.with_borrow_mut(|cache| {
         if cache.font_epoch != epoch {
             cache.font_epoch = epoch;
@@ -161,7 +161,7 @@ pub(super) fn new_tab_natural() -> f32 {
             return w;
         }
         let w = 10.0
-            + rune::text::measure(opencode_i18n::t!("session.tab.new"), &[], TAB_UI, None).0
+            + rune::text::measure(openplan_i18n::t!("session.tab.new"), &[], TAB_UI, None).0
             + CLOSE_END;
         cache.new_tab = Some((scale_bits, locale_id, w));
         w

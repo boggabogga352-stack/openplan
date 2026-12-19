@@ -1,18 +1,18 @@
 //! Debounced server-side title search for Home's session search
-//! (`packages/app/src/home/sessions/{queries,search-machine,search}.ts`, `opencode#68892`):
+//! (`packages/app/src/home/sessions/{queries,search-machine,search}.ts`, `openplan#68892`):
 //! queries `GET /api/session?parentID=null&search=<query>&archived=<bool>&limit=50` (scoped to
 //! the selected project's directories or the whole server) so sessions older than the bounded
 //! local index are still found from Home.
 
 use std::collections::HashSet;
 
-use opencode_kit::async_task::AsyncLatest;
+use openplan_kit::async_task::AsyncLatest;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::async_task::block_on_fast;
-use opencode_kit::client::Server;
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
-use opencode_search::query::percent_encode;
+use openplan_kit::async_task::block_on_fast;
+use openplan_kit::client::Server;
+use openplan_kit::model::SessionInfo;
+use openplan_kit::servers::ServerKey;
+use openplan_search::query::percent_encode;
 use rune::machine::{Attempt, Seq};
 use rune::Waker;
 
@@ -93,7 +93,7 @@ impl RemoteSearch {
     }
 
     /// True while a non-empty non-ID query is waiting out its debounce pause or fetching from the
-    /// server (`selectSearchRemotePending || remote.isFetching`, `opencode#68892`).
+    /// server (`selectSearchRemotePending || remote.isFetching`, `openplan#68892`).
     pub fn pending(&self, query: &str) -> bool {
         let q = query.trim();
         !q.is_empty()
@@ -358,7 +358,7 @@ async fn fetch_search_page(server: &Server, query: &str, dir: Option<&str>, arch
 }
 
 /// Fetches server title matches across selected project directories (or the whole server) and
-/// active / archived pages concurrently on native (`searchHomeSessions`, `opencode#68892`).
+/// active / archived pages concurrently on native (`searchHomeSessions`, `openplan#68892`).
 async fn fetch_remote_search(
     server: &Server,
     query: &str,

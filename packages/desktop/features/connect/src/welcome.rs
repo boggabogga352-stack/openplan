@@ -1,13 +1,13 @@
 //! The ChatGPT plan welcome (`DialogChatGPTPlanWelcome`): once, as the connect dialog closes
 //! after OpenAI connected through ChatGPT token sharing, a small card says the plan is in use.
 
-use opencode_i18n::t;
+use openplan_i18n::t;
 use rune::{Align, Cx, El, Key, KeyEvent, Link, LinkPaint, Spring, TextStyle, Tx, icon, text};
 #[allow(deprecated)]
 use rune_kit::{ButtonSize, ButtonVariant};
-use rune_theme_opencode::provider_icons;
-use opencode_ui::dialog::DialogSize;
-use opencode_ui::palette::{Pal, kit};
+use rune_theme_openplan::provider_icons;
+use openplan_ui::dialog::DialogSize;
+use openplan_ui::palette::{Pal, kit};
 
 use crate::ui::{self, BODY, Fit};
 use crate::{ConnectHost, ModalEvent};
@@ -87,7 +87,7 @@ pub fn dialog<H: ConnectHost + 'static>(s: &H, p: &Pal, win: [f32; 2]) -> Vec<El
 }
 
 fn build_card(p: &Pal, usage: El, confirm: El) -> El {
-    opencode_ui::widgets::dialog_card(p, opencode_ui::widgets::DialogKind::Form)
+    openplan_ui::widgets::dialog_card(p, openplan_ui::widgets::DialogKind::Form)
         .key("chatgpt-welcome")
         .role("dialog")
         .label_static(t!("provider.connect.chatgptWelcome.title"))

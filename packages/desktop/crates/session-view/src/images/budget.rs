@@ -34,7 +34,7 @@ use std::hash::BuildHasher;
 use std::rc::{Rc, Weak};
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::model::Attachment;
+use openplan_kit::model::Attachment;
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use super::cache::RefSlot;

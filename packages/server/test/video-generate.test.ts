@@ -1,8 +1,8 @@
 import path from "node:path"
 import { expect } from "bun:test"
-import { Generate } from "@opencode/core/generate"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
-import { Global } from "@opencode/util/global"
+import { Generate } from "@openplan/core/generate"
+import { makeLocationNode } from "@openplan/util/effect/app-node"
+import { Global } from "@openplan/util/global"
 import { Effect, Layer, Stream } from "effect"
 import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
@@ -38,7 +38,7 @@ const serve = (dir: string) =>
   ServerFetch.make(
     {
       app: { version: "test" },
-      database: { path: path.join(dir, "opencode.db") },
+      database: { path: path.join(dir, "openplan.db") },
       config: {
         directory: dir,
         project: false,
@@ -55,12 +55,12 @@ const serve = (dir: string) =>
     },
   )
 
-const base = "http://opencode.local/api/experimental"
+const base = "http://openplan.local/api/experimental"
 const unknown = `video_${"0".repeat(12)}${"A".repeat(14)}`
 
 it.live("generates a video in the background and serves its blob with Range and ETag support", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-video-route-")).path
+    const dir = (yield* tmpdirScoped("openplan-video-route-")).path
     const handler = yield* serve(dir)
     const call = (url: string, init?: RequestInit) => Effect.promise(() => handler(new Request(url, init)))
 
@@ -130,12 +130,12 @@ it.live("generates a video in the background and serves its blob with Range and 
 
 it.live("uploads a blob, labels it with a session and edits its metadata", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-blob-route-")).path
+    const dir = (yield* tmpdirScoped("openplan-blob-route-")).path
     const handler = yield* serve(dir)
     const call = (url: string, init?: RequestInit) => Effect.promise(() => handler(new Request(url, init)))
     const json = (response: Response) =>
       Effect.promise(() => response.json() as Promise<{ data: any; cursor: { next?: string } }>)
-    const session = yield* call("http://opencode.local/api/session", {
+    const session = yield* call("http://openplan.local/api/session", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ location: { directory: dir } }),

@@ -8,8 +8,8 @@ use std::cell::{Cell, RefCell};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_kit::servers::ServerKey;
-use opencode_ui::keymap::overrides;
+use openplan_kit::servers::ServerKey;
+use openplan_ui::keymap::overrides;
 
 use super::{Entry, SHOWN, build_index, category, fuzzy, normalize, normalize_into};
 use crate::host::{PluginPageMeta, PluginSearchItem, SettingsHost};
@@ -182,7 +182,7 @@ fn hash_servers(raw_servers: &[Server], selected_ref: Option<&Server>, active_se
     } else {
         // Matches `inventory::list` appending one `fallback_own()` when `servers_inventory` is empty.
         let fallback_key = ServerKey::sidecar();
-        let fallback_name = opencode_i18n::t!("server.thisComputer");
+        let fallback_name = openplan_i18n::t!("server.thisComputer");
         1usize.hash(&mut sh);
         (&fallback_key, fallback_name, true).hash(&mut sh);
         (&fallback_key, fallback_name, true).hash(&mut sh);
@@ -220,7 +220,7 @@ fn hash_plugin_search<'a>(s: &dyn SettingsHost, plugin_search: &'a [PluginSearch
 
 pub(super) fn cached_index_with(s: &dyn SettingsHost, snap: &Snapshot<'_>) -> CachedIndex {
     ensure_rest_hook();
-    let locale = opencode_i18n::locale().id();
+    let locale = openplan_i18n::locale().id();
     let overrides_ver = overrides::version();
     let catalog_ver = s.commands_catalog_version();
     let cfg = s.settings();

@@ -1,7 +1,7 @@
 [package]
-name = "opencode-feature-export-logs"
+name = "openplan-feature-export-logs"
 version = "0.0.1"
-description = "Anonymized diagnostic archive builder, log/trace redactor, PKZIP writer, and Export Logs state machine for OpenCode (Rune)"
+description = "Anonymized diagnostic archive builder, log/trace redactor, PKZIP writer, and Export Logs state machine for OpenPlan (Rune)"
 edition.workspace = true
 license.workspace = true
 publish = false
@@ -16,10 +16,10 @@ perf-monitor = ["dep:procwatch", "dep:rune-perf-monitor"]
 browser-pane = { path = "../../crates/browser-pane" }
 harness-log = { path = "../../crates/harness-log" }
 net-trust = { path = "../../crates/net-trust" }
-opencode-i18n = { path = "../../crates/opencode-i18n" }
-opencode-plugin-spec = { path = "../../crates/opencode-plugin-spec" }
-opencode-servers = { path = "../../crates/opencode-servers" }
-opencode-storage = { path = "../../crates/opencode-storage" }
+openplan-i18n = { path = "../../crates/openplan-i18n" }
+openplan-plugin-spec = { path = "../../crates/openplan-plugin-spec" }
+openplan-servers = { path = "../../crates/openplan-servers" }
+openplan-storage = { path = "../../crates/openplan-storage" }
 procwatch = { workspace = true, optional = true }
 rune.workspace = true
 rune-deflate.workspace = true

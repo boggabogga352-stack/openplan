@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     if: >
       github.event.label.name == 'slop' &&
-      github.repository == 'anomalyco/opencode' &&
+      github.repository == 'anomalyco/openplan' &&
       github.event.pull_request.state == 'open'
     timeout-minutes: 5
     permissions:

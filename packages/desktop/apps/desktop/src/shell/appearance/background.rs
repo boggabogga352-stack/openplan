@@ -1,4 +1,4 @@
-//! Moving a run's blocking work to the background, as OpenCode Desktop does
+//! Moving a run's blocking work to the background, as OpenPlan Desktop does
 //! (`session/requests/steer-background.ts`, `requests/model.ts`, `timeline/message-timeline.tsx`).
 //!
 //! A steer moves the run's blocking shells and subagents to the background, so the agent reads
@@ -14,10 +14,10 @@ use std::collections::HashSet;
 
 use rune::{El, KeyEvent, Tx, row, text};
 
-use opencode_kit::model::{Assistant, Part, ToolStatus};
-use opencode_ui::keymap::{Bind, overrides as keymap_overrides};
-use opencode_ui::palette::Pal;
-use opencode_ui::style::UI_MED;
+use openplan_kit::model::{Assistant, Part, ToolStatus};
+use openplan_ui::keymap::{Bind, overrides as keymap_overrides};
+use openplan_ui::palette::Pal;
+use openplan_ui::style::UI_MED;
 
 pub use super::adapter::{
     background_admitted as admitted, background_blocking as blocking,
@@ -28,7 +28,7 @@ use super::host::AppearanceHost;
 
 /// The hint's accessible label: "Press ⌃B to move running work to the background".
 pub fn hint_label() -> String {
-    opencode_i18n::t!("session.background.moveInline", keybind = Bind::Background.label())
+    openplan_i18n::t!("session.background.moveInline", keybind = Bind::Background.label())
 }
 const HINT_H: f32 = 24.0;
 /// How long the latest blocking call runs before the hint shows, counted from when the call
@@ -174,7 +174,7 @@ pub(super) fn poll_host(host: &mut dyn AppearanceHost, tx: &mut Tx) -> bool {
 
 /// The session's blocking work: the running shell calls and backgroundable Code Mode scripts
 /// (`metadata.background == true`) of its latest unfinished reply, by part id
-/// (`requests/background.ts`'s `blocking`, anomalyco/opencode#63391, #64790). Subagents always
+/// (`requests/background.ts`'s `blocking`, anomalyco/openplan#63391, #64790). Subagents always
 /// run in the background, and a subagent's own session has no blocking moves.
 pub(super) fn blocking_host(host: &dyn AppearanceHost, session: &str) -> Vec<String> {
     let Some((_, reply)) = blocking_step(host, session) else { return Vec::new() };
@@ -295,8 +295,8 @@ fn hint_shell(host: &dyn AppearanceHost, p: &Pal, session: &str, turn: &str) -> 
 
 fn hint_finish(el: El, p: &Pal, shown: bool) -> El {
     let hint = el
-        .child(text(opencode_i18n::t!("session.background.moveRunning")).font(UI_MED).color(p.faint))
-        .child(opencode_ui::keycap::chord(p, Bind::Background.keycaps(), opencode_ui::keycap::Size::Sm, opencode_ui::keycap::Tone::Row));
+        .child(text(openplan_i18n::t!("session.background.moveRunning")).font(UI_MED).color(p.faint))
+        .child(openplan_ui::keycap::chord(p, Bind::Background.keycaps(), openplan_ui::keycap::Size::Sm, openplan_ui::keycap::Tone::Row));
     if shown { hint } else { hint.inert().a11y_hidden() }
 }
 

@@ -5,8 +5,8 @@ use std::cell::{Cell, RefCell};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_feature_settings::new_navigation::NavigationSettings;
-use opencode_kit::servers::ServerKey;
+use openplan_feature_settings::new_navigation::NavigationSettings;
+use openplan_kit::servers::ServerKey;
 use rustc_hash::FxHashMap;
 
 use super::model::{ListView, NavDraft, SharedSlice, ViewInput};
@@ -71,7 +71,7 @@ fn ensure_rest_hook() {
 /// `text.trim().is_empty()`.
 fn first_line_title_hash(text: &str) -> Option<u64> {
     let line = text
-        .split(opencode_ui::style::is_line_break)
+        .split(openplan_ui::style::is_line_break)
         .map(str::trim)
         .find(|l| !l.is_empty())?;
     let mut h = DefaultHasher::new();
@@ -263,7 +263,7 @@ pub(crate) fn drafts_restore_stamp(s: &App) -> u64 {
 }
 
 /// The Sidebar lists sessions, not tabs, so drafts get their own section (`inbox.tsx` `drafts`,
-/// opencode#65525): the open draft and every other draft tab still holding words, newest first.
+/// openplan#65525): the open draft and every other draft tab still holding words, newest first.
 pub(crate) fn draft_ids(s: &App) -> Vec<String> {
     s.tabs
         .iter()

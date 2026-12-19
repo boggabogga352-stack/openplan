@@ -1,14 +1,14 @@
 ---
 title: "Sunucu"
-description: "Bir OpenCode eklentisinin sunucu parçasını geliştirin: araçlar, kancalar, entegrasyonlar, komutlar ve agent'lar."
+description: "Bir OpenPlan eklentisinin sunucu parçasını geliştirin: araçlar, kancalar, entegrasyonlar, komutlar ve agent'lar."
 ---
 
-Bir eklentinin sunucu parçası OpenCode sunucusunda çalışır. OpenCode'un davranışını değiştirir ve özellikler ekler:
+Bir eklentinin sunucu parçası OpenPlan sunucusunda çalışır. OpenPlan'un davranışını değiştirir ve özellikler ekler:
 araçlar, kancalar, entegrasyonlar, komutlar ve agent'lar. Eklenti paketini nasıl düzenleyeceğinizi, yükleyeceğinizi ve
 yayımlayacağınızı öğrenmek için [Genel bakış](/build/plugins) bölümüne bakın.
 
-```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+```ts title=".openplan/plugins/example/index.ts"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -23,12 +23,12 @@ export default Plugin.define({
 `setup`, eklenti yüklendiğinde çalışır. Eklenti devreden çıkarıldığında çalışacak bir temizleme işlevi döndürebilir.
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
   setup(ctx) {
-    console.log(`loaded in OpenCode ${ctx.app.version}`)
+    console.log(`loaded in OpenPlan ${ctx.app.version}`)
     return () => console.log("unloaded")
   },
 })
@@ -36,7 +36,7 @@ export default Plugin.define({
 
 ### Bağlam
 
-Eklenti bağlamı esasen bir [OpenCode sunucu istemcisidir](/build/client). Okuma ve eylem yöntemleri istemciyle aynı
+Eklenti bağlamı esasen bir [OpenPlan sunucu istemcisidir](/build/client). Okuma ve eylem yöntemleri istemciyle aynı
 girdileri ve yanıtları kullanır. Dönüşümler, çalışma zamanı kancaları, yeniden yüklemeler, kayıtlar ve eklenti seçenekleri
 için eklentiye özgü yöntemler ekler.
 
@@ -59,9 +59,9 @@ setup(ctx) {
 
 ### Seçenekler
 
-Eklenti seçeneklerini `opencode.json(c)` içinde nesne biçimiyle iletin.
+Eklenti seçeneklerini `openplan.json(c)` içinde nesne biçimiyle iletin.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": [
     {
@@ -77,7 +77,7 @@ Eklenti seçeneklerini `opencode.json(c)` içinde nesne biçimiyle iletin.
 Bu değerleri `setup` sırasında `ctx.options` üzerinden okuyun.
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -89,7 +89,7 @@ export default Plugin.define({
 
 ## Dönüşümler
 
-Dönüşümler, OpenCode'un ilgili alandaki durumunu eşzamanlı olarak düzenler. Her dönüşüm, o alanda daha önce kaydedilen
+Dönüşümler, OpenPlan'un ilgili alandaki durumunu eşzamanlı olarak düzenler. Her dönüşüm, o alanda daha önce kaydedilen
 dönüşümlerin sonucuna uygulanır. `ctx.model.list()` gibi kayıt defteri okumaları, eklenti kurulumu sırasında bile o ana
 kadarki tüm kayıtları yansıtır. Başlangıçta yalnızca güncelleme bildirimleri birleştirilir. Okuma sonuçları geciktirilmez.
 Kaynak durum API'leri, çalışmakta olan kaynakların durumunu bildirir. Bir tanımın kaydedilmesi, bağlantının kurulduğu
@@ -98,7 +98,7 @@ veya kaynakla ilgili diğer işlemlerin tamamlandığı anlamına gelmez.
 Kaynaklar, `ctx.provider.transform` üzerinden sağlayıcı ve değişmez model tanımları ekler.
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -111,7 +111,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@openplan/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -127,12 +127,12 @@ Herhangi bir kayıt, kaldırma veya `reload()` kayıt defterini değişmiş olar
 dönüşümü kayıt sırasına göre yeni bir değer üzerinde yeniden oynatarak onu yeniden oluşturur. Dönüşümleri ucuz ve
 yinelenebilir tutun. Zaten okuduğunuz bir değer sonraki yeniden oluşturmalarla asla değiştirilmez.
 
-Sağlayıcı dönüşümleri ve kullanılabilirlik çözümlendikten sonra OpenCode etkin sağlayıcıların modellerini somutlaştırır
+Sağlayıcı dönüşümleri ve kullanılabilirlik çözümlendikten sonra OpenPlan etkin sağlayıcıların modellerini somutlaştırır
 ve her model dönüşümünü sırayla yeniden oynatır. Bir model politikası, yeni yenilenen kaynaklar dahil tüm aday
 koleksiyonunu inceleyebilir.
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -154,7 +154,7 @@ değiştikten sonra `reload()` çağırın. Burada `loadFromSource()` `{ info: P
 girdileri döndürür.
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -288,7 +288,7 @@ await ctx.provider.reload()
 ```
 
 Hesaba özgü keşif için envanteri yüklemek üzere kullanılan bağlantıyı `sourceConnection` olarak iletin. Eklentiniz
-yenilenmiş envanterini yayımlayana kadar başka bir bağlantı seçiliyken OpenCode o sağlayıcıyı dışlar.
+yenilenmiş envanterini yayımlayana kadar başka bir bağlantı seçiliyken OpenPlan o sağlayıcıyı dışlar.
 
 ```ts
 const connection = await ctx.integration.connection.active("acme")
@@ -353,7 +353,7 @@ await ctx.model.transform((editor) => {
 })
 ```
 
-Geri çağırmalar ham model geçersiz kılmalarını düzenler. OpenCode sonucu işlerken sağlayıcı varsayılanları bir kez
+Geri çağırmalar ham model geçersiz kılmalarını düzenler. OpenPlan sonucu işlerken sağlayıcı varsayılanları bir kez
 birleştirilir; değişmemiş okumalar o sonucu yeniden kullanır. `editor.provider`, model dönüşümü çıktısı yerine etkin
 olmayan şablonlar dahil değişmez kaynak tanımlarını sunar.
 
@@ -615,8 +615,8 @@ await ctx.mcp.transform((editor) => {
 })
 ```
 
-Bir sunucuyu devre dışı bırakmak ve bağlantısını kesmek için dönüşümde `disabled: true`, etkinleştirmek ve OpenCode'un
-bağlanmasına izin vermek için `disabled: false` ayarlayın. OpenCode sunucu yaşam döngüsünü dönüştürülmüş
+Bir sunucuyu devre dışı bırakmak ve bağlantısını kesmek için dönüşümde `disabled: true`, etkinleştirmek ve OpenPlan'un
+bağlanmasına izin vermek için `disabled: false` ayarlayın. OpenPlan sunucu yaşam döngüsünü dönüştürülmüş
 yapılandırmadan uzlaştırır.
 
 Bir dönüşümün kullandığı harici durum değiştiğinde dönüşümleri yeniden uygulamak ve sunucuları uzlaştırmak için
@@ -730,7 +730,7 @@ const { images } = await ctx.experimental.generate.image({
 })
 
 const { answers } = await ctx.experimental.generate.decisions({
-  model: { providerID: "opencode", id: "jev-1.13" },
+  model: { providerID: "openplan", id: "jev-1.13" },
   input: [{ type: "text", text: "I was charged twice, please refund one." }],
   questions: [{ type: "predicate", name: "refund", instructions: "Is this a refund request?" }],
 })
@@ -899,7 +899,7 @@ Skill'leri incelemek, eklemek, güncellemek veya kaldırmak için bir dönüşü
 girdisini veya skill yoksa `undefined` döndürür.
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@openplan/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -907,7 +907,7 @@ await ctx.skill.transform((editor) => {
     id: Skill.ID.make("review"),
     name: Skill.Name.make("Review"),
     description: "Review the current changes",
-    path: Skill.Info.fields.path.make("/workspace/.opencode/skills/review/SKILL.md"),
+    path: Skill.Info.fields.path.make("/workspace/.openplan/skills/review/SKILL.md"),
     content: "Review the current changes for correctness and missing tests.",
   })
   const review = editor.get("review")
@@ -1142,11 +1142,11 @@ await ctx.vcs.transform((editor) => {
 
 Sağlayıcının geri çağırma işlevleri geçerli konumu, çalışma kopyasının kökünü, projenin asıl kökünü ve varsa deponun
 saklandığı yeri alır. Dosya farklarını hesaplayan işlevler ayrıca seçilen modu, istenen bağlamı ve bayt cinsinden
-çıktı bütçesini alır. OpenCode, depoları bulmak için yerleşik Git ve Mercurial algılayıcılarını kullanmaya devam eder.
+çıktı bütçesini alır. OpenPlan, depoları bulmak için yerleşik Git ve Mercurial algılayıcılarını kullanmaya devam eder.
 
 Sağlayıcılar isteğe bağlı olarak `scope.worktree` içinde bir depo oluşturmak için `init(scope, { signal })` uygulayabilir.
 Başlatma sağlayıcıyı algılanan depo türüne göre değil kimliğine göre (varsayılan Git) seçer. Konumda henüz depo olmasa
-bile `init` içeren bir sağlayıcı kaydedin; OpenCode onu çağırmadan önce dizinin var olduğunu ve depo içermediğini
+bile `init` içeren bir sağlayıcı kaydedin; OpenPlan onu çağırmadan önce dizinin var olduğunu ve depo içermediğini
 denetler, ardından projeyi yeniden keşfeder. Yeni depo biçimleri yine de bu geri çağırmanın ötesinde keşif desteği
 gerektirir.
 
@@ -1187,7 +1187,7 @@ Normal eklenti yaşam döngüsünü kullanarak yerel bir worktree stratejisi kay
 doğrulamasına ve arka ucun `create`, `remove` ve `list` işlemlerine sahiptir.
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1203,7 +1203,7 @@ export default Plugin.define({
 
 Eklentiyi `plugins` üzerinden yükleyin ve ortak hedefi ayrıca yapılandırın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "worktree": { "directory": "../worktrees" },
   "plugins": [{ "package": "./plugins/worktrees", "options": {} }],
@@ -1253,7 +1253,7 @@ await ctx.worktree.remove({
 ```
 
 Kayıtlı strateji bulunamazsa Git'e dönülmez; kaldırma işlemi hata verir. Bir strateji, zorla kaldırma için onay istemek üzere `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })` hatasını fırlatabilir. Bunun için `Worktree` öğesini `@opencode/plugin` paketinden içe aktarın. Core veya Git hatalarına bağımlılık gerekmez.
+message: "Uncommitted changes", forceRequired: true })` hatasını fırlatabilir. Bunun için `Worktree` öğesini `@openplan/plugin` paketinden içe aktarın. Core veya Git hatalarına bağımlılık gerekmez.
 
 Yenileme asıl yapılandırmayı yükler ve kullanılabilir tüm stratejilerden bilinen checkout köklerinde worktree'leri
 bulmalarını ister. Sonuçları birleştirir, kaydedilmiş sahipliği korur ve eksik dizinleri budar. Başarısız bir keşif
@@ -1268,10 +1268,10 @@ await ctx.worktree.refresh({ projectID })
 #### Referans
 
 Uygulamalar, adlandırma ve çakışma işlemesinden sonra önerilen bir hedef alır. `create` işleminden gerçek dizini
-döndürün; bir arka uç kendi düzenini gerektirdiğinde bu farklı olabilir. OpenCode döndürülen yolu çözer ve envanter,
+döndürün; bir arka uç kendi düzenini gerektirdiğinde bu farklı olabilir. OpenPlan döndürülen yolu çözer ve envanter,
 başlatma komutları ve API sonucu için onu kullanır. Döndürülen dizin var olmalıdır.
 
-Başka bir hedef seçen stratejiler adlandırma çakışmalarını orada yönetir. OpenCode yine de stratejiyi çağırmadan önce
+Başka bir hedef seçen stratejiler adlandırma çakışmalarını orada yönetir. OpenPlan yine de stratejiyi çağırmadan önce
 önerilen üst dizini oluşturur. `list`, stratejinin sahip olduğu dizinleri ve varsa depo köklerini bildirmelidir.
 
 ```ts
@@ -1308,7 +1308,7 @@ Web araması sağlayıcılarını listeleyin veya seçili sağlayıcı üzerinde
 
 ```ts
 const providers = await ctx.websearch.providers()
-const results = await ctx.websearch.query({ query: "OpenCode plugins", providerID: "internal" })
+const results = await ctx.websearch.query({ query: "OpenPlan plugins", providerID: "internal" })
 ```
 
 Bir sağlayıcı kaydedin ve bir dönüşümle varsayılan sağlayıcıyı seçin.
@@ -1378,13 +1378,13 @@ return () => controller.abort()
 Şema: [`V2EventEncoded`](/build/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<OpenPlanEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<OpenPlanEvent, { type: Type }>>
 }
 ```
 
@@ -1397,7 +1397,7 @@ const registration = await ctx.session.hook("context", () => {})
 await registration.dispose()
 ```
 
-Birden fazla eklenti aynı kancayı kaydedebilir. OpenCode onları eklenti sırasına göre çalıştırır; böylece sonraki kancalar
+Birden fazla eklenti aynı kancayı kaydedebilir. OpenPlan onları eklenti sırasına göre çalıştırır; böylece sonraki kancalar
 önceki kancaların yaptığı değişiklikleri görür.
 
 ### Oturumlar
@@ -1406,7 +1406,7 @@ Oturum kancaları prompt kabulünde, model çağrılarında, doğrudan HTTP traf
 
 #### Fork'lar
 
-`fork` kancası, OpenCode geçmişi kopyaladıktan sonra ve oturumu dallandıran çağrı tamamlanmadan önce çalışır. `sessionID` yeni oturumu
+`fork` kancası, OpenPlan geçmişi kopyaladıktan sonra ve oturumu dallandıran çağrı tamamlanmadan önce çalışır. `sessionID` yeni oturumu
 tanımlar.
 
 ```ts
@@ -1445,7 +1445,7 @@ Prompt kancaları şu koşullarda çalışır:
 - Kanca her model çağrısından önce değil, kabul sırasında bir kez çalışır.
 - Model çözümlemesi kabulden sonra yapıldığı için sağlayıcı kapsamı kullanılamaz.
 
-Düzenlemeler kalıcı kullanıcı girdisinin kendisi olur. Hazırlık başarısız olur veya kesilirse OpenCode promptu kabul
+Düzenlemeler kalıcı kullanıcı girdisinin kendisi olur. Hazırlık başarısız olur veya kesilirse OpenPlan promptu kabul
 etmez.
 
 Prompt kancalarını yeniden denemeye dayanıklı tutun. Tam olarak bir kez çalışan yan etki sınırı değildirler:
@@ -1461,7 +1461,7 @@ değiştirin. Bir oturumun yaptığı her istek türünün kendi kancası vardı
 istekleri farklı ele alabilir:
 
 - `context`, araç kaynaklı devamlar dahil agent döngüsü için çalışır.
-- `compaction`, kontrol noktası özetleri için çalışır. `messages`, özetlenen konuşma dökümüdür; OpenCode özet promptunu
+- `compaction`, kontrol noktası özetleri için çalışır. `messages`, özetlenen konuşma dökümüdür; OpenPlan özet promptunu
   kancalar çalıştıktan sonra ekler. Sıkıştırmayı kendiniz kaydetmek ve model çağrısını atlamak için `result` ayarlayın;
   tamamlanmış bir sıkıştırma mesajıyla aynı alanları alır.
 - `generate`, geçici `ctx.session.generate` çağrıları için çalışır.
@@ -1486,7 +1486,7 @@ uygulanması gereken bir kanca her tür için kaydolmalıdır.
 `context`, `compaction` ve `generate` kancalarındaki mesajlar, saklanan mesajlarının `metadata` değerini salt okunur
 olarak taşır (örneğin bir `prompt` kancasının ayarladığı değer). Bu, modele gönderilmez.
 
-OpenCode'un talimatlarını tutan `system` parçası ayrıca her kaynağı `metadata.experimental.instructions` içinde
+OpenPlan'un talimatlarını tutan `system` parçası ayrıca her kaynağı `metadata.experimental.instructions` içinde
 `{ key, text }` olarak listeler, örneğin `core/date` veya `core/environment`; böylece bir kanca kaynakları ayırt
 edebilir. Liste bir kopyadır: parçanın `text` değerini düzenlemek onu güncellemez. Bu deneyseldir ve değişebilir.
 
@@ -1604,7 +1604,7 @@ karşılığı olarak çerçevelerin kendisini sunar. `send`, sağlayıcı sür�
 yazılmadan önce; `receive` ise her gelen çerçevede sürücü onu görmeden önce çalışır. İkisi de çerçeveyi dize olarak
 taşır ve kanca döndüğünde `frame` ne tutuyorsa onu gönderir.
 
-OpenCode yeniden yazılmış çerçeveleri doğrulamaz. Sürücü durumu sağlayıcının yanıtlarından izler; bu nedenle protokol
+OpenPlan yeniden yazılmış çerçeveleri doğrulamaz. Sürücü durumu sağlayıcının yanıtlarından izler; bu nedenle protokol
 anlamını değiştiren bir yeniden yazma, tıpkı yeniden yazılmış bir HTTP gövdesi gibi, eklentinin sorumluluğundadır.
 
 ```ts
@@ -1628,8 +1628,8 @@ Bu kancalar deneyseldir ve adları veya biçimleri değişebilir.
 #### Yeniden deneme politikası
 
 Bir sağlayıcı hatası için yeniden deneme kararını geçersiz kılın veya gecikmesini milisaniye olarak değiştirin. Kanca,
-OpenCode hatayı sınıflandırıp politikasını önerdikten sonra ama herhangi bir yeniden deneme planlanmadan önce çalışır.
-OpenCode'un sonraki denemeyi dahili olarak nasıl yaptığını sunmaz.
+OpenPlan hatayı sınıflandırıp politikasını önerdikten sonra ama herhangi bir yeniden deneme planlanmadan önce çalışır.
+OpenPlan'un sonraki denemeyi dahili olarak nasıl yaptığını sunmaz.
 
 ```ts
 await ctx.session.hook("retry", (event) => {
@@ -1646,7 +1646,7 @@ await ctx.session.hook("retry", (event) => {
 ```
 
 Yeniden deneme kancaları, sonlandırıcı bir hatayı yeniden denenebilir yaparak veya önerilen bir yeniden denemeyi veto
-ederek OpenCode'un başlangıçtaki `decision` değerini değiştirebilir.
+ederek OpenPlan'un başlangıçtaki `decision` değerini değiştirebilir.
 
 Yeniden deneme kararları şu kuralları izler:
 
@@ -1659,7 +1659,7 @@ Yeniden deneme kararları şu kuralları izler:
 #### Oturum referansı
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@openplan/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1870,7 +1870,7 @@ Bir eklenti aynı paket giriş noktasından V1 ve V2 desteği sunabilir. V1 `ser
 tek bir nesneyi varsayılan olarak dışa aktarın:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -1898,5 +1898,5 @@ export default {
 - V2 tanımının türlerini `server()` işlevinden bağımsız olarak denetlemek için `Plugin.define(...)` sonucundaki alanları
   yayma sözdizimiyle dışa aktarılan nesneye ekleyin.
 
-V1 nesne biçimi OpenCode `1.18.29` sürümünde desteklenir. Daha eski V1 sürümleri bunun yerine işlev dışa aktarımları
+V1 nesne biçimi OpenPlan `1.18.29` sürümünde desteklenir. Daha eski V1 sürümleri bunun yerine işlev dışa aktarımları
 bekleyebilir; kurulu paketi desteklemeyi amaçladığınız en eski V1 sürümüyle ve V2 ile test edin.

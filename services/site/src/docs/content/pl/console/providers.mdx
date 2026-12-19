@@ -1,6 +1,6 @@
 ---
 title: "Dostawcy w Console"
-description: "Podłącz własne konta dostawców modeli do obszaru roboczego OpenCode Console i wybierz, z których modeli mogą korzystać członkowie."
+description: "Podłącz własne konta dostawców modeli do obszaru roboczego OpenPlan Console i wybierz, z których modeli mogą korzystać członkowie."
 ---
 
 Podłącz konta dostawców, za które już płacisz, takie jak Anthropic, OpenAI czy AWS Bedrock, i udostępnij ich modele
@@ -9,7 +9,7 @@ członkowie korzystają z modeli, nigdy nie widząc klucza dostawcy. Ta sama bra
 [API dostawców](/console/api/providers).
 
 Właściciele i administratorzy zarządzają dostawcami na karcie **Providers**. Członkowie otrzymują włączone modele
-w OpenCode po uruchomieniu `/connect`.
+w OpenPlan po uruchomieniu `/connect`.
 
 ## Podłączanie dostawcy
 
@@ -84,7 +84,7 @@ ponad 200 tys. tokenów.
 Kliknij **Add Model**, aby dodać model spoza katalogu, podając jego **Display name** i **Model ID**. Użyj
 **⋯ › Duplicate...** przy istniejącym modelu, aby zacząć od jego ustawień.
 
-## Modele OpenCode
+## Modele OpenPlan
 
 Karta **Models** zarządza [modelami](/console/models) udostępnianymi przez Console, opłacanymi ze środków obszaru
 roboczego. Działa jak strona dostawcy:
@@ -95,7 +95,7 @@ roboczego. Działa jak strona dostawcy:
 
 Wyłącz całego dostawcę przez **⋯ › Disable**, aby używać tylko własnych dostawców.
 
-## Użycie w OpenCode
+## Użycie w OpenPlan
 
 Członkowie uruchamiają `/connect` i wybierają obszar roboczy. Każdy włączony dostawca pojawia się jako nazwa obszaru
 roboczego, po której następuje nazwa dostawcy, a `/models` wyświetla jego włączone modele.
@@ -104,23 +104,23 @@ roboczego, po której następuje nazwa dostawcy, a `/models` wyświetla jego wł
 Acme Inc. / Anthropic
 ```
 
-Włącz **Managed providers only** w **Settings › General**, aby ograniczyć OpenCode do dostawców obszaru roboczego
+Włącz **Managed providers only** w **Settings › General**, aby ograniczyć OpenPlan do dostawców obszaru roboczego
 dla wszystkich.
 
 ## Przekazywanie tożsamości nadawcy
 
 Gdy dostawca jest bramką, którą sam prowadzisz, włącz **Send identity** na jego stronie. Console dodaje wtedy nagłówek
-`x-opencode-actor` do każdego wysyłanego tam żądania modelu. Nagłówek wskazuje członka lub konto usługowe stojące za
+`x-openplan-actor` do każdego wysyłanego tam żądania modelu. Nagłówek wskazuje członka lub konto usługowe stojące za
 żądaniem, więc Twoja bramka może logować żądania lub ograniczać je według nadawcy.
 
 ```text
-x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
+x-openplan-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
 ```
 
 - Jest domyślnie wyłączone, a zmiana bazowego URL wyłącza je.
 - Dostawca korzystający nadal z API swojego producenta, taki jak `https://api.openai.com/v1`, nie pokazuje tego
   ustawienia, ponieważ producent ignoruje nagłówek.
-- Console usuwa każdy nagłówek `x-opencode-*` wysłany przez klienta, więc jedynym `x-opencode-actor`, który otrzymuje
+- Console usuwa każdy nagłówek `x-openplan-*` wysłany przez klienta, więc jedynym `x-openplan-actor`, który otrzymuje
   Twoja bramka, jest ten podpisany przez Console.
 - **Test connection** i wyświetlanie modeli wywołują `GET <base URL>/models` tylko z poświadczeniem, więc nie wymagaj
   nagłówka na tej trasie.
@@ -132,8 +132,8 @@ Nagłówek to JWT podpisywany przez Console dla każdego żądania.
 | Pole         | Wartość                                          |
 | ------------ | ------------------------------------------------ |
 | `alg`        | `ES256`                                          |
-| `typ`        | `opencode-actor+jwt`                             |
-| `iss`        | `https://opencode.ai/inference`                  |
+| `typ`        | `openplan-actor+jwt`                             |
+| `iss`        | `https://openplan.ai/inference`                  |
 | `aud`        | Bazowy URL dostawcy bez końcowych ukośników      |
 | `iat`, `exp` | `exp` przypada 120 sekund po `iat`               |
 
@@ -144,13 +144,13 @@ Nagłówek to JWT podpisywany przez Console dla każdego żądania.
 | `user_id`, `email`   | Członek, gdy żądanie wysłał członek                                    |
 | `service_account_id` | Konto usługowe, gdy żądanie wysłało konto usługowe (w tym agenci)      |
 | `session_id`         | Identyfikator sesji klienta, jeśli został wysłany                      |
-| `request_id`         | Identyfikator, który klient otrzymuje w nagłówku odpowiedzi `x-opencode-log-id` |
+| `request_id`         | Identyfikator, który klient otrzymuje w nagłówku odpowiedzi `x-openplan-log-id` |
 
 Żądanie członka zawiera taki ładunek:
 
 ```json
 {
-  "iss": "https://opencode.ai/inference",
+  "iss": "https://openplan.ai/inference",
   "aud": "https://llm.example.com/v1",
   "sub": "user_...",
   "workspace_id": "org_...",
@@ -165,23 +165,23 @@ Nagłówek to JWT podpisywany przez Console dla każdego żądania.
 
 ### Weryfikacja tokenu
 
-Console publikuje swoje klucze publiczne pod adresem `https://opencode.ai/inference/.well-known/jwks.json`, z nagłówkiem
+Console publikuje swoje klucze publiczne pod adresem `https://openplan.ai/inference/.well-known/jwks.json`, z nagłówkiem
 `Cache-Control: public, max-age=300`. Sprawdź podpis, wystawcę, odbiorcę, typ i wiek, a następnie obszar roboczy. Ten
 przykład używa [jose](https://github.com/panva/jose).
 
 ```ts
 import { createRemoteJWKSet, jwtVerify } from "jose"
 
-const keys = createRemoteJWKSet(new URL("https://opencode.ai/inference/.well-known/jwks.json"))
+const keys = createRemoteJWKSet(new URL("https://openplan.ai/inference/.well-known/jwks.json"))
 
 export async function sender(request: Request) {
-  const token = request.headers.get("x-opencode-actor")
-  if (!token) throw new Error("Missing x-opencode-actor")
+  const token = request.headers.get("x-openplan-actor")
+  if (!token) throw new Error("Missing x-openplan-actor")
   const { payload } = await jwtVerify(token, keys, {
-    issuer: "https://opencode.ai/inference",
+    issuer: "https://openplan.ai/inference",
     audience: "https://llm.example.com/v1",
     algorithms: ["ES256"],
-    typ: "opencode-actor+jwt",
+    typ: "openplan-actor+jwt",
     maxTokenAge: "120s",
     clockTolerance: "5s",
   })
@@ -208,4 +208,4 @@ Aby wymienić klucz, kliknij poświadczenie na stronie dostawcy i wpisz nowe.
 Dostawca rozlicza Cię za tokeny; Console nie pobiera za nie środków. Console nadal rejestruje każde żądanie i jego koszt
 według cennika modelu, więc raporty użycia i [budżety](/console/budgets) go uwzględniają.
 
-Aby wywoływać dostawcę z własnych narzędzi zamiast z OpenCode, użyj [API dostawców](/console/api/providers).
+Aby wywoływać dostawcę z własnych narzędzi zamiast z OpenPlan, użyj [API dostawców](/console/api/providers).

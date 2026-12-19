@@ -1,6 +1,6 @@
 # Architecture
 
-`opencode-native` is a client of the OpenCode server. It finds or starts the TypeScript `opencode` server and talks
+`openplan-native` is a client of the OpenPlan server. It finds or starts the TypeScript `openplan` server and talks
 to it over HTTP. It is held to the behavior of the TypeScript client (`packages/cli`, `packages/tui`): most modules
 port a TypeScript module and name it in their documentation, a deliberate difference is a file in
 `parity/deviations/`, and [`testing.md`](testing.md) describes how the two are compared. Paths are relative to
@@ -8,7 +8,7 @@ port a TypeScript module and name it in their documentation, a deliberate differ
 
 ## Crates
 
-Crate `opencode-<name>` is in `crates/<name>`. A crate depends only on crates above it in this list:
+Crate `openplan-<name>` is in `crates/<name>`. A crate depends only on crates above it in this list:
 
 - `util`: small shared helpers: temporary directories, `dlopen`, process jobs, time, hashing.
 - `api-types`: the generated API types and request builders, with no transport. The plugin SDK uses it too.
@@ -25,7 +25,7 @@ Crate `opencode-<name>` is in `crates/<name>`. A crate depends only on crates ab
 - `acp`: the ACP agent.
 - `drive`: the simulation UI endpoint, which drives a headless TUI.
 - `parity`: cell fixtures and comparison, for tests only.
-- `cli`: the `opencode-native` binary.
+- `cli`: the `openplan-native` binary.
 
 Third-party crates are declared once, in `[workspace.dependencies]`. The [README](../README.md#build-and-run)
 describes the OpenTUI pin and its native library.
@@ -39,7 +39,7 @@ Two tests hold the table to the TypeScript tree: `src/tests/tree.rs` against the
 dumps, and `src/tests/output.rs` byte for byte against the help and usage errors that `script/gen/cli-output.ts`
 records.
 
-`serve`, `uninstall` and `plugin` run the TypeScript `opencode` with the same arguments, streams and exit code
+`serve`, `uninstall` and `plugin` run the TypeScript `openplan` with the same arguments, streams and exit code
 (`crates/service/src/delegate.rs`). Two forms of `plugin` are the client's own, for script plugins
 ([`plugins.md`](plugins.md#types)): `plugin types`, and `plugin check` of a local plugin directory.
 
@@ -47,7 +47,7 @@ records.
 
 ### The API client
 
-`script/gen/api.ts` generates the client from the server's API definition (`ClientApi` in `@opencode/protocol`):
+`script/gen/api.ts` generates the client from the server's API definition (`ClientApi` in `@openplan/protocol`):
 the types (`crates/api-types/src/types.rs`), one request builder for each endpoint that returns a typed `Call<T>`
 (`crates/api-types/src/client.rs`), and one `async` method on `Client` that sends it
 (`crates/api/src/generated/methods.rs`). A method is named by its path in snake case (`session.message.get` is
@@ -76,19 +76,19 @@ on which the client serves MCP tools to the server.
 
 1. `--server <url>`.
 2. `--standalone`, or a service config with `disabled: true`: a private server for this client, with a random
-   password, run as `<opencode> serve --stdio --port 0`. Its standard input is the lease: it exits when the client
+   password, run as `<openplan> serve --stdio --port 0`. Its standard input is the lease: it exits when the client
    does.
 3. The first ready, compatible service among the registrations in the state directory (`discover.rs`, `probe.rs`).
-4. Otherwise `ensure` starts the background service, `<opencode> serve --service`, and waits for it.
+4. Otherwise `ensure` starts the background service, `<openplan> serve --service`, and waits for it.
 
-`<opencode>` is `OPENCODE_TS_BIN`, else the `opencode` beside the client, else `opencode` on `PATH`
+`<openplan>` is `OPENPLAN_TS_BIN`, else the `openplan` beside the client, else `openplan` on `PATH`
 (`ts_command.rs`). The rules of `ensure.rs`:
 
 - **It starts a service only when none runs,** and waits for one that is starting.
 - **It never stops a service it did not start,** with one exception: the TUI and `mini` restart a service that is
-  older than `<opencode>` and registered in the client's own channel, and hand its terminals over (`handoff.rs`). A
+  older than `<openplan>` and registered in the client's own channel, and hand its terminals over (`handoff.rs`). A
   service of the same or a newer version is used as it is. The client's own version plays no part: a release ships a
-  published `opencode` under its own version, which `opencode.version` beside it names. With `--server` they only warn.
+  published `openplan` under its own version, which `openplan.version` beside it names. With `--server` they only warn.
   [`parity/deviations/S03-never-replace.md`](../parity/deviations/S03-never-replace.md) has the differences from
   TypeScript.
 - **An unresponsive service is left running.** Three failed probes in a row fail the command with a message that
@@ -105,7 +105,7 @@ old service is never sent twice. `stop.rs` serves `service stop`, `restart` and 
 `crates/local` reads and writes the files the client shares with the TypeScript client, with the same paths, lock
 (`lock.rs`, compatible with the TypeScript `Flock`) and atomic writes, so the two run side by side:
 
-- paths (`paths.rs`, `channel.rs`): the XDG roots, `OPENCODE_CONFIG_DIR`, and the channel that picks the registration
+- paths (`paths.rs`, `channel.rs`): the XDG roots, `OPENPLAN_CONFIG_DIR`, and the channel that picks the registration
   and storage files;
 - `cli.json` (`cli_config.rs`, `jsonc.rs`, `migrate.rs`): decoding is strict, so a wrong type anywhere makes the
   document invalid, and unknown keys are dropped. An invalid document reads as `{}` at startup, keeps the last good
@@ -118,8 +118,8 @@ old service is never sent twice. `stop.rs` serves `service stop`, `restart` and 
 
 `jsonc.rs` ports the parts of `jsonc-parser` the TypeScript client uses, because an update of `cli.json` must keep
 the user's comments and formatting byte for byte as TypeScript writes them, and other JSONC libraries format edits
-differently. `watch.rs` watches a directory with a 50 ms debounce; `OPENCODE_FILEWATCHER_DISABLE` (or
-`OPENCODE_DISABLE_FILEWATCHER`) set to `1` or `true` turns every watch off. `serial.rs` runs blocking file jobs in
+differently. `watch.rs` watches a directory with a 50 ms debounce; `OPENPLAN_FILEWATCHER_DISABLE` (or
+`OPENPLAN_DISABLE_FILEWATCHER`) set to `1` or `true` turns every watch off. `serial.rs` runs blocking file jobs in
 order on a worker thread, so a write that waits on the lock stays off the UI thread.
 
 ## The store
@@ -253,21 +253,21 @@ Every built-in uses the contract external plugins use ([`plugins.md`](plugins.md
 the TUI does not rebuild when they change. Both are ports rather than libraries, because the tests compare their
 cells with the TypeScript client's:
 
-- **`opencode-latex`** (`opencode.latex`) ports `packages/latex`, with opentui-tex's layout. It draws `latex`, `math`
+- **`openplan-latex`** (`openplan.latex`) ports `packages/latex`, with opentui-tex's layout. It draws `latex`, `math`
   and `tex` fences, and Markdown math (`$…$`, `\(…\)`, `$$…$$`, `\[…\]`), as Unicode in terminal cells.
   [`P2-latex-inline.md`](../parity/deviations/P2-latex-inline.md) and
   [`P2-latex-opentui-tex.md`](../parity/deviations/P2-latex-opentui-tex.md) list where it differs.
-- **`opencode-mermaid`** (`opencode.merman`) ports `packages/merman` module for module. It draws `mermaid` fences:
+- **`openplan-mermaid`** (`openplan.merman`) ports `packages/merman` module for module. It draws `mermaid` fences:
   flowcharts, sequence, state, gantt, gitgraph and timeline diagrams. Its streaming fallback depends on the
   TypeScript parser's errors.
 
 ## `mini`, ACP and the simulation endpoint
 
-- **`opencode-mini`**: the app lives in a footer at the bottom of the main screen, and the transcript goes to the
+- **`openplan-mini`**: the app lives in a footer at the bottom of the main screen, and the transcript goes to the
   terminal's scrollback above it.
-- **`opencode-acp`** (`opencode-native acp`): the Agent Client Protocol over JSON-RPC on standard input and output,
+- **`openplan-acp`** (`openplan-native acp`): the Agent Client Protocol over JSON-RPC on standard input and output,
   against a standalone server.
-- **`opencode-drive`** (`OPENCODE_DRIVE`): a WebSocket server that drives a headless TUI with keys and mouse events
+- **`openplan-drive`** (`OPENPLAN_DRIVE`): a WebSocket server that drives a headless TUI with keys and mouse events
   and captures its screen, for [P-TUI](testing.md#p-tui-the-simulated-server).
 
 ## Generated files
@@ -282,7 +282,7 @@ Generated files are committed. `bun run generate` runs every generator in `scrip
 | `flags.ts` | The feature flags, and which are opt-in-only or local-only |
 | `themes.ts` | The built-in themes |
 | `grammars.ts` | The highlight queries (`assets/queries/`) |
-| `plugin-schema.ts`, `plugin-types-ts.ts` | The plugin contract's JSON Schema, and from it the type stubs of script plugins (`opencode-plugin.d.ts`, with psychoscript's `psychoscript.d.ts` copied beside it) |
+| `plugin-schema.ts`, `plugin-types-ts.ts` | The plugin contract's JSON Schema, and from it the type stubs of script plugins (`openplan-plugin.d.ts`, with psychoscript's `psychoscript.d.ts` copied beside it) |
 | `js-host.ts` | `compat.js`, the JS host's compatibility layer |
 | `accents.ts`, `entities.ts`, `mime.ts`, `structured-patch.ts`, `time.ts` | Tables and known-answer cases from the TypeScript client's libraries |
 

@@ -1,6 +1,6 @@
 use serde_json::Value;
 
-pub const CHILD_SESSION_UPDATES: &str = "opencode/child-session-updates";
+pub const CHILD_SESSION_UPDATES: &str = "openplan/child-session-updates";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Capabilities {

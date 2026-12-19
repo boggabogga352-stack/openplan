@@ -1,4 +1,4 @@
-//! Window lifecycle core for OpenCode (Rune), decoupled behind [`host::WindowsHost`] and
+//! Window lifecycle core for OpenPlan (Rune), decoupled behind [`host::WindowsHost`] and
 //! [`host::WindowsEnv`].
 //!
 //! - [`host`]: object-safe [`host::WindowsHost`] boundary, pure-data DTOs, and `OnceLock`-registered
@@ -24,7 +24,7 @@
 #![forbid(unsafe_code)]
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_runtime::window::life;
+use openplan_runtime::window::life;
 
 pub mod close;
 pub mod host;

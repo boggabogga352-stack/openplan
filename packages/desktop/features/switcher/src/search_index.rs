@@ -12,7 +12,7 @@ use std::cell::{Cell, RefCell};
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_kit::model::SessionInfo;
+use openplan_kit::model::SessionInfo;
 use rune::time::Instant;
 use rune::{Latest, Tx, Waker};
 

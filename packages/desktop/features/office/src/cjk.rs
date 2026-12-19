@@ -111,7 +111,7 @@ pub fn poll() -> bool {
                 true
             }
             Ok(Err(e)) => {
-                opencode_kernel::diag_eprintln!("office: the CJK faces could not be installed: {e}");
+                openplan_kernel::diag_eprintln!("office: the CJK faces could not be installed: {e}");
                 *pack = Pack::Failed;
                 false
             }

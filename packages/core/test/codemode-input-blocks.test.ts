@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { CodeModeInputBlocks } from "@opencode/core/codemode/input-blocks"
+import { CodeModeInputBlocks } from "@openplan/core/codemode/input-blocks"
 
 describe("CodeModeInputBlocks.explain", () => {
   const parsed = CodeModeInputBlocks.parse(["// @input: script <<'EOF'", "cat <<EOF", "EOF", "echo done", "EOF"].join("\n"))

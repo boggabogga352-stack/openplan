@@ -74,7 +74,7 @@ export const matchKind = <K extends Kind, R extends { readonly [P in Kind]: unkn
 /**
  * Where one host serves an API and how it authenticates: what `with` sets on any API. Shared by both runtimes, so
  * `baseURL` is a plain string; Effect callers that need a deferred `Effect` base URL use `Api.with(api, { baseURL })`
- * from `@opencode/ai/effect`.
+ * from `@openplan/ai/effect`.
  */
 export interface HostSettings {
   readonly baseURL?: string

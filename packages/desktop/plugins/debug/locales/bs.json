@@ -26,7 +26,7 @@
   "memory.env": "ENV",
   "memory.label": "MEMLOG",
   "memory.tip": "Dijagnostika memorije: bilježi memoriju aplikacije u desktop zapisnike svakih 30 sekundi. Ostaje uključena i nakon ponovnog pokretanja dok je ne isključite; traka ostaje otvorena dok radi.",
-  "memory.tipEnv": "Dijagnostika memorije je uključena za ovo pokretanje: OPENCODE_DESKTOP_MEMORY_LOG je postavljen.",
+  "memory.tipEnv": "Dijagnostika memorije je uključena za ovo pokretanje: OPENPLAN_DESKTOP_MEMORY_LOG je postavljen.",
   "motion.close": "Zatvori Knobs",
   "motion.enabled": "Omogućeno",
   "motion.focus": "Fokus",

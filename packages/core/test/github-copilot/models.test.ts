@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test"
-import { CopilotModels } from "@opencode/core/github-copilot/models"
+import { CopilotModels } from "@openplan/core/github-copilot/models"
 import { Effect } from "effect"
 import { FetchHttpClient, HttpClient } from "effect/http"
-import { Model } from "@opencode/core/model"
-import { Provider } from "@opencode/core/provider"
+import { Model } from "@openplan/core/model"
+import { Provider } from "@openplan/core/provider"
 
 const run = <A, E>(effect: (http: HttpClient.HttpClient) => Effect.Effect<A, E>) =>
   Effect.runPromise(HttpClient.HttpClient.pipe(Effect.flatMap(effect), Effect.provide(FetchHttpClient.layer)))
@@ -143,7 +143,7 @@ test("defensively syncs advertised Copilot models", async () => {
     expect(model?.name).toBe("GPT-5 local")
     // Copilot's list has no field for mid-conversation effort changes, so the models.dev model's flag is kept.
     expect(model?.compatibility).toEqual({ supportsEffortUpdates: true })
-    expect(model?.package).toBe("@opencode/ai/providers/openai-compatible-responses")
+    expect(model?.package).toBe("@openplan/ai/providers/openai-compatible-responses")
     expect(model?.settings).toEqual({ baseURL: server.url.origin })
     expect(model?.cost[0]).toMatchObject({ input: 0, output: 0, cache: { read: 0, write: 0 } })
     expect(model?.variants.map((variant) => variant.id)).toEqual([
@@ -151,7 +151,7 @@ test("defensively syncs advertised Copilot models", async () => {
       Model.VariantID.make("high"),
     ])
     expect(model?.capabilities.input).toEqual(["text", "image", "pdf"])
-    expect(models.get(Model.ID.make("claude-sonnet"))?.package).toBe("@opencode/ai/providers/anthropic")
+    expect(models.get(Model.ID.make("claude-sonnet"))?.package).toBe("@openplan/ai/providers/anthropic")
     expect(models.get(Model.ID.make("claude-sonnet"))?.settings).toEqual({ baseURL: `${server.url.origin}/v1` })
     expect(models.get(Model.ID.make("vision-only"))?.capabilities.input).toEqual(["text", "image"])
     expect(models.get(Model.ID.make("utility"))?.enabled).toBe(false)
@@ -377,7 +377,7 @@ test("loads Copilot image models with /v1 routing and skips chat-only requiremen
     expect(flare?.enabled).toBe(true)
     expect(flare?.family).toBe(Model.Family.make("gpt-image"))
     expect(flare?.time.released).toBe(Date.parse("2026-09-08"))
-    expect(flare?.package).toBe("@opencode/ai/providers/openai-compatible/images")
+    expect(flare?.package).toBe("@openplan/ai/providers/openai-compatible/images")
     expect(flare?.settings).toEqual({ baseURL: `${server.url.origin}/v1` })
     expect(flare?.headers).toEqual({ "X-Custom": "1" })
     expect(flare?.capabilities).toEqual({ tools: false, input: ["text", "image"], output: ["image"] })

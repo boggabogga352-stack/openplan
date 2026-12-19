@@ -1,11 +1,11 @@
 # Vercel artifacts
 
-An opt-in OpenCode plugin that publishes artifacts to Vercel. Each artifact is its own Vercel project, served at its production domain (`<project>.vercel.app`), which stays the same across updates.
+An opt-in OpenPlan plugin that publishes artifacts to Vercel. Each artifact is its own Vercel project, served at its production domain (`<project>.vercel.app`), which stays the same across updates.
 
 ## Install
 
 ```sh
-opencode plugin add 'git+https://github.com/anomalyco/opencode.git#path:packages/plugins/vercel-artifacts'
+openplan plugin add 'git+https://github.com/boggabogga352-stack/openplan#path:packages/plugins/vercel-artifacts'
 ```
 
 Then give it a [Vercel access token](https://vercel.com/account/settings/tokens), either as `VERCEL_TOKEN` in the environment or as the plugin's `token` option. When the token reaches more than one team, also set `VERCEL_TEAM_ID` or the `teamId` option. Without a token the plugin adds nothing, and it never reads the Vercel CLI's sign-in.
@@ -14,7 +14,7 @@ Then give it a [Vercel access token](https://vercel.com/account/settings/tokens)
 {
   "plugins": [
     {
-      "package": "git+https://github.com/anomalyco/opencode.git#path:packages/plugins/vercel-artifacts",
+      "package": "git+https://github.com/boggabogga352-stack/openplan#path:packages/plugins/vercel-artifacts",
       "options": { "teamId": "team_..." },
     },
   ],
@@ -36,7 +36,7 @@ Every artifact is public: anyone with its URL can open it.
 
 There's no `sqlite` or `kv`: Vercel functions have no persistent disk.
 
-Secrets are set in the Vercel dashboard or with `vercel env add`, never through OpenCode. They reach the server after the next update.
+Secrets are set in the Vercel dashboard or with `vercel env add`, never through OpenPlan. They reach the server after the next update.
 
 Deleting an artifact deletes its Vercel project and keeps its Blob stores, so their data isn't lost. Delete those in the dashboard when you're done with them.
 
@@ -46,4 +46,4 @@ Deleting an artifact deletes its Vercel project and keeps its Blob stores, so th
 bun test
 ```
 
-The tests run against an in-process fake of Vercel's API. `bun run test:live`, with `VERCEL_TOKEN` (and `VERCEL_TEAM_ID` if needed) set, publishes to that team in projects named `opencode-artifacts-test-*` and deletes what it made. Use a dedicated test team.
+The tests run against an in-process fake of Vercel's API. `bun run test:live`, with `VERCEL_TOKEN` (and `VERCEL_TEAM_ID` if needed) set, publishes to that team in projects named `openplan-artifacts-test-*` and deletes what it made. Use a dedicated test team.

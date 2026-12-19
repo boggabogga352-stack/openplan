@@ -120,7 +120,7 @@ pub fn any_other_live_window(host: &dyn WindowsHost) -> bool {
 /// (or focused bottom dock tab) regardless of keyboard focus, falling through to closing the
 /// active session tab only when no closable panel tab is open.
 pub fn close_tab_key(host: &mut dyn WindowsHost, tx: &mut Tx) {
-    // Popped-out Settings window: ⌘W closes the window (`shell.tsx` `settings.window.close`, `opencode#67759`).
+    // Popped-out Settings window: ⌘W closes the window (`shell.tsx` `settings.window.close`, `openplan#67759`).
     if host.window_snapshot().is_settings {
         tx.close_window();
         return;

@@ -3,13 +3,13 @@
 
 use std::sync::Arc;
 
-use opencode_kit::client::Server;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{UI, UI_MED};
-use opencode_ui::widgets::button as ui_button;
+use openplan_kit::client::Server;
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::style::{UI, UI_MED};
+use openplan_ui::widgets::button as ui_button;
 use rune::{Align, El, IntoTextStr, Tx, col, el, icon, row, text};
 use rune_kit::ButtonVariant;
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use crate::FilesHost;
 
@@ -30,8 +30,8 @@ impl FilePdf {
     /// Toolbar metadata items (`PDF · 142 KB`), matching `image::FileImage::meta`.
     pub fn meta(&self) -> Vec<String> {
         vec![
-            opencode_i18n::t!("model.details.input.pdf").to_owned(),
-            opencode_i18n::bytes(self.size as u64),
+            openplan_i18n::t!("model.details.input.pdf").to_owned(),
+            openplan_i18n::bytes(self.size as u64),
         ]
     }
 
@@ -51,7 +51,7 @@ impl FilePdf {
 
 /// Whether `path` names a `.pdf` document (non-empty stem, case-insensitive extension).
 pub fn is_pdf(path: &str) -> bool {
-    opencode_kit::path::basename(path)
+    openplan_kit::path::basename(path)
         .rsplit_once('.')
         .is_some_and(|(stem, ext)| !stem.is_empty() && ext.eq_ignore_ascii_case("pdf"))
 }
@@ -87,7 +87,7 @@ pub(crate) fn check_local_pdf(
     }
     #[cfg(not(target_arch = "wasm32"))]
     {
-        if opencode_kit::path::is_absolute(path) {
+        if openplan_kit::path::is_absolute(path) {
             return match browser_policy::verify_local_path(path) {
                 Ok(v) if v.is_file => LocalPdfCheck::Verified(v.path),
                 _ => LocalPdfCheck::Refused,
@@ -148,7 +148,7 @@ pub(crate) fn refuse_local_pdf(host: &mut dyn FilesHost, sid: &str, path: &str) 
 pub(crate) fn read_verified_local(path: &str) -> crate::data::FilePayload {
     use std::io::Read as _;
 
-    use opencode_kit::wire_error::{WireError, WireKind};
+    use openplan_kit::wire_error::{WireError, WireKind};
 
     let io_err = |e: std::io::Error| {
         if e.kind() == std::io::ErrorKind::NotFound {
@@ -207,7 +207,7 @@ pub(crate) fn unavailable_media_stage<H: FilesHost + 'static>(
     let mut actions: Vec<El> = primary.into_iter().collect();
     if can_reveal {
         let at = path.to_owned();
-        let label = opencode_i18n::t!("plugin.file.view.reveal", app = s.open_in_finder_label());
+        let label = openplan_i18n::t!("plugin.file.view.reveal", app = s.open_in_finder_label());
         let variant = if actions.is_empty() { ButtonVariant::Neutral } else { ButtonVariant::Ghost };
         actions.push(
             ui_button(label, variant)
@@ -215,7 +215,7 @@ pub(crate) fn unavailable_media_stage<H: FilesHost + 'static>(
                 .key(reveal_key)
                 .on_press(move |h: &mut H, tx: &mut Tx| {
                     tx.instant();
-                    if opencode_kit::path::is_absolute(&at) {
+                    if openplan_kit::path::is_absolute(&at) {
                         crate::links::reveal_outside_file(h, &at);
                     } else {
                         h.open_in_reveal(&at);
@@ -256,7 +256,7 @@ pub(crate) fn fallback_stage<H: FilesHost + 'static>(s: &H, p: &Pal, path: &str,
         .flatten()
         .map(|cur| {
             let at = path.to_owned();
-            let label = opencode_i18n::t!("plugin.file.open.ariaLabel", app = cur.label);
+            let label = openplan_i18n::t!("plugin.file.open.ariaLabel", app = cur.label);
             ui_button(label, ButtonVariant::Neutral)
                 .build(&kit(p))
                 .key("artifact-pdf-open-in")
@@ -265,7 +265,7 @@ pub(crate) fn fallback_stage<H: FilesHost + 'static>(s: &H, p: &Pal, path: &str,
                     h.open_in_launch_current(&at, false, false);
                 })
         });
-    let kind = opencode_i18n::t!("model.details.input.pdf");
+    let kind = openplan_i18n::t!("model.details.input.pdf");
     unavailable_media_stage(
         s,
         p,
@@ -273,8 +273,8 @@ pub(crate) fn fallback_stage<H: FilesHost + 'static>(s: &H, p: &Pal, path: &str,
         "artifact-pdf-stage",
         "artifact-pdf-unavailable",
         "artifact-pdf-reveal",
-        opencode_i18n::t!("ui.fileMedia.state.unavailable", kind = kind),
-        opencode_i18n::t!("plugin.file.view.binary", size = opencode_i18n::bytes(size as u64)),
+        openplan_i18n::t!("ui.fileMedia.state.unavailable", kind = kind),
+        openplan_i18n::t!("plugin.file.view.binary", size = openplan_i18n::bytes(size as u64)),
         primary,
     )
 }

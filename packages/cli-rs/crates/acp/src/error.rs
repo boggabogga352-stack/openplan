@@ -1,4 +1,4 @@
-use opencode_util::json_object;
+use openplan_util::json_object;
 use serde_json::{Value, json};
 
 /// A JSON-RPC error object, as the ACP SDK's `RequestError` writes it.
@@ -104,7 +104,7 @@ pub enum Failure {
     ServerUnavailable,
     CatalogNotReady(NotReady),
     /// A catalog read failed; the handler classifies the cause.
-    CatalogLoad(std::sync::Arc<opencode_api::error::Error>),
+    CatalogLoad(std::sync::Arc<openplan_api::error::Error>),
     /// A JSON-RPC error the client answered with.
     Rpc(RpcError),
     /// An unexpected failure (TS: a defect). Only its error name reaches the client.
@@ -189,7 +189,7 @@ impl Failure {
                 )
             }
             Self::ServerUnavailable => {
-                RpcError::internal_error(json!({ "errorName": "ServerUnavailable" }), "OpenCode server is unavailable")
+                RpcError::internal_error(json!({ "errorName": "ServerUnavailable" }), "OpenPlan server is unavailable")
             }
             Self::CatalogNotReady(reason) => Self::ServiceFailure {
                 safe_message: not_ready_message(*reason).to_owned(),

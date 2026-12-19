@@ -1,6 +1,6 @@
 # Browser plugin
 
-`@opencode/plugin-browser` exposes the desktop browser through Code Mode.
+`@openplan/plugin-browser` exposes the desktop browser through Code Mode.
 The server owns tools, invocation scope, and permissions; the desktop owns tabs,
 CDP, captured traffic, evaluations, and capture files. Core only registers the
 plugin. Neither endpoint imports the other's implementation.
@@ -28,7 +28,7 @@ Screenshots, clicks and hovers work while the tab is hidden; only a full-page sc
 - Audits: `lighthouse` (accessibility, SEO, best practices).
 
 The source of truth for inputs, descriptions, and outputs is
-`Browser.Operations` in `@opencode/plugin-browser/rpc`.
+`Browser.Operations` in `@openplan/plugin-browser/rpc`.
 
 `tabs.open` and `navigate` take a web address in `url` or a workspace file in
 `path`, never both. The server checks that a path is a readable file inside the
@@ -54,14 +54,14 @@ pure and does not load any of these runtime modules.
 ## Tests
 
 Run `bun test` and `bun typecheck` from this package for its contract checks.
-The desktop implementation lives in OpenCode (Rune) under `packages/desktop`
+The desktop implementation lives in OpenPlan (Rune) under `packages/desktop`
 (`packages/desktop/plugins/browser`, `packages/desktop/apps/desktop/src/surfaces/browser`,
 `packages/desktop/crates/browser-pane`, and `packages/desktop/crates/browser-policy` for URL
 and workspace `file://` confinement policy).
 
 ## RPC
 
-The plugin-owned contract is `@opencode/plugin-browser/rpc`. This entrypoint
+The plugin-owned contract is `@openplan/plugin-browser/rpc`. This entrypoint
 contains only schemas and descriptions; it does not load the server plugin or
 filesystem code. The desktop subscribes
 to control events before starting `attach` with `version: 4`. The attachment call
@@ -142,5 +142,5 @@ Per-URL and server-file permission checks belong to the final permission layer
 Disable through normal configuration:
 
 ```jsonc
-{ "plugins": ["-opencode.browser"] }
+{ "plugins": ["-openplan.browser"] }
 ```

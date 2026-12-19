@@ -1,6 +1,6 @@
 import type { Clock } from "@opentui/core"
 import { testRender } from "@opentui/solid"
-import type { AgentInfo, ModelInfo, SessionInfo } from "@opencode/client"
+import type { AgentInfo, ModelInfo, SessionInfo } from "@openplan/client"
 import path from "node:path"
 import { ConfigProvider } from "../../src/config"
 import { ArgsProvider, type Args } from "../../src/context/args"

@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, VecDeque};
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rune::time::Instant;
 use rustc_hash::FxHashMap;
 
@@ -37,14 +37,14 @@ pub(in super::super) struct PreservedSessionCaptures {
 #[inline]
 pub(in super::super) fn offload_files(files: Vec<CapturedFile>) {
     if !files.is_empty() {
-        opencode_ui::drop_off_ui(files);
+        openplan_ui::drop_off_ui(files);
     }
 }
 
 #[inline]
 pub(in super::super) fn offload_map(map: FxHashMap<u64, Vec<CapturedFile>>) {
     if !map.is_empty() {
-        opencode_ui::drop_off_ui(map);
+        openplan_ui::drop_off_ui(map);
     }
 }
 
@@ -58,7 +58,7 @@ pub(in super::super) fn offload_all_preserved(
     map: BTreeMap<(ServerKey, String), PreservedSessionCaptures>,
 ) {
     if !map.is_empty() {
-        opencode_ui::drop_off_ui(map);
+        openplan_ui::drop_off_ui(map);
     }
 }
 
@@ -110,7 +110,7 @@ fn tab_retains_preserved_capture(
 
 /// Stashes open, non-private tab captures from `att` into `preserved` when `att` is pruned
 /// without a server-handle replacement, offloading any stale/closed captures via
-/// `opencode_ui::drop_off_ui`.
+/// `openplan_ui::drop_off_ui`.
 pub(in super::super) fn stash_preserved(
     preserved: &mut BTreeMap<(ServerKey, String), PreservedSessionCaptures>,
     browser: &BrowserPane,
@@ -219,7 +219,7 @@ pub(in super::super) fn has_stale_preserved(
 }
 
 /// Drops stashed captures whose owning browser tabs closed or turned private,
-/// offloading their `Vec<u8>` buffers via `opencode_ui::drop_off_ui`.
+/// offloading their `Vec<u8>` buffers via `openplan_ui::drop_off_ui`.
 pub(in super::super) fn prune_preserved(
     preserved: &mut BTreeMap<(ServerKey, String), PreservedSessionCaptures>,
     browser: &BrowserPane,
@@ -269,7 +269,7 @@ pub(in super::super) fn drop_server_from_preserved(
 }
 
 /// Drops every stashed capture belonging to closed tab `host_id` and offloads its `Vec<u8>`
-/// buffers via `opencode_ui::drop_off_ui`.
+/// buffers via `openplan_ui::drop_off_ui`.
 pub(in super::super) fn drop_tab_from_preserved(
     preserved: &mut BTreeMap<(ServerKey, String), PreservedSessionCaptures>,
     host_id: u64,
@@ -308,7 +308,7 @@ pub(in super::super) fn prune_idle_captures(
 
 /// Enforces `budget` across all live (`sessions`) and cold (`preserved`) sessions by evicting the
 /// oldest non-protected captures (cold stashed entries first, then idle live attachments, sorted
-/// by oldest `last_activity`) and offloading dropped `Vec<u8>` buffers via `opencode_ui::drop_off_ui`.
+/// by oldest `last_activity`) and offloading dropped `Vec<u8>` buffers via `openplan_ui::drop_off_ui`.
 pub(in super::super) fn prune_captures_to_budget(
     sessions: &mut BTreeMap<(ServerKey, String), SessionAttachment>,
     preserved: &mut BTreeMap<(ServerKey, String), PreservedSessionCaptures>,
@@ -374,7 +374,7 @@ pub(in super::super) fn prune_captures_to_budget(
 
 /// Trims cold non-protected browser RPC captures (`att.captures` + `preserved_captures`) down to
 /// [`MAX_REST_IDLE_CAPTURE_BYTES`] (`4 MiB`) on `Maintenance` and `FullRest` sweeps, offloading
-/// dropped `Vec<u8>` buffers via `opencode_ui::drop_off_ui`, and releases any stale CPU frame
+/// dropped `Vec<u8>` buffers via `openplan_ui::drop_off_ui`, and releases any stale CPU frame
 /// buffers on already-dropped/frozen/hibernated tabs without dirtying `Tracked<BrowserPane>`.
 pub fn trim_cold_captures(app: &mut dyn BrowserRpcHost) {
     let _ = app.browser_untracked().host.release_inactive_cpu_frames();

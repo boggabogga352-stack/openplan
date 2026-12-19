@@ -23,9 +23,9 @@ pub mod tabs;
 pub mod view;
 pub mod width;
 
-use opencode_ui::keymap::Bind;
+use openplan_ui::keymap::Bind;
 use rune::{El, Icon, IconSource, Tx};
-use opencode_ui::palette::Pal;
+use openplan_ui::palette::Pal;
 
 pub use host::{PanelChrome, PanelsHost};
 pub use keys::{
@@ -34,7 +34,7 @@ pub use keys::{
 };
 pub use menus::{
     LAUNCHER_POSE_SCROLL, PosePaneTarget, designated_pose_pane, launcher_pose_scroll, };
-pub use opencode_runtime::DockPlacement;
+pub use openplan_runtime::DockPlacement;
 pub use state::{
     BackgroundOpen, BackgroundOpenEvent, CloseTabGuard, CloseTabGuardEffect, CloseTabGuardEvent,
     EmptySpan, FocusMode, NewTabEntry, ResolvedEntry, ResolvedRegion,
@@ -274,7 +274,7 @@ impl PanelLauncherDesc {
         if let Some(&bind) = self.shortcut.iter().find(|b| !b.keycaps().is_empty()) {
             return bind.keycaps();
         }
-        self.command.map_or_else(Vec::new, |id| opencode_ui::keymap::sequence::caps(&host.command_strokes(id)))
+        self.command.map_or_else(Vec::new, |id| openplan_ui::keymap::sequence::caps(&host.command_strokes(id)))
     }
 }
 
@@ -431,7 +431,7 @@ impl PanelRegistration {
 
 /// Icon lookup by stored closed-tab icon name.
 pub fn icon_by_name(name: Option<&str>) -> &'static Icon {
-    use rune_theme_opencode::icons as ic;
+    use rune_theme_openplan::icons as ic;
     match name {
         Some("globe") => &ic::GLOBE,
         // Desktop's `terminal` icon: the prompt in its box, as the terminal tabs draw it.

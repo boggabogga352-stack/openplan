@@ -11,10 +11,10 @@ mod parse;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use opencode_kernel::Slot;
-use opencode_plugin_runtime::bindings::services as svc_bindings;
-use opencode_plugin_runtime::sources::Origin;
-use opencode_plugin_spec as spec;
+use openplan_kernel::Slot;
+use openplan_plugin_runtime::bindings::services as svc_bindings;
+use openplan_plugin_runtime::sources::Origin;
+use openplan_plugin_spec as spec;
 use rune::{
     ColorMatrix, El, ElementShader, Live, MAX_SHADER_TEXTURES, MAX_SHADER_UNIFORM_FLOATS,
     ShaderPending, ShaderSpec, ShaderStatus, ShaderUniforms,

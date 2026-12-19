@@ -1,4 +1,4 @@
-//! Execute: flat `Execute` block under `full_codemode` (`anomalyco/opencode#66509`, `#67434`,
+//! Execute: flat `Execute` block under `full_codemode` (`anomalyco/openplan#66509`, `#67434`,
 //! `tool-renderer.tsx:2110-2460`, `message-part.css:1213-1240`, `timeline-next.css:71-81`) and
 //! shared helpers for `ScriptTool` (`tools/codemode.rs`), `ExecuteDetails` (`tools/details.rs`),
 //! and script change output rows (`tools/script.rs`).
@@ -13,8 +13,8 @@ pub(super) use viewable::{can_view_code, forget_viewable_sessions, viewable_cach
 
 use std::borrow::Cow;
 
-use opencode_kit::json::lenient::{KeyStr, map_visitor};
-use opencode_kit::model::ToolStatus;
+use openplan_kit::json::lenient::{KeyStr, map_visitor};
+use openplan_kit::model::ToolStatus;
 use rune::{El, Tx, col, el, row, text};
 use serde_json::{Value, value::RawValue};
 
@@ -125,7 +125,7 @@ pub(super) fn shows_flat_body(c: &Call, after_changes: bool) -> bool {
 }
 
 /// Flat `Execute` block used in the New timeline when `full_codemode` is enabled
-/// (`tool-display.tsx:84`, `tool-renderer.tsx:2155-2167`, `opencode#67434`): static muted
+/// (`tool-display.tsx:84`, `tool-renderer.tsx:2155-2167`, `openplan#67434`): static muted
 /// title locked open over flush-left calls in the UI sans face, with `Output` moving after the
 /// script's file changes when `after_changes` is true.
 pub fn execute<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call, after_changes: bool) -> El {
@@ -135,8 +135,8 @@ pub fn execute<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call, after_changes
     let opens = any_calls || error.is_some() || output_here;
     let mut d = Display::of(s, cx, c, opens);
     d.fold = if opens { Fold::Expanded } else { Fold::Collapsed };
-    let tag = error.as_ref().map(|_| (opencode_i18n::t!("ui.toolErrorCard.failed").to_owned(), true));
-    let t = Trigger { title: opencode_i18n::t!("ui.tool.execute").into(), compact: true, tag, ..Default::default() };
+    let tag = error.as_ref().map(|_| (openplan_i18n::t!("ui.toolErrorCard.failed").to_owned(), true));
+    let t = Trigger { title: openplan_i18n::t!("ui.tool.execute").into(), compact: true, tag, ..Default::default() };
     let has_code = c.summary().input.has_code;
     let view_code = (has_code && *c.status != ToolStatus::Pending).then(|| view_code_button::<S>(p, cx.session, c.id).ml(4.0));
     let line = trigger(s, p, cx, c, d, t, Press::None, view_code);
@@ -221,7 +221,7 @@ fn more_button<S: TimelineHost>(p: &Pal, id: &str, press: usize, hidden: usize) 
 pub fn error(c: &Call) -> Option<String> {
     c.script_failed().then(|| {
         crate::turns::codemode::script_runtime_error_payload(c.status, c.payload)
-            .unwrap_or_else(|| opencode_i18n::t!("ui.toolErrorCard.failed").to_owned())
+            .unwrap_or_else(|| openplan_i18n::t!("ui.toolErrorCard.failed").to_owned())
     })
 }
 

@@ -1,6 +1,6 @@
 ---
 title: "Compaction"
-description: "Compaction summarizes older conversation, automatically or on request, so an OpenCode session can keep going past the model's context limit."
+description: "Compaction summarizes older conversation, automatically or on request, so an OpenPlan session can keep going past the model's context limit."
 ---
 
 Compaction makes room in a long session by replacing older conversation with a
@@ -8,7 +8,7 @@ summary, so the session can keep going past the model's context limit.
 
 ## How it works
 
-When a session approaches the model's context limit, OpenCode summarizes the
+When a session approaches the model's context limit, OpenPlan summarizes the
 entire current conversation. It also keeps the most recent conversation, about
 15,000 tokens by default, beside the summary so exact recent details remain
 available.
@@ -27,9 +27,9 @@ summary using the conversation since that checkpoint.
 
 Automatic compaction is on by default:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": true,
     "keep": { "tokens": 15000 },
@@ -45,7 +45,7 @@ or request compaction yourself before the automatic one.
 Request compaction at any time, even for a short history:
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{}'
+openplan api post /api/session/ses_example/compact --data '{}'
 ```
 
 The `api` command discovers and authenticates with the background service. Its
@@ -63,16 +63,16 @@ Pass an `id` to make an exact retry idempotent. Reusing that ID for a different
 request returns a conflict.
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
+openplan api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
 ```
 
 ## Settings
 
-Add `compaction` to any [OpenCode configuration file](/config):
+Add `compaction` to any [OpenPlan configuration file](/config):
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": false,
     "keep": { "tokens": 24000 },
@@ -107,13 +107,13 @@ Add `compaction` to any [OpenCode configuration file](/config):
 ### Window
 
 The window is the model's input limit (`limit.input`), capped at its context limit (`limit.context`). A model with
-only one of the two uses that one. A model with neither has no automatic compaction; OpenCode compacts once when the
+only one of the two uses that one. A model with neither has no automatic compaction; OpenPlan compacts once when the
 provider rejects a request as too long.
 
 Limit overrides in config replace one field at a time. When the catalog sets both limits, raising only
 `limit.context` leaves the window at the catalog's input limit, so set `limit.input` as well:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -129,23 +129,23 @@ Limit overrides in config replace one field at a time. When the catalog sets bot
 
 ## Model
 
-By default OpenCode writes the summary itself, using the session's model. Set
+By default OpenPlan writes the summary itself, using the session's model. Set
 `agents.compaction.model` to use another model for summaries:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "compaction": { "model": "anthropic/claude-sonnet-5-5" },
   },
 }
 ```
 
-If that model cannot be resolved, OpenCode falls back to the session's model.
+If that model cannot be resolved, OpenPlan falls back to the session's model.
 
 ## Background compaction
 
-OpenCode writes the summary ahead of time, while the session keeps going, and swaps it in when compaction is due.
+OpenPlan writes the summary ahead of time, while the session keeps going, and swaps it in when compaction is due.
 Automatic compaction then doesn't pause the session to write one:
 
 ```text
@@ -167,9 +167,9 @@ and the threshold.
 
 Turn it off to write the summary only when compaction is due:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "background": false,
   },
@@ -181,9 +181,9 @@ Turn it off to write the summary only when compaction is due:
 Some providers can compact the conversation on their side instead. Enable it per
 provider or model with `settings.compaction`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "compaction": { "type": "native" } },
@@ -196,9 +196,9 @@ provider or model with `settings.compaction`:
 ```
 
 A model setting overrides the provider setting. `native` uses the provider's
-compaction; `summary` uses OpenCode's own.
+compaction; `summary` uses OpenPlan's own.
 
-With native compaction, OpenCode sends the conversation to the provider's
+With native compaction, OpenPlan sends the conversation to the provider's
 compaction endpoint. The provider returns an opaque, encrypted item that stands
 in for the older conversation. Your recent messages and attachments, up to
 `keep.tokens`, are kept alongside it:
@@ -213,7 +213,7 @@ after    [ encrypted checkpoint + recent user messages ]
 | Support | OpenAI Responses models. Support varies by deployment and model. |
 | Threshold | Same `auto` and `buffer` settings as summary compaction. Manual requests work too. |
 | Portability | An encrypted checkpoint only works with the same provider and model. If you switch models, the session continues from the original conversation instead. |
-| Too long | If the provider rejects a compaction as too long, OpenCode retries it with a smaller request. It does not switch to a summary. |
+| Too long | If the provider rejects a compaction as too long, OpenPlan retries it with a smaller request. It does not switch to a summary. |
 
 ## Summaries
 
@@ -242,7 +242,7 @@ session's baseline; see [Instructions](/instructions).
 | --- | --- |
 | Model | Summary compaction honors `agents.compaction.model`; otherwise it uses the session's model. Native compaction always uses the session's model. |
 | History | Compaction needs older conversation to replace. It cannot create room when a request is mostly fixed instructions and tool schemas. |
-| Size | If the conversation to compact is itself too long, OpenCode sends a shortened text version and may leave out the oldest exchanges. |
+| Size | If the conversation to compact is itself too long, OpenPlan sends a shortened text version and may leave out the oldest exchanges. |
 | Recovery | A request rejected as too long is compacted and retried once. A second rejection is returned as an error. |
 | Storage | Earlier messages remain stored even when they are no longer sent to the model. |
 

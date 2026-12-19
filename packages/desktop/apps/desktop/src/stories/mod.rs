@@ -106,7 +106,7 @@ pub use disabled::{Stage, page, scenes};
 mod enabled {
     use std::sync::OnceLock;
 
-    use opencode_kit::model::{Delivery, InboxItem};
+    use openplan_kit::model::{Delivery, InboxItem};
     use rune::{Cx, El, Play, Playground, Step, TextEdit, col};
     use rune_knobs::Group;
     use serde_json::{Value, json};
@@ -482,7 +482,7 @@ mod enabled {
     pub(super) mod native {
         use std::sync::{Arc, OnceLock};
 
-        use opencode_kit::model::{Attachment, Message};
+        use openplan_kit::model::{Attachment, Message};
         use rune::{El, Play, TextEdit, Tx};
         use rune_knobs::Group;
         use rune_register::{register, slice};
@@ -708,7 +708,7 @@ mod enabled {
 
         pub(crate) fn add_picture_reply(s: &mut App) {
             let text = format!("Fixed: the first heartbeat after a wake now waits for the socket. Here it is after the fix:\n\n![The sidebar after the fix](/story/{REPLY_PICTURE})\n");
-            let reply = opencode_kit::model::Assistant { id: format!("{ARRIVED}imgreply"), completed: Some(1).into(), parts: vec![opencode_kit::model::Part::Text { text: text.into() }].into(), ..Default::default() };
+            let reply = openplan_kit::model::Assistant { id: format!("{ARRIVED}imgreply"), completed: Some(1).into(), parts: vec![openplan_kit::model::Part::Text { text: text.into() }].into(), ..Default::default() };
             let session = sid(s);
             if let Some(t) = s.transcripts.get_mut(&session) { t.messages.push(Message::Assistant(reply)); }
         }
@@ -734,9 +734,9 @@ mod enabled {
             s.finish_stream();
             tx.after(0.4, |s, tx| {
                 let id = format!("{ARRIVED}img");
-                opencode_kit::model::set_user_files(&id, pictures().to_vec());
+                openplan_kit::model::set_user_files(&id, pictures().to_vec());
                 let quote = "One call for you: the sidebar reconnects on wake, but it drops the first heartbeat after the socket comes back";
-                opencode_kit::model::set_user_comments(&id, vec![opencode_kit::model::Quote { text: quote.into(), comment: None, source: None }.into()]);
+                openplan_kit::model::set_user_comments(&id, vec![openplan_kit::model::Quote { text: quote.into(), comment: None, source: None }.into()]);
                 emit(s, "session.prompted", json!({ "messageID": id, "text": "Here's the sidebar after a wake, and the reconnect log" }), tx);
             });
             tx.after(0.7, |s, tx| {
@@ -751,7 +751,7 @@ mod enabled {
 
         fn view_image(s: &mut App, tx: &mut Play<App>) {
             let id = format!("{ARRIVED}img");
-            crate::attachments::view_image(s, &format!("user-attachments:{id}"), &opencode_kit::model::user_files(&id), 0, tx);
+            crate::attachments::view_image(s, &format!("user-attachments:{id}"), &openplan_kit::model::user_files(&id), 0, tx);
         }
     }
 }

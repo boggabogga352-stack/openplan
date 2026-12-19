@@ -1,6 +1,6 @@
-// The launch of OpenCode (Rune) on a Linux desktop, in one command, for pasting back:
+// The launch of OpenPlan (Rune) on a Linux desktop, in one command, for pasting back:
 //
-//   bun perf/linux-launch.ts [path to opencode-rune] [launches per case, 5]
+//   bun perf/linux-launch.ts [path to openplan-rune] [launches per case, 5]
 //
 // It starts the app on the session it is run from (Wayland or X11, the real compositor and GPU), in a
 // home of its own under the temporary folder (nothing of the person's profile is read or written),
@@ -9,12 +9,12 @@
 //   cold    a later launch with the exe's pages dropped from memory first: the first launch after a
 //           boot or an update reads the exe from the disk
 //   warm    a later launch, everything in memory
-// The stages are the app's own launch marks (`--launch-trace`). With no OpenCode server at
-// OPENCODE_LAUNCH_SERVER_SMALL the app has nothing to list, so `content.live` is left out and each
+// The stages are the app's own launch marks (`--launch-trace`). With no OpenPlan server at
+// OPENPLAN_LAUNCH_SERVER_SMALL the app has nothing to list, so `content.live` is left out and each
 // launch ends by the app's own fallback about 12 s after it starts (the whole run: about 4 minutes).
 // A published build's first launch of a home downloads the browser engine in the background (350 MB)
 // and keeps it for the later ones (a build made without the release's engine pin fetches none);
-// OPENCODE_LAUNCH_SCRATCH moves the home.
+// OPENPLAN_LAUNCH_SCRATCH moves the home.
 //
 // A launch that goes wrong is listed under the table with what happened to it. The app writes its
 // trace as the last step of its quit, so "no trace" is not "no window": a launch whose window came up
@@ -28,18 +28,18 @@ import { join } from "node:path"
 import { evict, warm } from "./linux-pages"
 
 if (process.platform !== "linux") throw new Error("perf/linux-launch.ts runs on Linux")
-const exe = process.argv[2] ?? Bun.which("opencode-rune") ?? ""
-if (!exe || !existsSync(exe)) throw new Error("usage: bun perf/linux-launch.ts <path to opencode-rune> [launches per case]")
+const exe = process.argv[2] ?? Bun.which("openplan-rune") ?? ""
+if (!exe || !existsSync(exe)) throw new Error("usage: bun perf/linux-launch.ts <path to openplan-rune> [launches per case]")
 const N = Number(process.argv[3] ?? 5)
-const SERVER = process.env.OPENCODE_LAUNCH_SERVER_SMALL ?? "http://127.0.0.1:5871"
-const SCRATCH = process.env.OPENCODE_LAUNCH_SCRATCH ?? join(tmpdir(), "opencode-rune-launch-bench", "linux")
+const SERVER = process.env.OPENPLAN_LAUNCH_SERVER_SMALL ?? "http://127.0.0.1:5871"
+const SCRATCH = process.env.OPENPLAN_LAUNCH_SCRATCH ?? join(tmpdir(), "openplan-rune-launch-bench", "linux")
 const home = join(SCRATCH, "home")
-const engine = join(home, "state", "co.anomaly.opencode", "browser-engine")
+const engine = join(home, "state", "co.anomaly.openplan", "browser-engine")
 // One copy a scratch folder: a second one deletes the first one's profile under its running app, and
 // its launches find that app alive, hand over to it and end at once.
 const lock = join(SCRATCH, "running.pid")
 const other = existsSync(lock) ? Number(readFileSync(lock, "utf8")) : 0
-if (other && existsSync(`/proc/${other}`)) throw new Error(`another copy of this bench (pid ${other}) runs on ${SCRATCH}: give each its own OPENCODE_LAUNCH_SCRATCH`)
+if (other && existsSync(`/proc/${other}`)) throw new Error(`another copy of this bench (pid ${other}) runs on ${SCRATCH}: give each its own OPENPLAN_LAUNCH_SCRATCH`)
 mkdirSync(SCRATCH, { recursive: true })
 writeFileSync(lock, String(process.pid))
 const served = await fetch(`${SERVER}/api/info`, { signal: AbortSignal.timeout(1000) }).then((r) => r.ok).catch(() => false)
@@ -51,9 +51,9 @@ function seal() {
   return {
     ...Object.fromEntries(session.flatMap((k) => (process.env[k] ? [[k, process.env[k]]] : []))),
     PATH: "/usr/bin:/bin:/usr/sbin:/sbin",
-    RUNE_DIRS_ROOT: home, OPENCODE_RUNE_HOME: home, HOME: join(home, "home"), TMPDIR: join(home, "tmp"),
+    RUNE_DIRS_ROOT: home, OPENPLAN_RUNE_HOME: home, HOME: join(home, "home"), TMPDIR: join(home, "tmp"),
     XDG_CONFIG_HOME: join(home, "xdg", "config"), XDG_STATE_HOME: join(home, "xdg", "state"), XDG_DATA_HOME: join(home, "xdg", "data"), XDG_CACHE_HOME: join(home, "xdg", "cache"),
-    OPENCODE_SERVER_PASSWORD: "parity-harness", OPENCODE_RUNE_OTEL: "0",
+    OPENPLAN_SERVER_PASSWORD: "parity-harness", OPENPLAN_RUNE_OTEL: "0",
   } as Record<string, string>
 }
 

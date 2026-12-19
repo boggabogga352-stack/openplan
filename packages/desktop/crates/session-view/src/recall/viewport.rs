@@ -1,5 +1,5 @@
 //! Read only the last drawn timeline. Row estimates stay warm across tab switches.
-use opencode_kit::model::{ToolStatus, Transcript};
+use openplan_kit::model::{ToolStatus, Transcript};
 
 use super::{Marks, Recall, ScrollFacts};
 use crate::timeline::{RowContent, RowSpec, TurnRowKind};

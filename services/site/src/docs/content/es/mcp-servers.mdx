@@ -1,26 +1,26 @@
 ---
 title: "Servidores MCP"
-description: "Conecta OpenCode a servidores locales y remotos de Model Context Protocol con opencode mcp add o en la configuración, incluido el inicio de sesión OAuth."
+description: "Conecta OpenPlan a servidores locales y remotos de Model Context Protocol con openplan mcp add o en la configuración, incluido el inicio de sesión OAuth."
 ---
 
-OpenCode se conecta a servidores de [Model Context Protocol](https://modelcontextprotocol.io/) y expone capacidades como herramientas, prompts, recursos e instrucciones. Las herramientas MCP consumen contexto del modelo, así que agrega solo los servidores que necesites.
+OpenPlan se conecta a servidores de [Model Context Protocol](https://modelcontextprotocol.io/) y expone capacidades como herramientas, prompts, recursos e instrucciones. Las herramientas MCP consumen contexto del modelo, así que agrega solo los servidores que necesites.
 
 ## Configuración inicial
 
 Agrega un servidor remoto desde el proyecto que deba usarlo y luego comprueba su conexión:
 
 ```sh
-opencode mcp add context7 --url https://mcp.context7.com/mcp
-opencode mcp list
+openplan mcp add context7 --url https://mcp.context7.com/mcp
+openplan mcp list
 ```
 
 El comando escribe el servidor en la [configuración](/config) del proyecto. Agrega `--global` para que esté disponible en todos los proyectos:
 
 ```sh
-opencode mcp add context7 --global --url https://mcp.context7.com/mcp
+openplan mcp add context7 --global --url https://mcp.context7.com/mcp
 ```
 
-Los servidores remotos usan OAuth de forma predeterminada. Si la lista muestra `needs authentication`, abre OpenCode, ejecuta `/mcps`, selecciona el servidor e inicia sesión. Un servidor conectado está listo para que lo use un agente:
+Los servidores remotos usan OAuth de forma predeterminada. Si la lista muestra `needs authentication`, abre OpenPlan, ejecuta `/mcps`, selecciona el servidor e inicia sesión. Un servidor conectado está listo para que lo use un agente:
 
 ```text
 ✓ context7  connected
@@ -30,9 +30,9 @@ Los servidores remotos usan OAuth de forma predeterminada. Si la lista muestra `
 
 Para configurar un servidor a mano, dale un nombre único en `mcp.servers`. V2 no coloca los nombres de servidor directamente bajo `mcp`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "my-server": {
@@ -62,7 +62,7 @@ Los servidores se conectan automáticamente. Usa `disabled`, no un campo `enable
 
 Una configuración de proyecto con mayor precedencia sustituye todo el objeto de servidor con el mismo nombre. Usa nombres distintos para conexiones o cuentas separadas; de lo contrario, repite todos los campos obligatorios en la sobrescritura:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "mcp": {
     "servers": {
@@ -77,23 +77,23 @@ Una configuración de proyecto con mayor precedencia sustituye todo el objeto de
 
 ## Local
 
-Un servidor local es un comando que OpenCode inicia por el transporte MCP stdio. Agrega uno con un comando después de `--`:
+Un servidor local es un comando que OpenPlan inicia por el transporte MCP stdio. Agrega uno con un comando después de `--`:
 
 ```sh
-opencode mcp add everything -- npx -y @modelcontextprotocol/server-everything
+openplan mcp add everything -- npx -y @modelcontextprotocol/server-everything
 ```
 
 Pasa variables de entorno con flags `--env` repetidos:
 
 ```sh
-opencode mcp add everything --env LOG_LEVEL=info -- npx -y @modelcontextprotocol/server-everything
+openplan mcp add everything --env LOG_LEVEL=info -- npx -y @modelcontextprotocol/server-everything
 ```
 
 Usa la configuración para otras opciones del proceso, como un directorio de trabajo:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "everything": {
@@ -115,7 +115,7 @@ Usa la configuración para otras opciones del proceso, como un directorio de tra
 | `type` | Sí | Debe ser `"local"`. |
 | `command` | Sí | Ejecutable seguido de sus argumentos. |
 | `cwd` | No | Directorio del proceso. Las rutas relativas se resuelven desde el espacio de trabajo, que también es el valor predeterminado. |
-| `environment` | No | Variables de cadena que se agregan al entorno de proceso heredado de OpenCode. |
+| `environment` | No | Variables de cadena que se agregan al entorno de proceso heredado de OpenPlan. |
 | `disabled` | No | Impide la conexión cuando es `true`. Usa `false` de forma predeterminada. |
 | `codemode` | No | Definido como `false` para exponer las herramientas directamente en lugar de a través de Code Mode. Usa `true` de forma predeterminada. |
 | `timeout` | No | Sobrescrituras de tiempo de espera por servidor. |
@@ -137,20 +137,20 @@ Usa `{env:NAME}` para la sustitución de entorno. Las expresiones de shell como 
 Un servidor remoto usa el transporte MCP Streamable HTTP y requiere una URL absoluta:
 
 ```sh
-opencode mcp add context7 --url https://mcp.context7.com/mcp
+openplan mcp add context7 --url https://mcp.context7.com/mcp
 ```
 
 Pasa encabezados de solicitud con flags `--header` repetidos. Pon entre comillas las referencias `{env:NAME}` para que el shell las escriba literalmente:
 
 ```sh
-opencode mcp add context7 --url https://mcp.context7.com/mcp --header 'CONTEXT7_API_KEY={env:CONTEXT7_API_KEY}'
+openplan mcp add context7 --url https://mcp.context7.com/mcp --header 'CONTEXT7_API_KEY={env:CONTEXT7_API_KEY}'
 ```
 
 Usa la configuración para otras opciones. Guarda los secretos en variables de entorno en lugar de en el archivo:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "context7": {
@@ -191,13 +191,13 @@ Usa `oauth: false` solo cuando el servidor use exclusivamente una clave de API u
 
 ## OAuth
 
-OAuth está habilitado para los servidores remotos a menos que `oauth` sea `false`. OpenCode descubre el servidor de autorización, inicia sesión con PKCE y renueva los tokens. Las credenciales se guardan fuera de la configuración del proyecto.
+OAuth está habilitado para los servidores remotos a menos que `oauth` sea `false`. OpenPlan descubre el servidor de autorización, inicia sesión con PKCE y renueva los tokens. Las credenciales se guardan fuera de la configuración del proyecto.
 
 La mayoría de los servidores solo necesitan la URL:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "sentry": {
@@ -212,28 +212,28 @@ La mayoría de los servidores solo necesitan la URL:
 Si el servidor necesita autenticación, ejecuta `/mcps`, selecciónalo y completa la autorización en el navegador. La CLI puede iniciar el mismo flujo:
 
 ```sh
-opencode mcp auth sentry
+openplan mcp auth sentry
 ```
 
 ### Navegador en otra máquina
 
-Cuando OpenCode se ejecuta por SSH, en un contenedor o en un servidor remoto, el navegador no puede llegar a OpenCode después de que inicies sesión y muestra una página que no carga. Copia la URL de esa página de la barra de direcciones y pégala en la solicitud de inicio de sesión:
+Cuando OpenPlan se ejecuta por SSH, en un contenedor o en un servidor remoto, el navegador no puede llegar a OpenPlan después de que inicies sesión y muestra una página que no carga. Copia la URL de esa página de la barra de direcciones y pégala en la solicitud de inicio de sesión:
 
 ```text
 http://127.0.0.1:52817/callback?code=...&state=...
 ```
 
-La solicitud aparece en `/mcps`, en `opencode mcp auth` y en el diálogo de inicio de sesión de la aplicación de escritorio y web mientras OpenCode espera al navegador.
+La solicitud aparece en `/mcps`, en `openplan mcp auth` y en el diálogo de inicio de sesión de la aplicación de escritorio y web mientras OpenPlan espera al navegador.
 
 ### Registro de cliente
 
-OpenCode se identifica ante el servidor de autorización con el primer método que se aplique:
+OpenPlan se identifica ante el servidor de autorización con el primer método que se aplique:
 
 | Método | Se usa cuando |
 | --- | --- |
 | Cliente prerregistrado | `oauth.client_id` está configurado. |
 | [Client ID Metadata Document](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization#client-id-metadata-documents) (CIMD) | El servidor de autorización admite CIMD y clientes públicos, y `oauth.redirect_uri` no está definido. |
-| [Registro dinámico de clientes](https://datatracker.ietf.org/doc/html/rfc7591) (DCR) | No se aplica ninguno de los anteriores. OpenCode registra un cliente, lo reutiliza en inicios de sesión posteriores y escucha en el puerto que registró. Si ese puerto está ocupado, vuelve a registrar el cliente. |
+| [Registro dinámico de clientes](https://datatracker.ietf.org/doc/html/rfc7591) (DCR) | No se aplica ninguno de los anteriores. OpenPlan registra un cliente, lo reutiliza en inicios de sesión posteriores y escucha en el puerto que registró. Si ese puerto está ocupado, vuelve a registrar el cliente. |
 
 Un servidor de autorización opta por CIMD a través de sus metadatos:
 
@@ -245,10 +245,10 @@ Un servidor de autorización opta por CIMD a través de sus metadatos:
 }
 ```
 
-Con CIMD, OpenCode envía la URL de su documento de metadatos como `client_id` y omite el registro:
+Con CIMD, OpenPlan envía la URL de su documento de metadatos como `client_id` y omite el registro:
 
 ```text
-https://opencode.ai/oauth/opencode/client.json
+https://openplan.ai/oauth/openplan/client.json
 ```
 
 El documento permite estas redirecciones de loopback sin puerto:
@@ -257,7 +257,7 @@ El documento permite estas redirecciones de loopback sin puerto:
 - `http://localhost/callback`
 - `http://127.0.0.1/mcp/oauth/callback` para clientes anteriores
 
-Los servidores de autorización aceptan cualquier puerto de loopback para estas redirecciones, como exige la [RFC 8252](https://datatracker.ietf.org/doc/html/rfc8252#section-7.3), así que `callback_port` funciona con CIMD. Un `redirect_uri` personalizado no, así que OpenCode recurre a DCR.
+Los servidores de autorización aceptan cualquier puerto de loopback para estas redirecciones, como exige la [RFC 8252](https://datatracker.ietf.org/doc/html/rfc8252#section-7.3), así que `callback_port` funciona con CIMD. Un `redirect_uri` personalizado no, así que OpenPlan recurre a DCR.
 
 Si el servidor de autorización no admite CIMD ni DCR, configura un cliente prerregistrado.
 
@@ -265,9 +265,9 @@ Si el servidor de autorización no admite CIMD ni DCR, configura un cliente prer
 
 Cuando un proveedor te da credenciales de cliente, usa los campos OAuth snake_case de V2:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "company-tools": {
@@ -290,7 +290,7 @@ Cuando un proveedor te da credenciales de cliente, usa los campos OAuth snake_ca
 | --- | --- |
 | `client_id` | ID de cliente prerregistrado. Tiene prioridad sobre CIMD y DCR. |
 | `client_secret` | Secreto de un cliente confidencial, enviado en el cuerpo de la solicitud de token. Omítelo para clientes públicos. |
-| `scope` | Ámbitos que se solicitan, separados por espacios. De forma predeterminada, se usa el ámbito que indica el servidor al rechazar una solicitud no autenticada. Al renovar el token, OpenCode vuelve a enviar el ámbito concedido. |
+| `scope` | Ámbitos que se solicitan, separados por espacios. De forma predeterminada, se usa el ámbito que indica el servidor al rechazar una solicitud no autenticada. Al renovar el token, OpenPlan vuelve a enviar el ámbito concedido. |
 | `callback_port` | Puerto de callback local de `1` a `65535`. Si no lo defines, se usa primero el puerto de `redirect_uri`, luego el de un cliente registrado en un inicio de sesión anterior y, en último caso, un puerto efímero disponible. |
 | `redirect_uri` | URI de loopback prerregistrada con la ruta y el puerto donde se recibe el callback local. Si la defines, se deshabilita CIMD. |
 | `auth_server_metadata_url` | URL del documento de metadatos OAuth u OpenID Connect del servidor de autorización. Defínelo cuando el servidor MCP no publique metadatos de recurso protegido que nombren su servidor de autorización. |
@@ -298,16 +298,16 @@ Cuando un proveedor te da credenciales de cliente, usa los campos OAuth snake_ca
 Elimina las credenciales OAuth guardadas cuando necesites iniciar sesión de nuevo o cambiar de cuenta:
 
 ```sh
-opencode mcp logout sentry
+openplan mcp logout sentry
 ```
 
 ## Tiempos de espera
 
 Los tiempos de espera son enteros positivos en milisegundos. Define los valores predeterminados en `mcp.timeout`; el objeto `timeout` de un servidor sobrescribe los valores predeterminados coincidentes.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "timeout": {
       "startup": 45000,
@@ -335,11 +335,11 @@ Los tiempos de espera son enteros positivos en milisegundos. Define los valores 
 
 ## Versión del protocolo
 
-OpenCode sondea cada servidor en busca de la revisión 2026-07-28 de forma predeterminada y recurre al handshake `initialize` clásico de MCP cuando el servidor no la admite. Define el `protocol` de un servidor como `legacy` para omitir el sondeo:
+OpenPlan sondea cada servidor en busca de la revisión 2026-07-28 de forma predeterminada y recurre al handshake `initialize` clásico de MCP cuando el servidor no la admite. Define el `protocol` de un servidor como `legacy` para omitir el sondeo:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "older": {
@@ -362,11 +362,11 @@ Sondear un servidor local anterior agrega un proceso adicional de corta duració
 
 ## Conexiones compartidas
 
-Un servidor de OpenCode puede tener muchos directorios abiertos, y cada uno se conecta a cada servidor MCP por su cuenta. Define `pool` como `true` para que los directorios con los mismos ajustes de servidor compartan una conexión y una lista de herramientas:
+Un servidor de OpenPlan puede tener muchos directorios abiertos, y cada uno se conecta a cada servidor MCP por su cuenta. Define `pool` como `true` para que los directorios con los mismos ajustes de servidor compartan una conexión y una lista de herramientas:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "cloudflare": {
@@ -381,13 +381,13 @@ Un servidor de OpenCode puede tener muchos directorios abiertos, y cada uno se c
 
 - Solo se comparten las conexiones de la revisión 2026-07-28. Un servidor que responde con una revisión anterior, o uno definido como `legacy`, mantiene una conexión por directorio.
 - Los directorios comparten una conexión solo cuando coincide todo lo que la cambia: la URL, los encabezados, los ajustes de OAuth y la cuenta con sesión iniciada de un servidor remoto, y el comando, el directorio de trabajo y el entorno de uno local. Los tiempos de espera y `protocol` también deben coincidir. El nombre del servidor no necesita coincidir, pero los inicios de sesión se guardan por nombre, así que un servidor OAuth solo se comparte con el mismo nombre.
-- Un servidor local solo se comparte entre directorios de esta máquina, no entre los de un espacio de trabajo. Compartirlo entre proyectos requiere un `cwd` fijo, como `"~"`. Sin uno, se ejecuta en la carpeta de cada proyecto, así que cada proyecto tiene el suyo y OpenCode registra una advertencia.
+- Un servidor local solo se comparte entre directorios de esta máquina, no entre los de un espacio de trabajo. Compartirlo entre proyectos requiere un `cwd` fijo, como `"~"`. Sin uno, se ejecuta en la carpeta de cada proyecto, así que cada proyecto tiene el suyo y OpenPlan registra una advertencia.
 - Una conexión compartida no tiene raíces. Cuando una herramienta pide entrada, la solicitud aparece en el directorio que la llamó.
 - La conexión se cierra en cuanto el último directorio que la usa se cierra o se desconecta del servidor.
 
 ## Nombres
 
-OpenCode nombra una herramienta `<server>_<tool>`. Sustituye los caracteres distintos de letras, números, `_` y `-` por `_`:
+OpenPlan nombra una herramienta `<server>_<tool>`. Sustituye los caracteres distintos de letras, números, `_` y `-` por `_`:
 
 ```text
 server: context 7
@@ -451,8 +451,8 @@ Los agentes leen recursos MCP con dos herramientas integradas, `list_mcp_resourc
 
 | Acción | Recurso |
 | --- | --- |
-| `opencode_list_mcp_resources` | El nombre del servidor. |
-| `opencode_read_mcp_resource` | `<server>:<uri>` |
+| `openplan_list_mcp_resources` | El nombre del servidor. |
+| `openplan_read_mcp_resource` | `<server>:<uri>` |
 
 Por ejemplo, permite todas las lecturas del servidor `docs`:
 
@@ -460,7 +460,7 @@ Por ejemplo, permite todas las lecturas del servidor `docs`:
 {
   "permissions": [
     {
-      "action": "opencode_read_mcp_resource",
+      "action": "openplan_read_mcp_resource",
       "resource": "docs:*",
       "effect": "allow",
     },
@@ -470,7 +470,7 @@ Por ejemplo, permite todas las lecturas del servidor `docs`:
 
 ## Instrucciones del servidor
 
-Cuando un servidor devuelve instrucciones durante la inicialización, OpenCode las agrega al prompt de sistema:
+Cuando un servidor devuelve instrucciones durante la inicialización, OpenPlan las agrega al prompt de sistema:
 
 ```text
 <mcp_instructions>
@@ -480,13 +480,13 @@ Cuando un servidor devuelve instrucciones durante la inicialización, OpenCode l
 </mcp_instructions>
 ```
 
-Para los servidores que usan Code Mode, OpenCode agrega una línea que indica dónde puede encontrar el agente las herramientas del servidor.
+Para los servidores que usan Code Mode, OpenPlan agrega una línea que indica dónde puede encontrar el agente las herramientas del servidor.
 
 Las instrucciones de un servidor se omiten cuando los permisos del agente deniegan todas sus herramientas. Cuando deniegan `execute`, las herramientas del servidor se listan directamente y sus instrucciones se conservan sin la línea de Code Mode.
 
 ## Solicitudes de entrada
 
-Los servidores pueden pedir entrada durante una llamada mediante la elicitación de MCP. OpenCode muestra la solicitud como un formulario, o como un enlace que abrir para las solicitudes de URL:
+Los servidores pueden pedir entrada durante una llamada mediante la elicitación de MCP. OpenPlan muestra la solicitud como un formulario, o como un enlace que abrir para las solicitudes de URL:
 
 ```text
 sentry is requesting input
@@ -496,7 +496,7 @@ Descartar el formulario cancela la solicitud.
 
 ## Contexto
 
-Para las llamadas hechas en nombre de una sesión, OpenCode envía el ID de sesión en `CallToolRequest.params._meta["ai.opencode/sessionID"]`. Esto se aplica a las herramientas directas y a Code Mode por stdio y Streamable HTTP:
+Para las llamadas hechas en nombre de una sesión, OpenPlan envía el ID de sesión en `CallToolRequest.params._meta["ai.openplan/sessionID"]`. Esto se aplica a las herramientas directas y a Code Mode por stdio y Streamable HTTP:
 
 ```json
 {
@@ -504,7 +504,7 @@ Para las llamadas hechas en nombre de una sesión, OpenCode envía el ID de sesi
   "params": {
     "name": "lookup",
     "arguments": { "query": "example" },
-    "_meta": { "ai.opencode/sessionID": "ses_..." }
+    "_meta": { "ai.openplan/sessionID": "ses_..." }
   }
 }
 ```
@@ -513,7 +513,7 @@ El ID es metadatos de la solicitud, no un argumento de herramienta, así que no 
 
 | Regla | Comportamiento |
 | --- | --- |
-| Identidad | Identifica la sesión de OpenCode que invoca, no la sesión de transporte MCP. |
+| Identidad | Identifica la sesión de OpenPlan que invoca, no la sesión de transporte MCP. |
 | Presencia | Puede faltar en llamadas sin contexto de sesión. |
 | Seguridad | No lo uses por sí solo para autenticación ni autorización. |
 | Privacidad | Los servidores remotos reciben el ID sin procesar y pueden registrarlo o retenerlo. |
@@ -523,21 +523,21 @@ El ID es metadatos de la solicitud, no un argumento de herramienta, así que no 
 Lista los servidores y su estado de conexión actual desde cualquier proyecto:
 
 ```sh
-opencode mcp list
+openplan mcp list
 ```
 
-Usa `/mcps` en OpenCode para ver, conectar, desconectar o autenticar servidores. Usa la CLI para agregar servidores y gestionar credenciales OAuth:
+Usa `/mcps` en OpenPlan para ver, conectar, desconectar o autenticar servidores. Usa la CLI para agregar servidores y gestionar credenciales OAuth:
 
 ```sh
-opencode mcp add sentry --url https://mcp.sentry.dev/mcp
-opencode mcp auth sentry
-opencode mcp logout sentry
+openplan mcp add sentry --url https://mcp.sentry.dev/mcp
+openplan mcp auth sentry
+openplan mcp logout sentry
 ```
 
-Ejecuta `opencode mcp auth` sin nombre para elegir entre los servidores compatibles con OAuth:
+Ejecuta `openplan mcp auth` sin nombre para elegir entre los servidores compatibles con OAuth:
 
 ```sh
-opencode mcp auth
+openplan mcp auth
 ```
 
 Para eliminar un servidor, borra su entrada de la configuración del proyecto o global donde se agregó:

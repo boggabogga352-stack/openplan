@@ -1,8 +1,8 @@
-//! Thin adapter over `opencode_runtime::machines::send_failed` for [`super::Sent`].
+//! Thin adapter over `openplan_runtime::machines::send_failed` for [`super::Sent`].
 
 use rune::machine::Effects;
 
-pub use opencode_runtime::machines::send_failed::{
+pub use openplan_runtime::machines::send_failed::{
     AfterCheck, Effect, Event, Found, Operation, Phase, SLOW_SEND, SlowSend, Verdict, step_fields,
 };
 

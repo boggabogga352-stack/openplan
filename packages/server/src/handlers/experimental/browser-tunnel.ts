@@ -1,17 +1,17 @@
 import { NodeHttpServerRequest } from "@effect/platform-node"
 import { type WebSocket, WebSocketServer } from "@effect/platform-node-shared/NodeWS"
-import { BrowserTunnelGateway } from "@opencode/core/experimental/browser-tunnel"
-import { LocationLifecycle } from "@opencode/core/location-lifecycle"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
+import { BrowserTunnelGateway } from "@openplan/core/experimental/browser-tunnel"
+import { LocationLifecycle } from "@openplan/core/location-lifecycle"
+import { LocationServiceMap } from "@openplan/core/location-service-map"
 import {
   BROWSER_TUNNEL_CONNECTION_HEADER,
   BROWSER_TUNNEL_PROTOCOL_HEADER,
   BROWSER_TUNNEL_PROTOCOL_VERSION,
   BROWSER_TUNNEL_SESSION_HEADER,
   BROWSER_TUNNEL_TICKET_HEADER,
-} from "@opencode/protocol/groups/experimental/browser-tunnel"
-import { isWebSocketUpgrade } from "@opencode/protocol/groups/machine"
-import { Session } from "@opencode/schema/session"
+} from "@openplan/protocol/groups/experimental/browser-tunnel"
+import { isWebSocketUpgrade } from "@openplan/protocol/groups/machine"
+import { Session } from "@openplan/schema/session"
 import { Effect, Option, Schema, Scope } from "effect"
 import { HttpMiddleware, type HttpServerRequest, HttpServerResponse } from "effect/http"
 import { IncomingMessage } from "node:http"
@@ -118,7 +118,7 @@ const upgradeSocket = (sockets: WebSocketServer, incoming: IncomingMessage) =>
 
 /**
  * Narrow experimental upgrade route for remote desktop browser streaming.
- * Authenticates a single-use, attachment-bound ticket from `x-opencode-browser-ticket`,
+ * Authenticates a single-use, attachment-bound ticket from `x-openplan-browser-ticket`,
  * checks origin, upgrades to a raw binary WebSocket, and hands ownership directly to the
  * live browser attachment. Never exposes a general TCP proxy API.
  */

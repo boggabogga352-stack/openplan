@@ -5,12 +5,12 @@
 
 use std::borrow::Cow;
 
-use opencode_kit::model::Pending;
+use openplan_kit::model::Pending;
 use rune::Tx;
 
 /// Object-safe host boundary for permission auto-accept settings, toggle commands, and
 /// immediate permission answering.
-pub trait AutoAcceptHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait AutoAcceptHost: openplan_kernel::AppEnv + openplan_kernel::AppFeedback {
     /// Global default auto-accept preference.
     fn auto_accept_default(&self) -> bool;
     /// Project-specific auto-accept override for `(scope, project_id)`, if set.
@@ -84,7 +84,7 @@ pub fn auto_accepting(host: &dyn AutoAcceptHost) -> bool {
 /// project's own choice on that session's server scope, back to the default when they match;
 /// elsewhere the default. A toast says what it did.
 pub fn toggle_auto_accept(host: &mut dyn AutoAcceptHost, tx: &mut Tx) {
-    use opencode_i18n::t;
+    use openplan_i18n::t;
     tx.instant();
     let target = active_session_target(host).map(|(scope, p)| (scope.into_owned(), p.to_owned()));
     let has_project = target.is_some();
@@ -103,7 +103,7 @@ pub fn toggle_auto_accept(host: &mut dyn AutoAcceptHost, tx: &mut Tx) {
 }
 
 /// A request that just arrived: answered at once when auto-accept is on unless policy requires
-/// explicit user approval (`auto-approve.ts:256,268`, `opencode#67687`).
+/// explicit user approval (`auto-approve.ts:256,268`, `openplan#67687`).
 pub fn auto_answer(host: &mut dyn AutoAcceptHost, id: &str) {
     let ro: &dyn AutoAcceptHost = &*host;
     let covered = ro.pending().iter().any(|p| {

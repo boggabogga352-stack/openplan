@@ -2,14 +2,14 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use opencode_kit::async_task::AsyncLatest;
-use opencode_kit::client::Server;
-use opencode_search::query::{encode_fs_path, percent_encode};
+use openplan_kit::async_task::AsyncLatest;
+use openplan_kit::client::Server;
+use openplan_search::query::{encode_fs_path, percent_encode};
 use rune_kit::{FileNode, FileTree, TreeModel};
 use serde_json::Value;
 
 #[allow(unused_imports)]
-pub use opencode_search::file_rank::{
+pub use openplan_search::file_rank::{
     OPEN_TAB_ID, OPEN_TAB_KEY, document_path, file_tab_id, file_tab_key, file_tab_path, normalize_path,
     parse_path_and_line,
 };
@@ -359,8 +359,8 @@ impl crate::FilesPane {
 
 /// `path` inside `directory`, relative to it; `None` for a path outside it.
 pub fn relative_path(path: &str, directory: &str) -> Option<String> {
-    let rel = if opencode_kit::path::is_absolute(path) {
-        opencode_kit::path::strip_dir(path, directory)?
+    let rel = if openplan_kit::path::is_absolute(path) {
+        openplan_kit::path::strip_dir(path, directory)?
     } else {
         path.trim_start_matches("./")
     };
@@ -386,7 +386,7 @@ pub enum FilePayload {
     /// The read failed for another reason (the server away, a sign-in page answering): the raw
     /// error, which the panel says in words and which a reopen reads again. Desktop's
     /// `FileEntryState` tells these apart too (`content-machine.ts`).
-    Failed(opencode_kit::wire_error::WireError),
+    Failed(openplan_kit::wire_error::WireError),
 }
 
 /// A skill's file that is no file on a disk (`isVirtualSkill`, official
@@ -401,10 +401,10 @@ fn skill_file(path: &str) -> Option<&str> {
     path.get(..8).filter(|scheme| scheme.eq_ignore_ascii_case("skill://")).map(|_| &path[8..])
 }
 
-/// A file on one of the server's machines (`lnx:/home/kit/out.mp4`, `opencode_kit::machine_path`),
+/// A file on one of the server's machines (`lnx:/home/kit/out.mp4`, `openplan_kit::machine_path`),
 /// read through the server's machine routes.
 pub fn is_machine_file(path: &str) -> bool {
-    opencode_kit::machine_path::is_machine_path(path)
+    openplan_kit::machine_path::is_machine_path(path)
 }
 
 /// A file in no folder this client can show or open: a skill's virtual file, or a machine's.
@@ -415,7 +415,7 @@ pub fn is_virtual(path: &str) -> bool {
 /// Whether `path` is no file of the session's folder: one outside it by its absolute path, a
 /// skill's virtual file or a machine's. Such a file is in no tree and opens in no external app.
 pub fn is_outside(path: &str) -> bool {
-    is_virtual(path) || opencode_kit::path::is_absolute(path)
+    is_virtual(path) || openplan_kit::path::is_absolute(path)
 }
 
 /// The `directory` argument for reading `path` in `sid` on the active server: an outside absolute
@@ -426,10 +426,10 @@ pub fn read_directory(host: &dyn crate::FilesHost, sid: &str, path: &str) -> Opt
     if !dir.is_empty() {
         return Some(dir.to_owned());
     }
-    (!is_virtual(path) && opencode_kit::path::is_absolute(path)).then(String::new)
+    (!is_virtual(path) && openplan_kit::path::is_absolute(path)).then(String::new)
 }
 
-/// A skill's virtual file (`readBuiltin`, `model.tsx:257-269`, anomalyco/opencode#66201):
+/// A skill's virtual file (`readBuiltin`, `model.tsx:257-269`, anomalyco/openplan#66201):
 /// `skill://<id>/<file>` is read through the server, which loads what a skill serves on demand
 /// (an MCP server's); a `/builtin/` path, and a `skill://` one on a server from before that
 /// endpoint (it answers 404), has its body inline in the skills list, where official read both
@@ -462,7 +462,7 @@ async fn fetch_skill_file(server: &Server, directory: &str, path: &str) -> FileP
         Err(e) if e.status() == Some(404) => return FilePayload::Missing,
         Err(e) => return FilePayload::Failed(e),
     };
-    let body = opencode_kit::servers::fs::find_skill_content_bytes(&bytes, path);
+    let body = openplan_kit::servers::fs::find_skill_content_bytes(&bytes, path);
     body.map_or(FilePayload::Missing, |content| payload(path, content.into_bytes()))
 }
 
@@ -492,12 +492,12 @@ fn file_read_limit(path: &str) -> Option<u64> {
 
 /// A read's payload: the file's bytes, `Missing` for a 404, `PdfTooLarge` when a remote PDF
 /// exceeds `MAX_PDF_BYTES`, else the failure.
-fn read_payload(path: &str, read: Result<Vec<u8>, opencode_kit::wire_error::WireError>) -> FilePayload {
+fn read_payload(path: &str, read: Result<Vec<u8>, openplan_kit::wire_error::WireError>) -> FilePayload {
     match read {
         Ok(bytes) => payload(path, bytes),
         Err(e) if e.status() == Some(404) => FilePayload::Missing,
-        Err(opencode_kit::wire_error::WireError {
-            kind: opencode_kit::wire_error::WireKind::TooLarge { limit, length },
+        Err(openplan_kit::wire_error::WireError {
+            kind: openplan_kit::wire_error::WireKind::TooLarge { limit, length },
             ..
         }) if super::pdf::is_pdf(path) => {
             FilePayload::PdfTooLarge(usize::try_from(length.unwrap_or(limit)).unwrap_or(usize::MAX))
@@ -520,9 +520,9 @@ pub async fn fetch_live_file_payload(server: &Server, directory: &str, path: &st
     }
     // A file outside the session's folder is read with its own folder as the Location and its
     // name as the path, as Desktop reads it (`/api/fs/read/todo.md?location[directory]=<folder>`).
-    let (read_dir, read_path) = if opencode_kit::path::is_absolute(path) {
-        let folder = opencode_kit::path::parent(path);
-        (if folder.is_empty() { "/" } else { folder }, opencode_kit::path::basename(path))
+    let (read_dir, read_path) = if openplan_kit::path::is_absolute(path) {
+        let folder = openplan_kit::path::parent(path);
+        (if folder.is_empty() { "/" } else { folder }, openplan_kit::path::basename(path))
     } else {
         (directory, path)
     };
@@ -541,15 +541,15 @@ pub async fn fetch_live_file_payload(server: &Server, directory: &str, path: &st
 
 /// Reports whether `path` is a directory after `/api/fs/read/` returned 404.
 async fn is_live_directory(server: &Server, directory: &str, path: &str) -> bool {
-    if opencode_kit::path::is_absolute(path) {
+    if openplan_kit::path::is_absolute(path) {
         return crate::code_paths::absolute_path_is_dir(server, directory, path).await;
     }
     let target = normalize_path(path);
     if target.is_empty() || directory.is_empty() {
         return false;
     }
-    let parent = opencode_kit::path::parent(&target);
-    let fold = opencode_kit::path::windows(directory);
+    let parent = openplan_kit::path::parent(&target);
+    let fold = openplan_kit::path::windows(directory);
     fetch_live_dir(server, directory, parent).await.is_some_and(|entries| {
         entries.iter().any(|(p, is_dir)| *is_dir && (p == &target || (fold && p.eq_ignore_ascii_case(&target))))
     })
@@ -593,9 +593,9 @@ pub(crate) enum FsFetch<T> {
     Failed,
 }
 
-fn classify_fs_error<T>(err: opencode_kit::wire_error::WireError) -> FsFetch<T> {
+fn classify_fs_error<T>(err: openplan_kit::wire_error::WireError) -> FsFetch<T> {
     match err.kind {
-        opencode_kit::wire_error::WireKind::Status { status: 404, ref tag, .. } => {
+        openplan_kit::wire_error::WireKind::Status { status: 404, ref tag, .. } => {
             match tag.as_deref() {
                 Some("LocationNotFoundError") => FsFetch::MissingLocation,
                 Some("FileNotFoundError") => FsFetch::MissingPath,
@@ -613,7 +613,7 @@ pub(crate) async fn fetch_live_dir_status(
     directory: &str,
     rel_dir: &str,
 ) -> FsFetch<Vec<(String, bool)>> {
-    match opencode_kit::servers::fs::list_entries(server, directory, rel_dir).await {
+    match openplan_kit::servers::fs::list_entries(server, directory, rel_dir).await {
         Ok(Some(entries)) => FsFetch::Ok(
             entries
                 .into_iter()
@@ -646,7 +646,7 @@ pub(crate) async fn fetch_live_find_status(
     query: &str,
     limit: usize,
 ) -> FsFetch<Vec<String>> {
-    let raw = match opencode_kit::servers::fs::find_paths(server, directory, query, true, Some(limit)).await {
+    let raw = match openplan_kit::servers::fs::find_paths(server, directory, query, true, Some(limit)).await {
         Ok(raw) => raw,
         Err(err) => return classify_fs_error(err),
     };
@@ -678,7 +678,7 @@ pub fn build_workspace_tree(
     for d in dirs {
         let prefix = format!("{d}/");
         let has_child = files.has_prefix(&prefix)
-            || opencode_search::path_index::btree_has_prefix(dirs, &prefix);
+            || openplan_search::path_index::btree_has_prefix(dirs, &prefix);
         if !has_child {
             entries.push((format!("{d}/__placeholder__"), true));
         }
@@ -694,7 +694,7 @@ pub fn build_workspace_tree(
 
 /// Case-insensitive fuzzy/substring scorer for `⌘P` and sidebar file search.
 pub fn rank_file_query(paths: &[String], query: &str) -> Vec<String> {
-    opencode_search::file_rank::rank_file_query_with(paths, query, rune::text::compare_names)
+    openplan_search::file_rank::rank_file_query_with(paths, query, rune::text::compare_names)
 }
 
 pub fn load_fixture_workspace(fixture: &Value) -> (BTreeSet<String>, HashMap<String, String>) {

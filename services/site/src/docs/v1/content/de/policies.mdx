@@ -1,15 +1,15 @@
 ---
 title: Richtlinien
-description: Steuern Sie, welche konfigurierten Ressourcen OpenCode verwenden darf.
+description: Steuern Sie, welche konfigurierten Ressourcen OpenPlan verwenden darf.
 ---
 
-:::caution[Erfordert OpenCode 2]
-Richtlinien werden in OpenCode 1 nicht durchgesetzt. Die Beispiele auf dieser Seite erfordern OpenCode 2. Verwenden Sie in OpenCode 1 [`disabled_providers`](/docs/config#disabled-providers) oder [`enabled_providers`](/docs/config#enabled-providers), um die Verfügbarkeit von Anbietern zu steuern. Die aktuelle Verwendung finden Sie in der [Dokumentation zu Richtlinien in OpenCode 2](https://opencode.ai/docs/policies/).
+:::caution[Erfordert OpenPlan 2]
+Richtlinien werden in OpenPlan 1 nicht durchgesetzt. Die Beispiele auf dieser Seite erfordern OpenPlan 2. Verwenden Sie in OpenPlan 1 [`disabled_providers`](/docs/config#disabled-providers) oder [`enabled_providers`](/docs/config#enabled-providers), um die Verfügbarkeit von Anbietern zu steuern. Die aktuelle Verwendung finden Sie in der [Dokumentation zu Richtlinien in OpenPlan 2](https://openplan.ai/docs/policies/).
 :::
 
-Richtlinien legen fest, ob OpenCode eine Aktion auf einer benannten Ressource ausführen darf. Diese Funktion von OpenCode 2 ist experimentell und wird über das Array `experimental.policies` in `opencode.json` konfiguriert.
+Richtlinien legen fest, ob OpenPlan eine Aktion auf einer benannten Ressource ausführen darf. Diese Funktion von OpenPlan 2 ist experimentell und wird über das Array `experimental.policies` in `openplan.json` konfiguriert.
 
-Richtlinien sind von [Berechtigungen](/docs/permissions) getrennt. Berechtigungen steuern, was Tools während einer Sitzung tun dürfen, während Richtlinien steuern, ob OpenCode eine Ressource wie einen LLM-Anbieter verwenden darf.
+Richtlinien sind von [Berechtigungen](/docs/permissions) getrennt. Berechtigungen steuern, was Tools während einer Sitzung tun dürfen, während Richtlinien steuern, ob OpenPlan eine Ressource wie einen LLM-Anbieter verwenden darf.
 
 ---
 
@@ -23,9 +23,9 @@ Jede Richtlinienanweisung hat drei Felder:
 
 Verweigern Sie beispielsweise die Verwendung des Anbieters `openai`:
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "policies": [
       {
@@ -44,7 +44,7 @@ Ein durch eine Richtlinie verweigerter Anbieter steht weder für die Modellauswa
 
 ## Verfügbare Richtlinien
 
-OpenCode unterstützt derzeit eine Richtlinienaktion:
+OpenPlan unterstützt derzeit eine Richtlinienaktion:
 
 | Aktion         | Ressource                   | Beschreibung                                                 |
 | -------------- | --------------------------- | ------------------------------------------------------------ |
@@ -58,9 +58,9 @@ Weitere Richtlinienaktionen können künftig hinzukommen.
 
 Das Feld `resource` unterstützt Platzhalterabgleich. Verwenden Sie `*` für null oder mehr beliebige Zeichen und `?` für genau ein Zeichen.
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "policies": [
       {
@@ -83,9 +83,9 @@ Wenn mehrere Anweisungen übereinstimmen, gewinnt die letzte übereinstimmende A
 
 Erlauben Sie beispielsweise nur Anthropic:
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "policies": [
       {
@@ -111,11 +111,11 @@ Richtlinien können sowohl in Ihrer globalen Konfiguration als auch in der Proje
 
 ## Anbieterlisten
 
-Verwenden Sie in OpenCode 2 Richtlinien statt der älteren Einstellungen `disabled_providers` und `enabled_providers`, um den Zugriff auf Anbieter zu steuern. In OpenCode 1 verwenden Sie weiterhin diese Anbieterlisten.
+Verwenden Sie in OpenPlan 2 Richtlinien statt der älteren Einstellungen `disabled_providers` und `enabled_providers`, um den Zugriff auf Anbieter zu steuern. In OpenPlan 1 verwenden Sie weiterhin diese Anbieterlisten.
 
 So ersetzen Sie `disabled_providers`:
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
   "experimental": {
     "policies": [
@@ -128,7 +128,7 @@ So ersetzen Sie `disabled_providers`:
 
 Um `enabled_providers` zu ersetzen, verweigern Sie zuerst alle Anbieter und erlauben danach die ausgewählten Anbieter:
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
   "experimental": {
     "policies": [

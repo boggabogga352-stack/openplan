@@ -1,6 +1,6 @@
 ---
 title: "ضغط السياق"
-description: "يلخّص ضغط السياق المحادثة الأقدم، تلقائيًا أو عند الطلب، لتواصل جلسة OpenCode بعد حد سياق النموذج."
+description: "يلخّص ضغط السياق المحادثة الأقدم، تلقائيًا أو عند الطلب، لتواصل جلسة OpenPlan بعد حد سياق النموذج."
 ---
 
 يفسح ضغط السياق مجالًا في جلسة طويلة باستبدال المحادثة الأقدم
@@ -8,7 +8,7 @@ description: "يلخّص ضغط السياق المحادثة الأقدم، ت�
 
 ## كيف يعمل
 
-عندما تقترب جلسة من حد سياق النموذج، يلخّص OpenCode
+عندما تقترب جلسة من حد سياق النموذج، يلخّص OpenPlan
 المحادثة الحالية كاملة. ويحتفظ أيضًا بأحدث محادثة، نحو
 15,000 رمز افتراضيًا، بجانب الملخص لتبقى التفاصيل الحديثة الدقيقة
 متاحة.
@@ -27,9 +27,9 @@ after    [ system prompt ][ summary of older + recent ][ recent 15k ][ pending w
 
 ضغط السياق التلقائي مفعّل افتراضيًا:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": true,
     "keep": { "tokens": 15000 },
@@ -45,7 +45,7 @@ after    [ system prompt ][ summary of older + recent ][ recent 15k ][ pending w
 اطلب الضغط في أي وقت، حتى لسجل قصير:
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{}'
+openplan api post /api/session/ses_example/compact --data '{}'
 ```
 
 يعثر أمر `api` على الخدمة الخلفية ويجري المصادقة للاتصال بها. تؤكد استجابته قبول الطلب؛
@@ -62,16 +62,16 @@ opencode api post /api/session/ses_example/compact --data '{}'
 مختلف فيؤدي إلى خطأ تعارض.
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
+openplan api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
 ```
 
 ## الإعدادات
 
-أضف `compaction` إلى أي [ملف إعدادات لـ OpenCode](/config):
+أضف `compaction` إلى أي [ملف إعدادات لـ OpenPlan](/config):
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": false,
     "keep": { "tokens": 24000 },
@@ -105,11 +105,11 @@ opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_on
 
 ### نافذة السياق
 
-حجم النافذة هو حد إدخال النموذج (`limit.input`)، على ألا يتجاوز حد سياقه (`limit.context`). إذا كان للنموذج حدّ واحد فقط، يُستخدم ذلك الحدّ. وإذا لم يكن له أيّ منهما، فلا يُضغط السياق تلقائيًا؛ يضغطه OpenCode مرة واحدة عندما يرفض المزوّد طلبًا لأنه أطول من اللازم.
+حجم النافذة هو حد إدخال النموذج (`limit.input`)، على ألا يتجاوز حد سياقه (`limit.context`). إذا كان للنموذج حدّ واحد فقط، يُستخدم ذلك الحدّ. وإذا لم يكن له أيّ منهما، فلا يُضغط السياق تلقائيًا؛ يضغطه OpenPlan مرة واحدة عندما يرفض المزوّد طلبًا لأنه أطول من اللازم.
 
 يستبدل كل حدّ تضبطه في الإعدادات قيمة الحقل المقابل له فقط. إذا حدّد الكتالوج كلا الحدّين، فإن رفع `limit.context` وحده يُبقي حجم النافذة عند حد الإدخال المحدَّد في الكتالوج. لذا اضبط `limit.input` أيضًا:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -125,23 +125,23 @@ opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_on
 
 ## النموذج
 
-افتراضيًا يكتب OpenCode الملخص بنفسه بنموذج الجلسة. واضبط
+افتراضيًا يكتب OpenPlan الملخص بنفسه بنموذج الجلسة. واضبط
 `agents.compaction.model` لاستخدام نموذج آخر للملخصات:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "compaction": { "model": "anthropic/claude-sonnet-5-5" },
   },
 }
 ```
 
-إذا تعذّر العثور على ذلك النموذج، يستخدم OpenCode نموذج الجلسة بدلًا منه.
+إذا تعذّر العثور على ذلك النموذج، يستخدم OpenPlan نموذج الجلسة بدلًا منه.
 
 ## الضغط في الخلفية
 
-يكتب OpenCode الملخّص مسبقًا دون إيقاف الجلسة، ويضعه مكان المحادثة الأقدم عند حلول وقت الضغط.
+يكتب OpenPlan الملخّص مسبقًا دون إيقاف الجلسة، ويضعه مكان المحادثة الأقدم عند حلول وقت الضغط.
 فلا يوقف الضغط التلقائي الجلسة لكتابة ملخص:
 
 ```text
@@ -163,9 +163,9 @@ threshold                         the held summary is swapped in; everything sin
 
 أوقفه لكتابة الملخص فقط عند حلول موعد الضغط:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "background": false,
   },
@@ -177,9 +177,9 @@ threshold                         the held summary is swapped in; everything sin
 يمكن لبعض المزوّدين ضغط المحادثة من جهتهم بدلًا من ذلك. فعّله لكل
 مزوّد أو نموذج بـ`settings.compaction`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "compaction": { "type": "native" } },
@@ -192,9 +192,9 @@ threshold                         the held summary is swapped in; everything sin
 ```
 
 ويتجاوز إعداد النموذج إعداد المزوّد. ويستخدم `native` ضغط
-المزوّد؛ ويستخدم `summary` ضغط OpenCode نفسه.
+المزوّد؛ ويستخدم `summary` ضغط OpenPlan نفسه.
 
-وفي الضغط الأصلي، يرسل OpenCode المحادثة إلى نقطة نهاية الضغط
+وفي الضغط الأصلي، يرسل OpenPlan المحادثة إلى نقطة نهاية الضغط
 لدى المزوّد. ويعيد المزوّد عنصرًا معتمًا مشفّرًا ينوب
 عن المحادثة الأقدم. وتبقى رسائلك ومرفقاتك الحديثة، حتى
 `keep.tokens`، بجانبه:
@@ -209,7 +209,7 @@ after    [ encrypted checkpoint + recent user messages ]
 | الدعم | نماذج OpenAI Responses. ويتفاوت الدعم حسب النشر والنموذج. |
 | الحد | الإعدادان `auto` و`buffer` نفسهما المستخدمان في ضغط الملخص. والطلبات اليدوية تعمل أيضًا. |
 | قابلية النقل | لا تعمل نقطة التحقق المشفّرة إلا مع المزوّد والنموذج نفسيهما. وإذا بدّلت النموذج، تواصل الجلسة من المحادثة الأصلية بدلًا من ذلك. |
-| الطول المفرط | إذا رفض المزوّد الضغط لأنه طويل جدًا، يعيد OpenCode المحاولة بطلب أصغر. ولا ينتقل إلى ملخص. |
+| الطول المفرط | إذا رفض المزوّد الضغط لأنه طويل جدًا، يعيد OpenPlan المحاولة بطلب أصغر. ولا ينتقل إلى ملخص. |
 
 ## الملخصات
 
@@ -238,7 +238,7 @@ Finish the authentication migration.
 | --- | --- |
 | النموذج | يحترم ضغط الملخص `agents.compaction.model`؛ وإلا استخدم نموذج الجلسة. والضغط الأصلي يستخدم نموذج الجلسة دائمًا. |
 | السجل | يحتاج الضغط إلى محادثة أقدم ليستبدلها. ولا يستطيع إفساح مجال عندما يكون الطلب في معظمه تعليمات ثابتة ومخططات أدوات. |
-| الحجم | إذا كانت المحادثة المطلوب ضغطها طويلة جدًا هي نفسها، يرسل OpenCode نسخة نصية مقصّرة وقد يغفل أقدم التبادلات. |
+| الحجم | إذا كانت المحادثة المطلوب ضغطها طويلة جدًا هي نفسها، يرسل OpenPlan نسخة نصية مقصّرة وقد يغفل أقدم التبادلات. |
 | التعافي | يُضغط الطلب المرفوض لطول مفرط وتُعاد محاولته مرة واحدة. ويُعاد الرفض الثاني كخطأ. |
 | التخزين | تبقى الرسائل الأقدم مخزّنة حتى عندما لا تُرسل إلى النموذج. |
 

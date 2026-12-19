@@ -3,7 +3,7 @@
 // Per-tab query and match state; ready to connect to WS-1's `FindHandler` capability as soon as
 // the engine advertises `find: true`.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 
 const find = {};
 

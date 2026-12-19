@@ -7,7 +7,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::ops::ControlFlow;
 
-use opencode_kit::model::{Field, FieldKind, Pending};
+use openplan_kit::model::{Field, FieldKind, Pending};
 use rune::{Key, KeyEvent, KeyPlatform, TextEdit, Tx};
 use serde_json::Value;
 
@@ -84,7 +84,7 @@ impl ArrivalGuard {
     }
 }
 
-/// The question's face, composer-integrated (`opencode#66825`).
+/// The question's face, composer-integrated (`openplan#66825`).
 pub fn face<S: DockHost>(s: &S, p: &crate::palette::Pal) -> Option<Vec<rune::El>> {
     let Some(f) = asking(s) else {
         s.dock()
@@ -287,8 +287,8 @@ pub(super) fn submit_keys() -> Vec<String> {
 pub fn rows(f: &Field) -> Vec<(String, String, String)> {
     if f.kind == FieldKind::Boolean {
         return vec![
-            ("true".into(), opencode_i18n::t!("provider.connect.form.yes").into(), String::new()),
-            ("false".into(), opencode_i18n::t!("provider.connect.form.no").into(), String::new()),
+            ("true".into(), openplan_i18n::t!("provider.connect.form.yes").into(), String::new()),
+            ("false".into(), openplan_i18n::t!("provider.connect.form.no").into(), String::new()),
         ];
     }
     f.options.iter().map(|o| (o.value.clone(), if o.label.is_empty() { o.value.clone() } else { o.label.clone() }, o.description.clone())).collect()
@@ -310,7 +310,7 @@ pub(super) fn field_prompt(f: &Field) -> &str {
     if f.description.is_empty() { &f.title } else { &f.description }
 }
 
-/// `questionProblem` (`packages/app/src/session/requests/question-machine.ts:21-25`, `opencode#67999`).
+/// `questionProblem` (`packages/app/src/session/requests/question-machine.ts:21-25`, `openplan#67999`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Problem {
     Required,
@@ -626,7 +626,7 @@ pub(super) fn select_in(d: &mut Dock, f: &Form, tab: usize, value: String, clear
 #[inline]
 pub(super) fn select<S: DockHost>(s: &mut S, f: &Form, tab: usize, i: usize) { ops::question_select(s, f, tab, i); }
 
-/// Switches questions on `docks.morph` (`session-question-dock-classic.tsx`, `opencode#68559`).
+/// Switches questions on `docks.morph` (`session-question-dock-classic.tsx`, `openplan#68559`).
 #[inline]
 pub(super) fn jump<S: DockHost>(s: &mut S, f: &Form, tab: usize, tx: &mut Tx) { ops::question_jump(s, f, tab, tx); }
 
@@ -657,7 +657,7 @@ pub(super) fn decide_next_in(d: &mut Dock, f: &Form) -> NextStep {
     NextStep::Submit
 }
 
-/// Advances or validates/submits (`session-question-dock-classic.tsx:677-700`, `opencode#67999`).
+/// Advances or validates/submits (`session-question-dock-classic.tsx:677-700`, `openplan#67999`).
 #[inline]
 pub(super) fn next<S: DockHost>(s: &mut S, f: &Form, tx: &mut Tx) { ops::question_next(s, f, tx); }
 

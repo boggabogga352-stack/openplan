@@ -1,62 +1,62 @@
 // The app the prompt-cache model drives: the real session runner, instruction sources and state over one
 // database that outlives each simulated process. See README.md next to this file.
-import { type LLMRequest } from "@opencode/ai/effect"
-import { ChatCompletions } from "@opencode/ai/apis"
-import { TestLLM, compileRequest } from "@opencode/ai/testing"
-import { Database } from "@opencode/core/database/database"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { LayerNodePlatform } from "@opencode/core/effect/app-node-platform"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Bus } from "@opencode/core/bus"
-import { Permission } from "@opencode/core/permission"
-import { Project } from "@opencode/core/project"
-import { ProjectTable } from "@opencode/core/project/sql"
-import { Form } from "@opencode/core/form"
-import { Job } from "@opencode/core/job"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Session } from "@opencode/core/session"
-import { Snapshot } from "@opencode/core/snapshot"
-import { SessionCompaction } from "@opencode/core/session/compaction"
-import { SessionContext } from "@opencode/core/session/context"
-import { SessionInbox } from "@opencode/core/session/inbox"
-import { SessionModelTransport } from "@opencode/core/session/model-transport"
-import { SessionProjector } from "@opencode/core/session/projector"
-import { SessionExecution } from "@opencode/core/session/execution"
-import { SessionRunCoordinator } from "@opencode/core/session/run-coordinator"
-import { SessionRunner } from "@opencode/core/session/runner/index"
-import { SessionRunnerLLM } from "@opencode/core/session/runner/llm"
-import { SessionRunnerModel } from "@opencode/core/session/runner/model"
-import { PluginSupervisor } from "@opencode/core/plugin/supervisor"
-import { Plugin } from "@opencode/core/plugin"
-import { PluginHooks } from "@opencode/core/plugin/hooks"
-import { OptimizePlugin } from "@opencode/core/plugin/optimize"
-import { IdentityPlugin } from "@opencode/core/plugin/identity"
-import { PlanPlugin } from "@opencode/core/plugin/plan"
-import { OpenAIPersistentRemindersPlugin } from "@opencode/core/plugin/provider/openai"
-import { Agent } from "@opencode/core/agent"
-import { Config } from "@opencode/core/config"
-import { Tool } from "@opencode/core/tool"
+import { type LLMRequest } from "@openplan/ai/effect"
+import { ChatCompletions } from "@openplan/ai/apis"
+import { TestLLM, compileRequest } from "@openplan/ai/testing"
+import { Database } from "@openplan/core/database/database"
+import { makeLocationNode } from "@openplan/util/effect/app-node"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { LayerNodePlatform } from "@openplan/core/effect/app-node-platform"
+import { LayerNode } from "@openplan/util/effect/layer-node"
+import { Bus } from "@openplan/core/bus"
+import { Permission } from "@openplan/core/permission"
+import { Project } from "@openplan/core/project"
+import { ProjectTable } from "@openplan/core/project/sql"
+import { Form } from "@openplan/core/form"
+import { Job } from "@openplan/core/job"
+import { AbsolutePath } from "@openplan/core/schema"
+import { Session } from "@openplan/core/session"
+import { Snapshot } from "@openplan/core/snapshot"
+import { SessionCompaction } from "@openplan/core/session/compaction"
+import { SessionContext } from "@openplan/core/session/context"
+import { SessionInbox } from "@openplan/core/session/inbox"
+import { SessionModelTransport } from "@openplan/core/session/model-transport"
+import { SessionProjector } from "@openplan/core/session/projector"
+import { SessionExecution } from "@openplan/core/session/execution"
+import { SessionRunCoordinator } from "@openplan/core/session/run-coordinator"
+import { SessionRunner } from "@openplan/core/session/runner/index"
+import { SessionRunnerLLM } from "@openplan/core/session/runner/llm"
+import { SessionRunnerModel } from "@openplan/core/session/runner/model"
+import { PluginSupervisor } from "@openplan/core/plugin/supervisor"
+import { Plugin } from "@openplan/core/plugin"
+import { PluginHooks } from "@openplan/core/plugin/hooks"
+import { OptimizePlugin } from "@openplan/core/plugin/optimize"
+import { IdentityPlugin } from "@openplan/core/plugin/identity"
+import { PlanPlugin } from "@openplan/core/plugin/plan"
+import { OpenAIPersistentRemindersPlugin } from "@openplan/core/plugin/provider/openai"
+import { Agent } from "@openplan/core/agent"
+import { Config } from "@openplan/core/config"
+import { Tool } from "@openplan/core/tool"
 import {
   InstructionBlobTable,
   InstructionStateTable,
   SessionMessageTable,
   SessionTable,
-} from "@opencode/core/session/sql"
-import { InstructionState } from "@opencode/core/session/instruction-state"
-import { InstructionEntry } from "@opencode/core/session/instruction-entry"
-import { SessionStore } from "@opencode/core/session/store"
-import { Instructions } from "@opencode/core/instructions/index"
-import { InstructionBuiltIns } from "@opencode/core/instructions/builtins"
-import { InstructionDiscovery } from "@opencode/core/instruction-discovery"
-import { SkillInstructions } from "@opencode/core/skill/instructions"
-import { ReferenceInstructions } from "@opencode/core/reference/instructions"
-import { Mcp } from "@opencode/core/mcp/index"
-import { Model } from "@opencode/core/model"
-import { Provider } from "@opencode/core/provider"
-import { Location } from "@opencode/core/location"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { Global } from "@opencode/util/global"
+} from "@openplan/core/session/sql"
+import { InstructionState } from "@openplan/core/session/instruction-state"
+import { InstructionEntry } from "@openplan/core/session/instruction-entry"
+import { SessionStore } from "@openplan/core/session/store"
+import { Instructions } from "@openplan/core/instructions/index"
+import { InstructionBuiltIns } from "@openplan/core/instructions/builtins"
+import { InstructionDiscovery } from "@openplan/core/instruction-discovery"
+import { SkillInstructions } from "@openplan/core/skill/instructions"
+import { ReferenceInstructions } from "@openplan/core/reference/instructions"
+import { Mcp } from "@openplan/core/mcp/index"
+import { Model } from "@openplan/core/model"
+import { Provider } from "@openplan/core/provider"
+import { Location } from "@openplan/core/location"
+import { LocationServiceMap } from "@openplan/core/location-service-map"
+import { Global } from "@openplan/util/global"
 import { Clock, Context, Effect, Exit, Layer, ManagedRuntime, Schema, Scope } from "effect"
 import { FetchHttpClient } from "effect/http"
 import { and, asc, eq, gte } from "drizzle-orm"
@@ -127,14 +127,14 @@ const directory = AbsolutePath.make("/project")
 const projectFile = "/project/AGENTS.md"
 const fixedGlobal = Global.make({
   home: "/home/tear",
-  data: "/home/tear/.local/share/opencode",
-  cache: "/home/tear/.cache/opencode",
-  config: "/home/tear/.config/opencode",
-  state: "/home/tear/.local/state/opencode",
-  tmp: "/tmp/opencode-tear",
-  bin: "/home/tear/.cache/opencode/bin",
-  log: "/home/tear/.local/share/opencode/log",
-  repos: "/home/tear/.local/share/opencode/repos",
+  data: "/home/tear/.local/share/openplan",
+  cache: "/home/tear/.cache/openplan",
+  config: "/home/tear/.config/openplan",
+  state: "/home/tear/.local/state/openplan",
+  tmp: "/tmp/openplan-tear",
+  bin: "/home/tear/.cache/openplan/bin",
+  log: "/home/tear/.local/share/openplan/log",
+  repos: "/home/tear/.local/share/openplan/repos",
 })
 
 const reviewer = Agent.ID.make("reviewer")

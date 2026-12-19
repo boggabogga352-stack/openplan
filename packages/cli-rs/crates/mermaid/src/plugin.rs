@@ -4,13 +4,13 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_plugin_abi::{Color, Fenced, Plugin, Rgba, Setup, Span};
+use openplan_plugin_abi::{Color, Fenced, Plugin, Rgba, Setup, Span};
 
 use crate::flowchart::drawing::{bold, italic};
 use crate::render::layout_width;
 use crate::{Diagram, Kind, Palette, Rendered, draws, render};
 
-pub const ID: &str = "opencode.merman";
+pub const ID: &str = "openplan.merman";
 
 pub fn plugin() -> Plugin {
     Plugin { id: ID, setup }
@@ -93,9 +93,9 @@ pub fn fenced(diagram: &Diagram) -> Fenced {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use opencode_plugin::node::{Fences, Reader};
-    use opencode_tui_ui::markdown::CodeBlockRenderers;
-    use opencode_tui_ui::theme::{Catalog, ThemeMode};
+    use openplan_plugin::node::{Fences, Reader};
+    use openplan_tui_ui::markdown::CodeBlockRenderers;
+    use openplan_tui_ui::theme::{Catalog, ThemeMode};
     use opentui::prelude::*;
     use opentui::testing::TestApp;
 
@@ -109,9 +109,9 @@ mod tests {
     #[test]
     fn removed_diagrams_leave_no_kinds() {
         let app = TestApp::new(80, 200);
-        let theme = Catalog::default().load("opencode", ThemeMode::Dark).unwrap().theme;
+        let theme = Catalog::default().load("openplan", ThemeMode::Dark).unwrap().theme;
         let shown = Shown::default();
-        let mut registered = opencode_plugin_abi::Registered::new(ID, None);
+        let mut registered = openplan_plugin_abi::Registered::new(ID, None);
         register(&mut registered.setup(), shown.clone());
         let registered = Rc::new(registered);
         let gone = registered.clone();
@@ -125,8 +125,8 @@ mod tests {
                 fences.render(block, &reader_theme, move |fence| render(&Reader::new(&theme, ThemeMode::Dark), fence))
             }),
         );
-        let syntax = opencode_tui_ui::code::syntax_theme(&theme);
-        let view = opencode_tui_ui::markdown::view(&app, &theme, &syntax, &renderers, true, false);
+        let syntax = openplan_tui_ui::code::syntax_theme(&theme);
+        let view = openplan_tui_ui::markdown::view(&app, &theme, &syntax, &renderers, true, false);
         app.root().add(&view);
         let diagrams =
             (0..5).map(|at| format!("```mermaid\nflowchart LR\n  A{at} --> B{at}\n```\n")).collect::<String>();

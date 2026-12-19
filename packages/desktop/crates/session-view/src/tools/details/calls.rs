@@ -1,7 +1,7 @@
 //! The script's Code Mode calls (`metadata.toolCalls`): the one the header names (the only call,
 //! or the one that failed), and the folded `Calls` list, each call opening on its input.
 
-use opencode_ui::virtual_key::format_index_key;
+use openplan_ui::virtual_key::format_index_key;
 use rune::{El, Tx, col, el, icon, row, text};
 use serde_json::Value;
 
@@ -136,7 +136,7 @@ fn call_face(p: &Pal, n: usize, c: &NamedCall, open: bool) -> El {
         .center_y();
     line = line.child(text(c.tool.to_string()).key("name").font(UI.lh(20.0)).color(if c.failed { p.danger } else { p.text }));
     if c.failed {
-        line = line.child(el().key("warn").w(14.0).center().child(icon(&rune_theme_opencode::icons::OUTLINE_HEXAGONAL_WARNING, 14.0).color(p.danger).offset(0.0, 1.0)));
+        line = line.child(el().key("warn").w(14.0).center().child(icon(&rune_theme_openplan::icons::OUTLINE_HEXAGONAL_WARNING, 14.0).color(p.danger).offset(0.0, 1.0)));
     }
     if !open && let Some(sum) = c.summary.as_deref() {
         let args = text(sum.to_owned()).key("args").font(TOOL_CODE).color(p.muted).truncate_fade().shrink().min_w(0.0);
@@ -166,5 +166,5 @@ fn viewport_face(max_h: f32) -> El {
     col()
         .w_full().max_h(max_h).shrink().min_h(0.0)
         .focusable(true).tab_index(-1).no_focus_ring().role("region")
-        .label_static(opencode_i18n::t!("rune.execute.calls"))
+        .label_static(openplan_i18n::t!("rune.execute.calls"))
 }

@@ -9,7 +9,7 @@ description: "Виберіть модель для сесії або запус�
 /models
 ```
 
-OpenCode перелічує моделі з [models.dev](https://models.dev), інтеграцій провайдерів і вашої конфігурації. Список
+OpenPlan перелічує моделі з [models.dev](https://models.dev), інтеграцій провайдерів і вашої конфігурації. Список
 показує лише ввімкнені моделі, чий провайдер доступний у поточному проєкті. Підключайте провайдерів у розділі
 [Провайдери](/providers).
 
@@ -33,23 +33,23 @@ anthropic/claude-sonnet-5-5
 Використовуйте `--model`, щоб вибрати модель для одного запуску з командного рядка, не змінюючи моделі за замовчуванням:
 
 ```bash
-opencode run --model anthropic/claude-sonnet-5-5 "Refactor parseToken"
+openplan run --model anthropic/claude-sonnet-5-5 "Refactor parseToken"
 ```
 
 Агенти й команди також можуть вибирати власну модель. Дивіться [Агенти](/agents) і [Команди](/commands).
 
 ## Типові значення
 
-Задайте `model` у `opencode.json` або `opencode.jsonc`, щоб вибрати модель за замовчуванням для нової роботи:
+Задайте `model` у `openplan.json` або `openplan.jsonc`, щоб вибрати модель за замовчуванням для нової роботи:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "anthropic/claude-sonnet-5-5",
 }
 ```
 
-Налаштована модель стає моделлю за замовчуванням у каталозі, якщо її ввімкнено й провайдер доступний. Інакше OpenCode
+Налаштована модель стає моделлю за замовчуванням у каталозі, якщо її ввімкнено й провайдер доступний. Інакше OpenPlan
 вибирає найновішу з доступних підтримуваних моделей.
 
 - Модель, уже вибрана для сесії, має перевагу над моделлю за замовчуванням.
@@ -60,23 +60,23 @@ opencode run --model anthropic/claude-sonnet-5-5 "Refactor parseToken"
 
 ## Безкоштовні моделі
 
-Задайте `OPENCODE_DISABLE_FREE_MODELS=1` (або `true`) у процесі сервера, щоб приховати
-[безкоштовні моделі OpenCode](/console/models#free-models):
+Задайте `OPENPLAN_DISABLE_FREE_MODELS=1` (або `true`) у процесі сервера, щоб приховати
+[безкоштовні моделі OpenPlan](/console/models#free-models):
 
 ```bash
-OPENCODE_DISABLE_FREE_MODELS=1 opencode serve
+OPENPLAN_DISABLE_FREE_MODELS=1 openplan serve
 ```
 
 Для спільного фонового сервера:
 
 ```bash
-opencode service set env OPENCODE_DISABLE_FREE_MODELS 1
+openplan service set env OPENPLAN_DISABLE_FREE_MODELS 1
 ```
 
-Безкоштовними вважаються моделі `opencode` або `opencode-go`, за вхідні токени яких не стягується плата. Такі моделі
+Безкоштовними вважаються моделі `openplan` або `openplan-go`, за вхідні токени яких не стягується плата. Такі моделі
 зникають із каталогу й більше не можуть бути моделями за замовчуванням. Якщо явно вибрати таку модель, з'явиться помилка
-`Model unavailable`. Якщо ви не ввійшли, провайдер `opencode` не з'явиться, доки ви не підключите обліковий запис
-OpenCode Console або не задасте `OPENCODE_API_KEY`. Після цього його платні моделі знову будуть доступні.
+`Model unavailable`. Якщо ви не ввійшли, провайдер `openplan` не з'явиться, доки ви не підключите обліковий запис
+OpenPlan Console або не задасте `OPENPLAN_API_KEY`. Після цього його платні моделі знову будуть доступні.
 
 Щоб заблокувати безкоштовні моделі для всіх в організації, натомість використайте політику. Дивіться
 [Enterprise](/enterprise#block-free-models).
@@ -87,7 +87,7 @@ OpenCode Console або не задасте `OPENCODE_API_KEY`. Після ць�
 токенів. Додайте `#variant` під час вибору для запуску, сесії, агента або команди:
 
 ```bash
-opencode run --model openai/gpt-6.1-sol#high "Review this migration plan"
+openplan run --model openai/gpt-6.1-sol#high "Review this migration plan"
 ```
 
 Назви варіантів походять із поточних метаданих каталогу вибраної моделі. Назви, як-от `low`, `high` і `max`, доступні не
@@ -95,9 +95,9 @@ opencode run --model openai/gpt-6.1-sol#high "Review this migration plan"
 
 Визначте нові варіанти або замініть варіанти каталогу з тим самим ID у масиві `variants` моделі:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "models": {
@@ -131,9 +131,9 @@ opencode run --model openai/gpt-6.1-sol#high "Review this migration plan"
 моделі.
 
 Щоб замінити варіанти міркування моделі, опишіть її засоби керування міркуванням у `capabilities.reasoning`,
-використовуючи форму v2 з [models.dev](https://models.dev). З них OpenCode будує варіанти для пакета моделі:
+використовуючи форму v2 з [models.dev](https://models.dev). З них OpenPlan будує варіанти для пакета моделі:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -157,7 +157,7 @@ opencode run --model openai/gpt-6.1-sol#high "Review this migration plan"
 | `supported` | Чи міркує модель. `false` або `true` без засобів керування не додає варіантів. |
 | `toggle`    | Додає варіант `none`, який вимикає міркування.                                 |
 | `effort`    | Доступні рівні зусилля міркування. `default` залишає значення провайдера за замовчуванням і не додає варіанта. |
-| `budget`    | Необов'язкові межі `min` і `max` для кількості токенів міркування. OpenCode ігнорує бюджет, якщо задано `effort`. |
+| `budget`    | Необов'язкові межі `min` і `max` для кількості токенів міркування. OpenPlan ігнорує бюджет, якщо задано `effort`. |
 
 Варіанти, перелічені в `variants`, застосовуються поверх тих, що побудовані з `capabilities.reasoning`.
 
@@ -165,7 +165,7 @@ opencode run --model openai/gpt-6.1-sol#high "Review this migration plan"
 
 Записи провайдера й моделі можуть налаштовувати запити за допомогою `settings`, `headers` і `body`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -196,7 +196,7 @@ opencode run --model openai/gpt-6.1-sol#high "Review this migration plan"
 | `headers`  | Додаткові HTTP-заголовки запитів.                                  |
 | `body`     | Поля тіла запиту, специфічні для провайдера.                       |
 
-OpenCode застосовує спершу значення провайдера, потім значення моделі, а останнім — вибраний варіант.
+OpenPlan застосовує спершу значення провайдера, потім значення моделі, а останнім — вибраний варіант.
 
 - Вкладені об'єкти `settings` і `body` об'єднуються.
 - Пізніші масиви й скалярні значення замінюють попередні.
@@ -207,9 +207,9 @@ OpenCode застосовує спершу значення провайдера
 
 Використовуйте `modelID`, щоб дати моделі API зручніший ID у каталозі:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "openai/coding-default",
   "providers": {
     "openai": {
@@ -235,22 +235,22 @@ OpenCode застосовує спершу значення провайдера
 ```
 
 Тут `openai/coding-default` — це доступне для вибору посилання, а `gpt-6.1-sol` надсилається провайдеру. Для моделі,
-якої ще немає в каталозі, OpenCode припускає:
+якої ще немає в каталозі, OpenPlan припускає:
 
 - Підтримку інструментів, які приймають JSON, тексту й зображень на вході та тексту на виході. Інструменти не приймають
   вхідних даних у вільному форматі, якщо цей формат не вказано в `capabilities.freeform`.
 - Ліміт контексту 200,000 токенів і ліміт виходу 32,000 токенів.
 - Невизначений ліміт вхідних даних.
 
-OpenCode розпізнає `text`, `regex` і `lark`. Інші назви форматів із models.dev ігноруються без вилучення моделі чи її
+OpenPlan розпізнає `text`, `regex` і `lark`. Інші назви форматів із models.dev ігноруються без вилучення моделі чи її
 інструментів. Якщо проксі перед моделлю каталогу відхиляє інструменти вільного формату, задайте `capabilities.freeform`
 як `[]` для цієї моделі.
 
 Це припущення, а не результат перевірки можливостей моделі. Якщо точні значення `capabilities` і `limit` відомі, задайте
-їх замість припущень. Для автоматичного ущільнення OpenCode використовує `limit.input`, але не більше
+їх замість припущень. Для автоматичного ущільнення OpenPlan використовує `limit.input`, але не більше
 за `limit.context`; дивіться [Вікно контексту](/compaction#window). Додайте `disabled: true`, щоб приховати модель у каталозі доступних моделей:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -269,7 +269,7 @@ OpenCode розпізнає `text`, `regex` і `lark`. Інші назви фо�
 Для сумісної з OpenAI моделі, яка передає міркування потоком в окремому полі повідомлення асистента, задайте
 `compatibility.reasoningField`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "local": {
@@ -285,21 +285,21 @@ OpenCode розпізнає `text`, `regex` і `lark`. Інші назви фо�
 }
 ```
 
-OpenCode розпізнає `reasoning`, `reasoning_content` і `reasoning_text`, а також приймає інший рядок, специфічний для
+OpenPlan розпізнає `reasoning`, `reasoning_content` і `reasoning_text`, а також приймає інший рядок, специфічний для
 провайдера. Він читає потокове міркування з цього поля й відновлює поле, надсилаючи попередні повідомлення асистента
 назад моделі. Дивіться [Сумісність](#compatibility), щоб дізнатися про пов'язане поле `requireReasoning`.
 
 ## Кешування промптів
 
-OpenCode автоматично позначає межі кешування промптів на маршрутах, яким вони потрібні, зокрема для Anthropic.
-Якщо моделі Claude доступні через сумісний з OpenAI проксі, наприклад LiteLLM, OpenCode не може визначити, що їм
+OpenPlan автоматично позначає межі кешування промптів на маршрутах, яким вони потрібні, зокрема для Anthropic.
+Якщо моделі Claude доступні через сумісний з OpenAI проксі, наприклад LiteLLM, OpenPlan не може визначити, що їм
 потрібні маркери `cache_control` у форматі Anthropic. Задайте `compatibility.cacheFormat` для цих моделей Claude:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "litellm": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://litellm.example.com/v1" },
       "models": {
         "claude-sonnet-5-5": {
@@ -316,7 +316,7 @@ OpenCode автоматично позначає межі кешування п�
 }
 ```
 
-Тоді OpenCode позначає останнє визначення інструмента, системний промпт і останнє повідомлення як
+Тоді OpenPlan позначає останнє визначення інструмента, системний промпт і останнє повідомлення як
 `cache_control: { "type": "ephemeral" }`, що використовує типовий п'ятихвилинний строк життя кешу ендпоінта.
 Використовуйте `"alibaba"` для моделей Alibaba Model Studio, які приймають ті самі маркери, але ігнорують їх для
 визначень інструментів. Задайте `compatibility.cacheFormat` на провайдері, коли кожна модель, яку він обслуговує,
@@ -324,11 +324,11 @@ OpenCode автоматично позначає межі кешування п�
 
 ### Строк життя кешу
 
-Якщо строк дії кешу не задано, OpenCode його не надсилає, і кожен провайдер використовує власне значення за замовчуванням.
+Якщо строк дії кешу не задано, OpenPlan його не надсилає, і кожен провайдер використовує власне значення за замовчуванням.
 В Anthropic, наприклад, це п'ять хвилин. Щоб запросити інший строк, задайте `settings.cache.ttl` у налаштуваннях
 провайдера або моделі. Налаштування моделі має перевагу.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "anthropic": {
@@ -341,7 +341,7 @@ OpenCode автоматично позначає межі кешування п�
 }
 ```
 
-`ttl` приймає число й одиницю: `ms`, `s`, `m`, `h` або `d`, як-от `"5m"`, `"1h"` чи `"24h"`. OpenCode надсилає його як
+`ttl` приймає число й одиницю: `ms`, `s`, `m`, `h` або `d`, як-от `"5m"`, `"1h"` чи `"24h"`. OpenPlan надсилає його як
 задано, тому використовуйте значення, яке приймає провайдер:
 
 | API | Куди потрапляє строк життя |
@@ -361,7 +361,7 @@ OpenCode автоматично позначає межі кешування п�
 та чи приймає ендпоінт `prompt_cache_key`. Кожна модель працює через один API. Поле діє, лише якщо цей API його читає.
 Інші поля ігноруються.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "local": {
@@ -377,7 +377,7 @@ OpenCode автоматично позначає межі кешування п�
 ```
 
 `compatibility` провайдера застосовується до кожної моделі цього провайдера. Власний `compatibility` моделі перевизначає
-його поле за полем: OpenCode починає зі значень, які [models.dev](https://models.dev) публікує для API моделі
+його поле за полем: OpenPlan починає зі значень, які [models.dev](https://models.dev) публікує для API моделі
 (`reasoningField`, `maxTokensField` і `mediaInput`, а також `supportsEffortUpdates` і `supportsSystemUpdates`, коли
 models.dev позначає API як такий, що їх підтримує), потім застосовує конфігурацію моделі. Якщо поле не задано, пакет
 провайдера використовує вбудоване значення за замовчуванням або визначає його автоматично. `supportsThinkingBlockBinding`,
@@ -385,7 +385,7 @@ models.dev позначає API як такий, що їх підтримує), 
 
 | Поле | Що робить | Читає | Значення й типове |
 | --- | --- | --- | --- |
-| `reasoningField` | Поле повідомлення асистента з міркуванням. OpenCode перевіряє його першим, коли читає міркування з потоку, і використовує, коли надсилає моделі попередні міркування. | OpenAI Chat | Будь-яка назва поля, крім `role`, `content`, `refusal` або `tool_calls`. Якщо назву не задано, OpenCode бере поле, знайдене в потоці, а якщо такого немає — `reasoning_content`. |
+| `reasoningField` | Поле повідомлення асистента з міркуванням. OpenPlan перевіряє його першим, коли читає міркування з потоку, і використовує, коли надсилає моделі попередні міркування. | OpenAI Chat | Будь-яка назва поля, крім `role`, `content`, `refusal` або `tool_calls`. Якщо назву не задано, OpenPlan бере поле, знайдене в потоці, а якщо такого немає — `reasoning_content`. |
 | `requireReasoning` | Надсилає поле міркування в кожному попередньому повідомленні асистента, порожнім рядком, коли міркування не було. | OpenAI Chat | `true` або `false`. Типово `true`, коли задано `reasoningField` або модель — DeepSeek, інакше `false`. |
 | `maxTokensField` | Поле тіла, яке несе ліміт вихідних токенів. | OpenAI Chat | `max_completion_tokens` або `max_tokens`. Якщо не задано, визначається `max_tokens` для провайдерів, яким він потрібен, як-от DeepSeek, Moonshot, Together AI, Z.AI і Cerebras, інакше `max_completion_tokens`. |
 | `requireFinishReason` | Вважає потік, що завершився без `finish_reason`, помилкою неповної відповіді. `false` приймає його як завершений. | OpenAI Chat | `true` або `false`. Типово `true`. |
@@ -400,7 +400,7 @@ models.dev позначає API як такий, що їх підтримує), 
 
 ## Локальні
 
-OpenCode автоматично виявляє моделі від Ollama, LM Studio і vLLM за їхніми типовими локальними адресами. Також можна
+OpenPlan автоматично виявляє моделі від Ollama, LM Studio і vLLM за їхніми типовими локальними адресами. Також можна
 вручну налаштувати будь-який сервер, сумісний з OpenAI.
 
 ```text
@@ -413,20 +413,20 @@ vllm/Qwen/Qwen3-Coder-30B-A3B-Instruct
 
 Коли Ollama слухає на `http://127.0.0.1:11434`, виберіть виявлену модель з ID провайдера `ollama`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "ollama/gemma3:4b",
 }
 ```
 
-OpenCode оновлює перелік у фоні й отримує від Ollama відомості про контекст, підтримку зображень та інструментів.
+OpenPlan оновлює перелік у фоні й отримує від Ollama відомості про контекст, підтримку зображень та інструментів.
 Моделі, що лише створюють ембединги, не потрапляють до переліку.
 
 Для іншого хоста або порту задайте сумісну з OpenAI URL-адресу Ollama. Виявлення все одно використовує нативний API
 Ollama за тим самим префіксом шляху:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "ollama": {
@@ -440,26 +440,26 @@ Ollama за тим самим префіксом шляху:
 ```
 
 - Пропустіть `apiKey`, коли ендпоінт не потребує bearer-автентифікації.
-- Вимкніть виявлення за допомогою `"plugins": ["-opencode.provider.ollama"]`.
+- Вимкніть виявлення за допомогою `"plugins": ["-openplan.provider.ollama"]`.
 
 ### LM Studio
 
 Коли неавтентифікований сервер LM Studio працює на `http://127.0.0.1:1234`, виберіть виявлену модель з ID провайдера
 `lmstudio`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "lmstudio/google/gemma-4-26b-a4b",
 }
 ```
 
-OpenCode оновлює перелік у фоні й отримує від LM Studio відомості про контекст, підтримку зображень та інструментів.
+OpenPlan оновлює перелік у фоні й отримує від LM Studio відомості про контекст, підтримку зображень та інструментів.
 Моделі ембедингів не потрапляють до переліку.
 
 Для іншого хоста або порту задайте сумісну з OpenAI URL-адресу. Моделі все одно виявляються автоматично:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "lmstudio": {
@@ -473,29 +473,29 @@ OpenCode оновлює перелік у фоні й отримує від LM S
 ```
 
 - Пропустіть `apiKey`, коли автентифікацію LM Studio вимкнено.
-- Вимкніть виявлення за допомогою `"plugins": ["-opencode.provider.lmstudio"]`.
+- Вимкніть виявлення за допомогою `"plugins": ["-openplan.provider.lmstudio"]`.
 
 ### vLLM
 
 Коли vLLM слухає на `http://127.0.0.1:8000`, виберіть виявлену модель з ID провайдера `vllm`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "vllm/Qwen/Qwen3-Coder-30B-A3B-Instruct",
 }
 ```
 
-OpenCode перевіряє `/health`, оновлює перелік із `/v1/models` у фоновому режимі й бере ліміт контексту зі значення
+OpenPlan перевіряє `/health`, оновлює перелік із `/v1/models` у фоновому режимі й бере ліміт контексту зі значення
 `max_model_len`. До переліку потрапляють лише картки моделей, власником яких указано `vllm`.
 
 Для виявлених моделей зазначено підтримку тексту на вході й виході, але не зображень чи інструментів. У vLLM виклики
-інструментів вмикають прапорцями сервера, як-от `--enable-auto-tool-choice` і `--tool-call-parser`. OpenCode не може
+інструментів вмикають прапорцями сервера, як-от `--enable-auto-tool-choice` і `--tool-call-parser`. OpenPlan не може
 визначити ці прапорці під час пошуку моделей.
 
 Для іншого ендпоінта або сервера з автентифікацією задайте його сумісну з OpenAI URL-адресу:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "vllm": {
@@ -509,7 +509,7 @@ OpenCode перевіряє `/health`, оновлює перелік із `/v1/m
 ```
 
 - Пропустіть `apiKey`, коли автентифікацію вимкнено.
-- Вимкніть виявлення за допомогою `"plugins": ["-opencode.provider.vllm"]`.
+- Вимкніть виявлення за допомогою `"plugins": ["-openplan.provider.vllm"]`.
 - Проксі з префіксом шляху підтримуються. Наприклад, `https://example.com/vllm/v1` перевіряє `/vllm/health` і виявляє
   `/vllm/v1/models`.
 
@@ -517,14 +517,14 @@ OpenCode перевіряє `/health`, оновлює перелік із `/v1/m
 
 Для іншого сервера, сумісного з OpenAI, визначте пакет провайдера, ендпоінт і принаймні одну модель:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "local/coder",
   "providers": {
     "local": {
       "name": "Local server",
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "http://127.0.0.1:1234/v1",
       },
@@ -547,7 +547,7 @@ OpenCode перевіряє `/health`, оновлює перелік із `/v1/m
 }
 ```
 
-Укажіть фактичну назву моделі на сервері, ліміти, типи вхідних і вихідних даних та підтримку інструментів. OpenCode не
+Укажіть фактичну назву моделі на сервері, ліміти, типи вхідних і вихідних даних та підтримку інструментів. OpenPlan не
 може перевірити, чи відповідають припущення можливостям власної моделі. Якщо ендпоінт потребує ключа, додайте `apiKey` до
 `settings` із підстановкою зі змінної середовища, як-от `"apiKey": "{env:LOCAL_API_KEY}"`. Не додавайте секрети до репозиторію.
 
@@ -592,7 +592,7 @@ openrouter/anthropic/claude-sonnet-5.5#high
 }
 ```
 
-- Об'єкт вибору моделі використовує `model`. У записі каталогу провайдера поле `modelID` задає ID, який OpenCode
+- Об'єкт вибору моделі використовує `model`. У записі каталогу провайдера поле `modelID` задає ID, який OpenPlan
   надсилає провайдеру.
 - На верхньому рівні конфігурації можна вказати варіант, але V2 не зберігає його як варіант за замовчуванням у каталозі.
   Натомість вибирайте варіант для сесії, запуску, агента або команди.

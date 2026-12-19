@@ -1,12 +1,12 @@
 ---
 title: "Temas"
-description: "Crea temas personalizados de terminal para OpenCode como archivos JSON, con modos claro y oscuro, matices, colores de estado y tokens."
+description: "Crea temas personalizados de terminal para OpenPlan como archivos JSON, con modos claro y oscuro, matices, colores de estado y tokens."
 ---
 
 Elige un tema en la interfaz de terminal pulsando `Ctrl+P`, seleccionando **Open settings** y abriendo **Theme**. También puedes
 definirlo directamente en tu configuración global de la CLI:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "tokyonight",
@@ -15,17 +15,17 @@ definirlo directamente en tu configuración global de la CLI:
 }
 ```
 
-Los temas pertenecen al cliente de terminal. Pon la selección de tema en `cli.json`, no en `opencode.json`. Consulta
+Los temas pertenecen al cliente de terminal. Pon la selección de tema en `cli.json`, no en `openplan.json`. Consulta
 la [configuración de la CLI](/cli/config) para la ubicación de la configuración y otros ajustes de terminal.
 
 ## Modos
 
 Usa `system` para seguir la apariencia de tu terminal, o fija el tema en un modo:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
-    "name": "opencode",
+    "name": "openplan",
     "mode": "dark"
   }
 }
@@ -37,13 +37,13 @@ Usa `system` para seguir la apariencia de tu terminal, o fija el tema en un modo
 | `dark`   | Usa siempre el tema oscuro.                   |
 | `light`  | Usa siempre el tema claro.                    |
 
-Si un tema personalizado solo proporciona un modo, OpenCode usa ese modo cuando se solicita el otro.
+Si un tema personalizado solo proporciona un modo, OpenPlan usa ese modo cuando se solicita el otro.
 
 ## Integrados
 
 Selecciona un tema integrado por su nombre:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "catppuccin"
@@ -56,17 +56,17 @@ Los temas disponibles incluyen:
 - `aura`, `ayu`, `carbonfox`, `cobalt2`, `cursor`, `dracula`, `everforest`, `flexoki`
 - `catppuccin`, `catppuccin-frappe`, `catppuccin-macchiato`
 - `github`, `gruvbox`, `kanagawa`, `material`, `matrix`, `mercury`, `monokai`, `nightowl`, `nord`
-- `one-dark`, `opencode`, `opencode-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
+- `one-dark`, `openplan`, `openplan-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
 - `solarized`, `synthwave84`, `tokyonight`, `vercel`, `vesper`, `zenburn`
 
-El tema `system` está disponible cuando OpenCode puede leer la paleta de tu terminal.
+El tema `system` está disponible cuando OpenPlan puede leer la paleta de tu terminal.
 
 ## Archivos
 
 Para crear un tema global llamado `ocean`, usa la herramienta de temas para generar un archivo completo en el directorio global de temas.
 Su estructura relevante es así:
 
-```json title="~/.config/opencode/themes/ocean.json (excerpt)"
+```json title="~/.config/openplan/themes/ocean.json (excerpt)"
 {
   "base": {
     "text": {
@@ -86,16 +86,16 @@ nombre del tema.
 
 | Ámbito   | Directorio                                 |
 | -------- | ------------------------------------------ |
-| Global   | `~/.config/opencode/themes/`               |
-| Proyecto | `.opencode/themes/` en el árbol del proyecto |
+| Global   | `~/.config/openplan/themes/`               |
+| Proyecto | `.openplan/themes/` en el árbol del proyecto |
 
-OpenCode solo lee archivos `.json`. Un tema más cercano al directorio actual sustituye a un tema global o de un directorio superior con el
+OpenPlan solo lee archivos `.json`. Un tema más cercano al directorio actual sustituye a un tema global o de un directorio superior con el
 mismo nombre.
 
 ## Formato
 
 Todos los temas V2 declaran un árbol de tokens `base` completo y al menos una paleta de matices `light` o `dark`.
-Los modos solo heredan del árbol base de ese archivo, no del tema integrado de OpenCode ni unos de otros. Usa
+Los modos solo heredan del árbol base de ese archivo, no del tema integrado de OpenPlan ni unos de otros. Usa
 la herramienta de temas para generar un árbol base completo antes de personalizarlo.
 
 Los ejemplos siguientes muestran solo las secciones relevantes para cada concepto; no son archivos de tema completos.

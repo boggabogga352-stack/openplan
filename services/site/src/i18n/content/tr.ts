@@ -16,7 +16,7 @@ export const content = {
     },
     "steer-your-sessions-from-your-phone": {
       text: "Oturumlarınızı telefonunuzdan yönetin.",
-      link: "OpenCode Mobile ile tanışın",
+      link: "OpenPlan Mobile ile tanışın",
     },
     "a-refreshed-desktop-app": {
       text: "Yenilenmiş masaüstü uygulaması.",
@@ -41,7 +41,7 @@ export const content = {
     },
     sdk: {
       name: "SDK",
-      body: "OpenCode'u kendi betiklerinizden, CI işlerinizden ve araçlarınızdan yönetin.",
+      body: "OpenPlan'u kendi betiklerinizden, CI işlerinizden ve araçlarınızdan yönetin.",
       action: "Belgeleri oku",
     },
     mini: {
@@ -52,9 +52,9 @@ export const content = {
   },
   productDetails: {
     desktop: {
-      title: "OpenCode | macOS, Windows ve Linux için masaüstü uygulaması",
+      title: "OpenPlan | macOS, Windows ve Linux için masaüstü uygulaması",
       description:
-        "Dilediğiniz kadar OpenCode agent'ını paralel çalıştırın. Her değişikliği yan taraftaki tarayıcıda görün ve istediğiniz cihazdan devam edin. macOS, Windows ve Linux için.",
+        "Dilediğiniz kadar OpenPlan agent'ını paralel çalıştırın. Her değişikliği yan taraftaki tarayıcıda görün ve istediğiniz cihazdan devam edin. macOS, Windows ve Linux için.",
       intro:
         "Birden fazla agent'ı aynı anda çalıştırın, her oturum kendi sekmesinde kalsın. Değişiklik farklarını inceleyin, dilediğiniz satıra yorum bırakın ve sonucu yerleşik tarayıcıda kontrol edin. macOS, Windows ve Linux için.",
       showcase: {
@@ -72,16 +72,16 @@ export const content = {
         },
         "extend-it": {
           title: "Genişletin",
-          body: "Araçlarınızı ve hizmetlerinizi bağlayıp agent'ın bunları kullanmasını sağlayın. Dilerseniz OpenCode'a, kenar çubuğunda kendi arayüzü olan eklentiler yazdırın.",
+          body: "Araçlarınızı ve hizmetlerinizi bağlayıp agent'ın bunları kullanmasını sağlayın. Dilerseniz OpenPlan'a, kenar çubuğunda kendi arayüzü olan eklentiler yazdırın.",
         },
       },
     },
     mobile: {
-      title: "OpenCode | Mobile, kodlama oturumlarınız telefonunuzda",
+      title: "OpenPlan | Mobile, kodlama oturumlarınız telefonunuzda",
       description:
-        "OpenCode oturumlarını telefonunuzdan başlatıp yönlendirin. Agent bilgisayarınızda çalışırken onunla konuşun.",
+        "OpenPlan oturumlarını telefonunuzdan başlatıp yönlendirin. Agent bilgisayarınızda çalışırken onunla konuşun.",
       intro:
-        "Nerede olursanız olun, oturumları telefonunuzdan başlatıp yönlendirin. Oturumu arayarak agent'la konuşun ya da dilediğiniz oturumu açıp kaldığınız yerden devam edin. OpenCode tüm bu işlemlerde kendi bilgisayarınızda çalışır.",
+        "Nerede olursanız olun, oturumları telefonunuzdan başlatıp yönlendirin. Oturumu arayarak agent'la konuşun ya da dilediğiniz oturumu açıp kaldığınız yerden devam edin. OpenPlan tüm bu işlemlerde kendi bilgisayarınızda çalışır.",
       features: {
         "notify-when-done": {
           title: "Bitince haber ver",
@@ -89,7 +89,7 @@ export const content = {
         },
         "pair-from-anywhere": {
           title: "Her yerden eşle",
-          body: "opencode pair --remote ile her ağdan bağlanın.",
+          body: "openplan pair --remote ile her ağdan bağlanın.",
         },
         "every-computer": {
           title: "Her bilgisayar",
@@ -105,7 +105,7 @@ export const content = {
         },
         "your-computer": {
           title: "Bilgisayarınız",
-          body: "Kendi makinenizde çalışan OpenCode'a bağlanır.",
+          body: "Kendi makinenizde çalışan OpenPlan'a bağlanır.",
         },
         "share-sheet": {
           title: "Paylaşım menüsü",
@@ -132,9 +132,9 @@ export const content = {
       },
     },
     terminal: {
-      title: "OpenCode | Açık kaynaklı kodlama agent'ı için terminal arayüzü",
+      title: "OpenPlan | Açık kaynaklı kodlama agent'ı için terminal arayüzü",
       description:
-        "OpenCode için her kabukta, editörde veya uzak sunucuda çalışan hızlı bir terminal arayüzü. Ne istediğinizi anlatın, değişiklik farklarını görün ve komutları onaylayın.",
+        "OpenPlan için her kabukta, editörde veya uzak sunucuda çalışan hızlı bir terminal arayüzü. Ne istediğinizi anlatın, değişiklik farklarını görün ve komutları onaylayın.",
       intro:
         "Her kabukta, editörde veya uzak sunucuda çalışan hızlı bir terminal arayüzü. Ne istediğinizi sade bir dille anlatın, değişiklik farklarını anında görün ve hangi komutların otomatik çalışacağını seçin.",
       features: {
@@ -152,7 +152,7 @@ export const content = {
         },
         "one-off-runs": {
           title: "Tek seferlik çalıştırma",
-          body: "opencode run tek bir mesaj gönderir ve yanıtı yazdırır.",
+          body: "openplan run tek bir mesaj gönderir ve yanıtı yazdırır.",
         },
         "agents-and-commands": {
           title: "Agent ve komutlar",
@@ -164,11 +164,11 @@ export const content = {
         },
         "any-server": {
           title: "Her sunucu",
-          body: "--server ile bir OpenCode sunucusuna URL üzerinden bağlanın.",
+          body: "--server ile bir OpenPlan sunucusuna URL üzerinden bağlanın.",
         },
         "usage-stats": {
           title: "Kullanım istatistikleri",
-          body: "opencode stats komutu paylaşılabilir kullanım istatistiklerini gösterir.",
+          body: "openplan stats komutu paylaşılabilir kullanım istatistiklerini gösterir.",
         },
       },
       showcase: {
@@ -186,20 +186,20 @@ export const content = {
         },
         mini: {
           title: "Mini",
-          body: "opencode mini komutunu çalıştırdığınızda yanıtlar terminalinizin kaydırma geçmişine yazılır.",
+          body: "openplan mini komutunu çalıştırdığınızda yanıtlar terminalinizin kaydırma geçmişine yazılır.",
         },
       },
     },
     sdk: {
-      title: "OpenCode | Betikler, CI işleri ve araçlar için TypeScript SDK",
+      title: "OpenPlan | Betikler, CI işleri ve araçlar için TypeScript SDK",
       description:
-        "OpenCode'u kendi betiklerinizden, CI işlerinizden ve araçlarınızdan yönetin. Tipli TypeScript istemcisi oturum oluşturur, prompt gönderir ve her olayı anında aktarır.",
+        "OpenPlan'u kendi betiklerinizden, CI işlerinizden ve araçlarınızdan yönetin. Tipli TypeScript istemcisi oturum oluşturur, prompt gönderir ve her olayı anında aktarır.",
       intro:
-        "OpenCode'u kendi betiklerinizden, CI işlerinizden ve araçlarınızdan yönetin. SDK, OpenCode'u yapılandırmanız ve modellerinizle aynı süreçte çalıştırır. Tipli istemcisi oturum oluşturur, prompt gönderir ve tüm olayları akış olarak iletir.",
+        "OpenPlan'u kendi betiklerinizden, CI işlerinizden ve araçlarınızdan yönetin. SDK, OpenPlan'u yapılandırmanız ve modellerinizle aynı süreçte çalıştırır. Tipli istemcisi oturum oluşturur, prompt gönderir ve tüm olayları akış olarak iletir.",
       features: {
         "typescript-client": {
           title: "TypeScript istemcisi",
-          body: "@opencode/client ile aynı değerlere sahip tipli istekler ve olaylar.",
+          body: "@openplan/client ile aynı değerlere sahip tipli istekler ve olaylar.",
         },
         "sessions-from-code": {
           title: "Koddan oturum başlatma",
@@ -207,15 +207,15 @@ export const content = {
         },
         "any-model": {
           title: "Her model",
-          body: "OpenCode kurulumunuzdaki modelleri kullanır.",
+          body: "OpenPlan kurulumunuzdaki modelleri kullanır.",
         },
         "npm-or-bun": {
           title: "npm ya da Bun",
-          body: "npm i @opencode/sdk ya da bun add @opencode/sdk ile kurun.",
+          body: "npm i @openplan/sdk ya da bun add @openplan/sdk ile kurun.",
         },
         "in-process-host": {
           title: "Süreç içi host",
-          body: "OpenCode'u ağa çıkmadan bellekte çalıştırır.",
+          body: "OpenPlan'u ağa çıkmadan bellekte çalıştırır.",
         },
         "your-plugins": {
           title: "Eklentileriniz",
@@ -227,13 +227,13 @@ export const content = {
         },
         "cloudflare-workers": {
           title: "Cloudflare Workers",
-          body: "OpenCode'u Workers üzerinde bir Cloudflare Durable Object içinde çalıştırın.",
+          body: "OpenPlan'u Workers üzerinde bir Cloudflare Durable Object içinde çalıştırın.",
         },
       },
       showcase: {
         "fix-ci-from-code": {
           title: "CI sorunlarını koddan düzeltin",
-          body: "Kısa bir betik OpenCode'dan başarısız testleri düzeltmesini ister ve testleri yeniden çalıştırır.",
+          body: "Kısa bir betik OpenPlan'dan başarısız testleri düzeltmesini ister ve testleri yeniden çalıştırır.",
         },
         "follow-every-step": {
           title: "Her adımı izleyin",
@@ -241,20 +241,20 @@ export const content = {
         },
         "build-your-own-tools": {
           title: "Kendi araçlarınızı geliştirin",
-          body: "OpenCode'u birkaç satırla botlara, panolara ve iş akışlarına bağlayın.",
+          body: "OpenPlan'u birkaç satırla botlara, panolara ve iş akışlarına bağlayın.",
         },
         "in-your-process": {
           title: "Kendi sürecinizde",
-          body: "OpenCode'u kendi yapılandırmanız ve modellerinizle uygulamanızın sürecinde çalıştırır.",
+          body: "OpenPlan'u kendi yapılandırmanız ve modellerinizle uygulamanızın sürecinde çalıştırır.",
         },
       },
     },
     mini: {
-      title: "OpenCode | Mini, agent için sade bir terminal arayüzü",
+      title: "OpenPlan | Mini, agent için sade bir terminal arayüzü",
       description:
-        "Mini, OpenCode'u sade bir terminal arayüzünde çalıştırır. Yanıtlar terminalin kendi kaydırma geçmişine yazılır. Altta yalnızca prompt ve durum satırı kalır.",
+        "Mini, OpenPlan'u sade bir terminal arayüzünde çalıştırır. Yanıtlar terminalin kendi kaydırma geçmişine yazılır. Altta yalnızca prompt ve durum satırı kalır.",
       intro:
-        "OpenCode için sade bir terminal arayüzü. opencode mini komutunu çalıştırın. Yanıtlar doğrudan terminalin kaydırma geçmişine yazılır. Diğer çıktılarda olduğu gibi yanıtları kaydırarak inceleyebilir, içinde arama yapabilir ve kopyalayabilirsiniz. Altta yalnızca prompt ve durum satırı kalır.",
+        "OpenPlan için sade bir terminal arayüzü. openplan mini komutunu çalıştırın. Yanıtlar doğrudan terminalin kaydırma geçmişine yazılır. Diğer çıktılarda olduğu gibi yanıtları kaydırarak inceleyebilir, içinde arama yapabilir ve kopyalayabilirsiniz. Altta yalnızca prompt ve durum satırı kalır.",
       features: {
         "your-scrollback": {
           title: "Kaydırma geçmişi",
@@ -276,8 +276,8 @@ export const content = {
           title: "Sonra devam et",
           body: "Son oturuma -c ile, dilediğiniz oturuma -s ile devam edin.",
         },
-        "same-opencode": {
-          title: "Aynı OpenCode",
+        "same-openplan": {
+          title: "Aynı OpenPlan",
           body: "Diğer uygulamalarla aynı sunucu, agent'lar ve modeller.",
         },
         agents: {
@@ -293,16 +293,16 @@ export const content = {
   },
   extensionCard: {
     name: "Eklentiler",
-    body: "OpenCode'u VS Code'da ya da ACP ile Zed ve diğer editörlerde kullanın.",
+    body: "OpenPlan'u VS Code'da ya da ACP ile Zed ve diğer editörlerde kullanın.",
     action: "Kur",
   },
   extensions: {
     browse: {
       name: "Browse",
       body: "Agent'lar gerçek tarayıcınızı kullansın.",
-      title: "OpenCode | Browse, kodlama agent'ları için gerçek tarayıcınız",
+      title: "OpenPlan | Browse, kodlama agent'ları için gerçek tarayıcınız",
       description:
-        "Browse, OpenCode ve diğer MCP istemcilerinin gerçek tarayıcınızı kullanmasını sağlar. Agent'lar sayfaları okur, tıklar, yazı yazar, ekran görüntüsü alıp sekmeleri kaydeder. Oturum açma ve 2FA adımlarını size bırakır.",
+        "Browse, OpenPlan ve diğer MCP istemcilerinin gerçek tarayıcınızı kullanmasını sağlar. Agent'lar sayfaları okur, tıklar, yazı yazar, ekran görüntüsü alıp sekmeleri kaydeder. Oturum açma ve 2FA adımlarını size bırakır.",
       intro:
         "Agent'larınızın gerçek tarayıcınızı açık sekmeleriniz, oturumlarınız ve eklentilerinizle birlikte kullanmasını sağlayan bir MCP sunucusu ve Chromium eklentisi. Agent'lar sekmeleri arka planda gruplandırarak açar, böylece işiniz bölünmez. Sayfaları okur, tıklar, yazı yazar, ekran görüntüsü alıp sekmeleri kaydederler. Oturum açma, 2FA veya ödeme için sıra size geldiğinde sekmeyi size devrederler. Continue düğmesine tıkladığınızda kaldıkları yerden devam ederler.",
       features: {
@@ -328,7 +328,7 @@ export const content = {
         },
         "any-mcp-client": {
           title: "Her MCP istemcisi",
-          body: "OpenCode, Claude Code, Cursor, Codex, Zed ve çok daha fazlası.",
+          body: "OpenPlan, Claude Code, Cursor, Codex, Zed ve çok daha fazlası.",
         },
         "all-your-logins": {
           title: "Açık oturumlarınız",
@@ -363,10 +363,10 @@ export const content = {
   },
   getStarted: {
     title: "Başlayın",
-    lead: "Başlamanın en kolay yolu OpenCode'u indirip ücretsiz modelleri kullanmak. Hesap gerekmez. Daha fazla model için kendi aboneliğinizi bağlayın veya OpenCode Go kullanın.",
+    lead: "Başlamanın en kolay yolu OpenPlan'u indirip ücretsiz modelleri kullanmak. Hesap gerekmez. Daha fazla model için kendi aboneliğinizi bağlayın veya OpenPlan Go kullanın.",
     phrases: {
-      "download-opencode": {
-        text: "OpenCode'u indirip",
+      "download-openplan": {
+        text: "OpenPlan'u indirip",
       },
       "free-models": {
         text: "ücretsiz modelleri",
@@ -377,8 +377,8 @@ export const content = {
       "a-subscription-you-already-have": {
         text: "zaten sahip olduğunuz bir abonelik",
       },
-      "opencode-go": {
-        text: "OpenCode Go",
+      "openplan-go": {
+        text: "OpenPlan Go",
       },
     },
     subscriptions: {
@@ -390,11 +390,11 @@ export const content = {
       },
     },
     plans: {
-      "opencode-go": {
-        name: "OpenCode Go",
+      "openplan-go": {
+        name: "OpenPlan Go",
       },
-      "opencode-go-plus": {
-        name: "OpenCode Go Plus",
+      "openplan-go-plus": {
+        name: "OpenPlan Go Plus",
       },
     },
     steps: {
@@ -404,20 +404,20 @@ export const content = {
       },
       "use-free-models": {
         title: "Ücretsiz modelleri kullan",
-        line: "OpenCode bir dizi ücretsiz modelle gelir. Hesap gerekmez.",
+        line: "OpenPlan bir dizi ücretsiz modelle gelir. Hesap gerekmez.",
       },
       "add-more-models": {
         title: "Daha fazla model ekle",
-        line: "Kendi aboneliğinizi bağlayın veya ayda 10 $'dan başlayan OpenCode Go ile özenle seçilmiş modelleri kullanın.",
+        line: "Kendi aboneliğinizi bağlayın veya ayda 10 $'dan başlayan OpenPlan Go ile özenle seçilmiş modelleri kullanın.",
       },
     },
     sentence:
-      "OpenCode'u indirin ve ücretsiz modellerle başlayın. Daha fazla model istediğinizde kendi aboneliğinizi veya OpenCode Go'yu kullanın.",
+      "OpenPlan'u indirin ve ücretsiz modellerle başlayın. Daha fazla model istediğinizde kendi aboneliğinizi veya OpenPlan Go'yu kullanın.",
   },
   byos: {
     title: "Kendi aboneliğinizi bağlayın",
     headline: "Mevcut aboneliklerinizi kullanın.",
-    line: "ChatGPT Plus or Pro veya GitHub Copilot hesabınızla oturum açın. Dilerseniz OpenCode aboneliği kullanın.",
+    line: "ChatGPT Plus or Pro veya GitHub Copilot hesabınızla oturum açın. Dilerseniz OpenPlan aboneliği kullanın.",
     yours: {
       label: "Aboneliğiniz",
       items: {
@@ -429,9 +429,9 @@ export const content = {
         },
       },
     },
-    planLinks: ["OpenCode aboneliği", "OpenCode Go"],
+    planLinks: ["OpenPlan aboneliği", "OpenPlan Go"],
     ours: {
-      label: "OpenCode planları",
+      label: "OpenPlan planları",
     },
   },
   brand: {
@@ -443,8 +443,8 @@ export const content = {
     },
     naming: {
       title: "Adlandırma",
-      body: "OpenCode'u büyük O ve büyük C ile tek kelime olarak yazın. Opencode, Open Code, OpenCode AI ya da Open-Code yazmayın.",
-      code: "Küçük harfli `opencode` adını yalnızca kodda ve `opencode-figma` ya da `@acme/opencode-plugin` gibi paket adlarında kullanın.",
+      body: "OpenPlan'u büyük O ve büyük C ile tek kelime olarak yazın. Openplan, Open Code, OpenPlan AI ya da Open-Code yazmayın.",
+      code: "Küçük harfli `openplan` adını yalnızca kodda ve `openplan-figma` ya da `@acme/openplan-plugin` gibi paket adlarında kullanın.",
     },
     families: {
       logo: {
@@ -467,7 +467,7 @@ export const content = {
       },
       wordmark: {
         title: "Yazı logosu",
-        body: "OpenCode'un kendine özgü harfleriyle yazılan tam ad. Adın tamamına yer olan her yerde kullanın.",
+        body: "OpenPlan'un kendine özgü harfleriyle yazılan tam ad. Adın tamamına yer olan her yerde kullanın.",
         assets: {
           light: {
             name: "Açık",
@@ -672,21 +672,21 @@ export const content = {
     },
     integrations: {
       title: "Entegrasyonlar",
-      body: "OpenCode ile uyumlu eklentiler, sağlayıcılar ve araçlar ya da OpenCode ile geliştirilen projeler bu bağı gösterebilir. Bir rozet veya ortak logo kullanın ve proje adında projenin size ait olduğunu açıkça belirtin.",
+      body: "OpenPlan ile uyumlu eklentiler, sağlayıcılar ve araçlar ya da OpenPlan ile geliştirilen projeler bu bağı gösterebilir. Bir rozet veya ortak logo kullanın ve proje adında projenin size ait olduğunu açıkça belirtin.",
       badges: {
-        body: "README'nize, dokümanlarınıza ya da sitenize bir rozet koyun ve opencode.ai'ye bağlayın. Arka planınıza göre açık ya da koyu dosyayı seçin (HTML kendiliğinden geçiş yapar) ve renkleri ya da metni değiştirmeyin.",
+        body: "README'nize, dokümanlarınıza ya da sitenize bir rozet koyun ve openplan.ai'ye bağlayın. Arka planınıza göre açık ya da koyu dosyayı seçin (HTML kendiliğinden geçiş yapar) ve renkleri ya da metni değiştirmeyin.",
         sizes: "Her stil 20, 32 ve 44px boyutlarında (Shields yalnızca 20px), SVG ve 2× PNG olarak gelir.",
-        mono: "Her dosyanın metni OpenMono ile yazılmış bir sürümü de var. Dosya uzantısından önce -mono ekleyin (örneğin opencode-works-with-a-light-20-mono.svg). OpenMono metnin tamamı büyük harf olsun istiyorsanız -mono-caps ekleyin.",
+        mono: "Her dosyanın metni OpenMono ile yazılmış bir sürümü de var. Dosya uzantısından önce -mono ekleyin (örneğin openplan-works-with-a-light-20-mono.svg). OpenMono metnin tamamı büyük harf olsun istiyorsanız -mono-caps ekleyin.",
         groups: {
           "works-with": {
             title: "Uyumlu",
-            alt: "OpenCode ile uyumlu",
-            body: "OpenCode ile çalışan eklentiler, sağlayıcılar ve araçlar için.",
+            alt: "OpenPlan ile uyumlu",
+            body: "OpenPlan ile çalışan eklentiler, sağlayıcılar ve araçlar için.",
           },
           "built-with": {
             title: "Geliştirildi",
-            alt: "OpenCode ile geliştirildi",
-            body: "OpenCode ile geliştirilen projeler için.",
+            alt: "OpenPlan ile geliştirildi",
+            body: "OpenPlan ile geliştirilen projeler için.",
           },
         },
         styles: {
@@ -706,7 +706,7 @@ export const content = {
       },
       lockup: {
         title: "Ortak logo",
-        body: "OpenCode ile iş ortağının logosunu, aralarına × işareti koyarak yan yana yerleştirin. İşaretin her iki tarafında 3 çizgi boşluk bırakın. İş ortağının logosunu OpenCode logosuyla aynı yükseklikte görünecek şekilde boyutlandırın ve tüm düzenin çevresinde boşluk bırakın.",
+        body: "OpenPlan ile iş ortağının logosunu, aralarına × işareti koyarak yan yana yerleştirin. İşaretin her iki tarafında 3 çizgi boşluk bırakın. İş ortağının logosunu OpenPlan logosuyla aynı yükseklikte görünecek şekilde boyutlandırın ve tüm düzenin çevresinde boşluk bırakın.",
         partners: {
           github: {
             name: "GitHub",
@@ -716,12 +716,12 @@ export const content = {
       naming: {
         title: "Projenizi adlandırma",
         body: "Projenin size ait olduğu anlaşılsın diye kendi adınızla başlayın.",
-        rule: "`Linear for OpenCode` yazın ya da paketi `opencode-linear` olarak adlandırın. `OpenCode Linear` ya da `Linear by OpenCode` yazmayın.",
+        rule: "`Linear for OpenPlan` yazın ya da paketi `openplan-linear` olarak adlandırın. `OpenPlan Linear` ya da `Linear by OpenPlan` yazmayın.",
       },
     },
     trademarks: {
       title: "Markalar",
-      body: "OpenCode ve OpenCode logosu Anomaly'nin ticari markalarıdır. Bunları Anomaly'nin sizi desteklediğini ya da sponsorluğunu yaptığını ima edecek şekilde, ürün ya da şirket adınızda ya da izinsiz ürünlerde kullanmayın.",
+      body: "OpenPlan ve OpenPlan logosu Anomaly'nin ticari markalarıdır. Bunları Anomaly'nin sizi desteklediğini ya da sponsorluğunu yaptığını ima edecek şekilde, ürün ya da şirket adınızda ya da izinsiz ürünlerde kullanmayın.",
       contact: {
         before: "Sorularınız için ",
         after: " adresine yazın.",
@@ -729,21 +729,21 @@ export const content = {
     },
   },
   press: {
-    title: "OpenCode | Şirket bilgileri ve marka dosyalarıyla basın kiti",
+    title: "OpenPlan | Şirket bilgileri ve marka dosyalarıyla basın kiti",
     description:
-      "OpenCode basın kiti. OpenCode ve onu geliştiren şirket Anomaly hakkında bilgiler, indirilebilir logolar ve yazı logoları, basın soruları için bir iletişim adresi.",
+      "OpenPlan basın kiti. OpenPlan ve onu geliştiren şirket Anomaly hakkında bilgiler, indirilebilir logolar ve yazı logoları, basın soruları için bir iletişim adresi.",
     hero: {
       title: "Basın",
-      body: "OpenCode ve Anomaly hakkında yazacaklar için bilgiler, marka dosyaları ve iletişim adresleri.",
+      body: "OpenPlan ve Anomaly hakkında yazacaklar için bilgiler, marka dosyaları ve iletişim adresleri.",
     },
     company: {
       title: "Anomaly hakkında",
-      lead: "Anomaly, OpenCode'un arkasındaki şirkettir. Geliştiriciler için açık kaynaklı araçlar geliştirir.",
+      lead: "Anomaly, OpenPlan'un arkasındaki şirkettir. Geliştiriciler için açık kaynaklı araçlar geliştirir.",
       more: "SST ve OpenTUI da Anomaly'nin projelerinden. Hepsi [GitHub](github) üzerinde açık kaynaklı.",
       learnMore: "Daha fazlası için [anoma.ly](site) adresine gidin.",
       projects: {
-        opencode: {
-          name: "OpenCode",
+        openplan: {
+          name: "OpenPlan",
           body: "Masaüstü, terminal ve mobil uygulamaları ile SDK'sı olan açık kaynaklı kodlama agent'ı. MIT lisanslı, GitHub'da 220.000'den fazla yıldızı var.",
         },
         sst: {
@@ -752,7 +752,7 @@ export const content = {
         },
         opentui: {
           name: "OpenTUI",
-          body: "TypeScript, React veya Solid ile terminal arayüzleri geliştirmek için, çekirdeği Zig ile yazılmış bir kitaplık. OpenCode bu kitaplığı üretimde kullanır. GitHub'da 13.000'den fazla yıldızı var.",
+          body: "TypeScript, React veya Solid ile terminal arayüzleri geliştirmek için, çekirdeği Zig ile yazılmış bir kitaplık. OpenPlan bu kitaplığı üretimde kullanır. GitHub'da 13.000'den fazla yıldızı var.",
         },
         "models-dev": {
           name: "Models.dev",
@@ -769,31 +769,31 @@ export const content = {
       },
     },
     about: {
-      title: "OpenCode hakkında",
-      body: "OpenCode ve ürünleri için uzun ve kısa sürümlerde, kopyalanmaya hazır tanıtım metinleri.",
+      title: "OpenPlan hakkında",
+      body: "OpenPlan ve ürünleri için uzun ve kısa sürümlerde, kopyalanmaya hazır tanıtım metinleri.",
       boilerplate: {
-        long: "OpenCode açık kaynaklı bir kodlama agent'ıdır. Masaüstü uygulaması, terminal arayüzü, mobil uygulama ve SDK olarak kullanılabilir. Claude, GPT ve Gemini dahil, tüm sağlayıcıların modelleriyle çalışır. Anomaly'nin geliştirdiği OpenCode, MIT lisanslıdır. GitHub'da 220.000'den fazla yıldızı ve 1.000'den fazla katkı sağlayanı var. Her ay 22 milyondan fazla geliştirici OpenCode kullanıyor.",
+        long: "OpenPlan açık kaynaklı bir kodlama agent'ıdır. Masaüstü uygulaması, terminal arayüzü, mobil uygulama ve SDK olarak kullanılabilir. Claude, GPT ve Gemini dahil, tüm sağlayıcıların modelleriyle çalışır. Anomaly'nin geliştirdiği OpenPlan, MIT lisanslıdır. GitHub'da 220.000'den fazla yıldızı ve 1.000'den fazla katkı sağlayanı var. Her ay 22 milyondan fazla geliştirici OpenPlan kullanıyor.",
         short:
-          "OpenCode, Anomaly'nin geliştirdiği açık kaynaklı kodlama agent'ıdır. Masaüstü, terminal ve mobil uygulamaları ile bir SDK'sı vardır.",
+          "OpenPlan, Anomaly'nin geliştirdiği açık kaynaklı kodlama agent'ıdır. Masaüstü, terminal ve mobil uygulamaları ile bir SDK'sı vardır.",
       },
       products: {
-        "opencode-console": {
-          name: "OpenCode Console",
-          long: "OpenCode Console, geliştiricilerin ve ekiplerin OpenCode ve diğer kodlama agent'ları için AI modellerine erişim satın alıp bu erişimi yönettiği web uygulamasıdır. En gelişmiş modeller ve açık ağırlıklı modeller için istek ücretini ön ödemeli krediden düşen bir kullandıkça öde inference hizmeti ve OpenCode Go abonelikleri sunar. Ekipler çalışma alanlarında Member, Admin ve Owner rollerini, çalışma alanı ve kullanıcı bazında harcama limitlerini, Okta, Microsoft Entra ID veya Google Workspace ile tek oturum açmayı ve SCIM'i kullanabilir. Console 30'dan fazla sağlayıcıyı destekler. Ekipler mevcut sağlayıcı hesaplarını bağlayabilir, Console'un inference hizmetini kullanmak zorunda değildir. Adresi opencode.ai/console.",
+        "openplan-console": {
+          name: "OpenPlan Console",
+          long: "OpenPlan Console, geliştiricilerin ve ekiplerin OpenPlan ve diğer kodlama agent'ları için AI modellerine erişim satın alıp bu erişimi yönettiği web uygulamasıdır. En gelişmiş modeller ve açık ağırlıklı modeller için istek ücretini ön ödemeli krediden düşen bir kullandıkça öde inference hizmeti ve OpenPlan Go abonelikleri sunar. Ekipler çalışma alanlarında Member, Admin ve Owner rollerini, çalışma alanı ve kullanıcı bazında harcama limitlerini, Okta, Microsoft Entra ID veya Google Workspace ile tek oturum açmayı ve SCIM'i kullanabilir. Console 30'dan fazla sağlayıcıyı destekler. Ekipler mevcut sağlayıcı hesaplarını bağlayabilir, Console'un inference hizmetini kullanmak zorunda değildir. Adresi openplan.ai/console.",
           short:
-            "OpenCode Console, Anomaly'nin kullandıkça öde AI model erişimi, OpenCode Go abonelikleri ve bütçe ile tek oturum açma gibi ekip denetimleri sunan web uygulamasıdır.",
+            "OpenPlan Console, Anomaly'nin kullandıkça öde AI model erişimi, OpenPlan Go abonelikleri ve bütçe ile tek oturum açma gibi ekip denetimleri sunan web uygulamasıdır.",
         },
-        "opencode-go": {
-          name: "OpenCode Go",
-          long: "OpenCode Go, kodlama modellerini sabit aylık ücretle kullanmak isteyen geliştiricilere yönelik bir aboneliktir. Go aylık 10 $, daha yüksek limitli Go Plus aylık 40 $, Go Teams ise üye başına aylık 20 $. Her plan agent ile kodlama için test edilmiş, özenle seçilmiş modeller içerir. Her modelin aylık kullanım limiti dolar cinsinden belirlenir. Kayan 5 saatlik ve haftalık dönemlerde aylık limitin sırasıyla %20'si ve %50'si kullanılabilir. Aboneler kredi yükleyebilir, limitlerine ulaştıklarında kullandıkça öde bakiyelerine geçebilir ve aboneliklerini istedikleri zaman iptal edebilir. Go, OpenCode ve diğer agent'larla çalışır. Adresi opencode.ai/console/go.",
+        "openplan-go": {
+          name: "OpenPlan Go",
+          long: "OpenPlan Go, kodlama modellerini sabit aylık ücretle kullanmak isteyen geliştiricilere yönelik bir aboneliktir. Go aylık 10 $, daha yüksek limitli Go Plus aylık 40 $, Go Teams ise üye başına aylık 20 $. Her plan agent ile kodlama için test edilmiş, özenle seçilmiş modeller içerir. Her modelin aylık kullanım limiti dolar cinsinden belirlenir. Kayan 5 saatlik ve haftalık dönemlerde aylık limitin sırasıyla %20'si ve %50'si kullanılabilir. Aboneler kredi yükleyebilir, limitlerine ulaştıklarında kullandıkça öde bakiyelerine geçebilir ve aboneliklerini istedikleri zaman iptal edebilir. Go, OpenPlan ve diğer agent'larla çalışır. Adresi openplan.ai/console/go.",
           short:
-            "OpenCode Go, Anomaly'nin geliştiricilere seçkin kodlama modellerinde aylık kullanım limitleri veren, aylık 10 $'dan başlayan aboneliğidir.",
+            "OpenPlan Go, Anomaly'nin geliştiricilere seçkin kodlama modellerinde aylık kullanım limitleri veren, aylık 10 $'dan başlayan aboneliğidir.",
         },
-        "opencode-data": {
-          name: "OpenCode Data",
-          long: "OpenCode Data, geliştiricilerin OpenCode'da hangi AI modellerini kullandığını ve bu dağılımın zamanla nasıl değiştiğini gösteren herkese açık bir panodur. En çok kullanılan modellerin sıralamasını, token kullanımını, oturum ve token maliyetlerini, önbellek oranlarını, pazar payını ve ülkelere göre dağılımı yayımlar. Rakamlar saatte bir toplanır, günler ve haftalar UTC'ye göredir. Kullanıcı ve oturum sayıları yaklaşıktır, maliyetler OpenCode model kataloğundaki liste fiyatlarını kullanır. Gazeteciler, sayfada gösterilen güncelleme saatiyle birlikte OpenCode Data (opencode.ai/data) olarak kaynak gösterebilir.",
+        "openplan-data": {
+          name: "OpenPlan Data",
+          long: "OpenPlan Data, geliştiricilerin OpenPlan'da hangi AI modellerini kullandığını ve bu dağılımın zamanla nasıl değiştiğini gösteren herkese açık bir panodur. En çok kullanılan modellerin sıralamasını, token kullanımını, oturum ve token maliyetlerini, önbellek oranlarını, pazar payını ve ülkelere göre dağılımı yayımlar. Rakamlar saatte bir toplanır, günler ve haftalar UTC'ye göredir. Kullanıcı ve oturum sayıları yaklaşıktır, maliyetler OpenPlan model kataloğundaki liste fiyatlarını kullanır. Gazeteciler, sayfada gösterilen güncelleme saatiyle birlikte OpenPlan Data (openplan.ai/data) olarak kaynak gösterebilir.",
           short:
-            "OpenCode Data, opencode.ai/data adresinde AI modellerini OpenCode'daki gerçek kullanıma göre sıralayan, token, maliyet ve pazar payını saatlik güncelleyen herkese açık bir panodur.",
+            "OpenPlan Data, openplan.ai/data adresinde AI modellerini OpenPlan'daki gerçek kullanıma göre sıralayan, token, maliyet ve pazar payını saatlik güncelleyen herkese açık bir panodur.",
         },
       },
     },
@@ -822,9 +822,9 @@ export const content = {
           date: "Eki 2025",
           text: "1 milyon+ indirme",
         },
-        "opencode-1-0": {
+        "openplan-1-0": {
           date: "Eki 2025",
-          text: "OpenCode 1.0",
+          text: "OpenPlan 1.0",
         },
         "desktop-app-ships": {
           date: "Ara 2025",
@@ -834,9 +834,9 @@ export const content = {
           date: "Oca 2026",
           text: "10 milyon+ indirme",
         },
-        "opencode-2-0": {
+        "openplan-2-0": {
           date: "Eyl 2026",
-          text: "OpenCode 2.0",
+          text: "OpenPlan 2.0",
         },
         "220-000-github-stars": {
           date: "Kas 2026",
@@ -846,7 +846,7 @@ export const content = {
     },
     news: {
       title: "Son sürümler",
-      intro: "OpenCode sık sık güncellenir. Yeni özellikler getiren son sürümler burada.",
+      intro: "OpenPlan sık sık güncellenir. Yeni özellikler getiren son sürümler burada.",
       changelog: {
         text: "Tüm sürüm notları",
       },
@@ -857,7 +857,7 @@ export const content = {
     media: {
       title: "Medya",
       intro:
-        "Uygulamalardan alınan ekran görüntülerini ve kısa videoları OpenCode hakkında yazarken kullanabilirsiniz.",
+        "Uygulamalardan alınan ekran görüntülerini ve kısa videoları OpenPlan hakkında yazarken kullanabilirsiniz.",
       note: "Tüm kayıtlar koyu temayı kullanır. Görseller ve kapaklar en fazla 1920 × 1080, dikeyde 1080 × 1350 boyutunda JPG'lerdir. Videolar sessiz MP4 kliplerdir.",
       products: {
         desktop: {
@@ -1024,13 +1024,13 @@ export const content = {
     brand: {
       title: "Marka",
       before:
-        "OpenCode logolarını ve yazı logolarını tek bir ZIP dosyasında indirin. Tek tek dosyalar, varyantlar ve kullanım kuralları için ",
+        "OpenPlan logolarını ve yazı logolarını tek bir ZIP dosyasında indirin. Tek tek dosyalar, varyantlar ve kullanım kuralları için ",
       link: {
         text: "Marka",
       },
       after: " sayfasına gidin.",
       usage:
-        "Bu dosyaları OpenCode hakkında yazmak için kullanabilirsiniz. Onları değiştirmeyin ve OpenCode'un çalışmanızı desteklediğini ima etmeyin.",
+        "Bu dosyaları OpenPlan hakkında yazmak için kullanabilirsiniz. Onları değiştirmeyin ve OpenPlan'un çalışmanızı desteklediğini ima etmeyin.",
     },
     product: {
       title: "Ürün",
@@ -1041,7 +1041,7 @@ export const content = {
         },
         mobile: {
           name: "Mobile",
-          body: "En yeni OpenCode uygulaması. Oturumu arayıp agent'la konuşun. Nerede olursanız olun, yaptığı değişiklikleri telefonunuzdan inceleyip onaylayın.",
+          body: "En yeni OpenPlan uygulaması. Oturumu arayıp agent'la konuşun. Nerede olursanız olun, yaptığı değişiklikleri telefonunuzdan inceleyip onaylayın.",
         },
         terminal: {
           name: "Terminal",
@@ -1062,7 +1062,7 @@ export const content = {
         },
         support: {
           title: "Destek",
-          body: "OpenCode ile ilgili yardım için issue açın veya topluluğa danışın. Hesap ve faturalandırma soruları için bize e-posta gönderin.",
+          body: "OpenPlan ile ilgili yardım için issue açın veya topluluğa danışın. Hesap ve faturalandırma soruları için bize e-posta gönderin.",
           links: {
             "github-issues": {
               text: "GitHub issue'ları",
@@ -1139,7 +1139,7 @@ export const content = {
       },
     },
     mini: {
-      lead: "Mini, OpenCode CLI ile gelir. Bunlardan biriyle kurun, sonra opencode mini çalıştırın.",
+      lead: "Mini, OpenPlan CLI ile gelir. Bunlardan biriyle kurun, sonra openplan mini çalıştırın.",
       commands: {
         curl: {
           name: "Betik",
@@ -1158,11 +1158,11 @@ export const content = {
     title: "Telefonunuzu bağlayın",
     cardTitle: "Telefonunuzu tek komutla eşleyin",
     intro:
-      "OpenCode Mobile ile bilgisayarınızdaki OpenCode'u uzaktan yönetin. Oturumlar bilgisayarınızda çalışmaya devam eder. Uygulamadan oturumları görüp yönlendirebilirsiniz.",
+      "OpenPlan Mobile ile bilgisayarınızdaki OpenPlan'u uzaktan yönetin. Oturumlar bilgisayarınızda çalışmaya devam eder. Uygulamadan oturumları görüp yönlendirebilirsiniz.",
     steps: {
       "get-the-app": {
         title: "Uygulamayı edinin",
-        body: "OpenCode'u iPhone'unuza App Store'dan veya Android telefonunuza Google Play'den yükleyin.",
+        body: "OpenPlan'u iPhone'unuza App Store'dan veya Android telefonunuza Google Play'den yükleyin.",
       },
       "run-this-on-your-computer": {
         title: "Bunu bilgisayarda çalıştırın",
@@ -1173,12 +1173,12 @@ export const content = {
         body: "QR kodunu uygulamayla okutun ya da bağlantıyı yapıştırın. Bilgisayarınızın son oturumları telefonunuzda açılır.",
       },
     },
-    note: "--remote, OpenTunnel adresi üzerinden bağlandığı için eşleme her ağda çalışır. Aynı Wi-Fi ağındaysanız önce bir kez opencode service set hostname 0.0.0.0, ardından opencode pair komutunu çalıştırın.",
+    note: "--remote, OpenTunnel adresi üzerinden bağlandığı için eşleme her ağda çalışır. Aynı Wi-Fi ağındaysanız önce bir kez openplan service set hostname 0.0.0.0, ardından openplan pair komutunu çalıştırın.",
     facts: [
       "--remote, OpenTunnel adresi üzerinden bağlandığı için eşleme her ağda çalışır.",
       "Bağlantı ve kod tek kullanımlıktır. İkisi de 5 dakika sonra geçerliliğini yitirir.",
       "Bilgisayarı açık tutun. Agent telefonda değil, bilgisayarınızda çalışır.",
-      "Aynı Wi-Fi ağındaysanız önce bir kez opencode service set hostname 0.0.0.0, ardından opencode pair komutunu çalıştırın.",
+      "Aynı Wi-Fi ağındaysanız önce bir kez openplan service set hostname 0.0.0.0, ardından openplan pair komutunu çalıştırın.",
     ],
   },
 } satisfies ContentOverlay

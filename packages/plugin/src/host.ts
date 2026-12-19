@@ -4,7 +4,7 @@ import { existsSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { Option, Schema } from "effect"
-import { importModule, resolveModule } from "@opencode/util/runtime-import"
+import { importModule, resolveModule } from "@openplan/util/runtime-import"
 
 export interface Target {
   readonly directory: string

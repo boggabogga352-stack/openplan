@@ -1383,7 +1383,7 @@ const knownProviders = new Map([
   ["moonshot", "Moonshot"],
   ["moonshotai", "Moonshot"],
   ["nvidia", "NVIDIA"],
-  ["opencode", "opencode"],
+  ["openplan", "openplan"],
   ["openai", "OpenAI"],
   ["qwen", "Qwen"],
   ["tencent", "Tencent"],

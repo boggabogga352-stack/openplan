@@ -1,12 +1,12 @@
-//! Desktop host adapter for `opencode-feature-narrow` (`features/narrow`).
+//! Desktop host adapter for `openplan-feature-narrow` (`features/narrow`).
 
-pub use opencode_feature_narrow::*;
+pub use openplan_feature_narrow::*;
 
 use std::fmt::Write as _;
 
-use opencode_kernel::{Feature, KernelBuilder};
-use opencode_kit::servers::ServerKey;
-use opencode_plugin_spec::PanelMobileKind;
+use openplan_kernel::{Feature, KernelBuilder};
+use openplan_kit::servers::ServerKey;
+use openplan_plugin_spec::PanelMobileKind;
 use rune::{El, PointerPress, Tx};
 use session_view::palette::Pal;
 
@@ -253,17 +253,17 @@ impl NarrowHost for App {
                 self.kernel.slots.cell_id(&crate::new_worktree::NEW_WORKTREE),
                 self.kernel.slots.version(&crate::new_worktree::NEW_WORKTREE),
             ),
-            opencode_kit::model::project_sandboxes_version(),
+            openplan_kit::model::project_sandboxes_version(),
             popup_open,
             crate::view::chrome(),
-            opencode_ui::scroller::device_scale().to_bits(),
-            opencode_ui::style::touch_controls(),
-            opencode_i18n::locale().id(),
+            openplan_ui::scroller::device_scale().to_bits(),
+            openplan_ui::style::touch_controls(),
+            openplan_i18n::locale().id(),
         )
             .hash(&mut h);
         if let Some(info) = self.session_untracked(session_id) {
             let project = self.project_for_session(info);
-            let name = (!opencode_kit::path::is_scratch(&info.directory)).then(|| crate::view::project_or_dir(project, &info.directory));
+            let name = (!openplan_kit::path::is_scratch(&info.directory)).then(|| crate::view::project_or_dir(project, &info.directory));
             let worktree = info
                 .parent
                 .is_none()
@@ -297,7 +297,7 @@ impl NarrowHost for App {
     fn location_trigger(&self, p: &Pal, session_id: &str) -> Option<El> {
         let info = self.session_untracked(session_id)?;
         let project = self.project_for_session(info);
-        let name = (!opencode_kit::path::is_scratch(&info.directory)).then(|| crate::view::project_or_dir(project, &info.directory));
+        let name = (!openplan_kit::path::is_scratch(&info.directory)).then(|| crate::view::project_or_dir(project, &info.directory));
         let worktree = info
             .parent
             .is_none()
@@ -351,7 +351,7 @@ impl NarrowHost for App {
             project_id: &reg.project_id,
             pane: crate::panels::SessionPane::Side,
             pane_size: size,
-            env_scale: opencode_ui::scroller::device_scale(),
+            env_scale: openplan_ui::scroller::device_scale(),
             tab,
             visible: true,
             focused: self.kernel.slots.get(&crate::panels::SIDE).focus.is_focused(),
@@ -482,7 +482,7 @@ impl Feature<App> for NarrowFeature {
 
     fn register(&self, builder: &mut KernelBuilder<App>) {
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("narrow.sheet")
+            openplan_kernel::OverlayRegistration::<App>::new("narrow.sheet")
                 .with_render(crate::overlays::layer::SURFACE_POPOVER, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
                     sheet::layer(s, p, cx)

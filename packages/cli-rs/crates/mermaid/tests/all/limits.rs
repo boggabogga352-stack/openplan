@@ -1,13 +1,13 @@
 use std::time::{Duration, Instant};
 
-use opencode_mermaid::{Palette, Rendered, render};
-use opencode_plugin::node::Reader;
-use opencode_tui_ui::theme::{Catalog, ThemeMode};
+use openplan_mermaid::{Palette, Rendered, render};
+use openplan_plugin::node::Reader;
+use openplan_tui_ui::theme::{Catalog, ThemeMode};
 
 /// Diagrams that once overflowed the stack, looped or froze draw, or fail as a syntax error, within seconds.
 #[test]
 fn hostile_diagrams_end_promptly() {
-    let theme = Catalog::default().load("opencode", ThemeMode::Dark).unwrap().theme;
+    let theme = Catalog::default().load("openplan", ThemeMode::Dark).unwrap().theme;
     let palette = Palette::read(&Reader::new(&theme, ThemeMode::Dark));
     // A hundred parallel labeled transitions out of a choice, in a composite state with a note.
     let labels = format!(
@@ -47,7 +47,7 @@ fn hostile_diagrams_end_promptly() {
 /// fold to vertical fails (markdown.test.ts, #71250).
 #[test]
 fn a_state_layout_that_fails_to_fold_keeps_the_horizontal_drawing() {
-    let theme = Catalog::default().load("opencode", ThemeMode::Dark).unwrap().theme;
+    let theme = Catalog::default().load("openplan", ThemeMode::Dark).unwrap().theme;
     let palette = Palette::read(&Reader::new(&theme, ThemeMode::Dark));
     let crowded = |direction: &str| {
         format!(

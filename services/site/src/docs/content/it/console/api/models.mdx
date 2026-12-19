@@ -4,44 +4,44 @@ description: "Elenca i modelli che uno spazio di lavoro può usare, con i loro l
 ---
 
 Esistono due tipi di elenco dei modelli. L'[elenco di Console](#console-model-list) restituisce tutto ciò che uno spazio di lavoro può usare,
-compresi i provider collegati. Gli [elenchi dell'API di inferenza](#inference-model-lists) restituiscono i cataloghi pubblici di OpenCode Models e
+compresi i provider collegati. Gli [elenchi dell'API di inferenza](#inference-model-lists) restituiscono i cataloghi pubblici di OpenPlan Models e
 Go nel formato degli elenchi di OpenAI.
 
 | Elenco                                              | Restituisce                                                                                    | Chiave    |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------- |
 | [`/console/api/v1/models`](#console-model-list)     | Ogni provider e modello che il chiamante può usare, con le modifiche dello spazio di lavoro applicate. | Obbligatoria |
-| [`/inference/v1/models`](#inference-model-lists)    | OpenCode Models. Ogni modello pubblico senza chiave; con una chiave, i modelli che il suo spazio di lavoro può usare. | Facoltativa |
+| [`/inference/v1/models`](#inference-model-lists)    | OpenPlan Models. Ogni modello pubblico senza chiave; con una chiave, i modelli che il suo spazio di lavoro può usare. | Facoltativa |
 | [`/inference/go/v1/models`](#inference-model-lists) | Modelli [Go](/console/go), nelle stesse forme.                                                | Facoltativa |
 
-Usa l'elenco di Console quando il tuo client deve offrire gli stessi modelli di OpenCode, compresi i provider collegati. Usa un
-elenco dell'API di inferenza se ti servono solo OpenCode Models o Go, oppure se non hai ancora una chiave e vuoi consultare il catalogo pubblico.
+Usa l'elenco di Console quando il tuo client deve offrire gli stessi modelli di OpenPlan, compresi i provider collegati. Usa un
+elenco dell'API di inferenza se ti servono solo OpenPlan Models o Go, oppure se non hai ancora una chiave e vuoi consultare il catalogo pubblico.
 
 ## Elenco dei modelli di Console
 
-`GET https://opencode.ai/console/api/v1/models` restituisce ogni provider che il chiamante può usare e, sotto ciascuno, i modelli che
+`GET https://openplan.ai/console/api/v1/models` restituisce ogni provider che il chiamante può usare e, sotto ciascuno, i modelli che
 può chiamare.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
+curl --fail-with-body "https://openplan.ai/console/api/v1/models" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
-Qualsiasi membro dello spazio di lavoro può chiamarlo: da una sessione del browser, un accesso OpenCode, una [chiave API personale](/console/api#personal-api-keys)
-o una [chiave di account di servizio](/console/api#service-accounts) con **Models › Read**. Usa le stesse regole della configurazione OpenCode
-che Console genera, quindi l'elenco corrisponde a ciò che `/models` mostra in OpenCode. La risposta non viene mai messa in cache
+Qualsiasi membro dello spazio di lavoro può chiamarlo: da una sessione del browser, un accesso OpenPlan, una [chiave API personale](/console/api#personal-api-keys)
+o una [chiave di account di servizio](/console/api#service-accounts) con **Models › Read**. Usa le stesse regole della configurazione OpenPlan
+che Console genera, quindi l'elenco corrisponde a ciò che `/models` mostra in OpenPlan. La risposta non viene mai messa in cache
 (`Cache-Control: private, no-store`).
 
 ### Provider
 
-La risposta è un oggetto con chiave l'ID del provider, che è l'ID usato da OpenCode.
+La risposta è un oggetto con chiave l'ID del provider, che è l'ID usato da OpenPlan.
 
 | ID provider                 | Provider                                                                                                                         |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `opencode`                  | [OpenCode Models](/console/models), pagati con i crediti dello spazio di lavoro.                                                 |
-| `opencode-go`               | Modelli [Go](/console/go). Presente solo con un abbonamento Go.                                                                  |
+| `openplan`                  | [OpenPlan Models](/console/models), pagati con i crediti dello spazio di lavoro.                                                 |
+| `openplan-go`               | Modelli [Go](/console/go). Presente solo con un abbonamento Go.                                                                  |
 | `console-<connection slug>` | Una [connessione](/console/providers) aggiunta dallo spazio di lavoro, ad esempio `console-openai`, `console-anthropic` o `console-aws-bedrock`. |
 
-Ogni provider ha `id`, `name` e `models`. `name` è il nome mostrato da OpenCode, di solito il nome dello spazio di lavoro seguito dal
+Ogni provider ha `id`, `name` e `models`. `name` è il nome mostrato da OpenPlan, di solito il nome dello spazio di lavoro seguito dal
 nome del provider. `models` è un oggetto con chiave l'ID del modello.
 
 ### Esempio
@@ -50,9 +50,9 @@ Ridotto a un provider e un modello:
 
 ```json
 {
-  "opencode": {
-    "id": "opencode",
-    "name": "Acme Inc. / OpenCode",
+  "openplan": {
+    "id": "openplan",
+    "name": "Acme Inc. / OpenPlan",
     "models": {
       "claude-sonnet-5-5": {
         "type": "chat",
@@ -91,10 +91,10 @@ Ridotto a un provider e un modello:
         },
         "api": {
           "messages": {
-            "base_url": "https://opencode.ai/inference/anthropic/v1",
+            "base_url": "https://openplan.ai/inference/anthropic/v1",
             "sdk": {
               "aisdk": "@ai-sdk/anthropic",
-              "opencodeai": "@opencode/ai/providers/anthropic"
+              "openplanai": "@openplan/ai/providers/anthropic"
             }
           }
         }
@@ -130,9 +130,9 @@ protocollo con l'URL del fornitore sostituito da quello di Console, e gli altri 
 
 | Campo            | Significato                                                                                                                                                                                                                                        |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `base_url`       | Dove inviare le richieste per questo modello. OpenCode Models usa `https://opencode.ai/inference/...`, Go usa `https://opencode.ai/inference/go/...`, e una connessione usa il suo Console API URL, `https://opencode.ai/inference/custom/<connection_id>`. |
+| `base_url`       | Dove inviare le richieste per questo modello. OpenPlan Models usa `https://openplan.ai/inference/...`, Go usa `https://openplan.ai/inference/go/...`, e una connessione usa il suo Console API URL, `https://openplan.ai/inference/custom/<connection_id>`. |
 | `sdk.aisdk`      | Il pacchetto AI SDK per il protocollo, lo stesso della tabella degli [endpoint dei modelli](/console/models#endpoints).                                                                                                                             |
-| `sdk.opencodeai` | Il modulo provider corrispondente che OpenCode carica.                                                                                                                                                                                              |
+| `sdk.openplanai` | Il modulo provider corrispondente che OpenPlan carica.                                                                                                                                                                                              |
 
 Un modello su una connessione che hai aggiunto ha questo aspetto. Aggiungi il percorso del protocollo, ad esempio `/chat/completions` o
 `/responses`, come descritto nell'[API dei provider](/console/api/providers#endpoints).
@@ -140,10 +140,10 @@ Un modello su una connessione che hai aggiunto ha questo aspetto. Aggiungi il pe
 ```json
 "api": {
   "responses": {
-    "base_url": "https://opencode.ai/inference/custom/conn_...",
+    "base_url": "https://openplan.ai/inference/custom/conn_...",
     "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai/responses"
+      "openplanai": "@openplan/ai/providers/openai/responses"
     }
   }
 }
@@ -151,11 +151,11 @@ Un modello su una connessione che hai aggiunto ha questo aspetto. Aggiungi il pe
 
 ## Elenchi dei modelli dell'API di inferenza
 
-`GET https://opencode.ai/inference/v1/models` elenca OpenCode Models, e `GET https://opencode.ai/inference/go/v1/models`
+`GET https://openplan.ai/inference/v1/models` elenca OpenPlan Models, e `GET https://openplan.ai/inference/go/v1/models`
 elenca i modelli Go. Entrambi usano il formato degli elenchi di OpenAI.
 
 ```bash
-curl https://opencode.ai/inference/v1/models
+curl https://openplan.ai/inference/v1/models
 ```
 
 Ridotto a un modello e ai suoi campi comuni:
@@ -168,7 +168,7 @@ Ridotto a un modello e ai suoi campi comuni:
       "id": "claude-sonnet-5-5",
       "object": "model",
       "created": 1795006281,
-      "owned_by": "opencode",
+      "owned_by": "openplan",
       "name": "Claude Sonnet 5.5",
       "type": "chat",
       "limit": { "context": 1000000, "output": 128000 },

@@ -4,7 +4,7 @@
 
 use rune::{FontSmoothing, SmoothingSupport};
 
-pub use opencode_runtime::{DockPlacement, NotifyKind, NotifyKinds, ZOOM_LEVELS, ZOOM_MAX, ZOOM_MIN, step_zoom};
+pub use openplan_runtime::{DockPlacement, NotifyKind, NotifyKinds, ZOOM_LEVELS, ZOOM_MAX, ZOOM_MIN, step_zoom};
 
 /// Default, minimum, and maximum UI font size in px (`settings.v3` -> `appearance.fontSize`).
 pub const FONT_SIZE_DEFAULT: u16 = 14;
@@ -203,7 +203,7 @@ impl TextRenderer {
     }
 
     pub fn label(self) -> &'static str {
-        use opencode_i18n::t;
+        use openplan_i18n::t;
         match self {
             Self::Default if Self::mac_default() => t!("rune.textRendering.default.mac"),
             Self::Default => t!("rune.textRendering.default"),
@@ -250,7 +250,7 @@ impl TextRenderer {
     pub fn support(self) -> SmoothingSupport {
         match self.mode() {
             Some(FontSmoothing::ClearType) if !cfg!(target_os = "windows") => {
-                SmoothingSupport::No(opencode_i18n::t!("rune.textRendering.reason.windowsOnly"))
+                SmoothingSupport::No(openplan_i18n::t!("rune.textRendering.reason.windowsOnly"))
             }
             Some(mode) => mode.support(),
             None => SmoothingSupport::No(""),
@@ -267,7 +267,7 @@ impl TextRenderer {
     }
 }
 
-/// The Terminal font knob's choices, which the setting picks (Desktop's default OpenMono at index 3, `opencode#64797`).
+/// The Terminal font knob's choices, which the setting picks (Desktop's default OpenMono at index 3, `openplan#64797`).
 pub const TERMINAL_FONTS: [&str; 4] = ["Commit Mono", "IBM Plex Mono", "SF Mono", "OpenMono"];
 
 /// A font a row offers: its name, and the family list behind Rune's sans or mono slot.
@@ -289,7 +289,7 @@ pub const UI_FONTS: [Font; 4] = [
     font("Commit Mono", "CommitMono, Inter"),
 ];
 
-/// The code font row's choices, Desktop's default (OpenMono, `opencode#64797`) first.
+/// The code font row's choices, Desktop's default (OpenMono, `openplan#64797`) first.
 pub const CODE_FONTS: [Font; 3] = [
     font("OpenMono", "OpenMono, OpenMono Icons"),
     font("Commit Mono", "CommitMono, OpenMono, OpenMono Icons"),

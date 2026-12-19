@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use std::rc::{Rc, Weak};
 use std::time::Duration;
 
-use opencode_kit::model::{Message, Transcript};
+use openplan_kit::model::{Message, Transcript};
 use rune::{KeyEvent, LiveRegion, Tx};
 use session_view::timeline::{Projection, RowContent, turn_of, turn_words};
 
@@ -23,14 +23,14 @@ const LINE: f32 = 100.0;
 
 /// Object-safe host boundary for session timeline message navigation (Previous/Next message
 /// and the Jump to message dialog).
-pub trait MessageNavHost: opencode_kernel::AppEnv + opencode_kernel::AppOverlays {
+pub trait MessageNavHost: openplan_kernel::AppEnv + openplan_kernel::AppOverlays {
     fn message_nav(&self) -> &MessageNav;
     fn message_nav_mut(&mut self) -> &mut MessageNav;
     fn jump(&self) -> &JumpState;
     fn jump_mut(&mut self) -> &mut JumpState;
 
     /// Session ID whose timeline is currently displayed (may differ while opening a target
-    /// session; defaults to [`opencode_kernel::AppEnv::active_session_id`]).
+    /// session; defaults to [`openplan_kernel::AppEnv::active_session_id`]).
     fn displayed_session_id(&self) -> Option<&str> {
         self.active_session_id()
     }
@@ -74,8 +74,8 @@ pub trait MessageNavHost: opencode_kernel::AppEnv + opencode_kernel::AppOverlays
     fn read_toward_place(&mut self, _session: &str, _tx: &mut Tx) {}
 
     /// Active server key the window is currently checked out on (scopes off-thread history loads).
-    fn active_server(&self) -> opencode_kit::servers::ServerKey {
-        opencode_kit::servers::ServerKey::sidecar()
+    fn active_server(&self) -> openplan_kit::servers::ServerKey {
+        openplan_kit::servers::ServerKey::sidecar()
     }
 
     /// Spawns off-thread history loading (`jump::fetch_history`) and delivers the resulting

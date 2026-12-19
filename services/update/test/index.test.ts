@@ -35,14 +35,14 @@ function database() {
   const insert = (input: { channel: string; version: string; time: number; active?: boolean; minimum?: boolean }) =>
     sqlite
       .query(
-        "INSERT INTO artifact (channel, name, distribution, version, metadata, active, minimum, time_created, time_updated) VALUES (?, 'cli', 'opencode', ?, '{}', ?, ?, ?, ?)",
+        "INSERT INTO artifact (channel, name, distribution, version, metadata, active, minimum, time_created, time_updated) VALUES (?, 'cli', 'openplan', ?, '{}', ?, ?, ?, ?)",
       )
       .run(input.channel, input.version, input.active ? 1 : 0, input.minimum ? 1 : 0, input.time, input.time)
   return { sqlite, env, queries, insert }
 }
 
 function lookup(env: Env, pathname: string, headers?: HeadersInit) {
-  return worker.fetch(new Request(`https://opencode.ai/update/api/${pathname}`, { headers }), env, {
+  return worker.fetch(new Request(`https://openplan.ai/update/api/${pathname}`, { headers }), env, {
     waitUntil: () => {},
   })
 }
@@ -60,7 +60,7 @@ test("returns a retryable 503 when D1 rejects a lookup", async () => {
     EVENTS: { send: () => Promise.resolve() },
   } as unknown as Env
   const response = await worker.fetch(
-    new Request("https://opencode.ai/update/api/latest/desktop/opencode/opencode-desktop-win-x64.exe"),
+    new Request("https://openplan.ai/update/api/latest/desktop/openplan/openplan-desktop-win-x64.exe"),
     env,
     { waitUntil: () => {} },
   )
@@ -75,18 +75,18 @@ test("reuses D1 reads across lookups for 1 minute", async () => {
   db.insert({ channel: "reuse", version: "1.0.0", time: 1, active: true })
   setSystemTime(new Date("2026-10-13T00:00:00Z"))
 
-  expect(await version(await lookup(db.env, "reuse/cli/opencode"))).toBe("1.0.0")
-  expect(await version(await lookup(db.env, "reuse/cli/opencode"))).toBe("1.0.0")
+  expect(await version(await lookup(db.env, "reuse/cli/openplan"))).toBe("1.0.0")
+  expect(await version(await lookup(db.env, "reuse/cli/openplan"))).toBe("1.0.0")
   expect(db.queries).toHaveLength(2)
 
   db.sqlite.query("UPDATE artifact SET active = 0").run()
   db.insert({ channel: "reuse", version: "1.0.1", time: 2, active: true })
   setSystemTime(new Date("2026-10-13T00:00:59Z"))
-  expect(await version(await lookup(db.env, "reuse/cli/opencode"))).toBe("1.0.0")
+  expect(await version(await lookup(db.env, "reuse/cli/openplan"))).toBe("1.0.0")
   expect(db.queries).toHaveLength(2)
 
   setSystemTime(new Date("2026-10-13T00:01:01Z"))
-  expect(await version(await lookup(db.env, "reuse/cli/opencode"))).toBe("1.0.1")
+  expect(await version(await lookup(db.env, "reuse/cli/openplan"))).toBe("1.0.1")
   expect(db.queries).toHaveLength(4)
 })
 
@@ -97,7 +97,7 @@ test("does not share in-flight D1 reads between concurrent lookups", async () =>
   setSystemTime(new Date("2026-10-13T02:00:00Z"))
 
   expect(
-    await Promise.all([lookup(db.env, "concurrent/cli/opencode"), lookup(db.env, "concurrent/cli/opencode")]).then(
+    await Promise.all([lookup(db.env, "concurrent/cli/openplan"), lookup(db.env, "concurrent/cli/openplan")]).then(
       (responses) => Promise.all(responses.map(version)),
     ),
   ).toEqual(["1.0.0", "1.0.0"])
@@ -109,12 +109,12 @@ test("evicts stale and cold entries without clearing hot reads", async () => {
   db.insert({ channel: "hot", version: "1.0.0", time: 1, active: true })
   setSystemTime(new Date("2026-10-13T01:00:00Z"))
 
-  expect(await version(await lookup(db.env, "hot/cli/opencode"))).toBe("1.0.0")
+  expect(await version(await lookup(db.env, "hot/cli/openplan"))).toBe("1.0.0")
   expect(db.queries).toHaveLength(2)
 
   for (let i = 0; i < 600; i++) {
-    expect((await lookup(db.env, `cold-${i}/cli/opencode`)).status).toBe(404)
-    expect(await version(await lookup(db.env, "hot/cli/opencode"))).toBe("1.0.0")
+    expect((await lookup(db.env, `cold-${i}/cli/openplan`)).status).toBe(404)
+    expect(await version(await lookup(db.env, "hot/cli/openplan"))).toBe("1.0.0")
   }
   expect(db.queries).toHaveLength(1202)
 })
@@ -129,9 +129,9 @@ test("retries D1 on the next lookup after a failed read", async () => {
       ? { bind: () => ({ first: () => Promise.reject(new Error("overloaded")) }) }
       : prepare.call(db.env.DB, sql)) as typeof prepare
 
-  expect((await lookup(db.env, "retry/cli/opencode")).status).toBe(503)
+  expect((await lookup(db.env, "retry/cli/openplan")).status).toBe(503)
   fail = false
-  expect(await version(await lookup(db.env, "retry/cli/opencode"))).toBe("1.0.0")
+  expect(await version(await lookup(db.env, "retry/cli/openplan"))).toBe("1.0.0")
 })
 
 test("selects the minimum and active artifacts from the partial indexes", async () => {
@@ -140,9 +140,9 @@ test("selects the minimum and active artifacts from the partial indexes", async 
   db.insert({ channel: "latest", version: "1.5.0", time: 2 })
   db.insert({ channel: "latest", version: "2.0.0", time: 3, active: true })
 
-  expect(await version(await lookup(db.env, "latest/cli/opencode?current=0.9.0"))).toBe("1.0.0")
-  expect(await version(await lookup(db.env, "latest/cli/opencode?current=1.0.0"))).toBe("2.0.0")
-  expect(await version(await lookup(db.env, "latest/cli/opencode"))).toBe("2.0.0")
+  expect(await version(await lookup(db.env, "latest/cli/openplan?current=0.9.0"))).toBe("1.0.0")
+  expect(await version(await lookup(db.env, "latest/cli/openplan?current=1.0.0"))).toBe("2.0.0")
+  expect(await version(await lookup(db.env, "latest/cli/openplan"))).toBe("2.0.0")
 
   // A release that is both active and minimum is listed once.
   db.insert({ channel: "both", version: "3.0.0", time: 1, active: true, minimum: true })
@@ -159,17 +159,17 @@ test("ignores minimum artifacts outside the latest channel", async () => {
   db.insert({ channel: "dev", version: "0.0.0-dev-18952", time: 2, active: true })
 
   expect(
-    await version(await lookup(db.env, "dev/cli/opencode", { "User-Agent": "opencode/dev/0.0.0-dev-18952/cli" })),
+    await version(await lookup(db.env, "dev/cli/openplan", { "User-Agent": "openplan/dev/0.0.0-dev-18952/cli" })),
   ).toBe("0.0.0-dev-18952")
-  expect(await version(await lookup(db.env, "dev/cli/opencode?current=garbage"))).toBe("0.0.0-dev-18952")
+  expect(await version(await lookup(db.env, "dev/cli/openplan?current=garbage"))).toBe("0.0.0-dev-18952")
 })
 
 test("rejects setting a minimum outside the latest channel", async () => {
   const db = database()
   const response = await markArtifact(
-    new Request("https://opencode.ai/update/admin/minimum", {
+    new Request("https://openplan.ai/update/admin/minimum", {
       method: "POST",
-      body: new URLSearchParams({ channel: "dev", name: "cli", distribution: "opencode", version: "0.0.0-dev-18952" }),
+      body: new URLSearchParams({ channel: "dev", name: "cli", distribution: "openplan", version: "0.0.0-dev-18952" }),
     }),
     db.env,
     "minimum",
@@ -183,22 +183,22 @@ function request(url: string, init?: RequestInit) {
 }
 
 test.each([
-  ["GET", "https://opencode.ai/update/admin", {}],
-  ["POST", "https://opencode.ai/update/admin/activate", {}],
-  ["POST", "https://opencode.ai/update/admin/minimum", { "Cf-Access-Jwt-Assertion": "invalid" }],
-  ["POST", "https://opencode.ai./update/admin/rollout", { Cookie: "CF_Authorization=invalid" }],
-  ["GET", "https://OPENCODE.AI./update/admin/", {}],
+  ["GET", "https://openplan.ai/update/admin", {}],
+  ["POST", "https://openplan.ai/update/admin/activate", {}],
+  ["POST", "https://openplan.ai/update/admin/minimum", { "Cf-Access-Jwt-Assertion": "invalid" }],
+  ["POST", "https://openplan.ai./update/admin/rollout", { Cookie: "CF_Authorization=invalid" }],
+  ["GET", "https://OPENPLAN.AI./update/admin/", {}],
 ] as const)("rejects %s %s without a valid Access identity", async (method, url, headers) => {
   const response = await request(url, { method, headers })
   expect(response.status).toBe(403)
 })
 
 test.each([
-  "https://update.opencode.ai/admin",
-  "https://update.opencode.ai./update/admin",
-  "https://update.opencode.ai/api/latest/cli/npm",
+  "https://update.openplan.ai/admin",
+  "https://update.openplan.ai./update/admin",
+  "https://update.openplan.ai/api/latest/cli/npm",
   "https://example.com/update/admin",
-  "https://opencode.ai/admin",
+  "https://openplan.ai/admin",
 ])("does not serve %s", async (url) => {
   expect((await request(url)).status).toBe(404)
 })
@@ -206,8 +206,8 @@ test.each([
 test("serves the public API without an Access identity", async () => {
   const db = database()
   db.insert({ channel: "public", version: "1.0.0", time: 1, active: true })
-  expect(await version(await lookup(db.env, "public/cli/opencode"))).toBe("1.0.0")
-  const trailing = await worker.fetch(new Request("https://opencode.ai./update/api/public/cli/opencode"), db.env, {
+  expect(await version(await lookup(db.env, "public/cli/openplan"))).toBe("1.0.0")
+  const trailing = await worker.fetch(new Request("https://openplan.ai./update/api/public/cli/openplan"), db.env, {
     waitUntil: () => {},
   })
   expect(await version(trailing)).toBe("1.0.0")
@@ -217,35 +217,35 @@ test("answers HEAD lookups like GET", async () => {
   const db = database()
   db.sqlite
     .query(
-      "INSERT INTO artifact (channel, name, distribution, version, metadata, active, minimum, time_created, time_updated) VALUES ('head', 'desktop', 'opencode', '1.0.0', ?, 1, 0, 1, 1)",
+      "INSERT INTO artifact (channel, name, distribution, version, metadata, active, minimum, time_created, time_updated) VALUES ('head', 'desktop', 'openplan', '1.0.0', ?, 1, 0, 1, 1)",
     )
     .run(
       JSON.stringify({
-        files: { "opencode-desktop-win-x64.exe": { url: "https://example.com/opencode-desktop-win-x64.exe" } },
-        manifests: { "desktop.yml": { path: "opencode-desktop-win-x64.exe" } },
+        files: { "openplan-desktop-win-x64.exe": { url: "https://example.com/openplan-desktop-win-x64.exe" } },
+        manifests: { "desktop.yml": { path: "openplan-desktop-win-x64.exe" } },
       }),
     )
   const send = (method: string, pathname: string) =>
-    worker.fetch(new Request(`https://opencode.ai/update/api/head/desktop/opencode${pathname}`, { method }), db.env, {
+    worker.fetch(new Request(`https://openplan.ai/update/api/head/desktop/openplan${pathname}`, { method }), db.env, {
       waitUntil: () => {},
     })
 
-  for (const pathname of ["/opencode-desktop-win-x64.exe", "/latest.yml", "", "/missing.dmg"]) {
+  for (const pathname of ["/openplan-desktop-win-x64.exe", "/latest.yml", "", "/missing.dmg"]) {
     const [get, head] = await Promise.all([send("GET", pathname), send("HEAD", pathname)])
     expect(head.status).toBe(get.status)
     expect(head.headers.get("Location")).toBe(get.headers.get("Location"))
     expect(head.headers.get("Content-Type")).toBe(get.headers.get("Content-Type"))
   }
-  const file = await send("HEAD", "/opencode-desktop-win-x64.exe")
+  const file = await send("HEAD", "/openplan-desktop-win-x64.exe")
   expect(file.status).toBe(302)
-  expect(file.headers.get("Location")).toBe("https://example.com/opencode-desktop-win-x64.exe")
+  expect(file.headers.get("Location")).toBe("https://example.com/openplan-desktop-win-x64.exe")
 })
 
 test.each([
-  ["HEAD", "https://opencode.ai/update/admin", 403],
-  ["HEAD", "https://opencode.ai/update/admin/activate", 403],
-  ["PUT", "https://opencode.ai/update/api/latest/cli/opencode", 405],
-  ["DELETE", "https://opencode.ai/update/api/latest/cli/opencode", 405],
+  ["HEAD", "https://openplan.ai/update/admin", 403],
+  ["HEAD", "https://openplan.ai/update/admin/activate", 403],
+  ["PUT", "https://openplan.ai/update/api/latest/cli/openplan", 405],
+  ["DELETE", "https://openplan.ai/update/api/latest/cli/openplan", 405],
 ] as const)("keeps %s %s answering %p", async (method, url, status) => {
   expect((await request(url, { method })).status).toBe(status)
 })
@@ -259,7 +259,7 @@ test("logs the data lake send error", async () => {
   console.error = (...args: unknown[]) => logged.push(args)
   try {
     await worker.fetch(
-      new Request("https://opencode.ai/update/"),
+      new Request("https://openplan.ai/update/"),
       { ...db.env, EVENTS: { send: () => Promise.reject(error) } } as unknown as Env,
       { waitUntil: (promise) => (pending = promise) },
     )
@@ -280,13 +280,13 @@ test("caches rollout fallback reads across caller IPs and overlapping releases",
   setSystemTime(new Date(base + 7 * 3_600_000 + 1_000))
 
   // Missing IP waits for full 6h rollout -> cutoff is base + 1h + 1s, selects 1.0.0.
-  expect(await version(await lookup(db.env, "rollout/cli/opencode"))).toBe("1.0.0")
+  expect(await version(await lookup(db.env, "rollout/cli/openplan"))).toBe("1.0.0")
   expect(db.queries).toHaveLength(3)
 
   // Different caller IPs evaluate different cutoffs against the cached rollout history without extra D1 reads.
   const versions = await Promise.all(
     Array.from({ length: 20 }, (_, i) =>
-      lookup(db.env, "rollout/cli/opencode", { "CF-Connecting-IP": `203.0.113.${i + 1}` }).then(version),
+      lookup(db.env, "rollout/cli/openplan", { "CF-Connecting-IP": `203.0.113.${i + 1}` }).then(version),
     ),
   )
   expect(new Set(versions)).toEqual(new Set(["1.0.0", "1.1.0"]))
@@ -295,17 +295,17 @@ test("caches rollout fallback reads across caller IPs and overlapping releases",
 
 function publishClaims(ref: string, event_name = "push", environment = "release") {
   return {
-    repository: "anomalyco/opencode",
+    repository: "anomalyco/openplan",
     repository_id: "975734319",
     repository_owner_id: "66570915",
-    workflow_ref: `anomalyco/opencode/.github/workflows/release.yml@${ref}`,
+    workflow_ref: `anomalyco/openplan/.github/workflows/release.yml@${ref}`,
     ref,
     event_name,
     environment,
     sha: "0".repeat(40),
     run_id: "1",
     run_attempt: "1",
-    actor: "opencode",
+    actor: "openplan",
   }
 }
 

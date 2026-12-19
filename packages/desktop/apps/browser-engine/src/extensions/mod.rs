@@ -390,7 +390,7 @@ impl ExtensionHost {
     ) -> Self {
         let listener_storage_dir = menu_storage_dir
             .as_deref()
-            .and_then(|d| d.parent().map(|p| p.join("opencode-ext-listeners")));
+            .and_then(|d| d.parent().map(|p| p.join("openplan-ext-listeners")));
         let catalog = match menu_storage_dir {
             Some(dir) => context_menus::ExtensionContextMenuCatalog::with_storage_dir(dir),
             None => context_menus::ExtensionContextMenuCatalog::default(),

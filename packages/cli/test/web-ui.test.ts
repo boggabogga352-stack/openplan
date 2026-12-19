@@ -1,5 +1,5 @@
 import { NodeFileSystem, NodeHttpServer } from "@effect/platform-node"
-import { ServerProcess } from "@opencode/server/process"
+import { ServerProcess } from "@openplan/server/process"
 import { afterAll, describe, expect, test } from "bun:test"
 import { Effect } from "effect"
 import { HttpServer, HttpServerError, HttpServerRequest, HttpServerResponse } from "effect/http"
@@ -12,7 +12,7 @@ import { brotliCompressSync } from "node:zlib"
 import { WebUi } from "../src/services/web-ui"
 import { it } from "../../core/test/lib/effect"
 
-const root = await mkdtemp(path.join(tmpdir(), "opencode-web-ui-"))
+const root = await mkdtemp(path.join(tmpdir(), "openplan-web-ui-"))
 afterAll(() => rm(root, { recursive: true, force: true }))
 
 describe("web UI", () => {
@@ -73,7 +73,7 @@ describe("web UI", () => {
         }),
       )
       const response = yield* Effect.promise(() =>
-        fetch(new URL("/api/info", origin), { headers: { authorization: `Basic ${btoa("opencode:secret")}` } }),
+        fetch(new URL("/api/info", origin), { headers: { authorization: `Basic ${btoa("openplan:secret")}` } }),
       )
       expect(response.status).toBe(200)
       expect(yield* Effect.promise(() => response.json())).toHaveProperty("pid")
@@ -81,7 +81,7 @@ describe("web UI", () => {
       const pairing = yield* Effect.promise(() =>
         fetch(new URL("/api/pair", origin), {
           method: "POST",
-          headers: { authorization: `Basic ${btoa("opencode:secret")}` },
+          headers: { authorization: `Basic ${btoa("openplan:secret")}` },
         }).then((response) => response.json() as Promise<{ code: string }>),
       )
       const redirect = yield* Effect.promise(() =>
@@ -101,7 +101,7 @@ describe("web UI", () => {
       )
       const authorized = yield* Effect.promise(() =>
         fetch(new URL("/api/info", origin), {
-          headers: { authorization: `Basic ${btoa(`opencode:${redeemed.token}`)}` },
+          headers: { authorization: `Basic ${btoa(`openplan:${redeemed.token}`)}` },
         }),
       )
       expect(authorized.status).toBe(200)
@@ -181,7 +181,7 @@ describe("web UI", () => {
                     version: "test",
                     pid: 1,
                     urls: [origin],
-                    paths: { tmp: "/tmp/opencode" },
+                    paths: { tmp: "/tmp/openplan" },
                   })
                 return yield* Effect.fail(
                   new HttpServerError.HttpServerError({
@@ -198,7 +198,7 @@ describe("web UI", () => {
             version: "test",
             pid: 1,
             urls: [origin],
-            paths: { tmp: "/tmp/opencode" },
+            paths: { tmp: "/tmp/openplan" },
           })
 
           const missing = yield* Effect.promise(() => fetch(`${origin}/api/missing`))
@@ -311,11 +311,11 @@ describe("web UI", () => {
   })
 
   test("resolves local disk-backed Rune Web builds dynamically across first build, snippet swaps, and edits", async () => {
-    const parent = await mkdtemp(path.join(tmpdir(), "opencode-web-live-"))
+    const parent = await mkdtemp(path.join(tmpdir(), "openplan-web-live-"))
     const dir = path.join(parent, "web")
-    const previous = process.env.OPENCODE_WEB_DIR
+    const previous = process.env.OPENPLAN_WEB_DIR
     try {
-      process.env.OPENCODE_WEB_DIR = dir
+      process.env.OPENPLAN_WEB_DIR = dir
 
       await Effect.runPromise(
         Effect.scoped(
@@ -381,8 +381,8 @@ describe("web UI", () => {
         ).pipe(Effect.provide(NodeFileSystem.layer)),
       )
     } finally {
-      if (previous === undefined) delete process.env.OPENCODE_WEB_DIR
-      else process.env.OPENCODE_WEB_DIR = previous
+      if (previous === undefined) delete process.env.OPENPLAN_WEB_DIR
+      else process.env.OPENPLAN_WEB_DIR = previous
       await rm(parent, { recursive: true, force: true })
     }
   })

@@ -8,7 +8,7 @@ Korrekturen an deiner jüngsten Arbeit, sichere wichtige Änderungen aber mit Gi
 
 ## Workflow
 
-Führe `/undo` nach einer Antwort aus, die du überarbeiten willst. OpenCode bereitet das Zurücknehmen vor, stellt die
+Führe `/undo` nach einer Antwort aus, die du überarbeiten willst. OpenPlan bereitet das Zurücknehmen vor, stellt die
 betroffenen Dateien wieder her und setzt den entfernten Prompt zurück ins Eingabefeld, damit du ihn bearbeiten kannst.
 
 ```text
@@ -37,7 +37,7 @@ vorzubereiten.
 
 ## Erfassung
 
-Für jeden Modellschritt versucht OpenCode einen Snapshot unmittelbar vor dem Modellaufruf und einen weiteren, wenn der
+Für jeden Modellschritt versucht OpenPlan einen Snapshot unmittelbar vor dem Modellaufruf und einen weiteren, wenn der
 Schritt einen aufgezeichneten Erfolg oder Fehler erreicht. Die Assistenten-Nachricht zeichnet auf, welche Pfade sich
 zwischen diesen Snapshots geändert haben.
 
@@ -69,7 +69,7 @@ Unterhaltungsverlauf zurücknehmen, aber keine Dateien wiederherstellen.
 
 ## Wiederherstellen
 
-OpenCode stellt nur Pfade wieder her, die zu Assistentenschritten nach dem gewählten Punkt in der Unterhaltung gehören.
+OpenPlan stellt nur Pfade wieder her, die zu Assistentenschritten nach dem gewählten Punkt in der Unterhaltung gehören.
 Jeder Pfad wird auf den Stand vor dem ersten rückgängig gemachten Schritt zurückgesetzt. Dateien, die erst durch diese
 Schritte entstanden sind, werden entfernt, wenn es sie zu diesem Zeitpunkt noch nicht gab.
 
@@ -89,7 +89,7 @@ git diff
 
 ## Speicherung
 
-OpenCode speichert Snapshots lokal in einer separaten internen Git-Objektdatenbank unter seinem Datenverzeichnis. Die
+OpenPlan speichert Snapshots lokal in einer separaten internen Git-Objektdatenbank unter seinem Datenverzeichnis. Die
 Snapshot-Erfassung erstellt keine Commits, verschiebt keine Branches und ändert nicht absichtlich den Index deines
 Repositorys.
 
@@ -99,16 +99,16 @@ git status --short
 ```
 
 Snapshot-Objekte können die vollständigen Inhalte verfolgter und passender unverfolgter Dateien enthalten. Behandle das
-OpenCode-Datenverzeichnis als sensible lokale Daten.
+OpenPlan-Datenverzeichnis als sensible lokale Daten.
 
 ## Einstellungen
 
 Snapshots sind standardmäßig aktiviert. Setze `snapshots` in deiner [Konfiguration](/config#snapshots) auf `false`, um
 künftige Dateisystem-Erfassung zu stoppen.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "snapshots": false,
 }
 ```
@@ -126,7 +126,7 @@ Snapshots erleichtern das Rückgängigmachen, sind aber weder Transaktion noch B
   nutzbares Snapshot-Paar existiert.
 - Das Wiederherstellen betroffener Pfade überschreibt ihren aktuellen Inhalt. Das Abbrechen eines vorbereiteten
   Zurücknehmens kann ebenfalls spätere Änderungen überschreiben.
-- OpenCode lehnt Zurücknahmeoperationen ab, während die Session läuft, aber externe Editoren und Befehle können den
+- OpenPlan lehnt Zurücknahmeoperationen ab, während die Session läuft, aber externe Editoren und Befehle können den
   Worktree zwischen Erfassung und Wiederherstellung weiterhin ändern.
 - Das Abschließen eines Zurücknehmens entfernt Nachrichten aus der aktiven Unterhaltungsansicht, nicht aus dem
   dauerhaften Session-Verlauf oder dem vorhandenen Snapshot-Speicher. Es ist keine sichere Löschung.

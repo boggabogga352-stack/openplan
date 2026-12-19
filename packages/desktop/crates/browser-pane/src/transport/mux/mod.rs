@@ -1,6 +1,6 @@
 //! In-process ref-counted multiplexer sharing one CEF sidecar socket across sibling `BrowserHost`s.
 //!
-//! `opencode-browser-engine` serves one active socket client at a time. Keying one shared
+//! `openplan-browser-engine` serves one active socket client at a time. Keying one shared
 //! [`MuxSession`] per normalized `(socket_path, profile_dir)` lets multiple windows share a single
 //! sidecar with linearizable state transitions (`state::step`), atomic registry/socket cleanup
 //! under `connect_gate`, and zero-orphan `BrowserHost::Drop` semantics.

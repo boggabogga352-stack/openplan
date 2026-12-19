@@ -1,7 +1,7 @@
-//! Desktop adapter over [`opencode_runtime::machines::vm_gc`].
+//! Desktop adapter over [`openplan_runtime::machines::vm_gc`].
 
-use opencode_runtime::machines::vm_gc as runtime;
-pub(super) use opencode_runtime::machines::vm_gc::{
+use openplan_runtime::machines::vm_gc as runtime;
+pub(super) use openplan_runtime::machines::vm_gc::{
     AppHalfCursor, AppHalfEvent, GcDecision, GcEvent, OversizedCursorEvent, OversizedGcEvent,
     OversizedGcGate, VmGcAction, step_app_half_cursor, step_gc_cursor, step_oversized_cursor,
     step_oversized_gate, step_vm_gc,
@@ -14,7 +14,7 @@ pub(crate) struct VmActivity(runtime::VmActivity);
 
 impl VmActivity {
     pub(super) fn sample(
-        script: &dyn opencode_plugin_runtime::machines::LiveVm,
+        script: &dyn openplan_plugin_runtime::machines::LiveVm,
         half: &super::super::plugin::Half,
     ) -> Self {
         let m = script.metrics();

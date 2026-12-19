@@ -1,9 +1,9 @@
 ---
 title: "เครื่องมือ"
-description: "เครื่องมือในตัวของ OpenCode อ่านและแก้ไขไฟล์ รันคำสั่ง shell ดึงและค้นหาเว็บ เปิดซับเอเจนต์ และขับเคลื่อนเบราว์เซอร์"
+description: "เครื่องมือในตัวของ OpenPlan อ่านและแก้ไขไฟล์ รันคำสั่ง shell ดึงและค้นหาเว็บ เปิดซับเอเจนต์ และขับเคลื่อนเบราว์เซอร์"
 ---
 
-ขอผลลัพธ์ที่คุณต้องการ OpenCode จะเลือกเครื่องมือที่ใช้ได้ ขออนุมัติเมื่อจำเป็น
+ขอผลลัพธ์ที่คุณต้องการ OpenPlan จะเลือกเครื่องมือที่ใช้ได้ ขออนุมัติเมื่อจำเป็น
 และคืนผลลัพธ์
 
 ```text
@@ -70,7 +70,7 @@ Use grep for the literal text "request timed out" in src, including only *.ts fi
 In src/config.ts, replace the unique text "timeout: 60" with "timeout: 30".
 ```
 
-ใช้ `edit` สำหรับการเปลี่ยนแปลงเฉพาะจุด OpenCode อาจจัดรูปแบบไฟล์หลังเขียน
+ใช้ `edit` สำหรับการเปลี่ยนแปลงเฉพาะจุด OpenPlan อาจจัดรูปแบบไฟล์หลังเขียน
 สิทธิ์: `edit` โดยใช้พาธเป้าหมายเป็นทรัพยากร
 
 ### Write
@@ -94,7 +94,7 @@ Create docs/example.md with a heading and one setup command.
 Use patch to rename src/old.ts to src/new.ts and update its exported name.
 ```
 
-OpenCode เปิด `patch` สำหรับโมเดล GPT ที่รองรับ โมเดลอื่นจะได้ `edit`
+OpenPlan เปิด `patch` สำหรับโมเดล GPT ที่รองรับ โมเดลอื่นจะได้ `edit`
 และ `write` แทน สิทธิ์: `edit` โดยใช้ทุกพาธที่ได้รับผลกระทบเป็นทรัพยากร
 
 พาธนอก Location ที่ใช้งานหรือเวิร์กทรีโปรเจกต์จะถูกตรวจ
@@ -238,8 +238,8 @@ Read package.json and README.md in parallel, then return their relevant setup de
 
 ### เซสชัน
 
-เนมสเปซ `opencode.session` ใน Code Mode มียูทิลิตีเซสชัน หากไม่มี Code
-Mode จะแสดงเป็น `opencode_session_rename` และ `opencode_session_move`
+เนมสเปซ `openplan.session` ใน Code Mode มียูทิลิตีเซสชัน หากไม่มี Code
+Mode จะแสดงเป็น `openplan_session_rename` และ `openplan_session_move`
 
 - `rename` เปลี่ยนชื่อเซสชันปัจจุบันหรือเซสชันอื่น
   ที่เลือกด้วย `sessionID`
@@ -253,13 +253,13 @@ Rename this session to "Timeout cleanup", then move it to the new worktree.
 
 ### เวิร์กทรี
 
-เนมสเปซ `opencode` จัดการเวิร์กทรีของโปรเจกต์ของเซสชัน
+เนมสเปซ `openplan` จัดการเวิร์กทรีของโปรเจกต์ของเซสชัน
 
 - `worktree_create` สร้างเวิร์กทรีจาก `name` และคืน
   `directory` การกำหนดค่าเวิร์กทรีของโปรเจกต์เลือกปลายทางและ
   กลยุทธ์
 - `worktree_list` แสดงรายการเวิร์กทรีของโปรเจกต์
-- `worktree_remove` ลบเวิร์กทรีที่ OpenCode บันทึกไว้สำหรับโปรเจกต์ ตั้ง
+- `worktree_remove` ลบเวิร์กทรีที่ OpenPlan บันทึกไว้สำหรับโปรเจกต์ ตั้ง
   `force` เพื่อทิ้งการเปลี่ยนแปลงที่ยังไม่คอมมิต
 
 ```text
@@ -271,7 +271,7 @@ Create a worktree named "login" and move this session into it.
 
 ## เบราว์เซอร์
 
-เนมสเปซ `browser` ใน Code Mode ควบคุมเบราว์เซอร์ที่แอปเดสก์ท็อป OpenCode
+เนมสเปซ `browser` ใน Code Mode ควบคุมเบราว์เซอร์ที่แอปเดสก์ท็อป OpenPlan
 เชื่อมต่อ เปิดแท็บ เก็บ `tabID` ที่คืนมา แล้วส่ง ID นั้นอย่างชัดเจนให้
 ทุกการดำเนินการบนหน้า
 

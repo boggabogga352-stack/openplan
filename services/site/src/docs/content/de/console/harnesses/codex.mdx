@@ -9,7 +9,7 @@ die Responses nicht unterstützen.
 
 <Callout>
   Die [Console-CLI](/console/harnesses#console-cli) richtet Codex mit einem Befehl ein, einschließlich der Policies,
-  MCP-Server, Skills und Anweisungen des Workspace. Führe `npx @opencode/console setup codex` aus. Die folgenden
+  MCP-Server, Skills und Anweisungen des Workspace. Führe `npx @openplan/console setup codex` aus. Die folgenden
   Schritte richten es von Hand ein.
 </Callout>
 
@@ -19,12 +19,12 @@ Füge die Console als Modellanbieter in `~/.codex/config.toml` hinzu und mache s
 
 ```toml title="~/.codex/config.toml"
 model = "gpt-6.1-sol"
-model_provider = "opencode"
+model_provider = "openplan"
 
-[model_providers.opencode]
-name = "OpenCode Console"
-base_url = "https://opencode.ai/inference/openai/v1"
-env_key = "OPENCODE_API_KEY"
+[model_providers.openplan]
+name = "OpenPlan Console"
+base_url = "https://openplan.ai/inference/openai/v1"
+env_key = "OPENPLAN_API_KEY"
 wire_api = "responses"
 ```
 
@@ -32,7 +32,7 @@ Codex hängt `/responses` an die Basis-URL an und liest den Schlüssel aus `env_
 [persönlichen API-Schlüssel](/console/harnesses#get-an-api-key) und exportiere ihn dann.
 
 ```bash
-export OPENCODE_API_KEY="oc_sk_..."
+export OPENPLAN_API_KEY="oc_sk_..."
 codex
 ```
 
@@ -47,12 +47,12 @@ Nutze die Go-Basis-URL und einen Schlüssel aus einem Workspace mit [Go](/consol
 
 ```toml title="~/.codex/config.toml"
 model = "kimi-k3"
-model_provider = "opencode-go"
+model_provider = "openplan-go"
 
-[model_providers.opencode-go]
-name = "OpenCode Go"
-base_url = "https://opencode.ai/inference/go/openai/v1"
-env_key = "OPENCODE_API_KEY"
+[model_providers.openplan-go]
+name = "OpenPlan Go"
+base_url = "https://openplan.ai/inference/go/openai/v1"
+env_key = "OPENPLAN_API_KEY"
 wire_api = "responses"
 ```
 
@@ -77,7 +77,7 @@ Mit einem Profile kannst du Pay-as-you-go und Go parallel nutzen. Definiere beid
 
 ```toml title="~/.codex/go.config.toml"
 model = "kimi-k3"
-model_provider = "opencode-go"
+model_provider = "openplan-go"
 ```
 
 ```bash
@@ -89,11 +89,11 @@ codex --profile go
 Füge den [Console-MCP](/console/harnesses#console-mcp)-Server hinzu und melde dich im Browser an.
 
 ```bash
-codex mcp add opencode-console --url https://opencode.ai/console/mcp
+codex mcp add openplan-console --url https://openplan.ai/console/mcp
 ```
 
 Wenn die Anmeldung nicht automatisch startet, führe sie selbst aus.
 
 ```bash
-codex mcp login opencode-console
+codex mcp login openplan-console
 ```

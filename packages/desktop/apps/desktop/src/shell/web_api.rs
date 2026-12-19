@@ -53,7 +53,7 @@ pub fn storage_start() {
 pub fn storage_presented() {
     crate::storage::presented();
 }
-pub fn storage_flush(reason: opencode_storage::FlushReason, wait: bool) {
+pub fn storage_flush(reason: openplan_storage::FlushReason, wait: bool) {
     crate::storage::flush(reason, wait);
 }
 pub fn launch_defer() {
@@ -148,7 +148,7 @@ pub fn attach_perf(app: rune::App<App>, init: impl FnOnce() -> App + 'static) ->
 /// invalidations when touch keyboard dismissal fires while another input held focus.
 fn blur_slot<T: 'static>(
     s: &mut App,
-    slot: &'static opencode_kernel::Slot<T>,
+    slot: &'static openplan_kernel::Slot<T>,
     is_focused: impl FnOnce(&T) -> bool,
     clear: impl FnOnce(&mut T),
 ) -> bool {

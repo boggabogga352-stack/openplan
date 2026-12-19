@@ -1,4 +1,4 @@
-import type { SessionMessageAssistantTool } from "@opencode/client/promise"
+import type { SessionMessageAssistantTool } from "@openplan/client/promise"
 
 export function canonicalToolPart(
   name: string,

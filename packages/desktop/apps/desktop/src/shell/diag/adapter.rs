@@ -1,24 +1,24 @@
 //! Desktop host adapter implementing [`DiagHost`] and kernel/slot/method wiring for
-//! `opencode-feature-diag` (`features/diag`).
+//! `openplan-feature-diag` (`features/diag`).
 //!
 //! Stays in `apps/desktop` alongside `mod.rs` and the desktop-only `tab_profile.rs` benchmark.
 
 #[cfg(not(target_arch = "wasm32"))]
 use std::path::{Path, PathBuf};
 
-use opencode_feature_diag::capture::DiagCapture;
-use opencode_feature_diag::host::DiagHost;
+use openplan_feature_diag::capture::DiagCapture;
+use openplan_feature_diag::host::DiagHost;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_diag::host::{BuildIdentity, FileDialogDone};
+use openplan_feature_diag::host::{BuildIdentity, FileDialogDone};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_diag::motion_log::Events;
+use openplan_feature_diag::motion_log::Events;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_diag::viewer::CaptureViewerSlot;
+use openplan_feature_diag::viewer::CaptureViewerSlot;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_diag::{capture, viewer};
-use opencode_kernel::Slot;
+use openplan_feature_diag::{capture, viewer};
+use openplan_kernel::Slot;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, OverlayRegistration};
+use openplan_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, OverlayRegistration};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{FileDialogOptions, Tx, Waker};
 
@@ -106,7 +106,7 @@ impl DiagHost for App {
         let (title, description) = status_toast::noted(self, title, description);
         let reveal = status_toast::ToastAction::Reveal(reveal_label, path);
         let entry = status_toast::Entry {
-            icon: Some(&rune_theme_opencode::icons::CIRCLE_CHECK),
+            icon: Some(&rune_theme_openplan::icons::CIRCLE_CHECK),
             action: Some(reveal),
             ..status_toast::Entry::new(title, description, false)
         };
@@ -240,11 +240,11 @@ impl Feature<App> for CaptureViewerFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "diag.open_capture",
-                opencode_i18n::key!("rune.command.diag.openCapture"),
+                openplan_i18n::key!("rune.command.diag.openCapture"),
                 crate::commands::order::DIAG_OPEN_CAPTURE,
                 |s, tx| viewer::open_picker(s, tx),
             )
-            .describe(opencode_i18n::key!(
+            .describe(openplan_i18n::key!(
                 "rune.command.diag.openCapture.description"
             )),
         );

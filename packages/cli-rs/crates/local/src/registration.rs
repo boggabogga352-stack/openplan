@@ -152,14 +152,14 @@ mod tests {
             .unwrap();
             Files::new(&paths, channel::DEFAULT).file
         };
-        assert_eq!(resolve(None), PathBuf::from("/h/.local/state/opencode/service.json"));
-        assert_eq!(resolve(Some("")), PathBuf::from("/h/.local/state/opencode/service.json"));
-        assert_eq!(resolve(Some("/tmp/opencode-state")), PathBuf::from("/tmp/opencode-state/opencode/service.json"));
+        assert_eq!(resolve(None), PathBuf::from("/h/.local/state/openplan/service.json"));
+        assert_eq!(resolve(Some("")), PathBuf::from("/h/.local/state/openplan/service.json"));
+        assert_eq!(resolve(Some("/tmp/openplan-state")), PathBuf::from("/tmp/openplan-state/openplan/service.json"));
     }
 
     #[test]
     fn files_per_channel() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = openplan_util::temp::tempdir().unwrap();
         let p = paths(dir.path());
         let state = p.state.clone();
         assert_eq!(Files::new(&p, "latest"), Files { file: state.join("service.json"), legacy: vec![] });
@@ -185,7 +185,7 @@ mod tests {
 
     #[test]
     fn migrates_only_matching_versions_once() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = openplan_util::temp::tempdir().unwrap();
         let p = paths(dir.path());
         fs::create_dir_all(&p.state).unwrap();
         let files = Files::new(&p, "oc-x");

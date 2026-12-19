@@ -7,12 +7,12 @@ Claude Code utilise l’API Anthropic Messages. Configurez les deux variables d�
 
 <Callout>
   Le [Console CLI](/console/harnesses#console-cli) configure Claude Code en une commande, y compris les politiques, serveurs
-  MCP, skills et instructions de l’espace de travail. Lancez `npx @opencode/console setup claude-code`. Les étapes ci-dessous
+  MCP, skills et instructions de l’espace de travail. Lancez `npx @openplan/console setup claude-code`. Les étapes ci-dessous
   le configurent à la main.
 </Callout>
 
 ```bash
-export ANTHROPIC_BASE_URL="https://opencode.ai/inference/anthropic"
+export ANTHROPIC_BASE_URL="https://openplan.ai/inference/anthropic"
 export ANTHROPIC_AUTH_TOKEN="oc_sk_..."
 claude --model claude-sonnet-5-5
 ```
@@ -26,7 +26,7 @@ Définissez les variables dans `~/.claude/settings.json` pour utiliser Console d
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
@@ -49,7 +49,7 @@ Utilisez l’URL de base Go et une clé d’un espace de travail abonné à [Go]
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/go/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/go/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "minimax-m3",
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-5-5"
@@ -70,7 +70,7 @@ claude --model gpt-6.1-sol
 Ajoutez le serveur [Console MCP](/console/harnesses#console-mcp) pour tous vos projets.
 
 ```bash
-claude mcp add --transport http --scope user opencode-console https://opencode.ai/console/mcp
+claude mcp add --transport http --scope user openplan-console https://openplan.ai/console/mcp
 ```
 
-Lancez `/mcp` dans Claude Code, sélectionnez `opencode-console` et connectez-vous depuis le navigateur.
+Lancez `/mcp` dans Claude Code, sélectionnez `openplan-console` et connectez-vous depuis le navigateur.

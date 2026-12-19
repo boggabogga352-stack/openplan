@@ -14,7 +14,7 @@ use serde_json::json;
 
 use crate::App;
 
-const GLOBAL: &str = "opencode.global.dat";
+const GLOBAL: &str = "openplan.global.dat";
 const KEY: &str = "rune.model-selection";
 /// An entry is about 200 bytes; a boot record's value should stay far under 64 KiB.
 const LIMIT: usize = 64;

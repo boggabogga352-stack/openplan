@@ -1,26 +1,26 @@
 ---
 title: "Biçimlendiriciler"
-description: "OpenCode dosyaları düzenledikten sonra Prettier, Biome, gofmt ve Ruff gibi yerleşik biçimlendiricilerle veya kendi komutlarınızla dosyaları biçimlendirin."
+description: "OpenPlan dosyaları düzenledikten sonra Prettier, Biome, gofmt ve Ruff gibi yerleşik biçimlendiricilerle veya kendi komutlarınızla dosyaları biçimlendirin."
 ---
 
-OpenCode, `write`, `edit` veya `patch` araçları dosyaları değiştirdikten sonra onları biçimlendirebilir. Biçimlendiriciler
+OpenPlan, `write`, `edit` veya `patch` araçları dosyaları değiştirdikten sonra onları biçimlendirebilir. Biçimlendiriciler
 varsayılan olarak kapalıdır; bu nedenle onları yapılandırmanızda etkinleştirin:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
 
 ## Etkinleştirme
 
-Tüm yerleşik biçimlendiricileri etkinleştirmek için `formatter` değerini `true` yapın. OpenCode bir yerleşik biçimlendiriciyi
+Tüm yerleşik biçimlendiricileri etkinleştirmek için `formatter` değerini `true` yapın. OpenPlan bir yerleşik biçimlendiriciyi
 yalnızca çalıştırılabilir dosyası ve projeye özgü gereksinimleri varsa çalıştırır.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
@@ -28,16 +28,16 @@ yalnızca çalıştırılabilir dosyası ve projeye özgü gereksinimleri varsa 
 Nesne biçimi de yerleşik biçimlendiricileri etkinleştirir; ayrıca bunların ayarlarını değiştirmenize veya özel
 biçimlendiriciler eklemenize olanak tanır. Boş nesne devralınan ayarları korur; `true` ise ayarları yerleşik değerlere döndürür.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {},
 }
 ```
 
 ## Yerleşik biçimlendiriciler
 
-OpenCode şu biçimlendirici tanımlarını içerir. Çoğu, adı geçen komutun kullanılabilir olmasını gerektirir; ek algılama
+OpenPlan şu biçimlendirici tanımlarını içerir. Çoğu, adı geçen komutun kullanılabilir olmasını gerektirir; ek algılama
 kuralları olan tanımlar bunları aşağıda listeler.
 
 | Biçimlendirici | Uzantılar | Gereksinim |
@@ -69,10 +69,10 @@ kuralları olan tanımlar bunları aşağıda listeler.
 | `cljfmt` | `.clj`, `.cljs`, `.cljc`, `.edn` | `cljfmt` komutu |
 | `dfmt` | `.d` | `dfmt` komutu |
 
-Örneğin yerleşikleri etkinleştirmek, OpenCode'un eşleşen dosyalar için projeye özel bir Prettier bağımlılığını keşfetmesini
+Örneğin yerleşikleri etkinleştirmek, OpenPlan'un eşleşen dosyalar için projeye özel bir Prettier bağımlılığını keşfetmesini
 ve çalıştırmasını sağlar:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": true,
 }
@@ -83,9 +83,9 @@ ve çalıştırmasını sağlar:
 Yerleşik bir biçimlendiriciyi değiştirmek veya özel bir biçimlendirici tanımlamak için adlandırılmış bir girdi ekleyin. Özel
 bir biçimlendiricinin çalışması için hem `command` hem de `extensions` gerekir.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {
     "prettier": {
       "environment": {
@@ -111,7 +111,7 @@ bir biçimlendiricinin çalışması için hem `command` hem de `extensions` ger
 Tüm alanlar isteğe bağlıdır. Yerleşik bir girdi belirtilmeyen değerleri devralır; komutu veya uzantısı olmayan yeni bir
 girdi ise çalışamaz.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {
@@ -123,10 +123,10 @@ girdi ise çalışamaz.
 
 ## Komutlar
 
-`command` bir kabuk komut dizesi değil, argüman dizisidir. OpenCode `$FILE` yerine dosyanın mutlak yolunu koyar ve komutu
+`command` bir kabuk komut dizesi değil, argüman dizisidir. OpenPlan `$FILE` yerine dosyanın mutlak yolunu koyar ve komutu
 etkin proje dizininden çalıştırır.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "custom": {
@@ -139,10 +139,10 @@ etkin proje dizininden çalıştırır.
 
 ## Eşleştirme
 
-OpenCode dosyanın son uzantısını `extensions` ile karşılaştırır. Eşleştirme büyük/küçük harfe duyarlıdır ve `.part.md`
+OpenPlan dosyanın son uzantısını `extensions` ile karşılaştırır. Eşleştirme büyük/küçük harfe duyarlıdır ve `.part.md`
 gibi bileşik girdiler `notes.part.md` ile eşleşmez; çünkü onun son uzantısı `.md`dir.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "markdown": {
@@ -153,11 +153,11 @@ gibi bileşik girdiler `notes.part.md` ile eşleşmez; çünkü onun son uzantı
 }
 ```
 
-Birden fazla biçimlendirici eşleştiğinde OpenCode onları kayıt sırasına göre dener ve ilk başarılı komuttan sonra durur.
-Yerleşikler kendi yerleşik sıralarını korur; özel girdiler nesne sırasına göre gelir. Biri başarısız olursa OpenCode hatayı
+Birden fazla biçimlendirici eşleştiğinde OpenPlan onları kayıt sırasına göre dener ve ilk başarılı komuttan sonra durur.
+Yerleşikler kendi yerleşik sıralarını korur; özel girdiler nesne sırasına göre gelir. Biri başarısız olursa OpenPlan hatayı
 günlüğe yazar ve bir sonraki eşleşmeyi dener.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "preferred": {
@@ -177,16 +177,16 @@ günlüğe yazar ve bir sonraki eşleşmeyi dener.
 Hiçbir yapılandırma dosyası `formatter` ayarlamıyorsa biçimlendirme kapalıdır. Daha düşük öncelikli bir dosyanın
 etkinleştirdiği biçimlendirmeyi kapatmak için değeri `false` yapın.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": false,
 }
 ```
 
 Diğerlerini açık tutup tek bir yerleşik biçimlendiriciyi kapatmak için o biçimlendiricinin girdisini devre dışı olarak işaretleyin.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {

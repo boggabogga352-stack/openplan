@@ -9,7 +9,7 @@ use std::borrow::Cow;
 use std::cell::{OnceCell, RefCell};
 use std::rc::Rc;
 
-use opencode_i18n::t;
+use openplan_i18n::t;
 
 use super::super::narrow::{self, Agent};
 use super::super::*;
@@ -55,7 +55,7 @@ thread_local! {
 /// collisions like `("a:b", "c")` vs `("a", "b:c")`) per `(Tracked::id, Tracked::version)` so
 /// `has_effort` uses O(log N) exact-pair lookup when keys are unique and preserves exact
 /// first-match linear scan semantics whenever duplicate keys exist.
-fn catalog_has_duplicate_keys(s: &App, models: &[opencode_kit::model::Model]) -> bool {
+fn catalog_has_duplicate_keys(s: &App, models: &[openplan_kit::model::Model]) -> bool {
     const CAP: usize = 4;
     thread_local! {
         static CACHE: RefCell<std::collections::VecDeque<(u64, u64, bool)>> =
@@ -143,9 +143,9 @@ impl ToolbarModelMeta {
             let model_name = s.composer_ext.pickers.model_name(model);
             let provider = s.composer_ext.pickers.provider_label(model);
             let model_w = if self.presets {
-                opencode_pickers::presets::view::trigger_label_w(s, |w| narrow::text_w(w, UI))
+                openplan_pickers::presets::view::trigger_label_w(s, |w| narrow::text_w(w, UI))
             } else {
-                opencode_pickers::view::model_label_w(
+                openplan_pickers::view::model_label_w(
                     &s.diag.knobs,
                     model,
                     provider.as_deref(),
@@ -156,7 +156,7 @@ impl ToolbarModelMeta {
             let badge = resolve_badge(s, model, self.badge_stamp);
             let agent_w = agent.as_deref().map(|name| narrow::text_w(name, UI));
             let badge_w = badge.as_ref().map_or(0.0, |(b, _)| {
-                4.0 + 8.0 + narrow::text_w(b, opencode_pickers::view::TRIGGER_BADGE)
+                4.0 + 8.0 + narrow::text_w(b, openplan_pickers::view::TRIGGER_BADGE)
             });
             ToolbarMeasured {
                 default_effort,
@@ -193,8 +193,8 @@ pub(super) fn items(s: &App, p: &Pal, scope: &str, queues: bool) -> Vec<El> {
         );
     let key = super::super::header::scoped(scope, "composer-toolbar-items");
     let inputs = (
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-        opencode_i18n::locale().id(),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp()),
+        openplan_i18n::locale().id(),
         session_view::style::dock_w().to_bits(),
         session_view::scroller::device_scale().to_bits(),
         (session_view::style::hover_none(), session_view::style::touch_controls()),
@@ -238,8 +238,8 @@ pub(super) fn trailing(s: &App, p: &Pal, scope: &str) -> Vec<El> {
     });
     let key = super::super::header::scoped(scope, "composer-toolbar-trailing");
     let inputs = (
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-        opencode_i18n::locale().id(),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp()),
+        openplan_i18n::locale().id(),
         session_view::style::dock_w().to_bits(),
         session_view::scroller::device_scale().to_bits(),
         (session_view::style::hover_none(), session_view::style::touch_controls()),
@@ -267,13 +267,13 @@ pub(super) fn trailing(s: &App, p: &Pal, scope: &str) -> Vec<El> {
 
 fn resolve_badge(
     s: &App,
-    model: &opencode_kit::model::ModelRef,
+    model: &openplan_kit::model::ModelRef,
     badge_stamp: Option<(bool, Option<u64>)>,
 ) -> Option<(String, bool)> {
     match badge_stamp {
         Some((true, _)) => Some((t!("model.tag.free").into(), false)),
         Some((false, Some(_))) => super::super::header::plugins::with_colon_key(&model.provider, &model.id, |key| {
-            opencode_pickers::view::model_trigger_badge(s, key)
+            openplan_pickers::view::model_trigger_badge(s, key)
         }),
         _ => None,
     }
@@ -310,10 +310,10 @@ fn items_inner(
     let mut out = vec![crate::add_menu::trigger(s, p)];
     out.extend(agent.map(hidden));
     if meta.presets {
-        out.push(hidden(opencode_pickers::presets::view::trigger(s, p, fold.chevrons).shrink().min_w(0.0)));
+        out.push(hidden(openplan_pickers::presets::view::trigger(s, p, fold.chevrons).shrink().min_w(0.0)));
     } else {
         out.push(hidden(
-            opencode_pickers::view::model_trigger(
+            openplan_pickers::view::model_trigger(
                 s,
                 p,
                 model,
@@ -326,9 +326,9 @@ fn items_inner(
             .min_w(0.0),
         ));
         if effort_shows {
-            out.push(hidden(opencode_pickers::view::effort_trigger(s, p, &model.variant, fold.chevrons)));
+            out.push(hidden(openplan_pickers::view::effort_trigger(s, p, &model.variant, fold.chevrons)));
         }
-        if let Some(sp) = opencode_pickers::view::speed_trigger(s, p, fold.chevrons) {
+        if let Some(sp) = openplan_pickers::view::speed_trigger(s, p, fold.chevrons) {
             out.push(hidden(sp));
         }
     }
@@ -442,5 +442,5 @@ fn folds(
 }
 
 fn agent_icon(s: &App, p: &Pal, name: &str) -> El {
-    opencode_pickers::view::agent_icon(s, p, name)
+    openplan_pickers::view::agent_icon(s, p, name)
 }

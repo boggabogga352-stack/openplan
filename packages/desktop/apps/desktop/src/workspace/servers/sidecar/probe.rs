@@ -1,4 +1,4 @@
-//! Local OpenCode background service registration parsing, `/api/info` probing, and
+//! Local OpenPlan background service registration parsing, `/api/info` probing, and
 //! compatibility/replacement decisions (`packages/client/src/service-probe.ts`,
 //! `service-version.ts`).
 
@@ -65,7 +65,7 @@ pub(super) enum Decision {
 }
 
 /// Normalizes a local service URL to `<scheme>://<host>[:<port>]`, matching
-/// `opencode_kit::local_service::parse_service_json` (`0.0.0.0` / `localhost` -> `127.0.0.1`,
+/// `openplan_kit::local_service::parse_service_json` (`0.0.0.0` / `localhost` -> `127.0.0.1`,
 /// `[::]` -> `[::1]`).
 pub(super) fn normalize_origin(raw: &str) -> Option<String> {
     let mut parsed = url::Url::parse(raw.trim()).ok()?;
@@ -89,7 +89,7 @@ pub(super) fn normalize_origin(raw: &str) -> Option<String> {
 /// headers() (`packages/client/src/service-probe.ts:90-95`).
 pub(super) fn auth_header(password: Option<&str>) -> Option<String> {
     let pw = password.filter(|p| !p.is_empty())?;
-    let encoded = base64::engine::general_purpose::STANDARD.encode(format!("opencode:{pw}"));
+    let encoded = base64::engine::general_purpose::STANDARD.encode(format!("openplan:{pw}"));
     Some(format!("Basic {encoded}"))
 }
 
@@ -186,7 +186,7 @@ pub(super) enum ProbeOutcome {
     Service(Box<LocalService>),
     TimedOut,
     AuthRejected,
-    NonOpenCodeError,
+    NonOpenPlanError,
     Unavailable,
 }
 
@@ -220,7 +220,7 @@ pub(super) fn probe_result(info: &Info, agent: &mut ProbeAgent) -> ProbeOutcome 
         return ProbeOutcome::AuthRejected;
     }
     let invalid_body = || {
-        if status == 500 || status == 401 { ProbeOutcome::NonOpenCodeError } else { ProbeOutcome::Unavailable }
+        if status == 500 || status == 401 { ProbeOutcome::NonOpenPlanError } else { ProbeOutcome::Unavailable }
     };
     let Ok(bytes) = net_trust::read_body_bytes_limited(resp.body_mut(), 256 << 10) else {
         return invalid_body();

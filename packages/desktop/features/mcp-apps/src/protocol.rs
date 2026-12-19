@@ -4,10 +4,10 @@
 use std::rc::Rc;
 
 use base64::Engine as _;
-use opencode_kit::model::{ToolPayload, ToolStatus};
+use openplan_kit::model::{ToolPayload, ToolStatus};
 use serde_json::{Map, Value, json};
 
-/// Protocol version OpenCode speaks to MCP App views (extension stable spec).
+/// Protocol version OpenPlan speaks to MCP App views (extension stable spec).
 pub const MCP_APP_PROTOCOL: &str = "2026-01-26";
 /// Initial inline view height before the view reports `ui/notifications/size-changed`.
 pub const MCP_APP_INITIAL_HEIGHT: f32 = 160.0;
@@ -188,9 +188,9 @@ pub fn extract_views(name: &str, status: &ToolStatus, payload: &ToolPayload) -> 
         return Vec::new();
     }
     // `raw_metadata()` matches `ToolPayload::metadata()` for `mcpApp` and `toolCalls` while
-    // skipping re-attachment of spliced-out `output` / `opencode-kit.*` fields.
+    // skipping re-attachment of spliced-out `output` / `openplan-kit.*` fields.
     let Ok(Value::Object(mut meta)) =
-        opencode_kit::json::from_str::<Value>(&payload.raw_metadata())
+        openplan_kit::json::from_str::<Value>(&payload.raw_metadata())
     else {
         return Vec::new();
     };

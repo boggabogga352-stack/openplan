@@ -3,10 +3,10 @@
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-use opencode_code_view::ExpandMode;
-use opencode_feature_files::{self as files_feat, FilesHost, FilesPane, ReplyFileClick};
-use opencode_feature_review::{self as review_feat, Anchor, ChangeMode, ReviewPane};
-use opencode_kit::servers::ServerKey;
+use openplan_code_view::ExpandMode;
+use openplan_feature_files::{self as files_feat, FilesHost, FilesPane, ReplyFileClick};
+use openplan_feature_review::{self as review_feat, Anchor, ChangeMode, ReviewPane};
+use openplan_kit::servers::ServerKey;
 use rune::{Cx, El, KeyEvent, Tx, Waker};
 use rune_kit::diff::{DiffMode, FileDiff};
 use rustc_hash::FxHashSet;
@@ -124,7 +124,7 @@ pub(crate) struct WorkspaceCodeModule {
     pub(crate) files_view: fn(&App, &Pal, &str, &str, bool) -> El,
     pub(crate) diff_has_read_scope: fn(&App, &str, ChangeMode, bool) -> bool,
     pub(crate) diff_totals: fn(&App, &str) -> (usize, u32, u32),
-    pub(crate) diff_files: fn(&App, &str) -> Vec<opencode_plugin_spec::DiffFile>,
+    pub(crate) diff_files: fn(&App, &str) -> Vec<openplan_plugin_spec::DiffFile>,
     pub(crate) diff_source: fn(&App, &str) -> ChangeMode,
     pub(crate) diff_sources: fn(&App, &str) -> &'static [ChangeMode],
     pub(crate) diff_status: fn(&App, &str) -> &'static str,
@@ -263,12 +263,12 @@ pub(super) fn build() -> WorkspaceCodeModule {
         pose_chrome_stamp: pose::pose_chrome_stamp_impl,
         pose_narrow_owns: pose::narrow_owns_pose_impl,
         has_pending_work: |s| {
-            opencode_code_view::any_pending_docs()
+            openplan_code_view::any_pending_docs()
                 || super::super::pdf::has_pending_work(s)
                 || s.kernel.slots.try_tracked(&FILES).is_some_and(|t| rune::Tracked::untracked(t).has_pending_work_versioned(rune::Tracked::version(t)))
         },
         is_certifiable_quiet: |s| s.kernel.slots.try_tracked(&FILES).is_none_or(|t| rune::Tracked::untracked(t).is_certifiable_quiet(rune::Tracked::version(t))),
-        any_pending_docs: opencode_code_view::any_pending_docs,
+        any_pending_docs: openplan_code_view::any_pending_docs,
         tree_width_generation: files_feat::view::tree_width_generation,
         #[cfg(target_arch = "wasm32")]
         blur_files_find: blur_files_find_impl,
@@ -377,7 +377,7 @@ pub(super) fn build() -> WorkspaceCodeModule {
                 files.retain_reply_links(|id| kept.contains(id));
             }
         },
-        mr_sweep_syntax_pool: opencode_code_view::sweep_syntax_pool,
+        mr_sweep_syntax_pool: openplan_code_view::sweep_syntax_pool,
         mr_collect_candidates: memory_reclaim::keep::collect_candidates_impl,
         mr_stale_keys: memory_reclaim::keep::stale_slot_keys_impl,
         mr_review_sweep_plan: trim::review_sweep_plan_impl,
@@ -408,7 +408,7 @@ fn init_state_impl(
         s.kernel.slots.insert(&custom_diff::CUSTOM_DIFFS, custom_diff::CustomDiffStore::default());
     }
     if let Some(w) = waker {
-        opencode_code_view::register_syntax_waker(w.clone());
+        openplan_code_view::register_syntax_waker(w.clone());
         s.kernel.slots.get_mut(&FILES).set_waker(w.clone());
         s.kernel.slots.get_mut(&REVIEW).set_waker(w);
     }
@@ -494,7 +494,7 @@ fn perf_bytes_impl(s: &App) -> [usize; 8] {
         paths,
         md,
         slots.try_untracked(&REVIEW).map_or(0, ReviewPane::estimated_bytes),
-        opencode_code_view::syntax_pool_overhead_bytes(),
+        openplan_code_view::syntax_pool_overhead_bytes(),
         slots.try_untracked(&custom_diff::CUSTOM_DIFFS).map_or(0, custom_diff::CustomDiffStore::estimated_bytes),
         files_feat::tree_scroll_tls_bytes(),
     ]

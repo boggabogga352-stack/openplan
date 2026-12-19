@@ -3,22 +3,22 @@ title: "Hermes"
 description: "Usa i modelli di Console e Go da Hermes Agent."
 ---
 
-[Hermes Agent](https://hermes-agent.nousresearch.com) include i provider OpenCode per l'utilizzo a consumo e per Go. Sceglie l'API
-adatta a ogni modello a consumo o Go. I modelli di chat del piano Free richiedono OpenCode: da Hermes, le richieste a questi modelli restituiscono HTTP `403`.
+[Hermes Agent](https://hermes-agent.nousresearch.com) include i provider OpenPlan per l'utilizzo a consumo e per Go. Sceglie l'API
+adatta a ogni modello a consumo o Go. I modelli di chat del piano Free richiedono OpenPlan: da Hermes, le richieste a questi modelli restituiscono HTTP `403`.
 
 <Callout>
   La [Console CLI](/console/harnesses#console-cli) configura Hermes con un solo comando, incluse le policy, i server MCP,
-  le skill e le istruzioni dello spazio di lavoro. Esegui `npx @opencode/console setup hermes`. I passaggi seguenti lo configurano a mano.
+  le skill e le istruzioni dello spazio di lavoro. Esegui `npx @openplan/console setup hermes`. I passaggi seguenti lo configurano a mano.
 </Callout>
 
 | Provider       | Piano     | Variabile della chiave |
 | -------------- | --------- | ---------------------- |
-| `opencode-zen` | A consumo | `OPENCODE_ZEN_API_KEY` |
-| `opencode-go`  | Go        | `OPENCODE_GO_API_KEY`  |
+| `openplan-zen` | A consumo | `OPENPLAN_ZEN_API_KEY` |
+| `openplan-go`  | Go        | `OPENPLAN_GO_API_KEY`  |
 
 ## Configurazione
 
-Esegui la configurazione del modello e seleziona **OpenCode Zen** per il consumo o **OpenCode Go** per Go.
+Esegui la configurazione del modello e seleziona **OpenPlan Zen** per il consumo o **OpenPlan Go** per Go.
 
 ```bash
 hermes model
@@ -29,7 +29,7 @@ chiave in `~/.hermes/.env` e la selezione in `~/.hermes/config.yaml`.
 
 ```yaml title="~/.hermes/config.yaml"
 model:
-  provider: opencode-go
+  provider: openplan-go
   default: kimi-k3
 ```
 
@@ -41,7 +41,7 @@ Usa gli ID dei modelli della tabella [Console](/console/models#endpoints) o [Go]
 Cambia modello in una sessione con `/model`, oppure scegline uno per una singola esecuzione.
 
 ```bash
-hermes chat --provider opencode-zen --model claude-sonnet-5-5
+hermes chat --provider openplan-zen --model claude-sonnet-5-5
 ```
 
 ## Console MCP
@@ -49,15 +49,15 @@ hermes chat --provider opencode-zen --model claude-sonnet-5-5
 Aggiungi il server [Console MCP](/console/harnesses#console-mcp) con OAuth, poi accedi dal browser.
 
 ```bash
-hermes mcp add opencode-console --url https://opencode.ai/console/mcp --auth oauth
-hermes mcp login opencode-console
+hermes mcp add openplan-console --url https://openplan.ai/console/mcp --auth oauth
+hermes mcp login openplan-console
 ```
 
 Oppure aggiungilo a `~/.hermes/config.yaml` ed esegui `/reload-mcp` in una sessione.
 
 ```yaml title="~/.hermes/config.yaml"
 mcp_servers:
-  opencode-console:
-    url: https://opencode.ai/console/mcp
+  openplan-console:
+    url: https://openplan.ai/console/mcp
     auth: oauth
 ```

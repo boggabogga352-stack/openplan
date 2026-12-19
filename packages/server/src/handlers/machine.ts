@@ -1,23 +1,23 @@
 import { NodeHttpServerRequest } from "@effect/platform-node"
 import { type WebSocket, WebSocketServer } from "@effect/platform-node-shared/NodeWS"
-import { App } from "@opencode/core/app"
-import { Config } from "@opencode/core/config"
-import { Environment } from "@opencode/core/environment/index"
-import { EnvironmentPath } from "@opencode/core/environment/path"
-import { Environments } from "@opencode/core/environments"
-import { Flag } from "@opencode/core/flag"
-import { Location } from "@opencode/core/location"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { describeRefusal, NotSent } from "@opencode/core/machine/driver"
-import { Frames } from "@opencode/core/machine/frames"
-import { Identity } from "@opencode/core/machine/identity"
-import { Iroh } from "@opencode/core/machine/iroh"
-import { Join } from "@opencode/core/machine/join"
-import { Link } from "@opencode/core/machine/link"
-import { Machines } from "@opencode/core/machine/machines"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Workspace } from "@opencode/core/workspace"
-import { WorkspaceDriver } from "@opencode/core/workspace/driver"
+import { App } from "@openplan/core/app"
+import { Config } from "@openplan/core/config"
+import { Environment } from "@openplan/core/environment/index"
+import { EnvironmentPath } from "@openplan/core/environment/path"
+import { Environments } from "@openplan/core/environments"
+import { Flag } from "@openplan/core/flag"
+import { Location } from "@openplan/core/location"
+import { LocationServiceMap } from "@openplan/core/location-service-map"
+import { describeRefusal, NotSent } from "@openplan/core/machine/driver"
+import { Frames } from "@openplan/core/machine/frames"
+import { Identity } from "@openplan/core/machine/identity"
+import { Iroh } from "@openplan/core/machine/iroh"
+import { Join } from "@openplan/core/machine/join"
+import { Link } from "@openplan/core/machine/link"
+import { Machines } from "@openplan/core/machine/machines"
+import { AbsolutePath } from "@openplan/core/schema"
+import { Workspace } from "@openplan/core/workspace"
+import { WorkspaceDriver } from "@openplan/core/workspace/driver"
 import {
   ConflictError,
   FileNotFoundError,
@@ -26,16 +26,16 @@ import {
   MachineNotFoundError,
   ServiceUnavailableError,
   UnauthorizedError,
-} from "@opencode/protocol/errors"
+} from "@openplan/protocol/errors"
 import {
   isWebSocketUpgrade,
   MACHINE_FILE_READ_PATH,
   MACHINE_FILE_TICKET_QUERY,
-} from "@opencode/protocol/groups/machine"
-import type { Machine } from "@opencode/schema/machine"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Global } from "@opencode/util/global"
+} from "@openplan/protocol/groups/machine"
+import type { Machine } from "@openplan/schema/machine"
+import { makeGlobalNode } from "@openplan/util/effect/app-node"
+import { FSUtil } from "@openplan/util/fs-util"
+import { Global } from "@openplan/util/global"
 import { Clock, Context, Effect, Latch, Layer, Option, Schedule, Schema, Scope, Semaphore, Stream } from "effect"
 import { HttpMiddleware, type HttpServerRequest, HttpServerResponse } from "effect/http"
 import { HttpApiSchema } from "effect/http-api"
@@ -82,7 +82,7 @@ export const CLOSE = 1008
  * Only for tests, as `Link.Fixed` is: called with the endpoint's `ws` server when it is made, so a test can count its
  * clients and watch a socket from the home's side. Production never sets it.
  */
-export const Watch = Context.Reference<(sockets: WebSocketServer) => void>("@opencode/MachineLink/Watch", {
+export const Watch = Context.Reference<(sockets: WebSocketServer) => void>("@openplan/MachineLink/Watch", {
   defaultValue: () => () => {},
 })
 
@@ -127,7 +127,7 @@ export namespace MachinesFlag {
     readonly relays?: Effect.Effect<ReadonlyArray<string> | false | undefined>
   }
 
-  export class Service extends Context.Service<Service, Interface>()("@opencode/MachineLink/MachinesFlag") {}
+  export class Service extends Context.Service<Service, Interface>()("@openplan/MachineLink/MachinesFlag") {}
 
   export const node = makeGlobalNode({
     service: Service,
@@ -680,7 +680,7 @@ export const makeMachine = Effect.gen(function* () {
       }
       yield* ensureJoinFits(payload.reach)
       // Explicit URLs come first (direct LAN/tunnel/wss) with Iroh appended; roaming laptops don't hang on stale LAN
-      // URLs because opencode-worker's dial() opens all candidates concurrently in FuturesUnordered.
+      // URLs because openplan-worker's dial() opens all candidates concurrently in FuturesUnordered.
       const bound = yield* iroh
       const reach = Option.isSome(bound)
         ? [...payload.reach, { type: "iroh" as const, ...(bound.value.relays ? { relays: bound.value.relays } : {}) }]

@@ -1,7 +1,7 @@
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
-use opencode_kit::model::{self, Message, Transcript};
+use openplan_kit::model::{self, Message, Transcript};
 
 use super::TimelineHost;
 use super::group_hash::BaseStamp;
@@ -17,7 +17,7 @@ pub(super) fn notice_at(t: &Transcript, j: u32) -> Option<&model::Notice> {
 }
 
 mod ops {
-    use opencode_kit::model::ModelRef;
+    use openplan_kit::model::ModelRef;
 
     use crate::TimelineHost;
     use crate::disclosure::Disclosures;

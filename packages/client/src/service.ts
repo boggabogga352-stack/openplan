@@ -1,4 +1,4 @@
-/** Connection details for a local OpenCode service. */
+/** Connection details for a local OpenPlan service. */
 export type Endpoint = {
   /** Base URL of the service. */
   readonly url: string
@@ -13,7 +13,7 @@ export type Endpoint = {
   }
 }
 
-/** Options used to discover the local OpenCode service. */
+/** Options used to discover the local OpenPlan service. */
 export type DiscoverOptions = {
   /** Absolute registration file path. Defaults to the XDG state directory. */
   readonly file?: string
@@ -24,9 +24,9 @@ export type DiscoverOptions = {
 /** Reason ensuring the service requires a new process. */
 export type EnsureReason = "missing" | "version-mismatch"
 
-/** Options used to ensure the local OpenCode service is running. */
+/** Options used to ensure the local OpenPlan service is running. */
 export type EnsureOptions = DiscoverOptions & {
-  /** Service command and arguments. Defaults to `opencode serve --service`. */
+  /** Service command and arguments. Defaults to `openplan serve --service`. */
   readonly command?: ReadonlyArray<string>
   /** Environment variables added to the inherited service process environment. */
   readonly env?: Readonly<Record<string, string>>
@@ -40,7 +40,7 @@ export const shutdownDeadline = 10_000
 /** Milliseconds a service then takes to flush its logs before it exits. */
 export const shutdownLogFlush = 1_500
 
-/** Options used to stop the local OpenCode service. */
+/** Options used to stop the local OpenPlan service. */
 export type StopOptions = {
   /** Absolute registration file path. Defaults to the XDG state directory. */
   readonly file?: string
@@ -52,7 +52,7 @@ export type StopOptions = {
 export type Info = {
   /** Unique service instance identifier. */
   readonly id?: string
-  /** OpenCode version served by the process. */
+  /** OpenPlan version served by the process. */
   readonly version?: string
   /** Base URL advertised by the service. */
   readonly url: string

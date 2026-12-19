@@ -1,4 +1,4 @@
-//! Headless preview scenes and shared fixture error builders for the OpenCode Go usage-limit &
+//! Headless preview scenes and shared fixture error builders for the OpenPlan Go usage-limit &
 //! subscription-standing tray.
 
 use serde_json::{Value, json};
@@ -7,8 +7,8 @@ use crate::{App, Route};
 
 use super::GO_LIMIT;
 
-const GO_ACCESS_MSG: &str = "An active OpenCode Go subscription is required.";
-const GO_CONSOLE_URL: &str = "https://opencode.ai/console/wrk_go";
+const GO_ACCESS_MSG: &str = "An active OpenPlan Go subscription is required.";
+const GO_CONSOLE_URL: &str = "https://openplan.ai/console/wrk_go";
 
 fn go_action(kind: &str, path: &str) -> Value {
     json!({ "kind": kind, "url": format!("{GO_CONSOLE_URL}{path}") })
@@ -48,7 +48,7 @@ pub(crate) fn go_limit_error(
     }
     let body = json!({
         "type": "error",
-        "error": { "type": "GoUsageLimitError", "message": "OpenCode Go usage limit reached" },
+        "error": { "type": "GoUsageLimitError", "message": "OpenPlan Go usage limit reached" },
         "metadata": meta,
     })
     .to_string();
@@ -68,34 +68,34 @@ fn seed_scene(s: &mut App, error: Value) {
 rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
     ("go-limit", |s| {
         let body = json!({ "metadata": { "workspace": "wrk_go", "limitName": "5 hour" } }).to_string();
-        seed_scene(s, json!({ "type": "provider.go-limit", "message": "OpenCode Go 5 hour usage limit reached.", "status": 429, "retryAfterMs": 3_600_000, "response": { "body": body } }));
+        seed_scene(s, json!({ "type": "provider.go-limit", "message": "OpenPlan Go 5 hour usage limit reached.", "status": 429, "retryAfterMs": 3_600_000, "response": { "body": body } }));
     }),
     ("go-notices-ended", |s| seed_scene(s, go_access_error("ended", None, None, ("renew", "/go?comeback=1")))),
-    ("go-notices-limit", |s| seed_scene(s, go_limit_error("5 hour", "OpenCode Go 5 hour usage limit reached.", Some(("extra_usage", "/go?use_balance=1")), Some(("upgrade", "/go?upgrade=1"))))),
+    ("go-notices-limit", |s| seed_scene(s, go_limit_error("5 hour", "OpenPlan Go 5 hour usage limit reached.", Some(("extra_usage", "/go?use_balance=1")), Some(("upgrade", "/go?upgrade=1"))))),
     ("go-notices-lapsed", |s| seed_scene(s, go_access_error("lapsed", None, None, ("pay", "/go?pay=next-month")))),
-    ("go-notices-member", |s| seed_scene(s, go_limit_error("monthly", "OpenCode Go monthly usage limit reached.", None, None))),
+    ("go-notices-member", |s| seed_scene(s, go_limit_error("monthly", "OpenPlan Go monthly usage limit reached.", None, None))),
     ("go-notices-balance", |s| {
         let body = json!({
             "type": "error",
-            "error": { "type": "CreditsError", "message": "Your OpenCode Go limit is used up." },
+            "error": { "type": "CreditsError", "message": "Your OpenPlan Go limit is used up." },
             "metadata": { "workspace": "wrk_go", "source": "go_balance", "action": go_action("add_balance", "/billing?credits=1") },
         })
         .to_string();
-        seed_scene(s, json!({ "type": "provider.quota", "message": "Your OpenCode Go limit is used up.", "status": 402, "response": { "body": body } }));
+        seed_scene(s, json!({ "type": "provider.quota", "message": "Your OpenPlan Go limit is used up.", "status": 402, "response": { "body": body } }));
     }),
     ("go-notices-active", |s| {
         let body = json!({
             "type": "error",
             "error": {
                 "type": "FreeLimitGoActiveError",
-                "message": "Free usage limit reached. This workspace has OpenCode Go: switch to an OpenCode Go model to keep going.",
+                "message": "Free usage limit reached. This workspace has OpenPlan Go: switch to an OpenPlan Go model to keep going.",
             },
             "metadata": { "workspace": "wrk_go", "reason": "go_active" },
         })
         .to_string();
         seed_scene(s, json!({
             "type": "provider.go-active",
-            "message": "OpenCode Go is active. Switch to an OpenCode Go model to keep going.",
+            "message": "OpenPlan Go is active. Switch to an OpenPlan Go model to keep going.",
             "status": 429,
             "response": { "body": body },
         }));

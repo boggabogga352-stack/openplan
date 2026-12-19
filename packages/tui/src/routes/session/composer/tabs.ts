@@ -1,6 +1,6 @@
 import { createEffect, createMemo, on, untrack } from "solid-js"
 import { createStore } from "solid-js/store"
-import type { Plugin } from "@opencode/plugin/tui"
+import type { Plugin } from "@openplan/plugin/tui"
 import type { ComposerTab } from "./context"
 import { listedJobs, ownedJobs } from "../../../util/session"
 

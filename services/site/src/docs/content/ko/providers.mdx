@@ -1,9 +1,9 @@
 ---
 title: "제공자"
-description: "OpenCode를 OpenCode Go, ChatGPT, Google AI Ultra 요금제, Amazon Bedrock, Google Vertex, GitHub Copilot, Ollama 같은 모델 제공자에 연결하거나 커스텀 제공자를 추가하세요."
+description: "OpenPlan를 OpenPlan Go, ChatGPT, Google AI Ultra 요금제, Amazon Bedrock, Google Vertex, GitHub Copilot, Ollama 같은 모델 제공자에 연결하거나 커스텀 제공자를 추가하세요."
 ---
 
-OpenCode에는 [models.dev](https://models.dev)의 제공자 및 모델 카탈로그가 포함되어 있습니다. 대부분의 제공자를
+OpenPlan에는 [models.dev](https://models.dev)의 제공자 및 모델 카탈로그가 포함되어 있습니다. 대부분의 제공자를
 사용하려면 먼저 계정을 연결한 다음 모델을 선택하세요.
 
 ## 설정
@@ -17,12 +17,12 @@ OpenCode에는 [models.dev](https://models.dev)의 제공자 및 모델 카탈�
 
 ## Go
 
-[OpenCode Go](/console/go)는 OpenCode 팀이 테스트한 코딩 모델을 이용할 수 있는 구독 요금제입니다. 필요할 때만 구독하면 됩니다.
-[Console](https://opencode.ai/console)에서 구독한 다음 **OpenCode** 계정을 연결하세요.
+[OpenPlan Go](/console/go)는 OpenPlan 팀이 테스트한 코딩 모델을 이용할 수 있는 구독 요금제입니다. 필요할 때만 구독하면 됩니다.
+[Console](https://openplan.ai/console)에서 구독한 다음 **OpenPlan** 계정을 연결하세요.
 
 ```text
 /connect
-# Select OpenCode, then sign in with your OpenCode account.
+# Select OpenPlan, then sign in with your OpenPlan account.
 /models
 ```
 
@@ -39,21 +39,21 @@ OpenAI API 키 대신 ChatGPT Plus 또는 Pro 요금제를 사용할 수 있습�
 ```
 
 ### 컨텍스트 한도
-ChatGPT 또는 레거시 Codex 로그인을 사용하면 OpenCode는 Codex의 기본 입력 한도를 따릅니다. Astra와 GPT-6.1 이전 모델은
+ChatGPT 또는 레거시 Codex 로그인을 사용하면 OpenPlan는 Codex의 기본 입력 한도를 따릅니다. Astra와 GPT-6.1 이전 모델은
 272,000 토큰이고, 그 밖의 GPT-6.1 이상 모델은 500,000 토큰입니다.
 
 OpenAI API 키를 직접 사용할 때도 GPT-6.1 이상의 Sol 및 Terra 모델에는 Codex와 같은 500,000 토큰 입력 윈도가 적용됩니다.
 272,000 토큰을 넘는 입력에는 OpenAI의 긴 컨텍스트 API 요금이 그대로 적용됩니다.
 
-그 밖의 GPT API 모델과 Zen, OpenRouter 같은 제공자에서는 OpenCode가 제공자 카탈로그의 가격이 처음 오르는 컨텍스트
+그 밖의 GPT API 모델과 Zen, OpenRouter 같은 제공자에서는 OpenPlan가 제공자 카탈로그의 가격이 처음 오르는 컨텍스트
 길이에서 입력을 제한합니다. GPT-4.1처럼 기록된 가격 인상이 없는 모델은 카탈로그 한도를 그대로 유지합니다. 자동 압축은
 다음 단계를 위한 여유를 남기도록 입력 한도에 도달하기 전에 시작됩니다.
 
 제공자 전체에서 이 제한을 해제하려면 설정에서 한도를 적용하는 플러그인을 비활성화하세요. `-` 접두사를 붙이면 해당 내장
 플러그인만 꺼지고 다른 플러그인은 그대로 활성화됩니다.
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "plugins": ["-opencode.provider.openai-context-caps"],
+  "plugins": ["-openplan.provider.openai-context-caps"],
 }
 ```
 
@@ -79,7 +79,7 @@ claude auth login
 
 ## Google
 
-OpenCode는 Google AI Ultra 요금제 또는 Gemini API 키로 Google의 Gemini 모델을 지원합니다. `/connect`를 실행하고
+OpenPlan는 Google AI Ultra 요금제 또는 Gemini API 키로 Google의 Gemini 모델을 지원합니다. `/connect`를 실행하고
 Google AI Ultra plan을 선택한 뒤 Sign in with Google (AI Ultra)를 고르거나, Gemini API key를 선택하고
 [Google AI Studio](https://aistudio.google.com/apikey)의 키를 붙여 넣으세요.
 
@@ -94,14 +94,14 @@ Gemini API 키를 사용하세요. 다른 앱에서 요금제를 사용하는 �
 API가 아직 카탈로그에 없는 제공자를 추가하세요. 다음 OpenAI 호환 예제는 자격 증명, 런타임 패키지, 엔드포인트, 첫
 모델을 함께 정의합니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "acme": {
       "name": "Acme",
       "env": ["ACME_API_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -124,19 +124,19 @@ API가 아직 카탈로그에 없는 제공자를 추가하세요. 다음 OpenAI
 | `package` | 런타임 제공자 패키지. |
 | `canonical` | 이 제공자가 카탈로그 기본값을 상속할 내장 제공자 ID. |
 | `compatibility` | 이 제공자의 모든 모델에 공통으로 적용되는 API별 동작 설정. [호환성](/models#compatibility)을 참고하세요. |
-| `settings` | 타입이 지정된 OpenCode 설정과 런타임 패키지에 전달하는 JSON 옵션. |
+| `settings` | 타입이 지정된 OpenPlan 설정과 런타임 패키지에 전달하는 JSON 옵션. |
 | `headers` | 요청에 추가하는 HTTP 헤더. 값은 문자열입니다. |
 | `body` | 요청 본문에 병합하는 JSON 필드. |
-| `models` | 추가하거나 재정의할 모델. OpenCode 모델 ID를 키로 사용합니다. |
+| `models` | 추가하거나 재정의할 모델. OpenPlan 모델 ID를 키로 사용합니다. |
 
 ## 엔드포인트
 
 `settings.baseURL`을 재정의하면 카탈로그에 있는 제공자로 향하는 요청을 프록시나 호환 엔드포인트로 보낼 수 있습니다. 기존 패키지, 모델, 연결은
 그대로 적용됩니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "anthropic": {
       "settings": {
@@ -153,9 +153,9 @@ API가 아직 카탈로그에 없는 제공자를 추가하세요. 다음 OpenAI
 
 추가 HTTP 헤더에는 `headers`를, 모든 요청 본문에 병합할 JSON 필드에는 `body`를 사용하세요.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "headers": {
@@ -163,7 +163,7 @@ API가 아직 카탈로그에 없는 제공자를 추가하세요. 다음 OpenAI
       },
       "body": {
         "metadata": {
-          "application": "opencode",
+          "application": "openplan",
         },
       },
     },
@@ -173,9 +173,9 @@ API가 아직 카탈로그에 없는 제공자를 추가하세요. 다음 OpenAI
 
 제공자 트래픽의 일부만 재정의해야 하면 두 필드를 모델이나 변형에 설정할 수도 있습니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "models": {
@@ -202,9 +202,9 @@ HTTP 요청에서는 응답 헤더를 받기까지 최대 5분, Gemini와 DeepSe
 시점부터 응답이 끝날 때까지 전체 시간을 제한합니다. 기본값은 없습니다. 이 설정은 개별 모델이나 변형이 아니라 제공자
 전체에 적용됩니다. WebSocket에서는 `chunkTimeout`이 프레임 사이의 대기 시간을 제한하며 기본값은 30분입니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "anthropic": {
       "settings": {
@@ -216,7 +216,7 @@ HTTP 요청에서는 응답 헤더를 받기까지 최대 5분, Gemini와 DeepSe
 }
 ```
 
-두 한도 중 하나를 넘으면 전송 오류가 발생합니다. OpenCode는 시간이 초과된 요청을 최대 세 번 재시도합니다.
+두 한도 중 하나를 넘으면 전송 오류가 발생합니다. OpenPlan는 시간이 초과된 요청을 최대 세 번 재시도합니다.
 
 ## 요청 인코딩
 
@@ -226,9 +226,9 @@ HTTP 요청에서는 응답 헤더를 받기까지 최대 5분, Gemini와 DeepSe
 기본으로 사용하되, 사용자 지정 `baseURL`이 설정된 경우는 제외합니다. API 키 인증에서는 압축하지 않은 JSON을 보냅니다.
 WebSocket 메시지에는 이 설정이 적용되지 않습니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "encoding": "none" },
@@ -242,12 +242,12 @@ WebSocket 메시지에는 이 설정이 적용되지 않습니다.
 `package` 필드는 제공자와 통신하는 런타임을 선택합니다. OpenAI 요청 형식을 구현한 API에는 호환 런타임을
 사용하세요.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "acme": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -261,38 +261,38 @@ WebSocket 메시지에는 이 설정이 적용되지 않습니다.
 
 다음과 같은 기본 제공 패키지를 사용할 수 있습니다.
 
-- `@opencode/ai/providers/openai`
-- `@opencode/ai/providers/openai/chat`
-- `@opencode/ai/providers/openai/responses`
-- `@opencode/ai/providers/openai-compatible`
-- `@opencode/ai/providers/openai-compatible/responses`
-- `@opencode/ai/providers/anthropic`
-- `@opencode/ai/providers/anthropic-compatible`
-- `@opencode/ai/providers/google`
-- `@opencode/ai/providers/google-vertex`
-- `@opencode/ai/providers/google-vertex/gemini`
-- `@opencode/ai/providers/google-vertex/chat`
-- `@opencode/ai/providers/google-vertex/responses`
-- `@opencode/ai/providers/google-vertex/messages`
-- `@opencode/ai/providers/azure`
-- `@opencode/ai/providers/azure/chat`
-- `@opencode/ai/providers/azure/responses`
-- `@opencode/ai/providers/amazon-bedrock`
-- `@opencode/ai/providers/amazon-bedrock/mantle`
-- `@opencode/ai/providers/amazon-bedrock/mantle/chat`
-- `@opencode/ai/providers/amazon-bedrock/mantle/messages`
-- `@opencode/ai/providers/amazon-bedrock/mantle/responses`
-- `@opencode/ai/providers/openrouter`
-- `@opencode/ai/providers/xai`
+- `@openplan/ai/providers/openai`
+- `@openplan/ai/providers/openai/chat`
+- `@openplan/ai/providers/openai/responses`
+- `@openplan/ai/providers/openai-compatible`
+- `@openplan/ai/providers/openai-compatible/responses`
+- `@openplan/ai/providers/anthropic`
+- `@openplan/ai/providers/anthropic-compatible`
+- `@openplan/ai/providers/google`
+- `@openplan/ai/providers/google-vertex`
+- `@openplan/ai/providers/google-vertex/gemini`
+- `@openplan/ai/providers/google-vertex/chat`
+- `@openplan/ai/providers/google-vertex/responses`
+- `@openplan/ai/providers/google-vertex/messages`
+- `@openplan/ai/providers/azure`
+- `@openplan/ai/providers/azure/chat`
+- `@openplan/ai/providers/azure/responses`
+- `@openplan/ai/providers/amazon-bedrock`
+- `@openplan/ai/providers/amazon-bedrock/mantle`
+- `@openplan/ai/providers/amazon-bedrock/mantle/chat`
+- `@openplan/ai/providers/amazon-bedrock/mantle/messages`
+- `@openplan/ai/providers/amazon-bedrock/mantle/responses`
+- `@openplan/ai/providers/openrouter`
+- `@openplan/ai/providers/xai`
 
-`@acme/opencode-provider` 같은 npm 패키지나 로컬 패키지의 절대 `file://` URL을 사용할 수도 있습니다.
+`@acme/openplan-provider` 같은 npm 패키지나 로컬 패키지의 절대 `file://` URL을 사용할 수도 있습니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "acme": {
-      "package": "@acme/opencode-provider",
+      "package": "@acme/openplan-provider",
       "models": { "acme-coder": {} },
     },
   },
@@ -301,12 +301,12 @@ WebSocket 메시지에는 이 설정이 적용되지 않습니다.
 
 ## 모델
 
-제공자의 `models` 맵에서 모델을 추가하거나 재정의하세요. 맵 키는 OpenCode가 사용하는 모델 ID이며, `modelID`는
+제공자의 `models` 맵에서 모델을 추가하거나 재정의하세요. 맵 키는 OpenPlan가 사용하는 모델 ID이며, `modelID`는
 제공자에게 보내는 ID를 바꿉니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "openai/coding",
   "providers": {
     "openai": {
@@ -328,9 +328,9 @@ WebSocket 메시지에는 이 설정이 적용되지 않습니다.
 | `family` | 관련 모델을 묶는 모델 패밀리. |
 | `type` | 모델의 출력 유형. `chat`, `decision`, `image`, `video`, `realtime`, `embedding`, `transcription` 중 하나입니다. 기본값은 `chat`이며 세션에서 선택할 수 있는 모델은 채팅 모델뿐입니다. 음성으로 응답하는 실시간 모델은 음성 기능에서 선택할 수 있지만 `disabled: true`로 설정하면 목록에서 빠집니다. |
 | `releaseDate` | `YYYY-MM-DD` 또는 `YYYY-MM` 형식의 출시일. |
-| `package` | 이 모델의 런타임 재정의. 전사 모델은 `@opencode/ai/protocols/openai-transcription` 같은 전사 프로토콜을 지정하고, 실시간 모델은 음성 세션이 자체 API로 시작되므로 지정하지 않습니다. |
+| `package` | 이 모델의 런타임 재정의. 전사 모델은 `@openplan/ai/protocols/openai-transcription` 같은 전사 프로토콜을 지정하고, 실시간 모델은 음성 세션이 자체 API로 시작되므로 지정하지 않습니다. |
 | `realtime` | 커스텀 게이트웨이 또는 로컬 실시간 모델의 음성 프로토콜(`openai-realtime`, `openai-live`, `xai-realtime`, `gemini-live` 중 하나), 선택적으로 지원하는 `transports`(`webrtc`, `websocket`), 선택적 WebSocket `auth` 모드(`ephemeral`, `none`, `direct` 중 하나). |
-| `settings` | 모델별 OpenCode 설정과 패키지별 JSON 설정. |
+| `settings` | 모델별 OpenPlan 설정과 패키지별 JSON 설정. |
 | `headers` | 추가 문자열 요청 헤더. |
 | `body` | 추가 JSON 요청 본문 필드. |
 | `capabilities` | 도구 지원, 허용되는 입력 및 출력 미디어 유형, temperature 지원, 추론 제어. |
@@ -348,9 +348,9 @@ Azure의 표준 카탈로그 엔드포인트는 자격 증명 외에 리소스 �
 다음 API 키를 연결하거나 [제공자 계정](/cli/providers)에 설명된 대로 Azure CLI의 Microsoft Entra ID 세션을
 사용하세요.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "azure": {
       "settings": {
@@ -389,12 +389,12 @@ az login --tenant TENANT_ID
 az account set --subscription NAME_OR_ID
 ```
 
-구성 대신 `AZURE_RESOURCE_NAME`이 OpenCode 서버에 리소스 이름을 제공합니다. 이전
+구성 대신 `AZURE_RESOURCE_NAME`이 OpenPlan 서버에 리소스 이름을 제공합니다. 이전
 `AZURE_COGNITIVE_SERVICES_RESOURCE_NAME` 변수도 동작합니다.
 
 ### 배포
 
-Azure는 배포를 통해서만 모델을 제공하므로 OpenCode는 리소스의 배포를 나열하고 Azure 카탈로그 전체 대신 이를 표시합니다. 목록은 시작 후, 연결 후, 계정 전환 후에 백그라운드에서 로드됩니다. 나중에 추가한 배포를 반영하려면 OpenCode를 다시 시작하거나 다시 연결하세요.
+Azure는 배포를 통해서만 모델을 제공하므로 OpenPlan는 리소스의 배포를 나열하고 Azure 카탈로그 전체 대신 이를 표시합니다. 목록은 시작 후, 연결 후, 계정 전환 후에 백그라운드에서 로드됩니다. 나중에 추가한 배포를 반영하려면 OpenPlan를 다시 시작하거나 다시 연결하세요.
 
 - 연결에 대한 목록이 로드되기 전이거나 로드에 실패하면 카탈로그 전체를 사용할 수 있습니다.
 - 같은 연결에서 목록을 다시 불러오지 못하면 마지막으로 완전히 불러온 목록을 유지합니다.
@@ -405,18 +405,18 @@ Azure는 배포를 통해서만 모델을 제공하므로 OpenCode는 리소스�
 `azure/gpt-production`입니다. `gpt-6-luna`처럼 모델 이름을 딴 배포는 카탈로그 ID를 유지합니다. 이 ID는 다른
 배포가 추가되거나 제거되어도 안정적으로 유지됩니다.
 
-OpenCode는 각 배포가 제공하는 모델을 기준으로 카탈로그와 대조합니다. Azure가 모델 이름을 다르게 표기한다면(예: GPT-4 Turbo의 `gpt-4`) 배포 이름으로 대조합니다. `gpt-6.1-sol`이라는 배포가 실제로 `gpt-6-luna`를 제공하는 것처럼, 배포 이름이 실제 모델과 다르면 실제 모델의 이름, 한도, 비용이 표시됩니다.
+OpenPlan는 각 배포가 제공하는 모델을 기준으로 카탈로그와 대조합니다. Azure가 모델 이름을 다르게 표기한다면(예: GPT-4 Turbo의 `gpt-4`) 배포 이름으로 대조합니다. `gpt-6.1-sol`이라는 배포가 실제로 `gpt-6-luna`를 제공하는 것처럼, 배포 이름이 실제 모델과 다르면 실제 모델의 이름, 한도, 비용이 표시됩니다.
 
-Azure CLI를 사용하면 OpenCode는 Azure 관리 API에서 배포 목록을 가져옵니다. 이 API에는 리소스 읽기 권한이 필요합니다.
+Azure CLI를 사용하면 OpenPlan는 Azure 관리 API에서 배포 목록을 가져옵니다. 이 API에는 리소스 읽기 권한이 필요합니다.
 관리 API 호출에 실패했거나 API 키로 인증한 경우에는 리소스의 기존 배포 목록 API를 사용합니다. 목록을 공개하기 전에
 모든 페이지를 읽습니다. 사용자 지정 `settings.baseURL`을 설정하면 카탈로그가 그대로 유지됩니다.
 
 파인튜닝 모델처럼 모델이 카탈로그에 없거나 모델 ID를 배포에 직접 매핑하려면 배포를 명시적으로 구성하세요.
-OpenCode는 그런 배포의 이름을 경고로 기록합니다. 명시적으로 구성한 모델은 항상 유지됩니다.
+OpenPlan는 그런 배포의 이름을 경고로 기록합니다. 명시적으로 구성한 모델은 항상 유지됩니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "azure": {
       "models": {
@@ -434,7 +434,7 @@ OpenCode는 그런 배포의 이름을 경고로 기록합니다. 명시적으�
 모든 사용자에게 Azure를 설정하려면 관리형 구성으로 리소스 이름을 제공하세요([배포](/enterprise#deploy) 참고).
 그러면 각 사용자가 `/connect`에서 **Microsoft Entra ID (Azure CLI)** 또는 API 키로 Azure를 연결합니다.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "providers": {
     "azure": { "settings": { "resourceName": "contoso-ai" } },
@@ -456,7 +456,7 @@ Azure 리소스에서 사용자에게 다음 역할 중 하나를 부여하세�
 선택 사항입니다. `azure`에 [ID](/enterprise#company-sign-in)를 지정하면 요청은 키나 Azure CLI 연결 대신
 해당 ID의 토큰을 전송합니다. 예를 들어 사용자가 Azure CLI를 설치하지 않고 Entra ID로 로그인하도록 할 수 있습니다.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "identities": {
     "contoso": {
@@ -482,11 +482,11 @@ Microsoft Entra admin center에서 다음을 진행하세요.
 2. **API permissions**에서 **Azure Cognitive Services**의 위임된 `user_impersonation` 권한을 추가하고
    관리자 동의를 부여하세요.
 3. `issuer`에는 `common`이나 `organizations`가 아닌 테넌트 ID를 사용하세요.
-   OpenCode는 토큰이 해당 issuer에서 발급되었는지 확인합니다.
+   OpenPlan는 토큰이 해당 issuer에서 발급되었는지 확인합니다.
 
 사용자에게는 여전히 [위의 역할](#azure-for-organizations)이 필요합니다. `az` 로그인도 `command` ID로
-사용할 수 있습니다. `--query`는 출력을 OpenCode가 읽는 `token`과 `expires_at` 형식으로 바꿉니다. 이 옵션이
-없으면 OpenCode가 토큰을 찾지 못합니다.
+사용할 수 있습니다. `--query`는 출력을 OpenPlan가 읽는 `token`과 `expires_at` 형식으로 바꿉니다. 이 옵션이
+없으면 OpenPlan가 토큰을 찾지 못합니다.
 
 ```jsonc
 {
@@ -513,9 +513,9 @@ Microsoft Entra admin center에서 다음을 진행하세요.
 }
 ```
 
-- ID를 사용하면 OpenCode는 배포 목록을 가져오지 않습니다. Azure 카탈로그가 표시되며 각 모델은 같은 이름의
+- ID를 사용하면 OpenPlan는 배포 목록을 가져오지 않습니다. Azure 카탈로그가 표시되며 각 모델은 같은 이름의
   배포를 사용합니다. 다른 배포는 `models` 아래에서 매핑하세요([배포](#deployments) 참고).
-- 테스트 완료: OpenCode 테스트는 Azure CLI 연결이 저장되어 있어도 API 키 없이 ID의 토큰이 Azure OpenAI의
+- 테스트 완료: OpenPlan 테스트는 Azure CLI 연결이 저장되어 있어도 API 키 없이 ID의 토큰이 Azure OpenAI의
   Responses 및 Chat Completions API와 Foundry의 Claude에 전달되는지 확인합니다.
 - 아직 테스트하지 않음: 위의 Entra 앱 등록과 `az` 명령어는 실제 Azure에서 아직 테스트하지 않았습니다.
   Foundry의 Claude가 `https://cognitiveservices.azure.com/.default`용 토큰을 받는지도 확인하지 않았습니다.
@@ -524,7 +524,7 @@ Microsoft Entra admin center에서 다음을 진행하세요.
 ## Bedrock
 
 Amazon Bedrock은 AWS 기본 자격 증명 체인을 사용합니다. 이름을 지정한 AWS 프로필을 사용하는 것이 가장 간단하고
-지속적으로 사용할 수 있는 방법입니다. OpenCode는 액세스 키 환경 변수, 웹 ID, 컨테이너 자격 증명도 인식합니다.
+지속적으로 사용할 수 있는 방법입니다. OpenPlan는 액세스 키 환경 변수, 웹 ID, 컨테이너 자격 증명도 인식합니다.
 
 ```bash
 aws configure sso --profile work
@@ -534,9 +534,9 @@ aws sso login --profile work
 제공자 설정에서 프로필과 리전을 선택하세요. `profile`, `AWS_PROFILE`, `AWS_ACCESS_KEY_ID`, 웹 ID 토큰 파일,
 컨테이너 자격 증명 URI 중 하나가 설정되면 제공자가 활성화됩니다. 리전만 설정해서는 활성화되지 않습니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "amazon-bedrock": {
       "settings": {
@@ -548,12 +548,12 @@ aws sso login --profile work
 }
 ```
 
-명시적 리전이 없으면 OpenCode는 `AWS_REGION`, `AWS_DEFAULT_REGION`, `us-east-1` 순서로 사용합니다. 프라이빗
+명시적 리전이 없으면 OpenPlan는 `AWS_REGION`, `AWS_DEFAULT_REGION`, `us-east-1` 순서로 사용합니다. 프라이빗
 또는 VPC 엔드포인트에는 같은 프로필과 리전을 유지한 채 `baseURL`을 설정하세요.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "amazon-bedrock": {
       "settings": {
@@ -566,7 +566,7 @@ aws sso login --profile work
 }
 ```
 
-Bedrock API 키는 `AWS_BEARER_TOKEN_BEDROCK`을 사용합니다. 다른 AWS 변수는 SigV4에 쓰이며 OpenCode API 키
+Bedrock API 키는 `AWS_BEARER_TOKEN_BEDROCK`을 사용합니다. 다른 AWS 변수는 SigV4에 쓰이며 OpenPlan API 키
 계정으로 저장되지 않습니다.
 
 ## Vertex
@@ -578,9 +578,9 @@ ADC를 만들고 제공자 설정에서 프로젝트와 위치를 설정하세�
 gcloud auth application-default login
 ```
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "google-vertex": {
       "settings": {
@@ -592,12 +592,12 @@ gcloud auth application-default login
 }
 ```
 
-OpenCode는 `GOOGLE_VERTEX_PROJECT`, `GOOGLE_CLOUD_PROJECT`, `GCP_PROJECT`, `GCLOUD_PROJECT` 순서로 프로젝트도
+OpenPlan는 `GOOGLE_VERTEX_PROJECT`, `GOOGLE_CLOUD_PROJECT`, `GCP_PROJECT`, `GCLOUD_PROJECT` 순서로 프로젝트도
 확인합니다. 위치는 `GOOGLE_VERTEX_LOCATION`, `GOOGLE_CLOUD_LOCATION`, `VERTEX_LOCATION`에서 확인하며 기본값은
 가장 많은 모델을 제공하는 `global`입니다.
 
 ```bash
-GOOGLE_CLOUD_PROJECT=my-project GOOGLE_VERTEX_LOCATION=europe-west4 opencode --standalone
+GOOGLE_CLOUD_PROJECT=my-project GOOGLE_VERTEX_LOCATION=europe-west4 openplan --standalone
 ```
 
 서비스 계정도 ADC를 통해 인증합니다. `GOOGLE_APPLICATION_CREDENTIALS`에 서비스 계정 JSON 파일의 경로를 지정하고,
@@ -606,7 +606,7 @@ GOOGLE_CLOUD_PROJECT=my-project GOOGLE_VERTEX_LOCATION=europe-west4 opencode --s
 ```bash
 GOOGLE_APPLICATION_CREDENTIALS=/secure/vertex.json \
 GOOGLE_CLOUD_PROJECT=my-project \
-opencode --standalone
+openplan --standalone
 ```
 
 Gemini, Anthropic, OpenAI 호환 Vertex 카탈로그 모델에는 단일 `google-vertex` 제공자 ID를 사용하세요. 이전
@@ -617,7 +617,7 @@ Gemini, Anthropic, OpenAI 호환 Vertex 카탈로그 모델에는 단일 `google
 모든 사용자에게 Vertex를 설정하려면 관리형 구성으로 프로젝트와 위치를 제공하세요([배포](/enterprise#deploy) 참고).
 그러면 각 사용자가 `gcloud auth application-default login`으로 ADC를 만듭니다.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "providers": {
     "google-vertex": { "settings": { "project": "acme-ai", "location": "global" } },
@@ -642,7 +642,7 @@ gcloud auth application-default login --login-config=login.json
 해당 ID의 토큰을 전송합니다. 예를 들어 사용자가 `gcloud`를 설치하지 않고 로그인하도록 할 수 있습니다.
 Vertex는 Google OAuth access token을 받으므로 Google ID에는 `token: "access"`를 사용합니다.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "identities": {
     "google": {
@@ -668,7 +668,7 @@ Google Cloud console에서 다음을 진행하세요.
 2. **Desktop app** 유형의 클라이언트를 만드세요. 데스크톱 앱에서는 client secret이 실제로 비밀이 아니지만
    Google은 이를 요구합니다.
 
-사용자에게는 여전히 Vertex AI User 역할이 필요합니다. OpenCode는 Google에 refresh token을 요청하므로
+사용자에게는 여전히 Vertex AI User 역할이 필요합니다. OpenPlan는 Google에 refresh token을 요청하므로
 사용자는 Google이 요구할 때만 다시 로그인하면 됩니다. `gcloud` 로그인도 `command` ID로 사용할 수 있습니다.
 
 ```jsonc
@@ -679,7 +679,7 @@ Google Cloud console에서 다음을 진행하세요.
 }
 ```
 
-- 테스트 완료: OpenCode 테스트는 ID의 토큰이 ADC 대신 Vertex의 Gemini와 Claude에 전달되는지,
+- 테스트 완료: OpenPlan 테스트는 ID의 토큰이 ADC 대신 Vertex의 Gemini와 Claude에 전달되는지,
   `Authorization` 헤더의 `{identity:<id>}`도 같은 방식으로 동작하는지 확인합니다.
 - 아직 테스트하지 않음: 위의 OAuth 클라이언트, `gcloud` 명령어, Workforce Identity Federation은
   실제 Google Cloud에서 아직 테스트하지 않았습니다.
@@ -695,7 +695,7 @@ GitHub Enterprise를 선택한 뒤 기기에서 인증을 마치고 `/models`를
 /models
 ```
 
-GitHub Enterprise를 사용하는 경우 입력 안내에 따라 배포 URL이나 도메인을 입력하세요. OpenCode는 GitHub가 반환한
+GitHub Enterprise를 사용하는 경우 입력 안내에 따라 배포 URL이나 도메인을 입력하세요. OpenPlan는 GitHub가 반환한
 Copilot API 엔드포인트가 있으면 그대로 사용하고, 없으면 엔터프라이즈 도메인으로 엔드포인트를 구성합니다.
 
 ```text
@@ -703,28 +703,28 @@ company.ghe.com
 ```
 
 연결된 계정에는 Copilot Chat 접근 권한이 필요합니다. GitHub에서 권한이 없다고 표시하면 Copilot Free에 가입하거나
-조직에 Copilot 시트 할당을 요청한 뒤 다시 연결하세요. OpenCode는 로그인 후와 활성 Copilot 계정이 바뀔 때마다
+조직에 Copilot 시트 할당을 요청한 뒤 다시 연결하세요. OpenPlan는 로그인 후와 활성 Copilot 계정이 바뀔 때마다
 계정의 현재 모델 목록을 가져옵니다.
 
 ## Kong AI Gateway
 
 [AI Proxy](https://developer.konghq.com/plugins/ai-proxy/) 또는 AI Proxy Advanced 플러그인을 기본 OpenAI 형식으로
-실행하는 Kong 라우트를 OpenCode에 지정하세요. Kong에서 제공하는 라우트 URL을 `/chat/completions` 없이 사용하세요.
+실행하는 Kong 라우트를 OpenPlan에 지정하세요. Kong에서 제공하는 라우트 URL을 `/chat/completions` 없이 사용하세요.
 `/connect`를 실행하고 Kong AI Gateway를 선택한 뒤 라우트 URL과 키를 입력하세요. 구성이나 `KONG_BASE_URL`에 URL이
-설정되어 있으면 URL 입력을 건너뜁니다. OpenCode 서버에 `KONG_API_KEY`를 제공할 수도 있습니다. 키는 Kong의
+설정되어 있으면 URL 입력을 건너뜁니다. OpenPlan 서버에 `KONG_API_KEY`를 제공할 수도 있습니다. 키는 Kong의
 [key-auth](https://developer.konghq.com/plugins/key-auth/) 플러그인이 기본적으로 읽는 `apikey` 헤더로 전송됩니다.
 라우트의 `key_names`가 다른 헤더를 지정한다면 키를 저장하는 대신 `headers`에 해당 헤더를 설정하세요. Kong 지원 이전에
 필요했던 방식대로 자체 `package`를 설정한 `kong` 제공자는 계속 키를 `Authorization: Bearer`로 전송합니다.
 
 Kong에는 모델을 나열하는 엔드포인트가 없습니다. 모델 목록이 필요한 클라이언트를 위한 Kong 가이드의 구성처럼 라우트가
-`GET <route>/models`에 OpenAI 모델 목록으로 응답하면 OpenCode가 해당 모델을 추가하고 10분마다 갱신합니다. 그렇지 않으면
+`GET <route>/models`에 OpenAI 모델 목록으로 응답하면 OpenPlan가 해당 모델을 추가하고 10분마다 갱신합니다. 그렇지 않으면
 `models` 아래에 모델 ID를 나열하세요. AI Proxy에서 모델 하나를 고정한 라우트에는 해당 ID만 지정하세요.
 `gpt-5.2`나 `openai/gpt-5.2`처럼 models.dev가 아는 모델에는 해당 한도, 도구 및 이미지 지원, 추론 강도가 적용됩니다.
 구성한 값이 우선합니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "kong": {
       "settings": { "baseURL": "https://kong.example.com/openai" },
@@ -747,20 +747,20 @@ Kong에는 모델을 나열하는 엔드포인트가 없습니다. 모델 목록
 
 ## Ollama
 
-Ollama를 시작하고 모델을 가져오세요. OpenCode는 `http://127.0.0.1:11434`에서 텍스트 생성 모델을 찾아 계정 연결 없이 `/models`에 추가합니다.
+Ollama를 시작하고 모델을 가져오세요. OpenPlan는 `http://127.0.0.1:11434`에서 텍스트 생성 모델을 찾아 계정 연결 없이 `/models`에 추가합니다.
 
 ```bash
 ollama serve
 ollama pull qwen3:8b
 ```
 
-`settings.baseURL`에 원격 Ollama 서버나 프록시 주소를 지정하세요. 주소에는 `/v1`을 포함해야 합니다. OpenCode는 이 주소에서
+`settings.baseURL`에 원격 Ollama 서버나 프록시 주소를 지정하세요. 주소에는 `/v1`을 포함해야 합니다. OpenPlan는 이 주소에서
 Ollama의 기본 탐색 경로인 `/api/tags`와 `/api/show`를 구성합니다. `apiKey`는 선택 사항입니다. 지정하면 탐색과 모델
 요청에 베어러 토큰으로 보냅니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "ollama": {
       "settings": {
@@ -772,17 +772,17 @@ Ollama의 기본 탐색 경로인 `/api/tags`와 `/api/show`를 구성합니다.
 }
 ```
 
-모델 목록은 주기적으로 갱신됩니다. 일시적인 장애가 발생하면 마지막으로 가져온 목록을 유지합니다. OpenCode는 Ollama 메타데이터에
+모델 목록은 주기적으로 갱신됩니다. 일시적인 장애가 발생하면 마지막으로 가져온 목록을 유지합니다. OpenPlan는 Ollama 메타데이터에
 `completion` 기능이 있는 모델만 추가하므로 임베딩 전용 모델은 나타나지 않습니다.
 
 ## 런타임
 
-OpenCode는 LM Studio와 vLLM의 로컬 모델도 자동으로 찾습니다. 기본 엔드포인트는 `http://127.0.0.1:1234/v1`과
+OpenPlan는 LM Studio와 vLLM의 로컬 모델도 자동으로 찾습니다. 기본 엔드포인트는 `http://127.0.0.1:1234/v1`과
 `http://127.0.0.1:8000/v1`입니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "lmstudio": {
       "settings": { "baseURL": "http://gpu-host:1234/v1" },
@@ -802,18 +802,18 @@ LM Studio는 `/api/v1/models`에서 언어 모델을 찾습니다. vLLM은 `/hea
 
 <Callout type="warning">
   Bifrost 지원은 실험적이며 어떤 릴리스에서든 변경될 수 있습니다. 개발 빌드에서는 활성화되어 있습니다. 릴리스에서는
-  `"experimental": { "bifrost": true }` 또는 `OPENCODE_FLAGS=bifrost`로 활성화하세요.
+  `"experimental": { "bifrost": true }` 또는 `OPENPLAN_FLAGS=bifrost`로 활성화하세요.
 </Callout>
 
 `/connect`를 실행하고 Bifrost를 선택한 뒤 [Bifrost](https://docs.getbifrost.ai) 게이트웨이 URL과
 [가상 키](https://docs.getbifrost.ai/features/governance/virtual-keys)를 입력하세요. URL은 `/v1` 포함 여부와 관계없이
 `http://localhost:8080`처럼 입력하세요. 구성이나 `BIFROST_BASE_URL`에 URL이 설정되어 있으면 URL 입력을 건너뜁니다.
-OpenCode 서버에 `BIFROST_API_KEY`를 제공하거나 구성에 URL과 키를 설정할 수도 있습니다. 구성의 URL에는 `/v1`을
+OpenPlan 서버에 `BIFROST_API_KEY`를 제공하거나 구성에 URL과 키를 설정할 수도 있습니다. 구성의 URL에는 `/v1`을
 포함합니다. 가상 키를 강제하지 않는 게이트웨이는 URL만으로 동작합니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": { "bifrost": true },
   "providers": {
     "bifrost": {
@@ -827,7 +827,7 @@ OpenCode 서버에 `BIFROST_API_KEY`를 제공하거나 구성에 URL과 키를 
 }
 ```
 
-OpenCode는 `/v1/models`에서 가상 키로 사용할 수 있는 모델을 `bifrost/openai/gpt-5.2` 같은 Bifrost ID로 나열합니다.
+OpenPlan는 `/v1/models`에서 가상 키로 사용할 수 있는 모델을 `bifrost/openai/gpt-5.2` 같은 Bifrost ID로 나열합니다.
 컨텍스트 및 출력 한도와 가격은 Bifrost가 보고한 값을 사용하며, Bifrost 예산도 이 값을 사용합니다. 도구, 이미지, 추론
 지원은 models.dev의 같은 모델에서 가져옵니다. models.dev가 모르는 모델은 도구 호출이 활성화된 상태로 유지되며, 임베딩,
 이미지, 오디오 모델은 제외합니다. 목록은 10분마다, 그리고 키나 구성이 바뀔 때 갱신됩니다. 장애 중에는 마지막 목록을
@@ -846,18 +846,18 @@ Bifrost Enterprise는 가상 키 대신 ID 공급자의 토큰도 허용합니�
 
 <Callout type="warning">
   Portkey 지원은 실험적이며 어떤 릴리스에서든 변경될 수 있습니다. 개발 빌드에서는 활성화되어 있습니다. 릴리스에서는
-  `"experimental": { "portkey": true }` 또는 `OPENCODE_FLAGS=portkey`로 활성화하세요.
+  `"experimental": { "portkey": true }` 또는 `OPENPLAN_FLAGS=portkey`로 활성화하세요.
 </Callout>
 
-`/connect`를 실행하고 Portkey를 선택한 뒤 Portkey API 키를 입력하세요. OpenCode는 해당 워크스페이스의
+`/connect`를 실행하고 Portkey를 선택한 뒤 Portkey API 키를 입력하세요. OpenPlan는 해당 워크스페이스의
 [Model Catalog](https://portkey.ai/docs/product/model-catalog)에 있는 모델을 `portkey/@openai-prod/gpt-4o` 같은 전체
 ID로 나열합니다. Portkey Cloud에는 게이트웨이 URL을 비워 두세요. 자체 호스팅 또는 하이브리드 게이트웨이에는 `/v1` 포함
-여부와 관계없이 해당 URL을 입력하세요. OpenCode 서버에 `PORTKEY_API_KEY`와 `PORTKEY_BASE_URL`을 제공하거나 구성에
+여부와 관계없이 해당 URL을 입력하세요. OpenPlan 서버에 `PORTKEY_API_KEY`와 `PORTKEY_BASE_URL`을 제공하거나 구성에
 설정할 수도 있습니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": { "portkey": true },
   "providers": {
     "portkey": {
@@ -871,7 +871,7 @@ ID로 나열합니다. Portkey Cloud에는 게이트웨이 URL을 비워 두세�
 }
 ```
 
-OpenCode는 키를 `x-portkey-api-key`와 베어러 토큰으로 전송합니다. 탐색은 채팅 요청과 같은 헤더로 `/v1/models`를
+OpenPlan는 키를 `x-portkey-api-key`와 베어러 토큰으로 전송합니다. 탐색은 채팅 요청과 같은 헤더로 `/v1/models`를
 읽으므로 `headers`에 설정된 키나 JWT는 `/connect` 없이도 동작합니다. config 또는 `x-portkey-provider` 헤더를 사용하면
 Portkey는 그 제공자 자체의 모델을 대신 [나열합니다](https://portkey.ai/docs/api-reference/inference-api/models/models).
 카탈로그 모델을 유지하려면 `"x-portkey-fetch-integrated-models": "true"`를 추가하세요. 키에는 `models.list` 또는
@@ -882,7 +882,7 @@ Portkey Enterprise는 ID 공급자의 JWT도 키로 허용합니다. `identities
 Portkey 헤더에 넣으세요. 헤더가 없으면 토큰이 베어러 토큰으로 전송되며 Portkey는 이 형식도 읽습니다. 탐색과 채팅은
 같은 토큰을 전송하고 `/connect`는 해당 ID의 **Sign in with**만 제공합니다. 로그아웃한 동안에는 탐색된 모델을 숨깁니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "portkey": { "identity": "acme", "headers": { "x-portkey-api-key": "{identity:acme}" } },
@@ -890,7 +890,7 @@ Portkey 헤더에 넣으세요. 헤더가 없으면 토큰이 베어러 토큰�
 }
 ```
 
-Portkey의 목록에는 한도, 기능, 가격이 없으므로 OpenCode는 models.dev의 같은 모델에서 이를 가져오고 알려진 임베딩,
+Portkey의 목록에는 한도, 기능, 가격이 없으므로 OpenPlan는 models.dev의 같은 모델에서 이를 가져오고 알려진 임베딩,
 이미지, 오디오 모델은 제외합니다. models.dev가 모르는 모델은 도구 호출을 활성화하고 텍스트만 받으며 기본 한도를
 사용합니다. Claude 모델에는 Anthropic 프롬프트 캐시 중단점이 적용됩니다. 목록은 10분마다, 그리고 키나 구성이 바뀔 때
 갱신됩니다. 장애 중에는 마지막 목록을 유지합니다. `models` 아래에서 모델을 재정의하세요. 사용자 값이 우선하며 나머지는
@@ -898,12 +898,12 @@ Portkey의 목록에는 한도, 기능, 가격이 없으므로 OpenCode는 model
 
 ## 게이트웨이
 
-OpenRouter는 자체 런타임과 카탈로그를 사용합니다. OpenCode 서버에 `OPENROUTER_API_KEY`를 제공하거나 OpenRouter
+OpenRouter는 자체 런타임과 카탈로그를 사용합니다. OpenPlan 서버에 `OPENROUTER_API_KEY`를 제공하거나 OpenRouter
 계정을 연결한 다음 제공자 접두사 뒤에 전체 OpenRouter 모델 ID로 모델을 지정하세요.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "openrouter/anthropic/claude-sonnet-5.5",
 }
 ```
@@ -911,9 +911,9 @@ OpenRouter는 자체 런타임과 카탈로그를 사용합니다. OpenCode 서�
 엔드포인트를 재정의하거나 OpenRouter 호환 게이트웨이로 라우팅할 때는 네이티브 OpenRouter 패키지를 유지하세요.
 그래야 OpenRouter 요청과 추론 동작이 보존됩니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openrouter": {
       "settings": {
@@ -930,14 +930,14 @@ OpenRouter는 자체 런타임과 카탈로그를 사용합니다. OpenCode 서�
 OpenAI 호환 API를 제공하지만 별도의 모델 목록을 사용하는 게이트웨이라면 대신 커스텀 제공자를 정의하세요. 구성 키가
 제공자 접두사가 되고 각 `models` 키가 선택 가능한 모델 ID가 됩니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "company/coder",
   "providers": {
     "company": {
       "env": ["COMPANY_GATEWAY_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://gateway.example.com/v1",
       },
@@ -954,9 +954,9 @@ OpenAI 호환 API를 제공하지만 별도의 모델 목록을 사용하는 게
 팀에서 사용하려면 모든 컴퓨터의 [시스템 구성](/config#locations)에 프록시 URL을 넣으세요. LiteLLM만 제공자로
 사용해야 한다면 [정책](/policies#providers)도 추가하세요.
 
-```jsonc title="/Library/Application Support/opencode/opencode.json"
+```jsonc title="/Library/Application Support/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "litellm": { "settings": { "baseURL": "https://ai.company.example" } },
   },
@@ -969,7 +969,7 @@ OpenAI 호환 API를 제공하지만 별도의 모델 목록을 사용하는 게
 
 각 개발자는 `/connect`를 실행하고 LiteLLM을 선택한 뒤 **Sign in with LiteLLM**을 고릅니다. 브라우저에서 프록시의
 로그인 페이지가 열립니다. LiteLLM에 SSO가 설정되어 있으면 ID 공급자가 열리고, 그렇지 않으면 LiteLLM의 사용자 이름과
-비밀번호를 사용합니다. 로그인한 뒤 팀을 선택하고 승인합니다. OpenCode는 해당 사용자와 팀이 사용할 수 있는 모델을
+비밀번호를 사용합니다. 로그인한 뒤 팀을 선택하고 승인합니다. OpenPlan는 해당 사용자와 팀이 사용할 수 있는 모델을
 나열하고 로그인을 자동으로 갱신하므로 키를 붙여 넣거나 매일 로그인할 필요가 없습니다. 연결을 제거하면 프록시에서도
 로그아웃됩니다.
 
@@ -983,14 +983,14 @@ LiteLLM의 JWT 인증을 통해 사용자가 회사의 ID 공급자로 대신 �
 
 시스템 구성이 없으면 `/connect`에서 먼저 프록시 URL을 묻습니다. 컴퓨터 한 대, CI 또는 이전 프록시에서는
 **LiteLLM API key**를 대신 선택하고 LiteLLM 키를 입력하세요. 가상 키에는 호출할 수 있는 모델만 표시됩니다.
-OpenCode 서버에 `LITELLM_API_KEY` 또는 `LITELLM_PROXY_API_KEY`와 `LITELLM_BASE_URL` 또는 `LITELLM_PROXY_URL`을
+OpenPlan 서버에 `LITELLM_API_KEY` 또는 `LITELLM_PROXY_API_KEY`와 `LITELLM_BASE_URL` 또는 `LITELLM_PROXY_URL`을
 제공하거나 구성에 설정할 수도 있습니다. URL은 `/v1` 포함 여부와 관계없이 동작합니다. 탐색은 채팅 요청과 같은 방식으로
 인증합니다. 로그인 또는 저장된 키, 제공자의 `env` 변수나 `settings.apiKey`, 그리고 제공자에 설정된 모든 `headers`를
 사용합니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "litellm": {
       "settings": {
@@ -1002,10 +1002,10 @@ OpenCode 서버에 `LITELLM_API_KEY` 또는 `LITELLM_PROXY_API_KEY`와 `LITELLM_
 }
 ```
 
-OpenCode는 프록시의 `/v1/model/info`를 읽고 컨텍스트 및 출력 한도, 도구 호출, 이미지 및 PDF 입력, 추론 강도, 가격과
+OpenPlan는 프록시의 `/v1/model/info`를 읽고 컨텍스트 및 출력 한도, 도구 호출, 이미지 및 PDF 입력, 추론 강도, 가격과
 함께 채팅 모델을 추가합니다. 임베딩, 이미지, 오디오와 기타 비채팅 모델은 제외합니다. LiteLLM이 보고하지 않은 모델의
 도구와 이미지 기능은 비활성화된 상태로 유지됩니다. Claude 모델에는 Anthropic 프롬프트 캐시 중단점이 적용됩니다.
-하나의 모델 이름에 여러 배포가 있으면 OpenCode는 그중 가장 작은 한도를 사용합니다. 모델 정보를 읽을 수 없는 키라면
+하나의 모델 이름에 여러 배포가 있으면 OpenPlan는 그중 가장 작은 한도를 사용합니다. 모델 정보를 읽을 수 없는 키라면
 한도는 제공하지만 기능은 제공하지 않는 `/v1/models`로 대체합니다. 따라서 `models` 아래에 나열한 모델은 자체 기능을
 유지합니다. 캐시 가격이 없으면 캐시된 토큰에 입력 가격을 적용합니다. 목록은 10분마다, 그리고 키나 구성이 바뀔 때
 갱신됩니다. 장애 중에는 마지막 목록을 유지합니다.
@@ -1013,7 +1013,7 @@ OpenCode는 프록시의 `/v1/model/info`를 읽고 컨텍스트 및 출력 한�
 탐색된 모델을 `models` 아래에서 재정의하세요. 사용자 값이 우선하며 나머지는 LiteLLM에서 가져옵니다. LiteLLM은 일부
 이미지 모델의 유형을 보고하지 않으므로 채팅 모델로 나타나는 모델은 다음과 같이 비활성화하세요.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "litellm": {
@@ -1035,14 +1035,14 @@ OpenCode는 프록시의 `/v1/model/info`를 읽고 컨텍스트 및 출력 한�
 | --- | --- |
 | `No model is available for session ...` | 현재 선택 가능한 활성 모델이 없습니다. 제공자별 설정을 마친 뒤 `/models`에서 모델을 선택하세요. |
 | `Model unavailable: provider/model` | 제공자가 비활성 상태이거나 모델 ID가 없거나 비활성화되었거나, 자동 탐색 결과에 모델이 더 이상 포함되지 않습니다. 커스텀 별칭을 사용했다면 `models` 맵의 키를 확인하세요. `modelID`를 확인하는 것이 아닙니다. |
-| `Cannot initialize provider/model: NAME is required to resolve the provider endpoint` | `${NAME}` 플레이스홀더가 `baseURL`에 남아 있습니다. OpenCode 서버에 그 변수를 설정하거나 템플릿을 완전한 엔드포인트로 바꾸세요. |
+| `Cannot initialize provider/model: NAME is required to resolve the provider endpoint` | `${NAME}` 플레이스홀더가 `baseURL`에 남아 있습니다. OpenPlan 서버에 그 변수를 설정하거나 템플릿을 완전한 엔드포인트로 바꾸세요. |
 | `Azure resource name is missing` | `providers.azure.settings.resourceName`, `AZURE_RESOURCE_NAME` 또는 완전한 `settings.baseURL`을 설정하세요. |
 | Vertex가 나타나지 않음 | 제공자 설정이나 지원되는 프로젝트 변수에 확인 가능한 프로젝트를 설정하세요. ADC만으로는 제공자가 활성화되지 않습니다. |
 | Bedrock이 나타나지 않음 | 프로필을 설정하거나 AWS 자격 증명 체인이 지원하는 다른 인증 정보를 제공하세요. `AWS_REGION`은 리전만 지정합니다. |
 | Ollama에 모델이 없음 | 서버가 `/api/tags`와 `/api/show`를 `baseURL`에서 유도한 경로로 노출하고 `/api/show`가 `completion` 기능을 보고하는지 확인하세요. |
 | `Your Google account doesn't have an eligible Google AI Ultra plan` | 해당 요금제가 있는 Google Account로 로그인하거나 [ai.dev/ultra](https://ai.dev/ultra)에서 확인하세요. |
 | Copilot에 모델이 없음 | 활성 OAuth 계정에 Copilot Chat 접근 권한이 있는지 확인하세요. 모델 동기화 실패는 `failed to sync GitHub Copilot models`로 기록됩니다. |
-| `Claude Code is not installed` | Claude Code를 설치하거나 `OPENCODE_CLAUDE_PATH`를 해당 경로로 설정하세요. |
+| `Claude Code is not installed` | Claude Code를 설치하거나 `OPENPLAN_CLAUDE_PATH`를 해당 경로로 설정하세요. |
 | `Claude Code is not logged in` | `claude auth login`을 실행한 뒤 Claude Agent를 다시 연결하세요. `configDir`을 사용한다면 오류에 표시된 해당 폴더용 명령을 실행하세요. |
 | `Claude Code ... is too old` | `claude update`를 실행하세요. |
 
@@ -1053,9 +1053,9 @@ V2는 더 이상 지원하지 않는 제공자 ID를 거부하고 대신 사용�
 
 OpenAI, xAI, 지원되는 Azure Responses 모델은 세션마다 WebSocket 연결 하나를 열어 둘 수 있습니다. 연속 단계는 변경되지 않은 요청 접두사를 재사용하고 이전 응답 이후 추가된 내용만 보내므로 긴 세션의 업로드가 줄어듭니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "transport": "http" },

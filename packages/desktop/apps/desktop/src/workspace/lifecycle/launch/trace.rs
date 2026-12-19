@@ -88,18 +88,18 @@ impl Io {
 static LIVE_IO: OnceLock<Io> = OnceLock::new();
 static QUIT_SENT: AtomicBool = AtomicBool::new(false);
 /// True when this process was launched by a prior relaunch (`RUNE_RELAUNCH_AFTER`) or updater
-/// handoff (`RUNE_UPDATE_PREV_PID` / `OPENCODE_UPDATE_PREV_PID` / `RUNE_UPDATE_READY_FD` /
-/// `OPENCODE_UPDATE_READY_FD`), latched in `begin` before `rune::handoff::enter_main` scrubs
-/// `RUNE_UPDATE_*` and `OPENCODE_UPDATE_*`.
+/// handoff (`RUNE_UPDATE_PREV_PID` / `OPENPLAN_UPDATE_PREV_PID` / `RUNE_UPDATE_READY_FD` /
+/// `OPENPLAN_UPDATE_READY_FD`), latched in `begin` before `rune::handoff::enter_main` scrubs
+/// `RUNE_UPDATE_*` and `OPENPLAN_UPDATE_*`.
 static RELAUNCHED: AtomicBool = AtomicBool::new(false);
 
 fn relaunched_env() -> bool {
     [
         "RUNE_RELAUNCH_AFTER",
         "RUNE_UPDATE_PREV_PID",
-        "OPENCODE_UPDATE_PREV_PID",
+        "OPENPLAN_UPDATE_PREV_PID",
         "RUNE_UPDATE_READY_FD",
-        "OPENCODE_UPDATE_READY_FD",
+        "OPENPLAN_UPDATE_READY_FD",
     ]
     .into_iter()
     .any(|key| std::env::var_os(key).is_some())

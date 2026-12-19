@@ -1,6 +1,6 @@
 import { Effect } from "effect"
-import { AI, ai, Message } from "@opencode/ai/effect"
-import { openai } from "@opencode/ai/providers"
+import { AI, ai, Message } from "@openplan/ai/effect"
+import { openai } from "@openplan/ai/providers"
 
 // #region conversation
 const model = openai().model("gpt-4.1-mini")

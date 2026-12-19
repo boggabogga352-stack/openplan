@@ -6,11 +6,11 @@ mod tabs;
 
 use std::collections::BTreeSet;
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::browser_rpc::CONTROL_EVENT;
-use opencode_kit::client::{EventReceiver, Incoming, Server};
-use opencode_kit::model::BrowserGrant;
-use opencode_kit::servers::ServerKey;
+use openplan_kernel::{Feature, KernelBuilder, Slot};
+use openplan_kit::browser_rpc::CONTROL_EVENT;
+use openplan_kit::client::{EventReceiver, Incoming, Server};
+use openplan_kit::model::BrowserGrant;
+use openplan_kit::servers::ServerKey;
 use rune::{Tracked, Tx};
 use rustc_hash::FxHashSet;
 use serde_json::Value;

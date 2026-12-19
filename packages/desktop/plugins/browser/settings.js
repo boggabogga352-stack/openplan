@@ -7,7 +7,7 @@
 // - Collapsible `Advanced` section automatically expands when Settings search targets an entry
 //   inside it, without mutating the stored `advanced` preference.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 const hostDisplay = require("./host_display");
 
 const settings = {};
@@ -187,9 +187,9 @@ settings.create = function (env, refresh) {
         }
 
         // Open links in (`settings-browser-links`): where a clicked link opens, kept as the
-        // `linksInOpenCode` boolean (the default browser unless set). An inline select of the
-        // default browser and OpenCode that sizes to its label.
-        const linksOpenCode = i18n.T("settings.links.opencode");
+        // `linksInOpenPlan` boolean (the default browser unless set). An inline select of the
+        // default browser and OpenPlan that sizes to its label.
+        const linksOpenPlan = i18n.T("settings.links.openplan");
         const linksSystem = i18n.T("settings.links.system");
         const linksLabel = i18n.T("settings.links.title");
         sections.push(ui.settingsList({ key: "settings-browser-links-section" }, [
@@ -223,16 +223,16 @@ settings.create = function (env, refresh) {
                             align: "end",
                             minWidth: 160,
                             items: [
-                                { id: "system", title: linksSystem, checked: !prefs.linksInOpenCode },
-                                { id: "opencode", title: linksOpenCode, checked: prefs.linksInOpenCode },
+                                { id: "system", title: linksSystem, checked: !prefs.linksInOpenPlan },
+                                { id: "openplan", title: linksOpenPlan, checked: prefs.linksInOpenPlan },
                             ],
                         });
-                        if ((picked === "opencode" || picked === "system") && (picked === "opencode") !== prefs.linksInOpenCode) {
-                            env.updatePreferences({ linksInOpenCode: picked === "opencode" });
+                        if ((picked === "openplan" || picked === "system") && (picked === "openplan") !== prefs.linksInOpenPlan) {
+                            env.updatePreferences({ linksInOpenPlan: picked === "openplan" });
                         }
                     },
                 }, [
-                    ui.text(prefs.linksInOpenCode ? linksOpenCode : linksSystem, {
+                    ui.text(prefs.linksInOpenPlan ? linksOpenPlan : linksSystem, {
                         size: 13,
                         weight: "medium",
                         lineHeight: 16,

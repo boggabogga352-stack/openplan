@@ -1,10 +1,10 @@
 #!/usr/bin/env bun
 // Captures the official product screenshots from the real product with demo data, in light and dark,
-// at 2x, and writes a manifest (OpenCode version, date, size and hash of each file) next to them.
+// at 2x, and writes a manifest (OpenPlan version, date, size and hash of each file) next to them.
 // See script/assets/README.md. Run from packages/console/app:
 //   bun script/capture-assets.ts [--out ../../../../fresh-assets] [--surface terminal] [--surface terminal-film]
-// Needs: opencode (or OPENCODE_BIN), vhs, bun, git, zip. Only the terminal surfaces are automated so far.
-// Track the TUI on dev: OPENCODE_BIN=<a build of origin/dev's packages/cli> (bun run script/build.ts
+// Needs: openplan (or OPENPLAN_BIN), vhs, bun, git, zip. Only the terminal surfaces are automated so far.
+// Track the TUI on dev: OPENPLAN_BIN=<a build of origin/dev's packages/cli> (bun run script/build.ts
 // --single), plus --experiment for any TUI design behind a flag there.
 // terminal-film records the same run as video at the product video sizes, with a fixed frame (no camera),
 // for the locked-off product video cuts (see product-videos/cinematic next to the checkout).
@@ -29,12 +29,12 @@ const args = parseArgs({
     // TUI experiments to turn on in the capture's cli.json, e.g. --experiment new-designs (the
     // muted-blue dialogs with the left key line on dev).
     experiment: { type: "string", multiple: true, default: [] },
-    // The TUI theme. "opencode2" is the new-designs theme (offered only with that experiment on).
-    theme: { type: "string", default: "opencode" },
+    // The TUI theme. "openplan2" is the new-designs theme (offered only with that experiment on).
+    theme: { type: "string", default: "openplan" },
   },
 }).values
 const out = path.resolve(args.out)
-const opencode = process.env.OPENCODE_BIN ?? "opencode"
+const openplan = process.env.OPENPLAN_BIN ?? "openplan"
 const modes = ["dark", "light"] as const
 
 // Logical window 1600x1000, rendered at 2x.
@@ -56,7 +56,7 @@ const films = [
 type Asset = { surface: string; id: string; mode: string; file: string; width?: number; height?: number }
 
 await mkdir(out, { recursive: true })
-const version = (await $`${opencode} --version`.text()).trim().replace(/^opencode\s+/, "")
+const version = (await $`${openplan} --version`.text()).trim().replace(/^openplan\s+/, "")
 const assets = (
   await Array.fromAsync(args.surface, (surface) => {
     const capture = surfaces[surface]
@@ -67,7 +67,7 @@ const assets = (
 
 const manifest = {
   schema: 1,
-  opencodeVersion: version.replace(/^v/, ""),
+  openplanVersion: version.replace(/^v/, ""),
   capturedAt: new Date().toISOString(),
   generator: {
     script: "packages/console/app/script/capture-assets.ts",
@@ -95,12 +95,12 @@ const manifest = {
 await Bun.write(path.join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n")
 await Promise.all(
   args.surface.map(async (surface) => {
-    await rm(path.join(out, `opencode-${surface}-screenshots.zip`), { force: true })
+    await rm(path.join(out, `openplan-${surface}-screenshots.zip`), { force: true })
     if (surface === "terminal-film") return
-    await $`zip -q -X -j opencode-${surface}-screenshots.zip ${surface}/*.png manifest.json`.cwd(out)
+    await $`zip -q -X -j openplan-${surface}-screenshots.zip ${surface}/*.png manifest.json`.cwd(out)
   }),
 )
-console.log(`Captured ${manifest.assets.length} files from OpenCode ${manifest.opencodeVersion} into ${out}`)
+console.log(`Captured ${manifest.assets.length} files from OpenPlan ${manifest.openplanVersion} into ${out}`)
 
 // Terminal: the real TUI in VHS (ttyd + headless Chrome), with an isolated HOME, a fixture repo and the
 // scripted model. Three beats per mode: the home screen with the prompt typed, the diff with the
@@ -179,7 +179,7 @@ function filmTape(home: string, film: (typeof films)[number], file: string) {
     `Set CursorBlink false`,
     `Set TypingSpeed 55ms`,
     `Hide`,
-    `Type "export ${env} && cd ~/my-app && clear && ${opencode} --standalone"`,
+    `Type "export ${env} && cd ~/my-app && clear && ${openplan} --standalone"`,
     `Enter`,
     `Wait+Screen@60s /Claude Opus 5.5/`,
     `Sleep 1200ms`,
@@ -200,8 +200,8 @@ function filmTape(home: string, film: (typeof films)[number], file: string) {
           `Sleep 700ms`,
           `Enter`,
           `Sleep 1500ms`,
-          // Below opencode2 in the list is "orng", the old orange: step past it in one burst.
-          ...(args.theme === "opencode2" ? [`Down@10ms 2`, `Sleep 900ms`] : ["Down", "Sleep 900ms"]),
+          // Below openplan2 in the list is "orng", the old orange: step past it in one burst.
+          ...(args.theme === "openplan2" ? [`Down@10ms 2`, `Sleep 900ms`] : ["Down", "Sleep 900ms"]),
           ...Array(5).fill(["Down", "Sleep 900ms"]).flat(),
           `Sleep 600ms`,
         ]
@@ -226,7 +226,7 @@ function terminalTape(home: string, mode: (typeof modes)[number], file: (id: str
     `Set CursorBlink false`,
     `Set TypingSpeed 15ms`,
     `Hide`,
-    `Type "export ${env} && cd ~/my-app && clear && ${opencode} --standalone"`,
+    `Type "export ${env} && cd ~/my-app && clear && ${openplan} --standalone"`,
     `Enter`,
     `Wait+Screen@60s /Claude Opus 5.5/`,
     `Sleep 1500ms`,
@@ -258,7 +258,7 @@ function isolatedEnv(home: string) {
     PS1: "$ ",
     TERM: "xterm-256color",
     COLORTERM: "truecolor",
-    OPENCODE_DISABLE_AUTOUPDATE: "1",
+    OPENPLAN_DISABLE_AUTOUPDATE: "1",
     BASH_SILENCE_DEPRECATION_WARNING: "1",
     TZ: "UTC",
     LANG: "en_US.UTF-8",
@@ -268,15 +268,15 @@ function isolatedEnv(home: string) {
 async function writeTerminalFixture(home: string, mode: string, port: number) {
   const repo = path.join(home, "my-app")
   const files: Record<string, string> = {
-    ".config/opencode/opencode.json": JSON.stringify(
+    ".config/openplan/openplan.json": JSON.stringify(
       {
-        $schema: "https://opencode.ai/config.json",
+        $schema: "https://openplan.ai/config.json",
         autoupdate: false,
         model: "demo/claude-opus-5-5",
         providers: {
           demo: {
-            name: "OpenCode",
-            package: "@opencode/ai/providers/openai-compatible",
+            name: "OpenPlan",
+            package: "@openplan/ai/providers/openai-compatible",
             settings: { baseURL: `http://127.0.0.1:${port}/v1`, apiKey: "demo" },
             models: { "claude-opus-5-5": { name: "Claude Opus 5.5" } },
           },
@@ -285,9 +285,9 @@ async function writeTerminalFixture(home: string, mode: string, port: number) {
       null,
       2,
     ),
-    ".config/opencode/cli.json": JSON.stringify(
+    ".config/openplan/cli.json": JSON.stringify(
       {
-        $schema: "https://opencode.ai/v2/cli.json",
+        $schema: "https://openplan.ai/v2/cli.json",
         theme: { name: args.theme, mode },
         ...(args.experiment.length
           ? { experimental: Object.fromEntries(args.experiment.map((name) => [name, true])) }
@@ -297,11 +297,11 @@ async function writeTerminalFixture(home: string, mode: string, port: number) {
       2,
     ),
     // Dismisses the sidebar's "Getting started" card (it shows while no real provider is connected).
-    ".local/state/opencode/latest/tui/plugin.opencode.sidebar.footer.getting-started.json": JSON.stringify({
+    ".local/state/openplan/latest/tui/plugin.openplan.sidebar.footer.getting-started.json": JSON.stringify({
       dismissed: true,
     }),
-    "my-app/opencode.json": JSON.stringify({
-      $schema: "https://opencode.ai/config.json",
+    "my-app/openplan.json": JSON.stringify({
+      $schema: "https://openplan.ai/config.json",
       permissions: [{ action: "shell", resource: "*", effect: "ask" }],
     }),
     "my-app/AGENTS.md": "- Keep changes small and focused.\n- Run `bun test` once, after editing.\n",

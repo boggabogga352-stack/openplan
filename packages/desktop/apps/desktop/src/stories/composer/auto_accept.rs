@@ -2,7 +2,7 @@
 //! an answer, and with auto-accept on (A, or ⇧⌘A) it's answered at once and the composer shows the mark.
 //! R replays from the card; variants start with it Off or On.
 
-use opencode_kit::model::Pending;
+use openplan_kit::model::Pending;
 use rune::Play;
 
 use crate::App;

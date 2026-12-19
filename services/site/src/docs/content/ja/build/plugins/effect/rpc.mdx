@@ -10,7 +10,7 @@ Effect プラグインは、型付きの Effect と Stream を返すメソッド
 Effect Schema と `Rpc.define` を使って RPC を定義します。
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@openplan/plugin/rpc"
 import { Schema } from "effect"
 
 export const Acme = Rpc.define({
@@ -80,7 +80,7 @@ events: {
 プラグインの Effect から実装を登録します。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 import { Acme } from "./rpc.js"
 
@@ -118,13 +118,13 @@ RPC を登録すると、HTTP 経由または別のプラグインから呼び�
 Effect クライアントを作成し、RPC のサブクライアントを作成します。
 
 ```ts
-import { OpenCode } from "@opencode/client/effect"
+import { OpenPlan } from "@openplan/client/effect"
 import { Effect } from "effect"
 import { FetchHttpClient } from "effect/http"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 const program = Effect.gen(function* () {
-  const client = yield* OpenCode.make({ baseUrl: "http://localhost:4096" })
+  const client = yield* OpenPlan.make({ baseUrl: "http://localhost:4096" })
   const acme = client.rpc(Acme)
   return yield* acme.search({ query: "hello" })
 })

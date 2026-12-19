@@ -4,7 +4,7 @@
 //! 1. Unprivileged user, PID, and network namespaces (`CLONE_NEWUSER | CLONE_NEWPID | CLONE_NEWNET`)
 //!    paired with `PR_SET_NO_NEW_PRIVS` and Seccomp-BPF; or
 //! 2. A verified root-owned setuid `chrome-sandbox` helper (sibling beside
-//!    `opencode-browser-engine`, or `CHROME_DEVEL_SANDBOX`) on a mount without `ST_NOSUID`.
+//!    `openplan-browser-engine`, or `CHROME_DEVEL_SANDBOX`) on a mount without `ST_NOSUID`.
 //!
 //! When neither mechanism is usable (for example, Ubuntu 24.04+ with
 //! `kernel.apparmor_restrict_unprivileged_userns=1` outside the `.deb`/`.rpm` AppArmor profile,
@@ -349,7 +349,7 @@ fn classify_userns_failure(stage: &'static str, errno: i32) -> DisableReason {
 }
 
 /// Checks Chromium's setuid sandbox fallback (sibling `chrome-sandbox` beside
-/// `opencode-browser-engine` first, otherwise non-empty `CHROME_DEVEL_SANDBOX`), verifying root
+/// `openplan-browser-engine` first, otherwise non-empty `CHROME_DEVEL_SANDBOX`), verifying root
 /// ownership, `S_ISUID | S_IXOTH`, non-group/world-writable permissions, executability,
 /// non-`nosuid` mount, and `NoNewPrivs == 0`.
 #[allow(unsafe_code)]

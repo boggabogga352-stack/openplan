@@ -81,7 +81,7 @@ impl App {
     /// Returns the root session ID for active-server session tab `t` when it should be collapsed
     /// or promoted, or `None` when it is already a root (including cyclic lineages, where
     /// [`Self::root_of`] returns `t.id` unchanged) or targets a known-missing root with no tab.
-    fn child_tab_root<'a>(&'a self, here: &opencode_kit::servers::ServerKey, all_tabs: &[Tab], t: &'a Tab) -> Option<&'a str> {
+    fn child_tab_root<'a>(&'a self, here: &openplan_kit::servers::ServerKey, all_tabs: &[Tab], t: &'a Tab) -> Option<&'a str> {
         if t.kind != TabKind::Session || t.server != *here {
             return None;
         }
@@ -164,7 +164,7 @@ impl App {
     }
 
     /// Whether `tab` belongs to an active, visible (non-hidden, non-disabled) server
-    /// (`tabs.visible`, `opencode#67520`).
+    /// (`tabs.visible`, `openplan#67520`).
     pub(crate) fn tab_visible(&self, tab: &Tab) -> bool {
         !(tab.server.is_sidecar() && crate::servers::local_server_disabled())
             && !crate::servers::registry::is_hidden(self, &tab.server)
@@ -172,8 +172,8 @@ impl App {
     }
 
     /// Updates server visibility and immediately leaves any session/draft/preview on a hidden
-    /// server (`packages/app/src/shell/tabs/tabs.tsx:373-398`, `opencode#67520`).
-    pub(crate) fn set_server_hidden_tx(&mut self, key: &opencode_kit::servers::ServerKey, hidden: bool, tx: &mut Tx) {
+    /// server (`packages/app/src/shell/tabs/tabs.tsx:373-398`, `openplan#67520`).
+    pub(crate) fn set_server_hidden_tx(&mut self, key: &openplan_kit::servers::ServerKey, hidden: bool, tx: &mut Tx) {
         if hidden && !crate::servers::registry::can_hide(self, key) {
             return;
         }
@@ -185,7 +185,7 @@ impl App {
 
     /// Leaves any preview, session route, or draft route belonging to a hidden or disabled server.
     pub(crate) fn leave_hidden_server(&mut self, tx: &mut Tx) {
-        let excluded = |s: &App, key: &opencode_kit::servers::ServerKey| {
+        let excluded = |s: &App, key: &openplan_kit::servers::ServerKey| {
             (key.is_sidecar() && crate::servers::local_server_disabled())
                 || crate::servers::registry::is_hidden(s, key)
         };
@@ -228,7 +228,7 @@ impl App {
     }
 
     /// Reorders `visible_indices` from `from` to `to` while keeping unlisted (e.g. hidden-server)
-    /// tabs at their original slots (`packages/app/src/shell/tabs/tabs.tsx:583-599`, `opencode#67520`).
+    /// tabs at their original slots (`packages/app/src/shell/tabs/tabs.tsx:583-599`, `openplan#67520`).
     pub fn reorder_visible_tabs(&mut self, visible_indices: &[usize], from: usize, to: usize) {
         if from >= visible_indices.len() || to >= visible_indices.len() || from == to {
             return;
@@ -563,7 +563,7 @@ impl App {
 
     /// A start failed: session `id`'s tab on `server` turns back into draft `draft` in its place
     /// (the promotion's rollback), or comes back at the end while its page is still showing.
-    pub(crate) fn demote_session(&mut self, server: &opencode_kit::servers::ServerKey, id: &str, draft: &str, directory: &str) {
+    pub(crate) fn demote_session(&mut self, server: &openplan_kit::servers::ServerKey, id: &str, draft: &str, directory: &str) {
         let back = Tab::draft(draft, directory).on(server.clone());
         match self.tabs.iter_mut().find(|t| !t.is_draft() && t.server == *server && t.id == id) {
             Some(tab) => *tab = back,
@@ -573,7 +573,7 @@ impl App {
         self.save_tabs();
     }
 
-    fn record_closed_or_dispose_tab(&mut self, tab: Tab, index: usize, group: Option<ClosedGroup>, was_shown: bool) -> Option<(opencode_kit::servers::ServerKey, String)> {
+    fn record_closed_or_dispose_tab(&mut self, tab: Tab, index: usize, group: Option<ClosedGroup>, was_shown: bool) -> Option<(openplan_kit::servers::ServerKey, String)> {
         crate::tabs::sections::on_tab_closed(self, &tab);
         let (id, server) = (tab.id.clone(), tab.server.clone());
         match tab.kind {
@@ -594,7 +594,7 @@ impl App {
                 let now = *self.now_ms;
                 self.gestures.closed.push_draft(ClosedTab { tab, index, prompted: false, group }, now);
                 *self.gestures.tab_closed_ms = Some(now);
-                crate::undo::offer(self, opencode_i18n::t!("rune.undo.draftClosed"), crate::undo::Undoable::DraftTab { draft: id });
+                crate::undo::offer(self, openplan_i18n::t!("rune.undo.draftClosed"), crate::undo::Undoable::DraftTab { draft: id });
                 None
             }
             // An empty one just goes.
@@ -606,7 +606,7 @@ impl App {
         }
     }
 
-    fn finish_close_tabs(&mut self, shown: bool, next: Option<String>, closed_sessions: impl IntoIterator<Item = (opencode_kit::servers::ServerKey, String)>, tx: &mut Tx) {
+    fn finish_close_tabs(&mut self, shown: bool, next: Option<String>, closed_sessions: impl IntoIterator<Item = (openplan_kit::servers::ServerKey, String)>, tx: &mut Tx) {
         if shown {
             match next {
                 Some(next) => self.select_tab(&next, tx),
@@ -719,7 +719,7 @@ impl App {
 
     /// Puts closed tab `target` back at its old index without showing it: the page stays where
     /// it is. Its uid, if it was kept.
-    pub(crate) fn put_back_closed(&mut self, server: &opencode_kit::servers::ServerKey, target: &str) -> Option<String> {
+    pub(crate) fn put_back_closed(&mut self, server: &openplan_kit::servers::ServerKey, target: &str) -> Option<String> {
         let entry = self.gestures.closed.take_on(&self.tabs, server, target)?;
         let (_, uid) = self.insert_closed_entry(entry, false, false, false);
         self.save_tabs();
@@ -741,7 +741,7 @@ impl App {
     }
 
     /// Open window tabs in strip order as canonical pure-data descriptors.
-    pub(crate) fn tab_summaries(&self) -> Vec<opencode_runtime::TabSummary> {
+    pub(crate) fn tab_summaries(&self) -> Vec<openplan_runtime::TabSummary> {
         self.tabs.iter().map(Tab::summary).collect()
     }
 

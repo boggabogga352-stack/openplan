@@ -1,17 +1,17 @@
 [package]
-name = "opencode-feature-tab-preview"
+name = "openplan-feature-tab-preview"
 version = "0.0.1"
-description = "Session-tab hover preview card, hover/scroll/floating state machines, tuning knobs, and native PopupHost bridge for OpenCode (Rune)"
+description = "Session-tab hover preview card, hover/scroll/floating state machines, tuning knobs, and native PopupHost bridge for OpenPlan (Rune)"
 edition.workspace = true
 license.workspace = true
 publish = false
 
 [features]
-# Retained-heap attribution helper (`floating::estimated_bytes`) used when `opencode-desktop` enables `perf-monitor`.
+# Retained-heap attribution helper (`floating::estimated_bytes`) used when `openplan-desktop` enables `perf-monitor`.
 perf-monitor = []
 
 [dependencies]
-opencode-ui = { path = "../../crates/opencode-ui" }
+openplan-ui = { path = "../../crates/openplan-ui" }
 rune.workspace = true
 rune-knobs.workspace = true
 

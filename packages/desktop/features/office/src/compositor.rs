@@ -1,5 +1,5 @@
 //! Draws Office pages and sheet viewports into their Rune effect slots: each page or sheet
-//! bitmap rendered by the `opencode-office-engine` sidecar is either imported from a shared
+//! bitmap rendered by the `openplan-office-engine` sidecar is either imported from a shared
 //! `Bgra8Unorm` GPU texture via `rune::NativeSurface` (Windows DX12 shared-fence or macOS
 //! `IOSurface` Mach-port lane, zero CPU pixel readback) or uploaded into an `Rgba8Unorm` texture
 //! on the window's GPU, and blitted with `blit.wgsl`. Both textures carry straight-alpha sRGB

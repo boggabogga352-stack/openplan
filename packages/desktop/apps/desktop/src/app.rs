@@ -4,10 +4,10 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::{Receiver, Sender};
 
-use opencode_kernel::Slot;
-use opencode_kit::client::{DEFAULT_SERVER, Request, Server, Write};
-use opencode_kit::model::{Inbox, Message, Pending, Project, SessionInfo, Transcript};
-use opencode_kit::servers::ServerKey;
+use openplan_kernel::Slot;
+use openplan_kit::client::{DEFAULT_SERVER, Request, Server, Write};
+use openplan_kit::model::{Inbox, Message, Pending, Project, SessionInfo, Transcript};
+use openplan_kit::servers::ServerKey;
 use rune::{KeyEvent, TextEdit, Tracked, Tx, Waker};
 
 use crate::pickers::PickerHost as _;
@@ -30,11 +30,11 @@ pub(crate) static FIXTURE: &str = include_str!("../assets/fixture.json");
 #[cfg(all(target_arch = "wasm32", not(feature = "web-preview")))]
 pub(crate) static FIXTURE: &str = "";
 
-pub use opencode_runtime::TabStatus;
+pub use openplan_runtime::TabStatus;
 
 #[derive(Default)]
 pub enum Source {
-    Live { server: Server, requests: Option<opencode_kit::async_task::AsyncQueue<Request>>, writes: Option<opencode_kit::async_task::AsyncQueue<Write>>, allow_send: bool },
+    Live { server: Server, requests: Option<openplan_kit::async_task::AsyncQueue<Request>>, writes: Option<openplan_kit::async_task::AsyncQueue<Write>>, allow_send: bool },
     #[default]
     Fixture,
 }
@@ -80,7 +80,7 @@ pub(crate) static CHIP_PREVIEW: Slot<session_view::session_chips::preview::ChipP
 pub struct App {
     /// Decoupled shell kernel registries (lifecycle scheduler, tracked feature slots, overlays,
     /// and commands).
-    pub kernel: opencode_kernel::Kernel<App>,
+    pub kernel: openplan_kernel::Kernel<App>,
     pub source: rune::Tracked<Source>,
     pub(crate) inbox: rune::Tracked<Option<servers::runtime::InboxRx>>,
     pub(crate) pages: rune::Tracked<session_pages::State>,
@@ -284,7 +284,7 @@ impl App {
         if want_live && app.load_live(launch::initial_server(), false) { return app; }
         #[cfg(any(not(target_arch = "wasm32"), feature = "web-preview"))]
         match &fixture_path {
-            Some(p) => app.load_fixture_parsed(opencode_kit::model::parse_fixture_reader(std::fs::File::open(p).unwrap_or_else(|e| panic!("{p}: {e}"))).unwrap_or_else(|e| panic!("fixture JSON: {e}"))),
+            Some(p) => app.load_fixture_parsed(openplan_kit::model::parse_fixture_reader(std::fs::File::open(p).unwrap_or_else(|e| panic!("{p}: {e}"))).unwrap_or_else(|e| panic!("fixture JSON: {e}"))),
             None => app.load_fixture(FIXTURE),
         }
         // The demo plays on Kit's own zoom; a fixture run never saves it.
@@ -330,7 +330,7 @@ impl App {
     }
 
     /// Initializes an unsaved built-in fixture world on the live `streaming` scene for the
-    /// opt-in zero-backend browser playground (`opencode-web --features playground`).
+    /// opt-in zero-backend browser playground (`openplan-web --features playground`).
     #[cfg(all(target_arch = "wasm32", feature = "web-preview"))]
     pub(crate) fn new_preview() -> App {
         rune::marks::mark("state.load");
@@ -355,17 +355,17 @@ impl App {
 
     #[cfg(any(not(target_arch = "wasm32"), feature = "web-preview"))]
     pub(crate) fn load_fixture(&mut self, src: &str) {
-        self.load_fixture_parsed(opencode_kit::model::parse_fixture_json(src).unwrap_or_else(|e| panic!("fixture JSON: {e}")));
+        self.load_fixture_parsed(openplan_kit::model::parse_fixture_json(src).unwrap_or_else(|e| panic!("fixture JSON: {e}")));
     }
     #[cfg(any(not(target_arch = "wasm32"), feature = "web-preview"))]
-    fn load_fixture_parsed(&mut self, (v, transcripts): (serde_json::Value, Vec<(String, Vec<opencode_kit::model::Message>)>)) {
+    fn load_fixture_parsed(&mut self, (v, transcripts): (serde_json::Value, Vec<(String, Vec<openplan_kit::model::Message>)>)) {
         self.composer_ext.pickers.load(&v);
         self.kernel.slots.get_mut(&crate::mentions::MENTIONS).load(&v);
         self.kernel.slots.get_mut(&crate::add_menu::ADD_MENU).slash.load_fixture(crate::slash::commands(&v["commands"]));
         *self.fixture_run.base_ms = v["now"].as_i64().unwrap_or(0);
         *self.now_ms = *self.fixture_run.base_ms;
-        *self.projects = opencode_kit::model::parse_projects(&v["projects"]);
-        *self.sessions = opencode_kit::model::parse_sessions(&v["sessions"]);
+        *self.projects = openplan_kit::model::parse_projects(&v["projects"]);
+        *self.sessions = openplan_kit::model::parse_sessions(&v["sessions"]);
         for (id, messages) in transcripts {
             self.transcripts.insert(id.clone(), Transcript::new(id, messages));
         }
@@ -572,7 +572,7 @@ impl App {
         }
     }
 
-    /// OpenCode Desktop's key defaults; true when `ev` was one.
+    /// OpenPlan Desktop's key defaults; true when `ev` was one.
     ///
     /// Called from focused text inputs (`on_input_key`), which run ahead of `keys::on_key` and
     /// therefore include `dictation::key`. `keys::on_key` already invokes `dictation::key` earlier
@@ -667,7 +667,7 @@ impl App {
 
     fn last_settled_message<'a>(&self, t: &'a Transcript) -> Option<&'a Message> {
         t.messages.iter().rev().find(|m| {
-            !matches!(m, Message::Notice(n) if !matches!(n.kind, opencode_kit::model::NoticeKind::Idle(_)))
+            !matches!(m, Message::Notice(n) if !matches!(n.kind, openplan_kit::model::NoticeKind::Idle(_)))
                 && !matches!(
                     self.unsent.state(m.id()),
                     Some(send_failed::State::Waiting | send_failed::State::Unconfirmed | send_failed::State::Failed),
@@ -774,7 +774,7 @@ impl App {
                 Route::Home | Route::Automations => None,
             }
         };
-        let here = here.filter(|h| !opencode_kit::path::is_scratch(h.as_str()));
+        let here = here.filter(|h| !openplan_kit::path::is_scratch(h.as_str()));
         if here.is_none() && scratch {
             return self.start_scratch(start_location::Scratch::New, tx);
         }

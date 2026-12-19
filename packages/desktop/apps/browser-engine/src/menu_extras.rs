@@ -187,7 +187,7 @@ pub fn resource_content(result: &Value) -> ResourceContent {
 
 /// Step 2: a fresh isolated world in the image's frame, so page script cannot touch step 3.
 pub fn world_request(id: i32, frame_id: &str) -> String {
-    json!({ "id": id, "method": "Page.createIsolatedWorld", "params": { "frameId": frame_id, "worldName": "opencode-copy-image" } })
+    json!({ "id": id, "method": "Page.createIsolatedWorld", "params": { "frameId": frame_id, "worldName": "openplan-copy-image" } })
         .to_string()
 }
 

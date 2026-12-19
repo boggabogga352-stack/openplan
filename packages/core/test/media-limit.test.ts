@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { Media, Message } from "@opencode/ai/effect"
+import { Media, Message } from "@openplan/ai/effect"
 import { Effect } from "effect"
 import { MediaLimit } from "../src/session/media-limit.js"
 import { boundMedia, measureMedia } from "../src/session/model-request.js"

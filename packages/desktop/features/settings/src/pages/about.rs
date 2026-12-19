@@ -8,11 +8,11 @@ pub mod notices;
 
 use std::cell::Cell;
 
-use opencode_i18n::t;
+use openplan_i18n::t;
 use rune::{Cursor, El, Icon, Link, LinkPaint, TextStyle, Tx, col, el, icon, row, text};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
-use opencode_ui::virtual_key::{format_u64, with_stack_key_parts};
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::Pal;
+use openplan_ui::virtual_key::{format_u64, with_stack_key_parts};
 
 pub use self::notices::{NoticesState, close as close_notices, dialog as notices_dialog};
 use crate::host::SettingsHost;
@@ -89,7 +89,7 @@ pub fn view<H: SettingsHost + 'static>(s: &H, p: &Pal) -> El {
         .cursor(Cursor::Pointer)
         .hover_group_focus()
         .hover(p.layer2)
-        // The ring follows the hover fill, which reaches past the label (`settings.css`, opencode#65215).
+        // The ring follows the hover fill, which reaches past the label (`settings.css`, openplan#65215).
         .focus_default(p)
         .on_press(move |s: &mut H, tx: &mut Tx| copy_version(s, &copy, tx))
         .child(text(label).font(BODY).color(p.muted).group_color(p.text));
@@ -100,7 +100,7 @@ pub fn view<H: SettingsHost + 'static>(s: &H, p: &Pal) -> El {
         .dir(rune::Direction::Ltr)
         .font(BODY)
         .color(p.faint)
-        .link(Link::new(0..site_words.len(), "https://opencode.ai").role("link").label(site_words).hover(link_hover))
+        .link(Link::new(0..site_words.len(), "https://openplan.ai").role("link").label(site_words).hover(link_hover))
         .on_link(|s: &mut H, url: &str, tx: &mut Tx| crate::open_external(s, url, tx));
     let notices_words = t!("settings.about.notices.title");
     let notices = row()
@@ -135,11 +135,11 @@ fn build_about_page<H: SettingsHost + 'static>(s: &H, p: &Pal, others: u32, vers
             .wrap()
             .align(rune::Align::Center)
     };
-    let others_label = opencode_i18n::plural!("settings.about.otherContributor", others);
+    let others_label = openplan_i18n::plural!("settings.about.otherContributor", others);
     let mut writers: Vec<String> = WRITERS.iter().map(|w| (*w).to_owned()).collect();
     writers.push(others_label.clone());
     let mut writer_links: Vec<(String, String)> = WRITERS.iter().map(|w| ((*w).to_owned(), profile(w))).collect();
-    writer_links.push((others_label, "https://github.com/anomalyco/opencode/graphs/contributors".to_owned()));
+    writer_links.push((others_label, "https://github.com/boggabogga352-stack/openplan/graphs/contributors".to_owned()));
     let illustrator_links: Vec<(String, String)> = ILLUSTRATORS.iter().map(|w| ((*w).to_owned(), profile(w))).collect();
     let ink = p.muted;
     let (stem, weak) = (ink.alpha(ink.a * 0.2), ink.alpha(ink.a * 0.2 * 0.3));
@@ -166,8 +166,8 @@ fn build_about_page<H: SettingsHost + 'static>(s: &H, p: &Pal, others: u32, vers
                 .w_full()
                 .items_center()
                 .gap(16.0)
-                .child(credit_line::<H>(p, "writers", t!("settings.about.writtenByNames", names = opencode_i18n::list(&writers)), &writer_links))
-                .child(credit_line::<H>(p, "illustrators", t!("settings.about.illustratedByNames", names = opencode_i18n::list(&ILLUSTRATORS)), &illustrator_links)),
+                .child(credit_line::<H>(p, "writers", t!("settings.about.writtenByNames", names = openplan_i18n::list(&writers)), &writer_links))
+                .child(credit_line::<H>(p, "illustrators", t!("settings.about.illustratedByNames", names = openplan_i18n::list(&ILLUSTRATORS)), &illustrator_links)),
         )
         .child(
             col()
@@ -493,8 +493,8 @@ mod brush_web {
     }
 
     fn spawn_fetch() {
-        let started = opencode_kit::async_task::spawn_async("about-brush", async {
-            let fetched = opencode_kit::client::Server::anonymous("")
+        let started = openplan_kit::async_task::spawn_async("about-brush", async {
+            let fetched = openplan_kit::client::Server::anonymous("")
                 .get_bytes_with_limit(URL, MAX_BYTES)
                 .await
                 .ok()

@@ -3,9 +3,9 @@ title: 命令
 description: "用 Markdown 或 JSON 把提示词变成可复用的斜杠命令，并支持参数、shell 输出和附件。"
 ---
 
-创建 `.opencode/commands/review.md`，即可把一段提示词变成 `/review` 命令：
+创建 `.openplan/commands/review.md`，即可把一段提示词变成 `/review` 命令：
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 Review $ARGUMENTS for bugs and missing tests.
 ```
 
@@ -15,20 +15,20 @@ Review $ARGUMENTS for bugs and missing tests.
 /review src/auth.ts
 ```
 
-OpenCode 会把 `Review src/auth.ts for bugs and missing tests.` 作为用户提示词提交。
+OpenPlan 会把 `Review src/auth.ts for bugs and missing tests.` 作为用户提示词提交。
 
 ## Markdown
 
-全局命令放在 `~/.config/opencode/commands/`，项目命令放在 `.opencode/commands/`。
+全局命令放在 `~/.config/openplan/commands/`，项目命令放在 `.openplan/commands/`。
 
 ```text
-~/.config/opencode/commands/review.md
-.opencode/commands/review.md
+~/.config/openplan/commands/review.md
+.openplan/commands/review.md
 ```
 
 只有 `.md` 文件会被发现。嵌套路径会变成以 `/` 分隔的命令名：
 
-```md title=".opencode/commands/team/review.md"
+```md title=".openplan/commands/team/review.md"
 Review $ARGUMENTS using the team's checklist.
 ```
 
@@ -36,7 +36,7 @@ Review $ARGUMENTS using the team's checklist.
 
 如果命令需要元数据，请在文件开头添加 YAML 元数据块。Markdown 正文去掉首尾空白后就是提示词模板。
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 ---
 description: Review code for correctness
 agent: plan
@@ -48,11 +48,11 @@ Review $ARGUMENTS. Report bugs first.
 
 ## JSON
 
-在任意 OpenCode JSON 或 JSONC [配置文件](/config)的 `commands` 下定义命令。每个命令都需要一个 `template`。
+在任意 OpenPlan JSON 或 JSONC [配置文件](/config)的 `commands` 下定义命令。每个命令都需要一个 `template`。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "commands": {
     "review": {
       "description": "Review code for correctness",
@@ -77,7 +77,7 @@ Markdown 文件头的元数据与 JSON 条目支持相同的字段，只是 Mark
 
 例如，下面这个 JSON 命令设置了目前所有的可选字段：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "commands": {
     "audit": {
@@ -97,7 +97,7 @@ Markdown 文件头的元数据与 JSON 条目支持相同的字段，只是 Mark
 
 `$ARGUMENTS` 表示完整的参数字符串，与输入的内容完全一致。
 
-```md title=".opencode/commands/component.md"
+```md title=".openplan/commands/component.md"
 Create a typed React component named $ARGUMENTS.
 ```
 
@@ -107,7 +107,7 @@ Create a typed React component named $ARGUMENTS.
 
 使用 `$1`、`$2` 及更大的数字表示解析后的位置参数。单引号或双引号可以把多个词组合成一个参数，引号本身会被去掉。
 
-```md title=".opencode/commands/check.md"
+```md title=".openplan/commands/check.md"
 Check $1. Focus on $2.
 ```
 
@@ -115,17 +115,17 @@ Check $1. Focus on $2.
 
 编号最大的占位符会接收对应的参数及其后的所有内容。缺失的位置参数会替换为空字符串。
 
-```md title=".opencode/commands/compare.md"
+```md title=".openplan/commands/compare.md"
 Compare $1 with $2.
 ```
 
-对于 `/compare api stable branch`，OpenCode 提交的是 `Compare api with stable branch.`
+对于 `/compare api stable branch`，OpenPlan 提交的是 `Compare api with stable branch.`
 
 ## 回退
 
-如果模板中没有 `$ARGUMENTS` 或位置占位符，OpenCode 会在一个空行之后追加非空的参数。
+如果模板中没有 `$ARGUMENTS` 或位置占位符，OpenPlan 会在一个空行之后追加非空的参数。
 
-```md title=".opencode/commands/explain.md"
+```md title=".openplan/commands/explain.md"
 Explain this code clearly.
 ```
 
@@ -141,15 +141,15 @@ src/cache.ts
 
 用 `!` 加反引号包裹一条 shell 命令，即可在提交提示词之前插入它的输出。
 
-```md title=".opencode/commands/review-diff.md"
+```md title=".openplan/commands/review-diff.md"
 Review this diff:
 
 !`git diff --stat && git diff`
 ```
 
-OpenCode 会在当前项目位置使用配置的 shell 运行每个代码块，并插入它们的合并输出。参数占位符会先被展开：
+OpenPlan 会在当前项目位置使用配置的 shell 运行每个代码块，并插入它们的合并输出。参数占位符会先被展开：
 
-```md title=".opencode/commands/history.md"
+```md title=".openplan/commands/history.md"
 Summarize these commits:
 
 !`git log --oneline -$1`
@@ -158,24 +158,24 @@ Summarize these commits:
 对于 `/history 5`，shell 收到的是 `git log --oneline -5`。不要把不受信任的参数放进 shell 代码块。
 
 <Callout type="warning">
-  Shell 代码块会在 OpenCode 处理命令时运行，不经过 agent 的工具权限流程。只使用来自可信来源的命令。
+  Shell 代码块会在 OpenPlan 处理命令时运行，不经过 agent 的工具权限流程。只使用来自可信来源的命令。
 </Callout>
 
 ## 附件
 
 已保存的模板不会展开 `@path`，它只会作为普通的提示词文本保留。
 
-```md title=".opencode/commands/readme.md"
+```md title=".openplan/commands/readme.md"
 Review @README.md.
 ```
 
-如需附加文件，请在调用命令时通过输入框添加。OpenCode 提交展开后的提示词时，会保留这些从输入框添加的附件。
+如需附加文件，请在调用命令时通过输入框添加。OpenPlan 提交展开后的提示词时，会保留这些从输入框添加的附件。
 
 ## 执行
 
 命令会先展开参数和 shell 代码块，再提交一条持久化的用户提示词。默认情况下，命令在当前会话中运行。
 
-```md title=".opencode/commands/plan.md"
+```md title=".openplan/commands/plan.md"
 ---
 agent: plan
 ---
@@ -193,7 +193,7 @@ Plan $ARGUMENTS.
 
 例如，下面这个命令同时指定了 agent 和一个显式模型：
 
-```md title=".opencode/commands/design.md"
+```md title=".openplan/commands/design.md"
 ---
 agent: plan
 model: openai/gpt-6.1-sol#high
@@ -206,7 +206,7 @@ Design $ARGUMENTS.
 
 设置 `subagent: true`，即可在后台子会话中运行命令。
 
-```md title=".opencode/commands/audit.md"
+```md title=".openplan/commands/audit.md"
 ---
 description: Audit changes
 agent: general
@@ -216,7 +216,7 @@ subagent: true
 Audit $ARGUMENTS for bugs and missing tests.
 ```
 
-父会话仍然可用，并保持原有的 agent 和模型。子会话结束后，OpenCode 会把它的结果或失败信息发回父会话。
+父会话仍然可用，并保持原有的 agent 和模型。子会话结束后，OpenPlan 会把它的结果或失败信息发回父会话。
 
 | 值 | 行为 |
 | --- | --- |
@@ -238,14 +238,14 @@ subtask: true
 Markdown 命令和 JSON 命令共用同一个注册表。后加载的来源会替换先前同名的命令。
 
 ```text
-~/.config/opencode/commands/review.md   # Lower priority
-.opencode/commands/review.md           # Replaces the global command
+~/.config/openplan/commands/review.md   # Lower priority
+.openplan/commands/review.md           # Replaces the global command
 ```
 
-项目来源优先于全局来源，离当前目录更近的项目来源优先于上级目录中的来源。自定义定义也可以替换先前的内置命令。OpenCode 会自动重新加载命令文件和配置变更。
+项目来源优先于全局来源，离当前目录更近的项目来源优先于上级目录中的来源。自定义定义也可以替换先前的内置命令。OpenPlan 会自动重新加载命令文件和配置变更。
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 Review only the staged changes: !`git diff --cached`
 ```
 
-保存这个文件后，`/review` 会立即更新，无需重启 OpenCode。
+保存这个文件后，`/review` 会立即更新，无需重启 OpenPlan。

@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "OpenCode plugin manifest (contract 1.22)",
-  "description": "plugin.toml: a plugin folder's manifest. Generated from crates/opencode-plugin-spec/contract.json.",
+  "title": "OpenPlan plugin manifest (contract 1.22)",
+  "description": "plugin.toml: a plugin folder's manifest. Generated from crates/openplan-plugin-spec/contract.json.",
   "type": "object",
   "required": [
     "id",

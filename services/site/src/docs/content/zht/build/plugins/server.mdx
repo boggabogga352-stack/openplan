@@ -1,13 +1,13 @@
 ---
 title: "伺服器"
-description: "建置 OpenCode 外掛的伺服器部分：工具、掛鉤、整合、指令與 agent。"
+description: "建置 OpenPlan 外掛的伺服器部分：工具、掛鉤、整合、指令與 agent。"
 ---
 
-外掛的伺服器部分會在 OpenCode 伺服器中執行。它會修改 OpenCode 的行為並新增功能：工具、
+外掛的伺服器部分會在 OpenPlan 伺服器中執行。它會修改 OpenPlan 的行為並新增功能：工具、
 掛鉤、整合、指令與 agent。外掛套件的配置、載入與發布方式請參閱[總覽](/build/plugins)。
 
-```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+```ts title=".openplan/plugins/example/index.ts"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -22,12 +22,12 @@ export default Plugin.define({
 `setup` 會在外掛載入時執行。它可以傳回一個清理函式，在外掛卸載時執行。
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
   setup(ctx) {
-    console.log(`loaded in OpenCode ${ctx.app.version}`)
+    console.log(`loaded in OpenPlan ${ctx.app.version}`)
     return () => console.log("unloaded")
   },
 })
@@ -35,7 +35,7 @@ export default Plugin.define({
 
 ### 上下文
 
-外掛上下文基本上就是 [OpenCode 伺服器用戶端](/build/client)。其中讀取資料和執行動作的方法，輸入及回應都與用戶端相同。
+外掛上下文基本上就是 [OpenPlan 伺服器用戶端](/build/client)。其中讀取資料和執行動作的方法，輸入及回應都與用戶端相同。
 外掛上下文還提供專用方法，可用於轉換、執行階段掛鉤、重新載入、註冊與外掛選項。
 
 ```ts
@@ -57,9 +57,9 @@ setup(ctx) {
 
 ### 選項
 
-在 `opencode.json(c)` 中以物件形式傳遞外掛選項。
+在 `openplan.json(c)` 中以物件形式傳遞外掛選項。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": [
     {
@@ -75,7 +75,7 @@ setup(ctx) {
 在 `setup` 期間從 `ctx.options` 讀取這些值。
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -87,7 +87,7 @@ export default Plugin.define({
 
 ## 轉換
 
-轉換會同步修改 OpenCode 各功能領域的狀態，並以同一領域中先前的註冊結果為基礎。
+轉換會同步修改 OpenPlan 各功能領域的狀態，並以同一領域中先前的註冊結果為基礎。
 `ctx.model.list()` 等登錄讀取會反映目前為止的每個註冊，包括在外掛設定期間；
 啟動批次只會合併更新通知，絕不會延遲讀取的回傳內容。資源狀態 API 仍會
 回報執行中資源的狀態：已註冊定義並不表示其連線或其他資源工作已完成。
@@ -95,7 +95,7 @@ export default Plugin.define({
 來源會透過 `ctx.provider.transform` 提供供應商及不可變的模型定義。
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -108,7 +108,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@openplan/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -124,11 +124,11 @@ export default Plugin.define({
 作用中的轉換重播到全新的值上，藉此重建它。請讓轉換保持輕量且可重複。你已
 讀取的值永遠不會被之後的重建修改。
 
-套用供應商轉換並確認哪些供應商可用後，OpenCode 會為啟用中的供應商建立模型清單，再依序重播各項模型轉換。
+套用供應商轉換並確認哪些供應商可用後，OpenPlan 會為啟用中的供應商建立模型清單，再依序重播各項模型轉換。
 模型原則可檢視所有候選模型，連來源剛更新的模型也包括在內。
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -150,7 +150,7 @@ export default Plugin.define({
 `{ info: Provider.Info, models: readonly Model.Info[] }` 項目。
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -282,7 +282,7 @@ await ctx.provider.reload()
 ```
 
 若要依帳號探索，請將用來載入清單的連線作為 `sourceConnection` 傳入。當選取另一個連線時，
-OpenCode 會排除該供應商，直到你的外掛發布其更新後的清單。
+OpenPlan 會排除該供應商，直到你的外掛發布其更新後的清單。
 
 ```ts
 const connection = await ctx.integration.connection.active("acme")
@@ -347,7 +347,7 @@ await ctx.model.transform((editor) => {
 })
 ```
 
-回呼會編輯原始模型覆寫。OpenCode 在確認結果時會合併一次供應商預設值；未變更的讀取
+回呼會編輯原始模型覆寫。OpenPlan 在確認結果時會合併一次供應商預設值；未變更的讀取
 會重用該結果。`editor.provider` 會公開不可變的來源定義（包括未啟用的範本），而不是
 模型轉換的輸出。
 
@@ -609,7 +609,7 @@ await ctx.mcp.transform((editor) => {
 ```
 
 在轉換中設定 `disabled: true` 可停用伺服器並中斷連接，或設定 `disabled: false` 啟用它並允許
-OpenCode 連接。OpenCode 會從轉換後的設定協調伺服器生命週期。
+OpenPlan 連接。OpenPlan 會從轉換後的設定協調伺服器生命週期。
 
 當轉換使用的外部狀態變更時，請呼叫 `reload()` 以重新套用轉換並協調伺服器。
 
@@ -721,7 +721,7 @@ const { images } = await ctx.experimental.generate.image({
 })
 
 const { answers } = await ctx.experimental.generate.decisions({
-  model: { providerID: "opencode", id: "jev-1.13" },
+  model: { providerID: "openplan", id: "jev-1.13" },
   input: [{ type: "text", text: "I was charged twice, please refund one." }],
   questions: [{ type: "predicate", name: "refund", instructions: "Is this a refund request?" }],
 })
@@ -886,7 +886,7 @@ const skills = await ctx.skill.list()
 則回傳 `undefined`。
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@openplan/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -894,7 +894,7 @@ await ctx.skill.transform((editor) => {
     id: Skill.ID.make("review"),
     name: Skill.Name.make("Review"),
     description: "Review the current changes",
-    path: Skill.Info.fields.path.make("/workspace/.opencode/skills/review/SKILL.md"),
+    path: Skill.Info.fields.path.make("/workspace/.openplan/skills/review/SKILL.md"),
     content: "Review the current changes for correctness and missing tests.",
   })
   const review = editor.get("review")
@@ -1121,11 +1121,11 @@ await ctx.vcs.transform((editor) => {
 
 提供者回呼會收到目前位置、工作副本根目錄、標準專案根目錄與選用的儲存庫
 存放區。差異回呼也會收到所選模式、要求的上下文與輸出位元組額度。儲存庫探索
-仍會使用 OpenCode 內建的 Git 與 Mercurial 偵測器。
+仍會使用 OpenPlan 內建的 Git 與 Mercurial 偵測器。
 
 提供者可以選擇性實作 `init(scope, { signal })`，以在 `scope.worktree` 中建立儲存庫。初始化會依 ID
 選取提供者（預設為 Git），而不是依偵測到的儲存庫類型。即使位置尚無儲存庫，也請註冊具有 `init` 的提供者；
-OpenCode 會在呼叫它之前檢查目錄存在且沒有儲存庫，然後重新探索專案。新的儲存庫格式仍需要此回呼以外的探索支援。
+OpenPlan 會在呼叫它之前檢查目錄存在且沒有儲存庫，然後重新探索專案。新的儲存庫格式仍需要此回呼以外的探索支援。
 
 #### 參考
 
@@ -1164,7 +1164,7 @@ interface VcsDefinition {
 選項驗證，以及後端的 `create`、`remove` 與 `list` 操作。
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1180,7 +1180,7 @@ export default Plugin.define({
 
 透過 `plugins` 載入外掛，並另行設定共用目的地：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "worktree": { "directory": "../worktrees" },
   "plugins": [{ "package": "./plugins/worktrees", "options": {} }],
@@ -1228,11 +1228,11 @@ await ctx.worktree.remove({
 })
 ```
 
-如果找不到原先管理該 worktree 的策略，移除作業會失敗，不會改用 Git。策略可從 `@opencode/plugin` 匯入 `Worktree`，並擲出 `new Worktree.OperationError({
+如果找不到原先管理該 worktree 的策略，移除作業會失敗，不會改用 Git。策略可從 `@openplan/plugin` 匯入 `Worktree`，並擲出 `new Worktree.OperationError({
 message: "Uncommitted changes", forceRequired: true })`，要求使用者確認強制移除，而不必依賴 Core 或 Git 錯誤。
 
 重新整理會載入主要 checkout 的設定，並要求所有可用策略在已知的 checkout 根目錄中尋找 worktree。
-OpenCode 會合併結果，保留目錄與其管理策略的對應，並從清單移除已不存在的目錄。若某個來源探索失敗，OpenCode 會記錄錯誤，
+OpenPlan 會合併結果，保留目錄與其管理策略的對應，並從清單移除已不存在的目錄。若某個來源探索失敗，OpenPlan 會記錄錯誤，
 並繼續處理其他來源。目錄只要仍存在，即使沒有任何可用策略回報，也會保留在清單中。請監聽
 `worktree.updated` 並再次呼叫 `list` 以讀取變更後的清單。
 
@@ -1243,10 +1243,10 @@ await ctx.worktree.refresh({ projectID })
 #### 參考
 
 實作會在命名與衝突處理後收到建議的目的地。請從 `create` 傳回實際目錄；
-當後端需要自己的配置時，它可能不同。OpenCode 會解析傳回的路徑，並將其用於
+當後端需要自己的配置時，它可能不同。OpenPlan 會解析傳回的路徑，並將其用於
 清單、啟動指令與 API 結果。傳回的目錄必須存在。
 
-選擇其他目的地的策略會自行處理那裡的命名衝突。OpenCode 仍會在呼叫策略前建立建議的父
+選擇其他目的地的策略會自行處理那裡的命名衝突。OpenPlan 仍會在呼叫策略前建立建議的父
 目錄。`list` 只能回報策略擁有的目錄，以及任何儲存庫根目錄。
 
 ```ts
@@ -1283,7 +1283,7 @@ Core 設定轉接器會將目錄設定饋入該登錄。
 
 ```ts
 const providers = await ctx.websearch.providers()
-const results = await ctx.websearch.query({ query: "OpenCode plugins", providerID: "internal" })
+const results = await ctx.websearch.query({ query: "OpenPlan plugins", providerID: "internal" })
 ```
 
 註冊提供者並以轉換選取預設提供者。
@@ -1350,13 +1350,13 @@ return () => controller.abort()
 Schema：[`V2EventEncoded`](/build/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<OpenPlanEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<OpenPlanEvent, { type: Type }>>
 }
 ```
 
@@ -1370,7 +1370,7 @@ const registration = await ctx.session.hook("context", () => {})
 await registration.dispose()
 ```
 
-多個外掛可以註冊相同的掛鉤。OpenCode 會依外掛順序執行它們，
+多個外掛可以註冊相同的掛鉤。OpenPlan 會依外掛順序執行它們，
 因此較晚的掛鉤會看到較早掛鉤所做的變更。
 
 ### 工作階段
@@ -1379,7 +1379,7 @@ await registration.dispose()
 
 #### 建立工作階段分支
 
-建立工作階段分支時，`fork` 掛鉤會在 OpenCode 複製記錄後、呼叫傳回前執行。`sessionID` 識別新的工作階段。
+建立工作階段分支時，`fork` 掛鉤會在 OpenPlan 複製記錄後、呼叫傳回前執行。`sessionID` 識別新的工作階段。
 
 ```ts
 await ctx.session.hook("fork", ({ sessionID }) => console.log(sessionID))
@@ -1418,7 +1418,7 @@ await ctx.session.hook("prompt", (event) => {
 - 掛鉤會在收錄時執行一次，而非每次呼叫模型前都執行。
 - 無法將掛鉤限定於特定供應商，因為系統會在收錄後才解析模型。
 
-修改後的內容就是正式儲存的使用者輸入。準備作業若失敗或中斷，OpenCode 就不會收錄該提示詞。
+修改後的內容就是正式儲存的使用者輸入。準備作業若失敗或中斷，OpenPlan 就不會收錄該提示詞。
 
 請確保提示詞掛鉤可以安全重試。系統不保證掛鉤的副作用只會發生一次：
 
@@ -1432,7 +1432,7 @@ await ctx.session.hook("prompt", (event) => {
 請求都有自己的掛鉤，因此外掛可以分別處理 agent 迴圈與輔助請求：
 
 - `context` 會為 agent 迴圈執行，包括工具驅動的續接。
-- `compaction` 會為檢查點摘要執行。`messages` 是正在摘要的對話記錄；OpenCode 會在掛鉤執行後附加其
+- `compaction` 會為檢查點摘要執行。`messages` 是正在摘要的對話記錄；OpenPlan 會在掛鉤執行後附加其
   摘要提示詞。設定 `result` 可自行記錄壓縮並跳過模型呼叫；它會採用
   與完成的壓縮訊息相同的欄位。
 - `generate` 會為短暫的 `ctx.session.generate` 呼叫執行。
@@ -1457,7 +1457,7 @@ await ctx.session.hook("compaction", async (event) => {
 `context`、`compaction` 與 `generate` 掛鉤中的訊息會攜帶其儲存訊息的 `metadata`，為唯讀
 （例如 `prompt` 掛鉤設定的內容）。它不會傳送給模型。
 
-持有 OpenCode 指示的 `system` 部分也會在 `metadata.experimental.instructions` 中列出每個來源為
+持有 OpenPlan 指示的 `system` 部分也會在 `metadata.experimental.instructions` 中列出每個來源為
 `{ key, text }`，例如 `core/date` 或 `core/environment`，讓掛鉤能區分來源。此清單是複本：
 編輯該部分的 `text` 不會更新它。這是實驗性功能，可能會變更。
 
@@ -1571,7 +1571,7 @@ await ctx.session.hook(
 `send` 會在供應商驅動程式建立對外訊框後、寫入前執行；`receive` 則會在每個傳入訊框被驅動程式觀察前執行。
 兩者都會以字串攜帶訊框，並在掛鉤傳回時送出 `frame` 的內容。
 
-OpenCode 不會驗證改寫後的訊框。驅動程式會從供應商的回覆追蹤狀態，因此改變協定意義的
+OpenPlan 不會驗證改寫後的訊框。驅動程式會從供應商的回覆追蹤狀態，因此改變協定意義的
 改寫是外掛的責任，就像改寫 HTTP 主體一樣。
 
 ```ts
@@ -1594,8 +1594,8 @@ await ctx.session.hook("experimental.ws.receive", (event) => {
 
 #### 重試原則
 
-供應商請求失敗時，你可以覆寫是否重試的決定，或另設重試前的等待時間（毫秒）。OpenCode 會先
-判定錯誤類型、依原則提出處理方式，再執行掛鉤，最後才排程重試。掛鉤不提供 OpenCode
+供應商請求失敗時，你可以覆寫是否重試的決定，或另設重試前的等待時間（毫秒）。OpenPlan 會先
+判定錯誤類型、依原則提出處理方式，再執行掛鉤，最後才排程重試。掛鉤不提供 OpenPlan
 在內部如何執行下一次嘗試的資訊。
 
 ```ts
@@ -1612,7 +1612,7 @@ await ctx.session.hook("retry", (event) => {
 })
 ```
 
-重試掛鉤可以變更 OpenCode 的初始 `decision`，讓終止性失敗變成可重試，
+重試掛鉤可以變更 OpenPlan 的初始 `decision`，讓終止性失敗變成可重試，
 或否決建議的重試。
 
 重試決定遵循下列規則：
@@ -1626,7 +1626,7 @@ await ctx.session.hook("retry", (event) => {
 #### 工作階段參考
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@openplan/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1835,7 +1835,7 @@ interface ToolHookContext {
 一個含有 V1 `server()` 函式與 V2 `setup()` 函式的物件：
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -1861,5 +1861,5 @@ export default {
 - 請讓每個實作使用自己的 API；共用匯出不會將 V1 掛鉤轉譯為 V2 掛鉤。
 - 將 `Plugin.define(...)` 展開到匯出物件中，讓它與 `server()` 分開對 V2 定義進行型別檢查。
 
-OpenCode `1.18.29` 支援 V1 物件形式。較舊的 V1 版本可能
+OpenPlan `1.18.29` 支援 V1 物件形式。較舊的 V1 版本可能
 預期函式匯出；請以你打算支援的最舊 V1 版本與 V2 測試已安裝的套件。

@@ -1,6 +1,6 @@
 import { useKeyboard } from "@opentui/solid"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
-import type { VcsFileStatus } from "@opencode/client"
+import type { VcsFileStatus } from "@openplan/client"
 import { createMemo, For } from "solid-js"
 import { createStore } from "solid-js/store"
 import { FilePath } from "../ui/file-path"

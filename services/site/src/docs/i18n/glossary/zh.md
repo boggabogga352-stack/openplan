@@ -4,7 +4,7 @@
 
 ## 保留英文
 
-- 产品名称：OpenCode、Zen、Go、Go Plus、Go Teams、Desktop。
+- 产品名称：OpenPlan、Zen、Go、Go Plus、Go Teams、Desktop。
 - 角色词 `agent`、`subagent`，包括 `coding agent` 等组合词。
 - 供应商、模型、公司、应用和工具名称。
 - 缩写：MCP、LSP、SDK、CLI、API、TUI、JSON。
@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | agent, subagent | agent、subagent、编程 agent | `child agent` → 子 agent |
 | workspace / team | 工作区 / 团队 | Go Teams stays in English |
-| Console (the product) | 控制台 | OpenCode Console → OpenCode 控制台; keep English in URLs, paths, code and bold UI labels such as **Console API URL** |
+| Console (the product) | 控制台 | OpenPlan Console → OpenPlan 控制台; keep English in URLs, paths, code and bold UI labels such as **Console API URL** |
 | account | 账号 | Never 账户 |
 | authentication / authenticate | 认证 | Never 身份验证 |
 | OAuth, access, bearer or install token | 令牌 | Model, usage, design and contract tokens stay `token` |

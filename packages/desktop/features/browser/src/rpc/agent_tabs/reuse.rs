@@ -6,7 +6,7 @@
 
 use browser_pane::policy::extension_origin;
 use browser_pane::{ContextKind, PreviewSpec, TabDriver};
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use url::Url;
 
 use super::super::session::SessionAttachment;

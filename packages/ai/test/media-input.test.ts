@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test"
 import { Base64 } from "effect/encoding"
 import { ai, AIError, Media, MediaPart } from "../src/effect.js"
 import { OpenAI } from "../src/providers/openai.js"
-import { OpenCode } from "../src/providers/opencode.js"
+import { OpenPlan } from "../src/providers/openplan.js"
 
 const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])
 const PNG_BASE64 = Base64.encode(PNG)
@@ -87,7 +87,7 @@ describe("plain file input", () => {
 
   test("decision media parts accept plain data", () => {
     const request = ai.decision.request({
-      model: OpenCode.opencode({ apiKey: "test" }).decision("jev-1.13", { api: "system-one" }),
+      model: OpenPlan.openplan({ apiKey: "test" }).decision("jev-1.13", { api: "system-one" }),
       input: [
         { type: "text", text: "Is this a receipt?" },
         { type: "media", media: "AQID", mediaType: "image/png", filename: "a.png" },

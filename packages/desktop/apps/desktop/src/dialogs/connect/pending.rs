@@ -4,16 +4,16 @@
 use std::collections::{HashSet, VecDeque};
 use std::sync::Weak;
 
-use opencode_feature_connect::{
+use openplan_feature_connect::{
     ConnectHost, ConnectJob, ConnectReply, ConnectRequest, OVERLAY_ID, UNPAID_OVERLAY_ID,
     USAGE_LIMIT_OVERLAY_ID, WELCOME_OVERLAY_ID,
 };
-use opencode_feature_mcp::{
+use openplan_feature_mcp::{
     McpHost, McpJob, McpReply, McpRequest, OVERLAY_ID as MCP_OVERLAY_ID,
     SIGN_IN_OVERLAY_ID as MCP_SIGN_IN_OVERLAY_ID, Toggle,
 };
-use opencode_kernel::AppOverlays;
-use opencode_kit::servers::ServerKey;
+use openplan_kernel::AppOverlays;
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 use session_view::dialog::DialogSize;
 

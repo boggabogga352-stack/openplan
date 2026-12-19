@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 use std::hash::BuildHasher;
 
-use opencode_kit::model::{Attachment, Message};
+use openplan_kit::model::{Attachment, Message};
 use rune::ImageCache;
 
 use super::budget::{
@@ -16,7 +16,7 @@ use super::cache::{
 use super::{MediaGarbage, MediaStore, PreparedImage, decodable, drop_media_garbage};
 
 pub(super) fn each_attachment_slice_rev(messages: &[Message], mut visit: impl FnMut(&[Attachment], f32)) {
-    use opencode_kit::model::{Part, user_files};
+    use openplan_kit::model::{Part, user_files};
     for m in messages.iter().rev() {
         match m {
             Message::User { id, .. } => {
@@ -93,7 +93,7 @@ impl MediaStore {
     /// Closes any open lightbox, dropping its full-resolution image off the UI thread.
     pub fn clear_viewing(&mut self) {
         if let Some(viewing) = self.viewing.take() {
-            opencode_ui::drop_off_ui(viewing);
+            openplan_ui::drop_off_ui(viewing);
         }
     }
 

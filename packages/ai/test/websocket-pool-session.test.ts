@@ -12,7 +12,7 @@ import type {
 } from "../src/route/transport/index.js"
 import { WebSocketPool } from "../src/route/transport/websocket-pool.js"
 
-// Session behavior of the pool, ported from OpenCode core's former transport tests. `Transport` binds a session with
+// Session behavior of the pool, ported from OpenPlan core's former transport tests. `Transport` binds a session with
 // per-call taps the way core does: the pool's hooks read the call's interceptor from the call's context.
 interface Interceptor {
   readonly handshake?: (connect: { url: string; headers: Record<string, string> }) => Effect.Effect<WebSocket.Handshake>

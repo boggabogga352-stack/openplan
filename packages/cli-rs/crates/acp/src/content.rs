@@ -1,5 +1,5 @@
 use base64::Engine as _;
-use opencode_util::json_object;
+use openplan_util::json_object;
 use serde_json::{Value, json};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -63,7 +63,7 @@ fn content_block_to_parts(block: &Value) -> Vec<PromptPart> {
             let field = |key: &str| resource.get(key).and_then(Value::as_str);
             let uri = field("uri").unwrap_or_default();
             if let Some(body) = field("text") {
-                let parsed = opencode_api::js::parse_url(uri).ok();
+                let parsed = openplan_api::js::parse_url(uri).ok();
                 let decoded = parsed.as_ref().filter(|parsed| parsed.scheme() == "file").and_then(|parsed| {
                     parsed.to_file_path().ok().map(|path| path.to_string_lossy().into_owned()).or_else(|| {
                         percent_encoding::percent_decode_str(parsed.path())
@@ -88,7 +88,7 @@ fn content_block_to_parts(block: &Value) -> Vec<PromptPart> {
             // ACP makes `mimeType` optional, so infer it from the name rather than dropping the bytes.
             let mime = field("mimeType")
                 .filter(|mime| !mime.is_empty())
-                .unwrap_or_else(|| opencode_util::mime::from_filename(&filename));
+                .unwrap_or_else(|| openplan_util::mime::from_filename(&filename));
             let url = if uri.starts_with("data:") {
                 uri.to_owned()
             } else {
@@ -164,7 +164,7 @@ fn part_to_chunk(part: &ReplayPart) -> Option<Value> {
 fn resource_link_to_part(uri: &str, name: Option<&str>, mime: Option<&str>) -> PromptPart {
     let name = name.filter(|name| !name.is_empty());
     let mime = mime.unwrap_or("text/plain").to_owned();
-    let parsed = opencode_api::js::parse_url(uri).ok();
+    let parsed = openplan_api::js::parse_url(uri).ok();
     // `file:/path` and `file:///path` name the same file; the parsed URL spells both as the latter.
     if parsed.as_ref().is_some_and(|parsed| parsed.scheme() == "file") || uri.starts_with("file://") {
         let url = parsed.as_ref().map_or(uri, url::Url::as_str).to_owned();
@@ -206,7 +206,7 @@ fn query_param(url: &url::Url, name: &str) -> Option<String> {
 
 fn filename_from_uri(uri: Option<&str>) -> Option<String> {
     let uri = uri.filter(|uri| !uri.is_empty() && !uri.starts_with("data:"))?;
-    let base = match opencode_api::js::parse_url(uri) {
+    let base = match openplan_api::js::parse_url(uri) {
         Ok(url) => {
             // Zed's `path` query is already decoded; a URL path is not.
             if url.scheme() == "zed"
@@ -243,7 +243,7 @@ fn decode_component(value: &str) -> String {
 
 /// Node's `path.basename`: the last segment, ignoring trailing separators.
 pub fn js_basename(path: &str) -> String {
-    opencode_util::path::Flavor::NATIVE.basename(path).to_owned()
+    openplan_util::path::Flavor::NATIVE.basename(path).to_owned()
 }
 
 /// Node's `pathToFileURL(path).href`: resolved against the working directory.
@@ -266,8 +266,8 @@ mod tests {
     fn non_ascii_hosts_from_the_client_do_not_panic() {
         for uri in ["https://Bücher.example", "file://Bücher.example/a.txt"] {
             assert_eq!(
-                opencode_api::js::parse_url(uri).unwrap_err().to_string(),
-                format!("{uri}: {}", opencode_api::js::ASCII_HOST)
+                openplan_api::js::parse_url(uri).unwrap_err().to_string(),
+                format!("{uri}: {}", openplan_api::js::ASCII_HOST)
             );
         }
         let rows = [

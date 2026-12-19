@@ -2,7 +2,7 @@
 
 use std::cell::RefCell;
 
-use opencode_kit::model::ToolStatus;
+use openplan_kit::model::ToolStatus;
 
 use crate::TimelineHost;
 use crate::tools::details::assistant_parts;
@@ -153,9 +153,9 @@ thread_local! {
     static TRANSIENT: RefCell<(usize, Option<TransientViewable>)> = const { RefCell::new((0, None)) };
 }
 
-fn is_viewable_execute(part: &opencode_kit::model::Part) -> Option<&str> {
+fn is_viewable_execute(part: &openplan_kit::model::Part) -> Option<&str> {
     match part {
-        opencode_kit::model::Part::Tool(t)
+        openplan_kit::model::Part::Tool(t)
             if t.name == "execute" && t.status != ToolStatus::Pending && t.payload.summary().input.has_code =>
         {
             Some(&t.id)
@@ -221,17 +221,17 @@ fn ensure_viewable_rest_hook() {
 }
 
 #[inline(never)]
-fn has_viewable_execute(t: &opencode_kit::model::Transcript, id: &str) -> bool {
+fn has_viewable_execute(t: &openplan_kit::model::Transcript, id: &str) -> bool {
     assistant_parts(t).any(|p| is_viewable_execute(p) == Some(id))
 }
 
 #[inline(never)]
-fn collect_viewable_execute(t: &opencode_kit::model::Transcript) -> rustc_hash::FxHashSet<Box<str>> {
+fn collect_viewable_execute(t: &openplan_kit::model::Transcript) -> rustc_hash::FxHashSet<Box<str>> {
     assistant_parts(t).filter_map(is_viewable_execute).map(Box::<str>::from).collect()
 }
 
 /// Whether parent `execute` call `id` has finished streaming non-empty code (`canViewExecuteCode`,
-/// `packages/session-ui/src/timeline-next/tools/script.tsx:52-56`, `opencode#67515`).
+/// `packages/session-ui/src/timeline-next/tools/script.tsx:52-56`, `openplan#67515`).
 /// Indexed once per `(source_id, session, transcript_version)` so groups with dozens of flattened
 /// Code Mode calls pay `O(1)` per lookup instead of `O(calls × messages)`.
 #[inline]

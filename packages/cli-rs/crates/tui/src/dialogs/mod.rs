@@ -38,8 +38,8 @@ pub mod working_directory;
 pub mod worktree_name;
 pub mod worktrees;
 
-use opencode_local::cli_config::Info;
-use opencode_tui_ui::scroll;
+use openplan_local::cli_config::Info;
+use openplan_tui_ui::scroll;
 
 /// TS `getScrollAcceleration(config)`: `scroll.acceleration` first, then `scroll.speed`, else 3 rows a step.
 pub fn scroll_config(info: &Info) -> scroll::Config {

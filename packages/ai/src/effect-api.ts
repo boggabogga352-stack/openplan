@@ -17,7 +17,7 @@ import type { EmbeddingOptions } from "./embedding.js"
 import type { NativeOptions } from "./schema/index.js"
 
 // `Api` for the Effect API: custom language APIs and Effect-typed `with` (taking a deferred `Effect` `baseURL`).
-// Built-in wire APIs come from `@opencode/ai/apis`.
+// Built-in wire APIs come from `@openplan/ai/apis`.
 
 export { make } from "./api.js"
 export type { Context, StreamFunction } from "./api.js"
@@ -34,7 +34,7 @@ export interface EffectMediaSettings extends Omit<MediaSettings, "baseURL"> {
 
 /**
  * A copy of `api` with `settings` applied, where `baseURL` may be a string or an `Effect` read when a model is made.
- * For a plain string `baseURL`, `api.with(settings)` works directly on APIs from `@opencode/ai/apis`.
+ * For a plain string `baseURL`, `api.with(settings)` works directly on APIs from `@openplan/ai/apis`.
  */
 function withSettings<
   Name extends string,

@@ -3,13 +3,13 @@
 //! `/api/session?parentID=null&archived=false&order=desc&limit=500` index, so selecting a project on
 //! Home queries each checkout directory directly and merges the returned root sessions into the Home list.
 
-use opencode_kit::async_task::AsyncLatest;
+use openplan_kit::async_task::AsyncLatest;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::async_task::block_on_fast;
-use opencode_kit::client::Server;
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
-use opencode_search::query::percent_encode;
+use openplan_kit::async_task::block_on_fast;
+use openplan_kit::client::Server;
+use openplan_kit::model::SessionInfo;
+use openplan_kit::servers::ServerKey;
+use openplan_search::query::percent_encode;
 use rune::machine::{Attempt, Effects, Seq};
 use rune::Waker;
 

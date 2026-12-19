@@ -5,7 +5,7 @@
 // rules never match (the class lands on the dialog's content, not its root), so neither changes
 // the frame or the header and footer padding.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 
 const view = {};
 
@@ -209,8 +209,8 @@ function mainView(env, v, m) {
                 type: "primary.requested",
                 distro: now.selected,
                 action:
-                    button.action === "install-opencode"
-                        ? "install-opencode"
+                    button.action === "install-openplan"
+                        ? "install-openplan"
                         : button.action === "add"
                           ? "add"
                           : null,

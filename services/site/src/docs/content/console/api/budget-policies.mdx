@@ -7,7 +7,7 @@ A budget policy pairs an audience with the spend caps that apply to it. `GET` an
 `DELETE` take the policy's ID, so a script can set spend limits without opening Console.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v2/budget-policies" \
+curl --fail-with-body "https://openplan.ai/console/api/v2/budget-policies" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
@@ -127,11 +127,11 @@ A daily cap for one model:
 
 ## List budget policies
 
-`GET https://opencode.ai/console/api/v2/budget-policies` returns every policy that has at least one budget rule, in the
+`GET https://openplan.ai/console/api/v2/budget-policies` returns every policy that has at least one budget rule, in the
 order the policies were created. It needs `budgets:read`.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v2/budget-policies" \
+curl --fail-with-body "https://openplan.ai/console/api/v2/budget-policies" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
@@ -163,11 +163,11 @@ and a rule carries `note` and `endsAt` only when one is set. A rule past its `en
 
 ## Create a policy
 
-`POST https://opencode.ai/console/api/v2/budget-policies` creates a policy for an audience that has none and returns it
+`POST https://openplan.ai/console/api/v2/budget-policies` creates a policy for an audience that has none and returns it
 with `200`. It needs `budgets:write`.
 
 ```bash
-curl --fail-with-body --request POST "https://opencode.ai/console/api/v2/budget-policies" \
+curl --fail-with-body --request POST "https://openplan.ai/console/api/v2/budget-policies" \
   --header "Authorization: Bearer oc_sk_..." \
   --header "Content-Type: application/json" \
   --data '{
@@ -212,11 +212,11 @@ in Console and use `PUT` to replace its budgets.
 
 ## Replace budgets
 
-`PUT https://opencode.ai/console/api/v2/budget-policies/{id}` replaces a policy's budget rules with the ones you send
+`PUT https://openplan.ai/console/api/v2/budget-policies/{id}` replaces a policy's budget rules with the ones you send
 and returns the policy. It needs `budgets:write`.
 
 ```bash
-curl --fail-with-body --request PUT "https://opencode.ai/console/api/v2/budget-policies/policy_9f2b1c44-7a3e-4f5d-8b6e-1c2d3e4f5a6b" \
+curl --fail-with-body --request PUT "https://openplan.ai/console/api/v2/budget-policies/policy_9f2b1c44-7a3e-4f5d-8b6e-1c2d3e4f5a6b" \
   --header "Authorization: Bearer oc_sk_..." \
   --header "Content-Type: application/json" \
   --data '{
@@ -288,10 +288,10 @@ The response is the whole policy, as a create returns it:
 
 ## Delete a policy
 
-`DELETE https://opencode.ai/console/api/v2/budget-policies/{id}` returns `204 No Content`. It needs `budgets:write`.
+`DELETE https://openplan.ai/console/api/v2/budget-policies/{id}` returns `204 No Content`. It needs `budgets:write`.
 
 ```bash
-curl --fail-with-body --request DELETE "https://opencode.ai/console/api/v2/budget-policies/policy_9f2b1c44-7a3e-4f5d-8b6e-1c2d3e4f5a6b" \
+curl --fail-with-body --request DELETE "https://openplan.ai/console/api/v2/budget-policies/policy_9f2b1c44-7a3e-4f5d-8b6e-1c2d3e4f5a6b" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
@@ -326,4 +326,4 @@ Branch on the status code. A failure's body isn't the Management API's `{ error 
 ## Retired member-budget endpoints
 
 `/api/v1/budgets/members` and `/api/v2/budgets/members` are retired and are being removed. They return `403` unless
-OpenCode enabled them for the workspace. Use `/api/v2/budget-policies` instead.
+OpenPlan enabled them for the workspace. Use `/api/v2/budget-policies` instead.

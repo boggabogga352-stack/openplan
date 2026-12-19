@@ -1,6 +1,6 @@
 import { Effect, Schema, Stream } from "effect"
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http"
-import { AI, ai, AIError, Api, Provider, StreamEvent } from "@opencode/ai/effect"
+import { AI, ai, AIError, Api, Provider, StreamEvent } from "@openplan/ai/effect"
 
 // #region custom-api
 const Completion = Schema.Struct({

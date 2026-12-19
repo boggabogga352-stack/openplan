@@ -1,6 +1,6 @@
 ---
 title: "Compattazione"
-description: "La compattazione riassume la conversazione più vecchia, automaticamente o su richiesta, così una sessione OpenCode può continuare oltre il limite di contesto del modello."
+description: "La compattazione riassume la conversazione più vecchia, automaticamente o su richiesta, così una sessione OpenPlan può continuare oltre il limite di contesto del modello."
 ---
 
 La compattazione libera spazio in una sessione lunga sostituendo la conversazione più vecchia con un
@@ -8,7 +8,7 @@ riassunto, così la sessione può continuare oltre il limite di contesto del mod
 
 ## Come funziona
 
-Quando una sessione si avvicina al limite di contesto del modello, OpenCode riassume
+Quando una sessione si avvicina al limite di contesto del modello, OpenPlan riassume
 l'intera conversazione corrente. Mantiene anche la conversazione più recente, circa
 15,000 token per impostazione predefinita, accanto al riassunto, così i dettagli recenti esatti restano
 disponibili.
@@ -27,9 +27,9 @@ riassunto esistente usando la conversazione da quel checkpoint.
 
 La compattazione automatica è attiva per impostazione predefinita:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": true,
     "keep": { "tokens": 15000 },
@@ -44,7 +44,7 @@ La compattazione comporta una perdita di informazioni. Se ti servono i dettagli 
 Richiedi la compattazione in qualsiasi momento, anche per una cronologia breve:
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{}'
+openplan api post /api/session/ses_example/compact --data '{}'
 ```
 
 Il comando `api` individua il servizio in background e si autentica. Restituisce una conferma di accettazione senza aspettare il riassunto.
@@ -61,16 +61,16 @@ Passa un `id` per rendere idempotente un tentativo esatto. Riutilizzare quell'ID
 restituisce un conflitto.
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
+openplan api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
 ```
 
 ## Impostazioni
 
-Aggiungi `compaction` a qualsiasi [file di configurazione di OpenCode](/config):
+Aggiungi `compaction` a qualsiasi [file di configurazione di OpenPlan](/config):
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": false,
     "keep": { "tokens": 24000 },
@@ -105,13 +105,13 @@ Aggiungi `compaction` a qualsiasi [file di configurazione di OpenCode](/config):
 ### Finestra
 
 La finestra corrisponde al limite di input del modello (`limit.input`), senza superare il limite di contesto (`limit.context`).
-Se il modello specifica uno solo dei due limiti, OpenCode usa quello. Se non ne specifica nessuno, non c'è compattazione
-automatica: OpenCode compatta una volta quando il provider rifiuta una richiesta perché troppo lunga.
+Se il modello specifica uno solo dei due limiti, OpenPlan usa quello. Se non ne specifica nessuno, non c'è compattazione
+automatica: OpenPlan compatta una volta quando il provider rifiuta una richiesta perché troppo lunga.
 
 I limiti impostati nella configurazione sostituiscono solo i campi corrispondenti. Se il catalogo specifica entrambi i limiti,
 aumentare solo `limit.context` non cambia la finestra, che resta al limite di input del catalogo. Imposta quindi anche `limit.input`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -127,23 +127,23 @@ aumentare solo `limit.context` non cambia la finestra, che resta al limite di in
 
 ## Modello
 
-Per impostazione predefinita OpenCode scrive il riassunto da solo, usando il modello della sessione. Imposta
+Per impostazione predefinita OpenPlan scrive il riassunto da solo, usando il modello della sessione. Imposta
 `agents.compaction.model` per usare un altro modello per i riassunti:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "compaction": { "model": "anthropic/claude-sonnet-5-5" },
   },
 }
 ```
 
-Se quel modello non può essere risolto, OpenCode ricade sul modello della sessione.
+Se quel modello non può essere risolto, OpenPlan ricade sul modello della sessione.
 
 ## Compattazione in background
 
-OpenCode scrive il riassunto in anticipo, mentre la sessione continua, e lo inserisce quando scatta la compattazione.
+OpenPlan scrive il riassunto in anticipo, mentre la sessione continua, e lo inserisce quando scatta la compattazione.
 La compattazione automatica quindi non sospende la sessione per scriverne uno:
 
 ```text
@@ -165,9 +165,9 @@ e la soglia.
 
 Disattivala per scrivere il riassunto solo quando la compattazione è dovuta:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "background": false,
   },
@@ -179,9 +179,9 @@ Disattivala per scrivere il riassunto solo quando la compattazione è dovuta:
 Alcuni provider possono compattare la conversazione dal proprio lato. Abilitalo per
 provider o modello con `settings.compaction`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "compaction": { "type": "native" } },
@@ -194,9 +194,9 @@ provider o modello con `settings.compaction`:
 ```
 
 Un'impostazione del modello sovrascrive quella del provider. `native` usa la compattazione del provider;
-`summary` usa quella di OpenCode.
+`summary` usa quella di OpenPlan.
 
-Con la compattazione nativa, OpenCode invia la conversazione all'endpoint di compattazione del provider. Il provider
+Con la compattazione nativa, OpenPlan invia la conversazione all'endpoint di compattazione del provider. Il provider
 restituisce un elemento opaco e crittografato che sostituisce la conversazione più vecchia. I tuoi messaggi e allegati
 recenti, fino a `keep.tokens`, vengono mantenuti accanto:
 
@@ -210,7 +210,7 @@ after    [ encrypted checkpoint + recent user messages ]
 | Supporto | Modelli OpenAI Responses. Il supporto varia per deployment e modello. |
 | Soglia | Le stesse impostazioni `auto` e `buffer` della compattazione con riassunto. Funzionano anche le richieste manuali. |
 | Portabilità | Un checkpoint crittografato funziona solo con lo stesso provider e modello. Se cambi modello, la sessione continua invece dalla conversazione originale. |
-| Troppo lunga | Se il provider rifiuta una compattazione perché troppo lunga, OpenCode la riprova con una richiesta più piccola. Non passa a un riassunto. |
+| Troppo lunga | Se il provider rifiuta una compattazione perché troppo lunga, OpenPlan la riprova con una richiesta più piccola. Non passa a un riassunto. |
 
 ## Riassunti
 
@@ -239,7 +239,7 @@ sessione; vedi [Istruzioni](/instructions).
 | --- | --- |
 | Modello | La compattazione con riassunto rispetta `agents.compaction.model`; altrimenti usa il modello della sessione. La compattazione nativa usa sempre il modello della sessione. |
 | Cronologia | La compattazione ha bisogno di conversazione più vecchia da sostituire. Non può liberare spazio quando una richiesta è per lo più istruzioni fisse e schema degli strumenti. |
-| Dimensione | Se la conversazione da compattare è essa stessa troppo lunga, OpenCode invia una versione testuale accorciata e può omettere gli scambi più vecchi. |
+| Dimensione | Se la conversazione da compattare è essa stessa troppo lunga, OpenPlan invia una versione testuale accorciata e può omettere gli scambi più vecchi. |
 | Recupero | Una richiesta rifiutata perché troppo lunga viene compattata e riprovata una volta. Un secondo rifiuto viene restituito come errore. |
 | Archiviazione | I messaggi precedenti restano archiviati anche quando non vengono più inviati al modello. |
 

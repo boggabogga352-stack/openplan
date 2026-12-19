@@ -55,11 +55,11 @@ fn pad_settled_history(s: &mut App, id: &str) {
     for i in 0..14 {
         let uid = format!("msg_zzzzhist_u{i:02}");
         let aid = format!("msg_zzzzhist_a{i:02}");
-        t.messages.push(opencode_kit::model::Message::User {
+        t.messages.push(openplan_kit::model::Message::User {
             id: uid,
             text: format!("Check module pass {} and confirm settled row layout.", i + 1).into(),
         });
-        t.messages.extend(opencode_kit::model::parse_messages(&json!({
+        t.messages.extend(openplan_kit::model::parse_messages(&json!({
             "data": [{
                 "id": aid,
                 "type": "assistant",

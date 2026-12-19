@@ -3,15 +3,15 @@ import fs from "node:fs/promises"
 import path from "node:path"
 import { describe, expect } from "bun:test"
 import { Effect, Exit, Stream } from "effect"
-import { BlobStore } from "@opencode/core/blob-store"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { SessionSchema } from "@opencode/core/session/schema"
-import { Database } from "@opencode/core/database/database"
+import { BlobStore } from "@openplan/core/blob-store"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { SessionSchema } from "@openplan/core/session/schema"
+import { Database } from "@openplan/core/database/database"
 import catalog from "../src/database/migration/20261130201611_blob_catalog"
 import hashes from "../src/database/migration/20261202041631_blob_hash"
 import cleanup from "../src/database/migration/20261202051500_blob_hash_cleanup"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Global } from "@opencode/util/global"
+import { LayerNode } from "@openplan/util/effect/layer-node"
+import { Global } from "@openplan/util/global"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { it } from "./lib/effect"
 
@@ -56,7 +56,7 @@ const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest(
 
 it.effect("stores each blob as a file named by its hash and pages through them", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-blob-store-")).path
+    const dir = (yield* tmpdirScoped("openplan-blob-store-")).path
     yield* Effect.gen(function* () {
       const blobs = yield* BlobStore.Service
       const sessionID = SessionSchema.ID.create()
@@ -106,7 +106,7 @@ it.effect("stores each blob as a file named by its hash and pages through them",
 
 it.effect("filters the list by a mime prefix, and a cursor keeps the filter", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-blob-store-")).path
+    const dir = (yield* tmpdirScoped("openplan-blob-store-")).path
     yield* Effect.gen(function* () {
       const blobs = yield* BlobStore.Service
       const write = (mime: string) => blobs.write(Stream.make(Uint8Array.of(1, 2, 3)), { mime })
@@ -133,7 +133,7 @@ it.effect("filters the list by a mime prefix, and a cursor keeps the filter", ()
 
 it.effect("blobs with the same bytes share one file until the last is removed", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-blob-store-")).path
+    const dir = (yield* tmpdirScoped("openplan-blob-store-")).path
     const files = () => Effect.promise(() => fs.readdir(path.join(dir, "data", BlobStore.DIRECTORY)))
     yield* Effect.gen(function* () {
       const blobs = yield* BlobStore.Service
@@ -153,7 +153,7 @@ it.effect("blobs with the same bytes share one file until the last is removed", 
 
 it.effect("a failed write leaves no blob", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-blob-store-")).path
+    const dir = (yield* tmpdirScoped("openplan-blob-store-")).path
     yield* Effect.gen(function* () {
       const blobs = yield* BlobStore.Service
       const stream = Stream.make(new Uint8Array(1024)).pipe(Stream.concat(Stream.fail("broken")))
@@ -166,7 +166,7 @@ it.effect("a failed write leaves no blob", () =>
 
 it.effect("the upgrade gives files the old store wrote a row each, then names them by hash", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-blob-store-")).path
+    const dir = (yield* tmpdirScoped("openplan-blob-store-")).path
     const blobs = path.join(dir, "data", BlobStore.DIRECTORY)
     const id = BlobStore.ID.create()
     const copy = BlobStore.ID.create()
@@ -213,7 +213,7 @@ it.effect("the upgrade gives files the old store wrote a row each, then names th
 describe.skipIf(process.platform === "win32")("blob hash upgrade", () => {
   it.effect("the upgrade drops a blob whose file can't be read rather than holding up startup", () =>
     Effect.gen(function* () {
-      const dir = (yield* tmpdirScoped("opencode-blob-store-")).path
+      const dir = (yield* tmpdirScoped("openplan-blob-store-")).path
       const blobs = path.join(dir, "data", BlobStore.DIRECTORY)
       const kept = BlobStore.ID.create()
       const broken = BlobStore.ID.create()
@@ -248,7 +248,7 @@ describe.skipIf(process.platform === "win32")("blob hash upgrade", () => {
 
 it.effect("removes a released file only once no row names its bytes", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-blob-store-")).path
+    const dir = (yield* tmpdirScoped("openplan-blob-store-")).path
     const files = () => Effect.promise(() => fs.readdir(path.join(dir, "data", BlobStore.DIRECTORY)))
     yield* Effect.gen(function* () {
       const blobs = yield* BlobStore.Service

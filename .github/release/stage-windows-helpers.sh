@@ -8,8 +8,8 @@ src="$in/build-windows-helpers"
 [ -d "$src" ] || die "Missing build-windows-helpers artifact"
 
 expected=$(cat <<'EOF'
-opencode-pty/win32-arm64/opencode-pty.exe
-opencode-pty/win32-x64/opencode-pty.exe
+openplan-pty/win32-arm64/openplan-pty.exe
+openplan-pty/win32-x64/openplan-pty.exe
 ripgrep/win32-arm64/rg.exe
 ripgrep/win32-x64/rg.exe
 EOF

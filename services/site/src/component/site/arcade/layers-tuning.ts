@@ -67,7 +67,7 @@ const defaults = () =>
     ]),
   ) as LayerValues
 
-const storageKey = "opencode-arcade-layers-v1"
+const storageKey = "openplan-arcade-layers-v1"
 
 export const [layerValues, setLayerValues] = createStore<LayerValues>(defaults())
 

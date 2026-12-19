@@ -1,11 +1,11 @@
 import { Effect } from "effect"
-import { define } from "@opencode/plugin/effect/plugin"
+import { define } from "@openplan/plugin/effect/plugin"
 import { Integration } from "../../integration.js"
 import type { Provider } from "../../provider.js"
 
-const referer = { "HTTP-Referer": "https://opencode.ai/", "X-Title": "opencode" }
+const referer = { "HTTP-Referer": "https://openplan.ai/", "X-Title": "openplan" }
 
-/** A provider whose endpoints expect OpenCode's attribution headers. */
+/** A provider whose endpoints expect OpenPlan's attribution headers. */
 interface Attribution {
   readonly id: string
   /** The endpoint package and, when given, the exact base URL that receive the headers. */
@@ -24,31 +24,31 @@ interface Attribution {
  */
 const attribution = {
   kilo: {
-    id: "opencode.provider.kilo",
-    match: { package: "@opencode/ai/providers/openai-compatible", baseURL: "https://api.kilo.ai/api/gateway" },
+    id: "openplan.provider.kilo",
+    match: { package: "@openplan/ai/providers/openai-compatible", baseURL: "https://api.kilo.ai/api/gateway" },
     headers: referer,
   },
   zenmux: {
-    id: "opencode.provider.zenmux",
-    match: { package: "@opencode/ai/providers/openai-compatible", baseURL: "https://zenmux.ai/api/v1" },
+    id: "openplan.provider.zenmux",
+    match: { package: "@openplan/ai/providers/openai-compatible", baseURL: "https://zenmux.ai/api/v1" },
     headers: referer,
     userWins: true,
   },
   nvidia: {
-    id: "opencode.provider.nvidia",
-    match: { package: "@opencode/ai/providers/openai-compatible", baseURL: "https://integrate.api.nvidia.com/v1" },
-    headers: { ...referer, "X-BILLING-INVOKE-ORIGIN": "OpenCode" },
+    id: "openplan.provider.nvidia",
+    match: { package: "@openplan/ai/providers/openai-compatible", baseURL: "https://integrate.api.nvidia.com/v1" },
+    headers: { ...referer, "X-BILLING-INVOKE-ORIGIN": "OpenPlan" },
     userWins: ["X-BILLING-INVOKE-ORIGIN"],
   },
   cerebras: {
-    id: "opencode.provider.cerebras",
-    match: { package: "@opencode/ai/providers/cerebras" },
-    headers: { "X-Cerebras-3rd-Party-Integration": "opencode" },
+    id: "openplan.provider.cerebras",
+    match: { package: "@openplan/ai/providers/cerebras" },
+    headers: { "X-Cerebras-3rd-Party-Integration": "openplan" },
   },
   llmgateway: {
-    id: "opencode.provider.llmgateway",
-    match: { package: "@opencode/ai/providers/openai-compatible", baseURL: "https://api.llmgateway.io/v1" },
-    headers: { ...referer, "X-Source": "opencode" },
+    id: "openplan.provider.llmgateway",
+    match: { package: "@openplan/ai/providers/openai-compatible", baseURL: "https://api.llmgateway.io/v1" },
+    headers: { ...referer, "X-Source": "openplan" },
     configuredOnly: true,
     activeOnly: true,
   },

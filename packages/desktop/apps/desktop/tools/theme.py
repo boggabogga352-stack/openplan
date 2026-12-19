@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Regenerates assets/theme.json from @opencode/ui's v2 tokens.
+"""Regenerates assets/theme.json from @openplan/ui's v2 tokens.
 
-usage: tools/theme.py <opencode>/packages/ui/src/styles/tokens > assets/theme.json
+usage: tools/theme.py <openplan>/packages/ui/src/styles/tokens > assets/theme.json
 
 Palette entries come from colors.css; light and dark tokens from the explicit
 [data-color-scheme] blocks in theme.css. Tokens that are not plain colours
@@ -58,7 +58,7 @@ for k, v in fixed.items():
 
 json.dump(
     {
-        "name": "OpenCode",
+        "name": "OpenPlan",
         "blend": {"mode": "srgb", "over": "background-bg-base"},
         "palette": palette,
         "light": dict(sorted(light.items())),

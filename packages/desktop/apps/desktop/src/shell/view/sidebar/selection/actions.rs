@@ -1,8 +1,8 @@
 //! Bulk actions executed from the sidebar selection bar and bulk context menu
-//! (`packages/app/src/shell/titlebar/sidebar-selection.tsx`, `opencode#69476`).
+//! (`packages/app/src/shell/titlebar/sidebar-selection.tsx`, `openplan#69476`).
 
-use opencode_kernel::AppOverlays as _;
-use opencode_kit::servers::ServerKey;
+use openplan_kernel::AppOverlays as _;
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::App;

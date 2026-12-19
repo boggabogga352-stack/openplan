@@ -1,5 +1,5 @@
 /** @jsxImportSource @opentui/solid */
-import type { KeymapCommand } from "@opencode/plugin/tui/context"
+import type { KeymapCommand } from "@openplan/plugin/tui/context"
 import type { TextareaRenderable } from "@opentui/core"
 import { useKeymap } from "@opentui/keymap/solid"
 import { testRender } from "@opentui/solid"
@@ -160,11 +160,11 @@ test("returns every formatted command shortcut", async () => {
   }
 })
 
-test("re-registered commands keep their opencode object until its data changes", async () => {
+test("re-registered commands keep their openplan object until its data changes", async () => {
   const [title, setTitle] = createSignal("Demo")
   const [description, setDescription] = createSignal<string | undefined>("Runs the demo")
   const [version, setVersion] = createSignal(0)
-  let opencode = () => undefined as KeymapCommand | undefined
+  let openplan = () => undefined as KeymapCommand | undefined
   let command = () => undefined as KeymapCommand | undefined
 
   function Harness() {
@@ -182,9 +182,9 @@ test("re-registered commands keep their opencode object until its data changes",
         },
       ],
     }))
-    opencode = () =>
+    openplan = () =>
       keymap.getCommandEntries({ visibility: "registered" }).find((entry) => entry.command.name === "demo.command")
-        ?.command.opencode
+        ?.command.openplan
     command = () => commands().find((item) => item.id === "demo.command")
     return <box />
   }
@@ -197,12 +197,12 @@ test("re-registered commands keep their opencode object until its data changes",
     </ConfigProvider>
   ))
   try {
-    const first = opencode()
+    const first = openplan()
     setVersion(1)
-    expect(opencode()).toBe(first)
+    expect(openplan()).toBe(first)
 
     setTitle("Renamed")
-    expect(opencode()).not.toBe(first)
+    expect(openplan()).not.toBe(first)
     expect(command()?.title).toBe("Renamed")
 
     setDescription(undefined)
@@ -215,7 +215,7 @@ test("re-registered commands keep their opencode object until its data changes",
 test("re-registered commands keep inline slash objects until their fields change", async () => {
   const [aliases, setAliases] = createSignal(["d"])
   const [version, setVersion] = createSignal(0)
-  let registered = () => undefined as { opencode?: unknown; slash?: unknown } | undefined
+  let registered = () => undefined as { openplan?: unknown; slash?: unknown } | undefined
   let command = () => undefined as KeymapCommand | undefined
 
   function Harness() {
@@ -249,11 +249,11 @@ test("re-registered commands keep inline slash objects until their fields change
   try {
     const first = registered()
     setVersion(1)
-    expect(registered()?.opencode).toBe(first?.opencode)
+    expect(registered()?.openplan).toBe(first?.openplan)
     expect(registered()?.slash).toBe(first?.slash)
 
     setAliases(["d", "dm"])
-    expect(registered()?.opencode).not.toBe(first?.opencode)
+    expect(registered()?.openplan).not.toBe(first?.openplan)
     expect(command()?.slash?.aliases).toEqual(["d", "dm"])
   } finally {
     app.renderer.destroy()

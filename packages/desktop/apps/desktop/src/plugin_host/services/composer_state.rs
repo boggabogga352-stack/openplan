@@ -6,9 +6,9 @@ use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_kernel::Slot;
-use opencode_kit::model::{CommentOrigin, FileComment, NoteComment, PromptComment};
-use opencode_plugin_spec as spec;
+use openplan_kernel::Slot;
+use openplan_kit::model::{CommentOrigin, FileComment, NoteComment, PromptComment};
+use openplan_plugin_spec as spec;
 use rune::Tx;
 use rustc_hash::{FxHashMap, FxHashSet};
 
@@ -16,7 +16,7 @@ use crate::{App, Route};
 
 const MAX_GHOST_CHARS: usize = 200;
 
-pub use opencode_plugin_spec::{
+pub use openplan_plugin_spec::{
     ComposerAttachmentPatch, ComposerFileAttachmentSpec, ComposerNoteAttachmentSpec,
 };
 
@@ -58,9 +58,9 @@ pub fn current_route_key(app: &App) -> String {
 }
 
 pub(crate) fn route_key_matches(app: &App, key: &str) -> bool {
-    let matches_pair = |prefix: &str, expected_id: &str, target: &opencode_kit::servers::ServerKey| {
+    let matches_pair = |prefix: &str, expected_id: &str, target: &openplan_kit::servers::ServerKey| {
         key.strip_prefix(prefix).and_then(|r| r.split_once('\0')).is_some_and(|(srv, id)| {
-            id == expected_id && (srv == target.as_str() || (cfg!(target_arch = "wasm32") && crate::servers::runtime::same_peer_key(&opencode_kit::servers::ServerKey::new(srv), target)))
+            id == expected_id && (srv == target.as_str() || (cfg!(target_arch = "wasm32") && crate::servers::runtime::same_peer_key(&openplan_kit::servers::ServerKey::new(srv), target)))
         })
     };
     match &*app.route {
@@ -445,7 +445,7 @@ pub fn apply_attach_note(app: &mut App, plugin: &str, id: String, spec: Composer
     app.kernel.slots.get_mut(&COMPOSER_ATTACHMENTS).id_to_entry.insert(id, (plugin.to_owned(), key));
 }
 
-fn active_comment_session(app: &App) -> Option<(opencode_kit::servers::ServerKey, String)> {
+fn active_comment_session(app: &App) -> Option<(openplan_kit::servers::ServerKey, String)> {
     let Route::Session { server, id } = &*app.route else {
         return None;
     };

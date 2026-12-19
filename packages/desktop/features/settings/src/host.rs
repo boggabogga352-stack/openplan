@@ -1,5 +1,5 @@
 //! Object-safe host boundary, process-wide configuration, and lightweight DTOs for
-//! `opencode-feature-settings`.
+//! `openplan-feature-settings`.
 //!
 //! Every state machine, search index, key handler, job dispatcher, and poll entrypoint in this
 //! crate operates on `&dyn SettingsHost` / `&mut dyn SettingsHost`. Thin generic bounds
@@ -15,15 +15,15 @@ pub use dto::{
     ProviderRow, ServerEntry, ServerKind,
 };
 
-use opencode_kit::integration::{Integration, McpServer};
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_servers::health::Health;
-use opencode_kit::wire_error::WireError;
+use openplan_kit::integration::{Integration, McpServer};
+use openplan_kit::model::{Project, SessionInfo};
+use openplan_kit::servers::ServerKey;
+use openplan_servers::health::Health;
+use openplan_kit::wire_error::WireError;
 use rune::{El, Tx, el, icon};
-use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
-use opencode_kit::model::Model;
+use rune_theme_openplan::icons as ic;
+use openplan_ui::palette::Pal;
+use openplan_kit::model::Model;
 
 use crate::Settings;
 use crate::jobs::SettingsJob;
@@ -31,7 +31,7 @@ use crate::pages;
 use crate::types::{ReduceMotion, Renderer, RendererOverride, TextRenderer};
 
 /// Object-safe host boundary for the Settings screen, preferences, search, and all built-in pages.
-pub trait SettingsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + opencode_kernel::AppOverlays {
+pub trait SettingsHost: openplan_kernel::AppEnv + openplan_kernel::AppFeedback + openplan_kernel::AppOverlays {
     fn settings(&self) -> &Settings;
     fn settings_mut(&mut self) -> &mut Settings;
     fn settings_open(&self) -> bool;
@@ -44,7 +44,7 @@ pub trait SettingsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback +
         false
     }
     /// State of the `env_secrets` server flag for `server`: `None` while loading, `Some(true)`
-    /// when enabled, `Some(false)` when disabled/unsupported (`opencode#68325`).
+    /// when enabled, `Some(false)` when disabled/unsupported (`openplan#68325`).
     fn env_secrets_flag(&self, _server: &ServerKey) -> Option<bool> {
         None
     }
@@ -121,12 +121,12 @@ pub trait SettingsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback +
     fn set_theme(&mut self, id: &str, tx: &mut Tx) {
         tx.instant();
         #[cfg(target_arch = "wasm32")]
-        if id != opencode_ui::themes::DEFAULT {
-            opencode_ui::themes::retry_load();
+        if id != openplan_ui::themes::DEFAULT {
+            openplan_ui::themes::retry_load();
         }
-        let all = opencode_ui::themes::all();
-        let resolved = all.get(opencode_ui::themes::index(id)).map_or_else(|| opencode_ui::themes::DEFAULT.to_owned(), |t| t.id.clone());
-        opencode_ui::themes::set_active(&resolved);
+        let all = openplan_ui::themes::all();
+        let resolved = all.get(openplan_ui::themes::index(id)).map_or_else(|| openplan_ui::themes::DEFAULT.to_owned(), |t| t.id.clone());
+        openplan_ui::themes::set_active(&resolved);
         let before = self.settings().to_json();
         self.settings_mut().theme = resolved;
         crate::persist_settings_diff(self.persists(), &before, self.settings());
@@ -187,12 +187,12 @@ pub trait SettingsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback +
     /// Window-scoped settled rendering tier (`Cx::render_tier`), or `None` while probing /
     /// pending CPU-first handover or in an unclassified runtime.
     fn render_tier(&self) -> Option<rune::RenderTier> {
-        opencode_ui::style::render_tier()
+        openplan_ui::style::render_tier()
     }
     /// Whether this window is settled on a software rendering tier (`SoftwareCpu`, `SoftwareGpu`,
     /// or permanent web `CpuCanvas`). Always `false` on hardware GPUs and pending handover frames.
     fn is_settled_software(&self) -> bool {
-        opencode_ui::style::permanent_cpu_canvas()
+        openplan_ui::style::permanent_cpu_canvas()
             || self.render_tier().is_some_and(rune::RenderTier::is_software)
     }
     /// Renderer preference captured when this session launched, for restart detection.
@@ -325,11 +325,11 @@ pub trait SettingsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback +
     }
     fn reveal_label(&self) -> &'static str {
         if cfg!(target_os = "macos") {
-            opencode_i18n::t!("session.header.reveal.finder")
+            openplan_i18n::t!("session.header.reveal.finder")
         } else if cfg!(windows) {
-            opencode_i18n::t!("session.header.reveal.fileExplorer")
+            openplan_i18n::t!("session.header.reveal.fileExplorer")
         } else {
-            opencode_i18n::t!("session.header.reveal.containingFolder")
+            openplan_i18n::t!("session.header.reveal.containingFolder")
         }
     }
     fn reveal_path(&self, _dir: &str) -> Result<(), String> {
@@ -431,9 +431,9 @@ pub trait SettingsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback +
     }
     /// Invoked after `toggle_settings` opens Settings (e.g. focuses `"settings"` over a session).
     fn on_toggle_settings_opened(&mut self, _tx: &mut Tx) {}
-    /// Invoked after persisted settings change so sibling windows can sync live (`opencode#67759`).
+    /// Invoked after persisted settings change so sibling windows can sync live (`openplan#67759`).
     fn on_settings_changed(&mut self) {}
-    /// Opens the New navigation Row layout editor dialog (`settings-page.tsx:41-47`, `opencode#67795`).
+    /// Opens the New navigation Row layout editor dialog (`settings-page.tsx:41-47`, `openplan#67795`).
     fn open_navigation_layout_editor(&mut self, _tx: &mut Tx) {}
     /// Whether this window is a dedicated popped-out Settings window (`platform.settingsWindow`).
     fn is_settings_window(&self) -> bool {

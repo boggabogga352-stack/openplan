@@ -1,20 +1,20 @@
 import { describe, expect } from "bun:test"
 import path from "path"
 import { Effect, Layer } from "effect"
-import { ChatCompletions } from "@opencode/ai/apis"
-import { TestLLM } from "@opencode/ai/testing"
-import { Agent } from "@opencode/core/agent"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { LayerNodePlatform } from "@opencode/core/effect/app-node-platform"
-import { Watcher } from "@opencode/core/filesystem/watcher"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { Model } from "@opencode/core/model"
-import { Provider } from "@opencode/core/provider"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Session } from "@opencode/core/session"
-import { SessionRunnerModel } from "@opencode/core/session/runner/model"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Global } from "@opencode/util/global"
+import { ChatCompletions } from "@openplan/ai/apis"
+import { TestLLM } from "@openplan/ai/testing"
+import { Agent } from "@openplan/core/agent"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { LayerNodePlatform } from "@openplan/core/effect/app-node-platform"
+import { Watcher } from "@openplan/core/filesystem/watcher"
+import { LocationServiceMap } from "@openplan/core/location-service-map"
+import { Model } from "@openplan/core/model"
+import { Provider } from "@openplan/core/provider"
+import { AbsolutePath } from "@openplan/core/schema"
+import { Session } from "@openplan/core/session"
+import { SessionRunnerModel } from "@openplan/core/session/runner/model"
+import { LayerNode } from "@openplan/util/effect/layer-node"
+import { Global } from "@openplan/util/global"
 import { tempGlobalLayer } from "../fixture/global"
 import { offlineModels } from "../fixture/models"
 import { tmpdirScoped } from "../fixture/tmpdir"
@@ -138,7 +138,7 @@ function project(
     const definition = { description: "Review code", template: "Review $ARGUMENTS: !`printf ready`", ...command }
     yield* Effect.promise(() =>
       Bun.write(
-        path.join(tmp.path, "opencode.json"),
+        path.join(tmp.path, "openplan.json"),
         JSON.stringify({
           agents: { reviewer: { mode: "subagent", model: "test/child" } },
           ...(format === "markdown" ? {} : { commands: { review: definition } }),
@@ -148,7 +148,7 @@ function project(
     if (format === "markdown")
       yield* Effect.promise(() =>
         Bun.write(
-          path.join(tmp.path, ".opencode/commands/review.md"),
+          path.join(tmp.path, ".openplan/commands/review.md"),
           [
             "---",
             "description: Review code",

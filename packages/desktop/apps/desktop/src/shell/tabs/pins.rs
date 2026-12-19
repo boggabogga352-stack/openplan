@@ -2,13 +2,13 @@
 //! `pinned-area.tsx`, #64668).
 //!
 //! Groups exist only among pins (Arc's folders): grouping a session pins it, and unpinning removes
-//! it from its group (pruning empty groups). Persisted globally in `opencode.global.dat` under
+//! it from its group (pruning empty groups). Persisted globally in `openplan.global.dat` under
 //! `"navigation.pins"` in Desktop's exact JSON shape.
 
-use opencode_i18n::t;
-use opencode_kernel::Slot;
-use opencode_kit::servers::ServerKey;
-pub use opencode_runtime::pins::{AUTO_COLORS, PinColor, PinGroup, PinItem, PinRef, PinsDoc};
+use openplan_i18n::t;
+use openplan_kernel::Slot;
+use openplan_kit::servers::ServerKey;
+pub use openplan_runtime::pins::{AUTO_COLORS, PinColor, PinGroup, PinItem, PinRef, PinsDoc};
 use rune::Tx;
 
 use crate::App;
@@ -18,7 +18,7 @@ use crate::tabs::Tab;
 
 pub static PINS: Slot<PinsState> = Slot::new();
 
-const GLOBAL: &str = "opencode.global.dat";
+const GLOBAL: &str = "openplan.global.dat";
 const KEY: &str = "navigation.pins";
 
 #[derive(Default)]
@@ -84,7 +84,7 @@ pub(crate) fn ref_visible(s: &App, r: &PinRef) -> bool {
 }
 
 /// Pinned items belonging to visible (non-hidden) servers (`visibleItems`,
-/// `packages/app/src/shell/titlebar/pinned-area.tsx:79-86`, `opencode#67520`).
+/// `packages/app/src/shell/titlebar/pinned-area.tsx:79-86`, `openplan#67520`).
 pub fn visible_items(s: &App) -> Vec<PinItem> {
     let doc = &state(s).doc;
     let mut out = Vec::new();
@@ -142,7 +142,7 @@ pub fn open_pin(s: &mut App, r: &PinRef, tx: &mut Tx) {
     s.open(&r.session_id, tx);
 }
 
-/// A middle click on a pinned session (`pinned-area.tsx`'s `close`, opencode#66265): unpins it
+/// A middle click on a pinned session (`pinned-area.tsx`'s `close`, openplan#66265): unpins it
 /// and closes its tab, if one is open.
 pub fn close(s: &mut App, r: &PinRef, tx: &mut Tx) {
     tx.instant();
@@ -219,7 +219,7 @@ pub fn menu_lines(s: &App, server: &ServerKey, session_id: &str) -> Vec<Line> {
     );
     let mut sub = Menu::new(t!("tabs.groups.addToGroup"))
         .min_width(164.0)
-        .item(Item::new("pin:group-new", t!("tabs.groups.new")).icon(&rune_theme_opencode::icons::PLUS));
+        .item(Item::new("pin:group-new", t!("tabs.groups.new")).icon(&rune_theme_openplan::icons::PLUS));
     let groups: Vec<&PinGroup> = doc.groups().collect();
     if !groups.is_empty() {
         sub = sub.separator();

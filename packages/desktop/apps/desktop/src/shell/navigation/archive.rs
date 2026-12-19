@@ -1,5 +1,5 @@
 //! Removal-selection helper for New navigation
-//! (`packages/app/src/shell/navigation/archive.ts`, `opencode#67795`).
+//! (`packages/app/src/shell/navigation/archive.ts`, `openplan#67795`).
 
 use rune::Tx;
 use rustc_hash::FxHashMap;

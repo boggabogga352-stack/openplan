@@ -2,7 +2,7 @@
 // first, each opening the Automations page on it, then All automations. Read from the server's
 // `/api/experimental/automation` when the card opens, like the other lists.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 
 const automations = {};
 

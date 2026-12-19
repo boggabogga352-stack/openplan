@@ -1,6 +1,6 @@
 //! Non-generic height-estimation and fallback-expandability helpers outlined from [`super`].
 
-use opencode_kit::model::{ToolFileSummary, ToolPayload};
+use openplan_kit::model::{ToolFileSummary, ToolPayload};
 
 use super::super::{
     Call, execute, files, log, relative, sub_key, write_file_disclosure_key,
@@ -260,7 +260,7 @@ fn estimate_files_row_lower_bound_in(
                     continue;
                 };
                 if !file.is_card() {
-                    if file.status == Some(opencode_kit::model::FileChangeStatus::Deleted) {
+                    if file.status == Some(openplan_kit::model::FileChangeStatus::Deleted) {
                         if !items.iter().any(|it| it.1 == &*file.file)
                             && !deleted_plain.contains(&&*file.file)
                         {
@@ -447,7 +447,7 @@ fn estimate_changes_height_in(
             let (m, sc, idx, file, _) = list[i];
             let expandable = file.is_card()
                 || match file.status {
-                    Some(opencode_kit::model::FileChangeStatus::Deleted) => {
+                    Some(openplan_kit::model::FileChangeStatus::Deleted) => {
                         matches!(fallback(m, &file.file), crate::ScriptFileFallback::Diff(_))
                     }
                     _ => true,
@@ -532,7 +532,7 @@ fn is_expandable_in(
         return true;
     }
     match file.status {
-        Some(opencode_kit::model::FileChangeStatus::Deleted) => {
+        Some(openplan_kit::model::FileChangeStatus::Deleted) => {
             matches!(
                 s.script_file_fallback(session, msg, &file.file, false),
                 crate::ScriptFileFallback::Diff(_)
@@ -570,7 +570,7 @@ fn has_open_fallback_in(
         if let crate::turns::Step::Change { file, .. } = st
             && !file.is_card()
         {
-            if file.status == Some(opencode_kit::model::FileChangeStatus::Deleted) {
+            if file.status == Some(openplan_kit::model::FileChangeStatus::Deleted) {
                 return true;
             }
             any_patchless = true;

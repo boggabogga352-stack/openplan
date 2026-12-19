@@ -35,7 +35,7 @@ fn setup(s: &mut App, _: &mut Play<App>) {
     crate::tab_hints::force(s, v % 2 == 1);
     s.settings.scheme = if v >= 2 { crate::settings::Scheme::Light } else { crate::settings::Scheme::Dark };
     for p in &mut s.projects {
-        match opencode_kit::path::basename(&p.directory) {
+        match openplan_kit::path::basename(&p.directory) {
             "lumen" => p.icon.override_url = DROP.into(),
             "harbor" => p.icon.override_url = MARK.into(),
             "tidepool" => p.icon.override_url = GLYPH.into(),

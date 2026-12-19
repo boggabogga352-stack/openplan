@@ -4,7 +4,7 @@ import { HttpMiddleware, HttpServerRequest, HttpServerResponse } from "effect/ht
 
 const MAX_ETAG_BYTES = 2 * 1024 * 1024
 const NO_STORE = /(?:^|[\s,])no-store(?:$|[\s,=;])/i
-const VARY_HEADERS = ["Accept-Encoding", "Authorization", "X-OpenCode-Directory"] as const
+const VARY_HEADERS = ["Accept-Encoding", "Authorization", "X-OpenPlan-Directory"] as const
 
 const CACHEABLE_PATHS = new Set([
   "/api/config",

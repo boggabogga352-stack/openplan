@@ -1,5 +1,5 @@
 //! Code Mode flattened timeline rows (`packages/session-ui/src/timeline-next/tools/codemode-tools.tsx`
-//! and `packages/session-ui/src/timeline-next/tools/script.tsx`, `opencode#67341`):
+//! and `packages/session-ui/src/timeline-next/tools/script.tsx`, `openplan#67341`):
 //! - `repeat_badge`: compact mono `×N` count badge for collapsed Code Mode loop calls
 //! - `namespace_chip`: inline mono chip for raw MCP/arbitrary namespaces (`figma`, `agent-canvas`)
 //! - `script_tool`: unflattened `Script` row (0-call pure-JS, streaming, or >10 fan-out loops)
@@ -8,9 +8,9 @@
 //! - `codemode_llm_tool`: `Model <label>` row
 //! - `repeated_read_tool`: repeated `Read <file> offset=… limit=… ×N` row
 
-use opencode_kit::model::ToolStatus;
-use opencode_ui::metrics_cache::StampCache;
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_kit::model::ToolStatus;
+use openplan_ui::metrics_cache::StampCache;
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{El, TextStyle, col, el, row, text};
 use serde_json::Value;
 
@@ -30,7 +30,7 @@ const BADGE_FONT: TextStyle = TextStyle::new(11.0, 530.0)
     .features("\"tnum\", \"lnum\"");
 
 /// Optical `(dx, dy)` shift in points centering `label`'s rendered glyph ink inside its laid-out
-/// text box at the active display scale (matching `opencode_ui::keycap::optical_offset`), so
+/// text box at the active display scale (matching `openplan_ui::keycap::optical_offset`), so
 /// `×N` mono glyphs (`×` flush-left, digit right side-bearing) sit dead-center inside the pill.
 fn badge_optical_offset(label: &str, style: TextStyle, scale: f32) -> Option<(f32, f32)> {
     let (w, h) = rune::text::measure(label, &[], style, None);
@@ -68,7 +68,7 @@ fn clear_badge_offsets_on_rest() {
 
 fn cached_badge_offset(n: u64, label: &str) -> (f32, f32) {
     let scale = crate::scroller::device_scale().max(1.0);
-    let key: BadgeOffsetKey = (n, scale.to_bits(), opencode_i18n::locale().id());
+    let key: BadgeOffsetKey = (n, scale.to_bits(), openplan_i18n::locale().id());
     BADGE_OFFSETS
         .try_with(|cache| {
             cache.get_or_measure(key, clear_badge_offsets_on_rest, || {
@@ -82,7 +82,7 @@ fn cached_badge_offset(n: u64, label: &str) -> (f32, f32) {
 /// The repeat badge and its 6 pt gap, when present.
 pub(super) fn repeat_width(count: Option<u64>) -> f32 {
     count.filter(|&n| n > 1).map_or(0.0, |n| {
-        let label = opencode_i18n::t!("ui.timeline.codemode.repeatCount", count = n.to_string());
+        let label = openplan_i18n::t!("ui.timeline.codemode.repeatCount", count = n.to_string());
         rune::text::measure(&label, &[], BADGE_FONT, None).0 + 2.0 * BADGE_PX + 6.0
     })
 }
@@ -91,7 +91,7 @@ pub(super) fn repeat_width(count: Option<u64>) -> f32 {
 /// from a Code Mode loop (`RepeatBadge`, `codemode-tools.tsx:12-22`).
 pub fn repeat_badge(p: &Pal, count: Option<u64>) -> Option<El> {
     let n = count.filter(|&n| n > 1)?;
-    let label = opencode_i18n::t!("ui.timeline.codemode.repeatCount", count = n.to_string());
+    let label = openplan_i18n::t!("ui.timeline.codemode.repeatCount", count = n.to_string());
     let (dx, dy) = cached_badge_offset(n, &label);
     Some(
         micro_badge(
@@ -112,7 +112,7 @@ pub fn repeat_badge(p: &Pal, count: Option<u64>) -> Option<El> {
 
 /// Collapsed activity summary server chip: borderless whisper-tint `20 pt` pill in proportional
 /// `13/20` `UI` font (keeping `g/p/y` descenders clear across fractional scales, matching
-/// `opencode-pickers/src/view.rs`) with `p.text` ink and an `"MCP tool"` hover tooltip.
+/// `openplan-pickers/src/view.rs`) with `p.text` ink and an `"MCP tool"` hover tooltip.
 pub fn namespace_chip(p: &Pal, name: &str) -> El {
     micro_badge(
         p,
@@ -123,7 +123,7 @@ pub fn namespace_chip(p: &Pal, name: &str) -> El {
             .font(UI.lh(crate::activity::BADGE_H))
             .color(p.text),
     )
-    .help(opencode_i18n::t!("rune.timeline.mcpTool"))
+    .help(openplan_i18n::t!("rune.timeline.mcpTool"))
     .help_above()
 }
 
@@ -153,11 +153,11 @@ pub fn script_tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let failed = c.script_failed();
     let summary = script_summary_from(sum, c.status, failed);
     let has_code = sum.input.has_code;
-    let tag = failed.then(|| (opencode_i18n::t!("ui.toolErrorCard.failed").to_owned(), true));
+    let tag = failed.then(|| (openplan_i18n::t!("ui.toolErrorCard.failed").to_owned(), true));
     let view_code = (has_code && *c.status != ToolStatus::Pending)
         .then(|| super::execute::view_code_button::<S>(p, cx.session, c.id).ml(4.0));
     let t = Trigger {
-        title: opencode_i18n::t!("ui.timeline.script.title").into(),
+        title: openplan_i18n::t!("ui.timeline.script.title").into(),
         compact: true,
         subtitle: summary,
         tag,
@@ -171,46 +171,46 @@ pub fn script_tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     row
 }
 
-fn format_script_counts(sc: &opencode_kit::model::ExecuteScriptCounts) -> Option<String> {
+fn format_script_counts(sc: &openplan_kit::model::ExecuteScriptCounts) -> Option<String> {
     if sc.total == 0 {
         return None;
     }
     if sc.valid == 0 {
-        return Some(opencode_i18n::plural!("ui.tool.execute.calls", sc.total));
+        return Some(openplan_i18n::plural!("ui.tool.execute.calls", sc.total));
     }
     let mut parts: Vec<String> = Vec::new();
     if sc.reads > 0 {
-        parts.push(opencode_i18n::plural!(
+        parts.push(openplan_i18n::plural!(
             "ui.timeline.activity.reads",
             sc.reads
         ));
     }
     if sc.searches > 0 {
-        parts.push(opencode_i18n::plural!(
+        parts.push(openplan_i18n::plural!(
             "ui.timeline.activity.searches",
             sc.searches
         ));
     }
     if sc.commands > 0 {
-        parts.push(opencode_i18n::plural!(
+        parts.push(openplan_i18n::plural!(
             "ui.timeline.activity.commands",
             sc.commands
         ));
     }
     if sc.model_calls > 0 {
-        parts.push(opencode_i18n::plural!(
+        parts.push(openplan_i18n::plural!(
             "ui.timeline.activity.modelCalls",
             sc.model_calls
         ));
     }
     if sc.subagents > 0 {
-        parts.push(opencode_i18n::plural!(
+        parts.push(openplan_i18n::plural!(
             "ui.timeline.activity.subagents",
             sc.subagents
         ));
     }
     if sc.edits > 0 {
-        parts.push(opencode_i18n::plural!(
+        parts.push(openplan_i18n::plural!(
             "ui.timeline.activity.editedFiles",
             sc.edits
         ));
@@ -219,31 +219,31 @@ fn format_script_counts(sc: &opencode_kit::model::ExecuteScriptCounts) -> Option
         parts.push(ns.to_string());
     }
     if parts.is_empty() {
-        Some(opencode_i18n::plural!("ui.tool.execute.calls", sc.total))
+        Some(openplan_i18n::plural!("ui.tool.execute.calls", sc.total))
     } else {
         Some(parts.join(", "))
     }
 }
 
 fn script_summary_from(
-    sum: &opencode_kit::model::ToolSummary,
+    sum: &openplan_kit::model::ToolSummary,
     status: &ToolStatus,
     failed: bool,
 ) -> Option<String> {
     if !failed && (sum.job_id_is_non_null()
         || (*status == ToolStatus::Completed && sum.meta_background == Some(true)))
     {
-        return Some(opencode_i18n::t!("ui.timeline.script.backgrounded").to_owned());
+        return Some(openplan_i18n::t!("ui.timeline.script.backgrounded").to_owned());
     }
     format_script_counts(&sum.execute()?.script)
 }
 
 /// Minimum column width needed to keep `mcp_tool`'s inline preview on one line without expanding,
-/// evaluated directly from [`opencode_kit::model::ToolSummary`] without materializing `input`.
+/// evaluated directly from [`openplan_kit::model::ToolSummary`] without materializing `input`.
 /// Returns `None` when there are no args (never expands), `Some(INFINITY)` when args always
 /// expand (> 3 entries or long/multiline/nested values), or the exact overflow threshold.
 pub(crate) fn mcp_min_width(
-    sum: &opencode_kit::model::ToolSummary,
+    sum: &openplan_kit::model::ToolSummary,
     tool_name: &str,
     repeat: Option<u64>,
 ) -> Option<f32> {
@@ -255,7 +255,7 @@ pub(crate) fn mcp_min_width(
         return Some(f32::INFINITY);
     }
     let called_w = rune::text::measure(
-        opencode_i18n::t!("ui.timeline.codemode.called"),
+        openplan_i18n::t!("ui.timeline.codemode.called"),
         &[],
         UI,
         None,
@@ -284,12 +284,12 @@ pub(crate) fn mcp_min_width(
 }
 
 /// Whether `mcp_tool` has args that warrant an expandable parameter card (`codemode-tools.tsx:130-143`),
-/// evaluated directly from [`opencode_kit::model::ToolSummary`] against session `session`'s timeline
+/// evaluated directly from [`openplan_kit::model::ToolSummary`] against session `session`'s timeline
 /// column via a boolean `layout_with` predicate so MCP tool rows skip 1 px drag invalidations.
 pub fn mcp_expandable<S: TimelineHost>(
     s: &S,
     session: &str,
-    sum: &opencode_kit::model::ToolSummary,
+    sum: &openplan_kit::model::ToolSummary,
     tool_name: &str,
     repeat: Option<u64>,
 ) -> bool {
@@ -317,7 +317,7 @@ fn mcp_trigger_button_face(p: &Pal, c: &Call, d: Display, expandable: bool, titl
     let arg_count = ci.map_or(0, |x| x.arg_count);
     let repeat = sum.repeat_count();
     let id = format!("tool-{}", c.id);
-    let called = opencode_i18n::t!("ui.timeline.codemode.called");
+    let called = openplan_i18n::t!("ui.timeline.codemode.called");
     let mut words = row()
         .key("words")
         .gap(6.0)
@@ -530,7 +530,7 @@ pub fn mcp_tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let sum = c.summary();
     let expandable = mcp_expandable(s, cx.session, sum, c.name, sum.repeat_count());
     let d = Display::of(s, cx, c, expandable);
-    let called = opencode_i18n::t!("ui.timeline.codemode.called");
+    let called = openplan_i18n::t!("ui.timeline.codemode.called");
     let title = if d.busy() {
         crate::working::shimmer(s, p, called, UI).key("title")
     } else {
@@ -561,13 +561,13 @@ pub fn mcp_tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
         let raw_json = serde_json::to_string_pretty(&inp).unwrap_or_else(|_| "{}".into());
         let copy_id = format!("codemode-params-{}", c.id);
         let glyph =
-            crate::copied::glyph_of(s, &copy_id, 14.0, p.text, &rune_theme_opencode::icons::COPY);
+            crate::copied::glyph_of(s, &copy_id, 14.0, p.text, &rune_theme_openplan::icons::COPY);
         let copy_btn = crate::copied::icon_button::<S>(
             p,
             "copy-btn",
             copy_id.clone(),
             crate::copied::is_copied(s, &copy_id),
-            opencode_i18n::t!("ui.message.copy"),
+            openplan_i18n::t!("ui.message.copy"),
             true,
             glyph,
             raw_json,
@@ -610,8 +610,8 @@ pub fn codemode_search_tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) 
     let code_act = super::source_execute_code_action(s, p, cx.session, c);
     let sum = c.summary();
     let left = if let Some(ns) = sum.namespace() {
-        let marker = "__OPENCODE_LOADED_TOOLS__";
-        let template = opencode_i18n::t!("ui.timeline.codemode.loadedTools", name = marker);
+        let marker = "__OPENPLAN_LOADED_TOOLS__";
+        let template = openplan_i18n::t!("ui.timeline.codemode.loadedTools", name = marker);
         let (before, after) = template.split_once(marker).unwrap_or(("Loaded", "tools"));
         let item = loaded_item(
             s,
@@ -633,7 +633,7 @@ pub fn codemode_search_tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) 
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .map(str::to_owned);
-        let label = opencode_i18n::t!("ui.timeline.codemode.searchedTools");
+        let label = openplan_i18n::t!("ui.timeline.codemode.searchedTools");
         let title = if d.busy() {
             crate::working::shimmer(s, p, label, UI).key("title")
         } else {
@@ -665,7 +665,7 @@ pub fn codemode_search_tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) 
 pub fn codemode_llm_tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let d = Display::of(s, cx, c, false);
     let t = Trigger {
-        title: opencode_i18n::t!("ui.timeline.codemode.modelCall").into(),
+        title: openplan_i18n::t!("ui.timeline.codemode.modelCall").into(),
         compact: true,
         subtitle: c.summary().llm_subtitle().map(str::to_owned),
         ..Default::default()
@@ -679,7 +679,7 @@ pub fn repeated_read_tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) ->
     let d = Display::of(s, cx, c, false);
     let sum = c.summary();
     let t = Trigger {
-        title: opencode_i18n::t!("ui.tool.read").into(),
+        title: openplan_i18n::t!("ui.tool.read").into(),
         compact: true,
         subtitle: sum.input.path().map(|x| file_name(x).to_owned()),
         args: read_args_summary(sum),

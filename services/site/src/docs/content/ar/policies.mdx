@@ -1,11 +1,11 @@
 ---
 title: "السياسات"
-description: "اسمح لـ OpenCode بتنفيذ إجراءات على موارد مسمّاة أو امنعه منها. وتعلو السياسات المُدارة وسياسات المؤسسة على إعدادات المستخدم والمشروع."
+description: "اسمح لـ OpenPlan بتنفيذ إجراءات على موارد مسمّاة أو امنعه منها. وتعلو السياسات المُدارة وسياسات المؤسسة على إعدادات المستخدم والمشروع."
 ---
 
-تقرر السياسات ما إذا كان يجوز لـ OpenCode تنفيذ إجراء على مورد مسمّى. وتُكتب
+تقرر السياسات ما إذا كان يجوز لـ OpenPlan تنفيذ إجراء على مورد مسمّى. وتُكتب
 تحت `policies`، ويمكن أيضًا أن تصلك من مساحة عمل
-[OpenCode Console](/console) مرتبطة.
+[OpenPlan Console](/console) مرتبطة.
 
 والسياسات منفصلة عن [الأذونات](/permissions). فالأذونات قواعد أدوات لكل وكيل
 يمكنها `allow` أو `deny` أو `ask`. أما السياسات فثنائية، ولا تسأل أبدًا، ولا تفعل سوى
@@ -13,11 +13,11 @@ description: "اسمح لـ OpenCode بتنفيذ إجراءات على موار
 
 ## الإعداد
 
-ارفض مزوّدًا واحدًا في كل مكان بإضافة عبارة إلى `opencode.jsonc`:
+ارفض مزوّدًا واحدًا في كل مكان بإضافة عبارة إلى `openplan.jsonc`:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
@@ -83,14 +83,14 @@ description: "اسمح لـ OpenCode بتنفيذ إجراءات على موار
 ## المزوّدون
 
 يتحكم `provider.use` في إمكانية استخدام المزوّد أصلًا. والمورد هو
-معرّف المزوّد: `anthropic` أو `openai` أو `opencode` أو معرّف مخصّص من
+معرّف المزوّد: `anthropic` أو `openai` أو `openplan` أو معرّف مخصّص من
 [`providers`](/providers).
 
 ```jsonc
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -102,7 +102,7 @@ description: "اسمح لـ OpenCode بتنفيذ إجراءات على موار
 ```
 
 إدخال `providers` يضبط نقطة النهاية؛ والعبارات تجعله المزوّد الوحيد
-الذي يستخدمه OpenCode. وتنطبق السياسة كيفما عُرف المزوّد: بيانات الكتالوج،
+الذي يستخدمه OpenPlan. وتنطبق السياسة كيفما عُرف المزوّد: بيانات الكتالوج،
 أو متغيّرات البيئة، أو الحسابات المحفوظة، أو الملحقات المدمجة، أو الإعداد.
 
 استخدم `provider.use` بدل قائمتَي `enabled_providers` و`disabled_providers`
@@ -153,8 +153,8 @@ description: "اسمح لـ OpenCode بتنفيذ إجراءات على موار
 
 ## التكاملات
 
-التكامل هو أي شيء تربطه في `/connect`: OpenCode Console
-(`opencode`)، أو مزوّد مثل `anthropic`، أو خدمة بحث على الويب مثل `exa`،
+التكامل هو أي شيء تربطه في `/connect`: OpenPlan Console
+(`openplan`)، أو مزوّد مثل `anthropic`، أو خدمة بحث على الويب مثل `exa`،
 أو مصدر إعدادات معروف مثل `https://ai.acme.com`. لا تؤثر سياسات التكامل في تسجيل الدخول إلى خوادم
 MCP؛ استخدم `mcp.use` للتحكم فيها.
 
@@ -165,9 +165,9 @@ MCP؛ استخدم `mcp.use` للتحكم فيها.
 ونماذجه والبحث على الويب، وكذلك خوادم MCP والإعدادات التي توفّرها مساحة عمل في Console أو
 مصدر إعدادات معروف. صيغة المورد هي `<integration>#<account>`، والجزء الخاص بالحساب هو معرّف المؤسسة أو الحساب
 المرتبط، كما في المثال
-`opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1`. إذا لم يكن هناك حساب مرتبط، فيُستخدم
-معرّف التكامل وحده: `opencode` للخطة المجانية دون تسجيل دخول، و`ANTHROPIC_API_KEY` من متغيّرات البيئة يُمثَّل بالمعرّف
-`anthropic`، أما المزوّد المضبوط في `opencode.json` فيُستخدم معرّفه.
+`openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1`. إذا لم يكن هناك حساب مرتبط، فيُستخدم
+معرّف التكامل وحده: `openplan` للخطة المجانية دون تسجيل دخول، و`ANTHROPIC_API_KEY` من متغيّرات البيئة يُمثَّل بالمعرّف
+`anthropic`، أما المزوّد المضبوط في `openplan.json` فيُستخدم معرّفه.
 
 وتشترط سياسة MDM هذه مساحة عمل Console واحدة ولا شيء غيرها. راجع [المؤسسات](/enterprise) لمزيد من الأمثلة:
 
@@ -175,16 +175,16 @@ MCP؛ استخدم `mcp.use` للتحكم فيها.
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
 فلا يعرض `/connect` إلا Console ليتمكن الأعضاء من تسجيل الدخول. وتكون الخطة المجانية
 وحسابات Console الشخصية والمؤسسات الأخرى ومفاتيح API من متغيّرات البيئة ومزوّدو
-`opencode.json` كلها غير متاحة. أما مزوّدو مساحة العمل وخوادم MCP والبحث على الويب
+`openplan.json` كلها غير متاحة. أما مزوّدو مساحة العمل وخوادم MCP والبحث على الويب
 فتعمل، وتغييرها في Console لا يحتاج ملف تعريف MDM جديدًا.
 
 ولا تستطيع إلا السياسات المُدارة حجب خوادم MCP والإعداد التي يقدّمها تكامل؛
@@ -203,7 +203,7 @@ MCP؛ استخدم `mcp.use` للتحكم فيها.
   "policies": [
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
     { "action": "mcp.use", "resource": "github", "effect": "allow" },
-    { "action": "plugin.use", "resource": "opencode-acme-cli", "effect": "deny" },
+    { "action": "plugin.use", "resource": "openplan-acme-cli", "effect": "deny" },
   ],
 }
 ```
@@ -213,7 +213,7 @@ MCP؛ استخدم `mcp.use` للتحكم فيها.
 
 ### الترقية من `integration.use`
 
-قبل OpenCode 2.2.3، كان `integration.use` يغطي خوادم MCP والمهارات والملحقات
+قبل OpenPlan 2.2.3، كان `integration.use` يغطي خوادم MCP والمهارات والملحقات
 عبر بادئة `mcp:` أو `skill:` أو `plugin:`. وما زالت العبارات ذات البادئة تُحمَّل
 وتُحوَّل إلى `mcp.use` أو `skill.use` أو `plugin.use`.
 
@@ -248,7 +248,7 @@ MCP؛ استخدم `mcp.use` للتحكم فيها.
 ## البحث على الويب
 
 يتحكم `websearch.use` في مزوّدي البحث على الويب الذين يمكن لأداة `websearch` استخدامهم. والمورد
-هو معرّف المزوّد: `opencode` لـ OpenCode Web Search من Console، أو
+هو معرّف المزوّد: `openplan` لـ OpenPlan Web Search من Console، أو
 مزوّد مدمج مثل `exa` أو `firecrawl` أو `parallel` أو `tavily` أو `tinyfish`، أو
 معرّف مزوّد يضيفه ملحق.
 
@@ -256,7 +256,7 @@ MCP؛ استخدم `mcp.use` للتحكم فيها.
 {
   "policies": [
     { "action": "websearch.use", "resource": "*", "effect": "deny" },
-    { "action": "websearch.use", "resource": "opencode", "effect": "allow" },
+    { "action": "websearch.use", "resource": "openplan", "effect": "allow" },
   ],
 }
 ```
@@ -273,22 +273,22 @@ TinyFish. وعندما يُرفض كل مزوّد، لا تُعرض أداة `we
 
 | الجهة   | المصدر                                                                                                         |
 | ----------- | -------------------------------------------------------------------------------------------------------------- |
-| 1 (الأعلى) | تفضيلات macOS المُدارة (`/Library/Managed Preferences/ai.opencode.managed.plist`)                           |
-| 2           | `opencode.json(c)` في النظام (`/Library/Application Support/opencode` و`/etc/opencode` و`%ProgramData%\opencode`) |
-| 3           | مساحة عمل OpenCode Console المرتبطة                                                                           |
-| 4           | `~/.config/opencode/opencode.json(c)` العام                                                                   |
-| 5           | `opencode.json(c)` المباشر؛ والمجلدات الخارجية تتجاوز الداخلية                                                   |
-| 6 (الأدنى)  | `.opencode/opencode.json(c)`؛ والمجلدات الخارجية تتجاوز الداخلية                                                |
+| 1 (الأعلى) | تفضيلات macOS المُدارة (`/Library/Managed Preferences/ai.openplan.managed.plist`)                           |
+| 2           | `openplan.json(c)` في النظام (`/Library/Application Support/openplan` و`/etc/openplan` و`%ProgramData%\openplan`) |
+| 3           | مساحة عمل OpenPlan Console المرتبطة                                                                           |
+| 4           | `~/.config/openplan/openplan.json(c)` العام                                                                   |
+| 5           | `openplan.json(c)` المباشر؛ والمجلدات الخارجية تتجاوز الداخلية                                                   |
+| 6 (الأدنى)  | `.openplan/openplan.json(c)`؛ والمجلدات الخارجية تتجاوز الداخلية                                                |
 
 ولا يستطيع مستودع إعادة تمكين مزوّد ترفضه عمومًا:
 
-```jsonc title="~/.config/opencode/opencode.jsonc"
+```jsonc title="~/.config/openplan/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
 
-```jsonc title="project/opencode.jsonc"
+```jsonc title="project/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "allow" }],
 }
@@ -298,8 +298,8 @@ TinyFish. وعندما يُرفض كل مزوّد، لا تُعرض أداة `we
 
 ## Console
 
-تُصرّف مساحة عمل على [OpenCode Console](/console) سياسات Providers وTools
-إلى عبارات `policies` عادية في إعداد مساحة العمل. ويدمج OpenCode
+تُصرّف مساحة عمل على [OpenPlan Console](/console) سياسات Providers وTools
+إلى عبارات `policies` عادية في إعداد مساحة العمل. ويدمج OpenPlan
 ذلك الإعداد كملف إعدادات يصنّف مباشرة تحت التفضيلات المُدارة
 وملف النظام، فلا يمكن لمستودع أو مستخدم رفع `deny` صادر عن مؤسسة
 بـ`allow`، ويرفع `allow` الصادر عن مؤسسة `deny` أقل سلطة.

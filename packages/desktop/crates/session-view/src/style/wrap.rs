@@ -6,10 +6,10 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::num::NonZeroU64;
 use std::rc::Rc;
 
-use opencode_kit::model::{Message, Part, ProseText, SharedStr, Transcript};
+use openplan_kit::model::{Message, Part, ProseText, SharedStr, Transcript};
 use rune::{El, Tx, col, el, icon, row};
 use rune_kit::MarkdownStyle;
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::{CODE, HOVER_FADE, INSTANT, content_w, hover_none, sides};
 use crate::TimelineHost;
@@ -88,7 +88,7 @@ fn intern_scope(scope: &str) -> Rc<str> {
 
 /// Identifies the exact assistant text slice backing a streaming reply so `code_card` can resolve
 /// an open fenced block's text lazily on press instead of cloning the growing buffer every frame.
-/// Pinned to the part's [`opencode_kit::model::TextAppendProof`] epoch so any non-append rewrite
+/// Pinned to the part's [`openplan_kit::model::TextAppendProof`] epoch so any non-append rewrite
 /// between render and press is rejected instead of copying replaced text.
 #[derive(Clone)]
 pub(crate) struct CodeSourceRef {
@@ -457,7 +457,7 @@ pub(super) fn shared_markdown_style(style: &MarkdownStyle) -> Rc<MarkdownStyle> 
 /// A code block with Desktop's hover toolbar (`markdown.css`'s `markdown-code-toolbar`): optional
 /// plugin actions, per-block Wrap button (when the block overflows), and Copy button, sitting 4 pt
 /// in from the top right over an opaque background fade that stops 1 pt inside the block's 0.5 pt
-/// border (`anomalyco/opencode#64545`, `#64576`).
+/// border (`anomalyco/openplan#64545`, `#64576`).
 fn code_line_width_cached(source: &str) -> f32 {
     const KEPT: usize = 512;
     thread_local! {
@@ -624,9 +624,9 @@ pub(super) fn code_card<S: TimelineHost>(
 /// The 24 pt ghost button that toggles soft-wrapping for one code block (`markdown.tsx:240-264`).
 fn wrap_button<S: TimelineHost>(p: &Pal, key: String, wrapped: bool, wrap_default: bool) -> El {
     let label = if wrapped {
-        opencode_i18n::t!("ui.message.unwrapLines")
+        openplan_i18n::t!("ui.message.unwrapLines")
     } else {
-        opencode_i18n::t!("ui.message.wrapLines")
+        openplan_i18n::t!("ui.message.wrapLines")
     };
     row()
         .key("wrap")
@@ -749,7 +749,7 @@ fn copy_button<S: TimelineHost>(p: &Pal, done: bool, abs_index: usize, payload: 
         p,
         "copy",
         done,
-        opencode_i18n::t!("ui.message.copy"),
+        openplan_i18n::t!("ui.message.copy"),
         true,
         glyph,
         move |s| match &payload {

@@ -1,7 +1,7 @@
 //! Applies completed background list, command-probe, mutation, and edit results.
 
-use opencode_kit::client::AutomationEndpoint;
-use opencode_kit::model::AutomationStatus;
+use openplan_kit::client::AutomationEndpoint;
+use openplan_kit::model::AutomationStatus;
 use rune::Tx;
 
 use super::super::edit;
@@ -134,7 +134,7 @@ pub(super) fn apply(
                         }
                     }
                     Err(err) => {
-                        s.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), err)
+                        s.toast_fail(openplan_i18n::t!("common.requestFailed").to_owned(), err)
                     }
                 }
             }

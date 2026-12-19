@@ -1,47 +1,47 @@
 ---
 title: "Вебпошук Console"
-description: "Хмарний вебпошук для OpenCode і вашого власного коду через Console."
+description: "Хмарний вебпошук для OpenPlan і вашого власного коду через Console."
 ---
 
-Console надає хмарний вебпошук **OpenCode Web Search** користувачам, які підключили OpenCode, а також вашому власному коду через [HTTP](#http-api). Учасникам не потрібен окремий ключ провайдера пошуку.
+Console надає хмарний вебпошук **OpenPlan Web Search** користувачам, які підключили OpenPlan, а також вашому власному коду через [HTTP](#http-api). Учасникам не потрібен окремий ключ провайдера пошуку.
 
 Кожен успішний пошук коштує **$0.01**. Плата списується з балансу робочого простору й зараховується до лімітів витрат.
 
 ## Увімкнення
 
-OpenCode Web Search типово ввімкнено. Виняток — робочий простір, який має або колись мав підписку [Go](/console/go): у ньому пошук спочатку вимкнено.
+OpenPlan Web Search типово ввімкнено. Виняток — робочий простір, який має або колись мав підписку [Go](/console/go): у ньому пошук спочатку вимкнено.
 
 Власники й адміністратори робочого простору можуть будь-коли ввімкнути або вимкнути його:
 
-1. Увійдіть у [Console](https://opencode.ai/console) як власник або адміністратор робочого простору.
-2. Відкрийте **Settings › Workspace** і ввімкніть або вимкніть **OpenCode Web Search** у розділі **General**.
+1. Увійдіть у [Console](https://openplan.ai/console) як власник або адміністратор робочого простору.
+2. Відкрийте **Settings › Workspace** і ввімкніть або вимкніть **OpenPlan Web Search** у розділі **General**.
 
-Потім кожен учасник підключає OpenCode до робочого простору за допомогою `/connect`.
+Потім кожен учасник підключає OpenPlan до робочого простору за допомогою `/connect`.
 
 ```text
 /connect
 ```
 
-Конфігурація робочого простору вибирає **OpenCode Web Search** як типового провайдера. Учасникам не потрібно задавати `websearch.provider` чи додавати API-ключ провайдера. Учасник, який задає власний `websearch.provider`, натомість зберігає свій вибір.
+Конфігурація робочого простору вибирає **OpenPlan Web Search** як типового провайдера. Учасникам не потрібно задавати `websearch.provider` чи додавати API-ключ провайдера. Учасник, який задає власний `websearch.provider`, натомість зберігає свій вибір.
 
 ## Пошук
 
-У промпті попросіть OpenCode знайти актуальну інформацію. Пошук запускається з OpenCode, а не з інтерактивної сторінки в Console.
+У промпті попросіть OpenPlan знайти актуальну інформацію. Пошук запускається з OpenPlan, а не з інтерактивної сторінки в Console.
 
 ```text
 Find the latest Bun release and summarize the changes with source links.
 ```
 
-Хмарний провайдер шукає на загальнодоступних вебсторінках і повертає до восьми результатів. OpenCode використовує їх, щоб відповісти на промпт і навести джерела.
+Хмарний провайдер шукає на загальнодоступних вебсторінках і повертає до восьми результатів. OpenPlan використовує їх, щоб відповісти на промпт і навести джерела.
 
 Дивіться [посібник із вебпошуку](/websearch), щоб налаштувати дозволи або вимкнути інструмент.
 
 ## HTTP API
 
-`POST https://opencode.ai/console/api/websearch` виконує один пошук із вашого власного коду. Провайдер, ціна й ліміти — ті самі, що й в OpenCode.
+`POST https://openplan.ai/console/api/websearch` виконує один пошук із вашого власного коду. Провайдер, ціна й ліміти — ті самі, що й в OpenPlan.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/websearch" \
+curl --fail-with-body "https://openplan.ai/console/api/websearch" \
   --header "Authorization: Bearer oc_sk_..." \
   --header "Content-Type: application/json" \
   --data '{"query": "latest Bun release notes"}'
@@ -75,7 +75,7 @@ Models:      Request
 | Поле         | Обов'язкове | Значення                                                              |
 | ------------ | ----------- | --------------------------------------------------------------------- |
 | `query`      | Так         | Від 1 до 500 символів, без пробілів на початку й у кінці.             |
-| `providerID` | Ні          | `opencode` — єдиний провайдер. Будь-яке інше значення повертає `400`. |
+| `providerID` | Ні          | `openplan` — єдиний провайдер. Будь-яке інше значення повертає `400`. |
 
 - Інші поля, тіло понад 4 KB або пошуковий запит, що порушує ці правила, повертають `400`.
 - Пошукові запити надходять до загальнодоступного вебпошуку, тож не включайте в них секрети й приватний код.
@@ -86,7 +86,7 @@ Models:      Request
 
 ```json
 {
-  "providerID": "opencode",
+  "providerID": "openplan",
   "results": [
     {
       "url": "https://bun.sh/blog/bun-v1.3",
@@ -100,7 +100,7 @@ Models:      Request
 
 | Поле                       | Значення                                                                                                     |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `providerID`               | Завжди `opencode`.                                                                                           |
+| `providerID`               | Завжди `openplan`.                                                                                           |
 | `results[].url`            | HTTPS URL-адреса сторінки.                                                                                   |
 | `results[].title`          | Заголовок сторінки. Може бути відсутнім.                                                                     |
 | `results[].content`        | Фрагменти сторінки, які найкраще відповідають пошуковому запиту, до 16 000 символів. Можуть бути відсутніми. |
@@ -108,15 +108,15 @@ Models:      Request
 
 ### Перевірка доступності
 
-`GET https://opencode.ai/console/api/websearch/provider` повертає список провайдерів, не виконуючи пошуку й нічого не списуючи. Якщо вебпошук для робочого простору вимкнено, ендпоінт повертає `404`. Ключ **Read only** може його викликати.
+`GET https://openplan.ai/console/api/websearch/provider` повертає список провайдерів, не виконуючи пошуку й нічого не списуючи. Якщо вебпошук для робочого простору вимкнено, ендпоінт повертає `404`. Ключ **Read only** може його викликати.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/websearch/provider" \
+curl --fail-with-body "https://openplan.ai/console/api/websearch/provider" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
 ```json
-[{ "id": "opencode", "name": "OpenCode Web Search" }]
+[{ "id": "openplan", "name": "OpenPlan Web Search" }]
 ```
 
 ### Використання як інструмента
@@ -137,9 +137,9 @@ curl --fail-with-body "https://opencode.ai/console/api/websearch/provider" \
 
 ```ts
 async function webSearch(query: string) {
-  const response = await fetch("https://opencode.ai/console/api/websearch", {
+  const response = await fetch("https://openplan.ai/console/api/websearch", {
     method: "POST",
-    headers: { Authorization: `Bearer ${process.env.OPENCODE_API_KEY}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${process.env.OPENPLAN_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ query: query.trim() }),
   })
   if (!response.ok) return { error: `Web search failed with status ${response.status}` }

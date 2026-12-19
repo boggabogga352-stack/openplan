@@ -13,7 +13,7 @@ machine.REMOTE_READ_RETRIES = 3;
 // Turning remote access on the first time creates the tunnel, which can take a minute.
 machine.REMOTE_CHANGE_TIMEOUT = 180;
 // The service attaches the tunnel after it starts: asked again this many times, a second apart,
-// as `opencode pair --remote` waits.
+// as `openplan pair --remote` waits.
 machine.TUNNEL_RETRIES = 180;
 machine.TUNNEL_RETRY_DELAY = 1;
 machine.TUNNEL_TIMEOUT = 10;
@@ -170,7 +170,7 @@ function setUp(s, out) {
 }
 
 // Moves an open dialog to the phase that follows from remote access and the server
-// (`packages/gui-plugins/src/pairing/machine.ts`, `opencode#67733`).
+// (`packages/gui-plugins/src/pairing/machine.ts`, `openplan#67733`).
 function settle(s, out) {
     const d = s.dialog;
     const r = s.remote;

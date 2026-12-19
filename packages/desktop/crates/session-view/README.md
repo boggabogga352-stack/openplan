@@ -1,8 +1,8 @@
 # `session-view`
 
-Embeddable OpenCode session timeline view for Rune applications.
+Embeddable OpenPlan session timeline view for Rune applications.
 
-Renders an `opencode_kit::model::Transcript` inside a virtualized, bottom-following Rune scroll container — including user bubbles, `@` mention chips, quotes, Markdown, ```` ```ui ```` outlines (`rune-parts`), Mermaid diagrams, reasoning, folded tool groups, subagent cards, inline question rows, images, compactions, turn errors, live overlay scroll bar, and "Jump to latest" — without depending on `opencode-desktop` window chrome or side panels.
+Renders an `openplan_kit::model::Transcript` inside a virtualized, bottom-following Rune scroll container — including user bubbles, `@` mention chips, quotes, Markdown, ```` ```ui ```` outlines (`rune-parts`), Mermaid diagrams, reasoning, folded tool groups, subagent cards, inline question rows, images, compactions, turn errors, live overlay scroll bar, and "Jump to latest" — without depending on `openplan-desktop` window chrome or side panels.
 
 ## Standalone example
 

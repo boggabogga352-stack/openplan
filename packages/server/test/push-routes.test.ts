@@ -6,12 +6,12 @@ import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
 import { ServerProcess } from "../src/process"
 
-const authorization = `Basic ${btoa("opencode:secret")}`
+const authorization = `Basic ${btoa("openplan:secret")}`
 const id = "12345678-1234-1234-1234-123456789abc"
 const relay = "https://relay.example.com"
 
 const start = Effect.fnUntraced(function* () {
-  const directory = (yield* tmpdirScoped("opencode-push-routes-")).path
+  const directory = (yield* tmpdirScoped("openplan-push-routes-")).path
   const started = yield* ServerProcess.start<never, never>({
     password: "secret",
     app: { version: "test-version" },

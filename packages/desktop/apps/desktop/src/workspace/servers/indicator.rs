@@ -1,22 +1,22 @@
 //! Desktop's `ServerHealthIndicator` (`servers/registry/row.tsx`), drawn for a health
-//! ([`opencode_kit::servers::health::indicator`]): a 6-point dot (green once healthy, red when
+//! ([`openplan_kit::servers::health::indicator`]): a 6-point dot (green once healthy, red when
 //! unreachable, faint while unknown), a 12-point lock while it waits for a sign-in, a 12-point
 //! spinner while it connects, the warning when it's incompatible.
 
-use opencode_servers::health::Indicator;
+use openplan_servers::health::Indicator;
 use rune::{El, el, icon, row};
 
 use crate::palette::Pal;
 
-/// Maps a UI popup [`opencode_ui::popup::Indicator`] to [`mark`].
-pub fn mark_ui(p: &Pal, indicator: opencode_ui::popup::Indicator) -> El {
+/// Maps a UI popup [`openplan_ui::popup::Indicator`] to [`mark`].
+pub fn mark_ui(p: &Pal, indicator: openplan_ui::popup::Indicator) -> El {
     let ind = match indicator {
-        opencode_ui::popup::Indicator::Healthy => Indicator::Healthy,
-        opencode_ui::popup::Indicator::Unreachable => Indicator::Unreachable,
-        opencode_ui::popup::Indicator::Unknown => Indicator::Unknown,
-        opencode_ui::popup::Indicator::Auth => Indicator::Auth,
-        opencode_ui::popup::Indicator::Connecting => Indicator::Connecting,
-        opencode_ui::popup::Indicator::Incompatible => Indicator::Incompatible,
+        openplan_ui::popup::Indicator::Healthy => Indicator::Healthy,
+        openplan_ui::popup::Indicator::Unreachable => Indicator::Unreachable,
+        openplan_ui::popup::Indicator::Unknown => Indicator::Unknown,
+        openplan_ui::popup::Indicator::Auth => Indicator::Auth,
+        openplan_ui::popup::Indicator::Connecting => Indicator::Connecting,
+        openplan_ui::popup::Indicator::Incompatible => Indicator::Incompatible,
     };
     mark(p, ind)
 }
@@ -30,8 +30,8 @@ pub fn mark(p: &Pal, indicator: Indicator) -> El {
         Indicator::Healthy => dot(crate::widgets::status_ink(p, "connected")),
         Indicator::Unreachable => dot(crate::widgets::status_ink(p, "failed")),
         Indicator::Unknown => dot(p.icon_faint),
-        Indicator::Auth => slot().label_static(opencode_i18n::t!("server.status.authentication")).child(icon(crate::plugin_host::icons::resolve("", "lock"), 12.0).color(p.icon_muted)),
-        Indicator::Connecting => slot().label_static(opencode_i18n::t!("server.status.connecting")).child(rune_kit::Loader::new().size(12.0).build(&crate::palette::kit(p))),
+        Indicator::Auth => slot().label_static(openplan_i18n::t!("server.status.authentication")).child(icon(crate::plugin_host::icons::resolve("", "lock"), 12.0).color(p.icon_muted)),
+        Indicator::Connecting => slot().label_static(openplan_i18n::t!("server.status.connecting")).child(rune_kit::Loader::new().size(12.0).build(&crate::palette::kit(p))),
         Indicator::Incompatible => icon(crate::plugin_host::icons::resolve("", "warning"), 16.0).color(p.v1_icon_warning),
     }
 }

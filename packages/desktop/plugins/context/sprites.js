@@ -68,7 +68,7 @@ function makeSheen(pal) {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="4" height="64" viewBox="0 0 4 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="${topOp}"/><stop offset="55%" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><rect width="4" height="64" fill="url(#g)"/></svg>`;
 }
 
-// Single shared transparent vertical top sheen (`opencode-console` inset-stroked bar motif).
+// Single shared transparent vertical top sheen (`openplan-console` inset-stroked bar motif).
 // Stretched horizontally via `fit: "fill"` — 1D vertical gradient looks identical at any tile width!
 function sheenState(images, cache, pal) {
     return cachedSvgState(images, cache, `sh:${pal.key}`, () => makeSheen(pal));
@@ -78,7 +78,7 @@ function sheenSvg(images, cache, pal) {
     return sheenState(images, cache, pal).id;
 }
 
-// Single shared transparent 45° 6x6 diagonal hatch (`opencode-console` unattributed residual motif).
+// Single shared transparent 45° 6x6 diagonal hatch (`openplan-console` unattributed residual motif).
 function hatchState(images, cache, pal) {
     const w = 600, h = 144;
     return cachedSvgState(images, cache, `uh:${pal.key}`, () => {
@@ -90,7 +90,7 @@ function hatchSvg(images, cache, pal) {
     return hatchState(images, cache, pal).id;
 }
 
-// Single shared transparent 2x2px square dot-matrix on 6x6px pitch (`opencode.ai/data` headroom motif).
+// Single shared transparent 2x2px square dot-matrix on 6x6px pitch (`openplan.ai/data` headroom motif).
 function dotMatrixState(images, cache, pal) {
     const w = 720, h = 64;
     return cachedSvgState(images, cache, `dm:${pal.key}`, () => {
@@ -103,7 +103,7 @@ function dotMatrixSvg(images, cache, pal) {
     return dotMatrixState(images, cache, pal).id;
 }
 
-// Cumulative growth polyline curve (`opencode-console` `activity/chart.tsx` motif).
+// Cumulative growth polyline curve (`openplan-console` `activity/chart.tsx` motif).
 // Uses fixed canonical width (480) stretched cleanly with `fit: "fill"` so dragging a resize
 // handle NEVER allocates new VM images!
 function totalCurveState(images, cache, pal, steps, limit, trigger, dataSig) {

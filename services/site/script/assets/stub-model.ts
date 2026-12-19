@@ -1,5 +1,5 @@
 // A scripted, OpenAI-compatible stand-in for the model, shown in the product as "Claude Opus 5.5".
-// It replaces only the model: OpenCode still runs every tool for real (reads, the edit and its diff,
+// It replaces only the model: OpenPlan still runs every tool for real (reads, the edit and its diff,
 // the shell permission prompt, `bun test`). Replies, tool calls, ids, delays and token counts are
 // fixed, so every capture shows the same text. The script replays a real run of the same task.
 

@@ -26,7 +26,7 @@
   "memory.env": "ENV",
   "memory.label": "MEMLOG",
   "memory.tip": "Diagnostik memori: log memori aplikasi ke log desktop setiap 30 saat. Kekal hidup merentas mula semula sehingga dimatikan; bar kekal terbuka semasa ia berjalan.",
-  "memory.tipEnv": "Diagnostik memori dihidupkan untuk pelancaran ini: OPENCODE_DESKTOP_MEMORY_LOG ditetapkan.",
+  "memory.tipEnv": "Diagnostik memori dihidupkan untuk pelancaran ini: OPENPLAN_DESKTOP_MEMORY_LOG ditetapkan.",
   "motion.close": "Tutup Knobs",
   "motion.enabled": "Didayakan",
   "motion.focus": "Fokus",

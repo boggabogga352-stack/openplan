@@ -1,8 +1,8 @@
 export * as McpSkillPlugin from "./mcp-skill.js"
 
 import { isDeepStrictEqual } from "node:util"
-import { define } from "@opencode/plugin/effect/plugin"
-import { Hash } from "@opencode/util/hash"
+import { define } from "@openplan/plugin/effect/plugin"
+import { Hash } from "@openplan/util/hash"
 import { Effect, Stream } from "effect"
 import { Bus } from "../bus.js"
 import type { McpClient } from "../mcp/client.js"
@@ -18,7 +18,7 @@ import { SkillDiscovery } from "../skill/discovery.js"
  * kept in memory by server, skill and digest, so a skill whose SKILL.md was loaded once lists its content.
  */
 export const Plugin = define({
-  id: "opencode.mcp.skill",
+  id: "openplan.mcp.skill",
   effect: Effect.fn(function* () {
     const mcp = yield* Mcp.Service
     const bus = yield* Bus.Service

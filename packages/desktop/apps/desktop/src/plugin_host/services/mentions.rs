@@ -5,9 +5,9 @@
 
 use std::cell::RefCell;
 
-use opencode_kernel::Slot;
-use opencode_plugin_runtime::js::map;
-use opencode_plugin_spec as spec;
+use openplan_kernel::Slot;
+use openplan_plugin_runtime::js::map;
+use openplan_plugin_spec as spec;
 use rune::Tx;
 use rune::time::Instant;
 use rune_psychoscript::Data;
@@ -138,7 +138,7 @@ pub fn query_items(app: &App, query: &str) -> Vec<crate::mentions::Item> {
                 if out.len() >= MAX_ITEMS {
                     break;
                 }
-                let Ok(item) = opencode_plugin_runtime::js::decode_data::<spec::MentionItem>(&raw) else {
+                let Ok(item) = openplan_plugin_runtime::js::decode_data::<spec::MentionItem>(&raw) else {
                     continue;
                 };
                 if item.id.is_empty() || item.label.is_empty() {

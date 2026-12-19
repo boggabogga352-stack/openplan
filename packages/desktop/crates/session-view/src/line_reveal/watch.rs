@@ -3,7 +3,7 @@
 
 use std::borrow::Cow;
 
-use opencode_kit::model::{Message, NoticeKind, Part, ProseText, ReasoningText, Transcript};
+use openplan_kit::model::{Message, NoticeKind, Part, ProseText, ReasoningText, Transcript};
 use rune::Tx;
 
 use super::drip::{Drip, DripEvent, DripPhase, DripRole, MAX_ARMED_SPAN, Origin, drip_step};
@@ -547,7 +547,7 @@ fn finish_poll(
 }
 
 mod ops {
-    use opencode_kit::model::Transcript;
+    use openplan_kit::model::Transcript;
     use rune_knobs::Knobs;
 
     use super::Hold;

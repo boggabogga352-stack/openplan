@@ -1,6 +1,6 @@
 //! Inline syntax-highlighted code snippet host node (`ui.code`, contract 1.15).
 //!
-//! Highlights an inline string using `opencode_code_view` without requiring a workspace file or
+//! Highlights an inline string using `openplan_code_view` without requiring a workspace file or
 //! `CodeDocument`, backed by an entry- and byte-bounded thread-local highlight cache.
 
 use std::cell::RefCell;
@@ -8,7 +8,7 @@ use std::collections::VecDeque;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
-use opencode_code_view::{CodeLook, HighlightChunk, LINE_H, SourceLines, lang_for_path};
+use openplan_code_view::{CodeLook, HighlightChunk, LINE_H, SourceLines, lang_for_path};
 use rune::{El, col, el, row, text};
 use rune_psychoscript::NodeArgs;
 use rustc_hash::FxHashMap;
@@ -208,7 +208,7 @@ fn cache_key(content: &str, lang: Option<&str>) -> u64 {
 }
 
 /// `ui.code({ content, language?, wrap?, lineNumbers?, maxLines? })`:
-/// renders an inline syntax-highlighted code block using `opencode_code_view`.
+/// renders an inline syntax-highlighted code block using `openplan_code_view`.
 pub(crate) fn node(a: &mut NodeArgs) -> Result<El, String> {
     let raw = a.string("content").or_else(|| a.content()).unwrap_or_default();
     let content = cap_input(raw);

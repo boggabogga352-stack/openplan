@@ -2,7 +2,7 @@
 
 use std::num::NonZeroU64;
 
-use opencode_kit::model::TextAppendProof;
+use openplan_kit::model::TextAppendProof;
 
 use super::{IncrementalCursor, TextScan, compute_full};
 

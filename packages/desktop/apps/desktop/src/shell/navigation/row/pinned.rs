@@ -1,9 +1,9 @@
 //! Show on row's details and inline hover actions on pinned rows, which side tabs' pinned area
 //! draws in both sorts (`view/sidebar/pinned_area.rs`), so they match every other row.
 
-use opencode_feature_settings::new_navigation::RowAction;
-use opencode_kit::servers::ServerKey;
-use opencode_ui::palette::Pal;
+use openplan_feature_settings::new_navigation::RowAction;
+use openplan_kit::servers::ServerKey;
+use openplan_ui::palette::Pal;
 use rune::{Color, El, col, el, row, text};
 
 use super::super::row_actions::{

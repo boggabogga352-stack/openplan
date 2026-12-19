@@ -1,11 +1,11 @@
 export * as ConfigProviderPlugin from "./provider.js"
 
-import type { ModelEditor } from "@opencode/plugin/effect/model"
-import type { ProviderEditor } from "@opencode/plugin/effect/provider"
-import { define } from "@opencode/plugin/effect/plugin"
-import { Document, type Entry } from "@opencode/schema/config"
-import { ConfigProvider } from "@opencode/schema/config/provider"
-import { Money } from "@opencode/schema/money"
+import type { ModelEditor } from "@openplan/plugin/effect/model"
+import type { ProviderEditor } from "@openplan/plugin/effect/provider"
+import { define } from "@openplan/plugin/effect/plugin"
+import { Document, type Entry } from "@openplan/schema/config"
+import { ConfigProvider } from "@openplan/schema/config/provider"
+import { Money } from "@openplan/schema/money"
 import { Effect } from "effect"
 import { Config } from "../../config.js"
 import { Model } from "../../model.js"
@@ -15,7 +15,7 @@ import { ConfigIntegration } from "../integration.js"
 import { ConfigEntryObserver } from "./entry-observer.js"
 
 export const Plugin = define({
-  id: "opencode.config.provider",
+  id: "openplan.config.provider",
   effect: Effect.fn(function* (ctx) {
     const config = yield* Config.Service
     const loaded = yield* ConfigEntryObserver.observe(

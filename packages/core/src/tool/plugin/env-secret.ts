@@ -1,8 +1,8 @@
 export * as EnvSecretTool from "./env-secret.js"
 
-import { ToolFailure } from "@opencode/ai/effect"
-import type { Context } from "@opencode/plugin/effect/plugin"
-import { Tool } from "@opencode/schema/tool"
+import { ToolFailure } from "@openplan/ai/effect"
+import type { Context } from "@openplan/plugin/effect/plugin"
+import { Tool } from "@openplan/schema/tool"
 import { Effect, Schema } from "effect"
 import { EnvSecret } from "../../env-secret.js"
 import type { EnvSecretRedact } from "../../env-secret/redact.js"
@@ -15,7 +15,7 @@ export const name = "request_secret"
 
 export const description = `Request a named environment secret (such as an API key) from the user via a masked, write-only UI prompt.
 Use this tool when a command or task requires an environment variable secret (e.g. ELEVENLABS_API_KEY) that is not currently configured.
-The user enters the secret directly into OpenCode's local secret store; this tool returns only confirmation that it is set and injected into shell commands (outputs are best-effort scrubbed).`
+The user enters the secret directly into OpenPlan's local secret store; this tool returns only confirmation that it is set and injected into shell commands (outputs are best-effort scrubbed).`
 
 export const Input = Schema.Struct({
   name: EnvSecret.Name.annotate({
@@ -37,7 +37,7 @@ export const Output = Schema.Struct({
 export type Output = typeof Output.Type
 
 export const Plugin = {
-  id: "opencode.tool.env-secret",
+  id: "openplan.tool.env-secret",
   effect: Effect.fn("EnvSecretTool.Plugin")(function* (ctx: Context) {
     const secrets = yield* EnvSecret.Service
     const forms = yield* Form.Service
@@ -145,7 +145,7 @@ export const Plugin = {
                           {
                             key: "status",
                             title: "Status",
-                            description: `Choose Done once ${input.name} is added in OpenCode Secrets.`,
+                            description: `Choose Done once ${input.name} is added in OpenPlan Secrets.`,
                             type: "string",
                             required: true,
                             custom: false,
@@ -192,7 +192,7 @@ export const Plugin = {
                     )
                     if (!saved) {
                       return yield* new ToolFailure({
-                        message: `${input.name} is still not set. The user has to add it in OpenCode Secrets (the desktop app's Settings › Secrets, or /secret ${input.name} in its composer) before shell commands can use it.`,
+                        message: `${input.name} is still not set. The user has to add it in OpenPlan Secrets (the desktop app's Settings › Secrets, or /secret ${input.name} in its composer) before shell commands can use it.`,
                       })
                     }
 
@@ -214,7 +214,7 @@ export const Plugin = {
 function fallbackMessage(name: EnvSecret.Name, reason: string | undefined) {
   return [
     ...(reason ? [reason] : []),
-    `Add ${name} in OpenCode Secrets: in the desktop app, open Settings › Secrets or type /secret ${name} in the composer. Don't paste the value here.`,
+    `Add ${name} in OpenPlan Secrets: in the desktop app, open Settings › Secrets or type /secret ${name} in the composer. Don't paste the value here.`,
   ].join("\n\n")
 }
 

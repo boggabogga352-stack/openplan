@@ -1,12 +1,12 @@
 ---
 title: "Server"
-description: "Byg serverdelen af et OpenCode-plugin: værktøjer, hooks, integrationer, kommandoer og agenter."
+description: "Byg serverdelen af et OpenPlan-plugin: værktøjer, hooks, integrationer, kommandoer og agenter."
 ---
 
-Serverdelen kører i OpenCode-serveren. Den ændrer OpenCodes adfærd og tilføjer funktioner som værktøjer, hooks, integrationer, kommandoer og agenter. Se [oversigten](/build/plugins) for at læse, hvordan du strukturerer, indlæser og publicerer en pluginpakke.
+Serverdelen kører i OpenPlan-serveren. Den ændrer OpenPlans adfærd og tilføjer funktioner som værktøjer, hooks, integrationer, kommandoer og agenter. Se [oversigten](/build/plugins) for at læse, hvordan du strukturerer, indlæser og publicerer en pluginpakke.
 
-```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+```ts title=".openplan/plugins/example/index.ts"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -18,15 +18,15 @@ export default Plugin.define({
 
 ## Livscyklus
 
-`setup` kører, når pluginet indlæses. Funktionen kan returnere en oprydningsfunktion, der kører, når OpenCode fjerner det indlæste plugin.
+`setup` kører, når pluginet indlæses. Funktionen kan returnere en oprydningsfunktion, der kører, når OpenPlan fjerner det indlæste plugin.
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
   setup(ctx) {
-    console.log(`loaded in OpenCode ${ctx.app.version}`)
+    console.log(`loaded in OpenPlan ${ctx.app.version}`)
     return () => console.log("unloaded")
   },
 })
@@ -34,7 +34,7 @@ export default Plugin.define({
 
 ### Kontekst
 
-Pluginkonteksten fungerer som en [OpenCode-serverklient](/build/client). Dens metoder til at læse data eller udføre handlinger bruger samme input og svar som klienten. Konteksten indeholder desuden metoder til transforms, hooks under kørsel, genindlæsning, registrering og pluginindstillinger, som kun er tilgængelige for plugins.
+Pluginkonteksten fungerer som en [OpenPlan-serverklient](/build/client). Dens metoder til at læse data eller udføre handlinger bruger samme input og svar som klienten. Konteksten indeholder desuden metoder til transforms, hooks under kørsel, genindlæsning, registrering og pluginindstillinger, som kun er tilgængelige for plugins.
 
 ```ts
 setup(ctx) {
@@ -57,9 +57,9 @@ setup(ctx) {
 
 ### Indstillinger
 
-Angiv pluginindstillingerne i objektformat i `opencode.json(c)`.
+Angiv pluginindstillingerne i objektformat i `openplan.json(c)`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": [
     {
@@ -75,7 +75,7 @@ Angiv pluginindstillingerne i objektformat i `opencode.json(c)`.
 Læs værdierne fra `ctx.options` under `setup`.
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -87,12 +87,12 @@ export default Plugin.define({
 
 ## Transforms
 
-Transforms ændrer OpenCodes tilstand synkront inden for et domæne, og hver transform bygger på tidligere registreringer i domænet. Når du læser fra registeret, f.eks. med `ctx.model.list()`, får du alle hidtidige registreringer med, også mens pluginet sættes op. Under opstart grupperes kun notifikationer om opdateringer, uden at det forsinker resultatet af en læsning. API'er for ressourcestatus viser fortsat status for de ressourcer, der kører: En registreret definition betyder ikke, at forbindelsen er klar, eller at andet arbejde med ressourcen er færdigt.
+Transforms ændrer OpenPlans tilstand synkront inden for et domæne, og hver transform bygger på tidligere registreringer i domænet. Når du læser fra registeret, f.eks. med `ctx.model.list()`, får du alle hidtidige registreringer med, også mens pluginet sættes op. Under opstart grupperes kun notifikationer om opdateringer, uden at det forsinker resultatet af en læsning. API'er for ressourcestatus viser fortsat status for de ressourcer, der kører: En registreret definition betyder ikke, at forbindelsen er klar, eller at andet arbejde med ressourcen er færdigt.
 
 Kilder bidrager med udbydere og uforanderlige modeldefinitioner gennem `ctx.provider.transform`.
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -105,7 +105,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@openplan/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -119,10 +119,10 @@ export default Plugin.define({
 
 Hver gang du registrerer eller fjerner en transform eller kalder `reload()`, markeres registret som ændret. Næste gang registret læses, genopbygges det ved at anvende alle aktive transforms i registreringsrækkefølge på en ny værdi. Sørg for, at dine transforms kører hurtigt og kan køres igen. En værdi, du allerede har læst, ændres ikke ved senere genopbygninger.
 
-Når udbydernes transforms er anvendt, og deres tilgængelighed er afgjort, opretter OpenCode de aktive udbyderes modeller og anvender alle modeltransforms i rækkefølge. En modelpolitik kan undersøge alle modeller, der kan vælges, også dem fra kilder, der netop er opdateret.
+Når udbydernes transforms er anvendt, og deres tilgængelighed er afgjort, opretter OpenPlan de aktive udbyderes modeller og anvender alle modeltransforms i rækkefølge. En modelpolitik kan undersøge alle modeller, der kan vælges, også dem fra kilder, der netop er opdateret.
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -139,12 +139,12 @@ export default Plugin.define({
 })
 ```
 
-OpenCode overvåger ikke automatisk de input, en transform bruger fra sin omgivende kontekst. Indlæs eksterne data, før det synkrone callback kører, og kald derefter
+OpenPlan overvåger ikke automatisk de input, en transform bruger fra sin omgivende kontekst. Indlæs eksterne data, før det synkrone callback kører, og kald derefter
 `reload()`, når input ændres. Her returnerer `loadFromSource()`
 `{ info: Provider.Info, models: readonly Model.Info[] }`-poster.
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -276,7 +276,7 @@ source.models = await loadModels()
 await ctx.provider.reload()
 ```
 
-For kontospecifik søgning skal du sende den forbindelse, der bruges til at indlæse fortegnelsen, som `sourceConnection`. OpenCode udelukker
+For kontospecifik søgning skal du sende den forbindelse, der bruges til at indlæse fortegnelsen, som `sourceConnection`. OpenPlan udelukker
 den udbyder, mens en anden forbindelse er valgt, indtil dit plugin publicerer sin opdaterede fortegnelse.
 
 ```ts
@@ -342,7 +342,7 @@ await ctx.model.transform((editor) => {
 })
 ```
 
-Callbacks redigerer rå modeltilsidesættelser. Udbyderstandarder flettes én gang, når OpenCode gennemfører resultatet; uændrede læsninger
+Callbacks redigerer rå modeltilsidesættelser. Udbyderstandarder flettes én gang, når OpenPlan gennemfører resultatet; uændrede læsninger
 genbruger det resultat. `editor.provider` eksponerer uforanderlige kildedefinitioner, inklusive inaktive skabeloner, i stedet for
 model-transform-output.
 
@@ -604,7 +604,7 @@ await ctx.mcp.transform((editor) => {
 ```
 
 Sæt `disabled: true` i en transform for at deaktivere en server og afbryde den, eller `disabled: false` for at aktivere den og lade
-OpenCode forbinde. OpenCode afstemmer serverlivscyklussen ud fra den transformerede konfiguration.
+OpenPlan forbinde. OpenPlan afstemmer serverlivscyklussen ud fra den transformerede konfiguration.
 
 Kald `reload()`, når ekstern tilstand, som en transform bruger, ændres, for at genanvende transforms og afstemme serverne.
 
@@ -716,7 +716,7 @@ const { images } = await ctx.experimental.generate.image({
 })
 
 const { answers } = await ctx.experimental.generate.decisions({
-  model: { providerID: "opencode", id: "jev-1.13" },
+  model: { providerID: "openplan", id: "jev-1.13" },
   input: [{ type: "text", text: "I was charged twice, please refund one." }],
   questions: [{ type: "predicate", name: "refund", instructions: "Is this a refund request?" }],
 })
@@ -878,7 +878,7 @@ Registrér en transform for at inspicere, tilføje, opdatere eller fjerne skills
 når skillen mangler.
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@openplan/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -886,7 +886,7 @@ await ctx.skill.transform((editor) => {
     id: Skill.ID.make("review"),
     name: Skill.Name.make("Review"),
     description: "Review the current changes",
-    path: Skill.Info.fields.path.make("/workspace/.opencode/skills/review/SKILL.md"),
+    path: Skill.Info.fields.path.make("/workspace/.openplan/skills/review/SKILL.md"),
     content: "Review the current changes for correctness and missing tests.",
   })
   const review = editor.get("review")
@@ -1114,11 +1114,11 @@ await ctx.vcs.transform((editor) => {
 
 Udbydercallbacks modtager den aktuelle location, arbejdskopiroden, den kanoniske projektrod og et valgfrit repository-
 store. Diff-callbacks modtager også den valgte tilstand, den ønskede kontekst og outputbytebudgettet. Repositorysøgning
-fortsætter med at bruge OpenCodes indbyggede Git- og Mercurial-detektorer.
+fortsætter med at bruge OpenPlans indbyggede Git- og Mercurial-detektorer.
 
 Udbydere kan valgfrit implementere `init(scope, { signal })` for at oprette et repository i `scope.worktree`. Initialisering
 vælger udbyderen efter ID (Git som standard), ikke efter den registrerede repositorytype. Registrér en udbyder med `init`, også
-når locationen endnu ikke har et repository; OpenCode kontrollerer, at mappen findes og ikke har et repository, før den kalder
+når locationen endnu ikke har et repository; OpenPlan kontrollerer, at mappen findes og ikke har et repository, før den kalder
 den, og genopdager derefter projektet. Nye repositoryformater kræver stadig søgestøtte ud over dette callback.
 
 #### Reference
@@ -1158,7 +1158,7 @@ Registrér en lokal worktree-strategi med den normale pluginlivscyklus. Implemen
 indstillingvalidering og backendens `create`-, `remove`- og `list`-operationer.
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1174,7 +1174,7 @@ export default Plugin.define({
 
 Indlæs pluginet gennem `plugins`, og konfigurer den fælles destination separat:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "worktree": { "directory": "../worktrees" },
   "plugins": [{ "package": "./plugins/worktrees", "options": {} }],
@@ -1224,7 +1224,7 @@ await ctx.worktree.remove({
 ```
 
 Hvis den registrerede strategi mangler, mislykkes fjernelsen i stedet for at bruge Git som reserve. En strategi kan kaste `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })` med `Worktree` importeret fra `@opencode/plugin` for at bede om bekræftelse på tvungen fjernelse uden at være afhængig af Core- eller Git-fejl.
+message: "Uncommitted changes", forceRequired: true })` med `Worktree` importeret fra `@openplan/plugin` for at bede om bekræftelse på tvungen fjernelse uden at være afhængig af Core- eller Git-fejl.
 
 Refresh indlæser kanonisk konfiguration og beder alle tilgængelige strategier finde worktrees på tværs af kendte checkout-rødder.
 Den kombinerer resultater, bevarer registreret ejerskab og fjerner manglende mapper. En mislykket søgekilde logges,
@@ -1238,10 +1238,10 @@ await ctx.worktree.refresh({ projectID })
 #### Reference
 
 Implementeringer modtager en foreslået destination efter navngivning og kollisionshåndtering. Returnér den faktiske mappe fra
-`create`; den kan afvige, når en backend kræver sit eget layout. OpenCode fortolker den returnerede sti og bruger den til
+`create`; den kan afvige, når en backend kræver sit eget layout. OpenPlan fortolker den returnerede sti og bruger den til
 fortegnelse, startup-kommandoer og API-resultatet. Den returnerede mappe skal findes.
 
-Strategier, der vælger en anden destination, håndterer navnkollisioner der. OpenCode opretter stadig den foreslåede overordnede
+Strategier, der vælger en anden destination, håndterer navnkollisioner der. OpenPlan opretter stadig den foreslåede overordnede
 mappe, før strategien kaldes. `list` må kun rapportere mapper, som strategien ejer, samt eventuelle repositoryrødder.
 
 ```ts
@@ -1278,7 +1278,7 @@ Vis websøgeudbydere, eller kør en forespørgsel gennem den valgte udbyder.
 
 ```ts
 const providers = await ctx.websearch.providers()
-const results = await ctx.websearch.query({ query: "OpenCode plugins", providerID: "internal" })
+const results = await ctx.websearch.query({ query: "OpenPlan plugins", providerID: "internal" })
 ```
 
 Registrér en udbyder, og vælg standardudbyderen med en transform.
@@ -1345,13 +1345,13 @@ return () => controller.abort()
 Skema: [`V2EventEncoded`](/build/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<OpenPlanEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<OpenPlanEvent, { type: Type }>>
 }
 ```
 
@@ -1365,7 +1365,7 @@ const registration = await ctx.session.hook("context", () => {})
 await registration.dispose()
 ```
 
-Flere plugins kan registrere samme hook. OpenCode kører dem i pluginrækkefølge,
+Flere plugins kan registrere samme hook. OpenPlan kører dem i pluginrækkefølge,
 så senere hooks ser ændringer lavet af tidligere hooks.
 
 ### Sessioner
@@ -1374,7 +1374,7 @@ Sessionshooks griber ind, når prompts registreres, ved modelkald, i udbyderens 
 
 #### Forks
 
-`fork`-hooken kører, efter at OpenCode har kopieret historikken, og før fork-kaldet returnerer. `sessionID` identificerer den nye session.
+`fork`-hooken kører, efter at OpenPlan har kopieret historikken, og før fork-kaldet returnerer. `sessionID` identificerer den nye session.
 
 ```ts
 await ctx.session.hook("fork", ({ sessionID }) => console.log(sessionID))
@@ -1382,7 +1382,7 @@ await ctx.session.hook("fork", ({ sessionID }) => console.log(sessionID))
 
 #### Registrering af prompts
 
-Grib ind, før OpenCode finder vedhæftninger og skills og gemmer den indgående brugerprompt i indbakken:
+Grib ind, før OpenPlan finder vedhæftninger og skills og gemmer den indgående brugerprompt i indbakken:
 
 ```ts
 await ctx.session.hook("prompt", (event) => {
@@ -1413,7 +1413,7 @@ Prompt-hooks kører under disse betingelser:
 - Hooket kører én gang, når prompten registreres, ikke før hvert modelkald.
 - Du kan ikke afgrænse hooket til en udbyder, fordi modelvalget først afgøres efter registreringen.
 
-Det ændrede brugerinput gemmes som den autoritative version. Hvis forberedelsen mislykkes eller afbrydes, registrerer OpenCode ikke prompten.
+Det ændrede brugerinput gemmes som den autoritative version. Hvis forberedelsen mislykkes eller afbrydes, registrerer OpenPlan ikke prompten.
 
 Sørg for, at prompt-hooks kan tåle gentagne forsøg. De garanterer ikke, at sideeffekter kun sker én gang:
 
@@ -1428,7 +1428,7 @@ type anmodning, en session udsteder, har sin egen hook, så et plugin kan behand
 forskelligt:
 
 - `context` kører for agentløkken, inklusive værktøjsdrevne fortsættelser.
-- `compaction` kører for checkpointresuméer. `messages` er den samtalelog, der skal opsummeres; OpenCode tilføjer sin
+- `compaction` kører for checkpointresuméer. `messages` er den samtalelog, der skal opsummeres; OpenPlan tilføjer sin
   resuméprompt, efter hooks er kørt. Sæt `result` for selv at registrere komprimeringen og springe modelkaldet over; det tager de
   samme felter som en fuldført komprimeringsbesked.
 - `generate` kører for forbigående `ctx.session.generate`-kald.
@@ -1453,7 +1453,7 @@ hver anmodning, skal registreres for hver type.
 Beskeder i `context`-, `compaction`- og `generate`-hooks bærer deres gemte beskeds `metadata`, skrivebeskyttet
 (f.eks. hvad en `prompt`-hook satte). Det sendes ikke til modellen.
 
-Den `system`-del, der indeholder OpenCodes instruktioner, viser også hver kilde i `metadata.experimental.instructions` som
+Den `system`-del, der indeholder OpenPlans instruktioner, viser også hver kilde i `metadata.experimental.instructions` som
 `{ key, text }`, f.eks. `core/date` eller `core/environment`, så en hook kan skelne kilderne. Listen er en kopi:
 redigering af delens `text` opdaterer den ikke. Dette er eksperimentelt og kan ændre sig.
 
@@ -1565,7 +1565,7 @@ indholdet af en HTTP-anmodning eller et HTTP-svar. `send` kører, efter at udbyd
 sendes. `receive` kører for hver indgående frame, før driveren læser den. Begge hooks giver framen som en streng og
 sender det, `frame` indeholder, når hooket returnerer.
 
-OpenCode validerer ikke omskrevne frames. Driveren sporer tilstand ud fra udbyderens svar, så en omskrivning, der
+OpenPlan validerer ikke omskrevne frames. Driveren sporer tilstand ud fra udbyderens svar, så en omskrivning, der
 ændrer protokolbetydning, er pluginets ansvar, ligesom en omskrevet HTTP-body er det.
 
 ```ts
@@ -1588,8 +1588,8 @@ Disse hooks er eksperimentelle, og deres navne eller former kan ændre sig.
 
 #### Genforsøgspolitik
 
-Tilsidesæt genforsøgsbeslutningen for en udbyderfejl, eller erstat dens forsinkelse i millisekunder. Hooken kører, efter at OpenCode
-klassificerer fejlen og foreslår sin politik, men før et genforsøg planlægges. Den eksponerer ikke, hvordan OpenCode
+Tilsidesæt genforsøgsbeslutningen for en udbyderfejl, eller erstat dens forsinkelse i millisekunder. Hooken kører, efter at OpenPlan
+klassificerer fejlen og foreslår sin politik, men før et genforsøg planlægges. Den eksponerer ikke, hvordan OpenPlan
 internt udfører det næste forsøg.
 
 ```ts
@@ -1606,7 +1606,7 @@ await ctx.session.hook("retry", (event) => {
 })
 ```
 
-Hooks for nye forsøg kan ændre OpenCodes oprindelige `decision`: De kan tillade et nyt forsøg efter en fejl, der ellers ville standse anmodningen,
+Hooks for nye forsøg kan ændre OpenPlans oprindelige `decision`: De kan tillade et nyt forsøg efter en fejl, der ellers ville standse anmodningen,
 eller afvise et foreslået nyt forsøg.
 
 Genforsøgsbeslutninger følger disse regler:
@@ -1620,7 +1620,7 @@ Genforsøgsbeslutninger følger disse regler:
 #### Sessionsreference
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@openplan/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1828,7 +1828,7 @@ interface ToolHookContext {
 Et plugin kan understøtte V1 og V2 fra samme indgangspunkt i pakken. Brug ét objekt med en V1-funktion `server()` og en V2-funktion `setup()` som standardeksport:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -1854,6 +1854,6 @@ export default {
 - Hold hver implementering på sit eget API. V1-hooks bliver ikke til V2-hooks, bare fordi de deler et eksportobjekt.
 - Brug spread-syntaks til at føje `Plugin.define(...)` til det eksporterede objekt, så V2-definitionen typekontrolleres uafhængigt af `server()`.
 
-V1-objektformen understøttes i OpenCode `1.18.29`. Ældre V1-releases kan
+V1-objektformen understøttes i OpenPlan `1.18.29`. Ældre V1-releases kan
 forvente funktionseksporter i stedet; test den installerede pakke med den ældste V1-
 release, du vil understøtte, og med V2.

@@ -1,15 +1,15 @@
 ---
 title: "Referencer"
-description: "Giv OpenCode navngivet adgang til lokale mapper og Git-repositories uden for det aktuelle projekt, og vedhæft dem derefter til prompts."
+description: "Giv OpenPlan navngivet adgang til lokale mapper og Git-repositories uden for det aktuelle projekt, og vedhæft dem derefter til prompts."
 ---
 
-Referencer giver OpenCode navngivet adgang til mapper uden for det aktuelle
-projekt. Tilføj en i `opencode.json` eller `opencode.jsonc`, og vedhæft dens alias i
+Referencer giver OpenPlan navngivet adgang til mapper uden for det aktuelle
+projekt. Tilføj en i `openplan.json` eller `openplan.jsonc`, og vedhæft dens alias i
 din klient, når du har brug for den.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
@@ -104,7 +104,7 @@ Brug strengforkortelsen for at følge det eksterne repositorys standardbranch:
 }
 ```
 
-Uden `branch` tjekker OpenCode det eksterne repositorys standardbranch ud og opdaterer den.
+Uden `branch` tjekker OpenPlan det eksterne repositorys standardbranch ud og opdaterer den.
 Branchnavne kan indeholde bogstaver, tal, `/`, `_`, `.` og `-`, men må ikke
 starte med `-` eller indeholde `..`.
 
@@ -121,24 +121,24 @@ starte med `-` eller indeholde `..`.
 
 ## Lagring
 
-OpenCode normaliserer hvert eksternt repository og gemmer ét checkout pr. repository og branch
+OpenPlan normaliserer hvert eksternt repository og gemmer ét checkout pr. repository og branch
 under sin globale datamappe. Uden en eksplicit branch bruger stien denne
 form:
 
 ```text
-opencode/repos/<host>/<repository-path>
+openplan/repos/<host>/<repository-path>
 ```
 
 På en typisk Linux-installation gemmes `Effect-TS/effect` i:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
+~/.local/share/openplan/repos/github.com/Effect-TS/effect
 ```
 
 En eksplicit branch tilføjer et kodet `@<branch>`-suffiks:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect@main
+~/.local/share/openplan/repos/github.com/Effect-TS/effect@main
 ```
 
 ## Opdatering
@@ -185,7 +185,7 @@ Background refresh completes → later tool read sees newer content
 ## Vejledning
 
 `description` fortæller agenter, hvornår en reference er relevant. Referencer med en
-beskrivelse vises i agentens instruktioner med deres alias og den sti, OpenCode har fundet.
+beskrivelse vises i agentens instruktioner med deres alias og den sti, OpenPlan har fundet.
 
 ```jsonc
 {

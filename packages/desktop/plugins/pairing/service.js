@@ -1,5 +1,5 @@
 // Remote access as Desktop's main process changes it (`main-machine.ts`): the background
-// service's setting, read and written through `opencode service`, one command at a time. A
+// service's setting, read and written through `openplan service`, one command at a time. A
 // change restarts the service, so its steps run as one job and no read lands between them. A
 // change first reads the setting, so one that already matches restarts nothing, unless the
 // caller asks for the restart a tunnel that never connected needs. `step` changes the state and
@@ -7,12 +7,12 @@
 
 const service = {};
 
-// Ceiling for `opencode service get remote`. Every command has one, so a hung command never
+// Ceiling for `openplan service get remote`. Every command has one, so a hung command never
 // holds the queue.
 service.READ_TIMEOUT = 20;
-// `opencode service set remote`, which creates the tunnel the first time it turns on.
+// `openplan service set remote`, which creates the tunnel the first time it turns on.
 service.SET_TIMEOUT = 180;
-// `opencode service start`, after a change.
+// `openplan service start`, after a change.
 service.START_TIMEOUT = 60;
 
 const STOPPED = "Pairing stopped";

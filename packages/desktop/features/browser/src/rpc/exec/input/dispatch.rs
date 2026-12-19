@@ -4,7 +4,7 @@ use std::collections::VecDeque;
 use std::time::Duration;
 
 use browser_pane::tools::keys::parse_key_chord;
-use opencode_kit::browser_rpc::{Outcome, failure_code};
+use openplan_kit::browser_rpc::{Outcome, failure_code};
 use rune::time::Instant;
 use serde_json::{Value, json};
 

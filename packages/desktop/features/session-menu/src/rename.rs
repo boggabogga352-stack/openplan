@@ -5,8 +5,8 @@
 //! only the latest decides, and one that fails or takes longer than 15 s puts back the title the
 //! server last accepted (`confirmed`) and says so.
 
-use opencode_kit::client::Write;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::client::Write;
+use openplan_kit::servers::ServerKey;
 use rune::machine::{Attempt, Effects, Seq};
 use rune::{TextEdit, Tx};
 
@@ -281,13 +281,13 @@ pub(crate) fn dispatch(host: &mut dyn SessionMenuHost, event: Event<'_>, why: Wh
                 // No answer in time: no words under it (`tab-rename-machine.ts:282`).
                 Why::Unsaid => {
                     host.menus_mut().gave_up = waiting.clone();
-                    host.toast_fail(opencode_i18n::t!("common.requestFailed"), "");
+                    host.toast_fail(openplan_i18n::t!("common.requestFailed"), "");
                 }
                 // Not sent: Desktop takes the description from `error.message`
                 // (`tab-nav.tsx:354-357`); ours has a real cause, no connection to a server.
-                Why::NotSent => host.toast_fail(opencode_i18n::t!("common.requestFailed"), opencode_i18n::t!("rune.send.disconnected")),
+                Why::NotSent => host.toast_fail(openplan_i18n::t!("common.requestFailed"), openplan_i18n::t!("rune.send.disconnected")),
                 // A read-only build is ours alone: it says what any write says there.
-                Why::ReadOnly => host.toast_fail(opencode_i18n::t!("rune.send.nothingSent"), opencode_i18n::t!("rune.jobs.readOnly")),
+                Why::ReadOnly => host.toast_fail(openplan_i18n::t!("rune.send.nothingSent"), openplan_i18n::t!("rune.jobs.readOnly")),
                 Why::Refused => {}
             },
         }

@@ -1,4 +1,4 @@
-//! Automations screen (packages/app/src/automations/, opencode#66393 + #66635 + #66899).
+//! Automations screen (packages/app/src/automations/, openplan#66393 + #66635 + #66899).
 //!
 //! Shows where automations run (folder, project) and which session they wake, with
 //! run now/pause/resume/edit/delete controls, session links, and New automation draft creation.
@@ -23,7 +23,7 @@ use std::rc::Rc;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rune::{Icon, TextEdit, Tx};
 
 pub use host::{AutomationsHost, ListedServer, PollInputs, SharedCommand};
@@ -31,7 +31,7 @@ use source::{BgResult, MutatePhase, Operation, ServerState};
 
 pub const DELETE_OVERLAY_ID: &str = "automations.delete";
 
-/// clock icon from packages/ui/src/icons/catalog.ts (opencode#66393).
+/// clock icon from packages/ui/src/icons/catalog.ts (openplan#66393).
 pub static CLOCK: Icon = Icon {
     name: "clock",
     view: 16.0,
@@ -175,7 +175,7 @@ const MAX_FIX_OUTPUT: usize = 2000;
 
 /// Opens a new draft tab placed in the automation target's server & directory, pre-filled with
 /// `/automation <placeholder>` and selecting the placeholder so typing replaces it immediately
-/// (`packages/app/src/automations/model.ts:160-170`, `opencode#67373`).
+/// (`packages/app/src/automations/model.ts:160-170`, `openplan#67373`).
 pub fn open_new_automation(s: &mut dyn AutomationsHost, prompt: Option<&str>, tx: &mut Tx) {
     let all = source::entries(s);
     let filtered = source::filtered_entries(s, &all);
@@ -186,7 +186,7 @@ pub fn open_new_automation(s: &mut dyn AutomationsHost, prompt: Option<&str>, tx
     }
     s.start_draft_in(&directory, tx);
     let prefix = "/automation ";
-    let placeholder = prompt.unwrap_or_else(|| opencode_i18n::t!("automations.placeholder"));
+    let placeholder = prompt.unwrap_or_else(|| openplan_i18n::t!("automations.placeholder"));
     let text = if placeholder.starts_with(prefix) { placeholder.to_owned() } else { format!("{prefix}{placeholder}") };
     let start = prefix.len().min(text.len());
     let end = text.len();
@@ -199,7 +199,7 @@ pub fn open_new_automation(s: &mut dyn AutomationsHost, prompt: Option<&str>, tx
 }
 
 /// Opens a new draft tab in `entry`'s server & directory pre-filled with a prompt to fix the
-/// failing automation (`packages/app/src/automations/model.ts:171-181`, `opencode#67373`).
+/// failing automation (`packages/app/src/automations/model.ts:171-181`, `openplan#67373`).
 pub fn fix_in_session(s: &mut dyn AutomationsHost, entry: &source::Entry, tx: &mut Tx) {
     let row = &entry.row;
     let output = row.last_output.as_deref().map(str::trim).filter(|o| !o.is_empty());
@@ -211,9 +211,9 @@ pub fn fix_in_session(s: &mut dyn AutomationsHost, entry: &source::Entry, tx: &m
             } else {
                 out.to_owned()
             };
-            opencode_i18n::t!("automations.fixPromptWithError", name = row.name, id = row.id, error = tail)
+            openplan_i18n::t!("automations.fixPromptWithError", name = row.name, id = row.id, error = tail)
         }
-        None => opencode_i18n::t!("automations.fixPrompt", name = row.name, id = row.id),
+        None => openplan_i18n::t!("automations.fixPrompt", name = row.name, id = row.id),
     };
     if entry.server != *s.active_server() {
         s.switch_server(&entry.server);

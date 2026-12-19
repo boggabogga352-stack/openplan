@@ -19,7 +19,7 @@ export const content = {
     },
     sdk: {
       name: "SDK",
-      body: "スクリプト、CI ジョブ、独自のツールから OpenCode を操作できます。",
+      body: "スクリプト、CI ジョブ、独自のツールから OpenPlan を操作できます。",
       action: "ドキュメントを読む",
     },
     mini: {
@@ -30,9 +30,9 @@ export const content = {
   },
   productDetails: {
     desktop: {
-      title: "OpenCode | macOS、Windows、Linux 向けデスクトップアプリ",
+      title: "OpenPlan | macOS、Windows、Linux 向けデスクトップアプリ",
       description:
-        "OpenCode のエージェントを好きなだけ並行実行。すべての変更を隣のブラウザで確認でき、どのデバイスでも続きから再開できます。macOS、Windows、Linux に対応。",
+        "OpenPlan のエージェントを好きなだけ並行実行。すべての変更を隣のブラウザで確認でき、どのデバイスでも続きから再開できます。macOS、Windows、Linux に対応。",
       intro:
         "セッションごとにタブを開き、複数のエージェントを同時に実行できます。すべての変更を差分で確認し、どの行にもコメントでき、結果は内蔵ブラウザで確認できます。macOS、Windows、Linux に対応。",
       showcase: {
@@ -50,21 +50,21 @@ export const content = {
         },
         "extend-it": {
           title: "自分仕様に拡張",
-          body: "ツールやサービスを接続して、エージェントにできることを広げましょう。OpenCode にプラグインを作らせ、その専用 UI をサイドバーに表示することもできます。",
+          body: "ツールやサービスを接続して、エージェントにできることを広げましょう。OpenPlan にプラグインを作らせ、その専用 UI をサイドバーに表示することもできます。",
         },
       },
     },
     mobile: {
-      title: "OpenCode | Mobile でコーディングセッションを手のひらに",
+      title: "OpenPlan | Mobile でコーディングセッションを手のひらに",
       description:
-        "スマートフォンから OpenCode のセッションを始めて、指示を出せます。手元のコンピューターで作業するエージェントと、そのまま話せます。",
+        "スマートフォンから OpenPlan のセッションを始めて、指示を出せます。手元のコンピューターで作業するエージェントと、そのまま話せます。",
       intro:
-        "どこからでも、スマートフォンでセッションを始めて指示を出せます。セッションを開いて作業を再開したり、通話でエージェントと話したり。OpenCode はすべて自分のコンピューター上で動きます。",
+        "どこからでも、スマートフォンでセッションを始めて指示を出せます。セッションを開いて作業を再開したり、通話でエージェントと話したり。OpenPlan はすべて自分のコンピューター上で動きます。",
       features: {
         "notify-when-done": { title: "完了を通知", body: "開始したセッションが終わると、短い要約が届きます。" },
         "pair-from-anywhere": {
           title: "どこからでも接続",
-          body: "opencode pair --remote で、どのネットワークからでも接続できます。",
+          body: "openplan pair --remote で、どのネットワークからでも接続できます。",
         },
         "every-computer": { title: "すべてのPC", body: "ペアリングしたコンピューターをワンタップで切り替えられます。" },
         "siri-and-shortcuts": {
@@ -72,7 +72,7 @@ export const content = {
           body: "Siriやコントロールセンターから通話やセッションを開始できます。",
         },
         "follow-along": { title: "進捗を追う", body: "エージェントの作業に合わせてタイムラインが更新されます。" },
-        "your-computer": { title: "自分のPC", body: "自分のマシンで動くOpenCodeに接続します。" },
+        "your-computer": { title: "自分のPC", body: "自分のマシンで動くOpenPlanに接続します。" },
         "share-sheet": { title: "共有シート", body: "アプリを開かずに、何でもセッションに共有できます。" },
         "mute-sessions": { title: "ミュート", body: "通知を受け取らずに、セッションをリストに残せます。" },
       },
@@ -83,9 +83,9 @@ export const content = {
       },
     },
     terminal: {
-      title: "OpenCode | オープンソースのコーディングエージェントをターミナルで",
+      title: "OpenPlan | オープンソースのコーディングエージェントをターミナルで",
       description:
-        "どのシェル、エディター、リモートサーバーでも動く、OpenCode の高速なターミナル UI。やりたいことを伝え、変更を差分で確認し、コマンドの実行を承認できます。",
+        "どのシェル、エディター、リモートサーバーでも動く、OpenPlan の高速なターミナル UI。やりたいことを伝え、変更を差分で確認し、コマンドの実行を承認できます。",
       intro:
         "どのシェル、エディター、リモートサーバーでも動く高速なターミナル UI。普段の言葉で依頼すると、編集のたびに差分を確認できます。どのコマンドを自動実行するかも選べます。",
       features: {
@@ -101,7 +101,7 @@ export const content = {
           title: "後から再開",
           body: "-c で前回のセッションを、-s で任意のセッションを再開できます。",
         },
-        "one-off-runs": { title: "単発で実行", body: "opencode run でメッセージを 1 件送り、返答を出力できます。" },
+        "one-off-runs": { title: "単発で実行", body: "openplan run でメッセージを 1 件送り、返答を出力できます。" },
         "agents-and-commands": {
           title: "エージェントとコマンド",
           body: "shift+tab でエージェントを切り替え、ctrl+p ですべてのコマンドを開けます。",
@@ -110,8 +110,8 @@ export const content = {
           title: "自動承認",
           body: "--auto を付けて実行すると、拒否していないすべての操作を許可します。",
         },
-        "any-server": { title: "任意のサーバー", body: "--server で URL を指定して OpenCode サーバーに接続できます。" },
-        "usage-stats": { title: "使用量の統計", body: "opencode stats で、共有可能な使用量の統計を表示できます。" },
+        "any-server": { title: "任意のサーバー", body: "--server で URL を指定して OpenPlan サーバーに接続できます。" },
+        "usage-stats": { title: "使用量の統計", body: "openplan stats で、共有可能な使用量の統計を表示できます。" },
       },
       showcase: {
         "ask-in-plain-words": {
@@ -126,32 +126,32 @@ export const content = {
           title: "自分好みに",
           body: "デフォルトや tokyonight など、キー 1 つでテーマを切り替えられます。",
         },
-        mini: { title: "Mini", body: "opencode mini を実行すると、返答がターミナルのスクロールバックに出力されます。" },
+        mini: { title: "Mini", body: "openplan mini を実行すると、返答がターミナルのスクロールバックに出力されます。" },
       },
     },
     sdk: {
-      title: "OpenCode | スクリプト、CI ジョブ、ツール向けの TypeScript SDK",
+      title: "OpenPlan | スクリプト、CI ジョブ、ツール向けの TypeScript SDK",
       description:
-        "スクリプト、CI ジョブ、独自のツールから OpenCode を操作できます。型付き TypeScript クライアントでセッションを作成し、プロンプトを送り、すべてのイベントをリアルタイムに受け取れます。",
+        "スクリプト、CI ジョブ、独自のツールから OpenPlan を操作できます。型付き TypeScript クライアントでセッションを作成し、プロンプトを送り、すべてのイベントをリアルタイムに受け取れます。",
       intro:
-        "スクリプト、CI ジョブ、独自のツールから OpenCode を操作できます。SDK はお使いの設定とモデルで OpenCode をプロセス内で実行します。型付きクライアントでセッションを作成し、プロンプトを送り、すべてのイベントをストリーミングで受け取れます。",
+        "スクリプト、CI ジョブ、独自のツールから OpenPlan を操作できます。SDK はお使いの設定とモデルで OpenPlan をプロセス内で実行します。型付きクライアントでセッションを作成し、プロンプトを送り、すべてのイベントをストリーミングで受け取れます。",
       features: {
         "typescript-client": {
           title: "TypeScript クライアント",
-          body: "型付きのリクエストとイベント。@opencode/client と同じ値を使います。",
+          body: "型付きのリクエストとイベント。@openplan/client と同じ値を使います。",
         },
         "sessions-from-code": {
           title: "コードからセッションを作成",
           body: "どのスクリプトからでもセッションを作成し、プロンプトを送れます。",
         },
-        "any-model": { title: "任意のモデル", body: "OpenCode の設定にあるモデルをそのまま使います。" },
+        "any-model": { title: "任意のモデル", body: "OpenPlan の設定にあるモデルをそのまま使います。" },
         "npm-or-bun": {
           title: "npm または Bun",
-          body: "npm i @opencode/sdk または bun add @opencode/sdk でインストールできます。",
+          body: "npm i @openplan/sdk または bun add @openplan/sdk でインストールできます。",
         },
         "in-process-host": {
           title: "インプロセスホスト",
-          body: "ネットワークを介さず、メモリ内で OpenCode を実行します。",
+          body: "ネットワークを介さず、メモリ内で OpenPlan を実行します。",
         },
         "your-plugins": {
           title: "自分のプラグイン",
@@ -160,13 +160,13 @@ export const content = {
         "promise-or-effect": { title: "Promise または Effect", body: "Promise API と Effect API は同じ値を返します。" },
         "cloudflare-workers": {
           title: "Cloudflare Workers",
-          body: "Workers 上の Cloudflare Durable Object 内で OpenCode を実行できます。",
+          body: "Workers 上の Cloudflare Durable Object 内で OpenPlan を実行できます。",
         },
       },
       showcase: {
         "fix-ci-from-code": {
           title: "コードで CI を修正",
-          body: "短いスクリプトで、失敗したテストを OpenCode に修正させ、再実行できます。",
+          body: "短いスクリプトで、失敗したテストを OpenPlan に修正させ、再実行できます。",
         },
         "follow-every-step": {
           title: "すべてのステップを追う",
@@ -174,20 +174,20 @@ export const content = {
         },
         "build-your-own-tools": {
           title: "独自のツールを作る",
-          body: "数行のコードで、ボット、ダッシュボード、ワークフローに OpenCode を組み込めます。",
+          body: "数行のコードで、ボット、ダッシュボード、ワークフローに OpenPlan を組み込めます。",
         },
         "in-your-process": {
           title: "プロセス内で実行",
-          body: "お使いの設定とモデルで、OpenCode をプロセス内で実行します。",
+          body: "お使いの設定とモデルで、OpenPlan をプロセス内で実行します。",
         },
       },
     },
     mini: {
-      title: "OpenCode | Mini、エージェントのための最小限のターミナル UI",
+      title: "OpenPlan | Mini、エージェントのための最小限のターミナル UI",
       description:
-        "Mini は、必要最小限のターミナル UI で OpenCode を実行します。返答はターミナルのスクロールバックに出力され、画面下部には入力欄とステータス行だけが残ります。",
+        "Mini は、必要最小限のターミナル UI で OpenPlan を実行します。返答はターミナルのスクロールバックに出力され、画面下部には入力欄とステータス行だけが残ります。",
       intro:
-        "OpenCode のための必要最小限のターミナル UI。opencode mini を実行すると、返答はターミナルのスクロールバックに直接出力されます。通常の出力と同じようにスクロール、検索、コピーでき、画面下部には入力欄とステータス行だけが残ります。",
+        "OpenPlan のための必要最小限のターミナル UI。openplan mini を実行すると、返答はターミナルのスクロールバックに直接出力されます。通常の出力と同じようにスクロール、検索、コピーでき、画面下部には入力欄とステータス行だけが残ります。",
       features: {
         "your-scrollback": { title: "スクロールバック", body: "返答は通常のターミナル履歴になります。" },
         "one-prompt": {
@@ -203,7 +203,7 @@ export const content = {
           title: "後から再開",
           body: "-c で前回のセッションを、-s で任意のセッションを再開できます。",
         },
-        "same-opencode": { title: "いつもの OpenCode", body: "ほかのアプリと同じサーバー、エージェント、モデルが使えます。" },
+        "same-openplan": { title: "いつもの OpenPlan", body: "ほかのアプリと同じサーバー、エージェント、モデルが使えます。" },
         agents: { title: "エージェント", body: "入力欄から直接エージェントを切り替えられます。" },
         compact: { title: "コンパクション", body: "/compact で長いセッションを圧縮できます。" },
       },
@@ -211,16 +211,16 @@ export const content = {
   },
   extensionCard: {
     name: "拡張機能",
-    body: "OpenCode を VS Code で。Zed などのエディターでも ACP 経由で使えます。",
+    body: "OpenPlan を VS Code で。Zed などのエディターでも ACP 経由で使えます。",
     action: "インストール",
   },
   extensions: {
     browse: {
       name: "Browse",
       body: "エージェントが普段のブラウザを使えます。",
-      title: "OpenCode | Browse でいつものブラウザをコーディングエージェントに",
+      title: "OpenPlan | Browse でいつものブラウザをコーディングエージェントに",
       description:
-        "Browse を使えば、OpenCode などの MCP クライアントから普段のブラウザを操作できます。エージェントがページの読み取り、クリック、入力、スクリーンショット撮影、タブの録画を行い、サインインや 2FA が必要なときは操作を引き継げます。",
+        "Browse を使えば、OpenPlan などの MCP クライアントから普段のブラウザを操作できます。エージェントがページの読み取り、クリック、入力、スクリーンショット撮影、タブの録画を行い、サインインや 2FA が必要なときは操作を引き継げます。",
       intro:
         "MCP サーバーと Chromium 拡張機能を通じて、エージェントが普段のブラウザを、タブもサインイン状態も拡張機能もそのまま使えます。エージェントはタブをバックグラウンドで開いてグループにまとめるので、作業の邪魔になりません。ページを読み取り、クリックや入力を行い、スクリーンショットを撮ったり、タブを録画したりできます。サインインや 2FA、支払いが必要なときは自分でタブを操作し、「Continue」をクリックするとエージェントが作業を再開します。",
       features: {
@@ -241,7 +241,7 @@ export const content = {
           title: "録画と記録",
           body: "スクリーンショット、タブの録画、ネットワーク通信。",
         },
-        "any-mcp-client": { title: "MCP クライアントを選ばない", body: "OpenCode、Claude Code、Cursor、Codex、Zed などに対応。" },
+        "any-mcp-client": { title: "MCP クライアントを選ばない", body: "OpenPlan、Claude Code、Cursor、Codex、Zed などに対応。" },
         "all-your-logins": {
           title: "サインイン状態をそのままに",
           body: "エージェントはサインイン済みのサイトをそのまま使えます。キーも設定も不要です。",
@@ -263,43 +263,43 @@ export const content = {
   },
   getStarted: {
     title: "はじめる",
-    lead: "OpenCode をダウンロードして無料モデルを使うのが、いちばん簡単です。アカウントは不要。さらに多くのモデルを使うなら、お使いのサブスクリプションか OpenCode Go を利用できます。",
+    lead: "OpenPlan をダウンロードして無料モデルを使うのが、いちばん簡単です。アカウントは不要。さらに多くのモデルを使うなら、お使いのサブスクリプションか OpenPlan Go を利用できます。",
     phrases: {
-      "download-opencode": { text: "OpenCode をダウンロード" },
+      "download-openplan": { text: "OpenPlan をダウンロード" },
       "free-models": { text: "無料モデル" },
       "your-own-subscription": { text: "お使いのサブスクリプション" },
       "a-subscription-you-already-have": { text: "すでにお持ちのサブスクリプション" },
-      "opencode-go": { text: "OpenCode Go" },
+      "openplan-go": { text: "OpenPlan Go" },
     },
     subscriptions: { "chatgpt-plus-pro": { name: "ChatGPT Plus/Pro" } },
     steps: {
       download: { title: "ダウンロード", line: "デスクトップ、ターミナル、モバイル。" },
       "use-free-models": {
         title: "無料モデルを使う",
-        line: "OpenCode には、アカウントなしで使える無料モデルがあります。",
+        line: "OpenPlan には、アカウントなしで使える無料モデルがあります。",
       },
       "add-more-models": {
         title: "モデルを追加",
-        line: "お使いのサブスクリプションを利用するか、月額 $10 からの OpenCode Go で厳選モデルを使えます。",
+        line: "お使いのサブスクリプションを利用するか、月額 $10 からの OpenPlan Go で厳選モデルを使えます。",
       },
     },
     sentence:
-      "OpenCode をダウンロードして、まずは無料モデルから。さらに使いたいときは、お使いのサブスクリプションか OpenCode Go を利用できます。",
+      "OpenPlan をダウンロードして、まずは無料モデルから。さらに使いたいときは、お使いのサブスクリプションか OpenPlan Go を利用できます。",
   },
   byos: {
     title: "いつものサブスクリプションで",
     headline: "すでにお持ちのサブスクリプションを使えます。",
-    line: "ChatGPT Plus または Pro、GitHub Copilot でサインインできます。OpenCode のサブスクリプションも使えます。",
+    line: "ChatGPT Plus または Pro、GitHub Copilot でサインインできます。OpenPlan のサブスクリプションも使えます。",
     yours: { label: "お使いのサブスクリプション", items: { "chatgpt-plus-pro": { name: "ChatGPT Plus/Pro" } } },
-    planLinks: ["OpenCode のサブスクリプション", "OpenCode Go"],
-    ours: { label: "OpenCode のプラン" },
+    planLinks: ["OpenPlan のサブスクリプション", "OpenPlan Go"],
+    ours: { label: "OpenPlan のプラン" },
   },
   brand: {
     hero: { copy: { text: "エージェント用ルール", copied: "ルールをコピーしました" } },
     naming: {
       title: "表記",
-      body: "OpenCode は、O と C を大文字にして 1 語で書きます。Opencode、Open Code、OpenCode AI、Open-Code とは書きません。",
-      code: "小文字の `opencode` は、`opencode-figma` や `@acme/opencode-plugin` のように、コードとパッケージ名でのみ使います。",
+      body: "OpenPlan は、O と C を大文字にして 1 語で書きます。Openplan、Open Code、OpenPlan AI、Open-Code とは書きません。",
+      code: "小文字の `openplan` は、`openplan-figma` や `@acme/openplan-plugin` のように、コードとパッケージ名でのみ使います。",
     },
     families: {
       logo: {
@@ -314,7 +314,7 @@ export const content = {
       },
       wordmark: {
         title: "ワードマーク",
-        body: "OpenCode の正式名称を専用の字形で表したものです。名称をすべて表示できるスペースがある場所で使います。",
+        body: "OpenPlan の正式名称を専用の字形で表したものです。名称をすべて表示できるスペースがある場所で使います。",
         assets: { light: { name: "ライト" }, dark: { name: "ダーク" } },
       },
       "simple-wordmark": {
@@ -411,51 +411,51 @@ export const content = {
     },
     integrations: {
       title: "連携",
-      body: "OpenCode と連携するプラグイン、プロバイダー、ツールや、OpenCode を使って作ったプロジェクトは、OpenCode との関係を表示できます。バッジまたはパートナーロックアップを使い、独自のプロジェクトだとわかる名前を付けてください。",
+      body: "OpenPlan と連携するプラグイン、プロバイダー、ツールや、OpenPlan を使って作ったプロジェクトは、OpenPlan との関係を表示できます。バッジまたはパートナーロックアップを使い、独自のプロジェクトだとわかる名前を付けてください。",
       badges: {
-        body: "README、ドキュメント、Web サイトにバッジを掲載し、opencode.ai にリンクしてください。背景に合わせてライト版かダーク版を選びます（HTML 版は自動で切り替わります）。色やテキストは変更しないでください。",
+        body: "README、ドキュメント、Web サイトにバッジを掲載し、openplan.ai にリンクしてください。背景に合わせてライト版かダーク版を選びます（HTML 版は自動で切り替わります）。色やテキストは変更しないでください。",
         sizes: "各スタイルに 20、32、44px のサイズがあり（Shields は 20px のみ）、SVG と 2 倍サイズの PNG を用意しています。",
-        mono: "各ファイルには、文字に OpenMono を使った版もあります。opencode-works-with-a-light-20-mono.svg のように拡張子の直前に -mono を付けると通常版、-mono-caps を付けると大文字版になります。",
+        mono: "各ファイルには、文字に OpenMono を使った版もあります。openplan-works-with-a-light-20-mono.svg のように拡張子の直前に -mono を付けると通常版、-mono-caps を付けると大文字版になります。",
         groups: {
           "works-with": {
             title: "Works with",
-            alt: "Works with OpenCode",
-            body: "OpenCode と連携するプラグイン、プロバイダー、ツール向け。",
+            alt: "Works with OpenPlan",
+            body: "OpenPlan と連携するプラグイン、プロバイダー、ツール向け。",
           },
-          "built-with": { title: "Built with", alt: "Built with OpenCode", body: "OpenCode で作ったプロジェクト向け。" },
+          "built-with": { title: "Built with", alt: "Built with OpenPlan", body: "OpenPlan で作ったプロジェクト向け。" },
         },
         styles: { a: { name: "フレーム" }, c: { name: "セル" }, f: { name: "ソリッド" }, g: { name: "Shields" } },
       },
       lockup: {
         title: "パートナーロックアップ",
-        body: "OpenCodeのロゴとパートナーのロゴを、間に×を挟んで横に並べます。×の両側に3ストローク分の余白をとり、パートナーのロゴはOpenCodeのロゴと同じ高さに見えるように調整し、ロックアップ全体のまわりに余白を確保してください。",
+        body: "OpenPlanのロゴとパートナーのロゴを、間に×を挟んで横に並べます。×の両側に3ストローク分の余白をとり、パートナーのロゴはOpenPlanのロゴと同じ高さに見えるように調整し、ロックアップ全体のまわりに余白を確保してください。",
         partners: { github: { name: "GitHub" } },
       },
       naming: {
         title: "プロジェクトの名前",
         body: "独自のプロジェクトだとわかるよう、プロジェクト名を先に記載してください。",
-        rule: "`Linear for OpenCode` と書くか、パッケージ名を `opencode-linear` にします。`OpenCode Linear` や `Linear by OpenCode` とは書きません。",
+        rule: "`Linear for OpenPlan` と書くか、パッケージ名を `openplan-linear` にします。`OpenPlan Linear` や `Linear by OpenPlan` とは書きません。",
       },
     },
     trademarks: {
       title: "商標",
-      body: "OpenCodeとOpenCodeのロゴはAnomalyの商標です。Anomalyがあなたを推奨または支援していると受け取られる使い方、製品名や会社名への使用、許可のない商品への使用はしないでください。",
+      body: "OpenPlanとOpenPlanのロゴはAnomalyの商標です。Anomalyがあなたを推奨または支援していると受け取られる使い方、製品名や会社名への使用、許可のない商品への使用はしないでください。",
       contact: { before: "ご質問は", after: "までメールでお送りください。" },
     },
   },
   press: {
-    title: "OpenCode | プレスキット、企業情報とブランド素材",
+    title: "OpenPlan | プレスキット、企業情報とブランド素材",
     description:
-      "OpenCode のプレスキットです。OpenCode と開発元の Anomaly に関する情報、ロゴとワードマークのダウンロード、報道関係のお問い合わせ先をまとめています。",
-    hero: { title: "プレス", body: "OpenCode と Anomaly の取材・執筆に役立つ企業情報、ブランド素材、お問い合わせ先。" },
+      "OpenPlan のプレスキットです。OpenPlan と開発元の Anomaly に関する情報、ロゴとワードマークのダウンロード、報道関係のお問い合わせ先をまとめています。",
+    hero: { title: "プレス", body: "OpenPlan と Anomaly の取材・執筆に役立つ企業情報、ブランド素材、お問い合わせ先。" },
     company: {
       title: "Anomaly について",
-      lead: "OpenCode を開発する Anomaly は、開発者向けのオープンソースツールを作っています。",
+      lead: "OpenPlan を開発する Anomaly は、開発者向けのオープンソースツールを作っています。",
       more: "SST や OpenTUI なども手がけ、すべて [GitHub](github) でオープンソースとして公開しています。",
       learnMore: "詳しくは[anoma.ly](site)をご覧ください。",
       projects: {
-        opencode: {
-          name: "OpenCode",
+        openplan: {
+          name: "OpenPlan",
           body: "オープンソースのコーディングエージェント。デスクトップ、ターミナル、モバイル向けアプリと SDK を提供。MIT ライセンスで、GitHub スターは 220,000 以上。",
         },
         sst: {
@@ -464,7 +464,7 @@ export const content = {
         },
         opentui: {
           name: "OpenTUI",
-          body: "TypeScript、React、Solid でターミナル UI を作るためのライブラリ。コアは Zig 製で、OpenCode が本番環境で使用。GitHub スターは 13,000 以上。",
+          body: "TypeScript、React、Solid でターミナル UI を作るためのライブラリ。コアは Zig 製で、OpenPlan が本番環境で使用。GitHub スターは 13,000 以上。",
         },
         "models-dev": {
           name: "Models.dev",
@@ -481,31 +481,31 @@ export const content = {
       },
     },
     about: {
-      title: "OpenCode について",
-      body: "そのまま使える OpenCode と各製品の紹介文です。長文版と短文版を用意しています。",
+      title: "OpenPlan について",
+      body: "そのまま使える OpenPlan と各製品の紹介文です。長文版と短文版を用意しています。",
       boilerplate: {
-        long: "OpenCode はオープンソースのコーディングエージェントです。デスクトップアプリ、ターミナル UI、モバイルアプリ、SDK を提供し、Claude、GPT、Gemini など、あらゆるプロバイダーのモデルで動作します。Anomaly が開発し、MIT ライセンスで公開しています。GitHub スターは 220,000 以上、コントリビューターは 1,000 人以上で、毎月 2,200 万人以上の開発者に利用されています。",
+        long: "OpenPlan はオープンソースのコーディングエージェントです。デスクトップアプリ、ターミナル UI、モバイルアプリ、SDK を提供し、Claude、GPT、Gemini など、あらゆるプロバイダーのモデルで動作します。Anomaly が開発し、MIT ライセンスで公開しています。GitHub スターは 220,000 以上、コントリビューターは 1,000 人以上で、毎月 2,200 万人以上の開発者に利用されています。",
         short:
-          "OpenCode は Anomaly が開発するオープンソースのコーディングエージェントです。デスクトップ、ターミナル、モバイル向けのアプリと SDK を提供しています。",
+          "OpenPlan は Anomaly が開発するオープンソースのコーディングエージェントです。デスクトップ、ターミナル、モバイル向けのアプリと SDK を提供しています。",
       },
       products: {
-        "opencode-console": {
-          name: "OpenCode Console",
-          long: "OpenCode Console は、開発者やチームが OpenCode などのコーディングエージェントで使う AI モデルへのアクセスを購入・管理する Web アプリです。フロンティアモデルとオープンウェイトモデルの従量課金による推論に対応し、リクエストごとに前払いクレジットから課金します。OpenCode Go のサブスクリプションも提供しています。チームは、メンバー、管理者、オーナーのロールや、ワークスペースとユーザーごとの支出上限を設定でき、Okta、Microsoft Entra ID、Google Workspace によるシングルサインオンや SCIM を利用できます。Console は 30 以上のプロバイダーに対応しているため、お使いのプロバイダーのアカウントを接続できます。Console の推論を使う必要はありません。URL は opencode.ai/console です。",
+        "openplan-console": {
+          name: "OpenPlan Console",
+          long: "OpenPlan Console は、開発者やチームが OpenPlan などのコーディングエージェントで使う AI モデルへのアクセスを購入・管理する Web アプリです。フロンティアモデルとオープンウェイトモデルの従量課金による推論に対応し、リクエストごとに前払いクレジットから課金します。OpenPlan Go のサブスクリプションも提供しています。チームは、メンバー、管理者、オーナーのロールや、ワークスペースとユーザーごとの支出上限を設定でき、Okta、Microsoft Entra ID、Google Workspace によるシングルサインオンや SCIM を利用できます。Console は 30 以上のプロバイダーに対応しているため、お使いのプロバイダーのアカウントを接続できます。Console の推論を使う必要はありません。URL は openplan.ai/console です。",
           short:
-            "OpenCode Console は Anomaly の Web アプリです。従量課金で使える AI モデル、OpenCode Go のサブスクリプション、予算やシングルサインオンなどのチーム管理機能を提供します。",
+            "OpenPlan Console は Anomaly の Web アプリです。従量課金で使える AI モデル、OpenPlan Go のサブスクリプション、予算やシングルサインオンなどのチーム管理機能を提供します。",
         },
-        "opencode-go": {
-          name: "OpenCode Go",
-          long: "OpenCode Go は、コーディングモデルを月額固定で使いたい開発者向けのサブスクリプションです。Go は月額 $10、利用枠の大きい Go Plus は月額 $40、Go Teams はメンバー 1 人あたり月額 $20 です。どのプランも、エージェント型コーディング向けに検証したモデルを厳選しています。モデルごとの月間利用上限を米ドルで定め、直近 5 時間と 1 週間の利用枠はそれぞれ月間上限の 20% と 50% です。契約者はクレジットをチャージして従量課金の残高から支払うことも、いつでも解約することもできます。Go は OpenCode でも、ほかのエージェントでも使えます。URL は opencode.ai/console/go です。",
+        "openplan-go": {
+          name: "OpenPlan Go",
+          long: "OpenPlan Go は、コーディングモデルを月額固定で使いたい開発者向けのサブスクリプションです。Go は月額 $10、利用枠の大きい Go Plus は月額 $40、Go Teams はメンバー 1 人あたり月額 $20 です。どのプランも、エージェント型コーディング向けに検証したモデルを厳選しています。モデルごとの月間利用上限を米ドルで定め、直近 5 時間と 1 週間の利用枠はそれぞれ月間上限の 20% と 50% です。契約者はクレジットをチャージして従量課金の残高から支払うことも、いつでも解約することもできます。Go は OpenPlan でも、ほかのエージェントでも使えます。URL は openplan.ai/console/go です。",
           short:
-            "OpenCode Go は、月間利用枠の範囲で厳選コーディングモデルを使える、Anomaly のサブスクリプションです。月額 $10 から利用できます。",
+            "OpenPlan Go は、月間利用枠の範囲で厳選コーディングモデルを使える、Anomaly のサブスクリプションです。月額 $10 から利用できます。",
         },
-        "opencode-data": {
-          name: "OpenCode Data",
-          long: "OpenCode Data は、OpenCode で使われている AI モデルと、その利用割合の推移がわかる公開ダッシュボードです。利用上位のモデル、トークン使用量、セッションとトークンの費用、キャッシュ率、市場シェア、国別の内訳を公開しています。集計は 1 時間ごとで、日と週の区切りは UTC に準じます。ユーザー数とセッション数は概算で、費用は OpenCode のモデルカタログに掲載された定価に基づきます。報道関係者は OpenCode Data（opencode.ai/data）を、ページの更新時刻とともに出典として記載できます。",
+        "openplan-data": {
+          name: "OpenPlan Data",
+          long: "OpenPlan Data は、OpenPlan で使われている AI モデルと、その利用割合の推移がわかる公開ダッシュボードです。利用上位のモデル、トークン使用量、セッションとトークンの費用、キャッシュ率、市場シェア、国別の内訳を公開しています。集計は 1 時間ごとで、日と週の区切りは UTC に準じます。ユーザー数とセッション数は概算で、費用は OpenPlan のモデルカタログに掲載された定価に基づきます。報道関係者は OpenPlan Data（openplan.ai/data）を、ページの更新時刻とともに出典として記載できます。",
           short:
-            "OpenCode Data は opencode.ai/data で公開しているダッシュボードです。OpenCode での実際の使用量に基づき AI モデルをランク付けし、トークン使用量、費用、市場シェアを 1 時間ごとに更新しています。",
+            "OpenPlan Data は openplan.ai/data で公開しているダッシュボードです。OpenPlan での実際の使用量に基づき AI モデルをランク付けし、トークン使用量、費用、市場シェアを 1 時間ごとに更新しています。",
         },
       },
     },
@@ -522,22 +522,22 @@ export const content = {
       items: {
         "first-release-v0-0-1": { date: "2025年4月", text: "初回リリース、v0.0.1" },
         "1-million-downloads": { date: "2025年10月", text: "ダウンロード数100万突破" },
-        "opencode-1-0": { date: "2025年10月", text: "OpenCode 1.0" },
+        "openplan-1-0": { date: "2025年10月", text: "OpenPlan 1.0" },
         "desktop-app-ships": { date: "2025年12月", text: "Desktopアプリ公開" },
         "10-million-downloads": { date: "2026年1月", text: "ダウンロード数1,000万突破" },
-        "opencode-2-0": { date: "2026年9月", text: "OpenCode 2.0" },
+        "openplan-2-0": { date: "2026年9月", text: "OpenPlan 2.0" },
         "220-000-github-stars": { date: "2026年11月", text: "GitHubスター220,000突破" },
       },
     },
     news: {
       title: "最新リリース",
-      intro: "OpenCode は頻繁にアップデートしています。新機能が加わった最新のリリースはこちらです。",
+      intro: "OpenPlan は頻繁にアップデートしています。新機能が加わった最新のリリースはこちらです。",
       changelog: { text: "すべての変更履歴" },
       feed: { text: "RSS フィード" },
     },
     media: {
       title: "メディア",
-      intro: "各アプリの実際の画面を収録した静止画と短い動画です。OpenCode の記事にご利用いただけます。",
+      intro: "各アプリの実際の画面を収録した静止画と短い動画です。OpenPlan の記事にご利用いただけます。",
       note: "すべてダークテーマで収録しています。静止画とポスターは最大 1920 × 1080（縦向きは 1080 × 1350）の JPG です。動画は音声なしの MP4 です。",
       products: {
         desktop: {
@@ -620,11 +620,11 @@ export const content = {
     brand: {
       title: "ブランド",
       before:
-        "OpenCode のロゴとワードマークを ZIP ファイルで一括ダウンロードできます。個別のファイル、バリエーション、使用ルールについては、",
+        "OpenPlan のロゴとワードマークを ZIP ファイルで一括ダウンロードできます。個別のファイル、バリエーション、使用ルールについては、",
       link: { text: "ブランドページ" },
       after: "をご覧ください。",
       usage:
-        "OpenCode についての記事にご利用いただけます。ファイルを変更したり、OpenCode が活動を推奨していると受け取られる使い方をしたりしないでください。",
+        "OpenPlan についての記事にご利用いただけます。ファイルを変更したり、OpenPlan が活動を推奨していると受け取られる使い方をしたりしないでください。",
     },
     product: {
       title: "製品",
@@ -635,7 +635,7 @@ export const content = {
         },
         mobile: {
           name: "Mobile",
-          body: "OpenCode の最新アプリ。通話でエージェントと話し、どこからでもスマートフォンで変更を確認・承認できます。",
+          body: "OpenPlan の最新アプリ。通話でエージェントと話し、どこからでもスマートフォンで変更を確認・承認できます。",
         },
         terminal: {
           name: "Terminal",
@@ -657,7 +657,7 @@ export const content = {
         support: {
           links: { "github-issues": { text: "GitHub の Issue" }, "help-anoma-ly": { text: "help@anoma.ly" } },
           title: "サポート",
-          body: "OpenCode の使い方でお困りの場合は、Issue を作成するか、コミュニティで質問してください。アカウントや請求に関するご質問はメールでお送りください。",
+          body: "OpenPlan の使い方でお困りの場合は、Issue を作成するか、コミュニティで質問してください。アカウントや請求に関するご質問はメールでお送りください。",
         },
         security: {
           links: {
@@ -685,8 +685,8 @@ export const content = {
     },
     faq: {
       items: {
-        "how-do-i-use-opencode": { answer: [undefined, undefined, undefined] },
-        "can-i-use-my-existing-ai-subscriptions-with-opencode": { answer: [undefined, undefined, undefined] },
+        "how-do-i-use-openplan": { answer: [undefined, undefined, undefined] },
+        "can-i-use-my-existing-ai-subscriptions-with-openplan": { answer: [undefined, undefined, undefined] },
         "what-about-data-and-privacy": { answer: [undefined, undefined, undefined] },
       },
     },
@@ -696,18 +696,18 @@ export const content = {
     sdk: { more: { label: "SDK のドキュメントを読む" } },
     mini: {
       commands: { curl: { name: "スクリプト" } },
-      lead: "Mini は OpenCode CLI に含まれています。次のいずれかの方法でインストールし、opencode mini を実行してください。",
+      lead: "Mini は OpenPlan CLI に含まれています。次のいずれかの方法でインストールし、openplan mini を実行してください。",
     },
   },
   pair: {
     title: "スマートフォンを接続",
     cardTitle: "コマンド 1 つでスマートフォンとペアリング",
     intro:
-      "OpenCode Mobile は、コンピューターで動く OpenCode を遠隔操作するアプリです。コンピューターで動き続けるセッションを、スマートフォンで確認しながら操作できます。",
+      "OpenPlan Mobile は、コンピューターで動く OpenPlan を遠隔操作するアプリです。コンピューターで動き続けるセッションを、スマートフォンで確認しながら操作できます。",
     steps: {
       "get-the-app": {
         title: "アプリを入手",
-        body: "iPhone では App Store から、Android スマートフォンでは Google Play から OpenCode をインストールしてください。",
+        body: "iPhone では App Store から、Android スマートフォンでは Google Play から OpenPlan をインストールしてください。",
       },
       "run-this-on-your-computer": {
         title: "コンピューターで実行",
@@ -718,12 +718,12 @@ export const content = {
         body: "アプリで QR コードを読み取るか、リンクを貼り付けます。コンピューターの最近のセッションがスマートフォンで開きます。",
       },
     },
-    note: "--remote では OpenTunnel のアドレスを経由するため、どのネットワークからでも接続できます。同じ Wi-Fi に接続している場合は、opencode service set hostname 0.0.0.0 を 1 回実行してから、opencode pair を実行します。",
+    note: "--remote では OpenTunnel のアドレスを経由するため、どのネットワークからでも接続できます。同じ Wi-Fi に接続している場合は、openplan service set hostname 0.0.0.0 を 1 回実行してから、openplan pair を実行します。",
     facts: [
       "--remote は OpenTunnel のアドレスを経由するため、どのネットワークからでもペアリングできます。",
       "リンクとコードは 1 回だけ使えます。有効期限は 5 分です。",
       "エージェントはスマートフォンではなくコンピューターで動くので、コンピューターの電源は入れたままにしてください。",
-      "同じ Wi-Fi に接続している場合は、opencode service set hostname 0.0.0.0 を 1 回実行してから、opencode pair を実行します。",
+      "同じ Wi-Fi に接続している場合は、openplan service set hostname 0.0.0.0 を 1 回実行してから、openplan pair を実行します。",
     ],
   },
   announcements: {
@@ -741,7 +741,7 @@ export const content = {
     },
     "steer-your-sessions-from-your-phone": {
       text: "スマートフォンからセッションを操作できます。",
-      link: "OpenCode Mobile を見る",
+      link: "OpenPlan Mobile を見る",
     },
     "a-refreshed-desktop-app": { text: "デスクトップアプリを刷新しました。", link: "2.2 の新機能を見る" },
   },

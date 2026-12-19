@@ -1,12 +1,12 @@
 ---
 title: "Byg plugins"
-description: "Byg et OpenCode-plugin: én pakke med en serverdel, en TUI-del, en GUI-del eller en kombination."
+description: "Byg et OpenPlan-plugin: én pakke med en serverdel, en TUI-del, en GUI-del eller en kombination."
 ---
 
-Plugins ændrer OpenCodes adfærd og tilføjer funktioner. Et plugin er én pakke med en serverdel, en TUI-del, en GUI-del eller en kombination af dem.
+Plugins ændrer OpenPlans adfærd og tilføjer funktioner. Et plugin er én pakke med en serverdel, en TUI-del, en GUI-del eller en kombination af dem.
 
-```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+```ts title=".openplan/plugins/example/index.ts"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -16,15 +16,15 @@ export default Plugin.define({
 })
 ```
 
-Skal du migrere et eksisterende OpenCode 1-plugin? Følg [migreringsguiden for V1-plugins](/build/plugins/migrate-v1).
+Skal du migrere et eksisterende OpenPlan 1-plugin? Følg [migreringsguiden for V1-plugins](/build/plugins/migrate-v1).
 
 ## Dele
 
-Hver del har sin egen eksport i pakken. SDK'erne til alle delene kommer fra samme afhængighed, `@opencode/plugin`.
+Hver del har sin egen eksport i pakken. SDK'erne til alle delene kommer fra samme afhængighed, `@openplan/plugin`.
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-plugin",
+  "name": "openplan-acme-plugin",
   "version": "1.0.0",
   "type": "module",
   "exports": {
@@ -40,11 +40,11 @@ Hver del har sin egen eksport i pakken. SDK'erne til alle delene kommer fra samm
 }
 ```
 
-- **Server** (`.` eller `./server`) kører i OpenCode-serveren med `@opencode/plugin`. Den tilføjer værktøjer, hooks,
+- **Server** (`.` eller `./server`) kører i OpenPlan-serveren med `@openplan/plugin`. Den tilføjer værktøjer, hooks,
   integrationer, kommandoer og agenter. Se [Server](/build/plugins/server) eller [Effect-plugins](/build/plugins/effect)
   for Effect-API'et.
-- **TUI** (`./tui`) kører i terminalbrugerfladen med `@opencode/plugin/tui`. Se [TUI](/build/plugins/cli).
-- **GUI** (`./gui-experimental`) er et `plugin.toml`-manifest og CommonJS-kildekode, som OpenCode Desktop indlæser. Se [GUI](/build/plugins/gui).
+- **TUI** (`./tui`) kører i terminalbrugerfladen med `@openplan/plugin/tui`. Se [TUI](/build/plugins/cli).
+- **GUI** (`./gui-experimental`) er et `plugin.toml`-manifest og CommonJS-kildekode, som OpenPlan Desktop indlæser. Se [GUI](/build/plugins/gui).
 - **RPC** (`./rpc`) er en typet kontrakt, som serverdelen implementerer, og som de øvrige dele og klienter kalder. Se
   [RPC](/build/plugins/rpc).
 
@@ -52,22 +52,22 @@ Pluginets `id` kommer fra serverdelens `Plugin.define`. En pakke, der har en GUI
 
 ## Indlæsning
 
-Plugins under `.opencode/plugins/` indlæses automatisk som det lokale eksempel ovenfor. Hvis du vil indlæse publicerede pakker eller
-pluginmapper fra andre placeringer, skal du tilføje dem til `plugins` i `opencode.json(c)`:
+Plugins under `.openplan/plugins/` indlæses automatisk som det lokale eksempel ovenfor. Hvis du vil indlæse publicerede pakker eller
+pluginmapper fra andre placeringer, skal du tilføje dem til `plugins` i `openplan.json(c)`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "plugins": [
-    "opencode-acme-plugin",
-    "opencode-acme-plugin@1.2.0",
-    "@acme/opencode-plugin",
+    "openplan-acme-plugin",
+    "openplan-acme-plugin@1.2.0",
+    "@acme/openplan-plugin",
     "./plugins/local",
     "../shared/plugin",
     "/absolute/path/plugin",
     "file:///home/me/plugins/local",
     {
-      "package": "@acme/opencode-plugin",
+      "package": "@acme/openplan-plugin",
       "options": {
         "agent": "reviewer",
         "strict": true,
@@ -77,8 +77,8 @@ pluginmapper fra andre placeringer, skal du tilføje dem til `plugins` i `openco
 }
 ```
 
-- Én post indlæser hver del. TUI'en indlæser TUI-delene af de plugins, dens server indlæser, og OpenCode Desktop indlæser
-  GUI-delene af plugins i din globale `opencode.json(c)`.
+- Én post indlæser hver del. TUI'en indlæser TUI-delene af de plugins, dens server indlæser, og OpenPlan Desktop indlæser
+  GUI-delene af plugins i din globale `openplan.json(c)`.
 - En pakke med kun en TUI-del hører i stedet i [`cli.json`](/cli/plugins).
 - Har den lokale pluginmappes `package.json` felterne `name` og `exports`, bruges de til at indlæse delene, ligesom for en publiceret pakke. Ellers bruges filnavne i roden: `server` (ellers `index`), `tui` og `rpc` med endelsen `.ts`, `.tsx` eller `.js` samt `plugin.toml` til GUI-delen.
 - Se [Konfigurer plugins](/plugins) for flere indlæsnings- og konfigurationsmuligheder.
@@ -94,18 +94,18 @@ npm publish
 - Eksportér `./rpc`, når andre plugins og klienter skal importere din [RPC-kontrakt](/build/plugins/rpc) uden at indlæse
   din implementering.
 - Medtag GUI-mappen gennem `files`. Se [Pakke](/build/plugins/gui#package).
-- Brug versioner, der er kompatible med den OpenCode-version, dit plugin skal køre på, og test den installerede pakke, ikke kun en
+- Brug versioner, der er kompatible med den OpenPlan-version, dit plugin skal køre på, og test den installerede pakke, ikke kun en
   kopi, der er linket lokalt i arbejdsområdet. Publicér en kompatibel pluginopdatering, når du tager en nyere API-kontrakt i brug.
 
 <CardGroup cols={2}>
   <Card title="Server" href="/build/plugins/server">
-    Tilføj værktøjer, hooks, integrationer, kommandoer og agenter i OpenCode-serveren.
+    Tilføj værktøjer, hooks, integrationer, kommandoer og agenter i OpenPlan-serveren.
   </Card>
   <Card title="TUI" href="/build/plugins/cli">
     Tilføj kommandoer, ruter, slots og Markdown-renderere til terminalbrugerfladen.
   </Card>
   <Card title="GUI" href="/build/plugins/gui">
-    Tilføj paneler, kommandoer, indstillingssider og native integrationer til OpenCode Desktop.
+    Tilføj paneler, kommandoer, indstillingssider og native integrationer til OpenPlan Desktop.
   </Card>
   <Card title="RPC" href="/build/plugins/rpc">
     Gør typede metoder og hændelser fra serverdelen tilgængelige for de andre dele og for klienter.

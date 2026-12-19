@@ -3,12 +3,12 @@ title: "사용량 내보내기 API"
 description: "워크스페이스의 일별 사용량을 CSV로 다운로드하세요. 날짜, 사용자, 제공자, 모델별 요청 수와 토큰, 비용이 포함됩니다."
 ---
 
-`GET https://opencode.ai/console/api/v2/usage/export`는 워크스페이스 사용량을 CSV로 반환하며, UTC 날짜, 멤버
+`GET https://openplan.ai/console/api/v2/usage/export`는 워크스페이스 사용량을 CSV로 반환하며, UTC 날짜, 멤버
 또는 서비스 계정, 제공자, 모델마다 한 행이 있습니다. **Activity › Usage**에서 **Export usage** 버튼으로 내려받는
 파일과 같습니다.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v2/usage/export?range=30d" \
+curl --fail-with-body "https://openplan.ai/console/api/v2/usage/export?range=30d" \
   --header "Authorization: Bearer oc_sk_..." \
   --output usage-30d.csv
 ```
@@ -46,7 +46,7 @@ UTC 자정까지 사용량이 계속 누적됩니다.
 서비스 계정 하나의 사용량을 내보내려면 이전 내보내기의 `user_id` 열에 있는 ID를 전달하세요.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v2/usage/export?range=7d&user_id=svcacct_01JD8Z4Q2W7N3K5M6P9R0S1T2V" \
+curl --fail-with-body "https://openplan.ai/console/api/v2/usage/export?range=7d&user_id=svcacct_01JD8Z4Q2W7N3K5M6P9R0S1T2V" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
@@ -59,9 +59,9 @@ curl --fail-with-body "https://opencode.ai/console/api/v2/usage/export?range=7d&
 
 ```csv
 day,user_type,user_id,user_name,provider,model,requests,input_tokens,output_tokens,cache_read_tokens,cache_write_5m_tokens,cache_write_1h_tokens,cost_micro_cents,cost_usd
-2026-11-24,service_account,svcacct_01JD8Z4Q2W7N3K5M6P9R0S1T2V,CI Pipeline,opencode,claude-sonnet-5-5,412,1830211,96402,5120330,210044,0,1512334800,15.123348
-2026-11-24,member,user_01JC2X7Y8Z9A0B1C2D3E4F5G6H,ada@example.com,opencode,claude-haiku-5-5,57,402118,31877,880012,0,0,214500000,2.145
-2026-11-23,member,user_01JC2X7Y8Z9A0B1C2D3E4F5G6H,ada@example.com,opencode,claude-sonnet-5-5,96,711560,48210,2204118,61022,0,587000000,5.87
+2026-11-24,service_account,svcacct_01JD8Z4Q2W7N3K5M6P9R0S1T2V,CI Pipeline,openplan,claude-sonnet-5-5,412,1830211,96402,5120330,210044,0,1512334800,15.123348
+2026-11-24,member,user_01JC2X7Y8Z9A0B1C2D3E4F5G6H,ada@example.com,openplan,claude-haiku-5-5,57,402118,31877,880012,0,0,214500000,2.145
+2026-11-23,member,user_01JC2X7Y8Z9A0B1C2D3E4F5G6H,ada@example.com,openplan,claude-sonnet-5-5,96,711560,48210,2204118,61022,0,587000000,5.87
 ```
 
 - 줄은 `\r\n`으로 끝납니다.
@@ -78,7 +78,7 @@ day,user_type,user_id,user_name,provider,model,requests,input_tokens,output_toke
 | `user_type`             | `member` 또는 `service_account`.                                                                              |
 | `user_id`               | 멤버 또는 서비스 계정의 ID.                                                                                   |
 | `user_name`             | 멤버의 이메일 또는 서비스 계정의 이름. 비어 있을 수 있습니다.                                                 |
-| `provider`              | 요청을 처리한 제공자. [OpenCode Models](/console/models)의 경우 `opencode`입니다.                             |
+| `provider`              | 요청을 처리한 제공자. [OpenPlan Models](/console/models)의 경우 `openplan`입니다.                             |
 | `model`                 | 모델 ID.                                                                                                      |
 | `requests`              | 요청 수.                                                                                                      |
 | `input_tokens`          | 입력 토큰.                                                                                                    |
@@ -92,7 +92,7 @@ day,user_type,user_id,user_name,provider,model,requests,input_tokens,output_toke
 ### 포함되는 항목
 
 - 워크스페이스 멤버와 서비스 계정이 보낸 모든 모델 요청.
-- 무료 모델 요청과 멤버가 자신의 Claude Code, Codex, OpenCode 구독으로 보낸 요청은 토큰과 함께 비용 0으로
+- 무료 모델 요청과 멤버가 자신의 Claude Code, Codex, OpenPlan 구독으로 보낸 요청은 토큰과 함께 비용 0으로
   포함됩니다.
 - [웹 검색](/console/websearch)과 기타 호스팅 서비스는 포함되지 않습니다.
 - 합계는 새 요청보다 약 1분 늦을 수 있습니다.

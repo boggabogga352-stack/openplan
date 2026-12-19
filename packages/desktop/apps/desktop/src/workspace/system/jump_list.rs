@@ -37,7 +37,7 @@ mod native {
         stamp: std::cell::Cell<Option<JumpStamp>>,
     }
 
-    static JUMP_LIST_CLOCK: opencode_kernel::Slot<JumpListClock> = opencode_kernel::Slot::new();
+    static JUMP_LIST_CLOCK: openplan_kernel::Slot<JumpListClock> = openplan_kernel::Slot::new();
 
     thread_local! {
         /// Process-wide last [`JumpList`] committed to the OS (the macOS Dock menu / Windows jump
@@ -115,8 +115,8 @@ mod native {
         // `{scheme}://{path}{arg}` at its exact size: one allocation per link, no `format!` within it.
         let link = |path: &str, arg: &str| [scheme.as_str(), "://", path, arg].concat();
         let list = JumpList::new()
-            .task(JumpItem::new(opencode_i18n::t!("desktop.menu.newSession"), link("new-session", "")))
-            .task(JumpItem::new(opencode_i18n::t!("desktop.menu.newWindow"), link("new-window", "")));
+            .task(JumpItem::new(openplan_i18n::t!("desktop.menu.newSession"), link("new-session", "")))
+            .task(JumpItem::new(openplan_i18n::t!("desktop.menu.newWindow"), link("new-window", "")));
         // Only the app's own server's: a link opens there.
         if !crate::servers::runtime::is_local_sidecar(crate::servers::runtime::active(s)) {
             return list;
@@ -127,7 +127,7 @@ mod native {
             .take(RECENT)
             .map(|p| JumpItem::new(if p.name.is_empty() { crate::projects::folder_name(&p.directory) } else { p.name.clone() }, link("open?project=", &percent(&p.directory))).description(p.directory.clone()))
             .collect();
-        let mut top: Vec<(&opencode_kit::model::SessionInfo, i64)> = Vec::with_capacity(RECENT);
+        let mut top: Vec<(&openplan_kit::model::SessionInfo, i64)> = Vec::with_capacity(RECENT);
         for info in s.sessions.iter().filter(|i| i.parent.is_none() && !i.is_archived() && !i.title.is_empty()) {
             let ms = s.recent_page.active_ms(info);
             if top.len() == RECENT && ms <= top[RECENT - 1].1 {
@@ -140,7 +140,7 @@ mod native {
             top.insert(at, (info, ms));
         }
         let sessions = top.into_iter().map(|(i, _)| JumpItem::new(i.title.clone(), link("session?id=", &percent(&i.id))).description(i.directory.clone())).collect();
-        list.category(opencode_i18n::t!("home.projects"), projects).category(opencode_i18n::t!("sidebar.project.recentSessions"), sessions)
+        list.category(openplan_i18n::t!("home.projects"), projects).category(openplan_i18n::t!("sidebar.project.recentSessions"), sessions)
     }
 
     fn percent(s: &str) -> String {

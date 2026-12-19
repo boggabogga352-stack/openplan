@@ -1,9 +1,9 @@
 ---
 title: "Websuche in der Console"
-description: "Gehostete Websuche für OpenCode und deinen eigenen Code über die Console."
+description: "Gehostete Websuche für OpenPlan und deinen eigenen Code über die Console."
 ---
 
-Die Console stellt mit **OpenCode Web Search** eine gehostete Websuche für verbundene OpenCode-Nutzer und über
+Die Console stellt mit **OpenPlan Web Search** eine gehostete Websuche für verbundene OpenPlan-Nutzer und über
 [HTTP](#http-api) auch für deinen eigenen Code bereit. Mitglieder brauchen keinen eigenen Schlüssel bei einem
 Suchanbieter.
 
@@ -12,45 +12,45 @@ Ausgabenlimits angerechnet.
 
 ## Aktivieren
 
-OpenCode Web Search ist standardmäßig aktiviert. Bei einem Workspace, der ein [Go](/console/go)-Abo hat oder einmal
+OpenPlan Web Search ist standardmäßig aktiviert. Bei einem Workspace, der ein [Go](/console/go)-Abo hat oder einmal
 hatte, ist sie stattdessen anfangs deaktiviert.
 
 Owner und Admins des Workspace können sie jederzeit ein- oder ausschalten:
 
-1. Melde dich als Owner oder Admin des Workspace in der [Console](https://opencode.ai/console) an.
-2. Öffne **Settings › Workspace** und schalte **OpenCode Web Search** unter **General** ein oder aus.
+1. Melde dich als Owner oder Admin des Workspace in der [Console](https://openplan.ai/console) an.
+2. Öffne **Settings › Workspace** und schalte **OpenPlan Web Search** unter **General** ein oder aus.
 
-Jedes Mitglied verbindet OpenCode dann mit `/connect` mit dem Workspace.
+Jedes Mitglied verbindet OpenPlan dann mit `/connect` mit dem Workspace.
 
 ```text
 /connect
 ```
 
-Die Workspace-Konfiguration legt **OpenCode Web Search** als Standardanbieter fest. Mitglieder müssen weder
+Die Workspace-Konfiguration legt **OpenPlan Web Search** als Standardanbieter fest. Mitglieder müssen weder
 `websearch.provider` festlegen noch einen API-Schlüssel eines Anbieters hinzufügen. Wer selbst
 `websearch.provider` festlegt, behält seine Auswahl.
 
 ## Suchen
 
-Bitte OpenCode in einem Prompt um aktuelle Informationen. Die Suche läuft direkt in OpenCode, nicht auf einer
+Bitte OpenPlan in einem Prompt um aktuelle Informationen. Die Suche läuft direkt in OpenPlan, nicht auf einer
 interaktiven Seite in der Console.
 
 ```text
 Find the latest Bun release and summarize the changes with source links.
 ```
 
-Der gehostete Anbieter durchsucht das öffentliche Web und gibt bis zu acht Ergebnisse zurück. OpenCode nutzt die
+Der gehostete Anbieter durchsucht das öffentliche Web und gibt bis zu acht Ergebnisse zurück. OpenPlan nutzt die
 Ergebnisse, um den Prompt zu beantworten und Quellen anzugeben.
 
 Siehe die [Anleitung zur Websuche](/websearch), um Berechtigungen zu konfigurieren oder das Tool zu deaktivieren.
 
 ## HTTP API
 
-`POST https://opencode.ai/console/api/websearch` führt eine Suche aus deinem eigenen Code aus, mit demselben
-Anbieter, demselben Preis und denselben Limits wie in OpenCode.
+`POST https://openplan.ai/console/api/websearch` führt eine Suche aus deinem eigenen Code aus, mit demselben
+Anbieter, demselben Preis und denselben Limits wie in OpenPlan.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/websearch" \
+curl --fail-with-body "https://openplan.ai/console/api/websearch" \
   --header "Authorization: Bearer oc_sk_..." \
   --header "Content-Type: application/json" \
   --data '{"query": "latest Bun release notes"}'
@@ -89,7 +89,7 @@ Sende einen JSON-Body mit der Suchanfrage.
 | Feld         | Erforderlich | Wert                                                               |
 | ------------ | ------------ | ------------------------------------------------------------------ |
 | `query`      | Ja           | 1 bis 500 Zeichen, ohne Leerzeichen am Anfang oder Ende.           |
-| `providerID` | Nein         | `opencode`, der einzige Anbieter. Jeder andere Wert liefert `400`. |
+| `providerID` | Nein         | `openplan`, der einzige Anbieter. Jeder andere Wert liefert `400`. |
 
 - Andere Felder, ein Body über 4 KB oder eine Suchanfrage, die gegen diese Regeln verstößt, liefern `400`.
 - Suchanfragen gehen an eine öffentliche Websuche. Lass Secrets und privaten Code also weg.
@@ -100,7 +100,7 @@ Eine erfolgreiche Suche liefert `200` mit bis zu acht Ergebnissen. Die Liste kan
 
 ```json
 {
-  "providerID": "opencode",
+  "providerID": "openplan",
   "results": [
     {
       "url": "https://bun.sh/blog/bun-v1.3",
@@ -114,7 +114,7 @@ Eine erfolgreiche Suche liefert `200` mit bis zu acht Ergebnissen. Die Liste kan
 
 | Feld                       | Bedeutung                                                                                          |
 | -------------------------- | -------------------------------------------------------------------------------------------------- |
-| `providerID`               | Immer `opencode`.                                                                                  |
+| `providerID`               | Immer `openplan`.                                                                                  |
 | `results[].url`            | Die HTTPS-URL der Seite.                                                                           |
 | `results[].title`          | Der Seitentitel. Kann fehlen.                                                                      |
 | `results[].content`        | Passagen der Seite, die am besten zur Suchanfrage passen, bis zu 16.000 Zeichen. Kann fehlen.      |
@@ -122,17 +122,17 @@ Eine erfolgreiche Suche liefert `200` mit bis zu acht Ergebnissen. Die Liste kan
 
 ### Verfügbarkeit prüfen
 
-`GET https://opencode.ai/console/api/websearch/provider` listet den Anbieter auf, ohne eine Suche auszuführen oder
+`GET https://openplan.ai/console/api/websearch/provider` listet den Anbieter auf, ohne eine Suche auszuführen oder
 etwas zu berechnen. Ist die Websuche für den Workspace deaktiviert, liefert der Endpunkt `404`. Auch ein
 **Read only**-Schlüssel kann ihn aufrufen.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/websearch/provider" \
+curl --fail-with-body "https://openplan.ai/console/api/websearch/provider" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
 ```json
-[{ "id": "opencode", "name": "OpenCode Web Search" }]
+[{ "id": "openplan", "name": "OpenPlan Web Search" }]
 ```
 
 ### Als Tool verwenden
@@ -155,9 +155,9 @@ Tool-Ergebnis zurück.
 
 ```ts
 async function webSearch(query: string) {
-  const response = await fetch("https://opencode.ai/console/api/websearch", {
+  const response = await fetch("https://openplan.ai/console/api/websearch", {
     method: "POST",
-    headers: { Authorization: `Bearer ${process.env.OPENCODE_API_KEY}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${process.env.OPENPLAN_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ query: query.trim() }),
   })
   if (!response.ok) return { error: `Web search failed with status ${response.status}` }

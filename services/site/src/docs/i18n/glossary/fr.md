@@ -14,8 +14,8 @@ Décisions de traduction pour `src/docs/content/fr/`. Les règles partagées de 
 | Anglais | Français | Remarques |
 | --- | --- | --- |
 | agent, subagent | agent, subagent | Jamais « sous-agent » ; `mode: subagent`, noms d'agents et IDs inchangés |
-| coding agent | agent de code | « agent de code open source » pour OpenCode, jamais « agent IA » |
-| Console (produit) | Console | « OpenCode Console » ; `Console` reste aussi dans les libellés d'interface |
+| coding agent | agent de code | « agent de code open source » pour OpenPlan, jamais « agent IA » |
+| Console (produit) | Console | « OpenPlan Console » ; `Console` reste aussi dans les libellés d'interface |
 | workspace | espace de travail | |
 | team | équipe | Go Teams reste en anglais |
 | member | membre | |
@@ -57,7 +57,7 @@ Décisions de traduction pour `src/docs/content/fr/`. Les règles partagées de 
 | invoiced billing / credit limit | paiement sur facture / plafond de crédit | Ne pas confondre le plafond de crédit et le solde de crédits prépayés |
 | data retention | conservation des données | zero data retention → « aucune conservation des données » ; garder ZDR et les libellés d’interface |
 | tag (membre, groupe) | étiquette | Garder les libellés comme **Group tags** |
-| Location / location | Location / emplacement | Garder `Location` pour le concept interne d’OpenCode et laisser les propriétés de l’API inchangées. Traduire le nom commun par « emplacement ». |
+| Location / location | Location / emplacement | Garder `Location` pour le concept interne d’OpenPlan et laisser les propriétés de l’API inchangées. Traduire le nom commun par « emplacement ». |
 | handshake | négociation | « négociation TLS » ou « négociation WebSocket » selon le protocole ; identifiants inchangés. |
 | toast | notification éphémère | À distinguer d’une notification système ; le réglage `persistent: true` peut la garder à l’écran |
 | side region (GUI) | volet latéral | Distinguer le volet qui contient les onglets du panneau fourni par le plugin |

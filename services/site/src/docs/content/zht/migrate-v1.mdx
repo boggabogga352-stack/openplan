@@ -1,9 +1,9 @@
 ---
 title: "從 V1 移轉"
-description: "從 OpenCode 1 升級到 OpenCode 2；V2 對外掛、伺服器 API 與終端機用戶端設定有重大變更。"
+description: "從 OpenPlan 1 升級到 OpenPlan 2；V2 對外掛、伺服器 API 與終端機用戶端設定有重大變更。"
 ---
 
-OpenCode 1 與 OpenCode 2 都使用 `opencode` 指令，且預設不再並存安裝。安裝 V2 前，
+OpenPlan 1 與 OpenPlan 2 都使用 `openplan` 指令，且預設不再並存安裝。安裝 V2 前，
 請先移除由套件管理的 V1 安裝；V2 的 curl 安裝程式會取代 V1 二進位檔。
 
 ## 重大變更
@@ -19,7 +19,7 @@ V2 有三項有意不相容的重大變更：
 從未有 V2 對應項，且會刻意忽略；這些欄位列於
 [可接受但不支援的欄位](#accepted-but-unsupported-fields)。
 
-現有受支援的伺服器設定欄位、agent 定義、指令定義、技能與 `.opencode/` 中的其他檔案，
+現有受支援的伺服器設定欄位、agent 定義、指令定義、技能與 `.openplan/` 中的其他檔案，
 應可繼續運作而不需變更。若本指南所述受支援的行為在 V2 中停止運作，請將其視為
 相容性錯誤，而不是預期的移轉要求。
 
@@ -45,21 +45,21 @@ V2 有三項有意不相容的重大變更：
 
 ## 設定
 
-本節涵蓋 JSON/JSONC 設定與 `.opencode/` 下的檔案式定義。
+本節涵蓋 JSON/JSONC 設定與 `.openplan/` 下的檔案式定義。
 
 ### 使用現有設定
 
 V2 會從與 V1 相同的位置讀取現有的系統、全域與專案設定：
 
 ```text
-/Library/Application Support/opencode/opencode.json(c)
-/etc/opencode/opencode.json(c)
-%ProgramData%\opencode\opencode.json(c)
-/Library/Managed Preferences/<user>/ai.opencode.managed.plist
-/Library/Managed Preferences/ai.opencode.managed.plist
-~/.config/opencode/opencode.json(c)
-<project>/opencode.json(c)
-<project>/.opencode/opencode.json(c)
+/Library/Application Support/openplan/openplan.json(c)
+/etc/openplan/openplan.json(c)
+%ProgramData%\openplan\openplan.json(c)
+/Library/Managed Preferences/<user>/ai.openplan.managed.plist
+/Library/Managed Preferences/ai.openplan.managed.plist
+~/.config/openplan/openplan.json(c)
+<project>/openplan.json(c)
+<project>/.openplan/openplan.json(c)
 ```
 
 V2 會在記憶體中標準化受支援的 V1 與原生 V2 欄位，而不改寫來源
@@ -72,23 +72,23 @@ V2。
 供應商、MCP 伺服器、agent 或外掛，因此請以 `policies` 表達管理員強制的限制，
 而不是 `permissions` 等一般設定。
 
-### 請 OpenCode 執行移轉
+### 請 OpenPlan 執行移轉
 
 V1 設定格式仍受支援。原生 V2 格式是選用的，可讓多項設定更明確且
 易用。
 
-建議的移轉方式是請 OpenCode 替你更新設定：
+建議的移轉方式是請 OpenPlan 替你更新設定：
 
 ```text
-Migrate my OpenCode configuration, including file-based definitions, from the V1 format to the native V2 format.
+Migrate my OpenPlan configuration, including file-based definitions, from the V1 format to the native V2 format.
 Preserve its behavior and all unrelated settings.
 ```
 
-OpenCode 可以檢視完整檔案、套用下列相關變更，並避免改寫不需要
+OpenPlan 可以檢視完整檔案、套用下列相關變更，並避免改寫不需要
 變更的設定。轉換不必一次完成：受支援的 V1 與原生 V2 欄位可以在頂層並存。
 當兩種形式設定相同的標準值時，有效的原生 V2 值會優先，無論 JSON 鍵的順序為何。
 
-巢狀混合是有意限制的。OpenCode 能辨識 `mcp`、`compaction` 與
+巢狀混合是有意限制的。OpenPlan 能辨識 `mcp`、`compaction` 與
 `experimental` 中混合的 V1 與 V2 成員，但不會在個別 agent、供應商、指令或模型中遞迴推斷格式。這些巢狀項目
 請各自完全使用一種格式。受支援的 V1 語法本身不會產生訊息；格式錯誤的值、
 不支援的舊版欄位與衝突的 V1/V2 值會產生警告，而不相關的有效設定仍會繼續載入。
@@ -183,10 +183,10 @@ agent 的 [`request.body`](/agents#request) 會保留，但不會傳送給模型
 在其中沒有作用。請改在模型變體上設定它們。DeepSeek 只在關閉思考時套用 `temperature`，因此
 此變體也會關閉思考：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
-    "opencode": {
+    "openplan": {
       "models": {
         "deepseek-v4.1-flash": {
           "variants": [{ "id": "review", "body": { "thinking": { "type": "disabled" }, "temperature": 0.2 } }],
@@ -195,7 +195,7 @@ agent 的 [`request.body`](/agents#request) 會保留，但不會傳送給模型
     },
   },
   "agents": {
-    "reviewer": { "model": "opencode/deepseek-v4.1-flash#review" },
+    "reviewer": { "model": "openplan/deepseek-v4.1-flash#review" },
   },
 }
 ```
@@ -314,7 +314,7 @@ V1 將額外的技能路徑與 URL 分開。V2 將兩者合併為一個有序陣
 }
 ```
 
-現有技能檔案與 `.opencode/skills/` 自動探索不變。請參閱[技能](/skills)。
+現有技能檔案與 `.openplan/skills/` 自動探索不變。請參閱[技能](/skills)。
 
 ### 指令
 
@@ -464,14 +464,14 @@ V1 供應商篩選器沒有對應的原生 V2 設定欄位，但其行為仍透�
 - `small_model` 會變成內建 `title` agent 的 `model` 選擇。原生 V2 設定應改用
   `agents.title.model`。
 
-你可以保留這些欄位的 V1 語法。OpenCode 會標準化它們，不會產生警告。
+你可以保留這些欄位的 V1 語法。OpenPlan 會標準化它們，不會產生警告。
 
 ### 可接受但不支援的欄位
 
 V1 schema 也接受沒有受支援 V2 行為的欄位。V2 會忽略這些值並發出警告，讓
 它們不會被誤認為作用中的設定：
 
-- `logLevel`：啟動 OpenCode 時請使用 `OPENCODE_LOG_LEVEL`。
+- `logLevel`：啟動 OpenPlan 時請使用 `OPENPLAN_LOG_LEVEL`。
 - `server`：請使用 V2 服務與明確的伺服器選項；伺服器 API 是刻意的重大變更。
 - 頂層 `subagent_depth`：請改用 `experimental.subagent_depth`。
 - `compaction.tail_turns` 與 `compaction.prune`：V2 改用 `compaction.keep.tokens` 與以檢查點為基礎的壓縮。
@@ -491,7 +491,7 @@ V1 agent 檔案可能使用 `agent/`、`agents/`、`mode/` 或 `modes/`。V2 仍
 V2 位置是：
 
 ```text
-.opencode/agents/<name>.md
+.openplan/agents/<name>.md
 ```
 
 V1 `mode/` 或 `modes/` 目錄下的檔案代表主要 agent。將這類檔案移至 `agents/` 時，請在前置中繼資料中加入
@@ -515,7 +515,7 @@ V1 的 agent 前置中繼資料已棄用，但仍會自動轉譯。每個檔案�
 V1 指令檔案可能使用 `command/` 或 `commands/`。V2 兩者都會探索。偏好的位置是：
 
 ```text
-.opencode/commands/<name>.md
+.openplan/commands/<name>.md
 ```
 
 將檔案從 `command/` 移到 `commands/` 下的相同相對路徑，以保留指令名稱。Markdown 本文仍是
@@ -538,10 +538,10 @@ subagent: true
 
 ### 技能檔案
 
-V2 會從 `.opencode/skill/` 與 `.opencode/skills/` 探索技能。偏好的配置是：
+V2 會從 `.openplan/skill/` 與 `.openplan/skills/` 探索技能。偏好的配置是：
 
 ```text
-.opencode/skills/<skill-id>/SKILL.md
+.openplan/skills/<skill-id>/SKILL.md
 ```
 
 請移動完整的技能目錄，而不只是 `SKILL.md`，讓相對的指令碼、參考資料與其他輔助檔案仍可
@@ -550,12 +550,12 @@ V2 改寫。請參閱[技能](/skills)。
 
 ### 指示檔案
 
-現有 `AGENTS.md` 檔案會留在原處。V2 會探索全域 `~/.config/opencode/AGENTS.md`，以及從目前目錄到主目錄的環境 `AGENTS.md`
+現有 `AGENTS.md` 檔案會留在原處。V2 會探索全域 `~/.config/openplan/AGENTS.md`，以及從目前目錄到主目錄的環境 `AGENTS.md`
 檔案。若專案位於主目錄之外，探索會在專案根目錄停止。
 
 V2 保留 V1 的 `CLAUDE.md` 備援：沒有 `AGENTS.md` 的目錄會使用其 `CLAUDE.md`，而 `~/.claude/CLAUDE.md`
-會代替缺少的全域 `AGENTS.md`。`OPENCODE_DISABLE_CLAUDE_CODE` 會略過所有 `CLAUDE.md`，
-`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` 也會；後者在 V1 中只略過 `~/.claude/CLAUDE.md`。V1 會停在
+會代替缺少的全域 `AGENTS.md`。`OPENPLAN_DISABLE_CLAUDE_CODE` 會略過所有 `CLAUDE.md`，
+`OPENPLAN_DISABLE_CLAUDE_CODE_PROMPT` 也會；後者在 V1 中只略過 `~/.claude/CLAUDE.md`。V1 會停在
 目錄樹中找到的第一個檔名，V2 則依目錄挑選，因此根目錄的 `AGENTS.md` 不再隱藏
 巢狀的 `CLAUDE.md`。請參閱[指示](/instructions)。
 
@@ -564,7 +564,7 @@ V2 保留 V1 的 `CLAUDE.md` 備援：沒有 `AGENTS.md` 的目錄會使用其 `
 V2 以單一全域終端機用戶端設定檔取代分層的 V1 `tui.json(c)` 檔案：
 
 ```text
-~/.config/opencode/cli.json
+~/.config/openplan/cli.json
 ```
 
 此檔案由終端機用戶端擁有；背景服務不會載入它。當 `cli.json` 不存在時，第一次 V2
@@ -581,13 +581,13 @@ V2 以單一全域終端機用戶端設定檔取代分層的 V1 `tui.json(c)` �
 ```jsonc
 // V1
 {
-  "plugin": ["opencode-example-plugin", ["./plugin/local.ts", { "enabled": true }]]
+  "plugin": ["openplan-example-plugin", ["./plugin/local.ts", { "enabled": true }]]
 }
 
 // V2
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugin/local",
       "options": { "enabled": true }
@@ -596,7 +596,7 @@ V2 以單一全域終端機用戶端設定檔取代分層的 V1 `tui.json(c)` �
 }
 ```
 
-V2 會從 `.opencode/plugin/` 與 `.opencode/plugins/` 探索本機外掛；V2 檔案請使用 `.opencode/plugins/`。
+V2 會從 `.openplan/plugin/` 與 `.openplan/plugins/` 探索本機外掛；V2 檔案請使用 `.openplan/plugins/`。
 設定的本機路徑必須是目錄，因此請將移植後的外掛移至 `./plugin/local/index.ts`。
 
 <Callout type="warning">
@@ -607,24 +607,24 @@ V2 會從 `.opencode/plugin/` 與 `.opencode/plugins/` 探索本機外掛；V2 �
 
 ## 伺服器 API 與用戶端
 
-OpenCode 2 有修訂過且更易用的伺服器 API，以及一組全新的用戶端。呼叫 V1 伺服器 API 的整合
+OpenPlan 2 有修訂過且更易用的伺服器 API，以及一組全新的用戶端。呼叫 V1 伺服器 API 的整合
 必須移轉到 V2 API。
 
-使用 `@opencode/client` 套件存取已發行的 V2 API。其端點、請求型別與回應請參閱產生的 [API 參考](/build/api)。
+使用 `@openplan/client` 套件存取已發行的 V2 API。其端點、請求型別與回應請參閱產生的 [API 參考](/build/api)。
 
 ### 伺服器驗證
 
 V2 伺服器仍使用 HTTP 基本驗證，但有下列變更：
 
-- `OPENCODE_PASSWORD` 設定密碼。`OPENCODE_SERVER_PASSWORD` 仍可使用。
-- 不再支援 `OPENCODE_SERVER_USERNAME`。使用者名稱一律是 `opencode`。
+- `OPENPLAN_PASSWORD` 設定密碼。`OPENPLAN_SERVER_PASSWORD` 仍可使用。
+- 不再支援 `OPENPLAN_SERVER_USERNAME`。使用者名稱一律是 `openplan`。
 
 ```bash
 # V1
-OPENCODE_SERVER_USERNAME=alice OPENCODE_SERVER_PASSWORD=secret opencode serve
+OPENPLAN_SERVER_USERNAME=alice OPENPLAN_SERVER_PASSWORD=secret openplan serve
 
 # V2
-OPENCODE_PASSWORD=secret opencode serve
+OPENPLAN_PASSWORD=secret openplan serve
 ```
 
 請參閱 [Web](/cli/web#authentication)。

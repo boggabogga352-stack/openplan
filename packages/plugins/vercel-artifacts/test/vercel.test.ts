@@ -5,11 +5,11 @@ import path from "node:path"
 import { pathToFileURL } from "node:url"
 import { describe, expect } from "bun:test"
 import { Effect, Layer } from "effect"
-import { Artifact } from "@opencode/core/artifact"
-import { Flag } from "@opencode/core/flag"
-import { Plugin } from "@opencode/core/plugin"
-import { PluginHost } from "@opencode/core/plugin/host"
-import { PluginPromise } from "@opencode/core/plugin/promise"
+import { Artifact } from "@openplan/core/artifact"
+import { Flag } from "@openplan/core/flag"
+import { Plugin } from "@openplan/core/plugin"
+import { PluginHost } from "@openplan/core/plugin/host"
+import { PluginPromise } from "@openplan/core/plugin/promise"
 import { ArtifactConformance } from "../../../core/test/lib/artifact-conformance"
 import { testEffect } from "../../../core/test/lib/effect"
 import { PluginTestLayer } from "../../../core/test/plugin/fixture"
@@ -440,11 +440,11 @@ describe("Vercel artifacts", () => {
   it.live("names projects with the projectPrefix option", () =>
     withVercel((vercel) =>
       Effect.gen(function* () {
-        yield* start(vercel, { token: "test-token", teamId: "team_1", projectPrefix: "opencode-artifacts-test" })
+        yield* start(vercel, { token: "test-token", teamId: "team_1", projectPrefix: "openplan-artifacts-test" })
         const artifacts = yield* Artifact.Service
         yield* artifacts.create({ title: "One", provider, files: { "index.html": "<p>hi</p>" } })
         expect(sent(vercel, "POST", /^\/v11\/projects$/)[0]?.body.name).toMatch(
-          /^opencode-artifacts-test-one-[0-9a-f]{8}$/,
+          /^openplan-artifacts-test-one-[0-9a-f]{8}$/,
         )
       }),
     ),

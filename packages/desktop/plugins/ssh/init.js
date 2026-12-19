@@ -4,7 +4,7 @@
 // prompts show in. The app half (`app.js`) runs the connections and answers through the `ssh`
 // contract.
 
-const plugin = require("@opencode/plugin");
+const plugin = require("@openplan/plugin");
 let _dialog = null;
 function getDialog() {
     return _dialog || (_dialog = require("./dialog.js"));

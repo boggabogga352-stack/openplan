@@ -1,10 +1,10 @@
 //! The project and session-history browser on desktop (`home/projects/browse-view.tsx`, e85035a36c).
 use super::*;
 use crate::{servers::runtime, widgets};
-use opencode_kit::servers::ServerKey;
-use opencode_search::case_fold::LowerQuery;
-use opencode_ui::popover::ViewportWindow;
-use opencode_ui::virtual_key::{format_index_key, with_prefixed_key, with_stack_key_parts};
+use openplan_kit::servers::ServerKey;
+use openplan_search::case_fold::LowerQuery;
+use openplan_ui::popover::ViewportWindow;
+use openplan_ui::virtual_key::{format_index_key, with_prefixed_key, with_stack_key_parts};
 use rune::{Key, KeyEvent, TextEdit};
 use rune_kit::TextInput;
 use rustc_hash::FxHashSet;
@@ -71,7 +71,7 @@ fn dismiss(s: &mut App, restore: bool, tx: &mut Tx) {
         Browser::Closed => (None, false),
     };
     step(&mut s.kernel.slots.get_mut(&crate::projects::HOME_STATE).browser, Event::Close);
-    opencode_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID);
+    openplan_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID);
     tx.instant();
     if !restore {
         return;
@@ -96,7 +96,7 @@ pub(crate) fn open(s: &mut App, tx: &mut Tx) {
         restore_focus: restore_focus.clone(),
         restore_composer,
     });
-    opencode_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, restore_focus);
+    openplan_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, restore_focus);
     tx.instant();
     tx.focus("browse-query", false);
 }
@@ -116,7 +116,7 @@ pub(crate) fn history(s: &mut App, key: &ServerKey, project: &model::Project, tx
         restore_focus: restore_focus.clone(),
         restore_composer,
     });
-    opencode_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, restore_focus);
+    openplan_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, restore_focus);
     tx.instant();
     tx.focus("browse-query", false);
 }

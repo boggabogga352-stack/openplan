@@ -1,7 +1,7 @@
 //! Canonical palette display order for every built-in command (`App::palette_commands` /
 //! `App::catalog`).
 //!
-//! Every [`opencode_kernel::CommandEntry`] constructor requires an explicit `order` value so no
+//! Every [`openplan_kernel::CommandEntry`] constructor requires an explicit `order` value so no
 //! built-in command can silently default to the end of the palette. Values are kept in one table,
 //! spaced by 10, matching the pre-refactor `rune_register::collect` sequence at `31a59a9` (where
 //! registration blocks sorted by module path: `add_selection`, `commands`, `connect`, `egg`,

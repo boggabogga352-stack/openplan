@@ -5,8 +5,8 @@
 // code and a link, replaced as it expires. Remote access and the display setting go through the
 // app half (`app.js`) and its `pairing` contract; codes come from the local server itself.
 
-const plugin = require("@opencode/plugin");
-const ui = require("@opencode/ui");
+const plugin = require("@openplan/plugin");
+const ui = require("@openplan/ui");
 const machine = require("./machine");
 const copy = require("./copy");
 
@@ -47,7 +47,7 @@ function remoteAddress(urls) {
 }
 
 // Validates a user-typed pairing address (`packages/gui-plugins/src/pairing/remote.ts::parseAddress`,
-// `opencode#67733`): HTTPS only, no username/password/query/fragment, trailing slashes stripped.
+// `openplan#67733`): HTTPS only, no username/password/query/fragment, trailing slashes stripped.
 // Empty string returns `{ address: null }` (return to remote access); invalid returns `null`.
 function parseAddress(value) {
     const trimmed = typeof value === "string" ? value.trim() : "";
@@ -130,7 +130,7 @@ module.exports = plugin.defineWindow((ctx) => {
     const Contracts = ctx.GetService("Contracts");
     const live = Contracts.Use("pairing");
     const rev = ctx.CreateSignal();
-    // Persists the custom HTTPS pairing address across sessions (`index.ts:8-9`, `opencode#67733`).
+    // Persists the custom HTTPS pairing address across sessions (`index.ts:8-9`, `openplan#67733`).
     const addressStore = Store.Value("address", { url: null });
     const addressEditor = ctx.CreateEditor("");
     let editing = false;
@@ -981,7 +981,7 @@ module.exports = plugin.defineWindow((ctx) => {
         const url = d.status === "ready" ? d.url : null;
         const copyView = copy.view(copyState, url);
         if (d.status === "ready") {
-            // The QR code carries the pairing address as `opencode pair --remote` / `--url` prints it,
+            // The QR code carries the pairing address as `openplan pair --remote` / `--url` prints it,
             // {"code","urls"} JSON, which the app's scanner reads. Scanners expect dark modules on
             // a light quiet zone, so the code keeps black on white in every theme (`page.tsx`).
             const qr = Qr.Encode(JSON.stringify({ code: d.code, urls: [d.address] }));

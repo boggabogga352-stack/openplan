@@ -1,9 +1,9 @@
 ---
 title: "Araçlar"
-description: "OpenCode'un yerleşik araçları dosyaları okur ve düzenler, kabuk komutları çalıştırır, web'den içerik alır ve web'de arar, subagent başlatır ve bir tarayıcıyı yönetir."
+description: "OpenPlan'un yerleşik araçları dosyaları okur ve düzenler, kabuk komutları çalıştırır, web'den içerik alır ve web'de arar, subagent başlatır ve bir tarayıcıyı yönetir."
 ---
 
-Ne elde etmek istediğinizi söyleyin. OpenCode kullanabileceği araçları seçer, gerektiğinde onay ister ve sonucu döndürür.
+Ne elde etmek istediğinizi söyleyin. OpenPlan kullanabileceği araçları seçer, gerektiğinde onay ister ve sonucu döndürür.
 
 ```text
 Find where request timeouts are configured, change the default to 30 seconds,
@@ -67,7 +67,7 @@ olmadığı sürece eski metin tam olarak bir kez eşleşmelidir.
 In src/config.ts, replace the unique text "timeout: 60" with "timeout: 30".
 ```
 
-Odaklı bir değişiklik için `edit` kullanın. OpenCode dosyayı yazdıktan sonra biçimlendirebilir.
+Odaklı bir değişiklik için `edit` kullanın. OpenPlan dosyayı yazdıktan sonra biçimlendirebilir.
 İzin: kaynak olarak hedef yolu kullanan `edit`.
 
 ### Write
@@ -91,7 +91,7 @@ Var olan bir dosyanın yalnızca bir bölümü değişecekse bunun yerine `edit`
 Use patch to rename src/old.ts to src/new.ts and update its exported name.
 ```
 
-OpenCode `patch` aracını desteklenen GPT modelleri için sunar; diğer modeller bunun yerine `edit` ve `write` alır.
+OpenPlan `patch` aracını desteklenen GPT modelleri için sunar; diğer modeller bunun yerine `edit` ve `write` alır.
 İzin: kaynak olarak etkilenen her yolu kullanan `edit`.
 
 Etkin Location dışındaki veya onun proje çalışma ağacı dışındaki yollar ayrıca varsayılan olarak izinli olan
@@ -221,8 +221,8 @@ uygular.
 
 ### Oturumlar
 
-`opencode.session` Code Mode ad alanı oturum yardımcılarını içerir. Code Mode olmadan bunlar
-`opencode_session_rename` ve `opencode_session_move` olarak listelenir.
+`openplan.session` Code Mode ad alanı oturum yardımcılarını içerir. Code Mode olmadan bunlar
+`openplan_session_rename` ve `openplan_session_move` olarak listelenir.
 
 - `rename` geçerli oturumun veya `sessionID` ile seçilen başka bir oturumun başlığını değiştirir.
 - `move` geçerli oturumu veya seçilen başka bir oturumu göreli ya da mutlak bir `directory` dizinine taşır. Taşıma güvenli
@@ -234,12 +234,12 @@ Rename this session to "Timeout cleanup", then move it to the new worktree.
 
 ### Worktree'ler
 
-`opencode` ad alanı oturumun projesi için worktree'leri yönetir:
+`openplan` ad alanı oturumun projesi için worktree'leri yönetir:
 
 - `worktree_create` bir `name` ile worktree oluşturur ve `directory` değerini döndürür. Projenin worktree
   yapılandırması hedefi ve stratejiyi seçer.
 - `worktree_list` projenin worktree'lerini listeler.
-- `worktree_remove` OpenCode'un proje için kaydettiği bir worktree'yi kaldırır. Commit edilmemiş değişiklikleri atmak için `force`
+- `worktree_remove` OpenPlan'un proje için kaydettiği bir worktree'yi kaldırır. Commit edilmemiş değişiklikleri atmak için `force`
   ayarlayın.
 
 ```text
@@ -251,7 +251,7 @@ izin eylemi istemez.
 
 ## Tarayıcı
 
-`browser` Code Mode ad alanı OpenCode masaüstü uygulamasının bağladığı tarayıcıyı denetler. Bir sekme açın, döndürülen
+`browser` Code Mode ad alanı OpenPlan masaüstü uygulamasının bağladığı tarayıcıyı denetler. Bir sekme açın, döndürülen
 `tabID` değerini saklayın ve ardından bu açık kimliği her sayfa işlemine iletin.
 
 ```text

@@ -33,7 +33,7 @@
   "heap.reveal": "Sken deg ukaram",
   "lab.tip": "Ldi Lab: yal asebter s yisenqaden-is usridin d waddaden-is",
   "memory.tip": "Asenqed n tkatut: sekles aseqdec n tkatut n usnas deg yiɣmisen n tnarit yal 30 n tsinin. Ad yeqqim yermed ula mi ara talseḍ asenker alamma tessenseḍ-t; afeggag ad yeqqim yeldi skud iteddu.",
-  "memory.tipEnv": "Asenqed n tkatut yermed i usenker-a: OPENCODE_DESKTOP_MEMORY_LOG yettusbadu.",
+  "memory.tipEnv": "Asenqed n tkatut yermed i usenker-a: OPENPLAN_DESKTOP_MEMORY_LOG yettusbadu.",
   "motion.close": "Mdel Knobs",
   "motion.enabled": "Yermed",
   "motion.focus": "Asaḍas",

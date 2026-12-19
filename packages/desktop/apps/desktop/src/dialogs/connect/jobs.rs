@@ -5,13 +5,13 @@
 //! wait for the lazy `connect` chunk before executing.
 
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-use opencode_feature_connect::execute_request as connect_execute_request;
-use opencode_feature_connect::{ConnectJob, ConnectReply, ConnectRequest, run};
+use openplan_feature_connect::execute_request as connect_execute_request;
+use openplan_feature_connect::{ConnectJob, ConnectReply, ConnectRequest, run};
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-use opencode_feature_mcp::execute_request as mcp_execute_request;
-use opencode_feature_mcp::{McpJob, McpReply, McpRequest, apply_list_reply_on, execute_list_request};
-use opencode_kit::client::Server;
-use opencode_kit::servers::ServerKey;
+use openplan_feature_mcp::execute_request as mcp_execute_request;
+use openplan_feature_mcp::{McpJob, McpReply, McpRequest, apply_list_reply_on, execute_list_request};
+use openplan_kit::client::Server;
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 
 use super::pending::{PendingConnectAction, capture_server_token};

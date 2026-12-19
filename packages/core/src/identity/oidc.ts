@@ -10,7 +10,7 @@ import {
   type FetchLike,
   type OAuthTokens,
 } from "@modelcontextprotocol/client"
-import type { ConfigIdentity } from "@opencode/schema/config/identity"
+import type { ConfigIdentity } from "@openplan/schema/config/identity"
 import { Clock, Data, Deferred, Effect, Exit } from "effect"
 import { FetchHttpClient } from "effect/http"
 import type { IncomingMessage, ServerResponse } from "node:http"

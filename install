@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-APP=opencode
-SOURCE_APP=opencode
+APP=openplan
+SOURCE_APP=openplan
 DEFAULT_NPM_REGISTRY="https://registry.npmjs.org"
 
 MUTED='\033[0;2m'
@@ -11,7 +11,7 @@ NC='\033[0m' # No Color
 
 usage() {
     cat <<EOF
-OpenCode Installer
+OpenPlan Installer
 
 Usage: install.sh [options]
 
@@ -22,9 +22,9 @@ Options:
         --no-modify-path    Don't modify shell config files (.zshrc, .bashrc, etc.)
 
 Examples:
-    curl -fsSL https://opencode.ai/v2/install | bash
-    curl -fsSL https://opencode.ai/v2/install | bash -s -- --version 0.0.0-beta-17236
-    ./install --binary /path/to/opencode
+    curl -fsSL https://openplan.ai/v2/install | bash
+    curl -fsSL https://openplan.ai/v2/install | bash -s -- --version 0.0.0-beta-17236
+    ./install --binary /path/to/openplan
 EOF
 }
 
@@ -67,7 +67,7 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-INSTALL_DIR=$HOME/.opencode/bin
+INSTALL_DIR=$HOME/.openplan/bin
 mkdir -p "$INSTALL_DIR"
 
 # If --binary is provided, skip all download/detection logic
@@ -162,7 +162,7 @@ else
       fi
     fi
 
-    # Bun, which runs OpenCode, cannot start without these, so the binary would crash with "Illegal instruction".
+    # Bun, which runs OpenPlan, cannot start without these, so the binary would crash with "Illegal instruction".
     missing_cpu=""
     if [ "$arch" = "x64" ]; then
       if [ "$os" = "linux" ]; then
@@ -177,8 +177,8 @@ else
       fi
     fi
     if [ -n "$missing_cpu" ]; then
-      echo -e "${RED}This CPU is not supported: OpenCode needs an x86-64 CPU with $missing_cpu.${NC}"
-      echo -e "${MUTED}See https://opencode.ai/docs/troubleshooting#illegal-instruction-at-startup${NC}"
+      echo -e "${RED}This CPU is not supported: OpenPlan needs an x86-64 CPU with $missing_cpu.${NC}"
+      echo -e "${MUTED}See https://openplan.ai/docs/troubleshooting#illegal-instruction-at-startup${NC}"
       exit 1
     fi
 
@@ -195,9 +195,9 @@ else
         exit 1
     fi
 
-    package_scope="@opencode"
+    package_scope="@openplan"
     if [ -z "$requested_version" ]; then
-        metadata=$(curl -fsSL https://opencode.ai/update/api/latest/cli/npm || true)
+        metadata=$(curl -fsSL https://openplan.ai/update/api/latest/cli/npm || true)
         specific_version=$(echo "$metadata" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')
         package=$(echo "$metadata" | sed -n 's/.*"package":"\([^"]*\)".*/\1/p')
 
@@ -234,19 +234,19 @@ else
     npm_registry=$(resolve_npm_registry)
     package_name="$package_scope/cli-$target"
     filename="cli-$target-$specific_version.tgz"
-    # OpenCode 1 and older shipped as the unscoped opencode-<target> packages. 1.16-1.18 also exist under
-    # @opencode-ai/cli-<target>, but those are a different build without the opencode binary.
+    # OpenPlan 1 and older shipped as the unscoped openplan-<target> packages. 1.16-1.18 also exist under
+    # @openplan-ai/cli-<target>, but those are a different build without the openplan binary.
     is_v1=false
     if [ -n "$requested_version" ] && [[ "$specific_version" =~ ^(1\.|0\.[1-9]|0\.0\.[1-9]) ]]; then
         is_v1=true
-        package_name="opencode-$target"
-        filename="opencode-$target-$specific_version.tgz"
+        package_name="openplan-$target"
+        filename="openplan-$target-$specific_version.tgz"
     fi
     http_status=$(curl -sL --connect-timeout 10 -o /dev/null -w "%{http_code}" "$npm_registry/${package_name/\//%2f}/$specific_version" || true)
     # Older clients install the minimum release before they can migrate package names.
     if [ "$http_status" = "404" ] && [ -n "$requested_version" ] && [ "$is_v1" = "false" ]; then
-        package_name="@opencode-ai/cli-$target"
-        http_status=$(curl -sL --connect-timeout 10 -o /dev/null -w "%{http_code}" "$npm_registry/@opencode-ai%2fcli-$target/$specific_version" || true)
+        package_name="@openplan-ai/cli-$target"
+        http_status=$(curl -sL --connect-timeout 10 -o /dev/null -w "%{http_code}" "$npm_registry/@openplan-ai%2fcli-$target/$specific_version" || true)
     fi
 
     if [ "$http_status" = "404" ]; then
@@ -282,7 +282,7 @@ print_message() {
 
 check_version() {
     if command -v "$APP" >/dev/null 2>&1; then
-        opencode_path=$(which "$APP")
+        openplan_path=$(which "$APP")
 
         ## Check the installed version
         installed_version=$("$APP" --version 2>/dev/null || echo "")
@@ -380,7 +380,7 @@ download_with_progress() {
 
 download_and_install() {
     print_message info "\n${MUTED}Installing ${NC}$APP ${MUTED}version: ${NC}$specific_version"
-    local tmp_dir="${TMPDIR:-/tmp}/opencode_install_$$"
+    local tmp_dir="${TMPDIR:-/tmp}/openplan_install_$$"
     mkdir -p "$tmp_dir"
     install_tmp_dir="$tmp_dir"
     trap cleanup_download EXIT
@@ -428,20 +428,20 @@ install_legacy_shim() {
             MINGW*|MSYS*|CYGWIN*) shim_os="windows" ;;
         esac
     fi
-    rm -f "$INSTALL_DIR/opencode2" "$INSTALL_DIR/opencode2.exe" "$INSTALL_DIR/opencode2.cmd"
+    rm -f "$INSTALL_DIR/openplan2" "$INSTALL_DIR/openplan2.exe" "$INSTALL_DIR/openplan2.cmd"
     if [[ "$shim_os" == "windows" ]]; then
-        cat > "$INSTALL_DIR/opencode2.cmd" <<'EOF'
+        cat > "$INSTALL_DIR/openplan2.cmd" <<'EOF'
 @echo off
-"%~dp0opencode.exe" %*
+"%~dp0openplan.exe" %*
 exit /b %errorlevel%
 EOF
         return
     fi
-    cat > "$INSTALL_DIR/opencode2" <<'EOF'
+    cat > "$INSTALL_DIR/openplan2" <<'EOF'
 #!/bin/sh
-exec "$(dirname "$0")/opencode" "$@"
+exec "$(dirname "$0")/openplan" "$@"
 EOF
-    chmod 755 "$INSTALL_DIR/opencode2"
+    chmod 755 "$INSTALL_DIR/openplan2"
 }
 
 if [ -n "$binary_path" ]; then
@@ -461,10 +461,10 @@ add_to_path() {
     if grep -Fxq "$command" "$config_file"; then
         print_message info "Command already exists in $config_file, skipping write."
     elif [[ -w $config_file ]]; then
-        echo -e "\n# opencode" >> "$config_file"
+        echo -e "\n# openplan" >> "$config_file"
         echo "$command" >> "$config_file"
         path_added=true
-        print_message info "${MUTED}Successfully added ${NC}opencode ${MUTED}to \$PATH in ${NC}$config_file"
+        print_message info "${MUTED}Successfully added ${NC}openplan ${MUTED}to \$PATH in ${NC}$config_file"
     else
         print_message warning "Manually add the directory to $config_file (or similar):"
         print_message info "  $command"
@@ -505,7 +505,7 @@ if [[ "$no_modify_path" != "true" ]]; then
         fi
     done
 
-    # A new Mac has no ~/.zshrc, so create the shell's main config file rather than leaving opencode off PATH.
+    # A new Mac has no ~/.zshrc, so create the shell's main config file rather than leaving openplan off PATH.
     if [[ -z $config_file ]]; then
         case $current_shell in
             zsh) new_config_file="${ZDOTDIR:-$HOME}/.zshrc" ;;
@@ -558,14 +558,14 @@ echo -e "${MUTED}█░░█ █░░█ █▀▀▀ █░░█ ${NC}█░
 echo -e "${MUTED}▀▀▀▀ █▀▀▀ ▀▀▀▀ ▀  ▀ ${NC}▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀"
 echo -e ""
 echo -e ""
-echo -e "${MUTED}OpenCode includes free models, to start:${NC}"
+echo -e "${MUTED}OpenPlan includes free models, to start:${NC}"
 echo -e ""
 if [[ $path_added == "true" ]]; then
     echo -e "exec \$SHELL   ${MUTED}# Reload PATH (or open a new terminal)${NC}"
 fi
 echo -e "cd <project>  ${MUTED}# Open directory${NC}"
-echo -e "opencode      ${MUTED}# Run command${NC}"
+echo -e "openplan      ${MUTED}# Run command${NC}"
 echo -e ""
-echo -e "${MUTED}For more information visit ${NC}https://opencode.ai/docs"
+echo -e "${MUTED}For more information visit ${NC}https://openplan.ai/docs"
 echo -e ""
 echo -e ""

@@ -1,16 +1,16 @@
 import { describe, expect } from "bun:test"
-import { SystemPart } from "@opencode/ai/effect"
-import { Agent } from "@opencode/core/agent"
-import { Plugin } from "@opencode/core/plugin"
-import { PluginHooks } from "@opencode/core/plugin/hooks"
-import { PluginHost } from "@opencode/core/plugin/host"
-import { IdentityPlugin } from "@opencode/core/plugin/identity"
-import { OptimizePlugin } from "@opencode/core/plugin/optimize"
-import { Session } from "@opencode/core/session"
-import { SessionSystemPrompt } from "@opencode/core/session/system-prompt"
-import type { SessionHooks } from "@opencode/plugin/effect/session"
-import { Model } from "@opencode/schema/model"
-import { Provider } from "@opencode/core/provider"
+import { SystemPart } from "@openplan/ai/effect"
+import { Agent } from "@openplan/core/agent"
+import { Plugin } from "@openplan/core/plugin"
+import { PluginHooks } from "@openplan/core/plugin/hooks"
+import { PluginHost } from "@openplan/core/plugin/host"
+import { IdentityPlugin } from "@openplan/core/plugin/identity"
+import { OptimizePlugin } from "@openplan/core/plugin/optimize"
+import { Session } from "@openplan/core/session"
+import { SessionSystemPrompt } from "@openplan/core/session/system-prompt"
+import type { SessionHooks } from "@openplan/plugin/effect/session"
+import { Model } from "@openplan/schema/model"
+import { Provider } from "@openplan/core/provider"
 import { Effect } from "effect"
 import { testEffect } from "../lib/effect"
 import { PluginTestLayer } from "./fixture"
@@ -182,7 +182,7 @@ describe("OptimizePlugin", () => {
         SessionSystemPrompt.render(PROMPT_GPT, Object.keys(event.tools)),
         "Project instructions",
       ])
-      expect(event.system[0]?.text).not.toContain("${OPENCODE_TOOL_GUIDANCE}")
+      expect(event.system[0]?.text).not.toContain("${OPENPLAN_TOOL_GUIDANCE}")
       expect(Object.keys(event.tools).sort()).toEqual(["edit", "glob", "grep", "patch", "read", "shell", "write"])
     }),
   )
@@ -512,12 +512,12 @@ describe("OptimizePlugin", () => {
             const withQuestion = withTools(id, ["execute", "question"])
             yield* hooks.trigger("session", "context", withQuestion)
             expect(withQuestion.system[0]?.text).toContain("use the `question` tool instead of asking in plain text")
-            expect(withQuestion.system[0]?.text).not.toContain("${OPENCODE_TOOL_GUIDANCE}")
+            expect(withQuestion.system[0]?.text).not.toContain("${OPENPLAN_TOOL_GUIDANCE}")
 
             const withoutQuestion = withTools(id, ["execute"])
             yield* hooks.trigger("session", "context", withoutQuestion)
             expect(withoutQuestion.system[0]?.text).not.toMatch(/`?question`? tool/i)
-            expect(withoutQuestion.system[0]?.text).not.toContain("${OPENCODE_TOOL_GUIDANCE}")
+            expect(withoutQuestion.system[0]?.text).not.toContain("${OPENPLAN_TOOL_GUIDANCE}")
           }),
         { discard: true },
       )

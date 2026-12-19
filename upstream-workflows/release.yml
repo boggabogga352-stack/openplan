@@ -65,7 +65,7 @@ defaults:
 
 jobs:
   plan:
-    if: github.repository == 'anomalyco/opencode' && !inputs.revoke_engine && !inputs.revoke_desktop
+    if: github.repository == 'anomalyco/openplan' && !inputs.revoke_engine && !inputs.revoke_desktop
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.plan.outputs.version }}
@@ -143,7 +143,7 @@ jobs:
       - id: plan
         name: Plan sidecar engines
         env:
-          OPENCODE_CHANNEL: ${{ needs.plan.outputs.channel }}
+          OPENPLAN_CHANNEL: ${{ needs.plan.outputs.channel }}
         run: bash .github/release/engine-feed.sh --plan-all | tee -a "$GITHUB_OUTPUT"
 
   # A versioned release builds from a commit with its versions and changelog on the dispatched dev commit,
@@ -158,10 +158,10 @@ jobs:
       contents: read
       id-token: write
     env: &env
-      OPENCODE_VERSION: ${{ needs.plan.outputs.version }}
-      OPENCODE_CHANNEL: ${{ needs.plan.outputs.channel }}
-      OPENCODE_NPM_TAG: ${{ needs.plan.outputs.npm_tag }}
-      OPENCODE_DRY_RUN: ${{ needs.plan.outputs.dry_run }}
+      OPENPLAN_VERSION: ${{ needs.plan.outputs.version }}
+      OPENPLAN_CHANNEL: ${{ needs.plan.outputs.channel }}
+      OPENPLAN_NPM_TAG: ${{ needs.plan.outputs.npm_tag }}
+      OPENPLAN_DRY_RUN: ${{ needs.plan.outputs.dry_run }}
     outputs:
       sha: ${{ steps.tag.outputs.sha || github.sha }}
     steps:
@@ -178,18 +178,18 @@ jobs:
         with: &release-role
           output-env-credentials: false
           output-credentials: true
-          role-to-assume: arn:aws:iam::604439173067:role/github/opencode-release
-          role-session-name: opencode-${{ github.run_id }}
+          role-to-assume: arn:aws:iam::604439173067:role/github/openplan-release
+          role-session-name: openplan-${{ github.run_id }}
           aws-region: us-east-1
       - id: tag
         name: Tag
         if: needs.plan.outputs.channel == 'latest'
-        run: bash .github/release/with-secrets.sh RELEASE_TAG_KEY=opencode/release/RELEASE_TAG_KEY -- bash .github/release/tag-release.sh
+        run: bash .github/release/with-secrets.sh RELEASE_TAG_KEY=openplan/release/RELEASE_TAG_KEY -- bash .github/release/tag-release.sh
         env:
           AWS_ACCESS_KEY_ID: ${{ steps.aws.outputs.aws-access-key-id }}
           AWS_SECRET_ACCESS_KEY: ${{ steps.aws.outputs.aws-secret-access-key }}
           AWS_SESSION_TOKEN: ${{ steps.aws.outputs.aws-session-token }}
-          OPENCODE_RELEASE_NOTES: ${{ inputs.release_notes }}
+          OPENPLAN_RELEASE_NOTES: ${{ inputs.release_notes }}
 
   # ---- Build: repository code; no environment, secrets, id-token or caches ------------------------------------
   # verify is skipped outside stable releases, and a skipped job skips every job below it whose condition has no
@@ -224,8 +224,8 @@ jobs:
           name: models-catalog
           path: ${{ runner.temp }}/models-catalog
 
-  # Stages the Windows helper executables (rg.exe, opencode-pty.exe) so sign-windows-helpers can
-  # Authenticode-sign them before build-cli and build-node embed them inside opencode.exe.
+  # Stages the Windows helper executables (rg.exe, openplan-pty.exe) so sign-windows-helpers can
+  # Authenticode-sign them before build-cli and build-node embed them inside openplan.exe.
   build-windows-helpers:
     needs: [plan, plan-engines, tag]
     if: ${{ !cancelled() && !failure() && needs.plan.result == 'success' && needs.plan.outputs.set_staging != 'true' && needs.plan-engines.result == 'success' && (needs.plan.outputs.channel != 'latest' || needs.tag.result == 'success') }}
@@ -289,7 +289,7 @@ jobs:
         shell: pwsh
         env:
           CARGO_INCREMENTAL: "0"
-          OPENCODE_WEB_FAST: ${{ needs.plan.outputs.channel != 'latest' && '1' || '0' }}
+          OPENPLAN_WEB_FAST: ${{ needs.plan.outputs.channel != 'latest' && '1' || '0' }}
         run: scripts/web.ps1 -NoServe -Out "$env:RUNNER_TEMP/web"
       - id: upload
         uses: ./.github/release/upload
@@ -335,20 +335,20 @@ jobs:
         run: bun run build && rm -rf dist/.bun
         env:
           BUN_COMPILE_RELEASE: bun-v1.4.4
-          OPENCODE_MODELS_SNAPSHOT: ${{ runner.temp }}/in/models-catalog/api.json
-          OPENCODE_SIGNED_HELPERS_DIR: ${{ runner.temp }}/in/sign-windows-helpers
-          OPENCODE_WEB_DIR: ${{ runner.temp }}/in/build-web
-          OPENCODE_RELEASE_NOTES: ${{ needs.plan.outputs.channel == 'latest' && inputs.release_notes || '' }}
+          OPENPLAN_MODELS_SNAPSHOT: ${{ runner.temp }}/in/models-catalog/api.json
+          OPENPLAN_SIGNED_HELPERS_DIR: ${{ runner.temp }}/in/sign-windows-helpers
+          OPENPLAN_WEB_DIR: ${{ runner.temp }}/in/build-web
+          OPENPLAN_RELEASE_NOTES: ${{ needs.plan.outputs.channel == 'latest' && inputs.release_notes || '' }}
           GH_TOKEN: ${{ github.token }} # read-only; raises the rate limit for Bun release downloads
       - name: Verify bundled models catalog
-        run: bun packages/cli/script/catalog-smoke.ts packages/cli/dist/cli-linux-x64/bin/opencode
+        run: bun packages/cli/script/catalog-smoke.ts packages/cli/dist/cli-linux-x64/bin/openplan
         env:
-          OPENCODE_MODELS_SNAPSHOT: ${{ runner.temp }}/in/models-catalog/api.json
+          OPENPLAN_MODELS_SNAPSHOT: ${{ runner.temp }}/in/models-catalog/api.json
       - name: Stage Linux desktop CLI binaries
         run: |
           mkdir -p "$RUNNER_TEMP/cli-desktop/linux-x64" "$RUNNER_TEMP/cli-desktop/linux-arm64"
-          cp -al packages/cli/dist/cli-linux-x64-baseline/bin/opencode "$RUNNER_TEMP/cli-desktop/linux-x64/"
-          cp -al packages/cli/dist/cli-linux-arm64/bin/opencode "$RUNNER_TEMP/cli-desktop/linux-arm64/"
+          cp -al packages/cli/dist/cli-linux-x64-baseline/bin/openplan "$RUNNER_TEMP/cli-desktop/linux-x64/"
+          cp -al packages/cli/dist/cli-linux-arm64/bin/openplan "$RUNNER_TEMP/cli-desktop/linux-arm64/"
       - id: upload-linux-x64
         uses: ./.github/release/upload
         with:
@@ -365,8 +365,8 @@ jobs:
         run: |
           bun run pack
           mkdir -p "$RUNNER_TEMP/npm-macos" "$RUNNER_TEMP/npm-windows"
-          mv dist/npm/opencode-cli-darwin-*-"$OPENCODE_VERSION".tgz "$RUNNER_TEMP/npm-macos/"
-          mv dist/npm/opencode-cli-windows-*-"$OPENCODE_VERSION".tgz "$RUNNER_TEMP/npm-windows/"
+          mv dist/npm/openplan-cli-darwin-*-"$OPENPLAN_VERSION".tgz "$RUNNER_TEMP/npm-macos/"
+          mv dist/npm/openplan-cli-windows-*-"$OPENPLAN_VERSION".tgz "$RUNNER_TEMP/npm-windows/"
       - id: upload-npm-macos
         uses: ./.github/release/upload
         with:
@@ -463,25 +463,25 @@ jobs:
         working-directory: packages/cli
         run: bun run build:node -- --skip-install
         env:
-          OPENCODE_TARGET: ${{ matrix.target }}
-          OPENCODE_MODELS_SNAPSHOT: ${{ runner.temp }}/in/models-catalog/api.json
-          OPENCODE_SIGNED_HELPERS_DIR: ${{ startsWith(matrix.target, 'windows') && format('{0}/in/sign-windows-helpers', runner.temp) || '' }}
-          OPENCODE_WEB_DIR: ${{ runner.temp }}/in/build-web
+          OPENPLAN_TARGET: ${{ matrix.target }}
+          OPENPLAN_MODELS_SNAPSHOT: ${{ runner.temp }}/in/models-catalog/api.json
+          OPENPLAN_SIGNED_HELPERS_DIR: ${{ startsWith(matrix.target, 'windows') && format('{0}/in/sign-windows-helpers', runner.temp) || '' }}
+          OPENPLAN_WEB_DIR: ${{ runner.temp }}/in/build-web
       - name: Smoke test Node CLI
         if: matrix.target != 'windows-arm64'
         working-directory: packages/cli
         run: bun run script/service-smoke.ts --node
       - name: Verify bundled models catalog
         if: matrix.target != 'windows-arm64'
-        run: bun packages/cli/script/catalog-smoke.ts "packages/cli/dist/node/cli-node-$OPENCODE_TARGET/bin/opencode2-node$EXE"
+        run: bun packages/cli/script/catalog-smoke.ts "packages/cli/dist/node/cli-node-$OPENPLAN_TARGET/bin/openplan2-node$EXE"
         env:
-          OPENCODE_TARGET: ${{ matrix.target }}
+          OPENPLAN_TARGET: ${{ matrix.target }}
           EXE: ${{ startsWith(matrix.target, 'windows') && '.exe' || '' }}
-          OPENCODE_MODELS_SNAPSHOT: ${{ runner.temp }}/in/models-catalog/api.json
+          OPENPLAN_MODELS_SNAPSHOT: ${{ runner.temp }}/in/models-catalog/api.json
       - name: Pack Node CLI
         working-directory: packages/cli
         env:
-          OPENCODE_TARGET: ${{ matrix.target }}
+          OPENPLAN_TARGET: ${{ matrix.target }}
         run: bun run pack -- --node-only --outdir="$RUNNER_TEMP/node-out"
       - id: upload
         uses: ./.github/release/upload
@@ -511,7 +511,7 @@ jobs:
       office_version: ${{ needs.plan-engines.outputs.office_version }}
 
   # macOS and Windows desktop builds start immediately after plan/tag without waiting on build-cli and never bundle
-  # opencode-cli themselves: trusted sign jobs unconditionally inject the same-run CLI at sign time.
+  # openplan-cli themselves: trusted sign jobs unconditionally inject the same-run CLI at sign time.
   build-desktop-macos:
     needs: [plan, plan-engines, tag]
     if: ${{ !cancelled() && !failure() && needs.plan.result == 'success' && needs.plan.outputs.set_staging != 'true' && needs.plan-engines.result == 'success' && (needs.plan.outputs.channel != 'latest' || needs.tag.result == 'success') }}
@@ -558,7 +558,7 @@ jobs:
   # ---- Sign: release environment; only .github/release/ is checked out ----------------------------------------
   # Dry-runs run sign and publish jobs without an environment, so steps that need a secret skip or dry-run.
 
-  # Signs the Windows helper executables (rg.exe, opencode-pty.exe) before build-cli and build-node embed them.
+  # Signs the Windows helper executables (rg.exe, openplan-pty.exe) before build-cli and build-node embed them.
   sign-windows-helpers:
     needs: [plan, tag, build-windows-helpers]
     if: ${{ !cancelled() && !failure() && needs.build-windows-helpers.result == 'success' && (needs.plan.outputs.channel != 'latest' || needs.tag.result == 'success') }}
@@ -710,8 +710,8 @@ jobs:
       contents: read
       id-token: write
     env: &engine-env
-      OPENCODE_CHANNEL: ${{ needs.plan.outputs.channel }}
-      OPENCODE_DRY_RUN: ${{ needs.plan.outputs.dry_run }}
+      OPENPLAN_CHANNEL: ${{ needs.plan.outputs.channel }}
+      OPENPLAN_DRY_RUN: ${{ needs.plan.outputs.dry_run }}
       AZURE_SIGN_FILTER: exe,dll
       BROWSER_ENGINE: ${{ needs.plan-engines.outputs.browser_engine }}
       BROWSER_CEF: ${{ needs.plan-engines.outputs.browser_cef }}
@@ -851,9 +851,9 @@ jobs:
       contents: read
       id-token: write
     env:
-      OPENCODE_VERSION: ${{ needs.plan.outputs.version }}
-      OPENCODE_CHANNEL: ${{ needs.plan.outputs.channel }}
-      OPENCODE_DRY_RUN: ${{ needs.plan.outputs.dry_run }}
+      OPENPLAN_VERSION: ${{ needs.plan.outputs.version }}
+      OPENPLAN_CHANNEL: ${{ needs.plan.outputs.channel }}
+      OPENPLAN_DRY_RUN: ${{ needs.plan.outputs.dry_run }}
       AZURE_SIGN_FILTER: exe,dll
     outputs:
       digest_zst_x64: ${{ steps.upload-zst-x64.outputs.digest }}
@@ -941,8 +941,8 @@ jobs:
     timeout-minutes: 45
     env:
       CARGO_INCREMENTAL: "0"
-      OPENCODE_RUNE_VERSION: ${{ needs.plan.outputs.version }}
-      OPENCODE_RUNE_BUILD_CHANNEL: ${{ needs.plan.outputs.channel == 'latest' && 'stable' || 'dev' }}
+      OPENPLAN_RUNE_VERSION: ${{ needs.plan.outputs.version }}
+      OPENPLAN_RUNE_BUILD_CHANNEL: ${{ needs.plan.outputs.channel == 'latest' && 'stable' || 'dev' }}
     outputs:
       digest_x64: ${{ steps.digest.outputs.digest_x64 }}
       digest_arm64: ${{ steps.digest.outputs.digest_arm64 }}
@@ -967,9 +967,9 @@ jobs:
         env:
           ARCH: ${{ matrix.arch }}
         run: |
-          apps/installer/scripts/package.ps1 -Out "$env:RUNNER_TEMP/raw" -Arch $env:ARCH -Payload "$env:RUNNER_TEMP/in/sign-desktop-windows-zst-$env:ARCH/opencode-desktop-win-$env:ARCH.tar.zst"
+          apps/installer/scripts/package.ps1 -Out "$env:RUNNER_TEMP/raw" -Arch $env:ARCH -Payload "$env:RUNNER_TEMP/in/sign-desktop-windows-zst-$env:ARCH/openplan-desktop-win-$env:ARCH.tar.zst"
           New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP/out" | Out-Null
-          Copy-Item -LiteralPath "$env:RUNNER_TEMP/raw/OpenCode-Rune-$env:OPENCODE_RUNE_VERSION-windows-$env:ARCH-setup.exe" -Destination "$env:RUNNER_TEMP/out/opencode-desktop-win-$env:ARCH.exe" -Force
+          Copy-Item -LiteralPath "$env:RUNNER_TEMP/raw/OpenPlan-Rune-$env:OPENPLAN_RUNE_VERSION-windows-$env:ARCH-setup.exe" -Destination "$env:RUNNER_TEMP/out/openplan-desktop-win-$env:ARCH.exe" -Force
       - id: upload
         uses: ./.github/release/upload
         with:
@@ -1043,8 +1043,8 @@ jobs:
     runs-on: ${{ matrix.host }}
     timeout-minutes: 30
     env:
-      OPENCODE_RUNE_VERSION: ${{ needs.plan.outputs.version }}
-      OPENCODE_RUNE_BUILD_CHANNEL: ${{ needs.plan.outputs.channel == 'latest' && 'stable' || 'dev' }}
+      OPENPLAN_RUNE_VERSION: ${{ needs.plan.outputs.version }}
+      OPENPLAN_RUNE_BUILD_CHANNEL: ${{ needs.plan.outputs.channel == 'latest' && 'stable' || 'dev' }}
     steps:
       - name: Check out verification scripts
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
@@ -1083,8 +1083,8 @@ jobs:
           SEER_TEAM_ID: 5NZ4Q7NXJ4
         run: |
           command -v zstd > /dev/null || brew install zstd
-          app_name=$([ "$OPENCODE_RUNE_BUILD_CHANNEL" = stable ] && echo "OpenCode" || echo "OpenCode Dev")
-          stem="$RUNNER_TEMP/in/sign-desktop-macos-$ARCH/opencode-desktop-mac-$ARCH"
+          app_name=$([ "$OPENPLAN_RUNE_BUILD_CHANNEL" = stable ] && echo "OpenPlan" || echo "OpenPlan Dev")
+          stem="$RUNNER_TEMP/in/sign-desktop-macos-$ARCH/openplan-desktop-mac-$ARCH"
           xcrun stapler validate "$stem.dmg"
           spctl --assess --type open --context context:primary-signature --verbose=2 "$stem.dmg"
           check=$(mktemp -d)
@@ -1098,7 +1098,7 @@ jobs:
           /usr/bin/tar -xf "$check/archive.tar" -C "$check/zst"
           rm -f "$check/archive.tar"
           for d in dmg zip zst; do
-            apps/desktop/scripts/validate-app.sh "$check/$d/$app_name.app" "$OPENCODE_RUNE_VERSION" "$OPENCODE_RUNE_BUILD_CHANNEL"
+            apps/desktop/scripts/validate-app.sh "$check/$d/$app_name.app" "$OPENPLAN_RUNE_VERSION" "$OPENPLAN_RUNE_BUILD_CHANNEL"
           done
           xcrun stapler validate "$check/zip/$app_name.app"
           xcrun stapler validate "$check/zst/$app_name.app"
@@ -1110,7 +1110,7 @@ jobs:
           if diff --no-dereference /dev/null /dev/null >/dev/null 2>&1; then diff_flags=(-qr --no-dereference); else diff_flags=(-qr); fi
           diff "${diff_flags[@]}" "$check/dmg/$app_name.app" "$check/zip/$app_name.app"
           diff "${diff_flags[@]}" "$check/dmg/$app_name.app" "$check/zst/$app_name.app"
-          OPENCODE_RUNE_SMOKE_HEADLESS=1 apps/desktop/scripts/smoke-app.sh "$check/dmg/$app_name.app"
+          OPENPLAN_RUNE_SMOKE_HEADLESS=1 apps/desktop/scripts/smoke-app.sh "$check/dmg/$app_name.app"
       - name: Verify signed Windows archives and version
         if: matrix.os == 'windows'
         shell: pwsh
@@ -1119,8 +1119,8 @@ jobs:
           if (-not $pub) { throw 'Could not read EXPECTED_PUBLISHER' }
           $tar = Join-Path $env:SystemRoot 'System32\tar.exe'
           foreach ($a in 'x64', 'arm64') {
-            $zst = "$env:RUNNER_TEMP/in/sign-desktop-windows-zst-$a/opencode-desktop-win-$a.tar.zst"
-            $zip = "$env:RUNNER_TEMP/in/sign-desktop-windows-zip/opencode-desktop-win-$a.zip"
+            $zst = "$env:RUNNER_TEMP/in/sign-desktop-windows-zst-$a/openplan-desktop-win-$a.tar.zst"
+            $zip = "$env:RUNNER_TEMP/in/sign-desktop-windows-zip/openplan-desktop-win-$a.zip"
             $list = @(& $tar -tvf $zst)
             if ($LASTEXITCODE -ne 0 -or $list.Count -eq 0) { throw "Could not inspect $zst" }
             foreach ($l in $list) { if ($l.Length -gt 0 -and $l[0] -notin '-', 'd') { throw "Disallowed tar entry in ${zst}: $l" } }
@@ -1139,8 +1139,8 @@ jobs:
               if ($cn -notin @($pub, 'Anomaly Innovations, Inc')) { throw "Unexpected signer '$cn' on $($pe.FullName)" }
             }
           }
-          $ver = (& "$env:RUNNER_TEMP/v-zst-x64/opencode-desktop.exe" --version | Out-String).Trim()
-          if ($ver -ne "opencode-rune $env:OPENCODE_RUNE_VERSION ($env:OPENCODE_RUNE_BUILD_CHANNEL)") { throw "Unexpected --version: $ver" }
+          $ver = (& "$env:RUNNER_TEMP/v-zst-x64/openplan-desktop.exe" --version | Out-String).Trim()
+          if ($ver -ne "openplan-rune $env:OPENPLAN_RUNE_VERSION ($env:OPENPLAN_RUNE_BUILD_CHANNEL)") { throw "Unexpected --version: $ver" }
 
   desktop-deltas:
     needs: [plan, plan-engines, tag, build-desktop-linux, sign-desktop-macos, sign-desktop-windows-app]
@@ -1168,7 +1168,7 @@ jobs:
       - name: Verify live desktop feed and Linux engine pins
         env:
           IN_DIR: ${{ runner.temp }}/in
-          OPENCODE_ALLOW_EMPTY_DESKTOP_FEED: ${{ vars.OPENCODE_ALLOW_EMPTY_DESKTOP_FEED }}
+          OPENPLAN_ALLOW_EMPTY_DESKTOP_FEED: ${{ vars.OPENPLAN_ALLOW_EMPTY_DESKTOP_FEED }}
           BUILD_BROWSER: ${{ needs.plan-engines.outputs.browser_engine }}
           BUILD_CEF: ${{ needs.plan-engines.outputs.browser_cef }}
           BUILD_OFFICE: ${{ needs.plan-engines.outputs.office_engine }}
@@ -1183,7 +1183,7 @@ jobs:
           IN_DIR: ${{ runner.temp }}/in
           OUT_DIR: ${{ runner.temp }}/out
           UPDATE_DELTA_BIN: ${{ runner.temp }}/in/build-update-delta/update-delta
-          OPENCODE_ALLOW_EMPTY_DESKTOP_FEED: ${{ vars.OPENCODE_ALLOW_EMPTY_DESKTOP_FEED }}
+          OPENPLAN_ALLOW_EMPTY_DESKTOP_FEED: ${{ vars.OPENPLAN_ALLOW_EMPTY_DESKTOP_FEED }}
         run: |
           chmod +x "$UPDATE_DELTA_BIN"
           mkdir -p "$OUT_DIR"
@@ -1269,10 +1269,10 @@ jobs:
         run: |
           for t in linux-arm64 linux-x64 darwin-arm64 windows-arm64 windows-x64; do
             case "$t" in linux-*) ext=tar.gz ;; *) ext=zip ;; esac
-            cp "$RUNNER_TEMP/in/build-node-$t/npm/opencode-cli-node-$t-$OPENCODE_VERSION.tgz" "$RUNNER_TEMP/in/build-npm/"
-            cp "$RUNNER_TEMP/in/build-node-$t/archives/opencode2-node-$t.$ext" "$RUNNER_TEMP/in/build-archives/"
+            cp "$RUNNER_TEMP/in/build-node-$t/npm/openplan-cli-node-$t-$OPENPLAN_VERSION.tgz" "$RUNNER_TEMP/in/build-npm/"
+            cp "$RUNNER_TEMP/in/build-node-$t/archives/openplan2-node-$t.$ext" "$RUNNER_TEMP/in/build-archives/"
           done
-          cp "$RUNNER_TEMP/in/build-node-linux-x64/npm/opencode-cli-node-$OPENCODE_VERSION.tgz" "$RUNNER_TEMP/in/build-npm/"
+          cp "$RUNNER_TEMP/in/build-node-linux-x64/npm/openplan-cli-node-$OPENPLAN_VERSION.tgz" "$RUNNER_TEMP/in/build-npm/"
       - name: Attest build provenance
         if: needs.plan.outputs.dry_run != 'true'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -1281,7 +1281,7 @@ jobs:
             ${{ runner.temp }}/in/build-npm/*.tgz
             ${{ runner.temp }}/in/sign-macos/*.tgz
             ${{ runner.temp }}/in/sign-windows/*.tgz
-            ${{ runner.temp }}/in/build-archives/opencode*
+            ${{ runner.temp }}/in/build-archives/openplan*
       - name: Publish npm packages
         env:
           GH_TOKEN: ${{ github.token }}
@@ -1379,8 +1379,8 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: 15d29c8639fd3733b1b5486a2acfd968
           CLOUDFLARE_API_TOKEN: ${{ steps.cloudflare-token.outputs.token }}
-          OPENCODE_STAGING_PERCENTAGE: ${{ needs.plan.outputs.staging_percentage }}
-          OPENCODE_ALLOW_EMPTY_DESKTOP_FEED: ${{ vars.OPENCODE_ALLOW_EMPTY_DESKTOP_FEED }}
+          OPENPLAN_STAGING_PERCENTAGE: ${{ needs.plan.outputs.staging_percentage }}
+          OPENPLAN_ALLOW_EMPTY_DESKTOP_FEED: ${{ vars.OPENPLAN_ALLOW_EMPTY_DESKTOP_FEED }}
         run: bash .github/release/publish-desktop.sh --publish "$RUNNER_TEMP/in"
 
   publish-homebrew:
@@ -1478,7 +1478,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          OPENCODE_RELEASE_NOTES: ${{ inputs.release_notes }}
+          OPENPLAN_RELEASE_NOTES: ${{ inputs.release_notes }}
 
   publish-discord:
     needs: [plan, publish-github-release]
@@ -1497,8 +1497,8 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ steps.aws.outputs.aws-access-key-id }}
           AWS_SECRET_ACCESS_KEY: ${{ steps.aws.outputs.aws-secret-access-key }}
           AWS_SESSION_TOKEN: ${{ steps.aws.outputs.aws-session-token }}
-          OPENCODE_RELEASE_NOTES: ${{ inputs.release_notes }}
-        run: bash .github/release/with-secrets.sh DISCORD_WEBHOOK=opencode/release/DISCORD_WEBHOOK -- bash .github/release/publish-discord.sh
+          OPENPLAN_RELEASE_NOTES: ${{ inputs.release_notes }}
+        run: bash .github/release/with-secrets.sh DISCORD_WEBHOOK=openplan/release/DISCORD_WEBHOOK -- bash .github/release/publish-discord.sh
 
   # Brings the release commit back to dev. Pushing to dev is blocked by rulesets, so it opens a PR.
   publish-version-pr:
@@ -1520,7 +1520,7 @@ jobs:
 
   # Emergency kill switch: revokes one or more bad sidecar engine versions on dev or latest without running any builds.
   revoke-engine:
-    if: github.repository == 'anomalyco/opencode' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && inputs.revoke_engine
+    if: github.repository == 'anomalyco/openplan' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && inputs.revoke_engine
     concurrency:
       group: release-engines-${{ startsWith(inputs.revoke_engine, 'latest:') && 'latest' || 'dev' }}
       cancel-in-progress: false
@@ -1540,7 +1540,7 @@ jobs:
           INPUT_VERSION: ${{ inputs.version }}
           INPUT_STAGING_PERCENTAGE: ${{ inputs.staging_percentage }}
           INPUT_RELEASE_NOTES: ${{ inputs.release_notes }}
-          OPENCODE_DRY_RUN: ${{ inputs.dry_run }}
+          OPENPLAN_DRY_RUN: ${{ inputs.dry_run }}
         run: |
           if [ -z "$TRIGGERING_ACTOR" ] || ! (shopt -s nocasematch; [[ "$TRIGGERING_ACTOR" = thdxr || "$TRIGGERING_ACTOR" = Hona || "$TRIGGERING_ACTOR" = rekram1-node ]]); then
             echo "::error::${TRIGGERING_ACTOR:-unknown} is not allowed to revoke sidecar engines" >&2
@@ -1557,11 +1557,11 @@ jobs:
           channel=${BASH_REMATCH[1]}
           kind=${BASH_REMATCH[2]}
           IFS=, read -r -a vers <<< "${BASH_REMATCH[3]}"
-          OPENCODE_CHANNEL="$channel" bash .github/release/engine-feed.sh --revoke "$kind" "${vers[@]}"
+          OPENPLAN_CHANNEL="$channel" bash .github/release/engine-feed.sh --revoke "$kind" "${vers[@]}"
 
   # Emergency kill switch: revokes one or more bad desktop versions on dev or latest without running any builds.
   revoke-desktop:
-    if: github.repository == 'anomalyco/opencode' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && inputs.revoke_desktop
+    if: github.repository == 'anomalyco/openplan' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && inputs.revoke_desktop
     concurrency:
       group: release-desktop-${{ startsWith(inputs.revoke_desktop, 'latest:') && 'latest' || 'dev' }}
       cancel-in-progress: false
@@ -1581,7 +1581,7 @@ jobs:
           INPUT_VERSION: ${{ inputs.version }}
           INPUT_STAGING_PERCENTAGE: ${{ inputs.staging_percentage }}
           INPUT_RELEASE_NOTES: ${{ inputs.release_notes }}
-          OPENCODE_DRY_RUN: ${{ inputs.dry_run }}
+          OPENPLAN_DRY_RUN: ${{ inputs.dry_run }}
         run: |
           if [ -z "$TRIGGERING_ACTOR" ] || ! (shopt -s nocasematch; [[ "$TRIGGERING_ACTOR" = thdxr || "$TRIGGERING_ACTOR" = Hona || "$TRIGGERING_ACTOR" = rekram1-node ]]); then
             echo "::error::${TRIGGERING_ACTOR:-unknown} is not allowed to revoke desktop releases" >&2
@@ -1597,7 +1597,7 @@ jobs:
           fi
           channel=${BASH_REMATCH[1]}
           IFS=, read -r -a vers <<< "${BASH_REMATCH[2]}"
-          OPENCODE_CHANNEL="$channel" OPENCODE_DRY_RUN="$OPENCODE_DRY_RUN" bash .github/release/publish-desktop.sh --revoke "${vers[@]}"
+          OPENPLAN_CHANNEL="$channel" OPENPLAN_DRY_RUN="$OPENPLAN_DRY_RUN" bash .github/release/publish-desktop.sh --revoke "${vers[@]}"
 
   set-staging:
     needs: [plan]
@@ -1615,5 +1615,5 @@ jobs:
       - *checkout-release
       - name: Update desktop staging percentage
         env:
-          OPENCODE_STAGING_PERCENTAGE: ${{ needs.plan.outputs.staging_percentage }}
+          OPENPLAN_STAGING_PERCENTAGE: ${{ needs.plan.outputs.staging_percentage }}
         run: bash .github/release/publish-desktop.sh --set-staging

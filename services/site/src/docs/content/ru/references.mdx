@@ -1,13 +1,13 @@
 ---
 title: "Референсы"
-description: "Дайте OpenCode именованный доступ к локальным каталогам и Git-репозиториям за пределами текущего проекта, а затем прикрепляйте их к промптам."
+description: "Дайте OpenPlan именованный доступ к локальным каталогам и Git-репозиториям за пределами текущего проекта, а затем прикрепляйте их к промптам."
 ---
 
-Референс позволяет OpenCode обращаться к каталогу за пределами текущего проекта по заданному имени. Добавьте его в `opencode.json` или `opencode.jsonc`, а затем при необходимости прикрепите его по псевдониму в клиенте.
+Референс позволяет OpenPlan обращаться к каталогу за пределами текущего проекта по заданному имени. Добавьте его в `openplan.json` или `openplan.jsonc`, а затем при необходимости прикрепите его по псевдониму в клиенте.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
@@ -101,7 +101,7 @@ Read the attached docs reference and summarize api/authentication.md.
 }
 ```
 
-Без `branch` OpenCode переключается на ветку по умолчанию удалённого репозитория и обновляет её. Имена веток могут содержать буквы, цифры, `/`, `_`, `.` и `-`, но не могут начинаться с `-` или содержать `..`.
+Без `branch` OpenPlan переключается на ветку по умолчанию удалённого репозитория и обновляет её. Имена веток могут содержать буквы, цифры, `/`, `_`, `.` и `-`, но не могут начинаться с `-` или содержать `..`.
 
 ```jsonc
 {
@@ -116,22 +116,22 @@ Read the attached docs reference and summarize api/authentication.md.
 
 ## Хранение
 
-OpenCode нормализует каждый удалённый репозиторий и хранит одну рабочую копию на репозиторий и ветку в своём глобальном каталоге данных. Без явной ветки путь имеет такую форму:
+OpenPlan нормализует каждый удалённый репозиторий и хранит одну рабочую копию на репозиторий и ветку в своём глобальном каталоге данных. Без явной ветки путь имеет такую форму:
 
 ```text
-opencode/repos/<host>/<repository-path>
+openplan/repos/<host>/<repository-path>
 ```
 
 В типичной установке Linux `Effect-TS/effect` хранится в:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
+~/.local/share/openplan/repos/github.com/Effect-TS/effect
 ```
 
 Явная ветка добавляет закодированный суффикс `@<branch>`:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect@main
+~/.local/share/openplan/repos/github.com/Effect-TS/effect@main
 ```
 
 ## Обновление
@@ -142,7 +142,7 @@ opencode/repos/<host>/<repository-path>
 Prompt admitted → refresh check starts in background → agent continues
 ```
 
-Рабочую копию можно обновить, если с последней попытки прошло не менее 24 часов или если попыток ещё не было. При обновлении OpenCode загружает изменения и приводит копию к состоянию указанной ветки или ветки по умолчанию удалённого репозитория.
+Рабочую копию можно обновить, если с последней попытки прошло не менее 24 часов или если попыток ещё не было. При обновлении OpenPlan загружает изменения и приводит копию к состоянию указанной ветки или ветки по умолчанию удалённого репозитория.
 
 ```text
 Last attempt: 25 hours ago → eligible

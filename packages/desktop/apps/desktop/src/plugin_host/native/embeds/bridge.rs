@@ -10,9 +10,9 @@ use std::time::Duration;
 #[cfg(not(target_arch = "wasm32"))]
 use base64::Engine as _;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_plugin_runtime::js::json_to_data;
-use opencode_plugin_runtime::js::{Completer, Data, HostCtx, JsResult, Val};
-use opencode_plugin_spec::ColorSpec;
+use openplan_plugin_runtime::js::json_to_data;
+use openplan_plugin_runtime::js::{Completer, Data, HostCtx, JsResult, Val};
+use openplan_plugin_spec::ColorSpec;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::time::Instant;
 
@@ -48,7 +48,7 @@ const MAX_CAPTURE_SIDE: u32 = 8192;
 /// Maximum decoded RGBA byte footprint for a captured screenshot (64 MiB).
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_CAPTURE_PIXEL_BYTES: usize = 64 * 1024 * 1024;
-/// Polling cadence for draining `window.opencode.postMessage` when a plugin listens to `Embeds.Message`.
+/// Polling cadence for draining `window.openplan.postMessage` when a plugin listens to `Embeds.Message`.
 #[cfg(not(target_arch = "wasm32"))]
 const MSG_POLL_INTERVAL: Duration = Duration::from_millis(100);
 
@@ -56,10 +56,10 @@ const MSG_POLL_INTERVAL: Duration = Duration::from_millis(100);
 pub(super) fn resolve_bg_color(spec: ColorSpec, dark: bool) -> rune::Color {
     match spec {
         ColorSpec::Token(tok) => {
-            opencode_plugin_runtime::theme::palette(tok.as_str(), dark)
-                .unwrap_or_else(|| opencode_ui::palette::pal(dark).bg_base)
+            openplan_plugin_runtime::theme::palette(tok.as_str(), dark)
+                .unwrap_or_else(|| openplan_ui::palette::pal(dark).bg_base)
         }
-        ColorSpec::Rgba(rgba) => opencode_plugin_runtime::theme::srgb_rgba8(rgba),
+        ColorSpec::Rgba(rgba) => openplan_plugin_runtime::theme::srgb_rgba8(rgba),
     }
 }
 
@@ -72,12 +72,12 @@ fn eval_fire_and_forget(host: &mut dyn EmbedsHost, tab_id: u64, expr: String) {
     host.send_cdp(tab_id, "Runtime.evaluate", params).ok();
 }
 
-/// Injects or updates a scoped `<style data-opencode-embed-css="...">` tag inside embed tab `tab_id`.
+/// Injects or updates a scoped `<style data-openplan-embed-css="...">` tag inside embed tab `tab_id`.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn dispatch_insert_css(host: &mut dyn EmbedsHost, tab_id: u64, css_key: &str, css: &str) {
     const PREFIX: &[u8] = b"(() => {            const k = ";
     const MID: &[u8] = b";            const css = ";
-    const SUFFIX: &[u8] = b";            let el = null;            for (const n of document.querySelectorAll('style[data-opencode-embed-css]')) {                if (n.getAttribute('data-opencode-embed-css') === k) { el = n; break; }            }            if (!el) {                el = document.createElement('style');                el.setAttribute('data-opencode-embed-css', k);                (document.head || document.documentElement).appendChild(el);            }            el.textContent = css;            return true;        })()";
+    const SUFFIX: &[u8] = b";            let el = null;            for (const n of document.querySelectorAll('style[data-openplan-embed-css]')) {                if (n.getAttribute('data-openplan-embed-css') === k) { el = n; break; }            }            if (!el) {                el = document.createElement('style');                el.setAttribute('data-openplan-embed-css', k);                (document.head || document.documentElement).appendChild(el);            }            el.textContent = css;            return true;        })()";
     let mut buf = Vec::with_capacity(
         PREFIX.len() + MID.len() + SUFFIX.len() + css_key.len() + css.len() + 16,
     );
@@ -94,11 +94,11 @@ pub(super) fn dispatch_insert_css(host: &mut dyn EmbedsHost, tab_id: u64, css_ke
     eval_fire_and_forget(host, tab_id, expr);
 }
 
-/// Removes a previously injected `<style data-opencode-embed-css="...">` tag from embed tab `tab_id`.
+/// Removes a previously injected `<style data-openplan-embed-css="...">` tag from embed tab `tab_id`.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn dispatch_remove_css(host: &mut dyn EmbedsHost, tab_id: u64, css_key: &str) {
     const PREFIX: &[u8] = b"(() => {            const k = ";
-    const SUFFIX: &[u8] = b";            for (const n of document.querySelectorAll('style[data-opencode-embed-css]')) {                if (n.getAttribute('data-opencode-embed-css') === k) n.remove();            }            return true;        })()";
+    const SUFFIX: &[u8] = b";            for (const n of document.querySelectorAll('style[data-openplan-embed-css]')) {                if (n.getAttribute('data-openplan-embed-css') === k) n.remove();            }            return true;        })()";
     let mut buf = Vec::with_capacity(PREFIX.len() + SUFFIX.len() + css_key.len() + 8);
     buf.extend_from_slice(PREFIX);
     if serde_json::to_writer(&mut buf, css_key).is_err() {
@@ -126,11 +126,11 @@ pub(super) fn dispatch_background_color(host: &mut dyn EmbedsHost, tab_id: u64, 
     eval_fire_and_forget(host, tab_id, expr);
 }
 
-/// Dispatches an `opencode:message` CustomEvent with JSON `detail` into embed tab `tab_id`.
+/// Dispatches an `openplan:message` CustomEvent with JSON `detail` into embed tab `tab_id`.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn dispatch_post_message(host: &mut dyn EmbedsHost, tab_id: u64, payload_json: &str) {
     let expr = format!(
-        "(() => {{            const detail = {payload_json};            window.dispatchEvent(new CustomEvent('opencode:message', {{ detail }}));            return true;        }})()"
+        "(() => {{            const detail = {payload_json};            window.dispatchEvent(new CustomEvent('openplan:message', {{ detail }}));            return true;        }})()"
     );
     eval_fire_and_forget(host, tab_id, expr);
 }
@@ -171,10 +171,10 @@ pub(super) fn sync_ready_embed(host: &mut dyn EmbedsHost, embed_id: &str) {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-const BRIDGE_INSTALL_JS: &str = "(() => {    if (!window.__opencodeBridge) {        const q = [];        let bytes = 0;        const MAX_TOTAL = 1048576;        const post = (p) => {            try {                const s = JSON.stringify(p);                if (typeof s !== 'string' || s.length > MAX_TOTAL) return;                while ((q.length >= 64 || bytes + s.length > MAX_TOTAL) && q.length > 0) {                    bytes -= q.shift().length;                }                q.push(s);                bytes += s.length;            } catch (_) {}        };        const drain = () => {            const out = q.splice(0, 64);            bytes = 0;            for (const s of q) bytes += s.length;            return out;        };        window.__opencodeBridge = { q, post, drain };        window.opencode = Object.assign(window.opencode || {}, { postMessage: post });        window.addEventListener('opencode:send', (e) => post(e.detail));    }    return true;})()";
+const BRIDGE_INSTALL_JS: &str = "(() => {    if (!window.__openplanBridge) {        const q = [];        let bytes = 0;        const MAX_TOTAL = 1048576;        const post = (p) => {            try {                const s = JSON.stringify(p);                if (typeof s !== 'string' || s.length > MAX_TOTAL) return;                while ((q.length >= 64 || bytes + s.length > MAX_TOTAL) && q.length > 0) {                    bytes -= q.shift().length;                }                q.push(s);                bytes += s.length;            } catch (_) {}        };        const drain = () => {            const out = q.splice(0, 64);            bytes = 0;            for (const s of q) bytes += s.length;            return out;        };        window.__openplanBridge = { q, post, drain };        window.openplan = Object.assign(window.openplan || {}, { postMessage: post });        window.addEventListener('openplan:send', (e) => post(e.detail));    }    return true;})()";
 
 #[cfg(not(target_arch = "wasm32"))]
-const BRIDGE_DRAIN_JS: &str = "(() => {    if (!window.__opencodeBridge) {        const q = [];        let bytes = 0;        const MAX_TOTAL = 1048576;        const post = (p) => {            try {                const s = JSON.stringify(p);                if (typeof s !== 'string' || s.length > MAX_TOTAL) return;                while ((q.length >= 64 || bytes + s.length > MAX_TOTAL) && q.length > 0) {                    bytes -= q.shift().length;                }                q.push(s);                bytes += s.length;            } catch (_) {}        };        const drain = () => {            const out = q.splice(0, 64);            bytes = 0;            for (const s of q) bytes += s.length;            return out;        };        window.__opencodeBridge = { q, post, drain };        window.opencode = Object.assign(window.opencode || {}, { postMessage: post });        window.addEventListener('opencode:send', (e) => post(e.detail));        return [];    }    return window.__opencodeBridge.drain ? window.__opencodeBridge.drain() : window.__opencodeBridge.q.splice(0, 64);})()";
+const BRIDGE_DRAIN_JS: &str = "(() => {    if (!window.__openplanBridge) {        const q = [];        let bytes = 0;        const MAX_TOTAL = 1048576;        const post = (p) => {            try {                const s = JSON.stringify(p);                if (typeof s !== 'string' || s.length > MAX_TOTAL) return;                while ((q.length >= 64 || bytes + s.length > MAX_TOTAL) && q.length > 0) {                    bytes -= q.shift().length;                }                q.push(s);                bytes += s.length;            } catch (_) {}        };        const drain = () => {            const out = q.splice(0, 64);            bytes = 0;            for (const s of q) bytes += s.length;            return out;        };        window.__openplanBridge = { q, post, drain };        window.openplan = Object.assign(window.openplan || {}, { postMessage: post });        window.addEventListener('openplan:send', (e) => post(e.detail));        return [];    }    return window.__openplanBridge.drain ? window.__openplanBridge.drain() : window.__openplanBridge.q.splice(0, 64);})()";
 
 /// Polls the in-page message bridge ONLY for mounted `Ready` embeds whose owning plugin VM has
 /// subscribed to `Embeds.Message`. Zero timers or CDP traffic when unused.
@@ -338,7 +338,7 @@ pub(super) fn wrap_message_signal(
     raw_msg_sig: Val,
     on_msg_delta: Val,
 ) -> JsResult<Val> {
-    opencode_plugin_runtime::chunk::eval_call(
+    openplan_plugin_runtime::chunk::eval_call(
         ctx,
         "=Embeds.Message",
         EMBED_MESSAGE_PROXY_JS,
@@ -476,7 +476,7 @@ pub(super) fn finish_capture(
     let plugin_id = plugin_id.to_string();
     let deliver = host.deliverer();
     let mut done = CaptureCompleter(Some(done));
-    opencode_plugin_runtime::tasks::run(move || {
+    openplan_plugin_runtime::tasks::run(move || {
         let Ok(bytes) = base64::engine::general_purpose::STANDARD.decode(b64.as_bytes()) else {
             return;
         };

@@ -1,9 +1,9 @@
 //! Opening, closing and picking in the command/file/session palette: the mode toggles, the
 //! search field's keys, and the thin non-generic row callbacks `view.rs` binds.
 
-use opencode_kit::servers::ServerKey;
-use opencode_search::file_rank::parse_path_and_line;
-use opencode_ui::keymap::Bind;
+use openplan_kit::servers::ServerKey;
+use openplan_search::file_rank::parse_path_and_line;
+use openplan_ui::keymap::Bind;
 use rune::{Key, KeyEvent, Phase, PointerEvent, TextEdit, Tx};
 
 use crate::{
@@ -316,7 +316,7 @@ pub fn nav(host: &mut dyn SwitcherHost, ev: &KeyEvent, tx: &mut Tx) -> bool {
 /// The message to open session `id` at from palette full-text results for `query`.
 fn found_message(host: &dyn SwitcherHost, id: &str, query: &str) -> Option<String> {
     let q = query.trim();
-    let fold = opencode_search::SearchFold::for_query(q);
+    let fold = openplan_search::SearchFold::for_query(q);
     let rows = host.palette_fulltext_rows();
     let row = rows.iter().find(|r| r.session == id)?;
     let titled = host.session(id).is_some_and(|s| fold.fold(&title_of(s)).contains(&fold.fold(q)));

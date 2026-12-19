@@ -17,7 +17,7 @@ description: "把 V1 插件的工具和钩子移植到 V2 插件 API。"
 // V1
 {
   "plugin": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     ["./plugin/local.ts", { "enabled": true }]
   ]
 }
@@ -25,7 +25,7 @@ description: "把 V1 插件的工具和钩子移植到 V2 插件 API。"
 // V2
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugin/local",
       "options": { "enabled": true }
@@ -34,14 +34,14 @@ description: "把 V1 插件的工具和钩子移植到 V2 插件 API。"
 }
 ```
 
-V2 会同时从 `.opencode/plugin/` 和 `.opencode/plugins/` 中发现本地插件；V2 的文件请放在 `.opencode/plugins/` 中。配置的本地路径必须指向目录。对于上面的示例，请把移植后的实现移到 `./plugin/local/index.ts`；如果配置的是 `./plugin/local.ts` 文件，它会被跳过，并在日志中给出警告。移动插件时，请把它依赖的辅助模块一并放在旁边。本地插件和包插件使用相同的实现 API。
+V2 会同时从 `.openplan/plugin/` 和 `.openplan/plugins/` 中发现本地插件；V2 的文件请放在 `.openplan/plugins/` 中。配置的本地路径必须指向目录。对于上面的示例，请把移植后的实现移到 `./plugin/local/index.ts`；如果配置的是 `./plugin/local.ts` 文件，它会被跳过，并在日志中给出警告。移动插件时，请把它依赖的辅助模块一并放在旁边。本地插件和包插件使用相同的实现 API。
 
 ## 替换入口
 
 修改包的导入路径，用 `Plugin.define` 替换导出的插件函数，并将初始化逻辑移到 `setup` 中。
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
   await client.app.log({
@@ -55,7 +55,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -66,11 +66,11 @@ export default Plugin.define({
 })
 ```
 
-每个 V2 插件都需要一个稳定的 `id`。插件存储按这个 ID 隔离，状态信息和诊断信息中也用它来标识插件。已发布的插件应依赖与目标 OpenCode 版本兼容的 `@opencode/plugin` 版本。
+每个 V2 插件都需要一个稳定的 `id`。插件存储按这个 ID 隔离，状态信息和诊断信息中也用它来标识插件。已发布的插件应依赖与目标 OpenPlan 版本兼容的 `@openplan/plugin` 版本。
 
 ## 迁移上下文
 
-V2 的上下文既是一个 OpenCode 客户端，也是插件 API。大多数操作按领域分组，而不是集中在单独的 `client` 属性上。
+V2 的上下文既是一个 OpenPlan 客户端，也是插件 API。大多数操作按领域分组，而不是集中在单独的 `client` 属性上。
 
 | V1                         | V2                                                            |
 | -------------------------- | ------------------------------------------------------------- |
@@ -89,7 +89,7 @@ V2 的上下文既是一个 OpenCode 客户端，也是插件 API。大多数操
 
 ### 迁移 catalog 领域
 
-早期版本的插件通过 `ctx.catalog` 发布提供商和模型。现在 OpenCode 将 `ctx.provider` 和 `ctx.model` 作为两个独立的领域提供，因此调用 `ctx.catalog.transform` 的插件将无法加载。
+早期版本的插件通过 `ctx.catalog` 发布提供商和模型。现在 OpenPlan 将 `ctx.provider` 和 `ctx.model` 作为两个独立的领域提供，因此调用 `ctx.catalog.transform` 的插件将无法加载。
 
 | 旧版目录 API | 当前对应的 API |
 | --- | --- |
@@ -116,7 +116,7 @@ await ctx.provider.transform((editor) => {
 V1 通过字符串键返回钩子；V2 则在负责该操作的领域上分别注册每个钩子。回调接收一个可修改的事件对象，而不再是分开的 `input` 和 `output` 对象。
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const GuardPlugin: Plugin = async () => ({
   "tool.execute.before": async (input, output) => {
@@ -131,7 +131,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -186,7 +186,7 @@ export default Plugin.define({
 V2 将提示词接收、模型可见的上下文、语义化的模型选项和原生 HTTP 分成了不同的层。请选择能满足插件需求、范围最小的那一层。
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const RequestPlugin: Plugin = async () => ({
   "chat.params": async (_input, output) => {
@@ -203,7 +203,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -228,7 +228,7 @@ export default Plugin.define({
 V1 返回一个用旧版 `tool()` 辅助函数构建的 `tool` 映射。V2 则通过同步的 `ctx.tool.transform` 编辑器注册工具定义。工具的 schema 使用 JSON Schema，执行结果返回结构化内容。
 
 ```ts title="V1"
-import { tool } from "@opencode-ai/plugin"
+import { tool } from "@openplan-ai/plugin"
 
 export const ToolsPlugin = async () => ({
   tool: {
@@ -244,7 +244,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -291,7 +291,7 @@ await ctx.model.transform((editor) => {
 V1 的 `event` 回调变成了对公开服务器事件流的异步订阅。请在 `setup` 返回的清理函数中中止该订阅。
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -326,7 +326,7 @@ const settings = await ctx.storage.get("settings")
 一个包可以在过渡期内通过同一个默认导出同时提供两种实现：V1 调用 `server()`，V2 调用 `setup()`。两套 API 仍然相互独立，这种写法不会自动转换钩子。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -347,7 +347,7 @@ export default {
 }
 ```
 
-OpenCode `1.18.29` 及更高版本支持 V1 对象形式的入口。如果你需要支持更早的 V1 版本，请使用不同的包版本或入口，并测试你声称支持的最旧版本。支持周期结束后，请移除 V1 实现。
+OpenPlan `1.18.29` 及更高版本支持 V1 对象形式的入口。如果你需要支持更早的 V1 版本，请使用不同的包版本或入口，并测试你声称支持的最旧版本。支持周期结束后，请移除 V1 实现。
 
 ## 验证移植后的插件
 

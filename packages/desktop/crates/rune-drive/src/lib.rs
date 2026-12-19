@@ -1,8 +1,8 @@
-//! OpenCode Drive's simulation frontend endpoint for a Rune app.
+//! OpenPlan Drive's simulation frontend endpoint for a Rune app.
 //!
-//! With `OPENCODE_DRIVE` set, OpenCode's frontends serve the simulation protocol
-//! (`packages/protocol/src/simulation.ts` and its surface modules in `anomalyco/opencode`) on the drive manifest's UI
-//! endpoint, so OpenCode Drive can type, press, click and read them. This crate does that for any
+//! With `OPENPLAN_DRIVE` set, OpenPlan's frontends serve the simulation protocol
+//! (`packages/protocol/src/simulation.ts` and its surface modules in `anomalyco/openplan`) on the drive manifest's UI
+//! endpoint, so OpenPlan Drive can type, press, click and read them. This crate does that for any
 //! [`rune::Runtime`]: it runs the runtime headless on the wall clock, feeds requests into Rune's
 //! input routing, answers `ui.state` and `ui.snapshot` from the element tree, and `ui.captureImage`
 //! with the runtime's pixels, rendered offscreen.

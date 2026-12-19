@@ -120,7 +120,7 @@ export const dict = {
 
   "dialog.usageExceeded.freeTier.title": "Limite gratuite atteinte",
   "dialog.usageExceeded.freeTier.description":
-    "Abonnez-vous à OpenCode Go pour 10 $ US par mois et accédez de manière fiable aux meilleurs modèles à code source ouvert.",
+    "Abonnez-vous à OpenPlan Go pour 10 $ US par mois et accédez de manière fiable aux meilleurs modèles à code source ouvert.",
   "dialog.usageExceeded.freeTier.actionLabel": "S'abonner",
 
   "ui.sessionTurn.status.delegating": "Délégation du travail",
@@ -305,9 +305,9 @@ export const dict = {
     "Budget du modèle atteint · ce modèle est en pause jusqu’à la réinitialisation",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Utiliser un modèle gratuit",
   "ui.sessionTurn.budgetLimit.switchModel": "Changer de modèle",
-  "ui.sessionTurn.goLimit.title": "Vous avez atteint votre limite d’utilisation d’OpenCode Go.",
+  "ui.sessionTurn.goLimit.title": "Vous avez atteint votre limite d’utilisation d’OpenPlan Go.",
   "ui.sessionTurn.goLimit.lineReset":
-    "Vous avez atteint votre limite d’utilisation d’OpenCode Go. Elle sera réinitialisée à {{time}}.",
+    "Vous avez atteint votre limite d’utilisation d’OpenPlan Go. Elle sera réinitialisée à {{time}}.",
   "ui.sessionTurn.goLimit.titleWindow": "Vous avez atteint votre limite d’utilisation d’{{product}} ({{window}}).",
   "ui.sessionTurn.goLimit.lineWindowReset": "Vous avez atteint votre limite d’utilisation d’{{product}} ({{window}}). Elle se réinitialise à {{time}}.",
   "ui.sessionTurn.goLimit.window.fiveHour": "sur 5 heures",
@@ -324,7 +324,7 @@ export const dict = {
   "ui.sessionTurn.goAccess.paused": "{{product}} est en pause jusqu’au {{date}}.",
   "ui.sessionTurn.goAccess.pausedUndated": "{{product}} est en pause.",
   "ui.sessionTurn.goAction.addBalance": "Ajouter du solde",
-  "ui.sessionTurn.goBalance.goTitle": "Limite OpenCode Go épuisée.",
+  "ui.sessionTurn.goBalance.goTitle": "Limite OpenPlan Go épuisée.",
   "ui.sessionTurn.goBalance.empty": "Votre solde est épuisé.",
   "ui.sessionTurn.goBalance.title": "Votre solde est vide.",
   "ui.sessionTurn.goBalance.ownerOrAdmin": "Un propriétaire ou un administrateur peut ajouter du solde.",

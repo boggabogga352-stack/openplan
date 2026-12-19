@@ -52,7 +52,7 @@ const opentuiSolid = exports("solid", {
   Portal,
   RendererContext: solid.createContext(),
   extend() {
-    throw new Error("extend is not supported by opencode-native's JS host")
+    throw new Error("extend is not supported by openplan-native's JS host")
   },
 })
 
@@ -91,9 +91,9 @@ export const modules: Record<string, Record<string, unknown>> = {
     InputRenderable,
     isRenderable: (value: unknown) => value instanceof render.VNode,
   }),
-  "@opencode/plugin/tui": plugin,
-  "@opencode/plugin/rpc": { Rpc },
-  "@opencode/plugin/effect": {
+  "@openplan/plugin/tui": plugin,
+  "@openplan/plugin/rpc": { Rpc },
+  "@openplan/plugin/effect": {
     Rpc,
     ...Object.fromEntries(
       [

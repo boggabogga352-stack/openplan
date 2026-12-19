@@ -17,11 +17,11 @@ use std::any::Any;
 use std::cell::Cell;
 use std::rc::Rc;
 
-use opencode_kit::client::Server as ClientServer;
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_kit::servers::link::Link;
-use opencode_plugin_runtime::server_sources::ServerRec;
+use openplan_kit::client::Server as ClientServer;
+use openplan_kit::model::Project;
+use openplan_kit::servers::ServerKey;
+use openplan_kit::servers::link::Link;
+use openplan_plugin_runtime::server_sources::ServerRec;
 use rune::{Tracked, Tx, Waker};
 use serde_json::Value;
 
@@ -57,7 +57,7 @@ pub(super) fn server_env() -> ServerEnv {
         bump_plugins: crate::plugin_host::bump,
         storage_text: crate::storage::text,
         save_server_list: |list| {
-            crate::storage::update("opencode.global.dat", "server", |m| {
+            crate::storage::update("openplan.global.dat", "server", |m| {
                 m.insert("list".into(), Value::Array(list));
             });
         },
@@ -76,7 +76,7 @@ pub(super) fn server_env() -> ServerEnv {
 }
 
 #[inline]
-fn slot_cell<T: 'static>(s: &App, id: &'static opencode_kernel::Slot<T>) -> CellVer {
+fn slot_cell<T: 'static>(s: &App, id: &'static openplan_kernel::Slot<T>) -> CellVer {
     (s.kernel.slots.cell_id(id), s.kernel.slots.version(id))
 }
 
@@ -189,7 +189,7 @@ impl ServerRuntimeHost for App {
     fn offer_removed_server_undo(&mut self, server: Server, index: usize) {
         crate::undo::offer(
             self,
-            opencode_i18n::t!("rune.undo.serverRemoved"),
+            openplan_i18n::t!("rune.undo.serverRemoved"),
             crate::undo::Undoable::Server { server, index },
         );
     }

@@ -1,17 +1,17 @@
 //! Manual unread is local to a client and scoped to the server and root session. The server's
 //! viewed watermark cannot go backwards (`shell/notifications/notification.tsx`). Windows share
-//! the set; SQLite saves it through the existing state writer and `opencode.global.dat` is part
+//! the set; SQLite saves it through the existing state writer and `openplan.global.dat` is part
 //! of the in-memory boot packet, so first-frame context menus hydrate without waiting on stage B.
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
-use opencode_kit::json::__serde::de::Deserialize;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::json::__serde::de::Deserialize;
+use openplan_kit::servers::ServerKey;
 
 use crate::host::SessionMenuHost;
 
-pub const NAMESPACE: &str = "opencode.global.dat";
+pub const NAMESPACE: &str = "openplan.global.dat";
 pub const KEY: &str = "notification.manual-unread";
 
 type Marks = BTreeMap<String, BTreeSet<String>>;

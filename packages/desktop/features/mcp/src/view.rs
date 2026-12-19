@@ -5,15 +5,15 @@
 
 use std::borrow::Cow;
 
-use opencode_kit::integration::{McpServer, McpStatus};
-use opencode_kit::servers::ServerKey;
-use opencode_ui::dialog::{self as dlg, DialogSize};
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::scroller::{Bar, scroller};
-use opencode_ui::style::UI;
+use openplan_kit::integration::{McpServer, McpStatus};
+use openplan_kit::servers::ServerKey;
+use openplan_ui::dialog::{self as dlg, DialogSize};
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::scroller::{Bar, scroller};
+use openplan_ui::style::UI;
 use rune::{Color, Cx, El, Key, KeyEvent, TextStyle, Transition, Tx, col, row, spacer, text};
 use rune_kit::{ButtonVariant, Switch};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use crate::ui::{self, BODY, LABEL, TITLE, button, status_dot};
 use crate::{Detail, Dialog, McpHost};
@@ -104,7 +104,7 @@ pub fn dialog<H: McpHost + 'static>(s: &H, p: &Pal, win: [f32; 2], hover_none: b
         _ => list(s, p, open, win[0] < 640.0 || hover_none),
     };
     let size = DialogSize::Large;
-    let card = dlg::compact_list_surface(p, "mcp-dialog", opencode_i18n::t!("dialog.mcp.title"))
+    let card = dlg::compact_list_surface(p, "mcp-dialog", openplan_i18n::t!("dialog.mcp.title"))
         .w(size.width(win[0]))
         .max_h(size.height(win[1]))
         .child(body)
@@ -113,7 +113,7 @@ pub fn dialog<H: McpHost + 'static>(s: &H, p: &Pal, win: [f32; 2], hover_none: b
 }
 
 fn list<H: McpHost + 'static>(s: &H, p: &Pal, open: &Dialog, tall: bool) -> El {
-    let placeholder = opencode_i18n::t!("dialog.mcp.search.placeholder");
+    let placeholder = openplan_i18n::t!("dialog.mcp.search.placeholder");
     let search_input = dlg::compact_search_field_colored(&open.search, p, "mcp-search", placeholder, p.faint)
         .label_static(placeholder)
         .on_edit_opt(|s: &mut H| s.mcp_mut().search_mut())
@@ -150,13 +150,13 @@ fn trailing_on<H: McpHost + 'static>(s: &H, p: &Pal, server: &ServerKey, dir: &s
     let busy = s.mcp().is_busy_on(server, dir, &m.name);
     let view_error = matches!(m.status, McpStatus::Failed(_)).then(|| {
         let (srv, name, dir2) = (server.clone(), m.name.clone(), dir.to_owned());
-        action_shell(p, "mcp-view-error", opencode_i18n::t!("dialog.mcp.error.view"), &opencode_i18n::t!("dialog.mcp.error.viewLabel", name = m.name), false)
+        action_shell(p, "mcp-view-error", openplan_i18n::t!("dialog.mcp.error.view"), &openplan_i18n::t!("dialog.mcp.error.viewLabel", name = m.name), false)
             .on_press(move |s: &mut H, tx: &mut Tx| crate::open_error_from_row(s, &srv, &dir2, &name, tx))
     });
     let (srv, dir, name) = (server.clone(), dir.to_owned(), m.name.clone());
     if matches!(m.status, McpStatus::NeedsAuth(_)) && m.integration.is_some() {
-        let label = if busy { opencode_i18n::t!("dialog.mcp.signingIn") } else { opencode_i18n::t!("dialog.mcp.signIn") };
-        let mut sign_in_btn = action_shell(p, "mcp-sign-in", label, &opencode_i18n::t!("dialog.mcp.signIn.open", name = m.name), busy);
+        let label = if busy { openplan_i18n::t!("dialog.mcp.signingIn") } else { openplan_i18n::t!("dialog.mcp.signIn") };
+        let mut sign_in_btn = action_shell(p, "mcp-sign-in", label, &openplan_i18n::t!("dialog.mcp.signIn.open", name = m.name), busy);
         if !busy {
             sign_in_btn = sign_in_btn.on_press(move |s: &mut H, tx: &mut Tx| crate::toggle_from_ui(s, &srv, &dir, &name, true, tx));
         }
@@ -183,21 +183,21 @@ fn detail<H: McpHost + 'static>(s: &H, p: &Pal, server: &ServerKey, dir: &str, n
     let busy = crate::detail_busy(s, server, dir, name);
     let back = dlg::dialog_back_button(p, "mcp-back").on_press(|s: &mut H, tx: &mut Tx| crate::close_detail_from_ui(s, tx));
     let close = dlg::dialog_close_button(p, "mcp-close").mt(-2.0).mr(-2.0).on_press(|s: &mut H, tx: &mut Tx| { crate::close_dialog(s, tx); tx.animated(); });
-    let details = opencode_i18n::t!("dialog.mcp.error.details", name = name, error = error);
+    let details = openplan_i18n::t!("dialog.mcp.error.details", name = name, error = error);
     let (s1, d1, n1, s2, d2, n2) = (server.clone(), dir.to_owned(), name.to_owned(), server.clone(), dir.to_owned(), name.to_owned());
     let error_text = error.to_owned();
     let copy_btn = button(
-        if copied { opencode_i18n::t!("common.copied") } else { opencode_i18n::t!("dialog.mcp.error.copy") },
+        if copied { openplan_i18n::t!("common.copied") } else { openplan_i18n::t!("dialog.mcp.error.copy") },
         ButtonVariant::GhostMuted,
     )
     .icon(if copied { &ic::CHECK } else { &ic::COPY })
     .on_press(move |s: &mut H, tx: &mut Tx| crate::copy_error(s, &details, error_text.clone(), tx))
     .build(&kit(p));
-    let disable_btn = button(opencode_i18n::t!("dialog.mcp.error.disable"), ButtonVariant::Ghost)
+    let disable_btn = button(openplan_i18n::t!("dialog.mcp.error.disable"), ButtonVariant::Ghost)
         .disabled(busy)
         .on_press(move |s: &mut H, tx: &mut Tx| crate::toggle_from_ui(s, &s1, &d1, &n1, false, tx))
         .build(&kit(p));
-    let retry_btn = button(opencode_i18n::t!("common.retry"), ButtonVariant::Neutral)
+    let retry_btn = button(openplan_i18n::t!("common.retry"), ButtonVariant::Neutral)
         .disabled(busy)
         .on_press(move |s: &mut H, tx: &mut Tx| crate::toggle_from_ui(s, &s2, &d2, &n2, true, tx))
         .build(&kit(p));
@@ -232,7 +232,7 @@ fn build_list_results(p: &Pal, total_servers: usize, rows: Vec<El>) -> El {
     // `search-list.tsx:335-380`, `search-list.css:105-108, 180-189`: empty hides results padding;
     // populated rows use `.command-palette-compact` (`padding: 0 6px 6px`, `gap: 2px`).
     if rows.is_empty() {
-        let words = if total_servers > 0 { opencode_i18n::t!("dialog.mcp.search.empty") } else { opencode_i18n::t!("dialog.mcp.empty") };
+        let words = if total_servers > 0 { openplan_i18n::t!("dialog.mcp.search.empty") } else { openplan_i18n::t!("dialog.mcp.empty") };
         return row().key("mcp-empty").w_full().min_h(dlg::COMPACT_EMPTY_H).center().child(text(words).font(UI).color(p.muted));
     }
     dlg::compact_results_col("mcp-results").children(rows)
@@ -291,7 +291,7 @@ fn build_detail_layout<H: 'static>(p: &Pal, name: &str, error: &str, buttons: De
                 .shrink()
                 .gap(4.0)
                 .child(row().gap(8.0).center_y().child(buttons.back).child(text(name.to_owned()).font(TITLE).color(p.text).wrap_anywhere().grow(1.0).shrink()))
-                .child(text(opencode_i18n::t!("dialog.mcp.error.status")).font(BODY).color(p.muted)),
+                .child(text(openplan_i18n::t!("dialog.mcp.error.status")).font(BODY).color(p.muted)),
         )
         .child(buttons.close);
     let actions = row()

@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use opencode_kit::model::{self, Inbox, Message, Part, Transcript};
+use openplan_kit::model::{self, Inbox, Message, Part, Transcript};
 use rune::{El, KeyboardDismissMode, ScrollSpec, col, el, row, text};
 
 use super::{
@@ -103,8 +103,8 @@ pub(super) fn timeline_stack_base(
         // when `scope_memory` has no prior remembered focus in the region.
         // On `wasm32` keep `tab_index(-1)` so Tab skips it for pointer users while F6 and browse
         // mode still reach it; `focus_inset` paints only under keyboard focus modality.
-        let fallback = opencode_i18n::t!("settings.timeline.title");
-        let untitled = opencode_i18n::t!("rune.session.untitled");
+        let fallback = openplan_i18n::t!("settings.timeline.title");
+        let untitled = openplan_i18n::t!("rune.session.untitled");
         let base = match title.map(str::trim).filter(|t| !t.is_empty() && *t != untitled) {
             Some(title) => base.label(format!("{title} \u{2014} {fallback}")),
             None => base.label_static(fallback),
@@ -182,7 +182,7 @@ pub(super) fn partial_output_card(p: &Pal, preview: El, copy_btn: El) -> El {
         .gap(4.0)
         .fill(p.bg_base)
         .child(
-            text(opencode_i18n::t!("plugin.file.view.preview"))
+            text(openplan_i18n::t!("plugin.file.view.preview"))
                 .font(crate::style::UI_MED)
                 .color(p.text),
         )
@@ -200,7 +200,7 @@ pub(super) fn loading_retry_face(p: &Pal) -> El {
         .key("loading-retry")
         .role("button")
         .focusable(true)
-        .label_static(opencode_i18n::t!("common.retry"))
+        .label_static(openplan_i18n::t!("common.retry"))
         .px(8.0)
         .min_h(28.0)
         .center()
@@ -208,7 +208,7 @@ pub(super) fn loading_retry_face(p: &Pal) -> El {
         .hover(p.hover)
         .fill(p.layer2)
         .child(
-            text(opencode_i18n::t!("common.retry"))
+            text(openplan_i18n::t!("common.retry"))
                 .font(UI)
                 .color(p.text),
         )
@@ -267,7 +267,7 @@ pub(super) fn timeline_viewport_shell(
         })
         // It scrolls with the keys once a click focuses it but is no Tab stop, as Desktop's
         // `ScrollView` (`tabIndex={-1}` and its own `onKeyDown`, `scroll-view.tsx`,
-        // opencode#65758), with no ring: the rows inside show focus (opencode#65690).
+        // openplan#65758), with no ring: the rows inside show focus (openplan#65690).
         .focusable(true)
         .tab_index(-1)
         .no_focus_ring()

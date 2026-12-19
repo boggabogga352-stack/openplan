@@ -96,7 +96,7 @@ export function staleValue<T>(options: {
 }
 
 function storedRequest(key: string) {
-  return new Request(`https://edge-cache.opencode.internal/${key}`)
+  return new Request(`https://edge-cache.openplan.internal/${key}`)
 }
 
 /** A JSON value this Worker stored at its Cloudflare location (`writeStored`), or undefined. */

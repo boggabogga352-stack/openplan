@@ -9,7 +9,7 @@ import type { RichText } from "~/lib/markdown"
  * the download section, on every page, doesn't take the home page copy with it.
  */
 export function homeFaq(t: Translate, route: (path: string) => string) {
-  const docs = (path: string) => `https://opencode.ai${docsUrl(path)}`
+  const docs = (path: string) => `https://openplan.ai${docsUrl(path)}`
   return {
     title: t("common.faq"),
     items: [
@@ -34,7 +34,7 @@ export function homeFaq(t: Translate, route: (path: string) => string) {
             t("home.faq.a3.providers"),
             t("home.faq.a3.models.after"),
           ]),
-          { local: docs("/models/#local"), models: "https://opencode.ai/console/models" },
+          { local: docs("/models/#local"), models: "https://openplan.ai/console/models" },
         ),
       },
       {

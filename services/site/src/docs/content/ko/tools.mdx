@@ -1,9 +1,9 @@
 ---
 title: "도구"
-description: "OpenCode의 내장 도구는 파일을 읽고 편집하고, 셸 명령을 실행하고, 웹페이지를 가져오고 웹을 검색하고, 서브에이전트를 시작하고, 브라우저를 제어합니다."
+description: "OpenPlan의 내장 도구는 파일을 읽고 편집하고, 셸 명령을 실행하고, 웹페이지를 가져오고 웹을 검색하고, 서브에이전트를 시작하고, 브라우저를 제어합니다."
 ---
 
-원하는 결과를 요청하세요. OpenCode가 사용 가능한 도구를 고르고, 필요하면 승인을 요청하고, 결과를
+원하는 결과를 요청하세요. OpenPlan가 사용 가능한 도구를 고르고, 필요하면 승인을 요청하고, 결과를
 반환합니다.
 
 ```text
@@ -66,7 +66,7 @@ Use grep for the literal text "request timed out" in src, including only *.ts fi
 In src/config.ts, replace the unique text "timeout: 60" with "timeout: 30".
 ```
 
-부분 변경에는 `edit`를 사용하세요. OpenCode는 파일을 쓴 뒤 서식을 지정할 수 있습니다.
+부분 변경에는 `edit`를 사용하세요. OpenPlan는 파일을 쓴 뒤 서식을 지정할 수 있습니다.
 권한: 대상 경로를 리소스로 하는 `edit`.
 
 ### Write
@@ -89,7 +89,7 @@ Create docs/example.md with a heading and one setup command.
 Use patch to rename src/old.ts to src/new.ts and update its exported name.
 ```
 
-OpenCode는 지원되는 GPT 모델에 `patch`를 제공하며, 다른 모델은 대신 `edit`와 `write`를 받습니다. 권한:
+OpenPlan는 지원되는 GPT 모델에 `patch`를 제공하며, 다른 모델은 대신 `edit`와 `write`를 받습니다. 권한:
 영향을 받는 모든 경로를 리소스로 하는 `edit`.
 
 활성 Location이나 그 프로젝트 워크트리 밖의 경로는 기본적으로 허용되는 `external_directory`로도 확인합니다. 경로
@@ -217,8 +217,8 @@ MCP 도구는 자체 권한을 계속 적용하며, 플러그인 도구는 선�
 
 ### Sessions
 
-`opencode.session` Code Mode 네임스페이스에는 세션 유틸리티가 있습니다. Code Mode가 없으면
-`opencode_session_rename`과 `opencode_session_move`로 나열됩니다.
+`openplan.session` Code Mode 네임스페이스에는 세션 유틸리티가 있습니다. Code Mode가 없으면
+`openplan_session_rename`과 `openplan_session_move`로 나열됩니다.
 
 - `rename`은 현재 세션 또는 `sessionID`로 선택한 다른 세션의 제목을 바꿉니다.
 - `move`는 현재 세션 또는 선택한 다른 세션을 상대 또는 절대 `directory`로 이동합니다. 이동은 안전한 경계에서
@@ -230,12 +230,12 @@ Rename this session to "Timeout cleanup", then move it to the new worktree.
 
 ### 워크트리
 
-`opencode` 네임스페이스는 세션 프로젝트의 워크트리를 관리합니다.
+`openplan` 네임스페이스는 세션 프로젝트의 워크트리를 관리합니다.
 
 - `worktree_create`는 `name`으로 워크트리를 만들고 `directory`를 반환합니다. 프로젝트의 워크트리 구성이 대상과
   전략을 선택합니다.
 - `worktree_list`는 프로젝트의 워크트리를 나열합니다.
-- `worktree_remove`는 프로젝트에 대해 OpenCode가 기록한 워크트리를 제거합니다. 커밋되지 않은 변경을 버리려면
+- `worktree_remove`는 프로젝트에 대해 OpenPlan가 기록한 워크트리를 제거합니다. 커밋되지 않은 변경을 버리려면
   `force`를 설정하세요.
 
 ```text
@@ -247,7 +247,7 @@ Create a worktree named "login" and move this session into it.
 
 ## 브라우저
 
-`browser` Code Mode 네임스페이스는 OpenCode 데스크톱 앱에 연결된 브라우저를 제어합니다. 탭을 열고 반환된
+`browser` Code Mode 네임스페이스는 OpenPlan 데스크톱 앱에 연결된 브라우저를 제어합니다. 탭을 열고 반환된
 `tabID`를 보관한 뒤 모든 페이지 작업에 그 ID를 명시적으로 전달하세요.
 
 ```text

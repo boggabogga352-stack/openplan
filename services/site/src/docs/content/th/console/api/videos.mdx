@@ -5,7 +5,7 @@ description: "สร้าง โพล และดาวน์โหลด job
 
 การสร้างวิดีโอเป็น job คำขอสร้างจะคืน ID ของ job ทันที และวิดีโอจะมาพร้อมการโพลในภายหลังหลังจากผู้ให้บริการทำงานเสร็จ คำขอสร้างไม่เคยคืนไบต์วิดีโอ [API รูปภาพ](/console/api/images) ตอบในคำขอเดียวแทน
 
-ตัวอย่างใช้โมเดลแบบเสียเงินจาก OpenCode Models job วิดีโอเรียกเก็บจากยอดคงเหลือของเวิร์กสเปซ ค่า JSON ของโมเดลในตัวอย่างเป็นเพียงการแสดงประกอบ [แคตตาล็อกโมเดล](/console/models#video-models) แสดงรายการโมเดลวิดีโอของ xAI และราคา [รายการโมเดลล่าสุด](/console/api/models#inference-model-lists) คืนโมเดลวิดีโอทุกตัวพร้อมรายการ `api` ของแต่ละโมเดล
+ตัวอย่างใช้โมเดลแบบเสียเงินจาก OpenPlan Models job วิดีโอเรียกเก็บจากยอดคงเหลือของเวิร์กสเปซ ค่า JSON ของโมเดลในตัวอย่างเป็นเพียงการแสดงประกอบ [แคตตาล็อกโมเดล](/console/models#video-models) แสดงรายการโมเดลวิดีโอของ xAI และราคา [รายการโมเดลล่าสุด](/console/api/models#inference-model-lists) คืนโมเดลวิดีโอทุกตัวพร้อมรายการ `api` ของแต่ละโมเดล
 
 ## การตรวจสอบสิทธิ์
 
@@ -19,7 +19,7 @@ Google ยังรับ `x-goog-api-key` ด้วย ตัวอย่าง
 
 ## เอนด์พอยต์
 
-ทุกพาธขึ้นต้นด้วย `https://opencode.ai/inference` ส่วนของผู้ให้บริการด้านล่างระบุโมเดลของแต่ละรายและแสดงคำขอแต่ละรายการ
+ทุกพาธขึ้นต้นด้วย `https://openplan.ai/inference` ส่วนของผู้ให้บริการด้านล่างระบุโมเดลของแต่ละรายและแสดงคำขอแต่ละรายการ
 
 | ตระกูล     | สร้าง                              | โพล                                    |
 | ---------- | ---------------------------------- | -------------------------------------- |
@@ -56,8 +56,8 @@ Grok Imagine API ของ xAI รัน job และรายงานคว�
 ### สร้าง job บน xAI
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/videos/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/videos/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-video-1.5",
@@ -103,8 +103,8 @@ Grok Imagine Video 1.5 รองรับ reference-to-video และการ�
 ### โพล job ของ xAI
 
 ```bash
-curl "https://opencode.ai/inference/xai/v1/videos/req-9f2c1a8b" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/xai/v1/videos/req-9f2c1a8b" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 การโพลคือตัว job เอง แบนราบ ไม่มีออบเจกต์ห่อ ระหว่างที่ job ทำงานจะรายงานสถานะและความคืบหน้า
@@ -127,7 +127,7 @@ job ที่เสร็จแล้วมี URL ของวิดีโอ�
   },
   "usage": {
     "cost": 0.84,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.84,
       "tokens": {
@@ -170,8 +170,8 @@ OpenRouter รัน job ของ Seedance และ Veo คำขอสร้�
 ### สร้าง job บน OpenRouter
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/videos" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/videos" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "veo-3.1",
@@ -228,8 +228,8 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/videos" \
 ### โพล job ของ OpenRouter
 
 ```bash
-curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 job ที่กำลังทำงานจะรายงานสถานะ และอาจรายงานความคืบหน้าและรายละเอียดสถานะ
@@ -250,11 +250,11 @@ job ที่เสร็จสมบูรณ์จะรายงาน URL �
   "id": "gen-vid-01HZX9Q2R7",
   "status": "completed",
   "generation_id": "gen-1787000000-abc",
-  "unsigned_urls": ["https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
+  "unsigned_urls": ["https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
   "expires_at": 1787086400,
   "usage": {
     "cost": 3.2,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 3.2,
       "tokens": {
@@ -271,11 +271,11 @@ job ที่เสร็จสมบูรณ์จะรายงาน URL �
 }
 ```
 
-`usage` รายงานค่าใช้จ่ายที่เรียกเก็บและบล็อก `opencode` เดียวกับตัวอย่าง xAI ดาวน์โหลดเอาต์พุตด้วยคีย์เดียวกัน พาธเนื้อหาจะคืน `404` จนกว่าการเรียกเก็บเงินของ job จะชำระเสร็จ ให้ลองใหม่หลังการโพลรายงาน `usage`
+`usage` รายงานค่าใช้จ่ายที่เรียกเก็บและบล็อก `openplan` เดียวกับตัวอย่าง xAI ดาวน์โหลดเอาต์พุตด้วยคีย์เดียวกัน พาธเนื้อหาจะคืน `404` จนกว่าการเรียกเก็บเงินของ job จะชำระเสร็จ ให้ลองใหม่หลังการโพลรายงาน `usage`
 
 ```bash
 curl -L "$CONTENT_URL" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -o clip.mp4
 ```
 
@@ -300,8 +300,8 @@ Gemini Omni ใช้ API งานแบบ Interactions คำขอสร้�
 ### สร้าง interaction ของ Google
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemini-omni-1.2-flash",
@@ -349,8 +349,8 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/interactions" \
 ### โพล interaction ของ Google
 
 ```bash
-curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 การโพลคืน interaction แบบเนทีฟ interaction ที่เสร็จสมบูรณ์จะมีวิดีโออยู่ในขั้น `model_output`
@@ -381,7 +381,7 @@ curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWk
     "total_thought_tokens": 1223,
     "output_tokens_by_modality": [{ "modality": "video", "tokens": 23168 }],
     "cost": 0.29,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.29,
       "tokens": {
@@ -397,7 +397,7 @@ curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWk
 }
 ```
 
-การโพลหลังชำระเงินเสร็จจะเพิ่ม `cost` และ `opencode` ลงใน `usage` `opencode.tokens` เป็นศูนย์สำหรับ job วิดีโอ และจำนวนโทเคนของโมเดลเองอยู่ด้านบน ให้ถอดรหัส `steps[].content[].data` จาก base64 และเก็บ `mime_type` ไว้
+การโพลหลังชำระเงินเสร็จจะเพิ่ม `cost` และ `openplan` ลงใน `usage` `openplan.tokens` เป็นศูนย์สำหรับ job วิดีโอ และจำนวนโทเคนของโมเดลเองอยู่ด้านบน ให้ถอดรหัส `steps[].content[].data` จาก base64 และเก็บ `mime_type` ไว้
 
 ```ts
 import { writeFile } from "node:fs/promises"
@@ -430,8 +430,8 @@ interaction ที่ล้มเหลวหรือไม่สมบูร�
 ยกเลิก interaction ที่กำลังทำงานด้วย POST คำตอบเป็นออบเจกต์ว่าง การโพลในภายหลังจะรายงาน `cancelled` เว้นแต่ interaction จะเสร็จก่อน ผลลัพธ์ที่เสร็จสมบูรณ์ซึ่งแข่งกับการยกเลิกจะชนะและถูกเรียกเก็บเงิน
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 ```json
@@ -483,5 +483,5 @@ job ที่ล้มเหลวหลังการสร้างไม่�
 
 - [แคตตาล็อกโมเดล](/console/models#video-models) แสดงรายการโมเดลวิดีโอของ xAI และราคา
 - [รายการโมเดลล่าสุด](/console/api/models#inference-model-lists) คืนโมเดลวิดีโอทุกตัวพร้อมรายการ `api` ของแต่ละโมเดล
-- [API ประมวลผลโมเดล](/console/api/inference) ครอบคลุมการยืนยันตัวตนและฟิลด์ `cost` และ `opencode` ที่ใช้ร่วมกัน
+- [API ประมวลผลโมเดล](/console/api/inference) ครอบคลุมการยืนยันตัวตนและฟิลด์ `cost` และ `openplan` ที่ใช้ร่วมกัน
 - [API รูปภาพ](/console/api/images) ครอบคลุมคำขอรูปภาพแบบซิงโครนัส

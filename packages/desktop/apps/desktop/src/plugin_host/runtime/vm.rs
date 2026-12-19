@@ -1,4 +1,4 @@
-//! What every plugin VM gets: the `@opencode/plugin` and `@opencode/ui` modules, the app's
+//! What every plugin VM gets: the `@openplan/plugin` and `@openplan/ui` modules, the app's
 //! palette, elevations and type, its host nodes, and the hooks that start a half's setup and
 //! put the app within the bindings' reach around every entry from the UI.
 
@@ -11,8 +11,8 @@ use rune::{TextStyle, Tx};
 use rune_psychoscript::bridge::{HostCtx, Val};
 use rune_psychoscript::{CompletionLimits, Data, Host, JsError, JsFn, JsObj, JsResult, LogLevel, ScriptOptions};
 
-pub use opencode_plugin_runtime::theme::palette;
-use opencode_plugin_runtime::theme::shadows;
+pub use openplan_plugin_runtime::theme::palette;
+use openplan_plugin_runtime::theme::shadows;
 
 use super::engine::as_script;
 use super::plugin::{Contribs, Half, Kind};
@@ -26,7 +26,7 @@ pub struct Vmx {
     pub vm: Cell<u64>,
     /// `require("@rune/signal").new`.
     pub script_signal: JsFn,
-    /// The hot-state object shared with `@opencode/plugin` (`save` / `load`).
+    /// The hot-state object shared with `@openplan/plugin` (`save` / `load`).
     pub hot: JsObj,
     warned: RefCell<HashSet<String>>,
 }
@@ -55,7 +55,7 @@ pub fn vmx_of(ctx: &HostCtx<'_>) -> Option<Rc<Vmx>> {
 }
 
 /// Invokes a pinned [`JsFn`] inside the running plugin VM `vm_id` (window half or app half),
-/// wired into `opencode_plugin_runtime::contracts::Hooks::invoke_in_vm` for cross-VM contract calls.
+/// wired into `openplan_plugin_runtime::contracts::Hooks::invoke_in_vm` for cross-VM contract calls.
 #[allow(dead_code)]
 pub fn invoke_in_vm(vm_id: u64, f: &JsFn, args: &[Data]) -> Result<Data, String> {
     if let Some(res) = cx::with_app(|app| {
@@ -110,7 +110,7 @@ pub fn options(half: Rc<Half>) -> ScriptOptions {
 
 fn setup(host: &mut Host<'_>, half: &Rc<Half>) -> JsResult<()> {
     super::sources::register_host_chunks();
-    let hot = opencode_plugin_runtime::contribs::register_modules(host)?;
+    let hot = openplan_plugin_runtime::contribs::register_modules(host)?;
     let sig_val = host.script_signal();
     let ctx = host.ctx();
     let script_signal = JsFn::pin(ctx, sig_val)
@@ -130,10 +130,10 @@ fn setup(host: &mut Host<'_>, half: &Rc<Half>) -> JsResult<()> {
 fn start(ctx: &mut HostCtx<'_>, module: Val, vm: u64, kind: Kind) -> JsResult<()> {
     let vmx = vmx_of(ctx).ok_or_else(|| JsError::runtime("the plugin host isn't set up"))?;
     vmx.vm.set(vm);
-    opencode_plugin_runtime::contribs::verify_module_half(ctx, module, kind)?;
-    let fire_val = opencode_plugin_runtime::chunk::eval(
+    openplan_plugin_runtime::contribs::verify_module_half(ctx, module, kind)?;
+    let fire_val = openplan_plugin_runtime::chunk::eval(
         ctx,
-        "=opencode.fire",
+        "=openplan.fire",
         "return (function(signal, ...args) { signal.Fire(...args); });",
     )?;
     let fire = JsFn::pin(ctx, fire_val)
@@ -141,7 +141,7 @@ fn start(ctx: &mut HostCtx<'_>, module: Val, vm: u64, kind: Kind) -> JsResult<()
     vmx.half.fire.borrow_mut().insert(vm, fire);
     let async_count = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));
     vmx.half.in_flight_async.borrow_mut().insert(vm, async_count.clone());
-    opencode_plugin_runtime::js::install_async_tracker(ctx, async_count)?;
+    openplan_plugin_runtime::js::install_async_tracker(ctx, async_count)?;
     *vmx.half.made.borrow_mut() = Some((vm, Contribs::default()));
     vmx.half.editors_made.set(0);
     let plugin_ctx = bridge::ctx::build(ctx, &vmx, &vmx.hot)?;
@@ -149,7 +149,7 @@ fn start(ctx: &mut HostCtx<'_>, module: Val, vm: u64, kind: Kind) -> JsResult<()
     let setup_fn = ctx
         .obj_get(module, k_setup)
         .ok_or_else(|| JsError::runtime("the module is missing __setup"))?;
-    opencode_plugin_runtime::js::call_fn_val(ctx, setup_fn, module, &[plugin_ctx])?;
+    openplan_plugin_runtime::js::call_fn_val(ctx, setup_fn, module, &[plugin_ctx])?;
     // Fire `ctx.Disposing("reload")` on the previous VM only AFTER the new VM compiled and its
     // `setup(ctx)` succeeded, while the old VM is still alive in `rune_psychoscript::Inner::swap`.
     if let Some(old_vm) = vmx.half.adopted_vm.get().filter(|&old| old != vm) {
@@ -164,7 +164,7 @@ fn fire_reload_disposing(old_vm: u64, half: &Rc<Half>) {
     let old_fire = half.fire.borrow().get(&old_vm).cloned();
     let old_sig = half.signal(old_vm, "ctx.Disposing");
     let (Some(old_fire), Some(old_sig)) = (old_fire, old_sig) else { return };
-    let reason = opencode_plugin_spec::DisposeReason::Reload.as_str();
+    let reason = openplan_plugin_spec::DisposeReason::Reload.as_str();
     let fired_window = cx::with_app(|app| {
         if let Some(script) = app
             .plugins

@@ -1,10 +1,10 @@
 //! Rail search input and result list views for Settings search (`settings/search.tsx`, `search.css`).
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
+use openplan_i18n::t;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::Pal;
 use rune::{El, Key, TextStyle, Tx, col, el, icon, row, text};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::{Entry, Snapshot, active_index, category, category_label, clear, open, shown, shown_with};
 use crate::host::SettingsHost;
@@ -77,7 +77,7 @@ pub fn field<H: SettingsHost + 'static>(s: &H, p: &Pal, narrow: bool) -> El {
         // so the text still starts where it did.
         .child(el().pl(6.0).pr(2.0).child(icon(&ic::MAGNIFYING_GLASS, 16.0).color(p.icon_muted)))
         .child(
-            opencode_ui::style::field(q, if narrow { NARROW_INPUT } else { ROW })
+            openplan_ui::style::field(q, if narrow { NARROW_INPUT } else { ROW })
                 .key("settings-search-input")
                 .single_line()
                 .grow(1.0)
@@ -85,13 +85,13 @@ pub fn field<H: SettingsHost + 'static>(s: &H, p: &Pal, narrow: bool) -> El {
                 .min_w(0.0)
                 .color(p.text)
                 .placeholder(t!("settings.search.placeholder"), p.faint)
-                .placeholder_font(if narrow && !opencode_ui::style::touch_controls() { NARROW_INPUT } else { ROW })
+                .placeholder_font(if narrow && !openplan_ui::style::touch_controls() { NARROW_INPUT } else { ROW })
                 .caret(p.text, p.selection)
                 .selection_style(p.field_selection)
                 .label_static(t!("settings.search.placeholder"))
                 .on_edit(|s: &mut H| &mut s.settings_pages_mut().find.query)
                 .on_input_key(|s: &mut H, ev, tx| {
-                    (ev.key == Key::Escape || opencode_ui::popover::nav_step_tx(ev, false, tx).is_some())
+                    (ev.key == Key::Escape || openplan_ui::popover::nav_step_tx(ev, false, tx).is_some())
                         && crate::settings_key(s, ev, tx)
                 })
                 .on_submit(|s: &mut H, tx: &mut Tx| submit_search(s, tx))
@@ -123,7 +123,7 @@ pub(crate) fn results_with<H: SettingsHost + 'static>(s: &H, p: &Pal, snap: &Sna
     }
     let active = active_index(&list, s.settings_pages().find.highlighted.as_deref());
     let active_fill = if p.dark { rune::Color::WHITE.alpha(0.10) } else { p.hover };
-    let fold = rune_kit::search::Fold::for_language(opencode_i18n::locale().tag());
+    let fold = rune_kit::search::Fold::for_language(openplan_i18n::locale().tag());
     let mut body = col().key("settings-results-list").w_full().pt(6.0).px(6.0).pb(8.0);
     let mut at = 0;
     let groups: Vec<&'static str> = list.iter().map(category).fold(Vec::new(), |mut v, c| {
@@ -204,8 +204,8 @@ pub(crate) fn results_with<H: SettingsHost + 'static>(s: &H, p: &Pal, snap: &Sna
         .w_full()
         .min_h(0.0)
         .child(
-            opencode_ui::scroller::scroller("settings-results-scroll")
-                .bar(opencode_ui::scroller::Bar::MenuScroll)
+            openplan_ui::scroller::scroller("settings-results-scroll")
+                .bar(openplan_ui::scroller::Bar::MenuScroll)
                 .build::<H>(p, col().w_full().shrink().min_h(0.0).clip_fade(0.0, 0.0, 0.0, 24.0).scroll_margin(24.0), body),
         )
         .children(footer)

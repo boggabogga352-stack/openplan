@@ -1,12 +1,12 @@
 ---
 title: "Skills"
-description: "Schreibe SKILL.md-Dateien, die OpenCode-Agenten wiederverwendbare Anweisungen für eine Aufgabe geben und nur geladen werden, wenn die Aufgabe sie braucht."
+description: "Schreibe SKILL.md-Dateien, die OpenPlan-Agenten wiederverwendbare Anweisungen für eine Aufgabe geben und nur geladen werden, wenn die Aufgabe sie braucht."
 ---
 
 Erstelle einen Skill, um einem Agenten wiederverwendbare Anweisungen für eine bestimmte Aufgabe zu geben. Lege eine
-`SKILL.md`-Datei in `.opencode/skills/<skill-id>` ab und beschreibe in `description`, wann sie zu verwenden ist.
+`SKILL.md`-Datei in `.openplan/skills/<skill-id>` ab und beschreibe in `description`, wann sie zu verwenden ist.
 
-```markdown title=".opencode/skills/git-release/SKILL.md"
+```markdown title=".openplan/skills/git-release/SKILL.md"
 ---
 name: Git Release
 description: Prepare release notes, version bumps, and GitHub releases
@@ -20,7 +20,7 @@ description: Prepare release notes, version bumps, and GitHub releases
 4. Run `scripts/changelog.ts` only after the user approves the version.
 ```
 
-OpenCode kündigt diesen Skill an, wenn er relevant ist. Der Agent kann dann seine Anweisungen mit dem `skill`-Tool
+OpenPlan kündigt diesen Skill an, wenn er relevant ist. Der Agent kann dann seine Anweisungen mit dem `skill`-Tool
 laden, statt jeden Skill zu jedem Prompt hinzuzufügen.
 
 ## Erstellen
@@ -28,7 +28,7 @@ laden, statt jeden Skill zu jedem Prompt hinzuzufügen.
 Halte zugehörige Skripte, Referenzen und Vorlagen neben `SKILL.md`:
 
 ```text
-.opencode/skills/
+.openplan/skills/
 └── git-release/
     ├── SKILL.md
     ├── scripts/
@@ -42,16 +42,16 @@ weil sie den unterstützenden Dateien ein eigenes Basisverzeichnis gibt.
 
 ## Automatische Suche
 
-OpenCode durchsucht automatisch diese Orte:
+OpenPlan durchsucht automatisch diese Orte:
 
 | Geltungsbereich        | Quellen                                |
 | ---------------------- | -------------------------------------- |
-| Global                 | `~/.config/opencode/skills`            |
+| Global                 | `~/.config/openplan/skills`            |
 | Globale Kompatibilität | `~/.claude/skills`, `~/.agents/skills` |
-| Projekt                | `.opencode/skills`                     |
+| Projekt                | `.openplan/skills`                     |
 | Projektkompatibilität  | `.claude/skills`, `.agents/skills`     |
 
-Bei Projektquellen sucht OpenCode vom aktuellen Verzeichnis bis zur Wurzel des Dateisystems und berücksichtigt dabei
+Bei Projektquellen sucht OpenPlan vom aktuellen Verzeichnis bis zur Wurzel des Dateisystems und berücksichtigt dabei
 auf jeder Ebene die passenden Verzeichnisse.
 
 Jede Quelle kann eine der beiden Formen enthalten:
@@ -66,37 +66,37 @@ skills/
 - Markdown-Dateien müssen im Wurzelverzeichnis der Quelle liegen, etwa `skills/review.md`.
 - Dateien, die genau `SKILL.md` heißen, dürfen in Gruppierungsverzeichnissen verschachtelt sein, etwa
   `skills/git-release/SKILL.md` oder `skills/teams/release/SKILL.md`.
-- Ein Verzeichnis mit `SKILL.md` ist ein Skill. OpenCode sucht darin nicht nach weiteren Skills.
+- Ein Verzeichnis mit `SKILL.md` ist ein Skill. OpenPlan sucht darin nicht nach weiteren Skills.
 - Verborgene Dateien und Verzeichnisse sowie `node_modules` werden übersprungen.
 - Die Suche endet sechs Verzeichnisse unterhalb des Wurzelverzeichnisses der Quelle.
 
 ## Quellen
 
-Füge weitere lokale Verzeichnisse oder HTTP-Kataloge mit dem Array `skills` in jeder `opencode.json` oder
-`opencode.jsonc` hinzu:
+Füge weitere lokale Verzeichnisse oder HTTP-Kataloge mit dem Array `skills` in jeder `openplan.json` oder
+`openplan.jsonc` hinzu:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "skills": [
     "./team-skills",
-    "~/shared/opencode-skills",
+    "~/shared/openplan-skills",
     "/opt/company-skills",
-    "https://example.com/opencode/skills/",
+    "https://example.com/openplan/skills/",
   ],
 }
 ```
 
 | Wert | Auflösung |
 | ----- | ---------- |
-| Relativer Pfad | Vom aktiven Arbeitsverzeichnis von OpenCode, nicht von der Konfigurationsdatei |
+| Relativer Pfad | Vom aktiven Arbeitsverzeichnis von OpenPlan, nicht von der Konfigurationsdatei |
 | `~/`-Pfad | Vom Home-Verzeichnis des aktuellen Benutzers |
 | Absoluter Pfad | Unverändert verwendet |
 | `http://`- oder `https://`-URL | Als HTTP-Katalog geladen |
 
 Jede entdeckte Konfigurationsdatei trägt ihre Einträge bei. `skills`-Arrays werden kombiniert und nicht ersetzt.
 
-Ein verbundener [OpenCode Console](/console)-Workspace kann ebenfalls Skills teilen.
+Ein verbundener [OpenPlan Console](/console)-Workspace kann ebenfalls Skills teilen.
 
 ## Kataloge
 
@@ -114,13 +114,13 @@ Ein HTTP-Katalog ist eine Basis-URL mit einer `index.json`-Datei:
 }
 ```
 
-Für diesen Eintrag lädt OpenCode jede Datei von `<base-url>/git-release/<file>` herunter.
+Für diesen Eintrag lädt OpenPlan jede Datei von `<base-url>/git-release/<file>` herunter.
 
 | Regel | Anforderung |
 | ----- | ----------- |
 | Pfade | Müssen sicher, relativ und gleichen Ursprungs sein |
 | Einstiegsdatei | `SKILL.md` oder `<name>.md` einschließen, etwa `git-release.md` |
-| Aktualisierungen | Erhöhe `version`, wenn sich Dateien ändern, damit OpenCode seinen Cache aktualisiert |
+| Aktualisierungen | Erhöhe `version`, wenn sich Dateien ändern, damit OpenPlan seinen Cache aktualisiert |
 
 Jedes heruntergeladene Skill-Verzeichnis wird zu einem Wurzelverzeichnis einer Quelle, benannt nach dem Eintrag, daher
 haben sowohl `git-release.md` als auch `SKILL.md` die ID `git-release`.
@@ -134,7 +134,7 @@ Nutze Frontmatter, um den Skill zu benennen und zu steuern, wo er erscheint:
 name: Git Release
 description: Prepare a repository release
 metadata:
-  opencode/autoinvoke: false
+  openplan/autoinvoke: false
 ---
 
 Prepare the changelog, version bump, tag, and release notes.
@@ -144,15 +144,15 @@ Prepare the changelog, version bump, tag, and release notes.
 | ------------------------------ | ---------------------------------------------------------------- |
 | `name`                         | Anzeigename; standardmäßig die vom Pfad abgeleitete ID           |
 | `description`                  | Zusammenfassung, mit der der Skill dem Modell gezeigt wird       |
-| `metadata.opencode/autoinvoke` | Auf `false` setzen, um den Skill aus der verfügbaren Liste des Modells wegzulassen |
-| `disable-model-invocation`     | Auf `true` setzen für dieselbe Wirkung wie `opencode/autoinvoke: false` |
+| `metadata.openplan/autoinvoke` | Auf `false` setzen, um den Skill aus der verfügbaren Liste des Modells wegzulassen |
+| `disable-model-invocation`     | Auf `true` setzen für dieselbe Wirkung wie `openplan/autoinvoke: false` |
 
 Alles Frontmatter ist zur Laufzeit optional. Füge eine klare `description` hinzu, wenn das Modell den Skill entdecken
 soll; Skills ohne eine werden nicht angekündigt.
 
-`opencode/autoinvoke: false` blendet den Skill nur aus der verfügbaren Liste des Modells aus. Der Skill bleibt
+`openplan/autoinvoke: false` blendet den Skill nur aus der verfügbaren Liste des Modells aus. Der Skill bleibt
 registriert und kann weiterhin ausdrücklich über seine ID geladen werden. Sind sowohl `disable-model-invocation` als
-auch `opencode/autoinvoke` gesetzt, gewinnt `opencode/autoinvoke`. V2 akzeptiert Portabilitätsfelder wie `license` und
+auch `openplan/autoinvoke` gesetzt, gewinnt `openplan/autoinvoke`. V2 akzeptiert Portabilitätsfelder wie `license` und
 `compatibility`, interpretiert sie aber nicht.
 
 ## IDs
@@ -178,11 +178,11 @@ und Verzeichnis oder eine maximale Länge der Beschreibung.
 ## Rangfolge
 
 Skills werden über die ID gewählt. Wenn zwei Quellen `git-release` definieren, liefert die später registrierte Quelle
-den Skill, den OpenCode lädt:
+den Skill, den OpenPlan lädt:
 
 ```text
-~/.config/opencode/skills/git-release/SKILL.md  ← lower precedence
-.opencode/skills/git-release/SKILL.md           ← loaded
+~/.config/openplan/skills/git-release/SKILL.md  ← lower precedence
+.openplan/skills/git-release/SKILL.md           ← loaded
 ```
 
 Quellen werden von niedrigerer zu höherer Rangfolge registriert:
@@ -190,15 +190,15 @@ Quellen werden von niedrigerer zu höherer Rangfolge registriert:
 1. Eingebaute Skills
 2. `.claude/skills`, zuerst global, dann vom am weitesten entfernten übergeordneten Verzeichnis bis zum aktuellen Verzeichnis
 3. `.agents/skills`, zuerst global, dann vom am weitesten entfernten übergeordneten Verzeichnis bis zum aktuellen Verzeichnis
-4. `~/.config/opencode/skills`
-5. `.opencode/skills`-Verzeichnisse der Projekte, vom am weitesten entfernten übergeordneten Verzeichnis bis zum aktuellen Verzeichnis
+4. `~/.config/openplan/skills`
+5. `.openplan/skills`-Verzeichnisse der Projekte, vom am weitesten entfernten übergeordneten Verzeichnis bis zum aktuellen Verzeichnis
 6. Ausdrückliche `skills`-Konfigurationseinträge, in Konfigurationspriorität und Array-Reihenfolge
 
 Vermeide doppelte IDs, es sei denn, du willst einen früheren Skill überschreiben.
 
 ## Laden
 
-Bei jedem Modellschritt listet OpenCode erlaubte Skills auf, die eine Beschreibung haben und `opencode/autoinvoke` nicht
+Bei jedem Modellschritt listet OpenPlan erlaubte Skills auf, die eine Beschreibung haben und `openplan/autoinvoke` nicht
 auf `false` setzen. Die Liste enthält nur ID, Name und Beschreibung, nicht den vollständigen Markdown-Text.
 
 Das Modell lädt einen Skill, indem es das `skill`-Tool mit seiner exakten ID aufruft:
@@ -209,7 +209,7 @@ Das Modell lädt einen Skill, indem es das `skill`-Tool mit seiner exakten ID au
 }
 ```
 
-OpenCode:
+OpenPlan:
 
 1. wählt die aktuelle Definition für diese ID.
 2. prüft die `skill`-Berechtigung des gewählten Agenten.
@@ -218,16 +218,16 @@ OpenCode:
 
 Um selbst einen Skill zu laden, nenne ihn in deinem Prompt als `@skill-id`.
 
-OpenCode lädt den Inhalt begleitender Dateien nicht automatisch. Der Agent liest sie, wenn der Skill ihn dazu anweist.
+OpenPlan lädt den Inhalt begleitender Dateien nicht automatisch. Der Agent liest sie, wenn der Skill ihn dazu anweist.
 Die Beispielpfade gibt es für Skills mit einer `SKILL.md` im eigenen Verzeichnis. Bei einzelnen Markdown-Dateien
-gibt OpenCode keine benachbarten Dateien an.
+gibt OpenPlan keine benachbarten Dateien an.
 
 ## Berechtigungen
 
 Nutze die Aktion `skill` und die Skill-ID als Ressource. Regeln laufen der Reihe nach, und die letzte passende Regel
 gewinnt:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "permissions": [
     { "action": "skill", "resource": "*", "effect": "allow" },
@@ -250,7 +250,7 @@ Lege dieselben Regeln unter `agents.<id>.permissions` ab, um sie nur auf einen A
 Die ID dieses Skills ist zum Beispiel `release`, nicht sein Frontmatter-Name `Git Release`:
 
 ```text
-.opencode/skills/release/SKILL.md
+.openplan/skills/release/SKILL.md
                       └─ ID: release
 ```
 
@@ -260,6 +260,6 @@ Wenn ein Skill fehlt oder den falschen Inhalt lädt:
    `SKILL.md` heißt.
 2. Prüfe die vom Pfad abgeleitete, zwischen Groß- und Kleinschreibung unterscheidende ID statt des Frontmatter-`name`.
 3. Füge eine `description` hinzu, wenn das Modell den Skill entdecken soll.
-4. Prüfe `opencode/autoinvoke` und die `skill`-Berechtigungen des gewählten Agenten.
+4. Prüfe `openplan/autoinvoke` und die `skill`-Berechtigungen des gewählten Agenten.
 5. Suche nach einer späteren Quelle, die dieselbe ID definiert.
 6. Prüfe bei HTTP-Katalogen `index.json`, Pfade gleichen Ursprungs und eine geänderte `version`.

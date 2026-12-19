@@ -1,13 +1,13 @@
 //! Workspace usage limits and account status.
 
-use opencode_api::generated::{
+use openplan_api::generated::{
     ModelInfo, ProviderInfo, UsageLimitsBudget, UsageLimitsBudgetCoverage, UsageLimitsBudgetPer,
     UsageLimitsBudgetScope, UsageLimitsInfo,
 };
-use opencode_api::js::locale_compare;
-use opencode_tui_ui::dialog::{DIALOG_LIST_INSET, DialogCx, layout};
-use opencode_tui_ui::select::Select;
-use opencode_util::time::{self, Zone};
+use openplan_api::js::locale_compare;
+use openplan_tui_ui::dialog::{DIALOG_LIST_INSET, DialogCx, layout};
+use openplan_tui_ui::select::Select;
+use openplan_util::time::{self, Zone};
 
 use crate::local::Local;
 use crate::prelude::*;
@@ -40,7 +40,7 @@ pub enum Level {
 
 pub fn served_by_console(provider: Option<&ProviderInfo>) -> bool {
     provider.is_some_and(|provider| {
-        provider.integration_id.as_ref().is_some_and(|id| id.0 == "opencode") && provider.id.0 != "opencode-go"
+        provider.integration_id.as_ref().is_some_and(|id| id.0 == "openplan") && provider.id.0 != "openplan-go"
     })
 }
 
@@ -265,7 +265,7 @@ fn build(cx: &Rc<DialogCx>, local: &Rc<Local>) -> View {
         return message(
             cx,
             "Usage",
-            "Sign in to OpenCode Console with /connect to see your workspace's usage limits.",
+            "Sign in to OpenPlan Console with /connect to see your workspace's usage limits.",
             true,
         );
     };
@@ -335,7 +335,7 @@ fn options(local: &Local, rows: &[Row], active: &Option<String>, error: Color) -
         [("5-hour", go.rolling), ("Weekly", go.weekly), ("Monthly", go.monthly)]
             .map(|(title, meter)| {
                 let mut option = SelectOption::new(title, format!("go:{title}"))
-                    .category("OpenCode Go")
+                    .category("OpenPlan Go")
                     .description(format!("resets {}", format_reset(meter.resets_at)))
                     .footer(format!("{}% used", (meter.percent + 0.5).floor()));
                 option.footer_color = meter.limited.then_some(error);

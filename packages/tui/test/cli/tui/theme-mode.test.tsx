@@ -3,9 +3,9 @@ import { testRender } from "@opentui/solid"
 import { expect, test } from "bun:test"
 import { RGBA } from "@opentui/core"
 import { createTuiResolvedConfig } from "../../fixture/tui-runtime"
-import { getOpenCodeClassicTheme } from "../../../src/theme"
-import opencodeSource from "../../../src/theme/assets/opencode.json" with { type: "json" }
-import type { ThemeV1Json } from "@opencode/theme/tui/v1"
+import { getOpenPlanClassicTheme } from "../../../src/theme"
+import openplanSource from "../../../src/theme/assets/openplan.json" with { type: "json" }
+import type { ThemeV1Json } from "@openplan/theme/tui/v1"
 import { ConfigProvider } from "../../../src/config"
 import { ThemeContextProvider, ThemeProvider, type ThemeError, useTheme, useThemes } from "../../../src/context/theme"
 import { until } from "../../fixture/turn"
@@ -13,19 +13,19 @@ import { until } from "../../fixture/turn"
 const wait = until
 
 test("uses an available mode while retaining the pinned preference", async () => {
-  const opencodeV1 = opencodeSource as ThemeV1Json
-  const lightOnly = structuredClone(opencodeV1)
+  const openplanV1 = openplanSource as ThemeV1Json
+  const lightOnly = structuredClone(openplanV1)
   lightOnly.theme.background = "#eeeeee"
   lightOnly.theme.text = "#111111"
-  const dual = structuredClone(opencodeV1)
+  const dual = structuredClone(openplanV1)
   dual.theme.background = { light: "#eeeeee", dark: "#111111" }
   dual.theme.text = { light: "#111111", dark: "#eeeeee" }
-  const darkOnly = structuredClone(opencodeV1)
+  const darkOnly = structuredClone(openplanV1)
   darkOnly.theme.background = "#111111"
   darkOnly.theme.text = "#eeeeee"
   const native = {
-    base: { ...getOpenCodeClassicTheme().base, text: { ...getOpenCodeClassicTheme().base.text, base: "#abcdef" } },
-    dark: { hue: getOpenCodeClassicTheme().dark.hue },
+    base: { ...getOpenPlanClassicTheme().base, text: { ...getOpenPlanClassicTheme().base.text, base: "#abcdef" } },
+    dark: { hue: getOpenPlanClassicTheme().dark.hue },
   } as const
   let themes: ReturnType<typeof useThemes> | undefined
 
@@ -84,11 +84,11 @@ test.each([
   [
     "token reference",
     {
-      base: { ...getOpenCodeClassicTheme().base, text: { ...getOpenCodeClassicTheme().base.text, base: "$missing" } },
-      light: getOpenCodeClassicTheme().light,
+      base: { ...getOpenPlanClassicTheme().base, text: { ...getOpenPlanClassicTheme().base.text, base: "$missing" } },
+      light: getOpenPlanClassicTheme().light,
     },
   ],
-] as const)("falls back to OpenCode when configured V2 theme %s is invalid", async (_label, source) => {
+] as const)("falls back to OpenPlan when configured V2 theme %s is invalid", async (_label, source) => {
   let themes: ReturnType<typeof useThemes> | undefined
   let failure: ThemeError | undefined
   let unsubscribe: (() => void) | undefined
@@ -116,7 +116,7 @@ test.each([
 
   try {
     await wait(() => themes?.ready === true)
-    expect(themes?.selected).toBe("opencode")
+    expect(themes?.selected).toBe("openplan")
     expect(failure?.name).toBe("invalid")
     expect(failure?.error).toBeInstanceOf(Error)
     expect(failure?.error.message.length).toBeGreaterThan(0)
@@ -148,7 +148,7 @@ test("dialog surfaces are absolute and can be inherited through the theme contex
 
   const app = await testRender(
     () => (
-      <ConfigProvider config={createTuiResolvedConfig({ theme: { name: "opencode", mode: "dark" } })}>
+      <ConfigProvider config={createTuiResolvedConfig({ theme: { name: "openplan", mode: "dark" } })}>
         <ThemeProvider mode="dark" source={{ discover: async () => ({}) }}>
           <Probe />
         </ThemeProvider>

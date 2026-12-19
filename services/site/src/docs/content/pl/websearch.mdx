@@ -1,21 +1,21 @@
 ---
 title: "Wyszukiwanie w internecie"
-description: "Pozwól OpenCode przeszukiwać internet przez Exa, Firecrawl, Parallel, Tavily, TinyFish lub Twój plan Claude, i wybierz dostawcę oraz uprawnienia wyszukiwań."
+description: "Pozwól OpenPlan przeszukiwać internet przez Exa, Firecrawl, Parallel, Tavily, TinyFish lub Twój plan Claude, i wybierz dostawcę oraz uprawnienia wyszukiwań."
 ---
 
-Poproś OpenCode o aktualne informacje, a może przeszukać internet, przeczytać wyniki i dołączyć linki do źródeł
+Poproś OpenPlan o aktualne informacje, a może przeszukać internet, przeczytać wyniki i dołączyć linki do źródeł
 w odpowiedzi.
 
 ```text
 Find the latest Bun release and summarize the changes.
 ```
 
-Przy pierwszym wyszukiwaniu OpenCode prosi o zezwolenie na wyszukiwanie w internecie i wybór dostawcy. OpenCode pamięta
+Przy pierwszym wyszukiwaniu OpenPlan prosi o zezwolenie na wyszukiwanie w internecie i wybór dostawcy. OpenPlan pamięta
 Twój wybór w kolejnych sesjach.
 
 ## Dostawcy
 
-OpenCode zawiera pięciu dostawców wyszukiwania:
+OpenPlan zawiera pięciu dostawców wyszukiwania:
 
 | Dostawca | ID | Zmienna środowiskowa |
 | --- | --- | --- |
@@ -25,10 +25,10 @@ OpenCode zawiera pięciu dostawców wyszukiwania:
 | Tavily | `tavily` | `TAVILY_API_KEY` |
 | TinyFish | `tinyfish` | `TINYFISH_API_KEY` (opcjonalna) |
 
-Podłącz konto w TUI poleceniem `/connect` lub ustaw zmienną środowiskową dostawcy przed uruchomieniem OpenCode.
+Podłącz konto w TUI poleceniem `/connect` lub ustaw zmienną środowiskową dostawcy przed uruchomieniem OpenPlan.
 
 ```bash
-$ TAVILY_API_KEY=your-key opencode
+$ TAVILY_API_KEY=your-key openplan
 ```
 
 ### Claude Agent
@@ -37,11 +37,11 @@ Gdy [Claude Agent](/claude-agent) jest podłączony, udostępnia też dostawcę 
 WebSearch z Claude Code, więc wyszukiwania wliczają się do limitu Twojego planu Claude i nie wymagają osobnego klucza API.
 Może go używać każdy model, nie tylko Claude.
 
-Claude Agent nigdy nie jest wybierany automatycznie. Wybierz go w `opencode.jsonc`:
+Claude Agent nigdy nie jest wybierany automatycznie. Wybierz go w `openplan.jsonc`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "claude-agent",
   },
@@ -54,11 +54,11 @@ Claude Agent i konta ostatnio używanego w czatach.
 
 ## Wybór
 
-Ustaw dostawcę w `opencode.jsonc`, aby pominąć pytanie o wybór.
+Ustaw dostawcę w `openplan.jsonc`, aby pominąć pytanie o wybór.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "tavily",
   },
@@ -68,9 +68,9 @@ Ustaw dostawcę w `opencode.jsonc`, aby pominąć pytanie o wybór.
 Użyj `"random"`, aby automatycznie wybierać dostępnego dostawcę. Każda sesja korzysta z wybranego dostawcy, dopóki
 nie zadziała jego limit zapytań.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "random",
   },
@@ -79,14 +79,14 @@ nie zadziała jego limit zapytań.
 
 ## Limity
 
-Gdy dostawca zwróci HTTP 429, w trybie losowym OpenCode ponawia wyszukiwanie u innego dostępnego dostawcy. OpenCode
+Gdy dostawca zwróci HTTP 429, w trybie losowym OpenPlan ponawia wyszukiwanie u innego dostępnego dostawcy. OpenPlan
 nie korzysta z dostawcy objętego limitem przez czas wskazany w `Retry-After` lub przez 60 sekund, jeśli odpowiedź
 nie zawiera prawidłowej wartości.
 
 ```text
 Exa returns HTTP 429
 → Exa enters cooldown
-→ OpenCode retries with another provider
+→ OpenPlan retries with another provider
 ```
 
 Jeśli wszyscy dostawcy są w okresie karencji, wyszukiwanie kończy się natychmiast błędem. Przeniesienie sesji lub
@@ -98,9 +98,9 @@ roboczym.
 W przypadku wyszukiwania w internecie akcja uprawnień to `websearch`, a zasób to treść zapytania. Wymagaj potwierdzenia
 przed wyszukiwaniem, na które nie zezwolono wprost.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     {
       "action": "websearch",
@@ -117,9 +117,9 @@ Zobacz [Uprawnienia](/permissions), aby poznać kolejność i dopasowywanie regu
 
 Ustaw `websearch` na `false`, aby usunąć narzędzie wyszukiwania w internecie z żądań modeli.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": false,
 }
 ```

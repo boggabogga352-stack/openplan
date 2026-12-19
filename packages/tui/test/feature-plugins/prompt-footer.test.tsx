@@ -2,7 +2,7 @@
 import { expect, test } from "bun:test"
 import { RGBA, TextRenderable, type Renderable } from "@opentui/core"
 import { testRender } from "@opentui/solid"
-import type { Context } from "@opencode/plugin/tui/context"
+import type { Context } from "@openplan/plugin/tui/context"
 import { createSignal } from "solid-js"
 import { PromptFooter } from "../../src/feature-plugins/prompt/footer"
 
@@ -424,7 +424,7 @@ test("prompt footer shows warm cache hit % and subagent cost breakdown", async (
             {
               id: "m1",
               type: "assistant",
-              model: { providerID: "opencode", id: "deepseek-v4.1-flash" },
+              model: { providerID: "openplan", id: "deepseek-v4.1-flash" },
               tokens: { input: 500, output: 100, reasoning: 0, cache: { read: 99_500, write: 0 } },
             },
           ],

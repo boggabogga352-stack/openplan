@@ -1,7 +1,7 @@
 //! Native status view shown in `ui.officePages` / `ui.officeSheet` while the standalone
-//! `opencode-office-engine` downloads, verifies, starts, or reports a retryable fault.
+//! `openplan-office-engine` downloads, verifies, starts, or reports a retryable fault.
 
-use opencode_ui::palette::Pal;
+use openplan_ui::palette::Pal;
 use rune::{El, TextStyle, Tx, col, el, row, text};
 
 use super::engine::{EngineStatus, Fault};
@@ -16,16 +16,16 @@ pub fn view<H: crate::OfficeHost + 'static>(p: &Pal, status: &EngineStatus, can_
 
     match status {
         EngineStatus::Idle | EngineStatus::Starting => {
-            body = body.child(text(opencode_i18n::t!("rune.office.engine.starting").to_owned()).font(TITLE).color(p.text));
+            body = body.child(text(openplan_i18n::t!("rune.office.engine.starting").to_owned()).font(TITLE).color(p.text));
         }
         EngineStatus::Downloading { downloaded_bytes, total_bytes } => {
             let label = match total_bytes {
                 Some(total) if *total > 0 => {
                     let dl = format!("{:.1}", *downloaded_bytes as f64 / 1_000_000.0);
                     let tot = format!("{:.1}", *total as f64 / 1_000_000.0);
-                    opencode_i18n::t!("rune.office.engine.downloadingProgress", downloaded = dl.as_str(), total = tot.as_str())
+                    openplan_i18n::t!("rune.office.engine.downloadingProgress", downloaded = dl.as_str(), total = tot.as_str())
                 }
-                _ => opencode_i18n::t!("rune.office.engine.downloading").to_owned(),
+                _ => openplan_i18n::t!("rune.office.engine.downloading").to_owned(),
             };
             let frac = match total_bytes {
                 Some(total) if *total > 0 => (*downloaded_bytes as f32 / *total as f32).clamp(0.0, 1.0),
@@ -42,25 +42,25 @@ pub fn view<H: crate::OfficeHost + 'static>(p: &Pal, status: &EngineStatus, can_
             body = body
                 .child(text(label).font(TITLE).color(p.text))
                 .child(bar)
-                .child(text(opencode_i18n::t!("rune.office.engine.downloadedOnce").to_owned()).font(SUBTITLE).color(p.muted));
+                .child(text(openplan_i18n::t!("rune.office.engine.downloadedOnce").to_owned()).font(SUBTITLE).color(p.muted));
         }
         EngineStatus::Verifying => {
             body = body
-                .child(text(opencode_i18n::t!("rune.office.engine.verifying").to_owned()).font(TITLE).color(p.text))
-                .child(text(opencode_i18n::t!("rune.office.engine.verifyingDetail").to_owned()).font(SUBTITLE).color(p.muted));
+                .child(text(openplan_i18n::t!("rune.office.engine.verifying").to_owned()).font(TITLE).color(p.text))
+                .child(text(openplan_i18n::t!("rune.office.engine.verifyingDetail").to_owned()).font(SUBTITLE).color(p.muted));
         }
         EngineStatus::Failed(fault) => {
             let detail = match fault {
                 Fault::Incompatible { expected, served } => {
-                    opencode_i18n::t!("rune.office.engine.fault.incompatible", expected = expected, served = served)
+                    openplan_i18n::t!("rune.office.engine.fault.incompatible", expected = expected, served = served)
                 }
                 _ => fault.to_string(),
             };
             body = body
-                .child(text(opencode_i18n::t!("rune.office.engine.unavailable").to_owned()).font(TITLE).color(p.text))
+                .child(text(openplan_i18n::t!("rune.office.engine.unavailable").to_owned()).font(TITLE).color(p.text))
                 .child(text(detail).font(SUBTITLE).color(p.muted).wrap().wrap_anywhere().max_w(460.0));
             let update_btn = (can_update && matches!(fault, Fault::Incompatible { .. })).then(|| {
-                let label = opencode_i18n::t!("error.page.action.checkUpdates").to_owned();
+                let label = openplan_i18n::t!("error.page.action.checkUpdates").to_owned();
                 row()
                     .key("office-engine-update")
                     .role("button")
@@ -79,7 +79,7 @@ pub fn view<H: crate::OfficeHost + 'static>(p: &Pal, status: &EngineStatus, can_
                     .child(text(label).font(BUTTON).color(p.text))
             });
             let retry_btn = fault.retryable().then(|| {
-                let retry_label = opencode_i18n::t!("rune.office.engine.retry").to_owned();
+                let retry_label = openplan_i18n::t!("rune.office.engine.retry").to_owned();
                 row()
                     .key("office-engine-retry")
                     .role("button")
@@ -102,7 +102,7 @@ pub fn view<H: crate::OfficeHost + 'static>(p: &Pal, status: &EngineStatus, can_
             }
         }
         EngineStatus::Ready => {
-            body = body.child(text(opencode_i18n::t!("rune.office.engine.opening").to_owned()).font(TITLE).color(p.muted));
+            body = body.child(text(openplan_i18n::t!("rune.office.engine.opening").to_owned()).font(TITLE).color(p.muted));
         }
     }
 

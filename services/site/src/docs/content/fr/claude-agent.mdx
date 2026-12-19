@@ -1,6 +1,6 @@
 ---
 title: "Claude Agent"
-description: "Utilisez une offre Claude ou une connexion Claude Code dans OpenCode via Claude Agent, qui exécute Claude Code sur votre machine."
+description: "Utilisez une offre Claude ou une connexion Claude Code dans OpenPlan via Claude Agent, qui exécute Claude Code sur votre machine."
 noindex: true
 ---
 
@@ -20,20 +20,20 @@ Connectez ensuite **Claude Agent** et choisissez un modèle. La liste des modèl
 
 Vous pouvez aussi vous connecter depuis le CLI avec `auth login claude-agent`.
 
-OpenCode trouve `claude` dans votre `PATH`. Pour utiliser une autre copie, définissez `OPENCODE_CLAUDE_PATH` sur le serveur.
+OpenPlan trouve `claude` dans votre `PATH`. Pour utiliser une autre copie, définissez `OPENPLAN_CLAUDE_PATH` sur le serveur.
 
 ```bash
-opencode service set env OPENCODE_CLAUDE_PATH /opt/claude/bin/claude
+openplan service set env OPENPLAN_CLAUDE_PATH /opt/claude/bin/claude
 ```
 
 ## Fonctionnement
 
-Claude Code appelle le modèle et OpenCode fait tout le reste.
+Claude Code appelle le modèle et OpenPlan fait tout le reste.
 
 - Claude reçoit le prompt système de Claude Code, ainsi que le prompt de votre agent, les fichiers `AGENTS.md`, les skills et les instructions MCP.
-- Claude utilise les outils et autorisations d’OpenCode au lieu des outils intégrés de Claude Code.
+- Claude utilise les outils et autorisations d’OpenPlan au lieu des outils intégrés de Claude Code.
 - Vos réglages Claude Code, fichiers `CLAUDE.md`, hooks, serveurs MCP, skills et mémoire ne sont pas chargés.
-- OpenCode gère le compactage et lance les subagents.
+- OpenPlan gère le compactage et lance les subagents.
 - Vous pouvez passer de Claude Agent à d’autres modèles dans la même session.
 
 ## Coût
@@ -53,9 +53,9 @@ Le coût dépend de la façon dont Claude Code est connecté.
 
 Les réglages de connexion du fournisseur `claude-agent` sont transmis à Claude Code. Ils remplacent les mêmes variables définies dans votre shell.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "settings": {
@@ -98,9 +98,9 @@ $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-2"; claude auth login
 
 Ajoutez ensuite des modèles qui utilisent ce dossier :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "models": {
@@ -119,7 +119,7 @@ Pour utiliser un compte pour tous les modèles d’un projet, définissez plutô
 
 ## Alterner entre les comptes
 
-Si vous avez plusieurs comptes interchangeables, OpenCode peut passer au suivant lorsqu’un compte atteint sa limite d’utilisation. Connectez-vous à chaque compte supplémentaire dans son propre dossier. Votre connexion existante dans `~/.claude` peut rester telle quelle :
+Si vous avez plusieurs comptes interchangeables, OpenPlan peut passer au suivant lorsqu’un compte atteint sa limite d’utilisation. Connectez-vous à chaque compte supplémentaire dans son propre dossier. Votre connexion existante dans `~/.claude` peut rester telle quelle :
 
 ```bash
 CLAUDE_CONFIG_DIR="$HOME/.claude-1" claude auth login
@@ -127,9 +127,9 @@ CLAUDE_CONFIG_DIR="$HOME/.claude-1" claude auth login
 
 Listez ensuite les dossiers :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "settings": { "configDir": ["~/.claude", "~/.claude-1"] },
@@ -142,11 +142,11 @@ Une conversation reste sur le compte qui y a répondu en dernier, et les nouvell
 
 ## Recherche web
 
-Claude Agent peut aussi fournir la recherche web d’OpenCode avec le WebSearch de Claude Code : les recherches sont décomptées de votre offre Claude au lieu de nécessiter une clé d’API de recherche. Tous les modèles peuvent l’utiliser. Sélectionnez-le dans `opencode.jsonc` :
+Claude Agent peut aussi fournir la recherche web d’OpenPlan avec le WebSearch de Claude Code : les recherches sont décomptées de votre offre Claude au lieu de nécessiter une clé d’API de recherche. Tous les modèles peuvent l’utiliser. Sélectionnez-le dans `openplan.jsonc` :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "claude-agent",
   },
@@ -157,8 +157,8 @@ Consultez [Recherche web](/websearch#claude-agent) pour plus de détails.
 
 ## Limitations
 
-- Claude Code doit être installé sur la même machine que le serveur OpenCode. Claude Agent n’est pas disponible dans les espaces de travail distants.
-- Le prompt système de Claude Code remplace le prompt intégré d’OpenCode. Les prompts d’agents personnalisés s’appliquent toujours.
+- Claude Code doit être installé sur la même machine que le serveur OpenPlan. Claude Agent n’est pas disponible dans les espaces de travail distants.
+- Le prompt système de Claude Code remplace le prompt intégré d’OpenPlan. Les prompts d’agents personnalisés s’appliquent toujours.
 - La température, top-p, top-k, la graine et les séquences d’arrêt ne sont pas prises en charge.
 - Les hooks `http.request` et `http.response` des plugins ne s’exécutent pas, car c’est Claude Code qui effectue les appels d’API.
 - Les fonctionnalités de Claude Code comme `/usage`, `/loop`, le mode automatique et les équipes d’agents ne sont pas disponibles.
@@ -167,6 +167,6 @@ Consultez [Recherche web](/websearch#claude-agent) pour plus de détails.
 
 | Erreur ou symptôme | Vérification |
 | --- | --- |
-| `Claude Code is not installed` | Installez Claude Code, ou définissez `OPENCODE_CLAUDE_PATH` sur son chemin. |
+| `Claude Code is not installed` | Installez Claude Code, ou définissez `OPENPLAN_CLAUDE_PATH` sur son chemin. |
 | `Claude Code is not logged in` | Lancez `claude auth login`, puis reconnectez Claude Agent. Avec `configDir`, lancez la commande indiquée par l’erreur pour ce dossier. |
 | `Claude Code ... is too old` | Lancez `claude update`. |

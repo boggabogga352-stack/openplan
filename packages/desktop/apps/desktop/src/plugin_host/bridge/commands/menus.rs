@@ -1,7 +1,7 @@
 //! Host-menu plugin item query and execution helpers (`session.panel`, `server.add`, `server.row`,
 //! `session.message`), split out of `bridge/commands.rs` to stay below the 800-line file cap.
 
-use opencode_plugin_runtime::js::{Data, JsFn, map};
+use openplan_plugin_runtime::js::{Data, JsFn, map};
 use rune::Tx;
 
 use super::{cx, dormant, eval_bool, intern, panels, spawn, wake_and_find_fn};
@@ -47,7 +47,7 @@ pub fn panel_menu_items(app: &App, i: usize, session: &str) -> Vec<crate::panels
         .borrow()
         .menu_items
         .iter()
-        .filter(|c| c.spec.menu == opencode_plugin_spec::MenuName::SessionPanel && !asleep(c.key))
+        .filter(|c| c.spec.menu == openplan_plugin_spec::MenuName::SessionPanel && !asleep(c.key))
         .map(|c| (c.key, c.spec.clone(), c.f("when").cloned(), c.f("opened").cloned(), c.f("detail").cloned()))
         .collect();
     let session_arg = [Data::String(session.to_owned())];
@@ -102,7 +102,7 @@ pub fn message_menu_items(app: &App, session: &str, message_id: &str, role: &str
             .borrow()
             .menu_items
             .iter()
-            .filter(|c| c.spec.menu == opencode_plugin_spec::MenuName::SessionMessage)
+            .filter(|c| c.spec.menu == openplan_plugin_spec::MenuName::SessionMessage)
             .map(|c| (c.key, c.spec.clone(), c.f("when").cloned(), c.f("enabled").cloned()))
             .collect();
         if entries.is_empty() {
@@ -140,7 +140,7 @@ pub fn server_row_menu_items(app: &App, server_key: &str) -> Vec<(String, String
             .borrow()
             .menu_items
             .iter()
-            .filter(|c| c.spec.menu == opencode_plugin_spec::MenuName::ServerRow)
+            .filter(|c| c.spec.menu == openplan_plugin_spec::MenuName::ServerRow)
             .map(|c| (c.key, c.spec.clone(), c.f("when").cloned(), c.f("enabled").cloned()))
             .collect();
         if entries.is_empty() {
@@ -228,7 +228,7 @@ pub fn session_row_menu_items(app: &App, session_id: &str) -> Vec<(String, Strin
             .borrow()
             .menu_items
             .iter()
-            .filter(|c| c.spec.menu == opencode_plugin_spec::MenuName::SessionRow)
+            .filter(|c| c.spec.menu == openplan_plugin_spec::MenuName::SessionRow)
             .map(|c| (c.key, c.spec.clone(), c.f("when").cloned(), c.f("enabled").cloned()))
             .collect();
         if entries.is_empty() {
@@ -265,7 +265,7 @@ pub fn composer_add_menu_items(app: &App) -> Vec<(String, String, bool, Option<r
             .borrow()
             .menu_items
             .iter()
-            .filter(|c| c.spec.menu == opencode_plugin_spec::MenuName::ComposerAdd)
+            .filter(|c| c.spec.menu == openplan_plugin_spec::MenuName::ComposerAdd)
             .map(|c| (c.key, c.spec.clone(), c.f("when").cloned(), c.f("enabled").cloned()))
             .collect();
         if entries.is_empty() {

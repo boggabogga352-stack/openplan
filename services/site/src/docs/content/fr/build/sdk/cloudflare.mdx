@@ -1,26 +1,26 @@
 ---
 title: Cloudflare
-description: Exécutez OpenCode dans un Durable Object Cloudflare avec @opencode/sdk/workerd, en utilisant le stockage SQLite de l’objet.
+description: Exécutez OpenPlan dans un Durable Object Cloudflare avec @openplan/sdk/workerd, en utilisant le stockage SQLite de l’objet.
 ---
 
-Utilisez `@opencode/sdk/workerd` dans un Durable Object Cloudflare. Ce profil utilise le stockage SQLite de l’objet, conserve les événements durables pour permettre la reprise après une éviction et remplace les services de gestion des fichiers et des processus locaux, qui ne sont pas disponibles.
+Utilisez `@openplan/sdk/workerd` dans un Durable Object Cloudflare. Ce profil utilise le stockage SQLite de l’objet, conserve les événements durables pour permettre la reprise après une éviction et remplace les services de gestion des fichiers et des processus locaux, qui ne sont pas disponibles.
 
 ```sh
-bun add @opencode/sdk
+bun add @openplan/sdk
 ```
 
 Conservez un seul hôte pour la durée de vie de l’instance Durable Object au lieu d’en créer un à chaque requête.
 
 ```ts
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { OpenPlanWorkerd } from "@openplan/sdk/workerd"
 import myPlugin from "./my-plugin"
 
-export class OpenCodeDO {
-  private readonly opencode: Promise<OpenCodeWorkerd.Interface>
+export class OpenPlanDO {
+  private readonly openplan: Promise<OpenPlanWorkerd.Interface>
 
   constructor(state: DurableObjectState) {
-    this.opencode = state.blockConcurrencyWhile(() =>
-      OpenCodeWorkerd.create({
+    this.openplan = state.blockConcurrencyWhile(() =>
+      OpenPlanWorkerd.create({
         storage: state.storage,
         config: { default_agent: "build" },
         plugins: [myPlugin],
@@ -29,8 +29,8 @@ export class OpenCodeDO {
   }
 
   async fetch() {
-    const opencode = await this.opencode
-    return Response.json(await opencode.server.info())
+    const openplan = await this.openplan
+    return Response.json(await openplan.server.info())
   }
 }
 ```
@@ -39,13 +39,13 @@ export class OpenCodeDO {
 
 ```ts
 constructor(state: DurableObjectState) {
-  this.opencode = state.blockConcurrencyWhile(() =>
-    OpenCodeWorkerd.create({ storage: state.storage }),
+  this.openplan = state.blockConcurrencyWhile(() =>
+    OpenPlanWorkerd.create({ storage: state.storage }),
   )
 }
 ```
 
-Wrangler sélectionne les implémentations compatibles Workerd d’OpenCode via la condition de paquet `workerd`. Cloudflare peut évincer un Durable Object sans exécuter de nettoyage, le bon fonctionnement ne dépend donc pas d’un appel à `close()`.
+Wrangler sélectionne les implémentations compatibles Workerd d’OpenPlan via la condition de paquet `workerd`. Cloudflare peut évincer un Durable Object sans exécuter de nettoyage, le bon fonctionnement ne dépend donc pas d’un appel à `close()`.
 
 ```jsonc title="wrangler.jsonc"
 {
@@ -55,10 +55,10 @@ Wrangler sélectionne les implémentations compatibles Workerd d’OpenCode via 
 
 ## Acheminer les requêtes sortantes
 
-Passez `fetch` pour acheminer les requêtes HTTP sortantes d’OpenCode (configuration OpenCode Console, requêtes de modèles, récupération de pages et recherche web, configuration well-known et serveurs MCP distants) via un gestionnaire personnalisé tel qu’un Service Binding. Le code d’agent en Code Mode continue d’utiliser `globalThis.fetch`.
+Passez `fetch` pour acheminer les requêtes HTTP sortantes d’OpenPlan (configuration OpenPlan Console, requêtes de modèles, récupération de pages et recherche web, configuration well-known et serveurs MCP distants) via un gestionnaire personnalisé tel qu’un Service Binding. Le code d’agent en Code Mode continue d’utiliser `globalThis.fetch`.
 
 ```ts
-OpenCodeWorkerd.create({
+OpenPlanWorkerd.create({
   storage: state.storage,
   fetch: (input, init) => {
     const request = new Request(input, init)
@@ -69,11 +69,11 @@ OpenCodeWorkerd.create({
 
 ## Personnalisation
 
-Personnalisez votre instance OpenCode en enregistrant des plugins empaquetés avec votre Worker. Passez des plugins à `OpenCodeWorkerd.create()` pour personnaliser les agents, modèles, outils et autres comportements :
+Personnalisez votre instance OpenPlan en enregistrant des plugins empaquetés avec votre Worker. Passez des plugins à `OpenPlanWorkerd.create()` pour personnaliser les agents, modèles, outils et autres comportements :
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { Plugin } from "@openplan/plugin"
+import { OpenPlanWorkerd } from "@openplan/sdk/workerd"
 
 const plugin = Plugin.define({
   id: "customize-agent",
@@ -86,7 +86,7 @@ const plugin = Plugin.define({
   },
 })
 
-await OpenCodeWorkerd.create({
+await OpenPlanWorkerd.create({
   storage: state.storage,
   config: { default_agent: "build" },
   plugins: [plugin],

@@ -3,14 +3,14 @@ title: Ağ
 description: Proxy'leri, özel sertifika yetkililerini ve istemci sertifikalarını yapılandırın.
 ---
 
-Standart proxy değişkenlerini ayarlayın. OpenCode, CLI ile arka plan hizmeti arasında yerel HTTP bağlantıları kullanır.
+Standart proxy değişkenlerini ayarlayın. OpenPlan, CLI ile arka plan hizmeti arasında yerel HTTP bağlantıları kullanır.
 CLI, loopback adreslerine bağlanırken otomatik olarak proxy'yi atlar.
 
 ```bash
 export HTTP_PROXY=http://proxy.example.com:8080
 export HTTPS_PROXY=http://proxy.example.com:8080
 
-opencode
+openplan
 ```
 
 HTTP hedefleri için `HTTP_PROXY`, HTTPS hedefleri için `HTTPS_PROXY` kullanılır. Her iki değişkende de proxy URL'si
@@ -23,10 +23,10 @@ Kabuktan dışa aktarılan değişkenler, arka plan hizmetini yalnızca o kabukt
 başlatmalarda da aynı ağ ayarlarını kullanması için değişkenleri yönetilen hizmet yapılandırmasına kaydedin.
 
 ```bash
-opencode service set env HTTP_PROXY http://proxy.example.com:8080
-opencode service set env HTTPS_PROXY http://proxy.example.com:8080
-opencode service set env NO_PROXY llm.company.example
-opencode service start
+openplan service set env HTTP_PROXY http://proxy.example.com:8080
+openplan service set env HTTPS_PROXY http://proxy.example.com:8080
+openplan service set env NO_PROXY llm.company.example
+openplan service start
 ```
 
 Yönetilen bir ortam değişkenini değiştirdiğinizde çalışan hizmet durur. `service start` hizmeti yeni ortam değişkenleriyle başlatır.
@@ -36,7 +36,7 @@ ayrıca ayarlayın. Loopback adresleri her iki tarafta da otomatik olarak proxy 
 Kalıcı hale getirilmiş bir değişkeni `service unset env` ile kaldırın:
 
 ```bash
-opencode service unset env HTTPS_PROXY
+openplan service unset env HTTPS_PROXY
 ```
 
 ## Kimlik doğrulama
@@ -49,10 +49,10 @@ export HTTPS_PROXY='http://user:p%40ssword@proxy.example.com:8080'
 ```
 
 Arka plan hizmeti için tam URL'yi kalıcı hale getirin. Değer özel hizmet yapılandırmasında saklanır ve
-`opencode service get env` tarafından gösterilir; bu nedenle bu çıktıyı paylaşmayın.
+`openplan service get env` tarafından gösterilir; bu nedenle bu çıktıyı paylaşmayın.
 
 ```bash
-opencode service set env HTTPS_PROXY 'http://user:p%40ssword@proxy.example.com:8080'
+openplan service set env HTTPS_PROXY 'http://user:p%40ssword@proxy.example.com:8080'
 ```
 
 ## Sertifikalar
@@ -62,20 +62,20 @@ değişkenini bir PEM dosyasına ayarlayın. Ek yetkililer, süreç başladığ�
 
 ```bash
 export NODE_EXTRA_CA_CERTS=/etc/company/ca.pem
-opencode --standalone
+openplan --standalone
 ```
 
 Dosya yolunu arka plan hizmeti için kalıcı hale getirin, ardından hizmeti yeniden başlatın:
 
 ```bash
-opencode service set env NODE_EXTRA_CA_CERTS /etc/company/ca.pem
-opencode service start
+openplan service set env NODE_EXTRA_CA_CERTS /etc/company/ca.pem
+openplan service start
 ```
 
 ## Antivirüs ve HTTPS denetimi
 
 Antivirüs "HTTPS taraması" veya "şifreli bağlantı taraması" (Kaspersky, Avast, ESET ve diğerleri) ve kurumsal SSL denetim
-proxy'leri sunucunun sertifikasını kendi sertifikalarıyla değiştirir. OpenCode bunu reddeder ve istekler şu gibi hatalarla
+proxy'leri sunucunun sertifikasını kendi sertifikalarıyla değiştirir. OpenPlan bunu reddeder ve istekler şu gibi hatalarla
 başarısız olur:
 
 ```text
@@ -87,7 +87,7 @@ CERT_SIGNATURE_FAILURE
 
 Bunu iki yoldan biriyle düzeltin:
 
-- Antivirüs ayarlarında `opencode.ai` ve `*.opencode.ai` adreslerini HTTPS taramasından hariç tutun. Doğrudan bir sağlayıcıya
+- Antivirüs ayarlarında `openplan.ai` ve `*.openplan.ai` adreslerini HTTPS taramasından hariç tutun. Doğrudan bir sağlayıcıya
   bağlanıyorsanız `api.anthropic.com` gibi sağlayıcınızın API ana bilgisayarını da ekleyin.
 - Denetim sertifika yetkilisini PEM dosyası olarak dışa aktarın ve [Sertifikalar](#certificates) bölümünde gösterildiği gibi
   `NODE_EXTRA_CA_CERTS` ile güvenilir hale getirin.
@@ -97,11 +97,11 @@ Bunu iki yoldan biriyle düzeltin:
 Karşılıklı TLS gerektiren bir ağ geçidine sahip sağlayıcıda `settings.tls` ayarlayın. Model istekleri sertifikayı sunar ve
 TLS el sıkışması sertifikayı yalnızca isteyen sunuculara gönderir.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "company": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.company.example/v1",
         "tls": {
@@ -126,19 +126,19 @@ WebSocket yerine HTTP kullanır. webfetch gibi araçlar, uzak MCP sunucuları ve
 
 ## Ön plan
 
-`--standalone` ve `serve` kendi süreçlerinin ortamını kullanır. `opencode service set env` bu süreçleri yapılandırmaz.
+`--standalone` ve `serve` kendi süreçlerinin ortamını kullanır. `openplan service set env` bu süreçleri yapılandırmaz.
 
 ```bash
 HTTP_PROXY=http://proxy.example.com:8080 \
 HTTPS_PROXY=http://proxy.example.com:8080 \
-opencode --standalone
+openplan --standalone
 ```
 
 Aynı deseni ön planda çalışan bir sunucuya uygulayın:
 
 ```bash
 HTTPS_PROXY=http://proxy.example.com:8080 \
-opencode serve
+openplan serve
 ```
 
 ## Doğrulama
@@ -146,7 +146,7 @@ opencode serve
 Ayarları uyguladıktan sonra CLI'nin arka plan hizmetine ulaşabildiğini denetleyin:
 
 ```bash
-opencode api get /api/info
+openplan api get /api/info
 ```
 
 Durum kontrolü başarılıysa yerel istemci hizmete erişebiliyor demektir. Hizmetin dış bağlantılarda proxy ve sertifika

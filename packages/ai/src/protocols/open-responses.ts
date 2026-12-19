@@ -1,5 +1,5 @@
 import { Effect, Option, Schema } from "effect"
-import type { Content } from "@opencode/schema/tool"
+import type { Content } from "@openplan/schema/tool"
 import { Api } from "../api.js"
 import { HttpTransport } from "../route/transport/http.js"
 import { Protocol } from "../route/protocol.js"
@@ -621,7 +621,7 @@ const lowerToolResultOutput = Effect.fnUntraced(function* (
 
 const DEFAULT_EFFORT = "medium"
 
-// Meta's Muse models share Meta's Responses quirks directly or through a gateway (OpenCode Zen, OpenRouter). The
+// Meta's Muse models share Meta's Responses quirks directly or through a gateway (OpenPlan Zen, OpenRouter). The
 // model carries no lab or family, and a gateway's base URL isn't Meta's, so the provider and model ID are the signal.
 const servedByMeta = (request: LLMRequest) =>
   request.model.provider === "meta" || /(?:^|\/)muse-/i.test(request.model.id)

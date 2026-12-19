@@ -1,15 +1,15 @@
 //! Sidebar selection bar, bulk context menu, and bulk delete confirmation dialog
-//! (`packages/app/src/shell/titlebar/sidebar-selection.tsx`, `opencode#69476`).
+//! (`packages/app/src/shell/titlebar/sidebar-selection.tsx`, `openplan#69476`).
 
-use opencode_i18n::{plural, t};
-use opencode_ui::dialog::TITLE;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::popup::{self, Item, Menu, MenuButton as _};
-use opencode_ui::widgets::{BODY, DialogKind, DialogSize, Fit, button, danger_surface, dialog_card, dialog_window, sized_modal};
+use openplan_i18n::{plural, t};
+use openplan_ui::dialog::TITLE;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::popup::{self, Item, Menu, MenuButton as _};
+use openplan_ui::widgets::{BODY, DialogKind, DialogSize, Fit, button, danger_surface, dialog_card, dialog_window, sized_modal};
 use rune::{Align, Cx, El, Icon, PopupAnchor, TextStyle, Tx, col, el, icon, row, spacer, text};
 use rune_kit::ButtonVariant;
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use crate::App;
 use crate::view::INSTANT;

@@ -1,21 +1,21 @@
 //! Key chords in progress (`shell/commands/command.tsx`, `keymap.ts`, `key-sequence.tsx`,
-//! opencode#64395) and the terminal leader key: a shortcut of several strokes (`"Ctrl+K Ctrl+C"`)
+//! openplan#64395) and the terminal leader key: a shortcut of several strokes (`"Ctrl+K Ctrl+C"`)
 //! holds the keys it has so far via `rune::ChordMachine` (no-timeout mode), and a card at the
 //! window's foot lists the reachable continuations from `rune::Keymap::pending_continuations_in`.
 //! Escape clears it, Backspace pops its last stroke, and a key that doesn't continue it ends it
 //! and passes on. Inside a focused terminal, an optional leader key arms a single-shot prefix
-//! that dispatches OpenCode shortcuts (with bare-key shorthand and double-tap passthrough).
+//! that dispatches OpenPlan shortcuts (with bare-key shorthand and double-tap passthrough).
 //! Desktop reads these keys on the document before the focused element: here a focused field asks
 //! first ([`field_key`], from `App::shortcut`) and the window's key handler asks before anything
 //! else ([`window_key`]).
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_i18n::t;
-use opencode_kernel::OverlayKind;
-use opencode_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
-use opencode_ui::keymap::sequence;
-use opencode_ui::palette::{Elevate, Pal};
+use openplan_i18n::t;
+use openplan_kernel::OverlayKind;
+use openplan_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
+use openplan_ui::keymap::sequence;
+use openplan_ui::palette::{Elevate, Pal};
 use rune::{
     BufferedKey, Chord, ChordEffect, ChordEvent, ChordKey, ChordMachine, ChordMod, El, Key,
     KeyContext, KeyEvent, KeyPlatform, Modifier, Mods, PendingScope, StrokeRef, TextStyle, Tx, col,
@@ -46,7 +46,7 @@ pub(crate) struct State {
     leave_focus_key: Option<KeyEvent>,
 }
 
-pub(crate) static SEQUENCE: opencode_kernel::Slot<State> = opencode_kernel::Slot::new();
+pub(crate) static SEQUENCE: openplan_kernel::Slot<State> = openplan_kernel::Slot::new();
 
 /// Whether `s`'s multi-stroke chord machine currently awaits a continuation stroke.
 pub(crate) fn is_pending(s: &App) -> bool {
@@ -513,7 +513,7 @@ fn key(s: &mut App, ev: &KeyEvent, editing: bool, in_prompt: bool, tx: &mut Tx) 
     // A modifier going down is no stroke, and a fired command's stand-in key is none either.
     // Desktop's keymap takes the modifier's own keydown for a key that continues nothing, so there
     // Ctrl+K Ctrl+C runs only with Ctrl held from the first key to the last. That is a bug there
-    // (opencode#65734, draft fix opencode#65735), not copied: letting the modifier go is fine here.
+    // (openplan#65734, draft fix openplan#65735), not copied: letting the modifier go is fine here.
     if matches!(ev.key, Key::Modifier { .. }) {
         return false;
     }

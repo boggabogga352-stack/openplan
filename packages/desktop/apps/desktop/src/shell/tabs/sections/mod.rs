@@ -15,12 +15,12 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::Duration;
 
-use opencode_kernel::{EscapeLayer, Feature, KernelBuilder, OverlayKind, OverlayRegistration, Slot};
+use openplan_kernel::{EscapeLayer, Feature, KernelBuilder, OverlayKind, OverlayRegistration, Slot};
 use rune::{KeyEvent, Live as RuneLive, ScrollPos, Tx};
 use rustc_hash::{FxHashMap, FxHashSet};
 
 pub use model::{Doc, Drop, Entry, Laid, Section};
-pub use opencode_runtime::sections::{drag, model, naming, select};
+pub use openplan_runtime::sections::{drag, model, naming, select};
 pub use ops::{
     clear_selection, close_tabs, closed_membership, delete, header_drag, header_press,
     move_to, on_tab_closed, press, put_back, remove_section, reopen_tab_index,
@@ -106,7 +106,7 @@ pub static BAND_FOCUS: Slot<u64> = Slot::new();
 /// The sections' key: in the global store, and in a window's own row (Group by Project's folds;
 /// before sections were shared, its sections too).
 const ROW: &str = "sidebar.sections";
-const GLOBAL: &str = "opencode.global.dat";
+const GLOBAL: &str = "openplan.global.dat";
 pub const OVERLAY_ID: &str = "sidebar.sections";
 /// The name field's key.
 pub const FIELD: &str = "sidebar-section-name";
@@ -431,7 +431,7 @@ pub(crate) fn grouping(s: &App) -> model::Grouping {
     for t in s.tabs.iter() {
         let (id, name) = match crate::view::tab_strip::project_of(s, t) {
             Some(pr) => (format!("{}{}\0{}", model::GROUP, t.server.as_str(), pr.id), pr.name.clone()),
-            None => (model::GROUP.to_owned(), opencode_i18n::t!("navigation.section.noProject").to_owned()),
+            None => (model::GROUP.to_owned(), openplan_i18n::t!("navigation.section.noProject").to_owned()),
         };
         if !g.groups.iter().any(|(known, _)| *known == id) {
             g.groups.push((id.clone(), name));
@@ -496,7 +496,7 @@ pub(crate) fn listed_uids(s: &App) -> Vec<String> {
 /// (`old_groups`). Pre-`v: 2` rows are upgraded in place without hoisting sections above loose
 /// tabs. Another window's drafts stay in their sections: this one only lists its own.
 pub fn restore(s: &mut App) {
-    let ns = opencode_storage::window_namespace(&s.window.id);
+    let ns = openplan_storage::window_namespace(&s.window.id);
     let own = crate::storage::json(&ns, ROW);
     let shared = crate::storage::json(GLOBAL, ROW);
     let adopted = shared.is_none() && own.as_ref().is_some_and(|v| v["sections"].is_array());

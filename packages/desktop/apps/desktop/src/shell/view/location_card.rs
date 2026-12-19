@@ -3,13 +3,13 @@
 //! folder as submenus (Copy branch name, Open in terminal; Copy path, Reveal, Open in), the
 //! session's changes, the server when it isn't this computer's only one, and Edit project.
 
-use opencode_kit::json::lenient::{
+use openplan_kit::json::lenient::{
     KeyStr, StrictIgnored, StrictLenientU64, lenient_arms, strict_drain_map, strict_drain_seq,
 };
-use opencode_kit::project::{VCS_TIMEOUT, parse_vcs_bytes};
-use opencode_kit::servers::ServerKey;
+use openplan_kit::project::{VCS_TIMEOUT, parse_vcs_bytes};
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 use rustc_hash::FxHashMap;
 use serde::de::{Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
 
@@ -17,13 +17,13 @@ use super::location::TRIGGER;
 use crate::App;
 use crate::jobs::Apply;
 use crate::popup::{self, Item, Menu};
-use opencode_i18n::t;
+use openplan_i18n::t;
 
 /// Hard LRU cap on cached location-card folder branches across servers.
 const MAX_LOCATION_BRANCHES: usize = 128;
 
 fn branch_key(server: &ServerKey, dir: &str) -> (ServerKey, String) {
-    (server.clone(), opencode_servers::home::same_directory_key(dir))
+    (server.clone(), openplan_servers::home::same_directory_key(dir))
 }
 
 struct BranchEntry {
@@ -134,7 +134,7 @@ impl Location {
     ) -> bool {
         let slack = (self.branches.is_empty() && self.branches.capacity() > 0)
             || self.branches.capacity() > self.branches.len().max(16).saturating_mul(2);
-        let reading = self.active_reading_key().map(|(srv, dir)| (srv, opencode_servers::home::same_directory_key(dir)));
+        let reading = self.active_reading_key().map(|(srv, dir)| (srv, openplan_servers::home::same_directory_key(dir)));
         slack
             || self.branches.keys().any(|(srv, norm)| {
                 !keep_server(srv)
@@ -149,7 +149,7 @@ impl Location {
         keep_dir: &dyn Fn(&ServerKey, &str) -> bool,
     ) -> bool {
         let before = self.branches.len();
-        let reading = self.active_reading_key().map(|(srv, dir)| (srv.clone(), opencode_servers::home::same_directory_key(dir)));
+        let reading = self.active_reading_key().map(|(srv, dir)| (srv.clone(), openplan_servers::home::same_directory_key(dir)));
         self.branches.retain(|(srv, norm), _| {
             keep_server(srv)
                 && (keep_dir(srv, norm) || reading.as_ref().is_some_and(|(rs, rd)| rs == srv && rd == norm))
@@ -236,7 +236,7 @@ pub(crate) fn branch_updated(s: &mut App, server: &ServerKey, dir: &str, branch:
 /// Streams `(file_count, additions, deletions)` from `/api/vcs/diff?mode=working&context=0&…`
 /// while draining `"patch"` / `"before"` / `"after"` via `StrictIgnored` (zero DOM / patch strings).
 fn parse_diff_summary_bytes(bytes: &[u8]) -> Result<Option<(usize, u32, u32)>, String> {
-    opencode_kit::json::from_slice::<WireDiffSummaryEnvelope>(bytes)
+    openplan_kit::json::from_slice::<WireDiffSummaryEnvelope>(bytes)
         .map(|v| v.0)
         .map_err(|e| e.to_string())
 }
@@ -351,7 +351,7 @@ pub(super) fn open_card(s: &mut App, tx: &mut Tx) {
     let crate::Route::Session { id, .. } = &*s.route else { return };
     let Some(info) = s.session(id).cloned() else { return };
     let session_dir = s.queue.starts.directory(&info.id).unwrap_or(&info.directory).to_owned();
-    if opencode_kit::path::is_scratch(&session_dir) {
+    if openplan_kit::path::is_scratch(&session_dir) {
         return show(s, &info, tx);
     }
     let server = crate::servers::runtime::active(s).clone();
@@ -424,15 +424,15 @@ fn reshow(s: &mut App, server: &ServerKey, tx: &mut Tx) {
     }
 }
 
-fn show(s: &mut App, info: &opencode_kit::model::SessionInfo, tx: &mut Tx) {
+fn show(s: &mut App, info: &openplan_kit::model::SessionInfo, tx: &mut Tx) {
     let server = crate::servers::runtime::active(s);
     let dir = s.queue.starts.directory(&info.id).unwrap_or(&info.directory).to_owned();
     let dir_key = branch_key(server, &dir);
     let project = s.project_for_session_in(info, &dir).cloned();
     let name = crate::view::project_or_dir(project.as_ref(), &dir);
     let sid = info.id.clone();
-    let projectless = opencode_kit::path::is_scratch(&dir);
-    let git = !projectless && (project.as_ref().is_some_and(|p| opencode_kit::model::project_git(&p.id))
+    let projectless = openplan_kit::path::is_scratch(&dir);
+    let git = !projectless && (project.as_ref().is_some_and(|p| openplan_kit::model::project_git(&p.id))
         || s.location.branches.get(&dir_key).is_some_and(|e| e.branch.is_some()));
     let worktree = super::location::worktree_name(s, project.as_ref(), &dir);
     let child = info.parent.is_some();
@@ -481,7 +481,7 @@ fn show(s: &mut App, info: &opencode_kit::model::SessionInfo, tx: &mut Tx) {
             None => {
                 let base = project
                     .as_ref()
-                    .filter(|p| opencode_servers::home::same_directory_key(&p.directory) != dir_key.1)
+                    .filter(|p| openplan_servers::home::same_directory_key(&p.directory) != dir_key.1)
                     .and_then(|p| s.location.branches.get(&branch_key(server, &p.directory)).and_then(|e| e.branch.clone()));
                 let line = match base {
                     Some(base) => format!("{} \u{b7} {}", t!("plugin.details.noBranch"), t!("plugin.details.basedOn", branch = base)),
@@ -563,7 +563,7 @@ fn changes_row(s: &App, server: &ServerKey, dir: &str, sid: &str) -> Item {
             Changes::Ready(k, p, 0, ..) if k == server && p == dir => item(t!("plugin.details.noChanges")),
             Changes::Ready(k, p, n, a, d) if k == server && p == dir => {
                 let (n, a, d) = (*n, *a, *d);
-                item(&opencode_i18n::plural!("ui.sessionTurn.diffs.changed", n)).diff(a, d)
+                item(&openplan_i18n::plural!("ui.sessionTurn.diffs.changed", n)).diff(a, d)
             }
             Changes::Failed(k, p) if k == server && p == dir => item(t!("rune.review.readFailed")),
             _ => item(t!("plugin.details.loadingChanges")),
@@ -572,14 +572,14 @@ fn changes_row(s: &App, server: &ServerKey, dir: &str, sid: &str) -> Item {
     use crate::files::split::ReviewFixtureSummary as S;
     match crate::files::split::ready_module(s).map_or(S::Loading, |m| (m.review_fixture_summary)(s, sid)) {
         S::Empty => item(t!("plugin.details.noChanges")),
-        S::Ready { count, added, removed } => item(&opencode_i18n::plural!("ui.sessionTurn.diffs.changed", count)).diff(added, removed),
+        S::Ready { count, added, removed } => item(&openplan_i18n::plural!("ui.sessionTurn.diffs.changed", count)).diff(added, removed),
         S::Loading => item(t!("plugin.details.loadingChanges")),
     }
 }
 
 /// Session details' Move session to (`SessionWorkspaceMenu`): the project's root, a new
 /// worktree, and its other worktrees; disabled while the session runs.
-fn move_menu(s: &App, project: &opencode_kit::model::Project, dir: &str, info: &opencode_kit::model::SessionInfo) -> Menu {
+fn move_menu(s: &App, project: &openplan_kit::model::Project, dir: &str, info: &openplan_kit::model::SessionInfo) -> Menu {
     let running = s.busy(&info.id);
     let norm = |d: &str| d.trim_end_matches(['/', '\\']).replace('\\', "/");
     let mut menu = Menu::new(t!("plugin.details.move.menu")).min_width(200.0).width(200.0).group(t!("plugin.details.move.menu"));
@@ -593,7 +593,7 @@ fn move_menu(s: &App, project: &opencode_kit::model::Project, dir: &str, info: &
     if !worktrees.is_empty() {
         let mut existing = Menu::new(t!("plugin.details.workspace.existing")).min_width(200.0).width(200.0).gap(0.0);
         for w in worktrees {
-            let name = opencode_kit::path::basename(w.trim_end_matches(['/', '\\'])).to_owned();
+            let name = openplan_kit::path::basename(w.trim_end_matches(['/', '\\'])).to_owned();
             existing = existing.item(Item::new(format!("move-to:{w}"), name).icon(&ic::OUTLINE_WORKTREE).enabled(!running));
         }
         menu = menu.submenu_icon("move-existing", t!("plugin.details.workspace.existing"), &ic::OUTLINE_WORKTREE, existing);
@@ -655,15 +655,15 @@ fn copied(s: &mut App, value: &str, tx: &mut Tx) {
 /// The folder's row in the card (Desktop's `fileManagerApp(os).actionLabel`).
 #[cfg(target_os = "windows")]
 pub(crate) fn reveal_label() -> &'static str {
-    opencode_i18n::t!("session.header.reveal.fileExplorer")
+    openplan_i18n::t!("session.header.reveal.fileExplorer")
 }
 #[cfg(target_os = "macos")]
 pub(crate) fn reveal_label() -> &'static str {
-    opencode_i18n::t!("session.header.reveal.finder")
+    openplan_i18n::t!("session.header.reveal.finder")
 }
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
 pub(crate) fn reveal_label() -> &'static str {
-    opencode_i18n::t!("session.header.reveal.containingFolder")
+    openplan_i18n::t!("session.header.reveal.containingFolder")
 }
 
 /// Error string returned by [`reveal`] when a verified local path does not exist on disk,
@@ -704,7 +704,7 @@ pub(crate) fn reveal(dir: &str) -> Result<(), String> {
 
 /// Reveal for project `proj` (Home's project menu, a project group's header): its folder in the
 /// file manager, or a toast saying why not.
-pub(crate) fn reveal_project(s: &mut App, proj: &opencode_kit::model::Project) {
+pub(crate) fn reveal_project(s: &mut App, proj: &openplan_kit::model::Project) {
     let Err(e) = reveal_target(s, &proj.directory).and_then(|t| reveal(&t)) else { return };
     if e == MISSING_DIR_ERR {
         let name = super::project_or_dir(Some(proj), &proj.directory);

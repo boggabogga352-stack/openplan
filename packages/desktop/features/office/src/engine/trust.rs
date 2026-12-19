@@ -62,7 +62,7 @@ fn verify_windows(_bundle: &Path, _expected_publisher: &str) -> Result<(), Fault
 fn verify_macos(bundle: &Path, team: &str) -> Result<(), Fault> {
     use std::process::{Command, Stdio};
     let requirement = format!(
-        "=anchor apple generic and identifier \"co.anomaly.opencode.office-engine\" and certificate leaf[subject.OU] = \"{team}\""
+        "=anchor apple generic and identifier \"co.anomaly.openplan.office-engine\" and certificate leaf[subject.OU] = \"{team}\""
     );
     let ok = Command::new("/usr/bin/codesign")
         .args(["--verify", "--deep", "--strict", "-R"])

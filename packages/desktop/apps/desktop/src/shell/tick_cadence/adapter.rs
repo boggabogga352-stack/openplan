@@ -13,29 +13,29 @@ pub(crate) use fast_exit::{FastExitState, try_certify_fast_exit, try_fast_exit};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_feature_tick_cadence::background::BgUiStamp;
-use opencode_feature_tick_cadence::browser::BrowserDormancy;
-use opencode_feature_tick_cadence::cadence::IdleActivity;
-use opencode_feature_tick_cadence::cert::{
+use openplan_feature_tick_cadence::background::BgUiStamp;
+use openplan_feature_tick_cadence::browser::BrowserDormancy;
+use openplan_feature_tick_cadence::cadence::IdleActivity;
+use openplan_feature_tick_cadence::cert::{
     self as core_cert, CadenceCertKey, HistoryKey, PreambleCache, ScaleKey,
 };
-use opencode_feature_tick_cadence::host::{BgPlanStatus, HostEpochs, TickCadenceHost, WakerTarget};
+use openplan_feature_tick_cadence::host::{BgPlanStatus, HostEpochs, TickCadenceHost, WakerTarget};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_tick_cadence::host::{BrowserProbeMode, BrowserProbeOutcome};
-use opencode_feature_tick_cadence::inputs::{QuietStamp, SlashPollStamp, str_hash};
-use opencode_feature_tick_cadence::rpc::{
+use openplan_feature_tick_cadence::host::{BrowserProbeMode, BrowserProbeOutcome};
+use openplan_feature_tick_cadence::inputs::{QuietStamp, SlashPollStamp, str_hash};
+use openplan_feature_tick_cadence::rpc::{
     LINE_REVEAL_EARLY_WAKE_GUARD, LINE_REVEAL_MAX_ARMED_SPAN, LineRevealStamp, hash_pair,
 };
-use opencode_feature_tick_cadence::second_clock::SecondClock;
+use openplan_feature_tick_cadence::second_clock::SecondClock;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_tick_cadence::skip_flags::SKIP_DIAG_VIEWER_QUIET;
-use opencode_feature_tick_cadence::skip_flags::{
+use openplan_feature_tick_cadence::skip_flags::SKIP_DIAG_VIEWER_QUIET;
+use openplan_feature_tick_cadence::skip_flags::{
     self, SKIP_DROPZONE_QUIET, SKIP_FILES_QUIET, SKIP_HISTORY_QUIET, SKIP_LAUNCH_QUIET,
     SKIP_LAYOUT_QUIET, SKIP_PANELS_QUIET, SKIP_PLUGINS_QUIET, SKIP_POPUP_QUIET,
     SKIP_TERMINAL_QUIET,
 };
-use opencode_feature_tick_cadence::timeline::{TimelineQuietInput, TimelineStamp};
-use opencode_kernel::{Slot, StateSlots};
+use openplan_feature_tick_cadence::timeline::{TimelineQuietInput, TimelineStamp};
+use openplan_kernel::{Slot, StateSlots};
 use rune::{Tracked, Tx};
 
 use crate::App;
@@ -273,7 +273,7 @@ pub(crate) fn capture_bg_ui_stamp(s: &App) -> BgUiStamp {
         permissions_ver: sl
             .try_tracked(&crate::permission::PERMISSION_SENT)
             .map_or(0, Tracked::version),
-        project_sandboxes_ver: opencode_kit::model::project_sandboxes_version(),
+        project_sandboxes_ver: openplan_kit::model::project_sandboxes_version(),
         sidebar_redraw: s.sidebar_inbox.state_untracked().redraw,
     }
 }

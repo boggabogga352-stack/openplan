@@ -36,7 +36,7 @@ export function productMarkdown(slug: PageSlug) {
       `# ${product.name}`,
       productDetails[slug].intro,
       slug === "ai" && codeFence("ts", aiSnippet),
-      slug === "ai" && `Docs: ${link("@opencode/ai", context.route(aiDocs))}`,
+      slug === "ai" && `Docs: ${link("@openplan/ai", context.route(aiDocs))}`,
       // The clips the page shows: the first three, and a fourth once its footage exists or when it
       // has no clip at all (a row whose clip is still to come).
       ...productDetails[slug].showcase

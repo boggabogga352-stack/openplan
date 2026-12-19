@@ -1,6 +1,6 @@
 export * as CodeModeInputBlocks from "./input-blocks.js"
 
-import { CodeMode } from "@opencode/codemode"
+import { CodeMode } from "@openplan/codemode"
 
 // Lenient about spacing and the tag's quotes, as shell heredocs are: a near miss would otherwise run its text as code.
 const OPENER = /^\s*\/\/\s*@input:\s*([A-Za-z_$][\w$]*)\s*<<\s*(['"]?)([A-Za-z_$][\w$]*)\2\s*$/

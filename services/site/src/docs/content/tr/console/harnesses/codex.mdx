@@ -7,7 +7,7 @@ Codex, OpenAI Responses API'sini kullanır. Codex'i Console'a yönlendirerek Cla
 
 <Callout>
   [Console CLI](/console/harnesses#console-cli) Codex'i tek komutla, çalışma alanının politikaları, MCP sunucuları,
-  skill'leri ve talimatları dahil kurar. `npx @opencode/console setup codex` çalıştırın. Aşağıdaki adımlar elle kurulum
+  skill'leri ve talimatları dahil kurar. `npx @openplan/console setup codex` çalıştırın. Aşağıdaki adımlar elle kurulum
   içindir.
 </Callout>
 
@@ -17,19 +17,19 @@ Codex, OpenAI Responses API'sini kullanır. Codex'i Console'a yönlendirerek Cla
 
 ```toml title="~/.codex/config.toml"
 model = "gpt-6.1-sol"
-model_provider = "opencode"
+model_provider = "openplan"
 
-[model_providers.opencode]
-name = "OpenCode Console"
-base_url = "https://opencode.ai/inference/openai/v1"
-env_key = "OPENCODE_API_KEY"
+[model_providers.openplan]
+name = "OpenPlan Console"
+base_url = "https://openplan.ai/inference/openai/v1"
+env_key = "OPENPLAN_API_KEY"
 wire_api = "responses"
 ```
 
 Codex, base URL'nin sonuna `/responses` ekler ve anahtarı `env_key` ile belirtilen değişkenden okur. [Kişisel API anahtarı](/console/harnesses#get-an-api-key) oluşturup ortam değişkeni olarak dışa aktarın.
 
 ```bash
-export OPENCODE_API_KEY="oc_sk_..."
+export OPENPLAN_API_KEY="oc_sk_..."
 codex
 ```
 
@@ -44,12 +44,12 @@ Go base URL'sini ve [Go](/console/go) aboneliği olan bir çalışma alanından 
 
 ```toml title="~/.codex/config.toml"
 model = "kimi-k3"
-model_provider = "opencode-go"
+model_provider = "openplan-go"
 
-[model_providers.opencode-go]
-name = "OpenCode Go"
-base_url = "https://opencode.ai/inference/go/openai/v1"
-env_key = "OPENCODE_API_KEY"
+[model_providers.openplan-go]
+name = "OpenPlan Go"
+base_url = "https://openplan.ai/inference/go/openai/v1"
+env_key = "OPENPLAN_API_KEY"
 wire_api = "responses"
 ```
 
@@ -72,7 +72,7 @@ ardından Go'ya geçen bir profil dosyası ekleyin.
 
 ```toml title="~/.codex/go.config.toml"
 model = "kimi-k3"
-model_provider = "opencode-go"
+model_provider = "openplan-go"
 ```
 
 ```bash
@@ -84,11 +84,11 @@ codex --profile go
 [Console MCP](/console/harnesses#console-mcp) sunucusunu ekleyin ve tarayıcıdan oturum açın.
 
 ```bash
-codex mcp add opencode-console --url https://opencode.ai/console/mcp
+codex mcp add openplan-console --url https://openplan.ai/console/mcp
 ```
 
 Oturum açma otomatik başlamazsa kendiniz çalıştırın.
 
 ```bash
-codex mcp login opencode-console
+codex mcp login openplan-console
 ```

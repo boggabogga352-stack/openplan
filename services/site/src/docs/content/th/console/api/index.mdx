@@ -1,29 +1,29 @@
 ---
 title: "ภาพรวม API"
-description: "ตรวจสอบสิทธิ์กับ OpenCode Console API ด้วยคีย์ API ส่วนตัวหรือคีย์ของบัญชีบริการ และกำหนดขอบเขตสิ่งที่แต่ละคีย์ทำได้"
+description: "ตรวจสอบสิทธิ์กับ OpenPlan Console API ด้วยคีย์ API ส่วนตัวหรือคีย์ของบัญชีบริการ และกำหนดขอบเขตสิ่งที่แต่ละคีย์ทำได้"
 ---
 
 Console API ให้สคริปต์และอินทิเกรชันของคุณเรียกโมเดล ส่งออกข้อมูลการใช้งาน และจัดการสมาชิก แท็ก บทบาท และคำเชิญของเวิร์กสเปซ ทุกคำขอยืนยันตัวตนด้วยคีย์ API
 
 ```bash
-curl --fail-with-body "https://opencode.ai/inference/v1/models" \
+curl --fail-with-body "https://openplan.ai/inference/v1/models" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
 | API                                                     | เอนด์พอยต์                                                                                                                     |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [Models](/console/api/models)                           | `https://opencode.ai/console/api/v1/models`                                                                                    |
-| [Inference](/console/api/inference)                     | `https://opencode.ai/inference/...`                                                                                            |
-| [Responses WebSocket](/console/api/responses-websocket) | OpenCode Models `wss://opencode.ai/inference/openai/v1/responses`<br />Go `wss://opencode.ai/inference/go/openai/v1/responses` |
+| [Models](/console/api/models)                           | `https://openplan.ai/console/api/v1/models`                                                                                    |
+| [Inference](/console/api/inference)                     | `https://openplan.ai/inference/...`                                                                                            |
+| [Responses WebSocket](/console/api/responses-websocket) | OpenPlan Models `wss://openplan.ai/inference/openai/v1/responses`<br />Go `wss://openplan.ai/inference/go/openai/v1/responses` |
 | [รูปภาพ](/console/api/images)                           | API แบบเนทีฟของผู้ให้บริการแต่ละราย                                                                                            |
 | [วิดีโอ](/console/api/videos)                           | API แบบเนทีฟของผู้ให้บริการแต่ละราย                                                                                            |
-| [Batches](/console/api/batches)                         | `https://opencode.ai/inference/v1/batches`                                                                                     |
-| [AI SDK](/console/api/ai-sdk)                           | `@opencode/ai-sdk-provider`                                                                                                    |
-| [Providers](/console/api/providers)                     | `https://opencode.ai/inference/custom/...`                                                                                     |
-| [การค้นหาเว็บ](/console/websearch#http-api)             | `https://opencode.ai/console/api/websearch`                                                                                    |
-| [Usage export](/console/api/usage-export)               | `https://opencode.ai/console/api/v2/usage/export`                                                                              |
-| [นโยบายงบประมาณ](/console/api/budget-policies)          | `https://opencode.ai/console/api/v2/budget-policies`                                                                           |
-| [Management](/console/api/management)                   | `https://opencode.ai/console/api/v2/...`                                                                                       |
+| [Batches](/console/api/batches)                         | `https://openplan.ai/inference/v1/batches`                                                                                     |
+| [AI SDK](/console/api/ai-sdk)                           | `@openplan/ai-sdk-provider`                                                                                                    |
+| [Providers](/console/api/providers)                     | `https://openplan.ai/inference/custom/...`                                                                                     |
+| [การค้นหาเว็บ](/console/websearch#http-api)             | `https://openplan.ai/console/api/websearch`                                                                                    |
+| [Usage export](/console/api/usage-export)               | `https://openplan.ai/console/api/v2/usage/export`                                                                              |
+| [นโยบายงบประมาณ](/console/api/budget-policies)          | `https://openplan.ai/console/api/v2/budget-policies`                                                                           |
+| [Management](/console/api/management)                   | `https://openplan.ai/console/api/v2/...`                                                                                       |
 
 ## การค้นพบ
 
@@ -31,9 +31,9 @@ curl --fail-with-body "https://opencode.ai/inference/v1/models" \
 
 | URL                                               | สิ่งที่คืน                                                                                                      |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `https://opencode.ai/console/api/v2`              | ดัชนี JSON ของทุกเอนด์พอยต์ที่คีย์เข้าถึงได้ พร้อม `access` และ `conditional_access` และ `links` ของดีพลอยเมนต์ |
-| `https://opencode.ai/console/api/v2/llms.txt`     | เอกสารอ้างอิงสำหรับเอเจนต์ในรูปแบบ Markdown ซึ่งให้บริการที่ `https://opencode.ai/console/llms.txt` ด้วย        |
-| `https://opencode.ai/console/api/v2/openapi.json` | เอกสาร OpenAPI 3.1                                                                                              |
+| `https://openplan.ai/console/api/v2`              | ดัชนี JSON ของทุกเอนด์พอยต์ที่คีย์เข้าถึงได้ พร้อม `access` และ `conditional_access` และ `links` ของดีพลอยเมนต์ |
+| `https://openplan.ai/console/api/v2/llms.txt`     | เอกสารอ้างอิงสำหรับเอเจนต์ในรูปแบบ Markdown ซึ่งให้บริการที่ `https://openplan.ai/console/llms.txt` ด้วย        |
+| `https://openplan.ai/console/api/v2/openapi.json` | เอกสาร OpenAPI 3.1                                                                                              |
 
 ดัชนีและเอกสาร OpenAPI ระบุว่าคีย์ต้องมีอะไรสำหรับแต่ละการดำเนินการ เป็น `access` ในดัชนีและ `x-required-access` ในเอกสาร สโคปที่การดำเนินการต้องใช้เฉพาะบางคำขอจะมี `conditional_access` ในดัชนีและ `x-conditional-access` ในเอกสาร ทั้งสองเป็นรายการกฎ `{ when, requires }` ค่าการตอบกลับที่ชุดค่าอาจเพิ่มขึ้น เช่น `code` ของข้อผิดพลาด เป็นสตริงเปิดที่มีค่าของรีลีสนี้ใน `x-known-values`
 
@@ -63,7 +63,7 @@ Authorization: Bearer oc_sk_...
 
 คีย์ส่วนตัวทำหน้าที่เป็นคุณ บทบาท [งบประมาณ](/console/budgets#member-budgets) และกฎของโมเดลของคุณมีผลกับคีย์นี้
 
-1. เลือกเวิร์กสเปซของคุณใน [Console](https://opencode.ai/console) แล้วเลือก **API keys** จากเมนูบัญชี เจ้าของและผู้ดูแลยังเปิด **API › API keys** ในแถบด้านข้างได้ด้วย
+1. เลือกเวิร์กสเปซของคุณใน [Console](https://openplan.ai/console) แล้วเลือก **API keys** จากเมนูบัญชี เจ้าของและผู้ดูแลยังเปิด **API › API keys** ในแถบด้านข้างได้ด้วย
 2. คลิก **Create API key** แล้วใส่ชื่อ หากเห็น **For** ให้คง **Me** ไว้
 3. คลิก **Change** เพื่อปรับวันหมดอายุหรือสิทธิ์หากต้องการ
 4. คลิก **Create** แล้วคัดลอกคีย์

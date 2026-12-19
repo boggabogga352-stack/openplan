@@ -8,7 +8,7 @@ o copias de seguridad para lo importante.
 
 ## Flujo de trabajo
 
-Ejecuta `/undo` después de una respuesta que quieras revisar. OpenCode prepara la reversión, restaura los archivos afectados y devuelve
+Ejecuta `/undo` después de una respuesta que quieras revisar. OpenPlan prepara la reversión, restaura los archivos afectados y devuelve
 el prompt eliminado al campo de entrada para que puedas editarlo.
 
 ```text
@@ -36,7 +36,7 @@ También puedes seleccionar un mensaje anterior y elegir **Revert** para prepara
 
 ## Captura
 
-Para cada paso del modelo, OpenCode intenta una instantánea justo antes de la llamada al modelo y otra cuando el paso llega a un
+Para cada paso del modelo, OpenPlan intenta una instantánea justo antes de la llamada al modelo y otra cuando el paso llega a un
 éxito o un fallo registrado. El mensaje del asistente registra qué rutas cambiaron entre esas instantáneas.
 
 ```text
@@ -45,7 +45,7 @@ model edits src/api.ts
 step finishes ────── snapshot B ── changed: src/api.ts
 ```
 
-OpenCode no garantiza que pueda capturar las instantáneas. Si falta alguna, la conversación continúa, pero puede que no sea posible
+OpenPlan no garantiza que pueda capturar las instantáneas. Si falta alguna, la conversación continúa, pero puede que no sea posible
 restaurar los cambios en los archivos de ese paso.
 
 ## Alcance
@@ -86,7 +86,7 @@ git diff
 
 ## Almacenamiento
 
-OpenCode guarda las instantáneas localmente en una base de datos de objetos de Git interna y separada, dentro de su directorio de datos. La captura de instantáneas
+OpenPlan guarda las instantáneas localmente en una base de datos de objetos de Git interna y separada, dentro de su directorio de datos. La captura de instantáneas
 no crea commits, no mueve ramas ni cambia intencionadamente el índice de tu repositorio.
 
 ```sh
@@ -95,16 +95,16 @@ git status --short
 ```
 
 Los objetos de instantánea pueden contener el contenido completo de archivos con seguimiento y de archivos sin seguimiento aptos. Trata el directorio de datos
-de OpenCode como datos locales sensibles.
+de OpenPlan como datos locales sensibles.
 
 ## Ajustes
 
 Las instantáneas están habilitadas de forma predeterminada. Define `snapshots` como `false` en tu [configuración](/config#snapshots) para detener la captura futura
 del sistema de archivos.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "snapshots": false,
 }
 ```
@@ -120,7 +120,7 @@ Las instantáneas son una comodidad, no una transacción ni una copia de segurid
   del directorio activo. Restaurar una instantánea no revierte esos efectos.
 - El trabajo interrumpido o fallido puede dejar cambios cuando la captura falla o no existe un par de instantáneas utilizable.
 - Restaurar las rutas afectadas sobrescribe su contenido actual. Cancelar una reversión preparada también puede sobrescribir ediciones posteriores.
-- OpenCode rechaza las operaciones de reversión mientras la sesión está en ejecución, pero los editores y comandos externos todavía pueden cambiar
+- OpenPlan rechaza las operaciones de reversión mientras la sesión está en ejecución, pero los editores y comandos externos todavía pueden cambiar
   el worktree entre la captura y la restauración.
 - Confirmar una reversión elimina mensajes de la vista de conversación activa, no del historial duradero de la sesión ni del almacenamiento
   de instantáneas existente. No es un borrado seguro.

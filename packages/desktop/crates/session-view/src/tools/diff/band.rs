@@ -27,7 +27,7 @@ use super::{Look, ROW, TAB, TabStops, expand_tabs};
 use crate::style::{INSTANT, readable};
 
 /// Maximum logical lines coalesced into one unwrapped inline diff band (matches
-/// `tools/console.rs` and `opencode-code-view/src/prepared.rs`).
+/// `tools/console.rs` and `openplan-code-view/src/prepared.rs`).
 pub(super) const BAND_LINES: usize = 16;
 const LAST_BUCKET_CAP: usize = 256;
 

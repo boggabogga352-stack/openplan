@@ -1,4 +1,4 @@
-//! Per-window poll cadence core for OpenCode (Rune), decoupled behind [`host::TickCadenceHost`].
+//! Per-window poll cadence core for OpenPlan (Rune), decoupled behind [`host::TickCadenceHost`].
 //!
 //! - [`host`]: object-safe [`host::TickCadenceHost`] boundary and pure-data DTOs (`HostEpochs`,
 //!   `BgPlanStatus`, `WakerTarget`, and native-only `BrowserProbeMode` / `BrowserProbeOutcome`).

@@ -1,9 +1,9 @@
 ---
 title: "工具"
-description: "OpenCode 的內建工具可讀取與編輯檔案、執行 shell 指令、擷取與搜尋網路、啟動 subagent，以及操作瀏覽器。"
+description: "OpenPlan 的內建工具可讀取與編輯檔案、執行 shell 指令、擷取與搜尋網路、啟動 subagent，以及操作瀏覽器。"
 ---
 
-直接說明你想要的結果。OpenCode 會選擇可用的工具、在需要時請求
+直接說明你想要的結果。OpenPlan 會選擇可用的工具、在需要時請求
 核准，並回傳結果。
 
 ```text
@@ -71,7 +71,7 @@ Use grep for the literal text "request timed out" in src, including only *.ts fi
 In src/config.ts, replace the unique text "timeout: 60" with "timeout: 30".
 ```
 
-針對聚焦的變更請使用 `edit`。OpenCode 可能會在寫入後格式化檔案。
+針對聚焦的變更請使用 `edit`。OpenPlan 可能會在寫入後格式化檔案。
 權限：`edit`，以目標路徑為資源。
 
 ### Write
@@ -96,7 +96,7 @@ Create docs/example.md with a heading and one setup command.
 Use patch to rename src/old.ts to src/new.ts and update its exported name.
 ```
 
-OpenCode 會為支援的 GPT 模型提供 `patch`；其他模型則改用 `edit`
+OpenPlan 會為支援的 GPT 模型提供 `patch`；其他模型則改用 `edit`
 與 `write`。權限：`edit`，以每個受影響的路徑為資源。
 
 作用中位置或其專案 worktree 之外的路徑，也會依
@@ -231,8 +231,8 @@ Read package.json and README.md in parallel, then return their relevant setup de
 
 ### 工作階段
 
-`opencode.session` Code Mode 命名空間包含工作階段工具。沒有 Code
-Mode 時，它們會列為 `opencode_session_rename` 與 `opencode_session_move`。
+`openplan.session` Code Mode 命名空間包含工作階段工具。沒有 Code
+Mode 時，它們會列為 `openplan_session_rename` 與 `openplan_session_move`。
 
 - `rename` 會變更目前工作階段的標題，或由 `sessionID`
   選取的另一個工作階段。
@@ -246,13 +246,13 @@ Rename this session to "Timeout cleanup", then move it to the new worktree.
 
 ### Worktree
 
-`opencode` 命名空間會管理工作階段所屬專案的 worktree：
+`openplan` 命名空間會管理工作階段所屬專案的 worktree：
 
 - `worktree_create` 會依 `name` 建立 worktree，並回傳其
   `directory`。專案的 worktree 設定會選擇目的地與
   策略。
 - `worktree_list` 會列出專案的 worktree。
-- `worktree_remove` 會移除 OpenCode 為專案記錄的 worktree。設定
+- `worktree_remove` 會移除 OpenPlan 為專案記錄的 worktree。設定
   `force` 可捨棄未提交的變更。
 
 ```text
@@ -265,7 +265,7 @@ Create a worktree named "login" and move this session into it.
 
 ## 瀏覽器
 
-`browser` Code Mode 命名空間會控制 OpenCode
+`browser` Code Mode 命名空間會控制 OpenPlan
 桌面應用程式所連接的瀏覽器。開啟分頁、保留其回傳的 `tabID`，然後將該明確 ID 傳給
 每個頁面操作。
 

@@ -1,10 +1,10 @@
-//! OpenCode Go usage-limit & subscription-standing tray (`packages/app/src/session/composer/go-limit-tray.tsx`,
-//! `anomalyco/opencode#68526`, `#69590`, `#69619`, `#69823`).
+//! OpenPlan Go usage-limit & subscription-standing tray (`packages/app/src/session/composer/go-limit-tray.tsx`,
+//! `anomalyco/openplan#68526`, `#69590`, `#69619`, `#69823`).
 //!
 //! A tray that sits above and tucks under the session composer (like the queue tray) when an
-//! OpenCode Go subscriber hits a usage limit, when Go refuses for its subscription standing
+//! OpenPlan Go subscriber hits a usage limit, when Go refuses for its subscription standing
 //! (`ended`, `lapsed`, `paused`), on an empty balance (`402`), or when a free-limit refusal says
-//! the workspace has OpenCode Go (`provider.go-active`).
+//! the workspace has OpenPlan Go (`provider.go-active`).
 //!
 //! State lives in an explicit per-window state machine (`State::Hidden` | `State::Shown`) stored in
 //! `App::kernel.slots`.
@@ -16,12 +16,12 @@ mod view;
 use std::cell::Cell;
 use std::collections::HashSet;
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::model::{
+use openplan_kernel::{Feature, KernelBuilder, Slot};
+use openplan_kit::model::{
     GoAction, GoActionKind, GoFundingSource, GoProduct, GoReason, GoWindow, Message, ModelRef,
     NoticeKind, decode_go_limit_legacy, decode_go_refusal, has_raw_go_action, legacy_go_link,
 };
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rune::{Tracked, Tx};
 use serde_json::Value;
 
@@ -35,7 +35,7 @@ pub(crate) use scenes::{go_access_error, go_limit_error};
 pub(crate) use view::tray;
 
 /// Window in which a refused step loaded from history still opens the tray once
-/// (`recentFailure`, `go-limit-tray.tsx:87-99`, `opencode#69590`).
+/// (`recentFailure`, `go-limit-tray.tsx:87-99`, `openplan#69590`).
 const RECENT_FAILURE_MS: i64 = 60_000;
 
 pub(crate) static GO_LIMIT: Slot<GoLimitTray> = Slot::new();
@@ -54,11 +54,11 @@ pub enum GoNextKind {
     AccessEnded,
     AccessLapsed { body_kind: LapsedBody },
     AccessPaused { resumes_at: Option<i64> },
-    /// Free limit refused a workspace that has OpenCode Go (`provider.go-active`, `opencode#69823`).
+    /// Free limit refused a workspace that has OpenPlan Go (`provider.go-active`, `openplan#69823`).
     GoActive,
 }
 
-/// What OpenCode Console's refusal metadata says, and the steps it offers.
+/// What OpenPlan Console's refusal metadata says, and the steps it offers.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GoNext {
     pub kind: GoNextKind,
@@ -445,7 +445,7 @@ pub(crate) fn forget_server(app: &mut App, server: &ServerKey) {
 /// Recovers a fresh (`<= 60 s`) Go/limit refusal from the active session's history when the
 /// refusal arrived before the session view was routed (e.g. a new session's first prompt while
 /// its draft was promoting), and records the session's model once it finishes loading
-/// (`go-limit-tray.tsx:261-266`, `region.tsx:294-300`, `opencode#69590`).
+/// (`go-limit-tray.tsx:261-266`, `region.tsx:294-300`, `openplan#69590`).
 fn poll(s: &mut App, _now: f64, _tx: &mut Tx) -> bool {
     let route_ver = Tracked::version(&s.route);
     let checkout_ver = s.checkout.version();
@@ -548,7 +548,7 @@ pub(crate) fn dock_stamp(s: &App) -> Option<(u64, i64, bool)> {
     Some((s.kernel.slots.version(&GO_LIMIT), s.now_minute_ms(), has_free_model(s)))
 }
 
-fn is_listed_free_model(s: &App, m: &opencode_kit::model::Model) -> bool {
+fn is_listed_free_model(s: &App, m: &openplan_kit::model::Model) -> bool {
     let pk = &s.composer_ext.pickers;
     let cat = &*pk.catalog;
     let connected = cat.provider_order.is_empty() || cat.provider_order.iter().any(|p| p.as_str() == m.provider());
@@ -571,13 +571,13 @@ pub(super) fn free_model_key(s: &App) -> Option<String> {
 
 fn go_model_keys(s: &App) -> Vec<String> {
     let cat = &*s.composer_ext.pickers.catalog;
-    let connected = cat.provider_order.is_empty() || cat.provider_order.iter().any(|p| p.as_str() == "opencode-go");
+    let connected = cat.provider_order.is_empty() || cat.provider_order.iter().any(|p| p.as_str() == "openplan-go");
     if !connected {
         return Vec::new();
     }
     cat.models
         .iter()
-        .filter(|m| m.provider() == "opencode-go" && !m.is_speed())
+        .filter(|m| m.provider() == "openplan-go" && !m.is_speed())
         .map(|m| m.key.to_string())
         .collect()
 }
@@ -586,14 +586,14 @@ fn finish_choose_go_synced(s: &mut App, tx: &mut Tx) {
     dispatch(s, Event::Dismiss);
     let keys = go_model_keys(s);
     // The refusal names the workspace that has Go. If this client is signed in to another one,
-    // its catalog has no Go models to pick, so connecting the OpenCode account fixes it.
+    // its catalog has no Go models to pick, so connecting the OpenPlan account fixes it.
     if keys.is_empty() {
-        s.open_connect(Some("opencode"), false, tx);
+        s.open_connect(Some("openplan"), false, tx);
         return;
     }
     crate::model_prefs::ensure_loaded(s);
     s.composer_ext.pickers.prefs.set_visibility(keys.iter().map(String::as_str), true);
-    s.open_model_picker_for_provider("opencode-go", tx);
+    s.open_model_picker_for_provider("openplan-go", tx);
 }
 
 fn finish_choose_go(
@@ -627,7 +627,7 @@ fn finish_choose_go(
 
 /// Reloads `/api/provider` and `/api/model` before opening Go's models (the refusal can arrive
 /// before the periodic Console config refresh brought Go in; `chooseGo` in `go-limit-tray.tsx`,
-/// `opencode#69823`).
+/// `openplan#69823`).
 pub(super) fn choose_go(s: &mut App, tx: &mut Tx) {
     let (server, session_id) = match &s.kernel.slots.untracked(&GO_LIMIT).state {
         State::Shown(shown) if shown.limit.is_go_active() => (shown.server.clone(), shown.session_id.clone()),

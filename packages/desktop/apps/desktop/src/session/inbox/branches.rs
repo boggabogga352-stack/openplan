@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 use rustc_hash::FxHashMap;
 
@@ -31,7 +31,7 @@ type BranchKey = (ServerKey, Box<str>);
 /// sharing a path (e.g. `/workspace`) stay isolated and Windows drive/UNC paths compare
 /// case-insensitively (`packages/util/src/path.ts:60-72`).
 fn branch_key(server: &ServerKey, dir: &str) -> BranchKey {
-    (server.clone(), opencode_servers::home::same_directory_key(dir).into_boxed_str())
+    (server.clone(), openplan_servers::home::same_directory_key(dir).into_boxed_str())
 }
 
 /// Checked-out Git HEAD state for a folder: named branch, detached HEAD, or not a git checkout.
@@ -279,7 +279,7 @@ impl Branches {
     }
 
     fn entry_ref(&self, server: &ServerKey, dir: &str) -> Option<&Branch> {
-        self.by_dir.get(server)?.get(opencode_servers::home::same_directory_cow(dir).as_ref())
+        self.by_dir.get(server)?.get(openplan_servers::home::same_directory_cow(dir).as_ref())
     }
 
     fn contains_key(&self, k: &BranchKey) -> bool {
@@ -299,7 +299,7 @@ impl Branches {
         }
     }
 
-    /// Whether `dir` on `server` is a Git checkout with a detached HEAD (`opencode#69404`).
+    /// Whether `dir` on `server` is a Git checkout with a detached HEAD (`openplan#69404`).
     pub fn is_detached(&self, server: &ServerKey, dir: &str) -> bool {
         matches!(self.entry_ref(server, dir), Some(Branch::Ok(GitHead::Detached)))
     }
@@ -384,7 +384,7 @@ impl Branches {
             if dir.is_empty() {
                 continue;
             }
-            let norm = match opencode_servers::home::same_directory_cow(&dir) {
+            let norm = match openplan_servers::home::same_directory_cow(&dir) {
                 norm if self.by_dir.get(server).is_some_and(|m| m.contains_key(norm.as_ref())) => continue,
                 Cow::Borrowed(s) => Box::<str>::from(s),
                 Cow::Owned(s) => s.into_boxed_str(),
@@ -580,7 +580,7 @@ impl Branches {
             let slot = self
                 .by_dir
                 .get_mut(&srv)
-                .and_then(|dirs| dirs.get_mut(opencode_servers::home::same_directory_cow(&dir).as_ref()));
+                .and_then(|dirs| dirs.get_mut(openplan_servers::home::same_directory_cow(&dir).as_ref()));
             if let Some(slot) = slot {
                 match *slot {
                     Branch::LocalReading => {
@@ -738,7 +738,7 @@ impl Branches {
             let (server, landed, has_landed, wake) =
                 (server.clone(), Arc::clone(&self.landed), Arc::clone(&self.has_landed), waker.cloned());
             let (srv_spawn, dir_spawn) = (server_key.clone(), dir.clone());
-            let spawned = opencode_kit::async_task::spawn_async_background("inbox-branch", async move {
+            let spawned = openplan_kit::async_task::spawn_async_background("inbox-branch", async move {
                 let path = format!("/api/vcs?location%5Bdirectory%5D={}", crate::switcher::encode(&dir_spawn));
                 // Non-git folders answer HTTP 200 with `{ branch: {} }` and no provider: settle
                 // immediately as `Ok(None)` instead of retrying 3× (and 3× again on reconnect).
@@ -747,8 +747,8 @@ impl Branches {
                 let result = server
                     .get_json_within_with(
                         &path,
-                        opencode_kit::project::VCS_TIMEOUT,
-                        opencode_kit::project::parse_vcs_bytes,
+                        openplan_kit::project::VCS_TIMEOUT,
+                        openplan_kit::project::parse_vcs_bytes,
                     )
                     .await
                     .map_err(|_| ())

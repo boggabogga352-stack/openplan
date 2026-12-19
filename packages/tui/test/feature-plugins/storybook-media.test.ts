@@ -18,7 +18,7 @@ const spellings = [
   (file: string) => [path.dirname(file), "x", "..", path.basename(file)].join(path.sep),
 ]
 
-test("OPENCODE_STORY_MEDIA lists each media file it names once, in order, with a directory's files sorted", async () => {
+test("OPENPLAN_STORY_MEDIA lists each media file it names once, in order, with a directory's files sorted", async () => {
   await using temporary = await tmpdir()
   for (const file of files) await Bun.write(path.join(temporary.path, file), "")
   const entry = FastCheck.record({ name: FastCheck.constantFrom(...Object.keys(names)), spelling: FastCheck.nat(3) })

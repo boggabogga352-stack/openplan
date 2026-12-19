@@ -1,27 +1,27 @@
 ---
 title: "Ustawienia"
-description: "Skonfiguruj każde ustawienie OpenCode CLI i TUI."
+description: "Skonfiguruj każde ustawienie OpenPlan CLI i TUI."
 ---
 
 Ustawienia CLI dotyczą tylko klientów terminalowych. Są osobne od ustawień serwera i projektu w
-`opencode.json(c)`.
+`openplan.json(c)`.
 
 Naciśnij `Ctrl+P`, a następnie wybierz **Open settings**, aby zmienić typowe ustawienia w TUI.
 
-<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenCode TUI settings dialog" />
+<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenPlan TUI settings dialog" />
 
 ## Plik konfiguracji
 
-OpenCode przechowuje ustawienia CLI w jednym globalnym pliku:
+OpenPlan przechowuje ustawienia CLI w jednym globalnym pliku:
 
 ```text
-~/.config/opencode/cli.json
+~/.config/openplan/cli.json
 ```
 
-Gdy `$XDG_CONFIG_HOME` jest ustawione, OpenCode używa:
+Gdy `$XDG_CONFIG_HOME` jest ustawione, OpenPlan używa:
 
 ```text
-$XDG_CONFIG_HOME/opencode/cli.json
+$XDG_CONFIG_HOME/openplan/cli.json
 ```
 
 Nie ma pliku ustawień CLI lokalnego dla projektu. Dodaj opublikowany schemat JSON, aby uzyskać walidację
@@ -29,11 +29,11 @@ i autouzupełnianie:
 
 ```json title="cli.json"
 {
-  "$schema": "https://opencode.ai/v2/cli.json"
+  "$schema": "https://openplan.ai/v2/cli.json"
 }
 ```
 
-OpenCode dodaje `$schema`, gdy tworzy lub migruje ten plik. Prawidłowe zmiany są przeładowywane podczas działania TUI.
+OpenPlan dodaje `$schema`, gdy tworzy lub migruje ten plik. Prawidłowe zmiany są przeładowywane podczas działania TUI.
 
 Nieznane ustawienia są ignorowane. Zachowaj `$schema`, aby edytor oznaczał nieprawidłowe wartości.
 
@@ -53,13 +53,13 @@ migracji. Nie używa go jako dodatkowej warstwy konfiguracji o niższym prioryte
 
 ## Konfiguracja ze zmiennej środowiskowej
 
-Zapisz ustawienia CLI bezpośrednio jako JSON w zmiennej `OPENCODE_CLI_CONFIG_CONTENT`:
+Zapisz ustawienia CLI bezpośrednio jako JSON w zmiennej `OPENPLAN_CLI_CONFIG_CONTENT`:
 
 ```sh
-OPENCODE_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' opencode
+OPENPLAN_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' openplan
 ```
 
-OpenCode scala ustawienia ze zmiennej z globalnym `cli.json`. Obiekty zagnieżdżone są scalane, a tablice i wartości
+OpenPlan scala ustawienia ze zmiennej z globalnym `cli.json`. Obiekty zagnieżdżone są scalane, a tablice i wartości
 skalarne ze środowiska zastępują wartości globalne. Ustawienia ze zmiennej mają pierwszeństwo, dopóki jest ustawiona.
 
 ## Wygląd
@@ -178,7 +178,7 @@ Skonfiguruj trwały pasek kart sesji:
 }
 ```
 
-Stare ustawienie logiczne `tabs.enabled` jest nadal obsługiwane: `true` oznacza `on`, a `false` `off`. OpenCode odczytuje
+Stare ustawienie logiczne `tabs.enabled` jest nadal obsługiwane: `true` oznacza `on`, a `false` `off`. OpenPlan odczytuje
 je bez przepisywania pliku konfiguracji.
 
 <div class="docs-table-scroll" role="region" aria-label="Tab settings" tabIndex={0}>
@@ -240,7 +240,7 @@ Włączaj niezależnie powiadomienia systemowe i sygnały dźwiękowe:
     "notifications": true,
     "sound": true,
     "volume": 0.4,
-    "sound_pack": "opencode.default",
+    "sound_pack": "openplan.default",
     "sounds": {
       "permission": "/home/me/sounds/permission.wav"
     }
@@ -295,7 +295,7 @@ Skonfiguruj integrację z terminalem:
 
 ## Mini
 
-Grupa `mini` kontroluje [`opencode mini`](/cli#mini), minimalny interaktywny interfejs:
+Grupa `mini` kontroluje [`openplan mini`](/cli#mini), minimalny interaktywny interfejs:
 
 ```json title="cli.json"
 {
@@ -390,7 +390,7 @@ Wczytuj pluginy dostępne tylko w terminalu w podanej kolejności:
 ```json title="cli.json"
 {
   "plugins": [
-    "-opencode.notifications",
+    "-openplan.notifications",
     {
       "package": "./plugins/status",
       "options": {

@@ -10,10 +10,10 @@ use super::*;
 use crate::session_menu::Target;
 use crate::shell::navigation::row::{AgeBucket, Design, LINE_GAP, Shown, TWO_LINE_H};
 use crate::shell::navigation::row_actions::{ACTION_BTN, ACTION_GAP, ActionRow, action_bar, actions_clear, visible_action_count};
-use opencode_feature_settings::new_navigation::RowAction;
+use openplan_feature_settings::new_navigation::RowAction;
 use crate::tabs::sections::{self as sec, LIVE};
-use opencode_i18n::t;
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_i18n::t;
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{Drag, PointerPress};
 use rune_kit::shell::TabItemStatus;
 
@@ -61,7 +61,7 @@ impl<'a> RowCtx<'a> {
         let hover_none = session_view::style::hover_none();
         let actions = &s.settings.new_navigation.row_actions;
         let touch_caps = hover_none.then(|| {
-            let gutter_w = opencode_ui::scroller::gutter(sec::SCROLL_KEY);
+            let gutter_w = openplan_ui::scroller::gutter(sec::SCROLL_KEY);
             touch_action_buckets(super::super::effective_w(s), gutter_w, actions.len())
         });
         let reduced_motion = *s.appearance_state.reduced_motion;
@@ -70,14 +70,14 @@ impl<'a> RowCtx<'a> {
         let shown = super::look::shown(s);
         let now_minute_ms = shown.time.then(|| s.now_minute_ms());
         Self {
-            pal_key: (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
+            pal_key: (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp()),
             icons_ver: (
                 rune::Tracked::id(&s.appearance_state.icons),
                 rune::Tracked::version(&s.appearance_state.icons),
             ),
             scale_bits: session_view::scroller::device_scale().to_bits(),
             font_epoch: rune::text::font_epoch(),
-            locale_id: opencode_i18n::locale().id(),
+            locale_id: openplan_i18n::locale().id(),
             hover_none,
             reduced_motion,
             show_hints,
@@ -95,7 +95,7 @@ impl<'a> RowCtx<'a> {
 /// Returns `true` when `title` is guaranteed to align to the UI's inline-start edge under
 /// `Direction::Auto` (same-direction text with no strong opposite-direction characters).
 fn title_matches_ui_dir(title: &str) -> bool {
-    if opencode_i18n::direction() == opencode_i18n::Direction::Rtl {
+    if openplan_i18n::direction() == openplan_i18n::Direction::Rtl {
         return false;
     }
     !title.chars().any(|c| {
@@ -201,10 +201,10 @@ pub(crate) fn status_mark(p: &Pal, status: TabItemStatus) -> El {
 
 /// Borrowed equivalent of `crate::view::project_or_dir`, avoiding a per-row `String` allocation.
 fn project_label<'a>(project: Option<&'a model::Project>, dir: &'a str) -> &'a str {
-    if opencode_kit::path::is_scratch(dir) {
+    if openplan_kit::path::is_scratch(dir) {
         return t!("navigation.section.noProject");
     }
-    project.map_or_else(|| opencode_kit::path::basename(dir), |p| p.name.as_str())
+    project.map_or_else(|| openplan_kit::path::basename(dir), |p| p.name.as_str())
 }
 
 /// What Show on row puts on a session tab's second line, in Recent's design for the row
@@ -293,8 +293,8 @@ fn tab_meta<'a>(
 
 fn lookup_facts<'a>(
     id: &str,
-    sessions: impl Fn(&str) -> Option<&'a opencode_kit::model::SessionInfo>,
-    archived_extra: &[opencode_kit::model::SessionInfo],
+    sessions: impl Fn(&str) -> Option<&'a openplan_kit::model::SessionInfo>,
+    archived_extra: &[openplan_kit::model::SessionInfo],
     page: &crate::recent_page::Page,
 ) -> Option<(i64, bool)> {
     let Some(info) = sessions(id) else {
@@ -323,8 +323,8 @@ fn lookup_facts<'a>(
 /// archived or missing its ancestor, read on its own server without subscribing across live
 /// `sessions` and `sidebar_inbox.archives` (matching `navigation::source`). Returns `None` when
 /// the session record is absent (e.g. unloaded or evicted past the archived window).
-pub(crate) fn session_facts(s: &App, server: &opencode_kit::servers::ServerKey, id: &str) -> Option<(i64, bool)> {
-    let archived_extra: &[opencode_kit::model::SessionInfo] =
+pub(crate) fn session_facts(s: &App, server: &openplan_kit::servers::ServerKey, id: &str) -> Option<(i64, bool)> {
+    let archived_extra: &[openplan_kit::model::SessionInfo] =
         s.sidebar_inbox.state_untracked().archives.get(server).map_or(&[], |a| a.list.as_slice());
     if *server == *s.checkout.active_untracked() {
         let page = rune::Tracked::untracked(&s.recent_page);

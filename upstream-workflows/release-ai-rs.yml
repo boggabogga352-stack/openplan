@@ -1,11 +1,11 @@
 name: release-ai-rs
 
-# Verifies and publishes the `opencode-ai` crate (packages/ai-rs/crates/opencode-ai) to crates.io.
+# Verifies and publishes the `openplan-ai` crate (packages/ai-rs/crates/openplan-ai) to crates.io.
 #
 #   gh workflow run release-ai-rs.yml --ref dev -f version=0.1.0
 #     Rehearsal: verifies formatting, clippy, tests, examples, rustdoc, and `cargo publish --dry-run`.
 #   gh workflow run release-ai-rs.yml --ref dev -f version=0.1.0 -f publish=true
-#     Publishes `opencode-ai` to crates.io via crates.io trusted publishing (OIDC) in the `release` environment.
+#     Publishes `openplan-ai` to crates.io via crates.io trusted publishing (OIDC) in the `release` environment.
 on:
   pull_request:
     paths:
@@ -52,7 +52,7 @@ jobs:
           set -euo pipefail
           actor=${GITHUB_TRIGGERING_ACTOR:-$GITHUB_ACTOR}
           if ! (shopt -s nocasematch; [[ "$actor" = thdxr || "$actor" = Hona || "$actor" = rekram1-node || "$actor" = simonklee ]]); then
-            echo "::error::$actor is not allowed to release opencode-ai" >&2
+            echo "::error::$actor is not allowed to release openplan-ai" >&2
             exit 1
           fi
           crate_version=$(awk -F'"' '/^version = / { print $2; exit }' Cargo.toml)
@@ -73,16 +73,16 @@ jobs:
       - name: Verify rustdoc
         env:
           RUSTDOCFLAGS: -D warnings
-        run: cargo doc --locked -p opencode-ai --all-features --no-deps
+        run: cargo doc --locked -p openplan-ai --all-features --no-deps
       - name: Package & verify crates.io dry-run
-        run: cargo publish -p opencode-ai --dry-run --locked
+        run: cargo publish -p openplan-ai --dry-run --locked
 
   publish:
     needs: verify
     if: >-
       github.event_name == 'workflow_dispatch' &&
       inputs.publish == true &&
-      github.repository == 'anomalyco/opencode' &&
+      github.repository == 'anomalyco/openplan' &&
       github.ref == 'refs/heads/dev'
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 20
@@ -105,7 +105,7 @@ jobs:
       - run: rustup toolchain install
       - id: auth
         uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
-      - name: Publish opencode-ai to crates.io
+      - name: Publish openplan-ai to crates.io
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
-        run: cargo publish -p opencode-ai --locked --no-verify
+        run: cargo publish -p openplan-ai --locked --no-verify

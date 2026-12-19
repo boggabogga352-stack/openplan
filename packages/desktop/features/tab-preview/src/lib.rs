@@ -1,5 +1,5 @@
 //! Session-tab hover preview (`tab-popover.tsx`, `tab-popover-machine.ts`, `tab-popover.css`)
-//! for OpenCode (Rune): resting on a session tab for 750 ms shows a card with its project, full
+//! for OpenPlan (Rune): resting on a session tab for 750 ms shows a card with its project, full
 //! title, folder, and (when multiple servers are listed and the tab is not on the built-in server)
 //! server name; once one has shown, the next tab's card shows immediately while the pointer hops
 //! across tabs within 500 ms. It snaps under a top tab (`bottom-start`, 6 away) or beside a side

@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test"
-import { App } from "@opencode/core/app"
-import { ServerHandoff } from "@opencode/core/codemode/handoff-signal"
-import { CodeModeSnapshots } from "@opencode/core/codemode/snapshots"
-import { CodeModeTool } from "@opencode/core/codemode/tool"
-import { Job } from "@opencode/core/job"
-import { Agent } from "@opencode/schema/agent"
-import { Session } from "@opencode/schema/session"
-import { SessionMessage } from "@opencode/schema/session-message"
-import { CallID, durable as durableExecute, durablePhases, idempotent, type Info } from "@opencode/schema/tool"
+import { App } from "@openplan/core/app"
+import { ServerHandoff } from "@openplan/core/codemode/handoff-signal"
+import { CodeModeSnapshots } from "@openplan/core/codemode/snapshots"
+import { CodeModeTool } from "@openplan/core/codemode/tool"
+import { Job } from "@openplan/core/job"
+import { Agent } from "@openplan/schema/agent"
+import { Session } from "@openplan/schema/session"
+import { SessionMessage } from "@openplan/schema/session-message"
+import { CallID, durable as durableExecute, durablePhases, idempotent, type Info } from "@openplan/schema/tool"
 import { Duration, Effect, Exit, Fiber, Option, Schema } from "effect"
 import { permissionService } from "../lib/permission"
 import { noToolCalls } from "../lib/tool"
@@ -375,7 +375,7 @@ describe("execute as a durable tool", () => {
     expect(Exit.isFailure(exit) && Option.getOrUndefined(Exit.findErrorOption(exit))?.message).toContain("was lost")
   })
 
-  test("a run suspended by one OpenCode version resumes in the next", async () => {
+  test("a run suspended by one OpenPlan version resumes in the next", async () => {
     const store = CodeModeSnapshots.memory()
     const tool = registration("slow", idempotent(unreached))
     const first = slow()
@@ -404,7 +404,7 @@ describe("execute as a durable tool", () => {
     const data = startData(await run(phases.start({ code: "return await tools.sh({ value: 12 })" }, context), store))
     await shell.waited()
     await run(CodeModeTool.suspend(data.runID), store)
-    // Builds before the run state format saved their OpenCode version in its place.
+    // Builds before the run state format saved their OpenPlan version in its place.
     const saved = Option.getOrThrow(await run(store.read(data.runID), store))
     await run(store.write(data.runID, { ...saved.header, fingerprint: "1.0.0" }, saved.bytes), store)
     const exit = await runExit(executeTool(tool, { durable: shell.durable }).phases.wait(data, context), store)

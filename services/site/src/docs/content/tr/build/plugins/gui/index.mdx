@@ -1,9 +1,9 @@
 ---
 title: "GUI"
-description: "Bir OpenCode eklentisinin GUI parçasını OpenCode Desktop için @opencode/plugin/gui ile geliştirin."
+description: "Bir OpenPlan eklentisinin GUI parçasını OpenPlan Desktop için @openplan/plugin/gui ile geliştirin."
 ---
 
-Bir GUI eklentisi, GUI eklenti SDK'sı `@opencode/plugin/gui` ile OpenCode Desktop'a paneller, komutlar, ayar sayfaları
+Bir GUI eklentisi, GUI eklenti SDK'sı `@openplan/plugin/gui` ile OpenPlan Desktop'a paneller, komutlar, ayar sayfaları
 ve yerel entegrasyonlar ekler. Bir [eklenti paketinin](/build/plugins) `./gui-experimental` parçasıdır; tek başına ya da
 bir [sunucu parçasının](/build/plugins/server) ve bir [TUI parçasının](/build/plugins/cli) yanında bulunur.
 
@@ -15,7 +15,7 @@ bir [sunucu parçasının](/build/plugins/server) ve bir [TUI parçasının](/bu
 `./gui-experimental` dosyası, sunucu ve TUI parçaları gibi `Plugin.define` varsayılan dışa aktarımını yapar:
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@openplan/plugin/gui"
 import { Acme } from "./rpc"
 
 export default Plugin.define({
@@ -43,11 +43,11 @@ Bir GUI eklentisi iki süreçte çalışabilir:
 ## Paketleme
 
 Bir eklenti paketi sunucu, TUI ve GUI kodunu tek bir npm paketinden gönderebilir. `./tui` yanına bir
-`./gui-experimental` dışa aktarımı ekleyin; OpenCode Desktop onu her eklenti için kendi arka plan sunucusunda yükler.
+`./gui-experimental` dışa aktarımı ekleyin; OpenPlan Desktop onu her eklenti için kendi arka plan sunucusunda yükler.
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-plugin",
+  "name": "openplan-acme-plugin",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -67,9 +67,9 @@ Bir eklenti paketi sunucu, TUI ve GUI kodunu tek bir npm paketinden gönderebili
 
 Kullanıcılar onu diğer eklentiler gibi kurar; ayrı bir GUI kurulum adımı yoktur.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "plugins": ["opencode-acme-plugin"],
+  "plugins": ["openplan-acme-plugin"],
 }
 ```
 
@@ -82,7 +82,7 @@ masaüstü uygulamasının ana süreci `main` çalıştırır.
 
 ```tsx title="src/gui.tsx"
 import { shell } from "electron"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@openplan/plugin/gui"
 
 export default Plugin.define({
   setup(ctx) {
@@ -104,19 +104,19 @@ Bir yer tutucu modül kapsamında her özellik okumasını, çağrıyı veya olu
 taşınmış şablonları veya bir paketleyicinin yukarı taşınmış `require` çağrıları. Her sürecin kodunu kendi kurulumu içinde
 tutun: yanlış süreçte çalışan kod çalışan değerler yerine yer tutucular alır.
 
-`Plugin.define` ve sözleşme yardımcıları iki süreçte de tek bir SDK'dan gelir. Ana süreçte `@opencode/plugin/gui` ana
+`Plugin.define` ve sözleşme yardımcıları iki süreçte de tek bir SDK'dan gelir. Ana süreçte `@openplan/plugin/gui` ana
 SDK'ya çözümlenir; o da aynı `Plugin`, `Store`, `Ipc`, `Contract` ve `Registry` değerlerini dışa aktarır. Tek bir tanım
 iki sürece de hizmet eder. `Command`, `bindPlugin` ve `createKeyed` gibi yalnızca pencereye özgü dışa aktarımları ana
 süreçte `undefined` olur; bu nedenle onları yalnızca `setup` içinde kullanın.
 
 ## Paketi derleme
 
-`./gui-experimental` önceden derlenmiş tek bir CommonJS dosyası olmalıdır. Onu `@opencode/plugin/gui/vite` paketindeki
+`./gui-experimental` önceden derlenmiş tek bir CommonJS dosyası olmalıdır. Onu `@openplan/plugin/gui/vite` paketindeki
 Vite ön ayarıyla derleyin:
 
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite"
-import { gui } from "@opencode/plugin/gui/vite"
+import { gui } from "@openplan/plugin/gui/vite"
 
 export default defineConfig({ plugins: [gui()] })
 ```
@@ -132,11 +132,11 @@ vite build
   yükleyemez.
 - Uygulamanın [paylaşılan modüllerini](#shared-modules), Electron ve Node yerleşiklerini external tutar ve diğer her
   bağımlılığı paketler.
-- Diğer herhangi bir `effect/*`, `solid-js/*` veya `@opencode/*` modülünde derlemeyi başarısız kılar. Uygulama onu
+- Diğer herhangi bir `effect/*`, `solid-js/*` veya `@openplan/*` modülünde derlemeyi başarısız kılar. Uygulama onu
   sağlamaz ve paketlenmiş bir kopya uygulamanın örneğini paylaşmaz.
 
 ```text
-effect/Schema is not a module the OpenCode app provides to plugin GUIs: effect, @opencode/plugin/gui, …
+effect/Schema is not a module the OpenPlan app provides to plugin GUIs: effect, @openplan/plugin/gui, …
 ```
 
 Bunun yerine paylaşılan girişten içe aktarın, örneğin `import { Schema } from "effect"`.
@@ -166,8 +166,8 @@ interface GuiOptions {
 
 ### Bağımlılıklar
 
-Derleme araçlarını devDependencies olarak ekleyin. Uygulama `@opencode/plugin/gui` paketini çalışma zamanında sağlar;
-bu nedenle paketin yalnızca `@opencode/plugin` bağımlılığından gelen türlerine ihtiyacı vardır.
+Derleme araçlarını devDependencies olarak ekleyin. Uygulama `@openplan/plugin/gui` paketini çalışma zamanında sağlar;
+bu nedenle paketin yalnızca `@openplan/plugin` bağımlılığından gelen türlerine ihtiyacı vardır.
 
 ```bash
 bun add -d vite vite-plugin-solid solid-js
@@ -189,22 +189,22 @@ import { createSignal } from "solid-js" // Windows; an inert placeholder in the 
 import { readFile } from "node:fs/promises" // The main process; an inert placeholder in windows
 ```
 
-- **İki süreç:** `effect`, `@opencode/plugin/gui`, `@opencode/plugin/gui/main`, `@opencode/plugin/rpc`,
-  `@opencode/schema/rpc`, `@opencode/client` ve `@opencode/client/effect`.
-- **Yalnızca pencereler:** `solid-js`, `solid-js/web`, `solid-js/store`, `@opencode/client/solid` ve
-  `@opencode/plugin/gui/{file,review,browser}`. Ana süreç etkisiz yer tutucular alır.
+- **İki süreç:** `effect`, `@openplan/plugin/gui`, `@openplan/plugin/gui/main`, `@openplan/plugin/rpc`,
+  `@openplan/schema/rpc`, `@openplan/client` ve `@openplan/client/effect`.
+- **Yalnızca pencereler:** `solid-js`, `solid-js/web`, `solid-js/store`, `@openplan/client/solid` ve
+  `@openplan/plugin/gui/{file,review,browser}`. Ana süreç etkisiz yer tutucular alır.
 - **Yalnızca ana süreç:** `electron` ve `node:fs` gibi Node yerleşikleri. Pencereler etkisiz yer tutucular alır.
 
 ## GUI girişlerinin yüklendiği yer
 
-OpenCode Desktop GUI girişlerini, yapılandırmanızdaki eklentileri zaten yükleyen kendi arka plan sunucusundan yükler;
+OpenPlan Desktop GUI girişlerini, yapılandırmanızdaki eklentileri zaten yükleyen kendi arka plan sunucusundan yükler;
 böylece hiçbir zaman yeni bir kod kaynağı eklemezler. GUI'sinin her pencerede kullanılabilir olması için eklentiyi genel
-`opencode.json(c)` dosyasında yapılandırın.
+`openplan.json(c)` dosyasında yapılandırın.
 
 <Callout type="note">
-  TUI eklentilerini `cli.json` dosyasından okur, ancak masaüstü uygulaması yalnızca `opencode.json(c)` okur. Yalnızca TUI
+  TUI eklentilerini `cli.json` dosyasından okur, ancak masaüstü uygulaması yalnızca `openplan.json(c)` okur. Yalnızca TUI
   parçası gönderen ve kullanıcıların `cli.json` içinde listelediği bir paket, `./gui-experimental` eklediğinde
-  `opencode.json(c)` içinde de listelenmelidir.
+  `openplan.json(c)` içinde de listelenmelidir.
 </Callout>
 
 Masaüstü uygulamasının ana süreci eklentileri listeler ve paketlerini, yalnızca kendisinin sahip olduğu bir kimlik
@@ -225,13 +225,13 @@ vite build --watch
   dosya yok sayılır.
 - Her yeniden derleme eklentinin GUI'sini her pencerede ve ana süreçte yeniden yükler. Sunucu girişi yeniden başlamaz.
 - Kurulu bir paketin GUI'si yalnızca sürümüyle değişir.
-- Eklentinin `options` değerini `opencode.json(c)` içinde değiştirmek eklentiyi yeniden yükler.
-- `opencode plugin update` güncelleme bittiğinde bir paketin GUI'sini değiştirir.
+- Eklentinin `options` değerini `openplan.json(c)` içinde değiştirmek eklentiyi yeniden yükler.
+- `openplan plugin update` güncelleme bittiğinde bir paketin GUI'sini değiştirir.
 - [**Settings > Extensions > Plugins**](/plugins#desktop) eklentiyi, GUI'sini kapatan bir anahtarla listeler. Kaldırmak
-  için `opencode.json(c)` içinden kaldırın veya `opencode plugin remove <package>` çalıştırın.
+  için `openplan.json(c)` içinden kaldırın veya `openplan plugin remove <package>` çalıştırın.
 
 <Callout type="note">
-  Yerleşik eklenti kimlikleri ayrılmıştır. Eklentinizin kimliği yerleşik bir kimlikle aynıysa, `.` ile ayrılmış bir alt kimlik olarak onun altında veya üst kimlik olarak onun üstünde yer alıyorsa ya da `opencode` ad alanındaysa GUI yüklenmez. **Settings > Extensions > Plugins**, eklentinin yüklenmediğini gösterir.
+  Yerleşik eklenti kimlikleri ayrılmıştır. Eklentinizin kimliği yerleşik bir kimlikle aynıysa, `.` ile ayrılmış bir alt kimlik olarak onun altında veya üst kimlik olarak onun üstünde yer alıyorsa ya da `openplan` ad alanındaysa GUI yüklenmez. **Settings > Extensions > Plugins**, eklentinin yüklenmediğini gösterir.
 </Callout>
 
 ## GUI eklentisini tanımlama
@@ -241,7 +241,7 @@ bilgisayar bu bildirimleri iki kurulumdan önce okur.
 
 ```ts title="src/gui/definition.ts"
 import { Schema } from "effect"
-import { Plugin, Store } from "@opencode/plugin/gui"
+import { Plugin, Store } from "@openplan/plugin/gui"
 
 export const definition = Plugin.define({
   os: ["macos", "linux"],
@@ -301,7 +301,7 @@ birleştirin.
 
 ```text
 src/
-├── index.ts            Server part: Plugin.define from @opencode/plugin
+├── index.ts            Server part: Plugin.define from @openplan/plugin
 ├── rpc.ts              RPC contract between the server part and its clients
 ├── gui.tsx             ./gui-experimental entry: export default Plugin.define({ ...definition, setup, main })
 └── gui/
@@ -323,7 +323,7 @@ tanımlayın.
 
 ```ts title="src/gui/definition.ts"
 import { Schema } from "effect"
-import { Plugin, Store } from "@opencode/plugin/gui"
+import { Plugin, Store } from "@openplan/plugin/gui"
 
 export const definition = Plugin.define({
   stores: { notes: Store.global(Schema.Struct({ count: Schema.Number }), { count: 0 }) },
@@ -331,7 +331,7 @@ export const definition = Plugin.define({
 ```
 
 ```tsx title="src/gui/window.tsx"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@openplan/plugin/gui"
 import { Notes } from "./contract"
 import type { definition } from "./definition"
 
@@ -341,7 +341,7 @@ export const setup: Plugin.Setup<typeof definition> = (ctx) => {
 ```
 
 ```ts title="src/gui/main.ts"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@openplan/plugin/gui"
 
 export const main: Plugin.MainSetup = (ctx) => {
   ctx.log.write("info", "acme started")
@@ -349,7 +349,7 @@ export const main: Plugin.MainSetup = (ctx) => {
 ```
 
 ```tsx title="src/gui.tsx"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@openplan/plugin/gui"
 import { definition } from "./gui/definition"
 import { main } from "./gui/main"
 import { setup } from "./gui/window"
@@ -362,22 +362,22 @@ export default Plugin.define({ ...definition, setup, main })
 - `Plugin.MainSetup` bir ana kurulumun türüdür ve `Plugin.Cleanup`, iki kurulumun da döndürebileceği temizleme işlevinin
   türüdür.
 - `Command`, `SettingsPage`, `Panel`, `Slot`, `Contract`, `Ipc`, `Registry`, `Store`, `createKeyed`, `usePlugin` ve
-  `bindPlugin` gibi kayıt defterlerini, token'ları ve yardımcıları `@opencode/plugin/gui` paketinden içe aktarın.
-- `MenubarItem` gibi yalnızca ana sürece özgü kayıt defterlerini `@opencode/plugin/gui/main` paketinden içe aktarın.
+  `bindPlugin` gibi kayıt defterlerini, token'ları ve yardımcıları `@openplan/plugin/gui` paketinden içe aktarın.
+- `MenubarItem` gibi yalnızca ana sürece özgü kayıt defterlerini `@openplan/plugin/gui/main` paketinden içe aktarın.
 
 ## Paylaşılan bağlam
 
-İki kurulum da eklentinin seçeneklerini, OpenCode sunucusu için bir istemciyi ve uygulama üst verisini, sunucu ve TUI
+İki kurulum da eklentinin seçeneklerini, OpenPlan sunucusu için bir istemciyi ve uygulama üst verisini, sunucu ve TUI
 parçaları gibi alır.
 
 ### Seçenekler
 
-`ctx.options`, eklentinin `opencode.json(c)` girdisindeki `options` değerini tutar: sunucu parçasının aldığı aynı
+`ctx.options`, eklentinin `openplan.json(c)` girdisindeki `options` değerini tutar: sunucu parçasının aldığı aynı
 değerler.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "plugins": [{ "package": "opencode-acme-plugin", "options": { "team": "core" } }],
+  "plugins": [{ "package": "openplan-acme-plugin", "options": { "team": "core" } }],
 }
 ```
 
@@ -391,11 +391,11 @@ setup(ctx) {
 
 ### Sunucu istemcisi
 
-`ctx.client`, eklentiyi çalıştıran sunucunun, yani masaüstü uygulamasının kendi sunucusunun OpenCode istemcisidir.
+`ctx.client`, eklentiyi çalıştıran sunucunun, yani masaüstü uygulamasının kendi sunucusunun OpenPlan istemcisidir.
 Sunucu parçanızı [RPC](/build/plugins/rpc) üzerinden çağırmak için kullanın.
 
 ```ts
-import { Command } from "@opencode/plugin/gui"
+import { Command } from "@openplan/plugin/gui"
 import { Acme } from "./rpc"
 
 ctx.add(Command, () => ({
@@ -419,7 +419,7 @@ ctx.add(Command, () => ({
 if (!ctx.app.packaged) console.log(`Acme on ${ctx.app.name} ${ctx.app.version} (${ctx.app.channel})`)
 ```
 
-- `name`, bir sunucu eklentisinin `ctx.app.name` değerinde olduğu gibi `"opencode"`dur.
+- `name`, bir sunucu eklentisinin `ctx.app.name` değerinde olduğu gibi `"openplan"`dur.
 - `platform`, Electron uygulamasında ve `main` içinde `"desktop"`, bir tarayıcı sekmesinde `"web"` olur.
 - `packaged`, masaüstü uygulaması paketlenmiş olarak çalıştığında `true` olur. Web'de her zaman `false`dur.
 - Sunucu eklentileri `name`, `version` ve `channel` alır; TUI eklentileri `version` ve `channel` alır.
@@ -464,7 +464,7 @@ Bir eklentinin pencere kurulumu diğer eklentilerin pencere kurulumlarına bir A
 
 ```ts title="src/gui/contract.ts"
 import type { JSX } from "solid-js"
-import { Contract } from "@opencode/plugin/gui"
+import { Contract } from "@openplan/plugin/gui"
 
 export interface AcmeBadge {
   Badge(props: { readonly label: string }): JSX.Element
@@ -478,7 +478,7 @@ Onu pencere kurulumundan `ctx.provide` ile sağlayın. Sözleşme bir bileşen t
 sarın. Ardından içindeki `usePlugin()`, tüketicinin değil sağlayıcının bağlamını okur.
 
 ```tsx title="src/gui.tsx"
-import { bindPlugin, Plugin } from "@opencode/plugin/gui"
+import { bindPlugin, Plugin } from "@openplan/plugin/gui"
 import { AcmeBadge } from "./gui/contract"
 
 export default Plugin.define({
@@ -509,8 +509,8 @@ aktarabilir. Başka bir eklenti sözleşmeyi `ctx.use(token)` ile izler. Erişim
 ve yeniden başladıkça değişir; bu nedenle onu kullandığınız yerde okuyun.
 
 ```tsx title="src/gui.tsx"
-import { Plugin, Slot } from "@opencode/plugin/gui"
-import { AcmeBadge } from "opencode-acme-plugin/contract"
+import { Plugin, Slot } from "@openplan/plugin/gui"
+import { AcmeBadge } from "openplan-acme-plugin/contract"
 
 export default Plugin.define({
   setup(ctx) {
@@ -538,7 +538,7 @@ export default Plugin.define({
 
 ```ts title="src/gui/contract.ts"
 import { Schema } from "effect"
-import { Ipc } from "@opencode/plugin/gui"
+import { Ipc } from "@openplan/plugin/gui"
 
 export const KeepAwake = Ipc.define({
   id: "acme.awake",
@@ -564,7 +564,7 @@ Eklentinizin sahip olduğu bir liste için `Registry.define` kullanın. Diğer e
 verir ve eklentiniz onları `ctx.list` ile okur.
 
 ```ts title="src/gui/contract.ts"
-import { Registry } from "@opencode/plugin/gui"
+import { Registry } from "@openplan/plugin/gui"
 
 export interface Exporter {
   readonly id: string
@@ -586,12 +586,12 @@ const exporters = () => ctx.list(Exporter)
 ## Pencere
 
 Bir eklentinin `setup` bölümü her masaüstü uygulaması penceresinde çalışır. Onu eklentinin
-[`./gui-experimental` dosyasında](#define-the-gui-plugin) `@opencode/plugin/gui` paketinden `Plugin.define` istemcisine
+[`./gui-experimental` dosyasında](#define-the-gui-plugin) `@openplan/plugin/gui` paketinden `Plugin.define` istemcisine
 iletin. `setup` eşzamanlıdır ve bir temizleme işlevi döndürebilir; bkz.
 [Ömürler ve temizlik](#lifetimes-and-cleanup).
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@openplan/plugin/gui"
 
 export default Plugin.define({
   i18n: { en: { open: "Open Acme" } },
@@ -612,7 +612,7 @@ Bunu kendi dosyalarındaki bildirimlerden tiplendirin ([dosyalara bölme](#split
 birbirini içe aktarmaz.
 
 ```tsx title="src/gui/window.tsx"
-import { Slot, usePlugin, type Plugin } from "@opencode/plugin/gui"
+import { Slot, usePlugin, type Plugin } from "@openplan/plugin/gui"
 import type { definition } from "./definition"
 
 function StatusLabel() {
@@ -645,7 +645,7 @@ Uygulamanın sahip olmadığı görseller, örneğin ürününüzün işareti i�
 bildirin. Dosyayı `?raw` ile içe aktarın; `gui()` ön ayarı onu metin olarak paketler.
 
 ```ts title="src/gui/definition.ts"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@openplan/plugin/gui"
 import logo from "./icons/logo.svg?raw"
 
 export const definition = Plugin.define({
@@ -656,7 +656,7 @@ export const definition = Plugin.define({
 Ardından bir `IconName` gereken her yerde simgenin adını `ctx.icons` üzerinden iletin.
 
 ```tsx title="src/gui/window.tsx"
-import { ComposerPill, Slot, type Plugin } from "@opencode/plugin/gui"
+import { ComposerPill, Slot, type Plugin } from "@openplan/plugin/gui"
 import type { definition } from "./definition"
 
 export const setup: Plugin.Setup<typeof definition> = (ctx) => {
@@ -777,7 +777,7 @@ ctx.add(Command, () => ({ id: "open", title: ctx.t("command.open"), run: () => o
 ekler. Ana bilgisayar komutu `<plugin id>.<command id>` olarak yayımlar.
 
 ```ts
-import { Command } from "@opencode/plugin/gui"
+import { Command } from "@openplan/plugin/gui"
 
 ctx.add(
   Command,
@@ -862,7 +862,7 @@ interface Command {
 çizelgesinin altındaki alt bölmeye sürükleyebilir.
 
 ```tsx
-import { Panel, type PanelTab } from "@opencode/plugin/gui"
+import { Panel, type PanelTab } from "@openplan/plugin/gui"
 
 const mainTab: PanelTab = {
   id: "main",
@@ -1060,7 +1060,7 @@ interface ClosedPanelTab {
 verir.
 
 ```tsx
-import { SettingsPage } from "@opencode/plugin/gui"
+import { SettingsPage } from "@openplan/plugin/gui"
 import { AcmeSettings } from "./settings"
 
 ctx.add(SettingsPage, {
@@ -1133,7 +1133,7 @@ interface SettingEntry {
 `Slot` arayüzü dört pencere yuvasından birine render eder.
 
 ```tsx
-import { Slot } from "@opencode/plugin/gui"
+import { Slot } from "@openplan/plugin/gui"
 
 ctx.add(Slot, {
   at: "session.header",
@@ -1191,7 +1191,7 @@ interface SlotMap {
 bölümündeki her sunucunun satır menüsüne (`"server.row"`) bir girdi ekler.
 
 ```ts
-import { MenuItem } from "@opencode/plugin/gui"
+import { MenuItem } from "@openplan/plugin/gui"
 
 ctx.add(MenuItem, (): MenuItem => {
   const session = ctx.sessions.current()
@@ -1271,7 +1271,7 @@ interface ServerRowMenuItem {
 gelindiğinde görünür.
 
 ```ts
-import { TitlebarItem } from "@opencode/plugin/gui"
+import { TitlebarItem } from "@openplan/plugin/gui"
 
 ctx.add(TitlebarItem, (): TitlebarItem | undefined =>
   syncing() ? { id: "sync", label: ctx.t("syncing"), icon: "server", busy: true, run: () => sync() } : undefined,
@@ -1309,7 +1309,7 @@ sunucu parçasının [RPC](/build/plugins/rpc) özelliğiyle listeler ve tek bir
 
 ```tsx
 import { createStore } from "solid-js/store"
-import { ComposerPill, createKeyed } from "@opencode/plugin/gui"
+import { ComposerPill, createKeyed } from "@openplan/plugin/gui"
 import { GitHub, type Pull } from "./rpc"
 
 const [pulls, setPulls] = createStore<Record<string, readonly Pull[]>>({})
@@ -1404,7 +1404,7 @@ Kaynak olarak okunmaktan çok çizilerek okunan içerikler için kullanın, örn
 
 ```tsx
 import { For } from "solid-js"
-import { CodeBlock } from "@opencode/plugin/gui"
+import { CodeBlock } from "@openplan/plugin/gui"
 
 ctx.add(CodeBlock, {
   languages: ["csv"],
@@ -1467,7 +1467,7 @@ Uygulama, kod bloğunu ancak kapanış işaretçisi geldiğinde eklentinizin ara
 render'ının aldığı aynı bloğu alır:
 
 ```ts
-import { CodeBlockAction } from "@opencode/plugin/gui"
+import { CodeBlockAction } from "@openplan/plugin/gui"
 
 ctx.add(CodeBlockAction, {
   id: "run",
@@ -1515,7 +1515,7 @@ interface CodeBlockProps {
 `match` değeri true döndüren en yüksek `priority` değerine sahip işleyici bağlantıyı açar.
 
 ```ts
-import { LinkHandler } from "@opencode/plugin/gui"
+import { LinkHandler } from "@openplan/plugin/gui"
 
 ctx.add(LinkHandler, {
   priority: 10,
@@ -1559,7 +1559,7 @@ interface Link {
 verir.
 
 ```ts
-import { Server } from "@opencode/plugin/gui"
+import { Server } from "@openplan/plugin/gui"
 
 ctx.add(
   Server,
@@ -1633,7 +1633,7 @@ interface ServerHealth {
 `Style`, katkı etkinken belgeye bir CSS dizesi enjekte eder.
 
 ```ts
-import { Style } from "@opencode/plugin/gui"
+import { Style } from "@openplan/plugin/gui"
 import css from "./panel.css?inline"
 
 ctx.add(Style, css)
@@ -1645,7 +1645,7 @@ ctx.add(Style, css)
 kullanır; bu nedenle bir tema dosyası olduğu gibi içe aktarılır.
 
 ```ts
-import { Theme } from "@opencode/plugin/gui"
+import { Theme } from "@openplan/plugin/gui"
 import midnight from "./midnight.json"
 
 ctx.add(Theme, midnight)
@@ -1656,7 +1656,7 @@ asla ikisiyle birden değil, ve `overrides` ile tek token'ları sabitleyebilir.
 
 ```json
 {
-  "$schema": "https://opencode.ai/desktop-theme.json",
+  "$schema": "https://openplan.ai/desktop-theme.json",
   "name": "Midnight",
   "id": "midnight",
   "light": {
@@ -1727,7 +1727,7 @@ interface SetupContext<D> extends Context {
 interface Context {
   id: string
   options: PluginOptions
-  client: OpenCodeClient
+  client: OpenPlanClient
   app: App
   signal: AbortSignal
   add<T>(registry: Registry<T>, item: () => T | undefined): Cleanup
@@ -2129,7 +2129,7 @@ kimliği `"sidecar"`dır. Olaylarına `data.on` ile tepki verin:
 
 ```ts
 import { onCleanup } from "solid-js"
-import { createKeyed } from "@opencode/plugin/gui"
+import { createKeyed } from "@openplan/plugin/gui"
 
 createKeyed(
   () => ctx.servers.get("sidecar")?.data,
@@ -2161,7 +2161,7 @@ interface ServerRef {
   name: string
   url: string
   password?: string
-  client: OpenCodeClient
+  client: OpenPlanClient
   data: Data
   local: boolean
   builtin: boolean
@@ -2275,13 +2275,13 @@ interface SelectOptions<T> {
 
 ### Uygulama bileşenleri
 
-Bir eklenti paketi `@opencode/ui` paketini içe aktaramaz; bu nedenle `ctx.ui` ona uygulamanın kendi bileşenlerini verir.
+Bir eklenti paketi `@openplan/ui` paketini içe aktaramaz; bu nedenle `ctx.ui` ona uygulamanın kendi bileşenlerini verir.
 Kullanıcının temasında, yazı tiplerinde ve dilinde render edilirler; böylece eklentinizin arayüzü uygulamanınki gibi
 görünür ve davranır.
 
 ```tsx
 import { Show } from "solid-js"
-import { createLatest, Panel } from "@opencode/plugin/gui"
+import { createLatest, Panel } from "@openplan/plugin/gui"
 
 const ui = ctx.ui
 const summary = createLatest(
@@ -2749,10 +2749,10 @@ interface NotifyResult {
 ### Kullanım verileri
 
 Bir oturumun token, maliyet ve plan rakamları sunucusunun verisindedir; başlıktaki "28k · $0.28" için uygulamanın
-okuduğu aynı tepkisel store'dur. Bunları opencode'un veritabanından değil oradan okuyun.
+okuduğu aynı tepkisel store'dur. Bunları openplan'un veritabanından değil oradan okuyun.
 
 ```ts
-import { lastAssistantWithUsage } from "@opencode/client/solid"
+import { lastAssistantWithUsage } from "@openplan/client/solid"
 
 const data = session.server.data
 const info = () => data.session.get(session.id)
@@ -2765,7 +2765,7 @@ const limits = () => (session.location ? data.location.usage.limits(session.loca
 
 - `step()`, bağlam penceresini şu anda dolduran token'lara sahip asistan adımıdır; uygulamanın bağlam halkasının
   kullandığı gibi. `tokens` değerini `data.location.model.list` içindeki modelin `limit.context` değeriyle karşılaştırın.
-- `limits()`, `data.location.usage.sync(location)` bunları yükledikten sonra OpenCode Console bütçelerini ve Go plan
+- `limits()`, `data.location.usage.sync(location)` bunları yükledikten sonra OpenPlan Console bütçelerini ve Go plan
   kotasını tutar. Sunucu hiçbirini bildirmediğinde `null` olur.
 
 ### Sekmeler
@@ -2775,7 +2775,7 @@ bittiğinde bir oturumun sekmesini öne taşır:
 
 ```ts
 import { onCleanup } from "solid-js"
-import { createKeyed } from "@opencode/plugin/gui"
+import { createKeyed } from "@openplan/plugin/gui"
 
 createKeyed(
   () => ctx.servers.get("sidecar")?.data,
@@ -3018,7 +3018,7 @@ dizin veya oturum başına bir değer tutar.
 
 ```tsx
 import { Schema } from "effect"
-import { usePlugin, type MountedSession } from "@opencode/plugin/gui"
+import { usePlugin, type MountedSession } from "@openplan/plugin/gui"
 import type { definition } from "./definition"
 
 function DraftView(props: { readonly session: MountedSession }) {
@@ -3074,8 +3074,8 @@ bağımlılıklarının yeniden başlamalarını izlerler; elle yazılmış effe
 
 ```tsx
 import { onCleanup } from "solid-js"
-import { createKeyed, usePlugin, type SessionScreen } from "@opencode/plugin/gui"
-import { Changes } from "@opencode/plugin/gui/review"
+import { createKeyed, usePlugin, type SessionScreen } from "@openplan/plugin/gui"
+import { Changes } from "@openplan/plugin/gui/review"
 
 function ChangedFiles(props: { readonly screen: SessionScreen }) {
   const ctx = usePlugin()
@@ -3199,12 +3199,12 @@ eklentilerin sözleşmelerinde olduğu gibi ele alın. Örneğin `Browser` web'd
 
 ### Dosyalar
 
-`@opencode/plugin/gui/file`, uygulamanın dosya ağacını, **Open in** düğmesini ve `FileViewer` kayıt defterini dışa
+`@openplan/plugin/gui/file`, uygulamanın dosya ağacını, **Open in** düğmesini ve `FileViewer` kayıt defterini dışa
 aktarır.
 
 ```tsx
-import { bindPlugin } from "@opencode/plugin/gui"
-import { FileViewer, type FileViewerProps } from "@opencode/plugin/gui/file"
+import { bindPlugin } from "@openplan/plugin/gui"
+import { FileViewer, type FileViewerProps } from "@openplan/plugin/gui/file"
 
 // A viewer for a kind of file the file view does not render itself.
 ctx.add(FileViewer, {
@@ -3267,11 +3267,11 @@ interface FileViewerProps {
 
 ### Değişiklikleri inceleme
 
-`@opencode/plugin/gui/review`, uygulamanın bir oturumun değişikliklerine bakışı olan `Changes` ile `ChangeKind`
+`@openplan/plugin/gui/review`, uygulamanın bir oturumun değişikliklerine bakışı olan `Changes` ile `ChangeKind`
 (`"add"`, `"del"` veya `"mix"`) değerlerini dışa aktarır.
 
 ```ts
-import { Changes } from "@opencode/plugin/gui/review"
+import { Changes } from "@openplan/plugin/gui/review"
 
 const changes = ctx.use(Changes)
 
@@ -3314,10 +3314,10 @@ type ChangeKind = "add" | "del" | "mix"
 
 ### Tarayıcı
 
-`@opencode/plugin/gui/browser`, bir oturumun masaüstü tarayıcı bölmesi olan `Browser` değerini dışa aktarır.
+`@openplan/plugin/gui/browser`, bir oturumun masaüstü tarayıcı bölmesi olan `Browser` değerini dışa aktarır.
 
 ```ts
-import { Browser } from "@opencode/plugin/gui/browser"
+import { Browser } from "@openplan/plugin/gui/browser"
 
 const session = ctx.sessions.current()
 const live = ctx.use(Browser)()
@@ -3344,7 +3344,7 @@ interface Browser {
 
 ## Ana süreç
 
-OpenCode Desktop'ta bir eklentinin `main` kurulumu Electron ana sürecinde uygulama genelinde tek bir örnek olarak bir kez
+OpenPlan Desktop'ta bir eklentinin `main` kurulumu Electron ana sürecinde uygulama genelinde tek bir örnek olarak bir kez
 çalışır. Node.js yerleşiklerine, `electron` paketine ve ana bilgisayar API'lerine tam erişimi vardır. Onu eklentinin
 [`./gui-experimental` dosyasında](#define-the-gui-plugin) pencere `setup` bölümünün yanında veya tek başına
 `Plugin.define` istemcisine iletin.
@@ -3352,7 +3352,7 @@ OpenCode Desktop'ta bir eklentinin `main` kurulumu Electron ana sürecinde uygul
 ```tsx title="src/gui.tsx"
 import { Schema } from "effect"
 import { powerSaveBlocker } from "electron"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@openplan/plugin/gui"
 import { KeepAwake } from "./gui/contract"
 
 export default Plugin.define({
@@ -3412,19 +3412,19 @@ main(ctx) {
   [Gömülü web görünümleri](#embedded-web-views).
 - `ctx.serverEndpoints.get(id)` bir sunucunun URL'sini ve kimlik bilgilerini döndürür. Masaüstü uygulamasının kendi
   sunucusu `"sidecar"`dır.
-- `ctx.cli` masaüstü uygulamasının çalıştırdığı OpenCode CLI'yı açıklar.
+- `ctx.cli` masaüstü uygulamasının çalıştırdığı OpenPlan CLI'yı açıklar.
 - `ctx.log.write` masaüstü günlük dosyasına yazar.
 
 #### Referans
 
-`@opencode/plugin/gui/main`, aşağıdaki `MainStorage` ve `MainEmbeds` değerlerini `Storage` ve `Embeds` olarak dışa
+`@openplan/plugin/gui/main`, aşağıdaki `MainStorage` ve `MainEmbeds` değerlerini `Storage` ve `Embeds` olarak dışa
 aktarır.
 
 ```ts
 interface MainContext {
   id: string
   options: PluginOptions
-  client: OpenCodeClient
+  client: OpenPlanClient
   app: App
   signal: AbortSignal
   onCleanup(fn: Cleanup): void
@@ -3470,7 +3470,7 @@ köprüden geçen her değeri doğrular ve kodlar.
 
 ```ts title="src/gui/contract.ts"
 import { Schema } from "effect"
-import { Ipc } from "@opencode/plugin/gui"
+import { Ipc } from "@openplan/plugin/gui"
 
 export const Counter = Ipc.define({
   id: "acme.counter",
@@ -3510,7 +3510,7 @@ pencerelere itmek için `provider.changed(window?)`, bir olay göndermek için `
 çağırın.
 
 ```ts title="src/gui/main.ts"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@openplan/plugin/gui"
 import { Counter } from "./contract"
 
 export const main: Plugin.MainSetup = (ctx) => {
@@ -3567,7 +3567,7 @@ Bir pencerede `ctx.main(Counter)`, `main` bölümünüzün sağladığı `Ipc`'n
 bir yöntem yalnızca isteğe bağlı `{ signal }` çağrı seçenekleri alır. İlk argümanı olarak `undefined` iletmeyin.
 
 ```tsx title="src/gui/window.tsx"
-import { Command, type Plugin } from "@opencode/plugin/gui"
+import { Command, type Plugin } from "@openplan/plugin/gui"
 import { Counter } from "./contract"
 import type { definition } from "./definition"
 
@@ -3638,10 +3638,10 @@ const count = () => {
 ## Yerel uygulama menüsü
 
 `main`, yerel menülere (macOS uygulama menüsü, File, Edit, View, Go, Window ve Help) ve Windows ile Linux'ta uygulama içi
-menüye `@opencode/plugin/gui/main` paketindeki `MenubarItem` ile öğeler ekler:
+menüye `@openplan/plugin/gui/main` paketindeki `MenubarItem` ile öğeler ekler:
 
 ```ts
-import { MenubarItem } from "@opencode/plugin/gui/main"
+import { MenubarItem } from "@openplan/plugin/gui/main"
 
 ctx.add(
   MenubarItem,
@@ -3684,7 +3684,7 @@ Bir panele yalıtılmış bir `WebContentsView` gömmek için onu `main` içinde
 
 ```ts title="src/gui/main.ts"
 import { type BrowserWindow, WebContentsView } from "electron"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@openplan/plugin/gui"
 
 export const main: Plugin.MainSetup = (ctx) => {
   const attach = (window: BrowserWindow) => {
@@ -3759,7 +3759,7 @@ eklentiniz çalışmaya devam eder; bu nedenle `active` olmayan durumları ele a
 spinner sonsuza kadar dönmemelidir.
 
 ```ts
-import { Browser } from "@opencode/plugin/gui/browser"
+import { Browser } from "@openplan/plugin/gui/browser"
 
 const browser = ctx.use(Browser)
 
@@ -3819,8 +3819,8 @@ Zamanlayıcılar veya soketler gibi diğer kaynaklar için kurulumdan bir temizl
 Pencere `setup` eşzamanlı olmalıdır. Eşzamansız işleri `createKeyed` veya `createLatest` içinde başlatın.
 
 ```tsx title="src/gui.tsx"
-import { Command, createKeyed, Plugin } from "@opencode/plugin/gui"
-import { Changes } from "@opencode/plugin/gui/review"
+import { Command, createKeyed, Plugin } from "@openplan/plugin/gui"
+import { Changes } from "@openplan/plugin/gui/review"
 
 export default Plugin.define({
   i18n: { en: { changes: "Show changes" } },

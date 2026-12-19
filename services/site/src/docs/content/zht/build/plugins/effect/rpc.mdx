@@ -10,7 +10,7 @@ Effect 外掛可以公開傳回具型別 Effect 與 Stream 的方法與事件。
 使用 `Rpc.define` 搭配 Effect Schema 定義 RPC。
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@openplan/plugin/rpc"
 import { Schema } from "effect"
 
 export const Acme = Rpc.define({
@@ -80,7 +80,7 @@ events: {
 從外掛的 Effect 註冊實作：
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 import { Acme } from "./rpc.js"
 
@@ -119,13 +119,13 @@ RPC 註冊後，即可透過 HTTP 或從另一個外掛呼叫。
 建立 Effect 用戶端，然後建立 RPC 子用戶端：
 
 ```ts
-import { OpenCode } from "@opencode/client/effect"
+import { OpenPlan } from "@openplan/client/effect"
 import { Effect } from "effect"
 import { FetchHttpClient } from "effect/http"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 const program = Effect.gen(function* () {
-  const client = yield* OpenCode.make({ baseUrl: "http://localhost:4096" })
+  const client = yield* OpenPlan.make({ baseUrl: "http://localhost:4096" })
   const acme = client.rpc(Acme)
   return yield* acme.search({ query: "hello" })
 })

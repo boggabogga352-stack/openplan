@@ -2,7 +2,7 @@
 // and switches, its plugins and its skills, each read from the server when the popover opens,
 // and the footer under each: the setup row, the configuration file, Manage MCP servers.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 const machine = require("./machine");
 const mcp = require("./mcp");
 
@@ -527,13 +527,13 @@ function configFile(list, service) {
     return docs[0] ? docs[0].path : null;
 }
 
-// `globalConfigDirectory`: the first config root unless it's a project's `.opencode`, else the
+// `globalConfigDirectory`: the first config root unless it's a project's `.openplan`, else the
 // location itself.
 function globalDirectory(list, directory) {
     for (const e of list) {
         if (e && typeof e === "object" && e.type === "directory" && typeof e.path === "string") {
             const root = e.path.replace(/[/\\]+$/, "");
-            if (root.endsWith(".opencode")) {
+            if (root.endsWith(".openplan")) {
                 return directory;
             }
             return root;

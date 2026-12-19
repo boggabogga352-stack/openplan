@@ -1,10 +1,10 @@
 export * as ReadTool from "./read.js"
 
-import type { Context } from "@opencode/plugin/effect/plugin"
+import type { Context } from "@openplan/plugin/effect/plugin"
 import { dirname, extname, isAbsolute, join, relative } from "path"
-import { ToolFailure } from "@opencode/ai/effect"
+import { ToolFailure } from "@openplan/ai/effect"
 import { Effect, Schema } from "effect"
-import { FSUtil } from "@opencode/util/fs-util"
+import { FSUtil } from "@openplan/util/fs-util"
 import { Flag } from "../../flag.js"
 import { FileAccess } from "../../file-access.js"
 import { InstructionDiscovery } from "../../instruction-discovery.js"
@@ -43,7 +43,7 @@ const description = (codemode: boolean) =>
       ].join(" ")
 
 export const Plugin = {
-  id: "opencode.tool.read",
+  id: "openplan.tool.read",
   effect: Effect.fn("ReadTool.Plugin")(function* (ctx: Context) {
     const access = yield* FileAccess.Service
     const permission = yield* Permission.Service

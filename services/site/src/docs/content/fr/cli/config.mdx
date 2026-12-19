@@ -1,37 +1,37 @@
 ---
 title: Réglages
-description: Configurez tous les réglages du CLI et du TUI d’OpenCode.
+description: Configurez tous les réglages du CLI et du TUI d’OpenPlan.
 ---
 
-Les réglages du CLI ne concernent que les clients terminal. Ils sont distincts des réglages serveur et projet de `opencode.json(c)`.
+Les réglages du CLI ne concernent que les clients terminal. Ils sont distincts des réglages serveur et projet de `openplan.json(c)`.
 
 Appuyez sur `Ctrl+P`, puis sélectionnez **Open settings** pour modifier les réglages courants depuis le TUI.
 
-<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenCode TUI settings dialog" />
+<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenPlan TUI settings dialog" />
 
 ## Fichier de configuration
 
-OpenCode stocke les réglages du CLI dans un seul fichier global :
+OpenPlan stocke les réglages du CLI dans un seul fichier global :
 
 ```text
-~/.config/opencode/cli.json
+~/.config/openplan/cli.json
 ```
 
-Lorsque `$XDG_CONFIG_HOME` est défini, OpenCode utilise :
+Lorsque `$XDG_CONFIG_HOME` est défini, OpenPlan utilise :
 
 ```text
-$XDG_CONFIG_HOME/opencode/cli.json
+$XDG_CONFIG_HOME/openplan/cli.json
 ```
 
 Il n’existe pas de fichier de réglages CLI propre à un projet. Ajoutez le JSON Schema publié pour la validation et l’autocomplétion :
 
 ```json title="cli.json"
 {
-  "$schema": "https://opencode.ai/v2/cli.json"
+  "$schema": "https://openplan.ai/v2/cli.json"
 }
 ```
 
-OpenCode ajoute `$schema` lorsqu’il crée ou migre ce fichier. Les modifications valides sont rechargées pendant que le TUI tourne.
+OpenPlan ajoute `$schema` lorsqu’il crée ou migre ce fichier. Les modifications valides sont rechargées pendant que le TUI tourne.
 
 Les réglages inconnus sont ignorés. Conservez `$schema` pour que votre éditeur signale les valeurs invalides.
 
@@ -47,13 +47,13 @@ En V1, les réglages du client terminal étaient stockés dans `tui.json`. La V2
 
 ## Configuration en ligne
 
-Définissez `OPENCODE_CLI_CONFIG_CONTENT` pour appliquer des réglages CLI depuis du JSON en ligne :
+Définissez `OPENPLAN_CLI_CONFIG_CONTENT` pour appliquer des réglages CLI depuis du JSON en ligne :
 
 ```sh
-OPENCODE_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' opencode
+OPENPLAN_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' openplan
 ```
 
-OpenCode fusionne les réglages en ligne avec ceux du fichier `cli.json` global. Les objets imbriqués sont fusionnés, mais les tableaux et les valeurs scalaires issus de l’environnement remplacent les valeurs globales. Les réglages en ligne restent prioritaires tant que la variable est définie.
+OpenPlan fusionne les réglages en ligne avec ceux du fichier `cli.json` global. Les objets imbriqués sont fusionnés, mais les tableaux et les valeurs scalaires issus de l’environnement remplacent les valeurs globales. Les réglages en ligne restent prioritaires tant que la variable est définie.
 
 ## Apparence
 Choisissez un thème, contrôlez les animations de l’interface et remplacez le curseur du terminal :
@@ -171,7 +171,7 @@ Configurez la barre d’onglets de session persistante :
 }
 ```
 
-L’ancien réglage booléen `tabs.enabled` reste pris en charge : `true` vaut `on` et `false` vaut `off`. OpenCode le lit sans réécrire le fichier de configuration.
+L’ancien réglage booléen `tabs.enabled` reste pris en charge : `true` vaut `on` et `false` vaut `off`. OpenPlan le lit sans réécrire le fichier de configuration.
 
 <div class="docs-table-scroll" role="region" aria-label="Tab settings" tabIndex={0}>
 
@@ -228,7 +228,7 @@ Activez séparément les notifications système et les alertes sonores :
     "notifications": true,
     "sound": true,
     "volume": 0.4,
-    "sound_pack": "opencode.default",
+    "sound_pack": "openplan.default",
     "sounds": {
       "permission": "/home/me/sounds/permission.wav"
     }
@@ -282,7 +282,7 @@ Configurez l’intégration au terminal :
 
 ## Mini
 
-Le groupe `mini` contrôle [`opencode mini`](/cli#mini), l’interface interactive minimale :
+Le groupe `mini` contrôle [`openplan mini`](/cli#mini), l’interface interactive minimale :
 
 ```json title="cli.json"
 {
@@ -375,7 +375,7 @@ Chargez les plugins réservés au terminal dans l’ordre :
 ```json title="cli.json"
 {
   "plugins": [
-    "-opencode.notifications",
+    "-openplan.notifications",
     {
       "package": "./plugins/status",
       "options": {

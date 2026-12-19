@@ -1,6 +1,6 @@
 ---
 title: "Hurtigtaster"
-description: "Tilpass hurtigtastene i OpenCode CLI i cli.json, og slå opp kommando-ID-er og standardbindinger."
+description: "Tilpass hurtigtastene i OpenPlan CLI i cli.json, og slå opp kommando-ID-er og standardbindinger."
 ---
 
 Tilpass bindingene i `cli.json`:
@@ -95,14 +95,14 @@ Ukjente kommando-ID-er ignoreres.
 | `command.palette.show`     | `ctrl+p`                  | List tilgjengelige kommandoer     |
 | `help.show`                | `none`                    | Åpne hjelpedialogen               |
 | `docs.open`                | `none`                    | Åpne dokumentasjonen              |
-| `opencode.settings`        | `none`                    | Åpne innstillinger                |
+| `openplan.settings`        | `none`                    | Åpne innstillinger                |
 | `server.pair`              | `none`                    | Koble til en enhet                |
 | `service.restart`          | `none`                    | Start tjenesten på nytt           |
 | `location.reload`          | `none`                    | Last inn konfigurasjonen på nytt  |
 
 ## Mini
 
-Kommandoen `app.clear` virker bare i [`opencode mini`](/cli). Trykk `ctrl+l` for å tømme den synlige skjermen og tegne prompten på nytt. Terminalen beholder rullehistorikken.
+Kommandoen `app.clear` virker bare i [`openplan mini`](/cli). Trykk `ctrl+l` for å tømme den synlige skjermen og tegne prompten på nytt. Terminalen beholder rullehistorikken.
 
 ```json title="cli.json"
 {
@@ -171,8 +171,8 @@ De utgåtte konfigurasjonsoppføringene `diff.toggle`, `diff.expand`, `diff.expa
 | `terminal.toggle`          | `<leader>t`     | Slå terminalpanelet av/på                |
 | `terminal.close`           | `<leader>up`    | Lukk terminalpanelet                     |
 | `session.toggle.scrollbar` | `none`          | Slå rullefeltet i økten av/på            |
-| `opencode.status`          | `<leader>s`     | Vis status                               |
-| `opencode.debug`           | `none`          | Vis feilsøkingsinformasjon               |
+| `openplan.status`          | `<leader>s`     | Vis status                               |
+| `openplan.debug`           | `none`          | Vis feilsøkingsinformasjon               |
 
 ## Økter
 

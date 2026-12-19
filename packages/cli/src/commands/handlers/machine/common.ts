@@ -4,15 +4,15 @@ import {
   isInvalidRequestError,
   isMachineNotFoundError,
   isServiceUnavailableError,
-  OpenCode,
+  OpenPlan,
   type MachineInfo,
   type MachineInvite,
   type MachineStatus,
   type MachineUpdateResult,
-} from "@opencode/client/promise"
-import { Service } from "@opencode/client/effect/service"
-import { MACHINE_LINK_PATH } from "@opencode/protocol/groups/machine"
-import type { Machine } from "@opencode/schema/machine"
+} from "@openplan/client/promise"
+import { Service } from "@openplan/client/effect/service"
+import { MACHINE_LINK_PATH } from "@openplan/protocol/groups/machine"
+import type { Machine } from "@openplan/schema/machine"
 import { Effect, Option } from "effect"
 import { EOL } from "node:os"
 import { Server, Standalone } from "../../commands"
@@ -30,10 +30,10 @@ export const ensureMachineClient = Effect.fn("cli.machine.client")(function* () 
   const serverFlag = yield* Effect.serviceOption(Server).pipe(Effect.map(Option.flatten))
   if (Option.isNone(serverFlag) && (yield* ServiceConfig.read()).disabled === true)
     return yield* Effect.fail(
-      new Error("Managing machines requires the background service; run `opencode service unset disabled` first."),
+      new Error("Managing machines requires the background service; run `openplan service unset disabled` first."),
     )
   const server = yield* ServerConnection.resolve()
-  return OpenCode.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) })
+  return OpenPlan.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) })
 })
 
 export function machineReach(urls: ReadonlyArray<string>): Array<Machine.Reach> {
@@ -104,15 +104,15 @@ export function formatMachineDetails(status: MachineStatus) {
   if (status.type !== "incompatible") return undefined
   const reason = status.reason
   if (reason.type === "protocol-error")
-    return "worker sent a first message this server can't read; update opencode-worker on that machine"
+    return "worker sent a first message this server can't read; update openplan-worker on that machine"
   const update =
-    reason.worker < reason.server ? "update opencode-worker on that machine" : "update OpenCode on this server"
+    reason.worker < reason.server ? "update openplan-worker on that machine" : "update OpenPlan on this server"
   return `worker speaks protocol ${reason.worker}, this server needs ${reason.server}; ${update}`
 }
 
 export function formatMachineError(error: unknown, name?: string) {
   if (isForbiddenError(error)) {
-    return "Machines are experimental and disabled on this server. Turn them on with OPENCODE_FLAGS=machines or experimental.machines: true in your config."
+    return "Machines are experimental and disabled on this server. Turn them on with OPENPLAN_FLAGS=machines or experimental.machines: true in your config."
   }
   if (isInvalidRequestError(error) && error.kind === "invalid_name") {
     const label = name === undefined ? "That name" : JSON.stringify(name)

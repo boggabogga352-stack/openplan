@@ -3,7 +3,7 @@
 // review; beside it the open file. With the sidebar shut, a toolbar with the name and Open in;
 // the Open file launcher keeps the sidebar open and shows what to do in place of a file.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 
 const panel = {};
 

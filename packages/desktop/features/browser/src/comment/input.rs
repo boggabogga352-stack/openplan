@@ -1,7 +1,7 @@
 use std::cell::Cell;
 
 use browser_pane::PickedElement;
-use opencode_ui::compact_comment::{
+use openplan_ui::compact_comment::{
     self, Config, Field, FieldEffect, FieldEvent, FieldKey, Mention, dispatch_path_search,
     insert_mention, key_of, mod_only,
 };

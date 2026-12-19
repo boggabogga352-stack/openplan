@@ -257,7 +257,7 @@
       background: var(--card-media-bg);
     }
 
-    /* OpenCode dark theme syntax colors. */
+    /* OpenPlan dark theme syntax colors. */
     [data-product="sdk"] {
       container-type: inline-size;
       background: var(--card-media-bg);
@@ -427,8 +427,8 @@
     }
   }
 
-  /* OpenCode dark theme syntax colors for the SDK snippet, in the card and on its page.
-     grey-ok: the OpenCode theme's own syntax colours */
+  /* OpenPlan dark theme syntax colors for the SDK snippet, in the card and on its page.
+     grey-ok: the OpenPlan theme's own syntax colours */
   [data-product="sdk"] [data-slot="code"] {
     [data-c] {
       color: #808080;

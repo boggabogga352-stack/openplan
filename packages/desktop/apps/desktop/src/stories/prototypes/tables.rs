@@ -2,7 +2,7 @@
 //! official Electron `LegacyTray` vs PR #2567 `Flat`) on real-shape engineering tables inside the
 //! desktop session timeline.
 
-use opencode_ui::readability::{self, TableLook};
+use openplan_ui::readability::{self, TableLook};
 
 use crate::App;
 use crate::stories::{Trigger, replay, sid};

@@ -1,10 +1,10 @@
 //! Edit automation dialog: its name, schedule, what it runs and when it ends.
 
-use opencode_i18n::t;
-use opencode_kit::model::AutomationAction;
-use opencode_ui::dialog::TITLE;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::widgets::{DialogKind, DialogSize, Fit, button, dialog_card, dialog_window, sized_modal};
+use openplan_i18n::t;
+use openplan_kit::model::AutomationAction;
+use openplan_ui::dialog::TITLE;
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::widgets::{DialogKind, DialogSize, Fit, button, dialog_card, dialog_window, sized_modal};
 use rune::{Cx, Direction, El, TextStyle, Tx, col, row, spacer, text};
 use rune_kit::{ButtonVariant, ControlSize, DateTimeField, Kit, TextArea, TextAreaMetrics, TextInput};
 
@@ -136,7 +136,7 @@ fn ends<H: AutomationsHost + 'static>(p: &Pal, k: &Kit, form: &Form, f: &Fields,
     }
     let picker = DateTimeField::new(&f.ends)
         .key("auto-edit-ends")
-        .locale(opencode_i18n::locale().tag())
+        .locale(openplan_i18n::locale().tag())
         .hour_cycle(k.hour_cycle())
         .large()
         .label(t!("rune.automations.edit.ends"))

@@ -14,20 +14,20 @@ Console работает и с другими агентами для прогр
 | [Pi](/console/harnesses/pi)                   | Встроено        | Встроено | Да  |
 | [Raycast](/console/harnesses/raycast)         | Расширение      | Расширение | Да  |
 
-Чат-модели бесплатного уровня доступны только внутри OpenCode. Другие harness получают для этих моделей HTTP `403`, даже с API-ключом Console. Используйте платные модели или подписку Go.
+Чат-модели бесплатного уровня доступны только внутри OpenPlan. Другие harness получают для этих моделей HTTP `403`, даже с API-ключом Console. Используйте платные модели или подписку Go.
 
 ## Console CLI
 
-[Console CLI](https://github.com/anomalyco/opencode-console-cli) подключает harness к рабочему пространству одной командой. Для работы нужен Node.js 22 или новее.
+[Console CLI](https://github.com/boggabogga352-stack/openplan-console-cli) подключает harness к рабочему пространству одной командой. Для работы нужен Node.js 22 или новее.
 
 | Harness          | Команда                                        |
 | ---------------- | ---------------------------------------------- |
-| Claude Code      | `npx @opencode/console setup claude-code`      |
-| Codex            | `npx @opencode/console setup codex`            |
-| Hermes           | `npx @opencode/console setup hermes`           |
-| OpenClaw         | `npx @opencode/console setup openclaw`         |
-| Pi               | `npx @opencode/console setup pi`               |
-| DeepSeek Harness | `npx @opencode/console setup deepseek-harness` |
+| Claude Code      | `npx @openplan/console setup claude-code`      |
+| Codex            | `npx @openplan/console setup codex`            |
+| Hermes           | `npx @openplan/console setup hermes`           |
+| OpenClaw         | `npx @openplan/console setup openclaw`         |
+| Pi               | `npx @openplan/console setup pi`               |
+| DeepSeek Harness | `npx @openplan/console setup deepseek-harness` |
 
 В браузере открывается Console. Подтвердите вход и выберите рабочее пространство. После этого harness получает:
 
@@ -40,7 +40,7 @@ Console CLI синхронизирует настройки harness с рабо�
 Чтобы сохранить текущий способ входа и модели harness, например подписку Claude или ChatGPT, добавьте `--keep-provider`. Политики, MCP-серверы, навыки и инструкции рабочего пространства при этом всё равно применяются. Флаг работает с Claude Code, Codex, Hermes и OpenClaw.
 
 ```bash
-npx @opencode/console setup codex --keep-provider
+npx @openplan/console setup codex --keep-provider
 ```
 
 Чтобы настроить harness вручную или тот, который не покрывает CLI, используйте API-ключ и базовые URL ниже.
@@ -49,7 +49,7 @@ npx @opencode/console setup codex --keep-provider
 
 Harness аутентифицируются ключом API Console. Самый быстрый вариант — [личный API-ключ](/console/api#personal-api-keys), который вызывает модели от вашего имени.
 
-1. Откройте **Account** из меню аккаунта в [Console](https://opencode.ai/console).
+1. Откройте **Account** из меню аккаунта в [Console](https://openplan.ai/console).
 2. В разделе **Personal API keys** нажмите **Add API key**.
 3. Выберите рабочее пространство, задайте имя ключа и нажмите **Create**.
 4. Скопируйте ключ. Он показывается только один раз.
@@ -68,8 +68,8 @@ oc_sk_1a2b3c4d5e6f_...
 
 | Тариф          | Базовый URL                        |
 | -------------- | ---------------------------------- |
-| Оплата по факту | `https://opencode.ai/inference`    |
-| Go             | `https://opencode.ai/inference/go` |
+| Оплата по факту | `https://openplan.ai/inference`    |
+| Go             | `https://openplan.ai/inference/go` |
 
 Добавьте путь API, который использует ваш harness. Через любой из этих API доступны все платные текстовые модели и текстовые модели Go. Если модель поддерживает этот API, Console пересылает запрос на её собственный эндпоинт, а если нет — преобразует его.
 
@@ -81,7 +81,7 @@ oc_sk_1a2b3c4d5e6f_...
 | Gemini                  | `/google/v1beta/models/<model>:generateContent` |
 
 ```text
-https://opencode.ai/inference/go/openai/v1/chat/completions
+https://openplan.ai/inference/go/openai/v1/chat/completions
 ```
 
 ## Сессии
@@ -89,17 +89,17 @@ https://opencode.ai/inference/go/openai/v1/chat/completions
 Отправляйте стабильный ID сессии с каждым запросом, чтобы Console мог последовательно маршрутизировать разговор и переиспользовать кэш промптов. Go [требует его](/console/go#where-can-i-use-it).
 
 ```text
-x-opencode-session: ses_...
+x-openplan-session: ses_...
 ```
 
-Console также распознаёт нативные заголовки сессий, которые отправляют Claude Code, Codex, Hermes и Pi, а OpenClaw сам отправляет `x-opencode-session`, поэтому никому из них не нужна дополнительная настройка.
+Console также распознаёт нативные заголовки сессий, которые отправляют Claude Code, Codex, Hermes и Pi, а OpenClaw сам отправляет `x-openplan-session`, поэтому никому из них не нужна дополнительная настройка.
 
 ## MCP Console
 
 Если ваш harness поддерживает MCP, он может управлять рабочим пространством через MCP-сервер Console. Сервер использует OAuth с динамической регистрацией клиента: вместо ввода ключа выполните вход в браузере.
 
 ```text
-https://opencode.ai/console/mcp
+https://openplan.ai/console/mcp
 ```
 
-Инструкции по добавлению сервера есть на странице каждого harness. Когда сервер включён в рабочем пространстве, OpenCode автоматически добавляет его как `opencode_console` и при первом использовании просит войти в браузере.
+Инструкции по добавлению сервера есть на странице каждого harness. Когда сервер включён в рабочем пространстве, OpenPlan автоматически добавляет его как `openplan_console` и при первом использовании просит войти в браузере.

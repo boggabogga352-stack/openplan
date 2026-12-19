@@ -28,26 +28,26 @@ TUI 支持 API 密钥、OAuth 和提供商认证命令。OAuth 会打开一个�
 `auth login` 提供相同的提供商登录方式，无需打开 TUI。不带提供商参数时，该命令会打开一个交互式的提供商选择器。
 
 ```bash
-opencode auth login
+openplan auth login
 ```
 
 传入集成 ID 或名称可以跳过第一个选择器。使用 `--method key` 可以显式选择输入 API 密钥。
 
 ```bash
-opencode auth login anthropic --method key
+openplan auth login anthropic --method key
 ```
 
 方式 ID 因提供商而异。如果某个提供商有多种方式，不带 `--method` 运行该命令即可查看可用的方式。
 
 ```bash
-opencode auth login openai
+openplan auth login openai
 ```
 
 输入 API 密钥和填写提供商表单都需要交互式终端。要求你粘贴授权码的 OAuth 方式同样需要交互式终端。
 
 ## 认证方式
 
-OpenCode 通过四种集成方式获取提供商凭据：
+OpenPlan 通过四种集成方式获取提供商凭据：
 
 | 方式 | 行为 |
 | --- | --- |
@@ -63,21 +63,21 @@ OpenCode 通过四种集成方式获取提供商凭据：
 在执行模型请求的服务器进程上设置提供商支持的环境变量。一次性的私有服务器，以 standalone 模式启动时传入即可。
 
 ```bash
-ANTHROPIC_API_KEY=sk-ant-... opencode --standalone
+ANTHROPIC_API_KEY=sk-ant-... openplan --standalone
 ```
 
-共享的后台服务器则要把变量加到它的托管环境中。这会停止正在运行的服务；下一条 OpenCode 命令会使用新值启动它。
+共享的后台服务器则要把变量加到它的托管环境中。这会停止正在运行的服务；下一条 OpenPlan 命令会使用新值启动它。
 
 ```bash
-opencode service set env ANTHROPIC_API_KEY sk-ant-...
-opencode auth list
+openplan service set env ANTHROPIC_API_KEY sk-ant-...
+openplan auth list
 ```
 
 环境变量连接会以 `environment` 类型出现在 `auth list` 中。它们不是账号：`auth logout` 无法移除它们，要断开连接，清除该变量即可。同一集成下，已保存的账号优先于环境变量连接。
 
 ```bash
-opencode auth list
-opencode service unset env ANTHROPIC_API_KEY
+openplan auth list
+openplan service unset env ANTHROPIC_API_KEY
 ```
 
 部分提供商还会使用其原生的环境凭据链，而不是 API 密钥变量：
@@ -88,7 +88,7 @@ opencode service unset env ANTHROPIC_API_KEY
 
 ```bash
 gcloud auth application-default login
-GOOGLE_CLOUD_PROJECT=my-project opencode
+GOOGLE_CLOUD_PROJECT=my-project openplan
 ```
 
 各提供商的具体配置和服务器端配置，请参阅[提供商](/providers)。
@@ -98,14 +98,14 @@ GOOGLE_CLOUD_PROJECT=my-project opencode
 每次通过 API 密钥、OAuth 或命令成功登录，都会创建一个已保存的账号。最新的账号会成为当前账号；你可以通过标签或凭据 ID 切换当前账号。
 
 ```bash
-opencode auth list
-opencode auth switch anthropic work
+openplan auth list
+openplan auth switch anthropic work
 ```
 
 使用 `auth logout` 删除已保存的账号。省略参数时，这两个命令都会打开选择器。如果没有交互式终端，需同时传入集成以及账号的标签或凭据 ID。
 
 ```bash
-opencode auth logout anthropic work
+openplan auth logout anthropic work
 ```
 
 在 TUI 中，`/connect` 同样提供对已保存账号的添加、激活、重命名和删除操作。
@@ -115,9 +115,9 @@ opencode auth logout anthropic work
 已保存的 API 密钥和 OAuth 令牌存放在服务器的 SQLite 数据库中。本地服务器可以用以下命令打印数据库路径：
 
 ```bash
-opencode debug paths db
+openplan debug paths db
 ```
 
-正式版通常的路径是 `~/.local/share/opencode/opencode.db`；`XDG_DATA_HOME`、发布通道和 `OPENCODE_DB` 都可能改变该路径。不要通过编辑数据库来管理凭据，请使用 `/connect` 或 `auth` 命令。
+正式版通常的路径是 `~/.local/share/openplan/openplan.db`；`XDG_DATA_HOME`、发布通道和 `OPENPLAN_DB` 都可能改变该路径。不要通过编辑数据库来管理凭据，请使用 `/connect` 或 `auth` 命令。
 
-V2 在数据库迁移期间，会从 OpenCode 数据目录中的旧版 `auth.json` 导入受支持的凭据。新增和更新的凭据都存储在 SQLite 中，不会写回该文件。
+V2 在数据库迁移期间，会从 OpenPlan 数据目录中的旧版 `auth.json` 导入受支持的凭据。新增和更新的凭据都存储在 SQLite 中，不会写回该文件。

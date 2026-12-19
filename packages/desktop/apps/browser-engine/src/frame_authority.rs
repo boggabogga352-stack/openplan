@@ -2,7 +2,7 @@
 //! arms auto-attach itself, prepares and resumes every child target in the observer callback, and
 //! decides every frame, session, context and object rule; the app keeps only a routing cache.
 //! Official: `child-targets.ts:8-29`, `chromium.ts:617-637, 1106-1188, 1391-1398, 1612-1625,
-//! 2167-2198`, `policy.ts:216-336`, `diagnostics.ts:103-134` (opencode `b9a60d9d`).
+//! 2167-2198`, `policy.ts:216-336`, `diagnostics.ts:103-134` (openplan `b9a60d9d`).
 
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::{Arc, Mutex};

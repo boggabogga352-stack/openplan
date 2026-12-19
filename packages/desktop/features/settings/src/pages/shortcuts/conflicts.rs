@@ -1,7 +1,7 @@
 //! Scope-aware shortcut conflict detection and sequence comparison for Settings › Shortcuts.
 
-use opencode_i18n::t;
-use opencode_ui::keymap::{Bind, KeyScope, all, command_scope, overrides, scopes_overlap};
+use openplan_i18n::t;
+use openplan_ui::keymap::{Bind, KeyScope, all, command_scope, overrides, scopes_overlap};
 use rune::{Chord, ChordMod, KeyBindings, KeyPlatform, KeySequence};
 
 use super::cache::{Entry, keybind_bindings};

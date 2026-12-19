@@ -1,7 +1,7 @@
 [package]
 name = "rune-drive"
 version = "0.0.1"
-description = "OpenCode Drive's simulation frontend endpoint (OPENCODE_DRIVE) for a Rune app run headless"
+description = "OpenPlan Drive's simulation frontend endpoint (OPENPLAN_DRIVE) for a Rune app run headless"
 edition.workspace = true
 license.workspace = true
 

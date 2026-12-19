@@ -15,14 +15,14 @@ use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_runtime::window::life::Life;
+use openplan_runtime::window::life::Life;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_storage::StorageOp;
+use openplan_storage::StorageOp;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_storage::WindowFrame;
-use opencode_storage::{BootPacket, FlushReason};
+use openplan_storage::WindowFrame;
+use openplan_storage::{BootPacket, FlushReason};
 use rune::Tx;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{Waker, WindowHandle};
@@ -364,7 +364,7 @@ pub(super) fn storage_forget_web_window(id: &str) {
 
 #[cfg(not(target_arch = "wasm32"))]
 #[inline]
-pub(super) fn storage_with_storage(f: impl FnOnce(&opencode_storage::Storage) + Send + 'static) {
+pub(super) fn storage_with_storage(f: impl FnOnce(&openplan_storage::Storage) + Send + 'static) {
     if let Some(e) = ENV.get() {
         (e.storage.with_storage)(Box::new(f));
     }

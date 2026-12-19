@@ -1,10 +1,10 @@
 export * as GoalPlugin from "./goal.js"
 
-import { AIError, Message } from "@opencode/ai/effect"
-import { define } from "@opencode/plugin/effect/plugin"
-import type { SessionIdleBackground } from "@opencode/plugin/effect/session"
-import { Goal } from "@opencode/schema/goal"
-import { isExactRootFallback } from "@opencode/util/session-title-fallback"
+import { AIError, Message } from "@openplan/ai/effect"
+import { define } from "@openplan/plugin/effect/plugin"
+import type { SessionIdleBackground } from "@openplan/plugin/effect/session"
+import { Goal } from "@openplan/schema/goal"
+import { isExactRootFallback } from "@openplan/util/session-title-fallback"
 import { Cause, Clock, DateTime, Duration, Effect, FiberMap, Option, Schema, Stream } from "effect"
 import { Database } from "../database/database.js"
 import { KeyedMutex } from "../effect/keyed-mutex.js"
@@ -47,7 +47,7 @@ const decodeVerdict = Schema.decodeUnknownOption(Schema.fromJsonString(Verdict))
 const USAGE = "Usage: /goal <objective> | pause | resume | clear"
 
 export const Plugin = define({
-  id: "opencode.goal",
+  id: "openplan.goal",
   effect: Effect.fn(function* (ctx) {
     const sessions = yield* Session.Service
     const database = yield* Database.Service

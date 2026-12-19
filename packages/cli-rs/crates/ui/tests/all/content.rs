@@ -1,7 +1,7 @@
 use indexmap::IndexMap;
-use opencode_parity::{Fixture, compare, fixtures_dir};
-use opencode_tui_ui::theme::{Catalog, TerminalColors, Theme, ThemeMode, from_hex, generate_system, terminal_mode};
-use opencode_tui_ui::{code, diff, markdown};
+use openplan_parity::{Fixture, compare, fixtures_dir};
+use openplan_tui_ui::theme::{Catalog, TerminalColors, Theme, ThemeMode, from_hex, generate_system, terminal_mode};
+use openplan_tui_ui::{code, diff, markdown};
 use opentui::native::Capture;
 use opentui::prelude::*;
 use opentui::style::Attributes;
@@ -48,9 +48,9 @@ fn syntax_theme_matches_generate_syntax() {
 #[test]
 fn equal_themes_share_one_syntax_theme() {
     let shared = |a: &Theme, b: &Theme| std::sync::Arc::ptr_eq(&code::syntax_theme(a), &code::syntax_theme(b));
-    let (dark, light) = (theme("opencode", ThemeMode::Dark), theme("opencode", ThemeMode::Light));
+    let (dark, light) = (theme("openplan", ThemeMode::Dark), theme("openplan", ThemeMode::Light));
     // A theme loaded again resolves the same colors: no new syntax theme.
-    assert!(shared(&dark, &theme("opencode", ThemeMode::Dark)));
+    assert!(shared(&dark, &theme("openplan", ThemeMode::Dark)));
     assert!(!shared(&dark, &light));
     // Past the kept themes, an evicted theme builds an equal one again.
     let before = code::syntax_theme(&dark);
@@ -141,17 +141,17 @@ fn assert_parity(capture: &Capture, name: &str) {
     let actual = Fixture::from_capture(capture);
     let comparison = compare(&expected, &actual);
     if !comparison.is_equal() {
-        let path = std::env::temp_dir().join("opencode-parity").join(format!("{name}.json"));
+        let path = std::env::temp_dir().join("openplan-parity").join(format!("{name}.json"));
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, actual.to_json()).unwrap();
         panic!("P-COMP {name}: {comparison}\nactual cells: {}", path.display());
     }
 }
 
-/// A test app in dark `opencode`, with the screen cleared as the TypeScript screen is: the page background and white
+/// A test app in dark `openplan`, with the screen cleared as the TypeScript screen is: the page background and white
 /// text.
 fn app(width: u16, height: u16) -> (TestApp, Theme) {
-    let theme = theme("opencode", ThemeMode::Dark);
+    let theme = theme("openplan", ThemeMode::Dark);
     let options = AppOptions {
         theme: opentui::theme::Theme {
             background: theme.background.base,
@@ -280,7 +280,7 @@ fn numbered_code_matches_typescript() {
 /// before and after a theme switch, the same as a view that keeps its tree because its text was set after it was built.
 #[test]
 fn a_finished_code_view_paints_and_restyles_as_a_kept_one() {
-    let (old, new) = (theme("opencode", ThemeMode::Dark), theme("tokyonight", ThemeMode::Dark));
+    let (old, new) = (theme("openplan", ThemeMode::Dark), theme("tokyonight", ThemeMode::Dark));
     let source = corpus("code");
     let built = |theme: &Theme| {
         let (app, _) = app(60, 10);
@@ -351,7 +351,7 @@ fn large_added_patch() -> String {
 #[test]
 fn a_large_added_file_mounts_only_the_chunks_in_view() {
     let app = TestApp::new(80, 24);
-    let theme = theme("opencode", ThemeMode::Dark);
+    let theme = theme("openplan", ThemeMode::Dark);
     let syntax = code::syntax_theme(&theme);
     let patch = large_added_patch();
     assert!(diff::split_added("@@ -1 +1 @@\n-a\n+b", 128).is_none());

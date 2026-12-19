@@ -71,7 +71,7 @@ pub struct Settings {
     pub auto_accept: bool,
     /// Projects whose own Auto-accept permissions overrides that default, by project id.
     pub project_auto_accept: BTreeMap<String, bool>,
-    /// Desktop's colour theme id (`opencode_ui::themes`); `oc-2` is OpenCode's own.
+    /// Desktop's colour theme id (`openplan_ui::themes`); `oc-2` is OpenPlan's own.
     pub theme: String,
     pub reduce_motion: ReduceMotion,
     /// Appearance › Text rendering: how Rune rasterises text ([`TextRenderer`]).
@@ -104,11 +104,11 @@ pub struct Settings {
     /// Experimental › Snooze tabs (`snoozeTabs`, Rune's own, off by default): a tab's menu puts it
     /// away for a while and it comes back on its own (`apps/desktop/src/shell/tabs/snooze`).
     pub snooze_tabs: Option<bool>,
-    /// Flatten Code Mode scripts into native rows (`newCodeModeTimeline`, default true, `opencode#67515`).
+    /// Flatten Code Mode scripts into native rows (`newCodeModeTimeline`, default true, `openplan#67515`).
     pub new_code_mode_timeline: Option<bool>,
-    /// Experimental › Media in the timeline (`general.transcriptMedia`, `opencode#68464`).
+    /// Experimental › Media in the timeline (`general.transcriptMedia`, `openplan#68464`).
     pub transcript_media: Option<bool>,
-    /// Experimental › Model roles (`general.modelRoles`, `opencode#69420`): dedicated Settings ›
+    /// Experimental › Model roles (`general.modelRoles`, `openplan#69420`): dedicated Settings ›
     /// Roles page for assigning models to subagents and background tasks.
     pub model_roles: Option<bool>,
     /// Experimental › Timeline icon tiles (`timelineTiles`, default false): unified 22 pt outline
@@ -125,10 +125,10 @@ pub struct Settings {
     /// each turned on by the user; none by default.
     pub terminal_marks: Vec<String>,
     /// Optional terminal leader key chord (e.g. `"ctrl+space"`, `"ctrl+x"`). When set, shortcuts
-    /// pass straight to the terminal and pressing the leader key first dispatches OpenCode
+    /// pass straight to the terminal and pressing the leader key first dispatches OpenPlan
     /// shortcuts; pressing it twice sends the leader keystroke to the terminal.
     pub terminal_leader_key: Option<String>,
-    /// The display language Settings picked (Desktop's `language` store), an `opencode_i18n`
+    /// The display language Settings picked (Desktop's `language` store), an `openplan_i18n`
     /// locale id; `None` follows the system's languages.
     pub language: Option<String>,
     /// Where a new session starts (`workspaces.startIn`).
@@ -144,13 +144,13 @@ pub struct Settings {
     pub pinch_zoom: bool,
     /// Underline misspelt words while typing (Desktop's `spellcheck`); on by default.
     pub spellcheck: bool,
-    /// Keep background service running after quit (`keep-running.ts`, opencode#66499); default true.
+    /// Keep background service running after quit (`keep-running.ts`, openplan#66499); default true.
     pub keep_service_running: bool,
     /// On Windows, hide the last window in the system tray on close.
     pub close_to_tray: bool,
     /// First-quit background-service notice answered/skipped (`background-notice-machine.ts`).
     pub background_notice_shown: bool,
-    /// Disable the local "This computer" OpenCode server (`rune.settings`: `disableLocalServer`).
+    /// Disable the local "This computer" OpenPlan server (`rune.settings`: `disableLocalServer`).
     pub disable_local_server: bool,
     /// The dictionaries a text field's Spellcheck Languages menu chose (Desktop's
     /// `spellcheckLanguages`); none follows the system languages.
@@ -171,7 +171,7 @@ pub struct Settings {
     /// Preferences › Timeline: what of a turn's work shows (`general.timelineDetail`), the
     /// column (`timelineWidth`), where background work shows (`backgroundActivity`) and
     /// whether a finished turn lists its changed files (`showTurnDiffs`).
-    pub timeline_detail: opencode_runtime::detail::Detail,
+    pub timeline_detail: openplan_runtime::detail::Detail,
     pub timeline_width: TimelineWidth,
     pub background_activity: BackgroundActivity,
     pub turn_diffs: bool,
@@ -180,7 +180,7 @@ pub struct Settings {
     pub scroll_to_bottom_on_submit: bool,
     /// Preferences › Timeline › Open file links in (Rune's own `fileLinks`).
     pub file_links: FileLinks,
-    /// Experimental › New navigation (`settings.v3` -> `navigation`, `opencode#67793`).
+    /// Experimental › New navigation (`settings.v3` -> `navigation`, `openplan#67793`).
     pub new_navigation: new_navigation::NavigationSettings,
 }
 
@@ -196,7 +196,7 @@ impl Default for Settings {
             notify: NotifyKinds::default(),
             auto_accept: false,
             project_auto_accept: BTreeMap::new(),
-            theme: opencode_ui::themes::DEFAULT.into(),
+            theme: openplan_ui::themes::DEFAULT.into(),
             reduce_motion: ReduceMotion::default(),
             text_renderer: TextRenderer::default(),
             renderer: Renderer::default(),
@@ -241,7 +241,7 @@ impl Default for Settings {
             sounds: Sounds::default(),
             keybinds: BTreeMap::new(),
             keep_screen_active: false,
-            timeline_detail: opencode_runtime::detail::Detail::default(),
+            timeline_detail: openplan_runtime::detail::Detail::default(),
             timeline_width: TimelineWidth::default(),
             background_activity: BackgroundActivity::default(),
             turn_diffs: false,
@@ -327,7 +327,7 @@ impl Settings {
         let d = Settings::default();
         let ui_font = v["uiFont"].as_str();
         // Previous versions wrote the old default names into `settings.json` even when
-        // untouched; migrate them to the new default OpenMono (`opencode#64797`).
+        // untouched; migrate them to the new default OpenMono (`openplan#64797`).
         let code_font = v["codeFont"].as_str().filter(|&s| s != "IBM Plex Mono");
         let strings = |val: &Value| -> Vec<String> { val.as_array().map(|a| a.iter().filter_map(|m| m.as_str().map(str::to_owned)).collect()).unwrap_or_default() };
         Settings {
@@ -368,7 +368,7 @@ impl Settings {
             terminal_option_meta: v["terminal"]["optionAsMeta"].as_bool().unwrap_or(false),
             terminal_marks: strings(&v["terminal"]["marks"]),
             terminal_leader_key: parse_leader_key(v["terminal"]["leaderKey"].as_str()),
-            language: v["language"].as_str().filter(|l| opencode_i18n::locales().iter().any(|locale| locale.id() == *l)).map(str::to_owned),
+            language: v["language"].as_str().filter(|l| openplan_i18n::locales().iter().any(|locale| locale.id() == *l)).map(str::to_owned),
             start_in: StartIn::parse(v["workspaces"]["startIn"].as_str()),
             worktree: match v["workspaces"]["worktree"].as_str() {
                 Some(name) => Worktree::parse(Some(name)),
@@ -401,7 +401,7 @@ impl Settings {
             sounds: if v["sounds"].is_object() { Sounds::from_json(&v["sounds"]) } else { Sounds::default() },
             keybinds: parse_keybinds(&v["keybinds"]),
             keep_screen_active: v["keepScreenActive"].as_bool().unwrap_or(false),
-            timeline_detail: opencode_runtime::detail::Detail::from_json(&v["timelineDetail"]),
+            timeline_detail: openplan_runtime::detail::Detail::from_json(&v["timelineDetail"]),
             timeline_width: TimelineWidth::parse(v["timelineWidth"].as_str()),
             background_activity: BackgroundActivity::parse(v["backgroundActivity"].as_str()),
             turn_diffs: v["showTurnDiffs"].as_bool().unwrap_or(false),
@@ -413,7 +413,7 @@ impl Settings {
     }
 
     /// Search lives on Home and the sidebar has no Search button: the Sidebar's list
-    /// (`settings/model.tsx:659`, `opencode#67795`).
+    /// (`settings/model.tsx:659`, `openplan#67795`).
     pub fn home_search(&self) -> bool {
         self.new_navigation.recent_list()
     }
@@ -528,7 +528,7 @@ fn parse_leader_key(raw: Option<&str>) -> Option<String> {
 /// characters, oversized values, and `CONTRAST`.
 fn is_valid_theme_id(id: &str) -> bool {
     !id.is_empty()
-        && id != opencode_ui::themes::CONTRAST
+        && id != openplan_ui::themes::CONTRAST
         && id.len() <= 128
         && !id.chars().any(char::is_control)
 }
@@ -538,13 +538,13 @@ fn is_valid_theme_id(id: &str) -> bool {
 /// selection until custom/plugin themes register (`packages/ui/src/theme/context.tsx:460-462`).
 fn theme_id(id: &str) -> String {
     let trimmed = id.trim();
-    if trimmed.is_empty() || trimmed == opencode_ui::themes::CONTRAST {
-        return opencode_ui::themes::DEFAULT.to_owned();
+    if trimmed.is_empty() || trimmed == openplan_ui::themes::CONTRAST {
+        return openplan_ui::themes::DEFAULT.to_owned();
     }
-    if opencode_ui::themes::all().iter().any(|t| t.id == trimmed) || is_valid_theme_id(trimmed) {
+    if openplan_ui::themes::all().iter().any(|t| t.id == trimmed) || is_valid_theme_id(trimmed) {
         return trimmed.to_owned();
     }
-    opencode_ui::themes::DEFAULT.to_owned()
+    openplan_ui::themes::DEFAULT.to_owned()
 }
 
 /// The preferences, from memory (the boot packet before the first frame): Desktop's
@@ -570,7 +570,7 @@ pub fn open_settings_tx(host: &mut dyn SettingsHost, page: pages::Page, tx: &mut
 /// from another server's sidebar heading) never snap back to Settings' previous server key.
 pub fn open_settings_on_server_tx(
     host: &mut dyn SettingsHost,
-    server: opencode_kit::servers::ServerKey,
+    server: openplan_kit::servers::ServerKey,
     page: pages::Page,
     tx: &mut Tx,
 ) {
@@ -581,7 +581,7 @@ pub fn open_settings_on_server_tx(
 fn open_settings_inner(
     host: &mut dyn SettingsHost,
     page: pages::Page,
-    server: Option<opencode_kit::servers::ServerKey>,
+    server: Option<openplan_kit::servers::ServerKey>,
     return_focus: Option<String>,
 ) {
     host.before_settings_open();

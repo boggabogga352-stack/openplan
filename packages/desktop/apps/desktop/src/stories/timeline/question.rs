@@ -3,7 +3,7 @@
 //! listing each question over its answer. Variants: one question, several, multi-select, a typed
 //! answer, dismissed. A answers the pending one, R replays.
 
-use opencode_kit::model::{Message, Part};
+use openplan_kit::model::{Message, Part};
 use rune::{Play, Tx};
 use serde_json::{Value, json};
 

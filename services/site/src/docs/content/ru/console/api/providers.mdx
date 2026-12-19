@@ -3,10 +3,10 @@ title: "API провайдеров"
 description: "Отправляйте запросы провайдерам рабочего пространства через шлюз Console с помощью ключа Console."
 ---
 
-У каждого [провайдера](/console/providers), подключённого к рабочему пространству, свой URL в шлюзе Console. OpenCode автоматически использует этот URL после `/connect`. Чтобы обращаться к тем же провайдерам из своих инструментов, отправляйте запросы на этот адрес. Console подставляет учётные данные провайдера перед отправкой запроса: секрет провайдера остаётся в рабочем пространстве.
+У каждого [провайдера](/console/providers), подключённого к рабочему пространству, свой URL в шлюзе Console. OpenPlan автоматически использует этот URL после `/connect`. Чтобы обращаться к тем же провайдерам из своих инструментов, отправляйте запросы на этот адрес. Console подставляет учётные данные провайдера перед отправкой запроса: секрет провайдера остаётся в рабочем пространстве.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -20,7 +20,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 Скопируйте **Console API URL** со страницы провайдера в разделе **Providers**.
 
 ```text
-https://opencode.ai/inference/custom/<connection_id>
+https://openplan.ai/inference/custom/<connection_id>
 ```
 
 ## Аутентификация
@@ -50,7 +50,7 @@ Console также читает ключ из `x-api-key`, `api-key` или `x-g
 ### Chat Completions
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -62,7 +62,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 ### Responses API
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../responses" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -76,7 +76,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
 `max_tokens` обязателен.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../messages" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -91,7 +91,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
 Модель и метод — часть пути. Замените `:generateContent` на `:streamGenerateContent`, чтобы передавать ответ потоком.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{

@@ -1,6 +1,6 @@
 ---
 title: "SSO"
-description: "Loguj się do obszaru roboczego OpenCode Console przez swojego dostawcę tożsamości z OIDC lub SAML."
+description: "Loguj się do obszaru roboczego OpenPlan Console przez swojego dostawcę tożsamości z OIDC lub SAML."
 ---
 
 Logowanie jednokrotne (SSO) kieruje członków obszaru roboczego przez dostawcę tożsamości Twojej firmy podczas
@@ -22,7 +22,7 @@ Każdy obszar roboczy ma jedno połączenie SSO.
 4. Skopiuj **Callback URL** z połączenia do dozwolonych URI przekierowania u swojego dostawcy.
 
 ```text
-https://opencode.ai/console/auth/sso/ssoconn_.../callback
+https://openplan.ai/console/auth/sso/ssoconn_.../callback
 ```
 
 Console sprawdza dostępność wystawcy przy zapisie. SSO działa od razu po zapisaniu połączenia.
@@ -37,8 +37,8 @@ Console sprawdza dostępność wystawcy przy zapisie. SSO działa od razu po zap
 4. Sprawdź szczegóły i kliknij **Activate SSO**.
 
 ```text
-ACS URL:       https://opencode.ai/console/auth/sso/ssoconn_.../callback
-SP Entity ID:  https://opencode.ai/console/auth/sso/ssoconn_.../metadata
+ACS URL:       https://openplan.ai/console/auth/sso/ssoconn_.../callback
+SP Entity ID:  https://openplan.ai/console/auth/sso/ssoconn_.../metadata
 ```
 
 Twój dostawca musi podpisać odpowiedź lub asercję i wysłać adres e-mail użytkownika jako atrybut `email` lub jako
@@ -46,12 +46,12 @@ NameID.
 
 ## Weryfikacja domen e-mail
 
-Osoby logujące się do [Console](https://opencode.ai/console) adresem e-mail w zweryfikowanej domenie są kierowane do
+Osoby logujące się do [Console](https://openplan.ai/console) adresem e-mail w zweryfikowanej domenie są kierowane do
 Twojego dostawcy tożsamości. Gdy SSO działa, kliknij **Add domain** w sekcji **Email domains**, wpisz swoją domenę
 i opublikuj pokazany rekord TXT.
 
 ```text
-Name:   _opencode-console-challenge.example.com
+Name:   _openplan-console-challenge.example.com
 Type:   TXT
 Value:  oc-verify=...
 ```
@@ -62,7 +62,7 @@ domena może należeć tylko do jednego obszaru roboczego.
 ## Wymuszanie SSO
 
 Gdy obszar roboczy ma SSO, administratorzy i członkowie muszą logować się przez nie, aby otworzyć obszar, a Console
-przekierowuje ich automatycznie. Podłączanie OpenCode poleceniem `/connect` podlega tej samej zasadzie.
+przekierowuje ich automatycznie. Podłączanie OpenPlan poleceniem `/connect` podlega tej samej zasadzie.
 
 Właściciele mogą też zalogować się bez SSO, więc zachowują dostęp do ustawień obszaru roboczego nawet wtedy, gdy dostawca
 jest błędnie skonfigurowany.

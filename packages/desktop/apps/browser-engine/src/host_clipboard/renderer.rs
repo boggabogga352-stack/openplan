@@ -401,7 +401,7 @@ pub(crate) fn install(browser: &Browser, frame: &Frame, ctx: &V8Context) {
     let (mut retval, mut exception) = (None, None);
     let ok = ctx.eval(
         Some(&CefString::from(HOST_CLIPBOARD_BRIDGE_JS)),
-        Some(&CefString::from("opencode-host-clipboard.js")),
+        Some(&CefString::from("openplan-host-clipboard.js")),
         1,
         Some(&mut retval),
         Some(&mut exception),

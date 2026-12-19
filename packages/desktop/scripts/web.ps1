@@ -1,14 +1,14 @@
 <#
 .SYNOPSIS
-  Builds OpenCode (Rune) for the browser (apps/web) and serves it on a local port.
+  Builds OpenPlan (Rune) for the browser (apps/web) and serves it on a local port.
 
 .DESCRIPTION
   Builds apps/web for wasm32-unknown-unknown, runs wasm-bindgen, and puts the page in
   target/web/. Then serves that folder on http://127.0.0.1:<Port>; open it in Chrome or Edge
   (WebGPU) and give it a server URL, or open it with ?server=<url> (and &password=<pw>).
 
-  The OpenCode server must allow the page's origin: a page on http://localhost:<any> or
-  http://127.0.0.1:<any> always is. A page anywhere else needs `opencode serve --cors <origin>`.
+  The OpenPlan server must allow the page's origin: a page on http://localhost:<any> or
+  http://127.0.0.1:<any> always is. A page anywhere else needs `openplan serve --cors <origin>`.
 
   Needs: rustup's wasm32-unknown-unknown target, wasm-bindgen-cli at the Cargo.lock version
   (cargo install wasm-bindgen-cli --version <v> --locked), Bun or Node.js 18+ for the build's steps
@@ -46,7 +46,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 if ($Playground -and -not $PSBoundParameters.ContainsKey('Port')) { $Port = 8791 }
 if (-not $Out) { $Out = Join-Path $root ($(if ($Playground) { 'target/web-playground' } else { 'target/web' })) }
-$fastRelease = [bool]$FastRelease -or $env:OPENCODE_WEB_FAST -eq '1'
+$fastRelease = [bool]$FastRelease -or $env:OPENPLAN_WEB_FAST -eq '1'
 $splitEnabled = -not $Dev
 $buildProfile = if ($Dev) { 'debug' } else { 'release' }
 
@@ -59,7 +59,7 @@ if (-not $NoBuild) {
   # .cargo/config.toml's required wasm32 flags first, then appends any caller flags (preserving
   # caller precedence), the 2 MiB shadow stack (if absent), and --remap-path-prefix entries so
   # core::panic::Location paths do not bloat .rodata in app_bg.wasm.
-  $script:opencodeDesktopOutDir = $null
+  $script:openplanDesktopOutDir = $null
   function Invoke-WebCargo {
     param([string[]]$CargoArgs, [switch]$CaptureDesktopOutDir, [switch]$SplitWasm)
     $sep = [char]0x1f
@@ -119,20 +119,20 @@ if (-not $NoBuild) {
     $prevEncodedRustflags = $env:CARGO_ENCODED_RUSTFLAGS
     $prevRustflags = $env:RUSTFLAGS
     $prevWasmRustflags = $env:CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS
-    $prevRuneVersion = $env:OPENCODE_RUNE_VERSION
-    $prevRuneChannel = $env:OPENCODE_RUNE_BUILD_CHANNEL
+    $prevRuneVersion = $env:OPENPLAN_RUNE_VERSION
+    $prevRuneChannel = $env:OPENPLAN_RUNE_BUILD_CHANNEL
     try {
       $env:RUSTFLAGS = $null
       $env:CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS = $null
       $env:CARGO_ENCODED_RUSTFLAGS = ($flags.ToArray()) -join $sep
-      # Forward release-workflow OPENCODE_VERSION / OPENCODE_CHANNEL (from .github/workflows/release.yml)
-      # into OPENCODE_RUNE_* across the wasm32 workspace unless already overridden by the caller,
+      # Forward release-workflow OPENPLAN_VERSION / OPENPLAN_CHANNEL (from .github/workflows/release.yml)
+      # into OPENPLAN_RUNE_* across the wasm32 workspace unless already overridden by the caller,
       # matching desktop build jobs' channel mapping (`latest` -> `stable`, `pr`/other -> `dev`).
-      if ([string]::IsNullOrWhiteSpace($env:OPENCODE_RUNE_VERSION) -and -not [string]::IsNullOrWhiteSpace($env:OPENCODE_VERSION)) {
-        $env:OPENCODE_RUNE_VERSION = $env:OPENCODE_VERSION.Trim()
+      if ([string]::IsNullOrWhiteSpace($env:OPENPLAN_RUNE_VERSION) -and -not [string]::IsNullOrWhiteSpace($env:OPENPLAN_VERSION)) {
+        $env:OPENPLAN_RUNE_VERSION = $env:OPENPLAN_VERSION.Trim()
       }
-      if ([string]::IsNullOrWhiteSpace($env:OPENCODE_RUNE_BUILD_CHANNEL) -and -not [string]::IsNullOrWhiteSpace($env:OPENCODE_CHANNEL)) {
-        $env:OPENCODE_RUNE_BUILD_CHANNEL = switch ($env:OPENCODE_CHANNEL.Trim().ToLowerInvariant()) {
+      if ([string]::IsNullOrWhiteSpace($env:OPENPLAN_RUNE_BUILD_CHANNEL) -and -not [string]::IsNullOrWhiteSpace($env:OPENPLAN_CHANNEL)) {
+        $env:OPENPLAN_RUNE_BUILD_CHANNEL = switch ($env:OPENPLAN_CHANNEL.Trim().ToLowerInvariant()) {
           'latest' { 'stable' }
           'stable' { 'stable' }
           'beta' { 'beta' }
@@ -141,14 +141,14 @@ if (-not $NoBuild) {
         }
       }
       if ($CaptureDesktopOutDir) {
-        $script:opencodeDesktopOutDir = $null
+        $script:openplanDesktopOutDir = $null
         & $runCargo @wrap @CargoArgs --message-format=json-render-diagnostics | ForEach-Object {
           $line = [string]$_
-          if ($line.StartsWith('{') -and $line.Contains('"build-script-executed"') -and $line.Contains('opencode-desktop')) {
+          if ($line.StartsWith('{') -and $line.Contains('"build-script-executed"') -and $line.Contains('openplan-desktop')) {
             try {
               $msg = $line | ConvertFrom-Json
-              if ($msg.reason -eq 'build-script-executed' -and $msg.out_dir -and ([string]$msg.out_dir -match '[/\\]wasm32-unknown-unknown[/\\][^/\\]+[/\\]build[/\\]opencode-desktop-[0-9a-f]+[/\\]out$')) {
-                $script:opencodeDesktopOutDir = [string]$msg.out_dir
+              if ($msg.reason -eq 'build-script-executed' -and $msg.out_dir -and ([string]$msg.out_dir -match '[/\\]wasm32-unknown-unknown[/\\][^/\\]+[/\\]build[/\\]openplan-desktop-[0-9a-f]+[/\\]out$')) {
+                $script:openplanDesktopOutDir = [string]$msg.out_dir
               }
             } catch {}
           }
@@ -162,15 +162,15 @@ if (-not $NoBuild) {
       $env:CARGO_ENCODED_RUSTFLAGS = $prevEncodedRustflags
       $env:RUSTFLAGS = $prevRustflags
       $env:CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS = $prevWasmRustflags
-      $env:OPENCODE_RUNE_VERSION = $prevRuneVersion
-      $env:OPENCODE_RUNE_BUILD_CHANNEL = $prevRuneChannel
+      $env:OPENPLAN_RUNE_VERSION = $prevRuneVersion
+      $env:OPENPLAN_RUNE_BUILD_CHANNEL = $prevRuneChannel
     }
   }
 
   if ($Check) {
     Push-Location $root
     try {
-      $checkArgs = @('check', '-p', 'opencode-web', '--lib', '--target', 'wasm32-unknown-unknown')
+      $checkArgs = @('check', '-p', 'openplan-web', '--lib', '--target', 'wasm32-unknown-unknown')
       if ($Playground) { $checkArgs += @('--features', 'playground') }
       Invoke-WebCargo -CargoArgs $checkArgs -SplitWasm
       if ($script:webCargoExit) { exit $script:webCargoExit }
@@ -189,7 +189,7 @@ if (-not $NoBuild) {
   }
   if (-not $js) { throw 'scripts/web.ps1 needs Bun or Node.js 18 or newer on PATH for its build steps (scripts/web-*.mjs); neither is there.' }
   Write-Host "Build steps run with $js"
-  $cargoArgs = @('build', '-p', 'opencode-web', '--lib', '--target', 'wasm32-unknown-unknown')
+  $cargoArgs = @('build', '-p', 'openplan-web', '--lib', '--target', 'wasm32-unknown-unknown')
   if ($Playground) { $cargoArgs += @('--features', 'playground') }
   if (-not $Dev) {
     # Smallest Wasm bundle: opt-level = "z" + fat LTO + single codegen unit, while keeping hot
@@ -222,7 +222,7 @@ if (-not $NoBuild) {
 
   $meta = & $runCargo @wrap metadata --locked --format-version 1 --filter-platform wasm32-unknown-unknown --manifest-path (Join-Path $root 'Cargo.toml') | ConvertFrom-Json
   if ($LASTEXITCODE) { throw "cargo metadata failed ($LASTEXITCODE)" }
-  $wasm = Join-Path $meta.target_directory "wasm32-unknown-unknown/$buildProfile/opencode_web.wasm"
+  $wasm = Join-Path $meta.target_directory "wasm32-unknown-unknown/$buildProfile/openplan_web.wasm"
   $want = (Select-String (Join-Path $root 'Cargo.lock') -Pattern '^name = "wasm-bindgen"$' -Context 0, 1).Context.PostContext[0] -replace '.*"(.*)".*', '$1'
   $have = (& wasm-bindgen --version) -replace 'wasm-bindgen ', ''
   if ($have -ne $want) { throw "wasm-bindgen $have doesn't match Cargo.lock's ${want}: cargo install wasm-bindgen-cli --version $want --locked" }
@@ -360,7 +360,7 @@ if (-not $NoBuild) {
     Remove-Item -Recurse -Force $splitStage -ErrorAction SilentlyContinue
     New-Item -ItemType Directory -Force $splitStage | Out-Null
 
-    # 1. Split `opencode_web.wasm` into `main.wasm` + lazy chunks before `wasm-bindgen` and `wasm-opt`.
+    # 1. Split `openplan_web.wasm` into `main.wasm` + lazy chunks before `wasm-bindgen` and `wasm-opt`.
     & $runeCliExe split $wasm --out-dir $splitStage --pre-opt
     if ($LASTEXITCODE) { throw "rune split failed ($LASTEXITCODE)" }
     $stageManifestPath = Join-Path $splitStage 'split-manifest.json'
@@ -774,11 +774,11 @@ fs.writeFileSync(path.join(nextDir, 'split-manifest.json'), JSON.stringify(manif
   Copy-Item -Recurse (Join-Path $root 'apps/desktop/assets/sounds') (Join-Path $next 'sounds')
   # What a phone's Home Screen reads: the web app manifest and the app's icons (`apps/web/pwa`).
   Copy-Item -Recurse (Join-Path $root 'apps/web/pwa/*') $next
-  # Extended provider marks and file-type badges omitted from `opencode-web` under
-  # `rune-theme-opencode/slim-web-icons`, fetched lazily after Frame 0 (`apps/web/src/icons.rs`).
+  # Extended provider marks and file-type badges omitted from `openplan-web` under
+  # `rune-theme-openplan/slim-web-icons`, fetched lazily after Frame 0 (`apps/web/src/icons.rs`).
   # Staged after `apps/web/pwa/*` so `Copy-Item -Recurse` does not collide on an existing `icons/` folder.
-  $runeThemePkg = $meta.packages | Where-Object { $_.name -eq 'rune-theme-opencode' } | Select-Object -First 1
-  if (-not $runeThemePkg) { throw 'cargo metadata did not resolve rune-theme-opencode for icon pack staging.' }
+  $runeThemePkg = $meta.packages | Where-Object { $_.name -eq 'rune-theme-openplan' } | Select-Object -First 1
+  if (-not $runeThemePkg) { throw 'cargo metadata did not resolve rune-theme-openplan for icon pack staging.' }
   $runeThemeDir = Split-Path $runeThemePkg.manifest_path -Parent
   & $js (Join-Path $PSScriptRoot 'web-icons.mjs') $runeThemeDir (Join-Path $next 'icons')
   if ($LASTEXITCODE) { throw "web-icons failed ($LASTEXITCODE)" }
@@ -794,17 +794,17 @@ fs.writeFileSync(path.join(nextDir, 'split-manifest.json'), JSON.stringify(manif
     $sidecar = Get-Content -Raw -LiteralPath $wasmSidecar | ConvertFrom-Json
     $sidecarSha = [string]$sidecar.wasm_sha256
     if ($sidecarSha -ne $wasmSha256) {
-      throw "Stale web plugin build sidecar '$wasmSidecar' (expected opencode_web.wasm SHA-256 $sidecarSha, got $wasmSha256); rebuild without -SkipCargo."
+      throw "Stale web plugin build sidecar '$wasmSidecar' (expected openplan_web.wasm SHA-256 $sidecarSha, got $wasmSha256); rebuild without -SkipCargo."
     }
     $resolvedDesktopOutDir = [string]$sidecar.out_dir
     if ([string]::IsNullOrWhiteSpace($resolvedDesktopOutDir)) {
       throw "Invalid web plugin build sidecar '$wasmSidecar': missing out_dir."
     }
   } else {
-    if ([string]::IsNullOrWhiteSpace($script:opencodeDesktopOutDir)) {
-      throw 'Cargo build did not emit a wasm32 build-script-executed out_dir for opencode-desktop; cannot stage plugins/*.psbcpack safely.'
+    if ([string]::IsNullOrWhiteSpace($script:openplanDesktopOutDir)) {
+      throw 'Cargo build did not emit a wasm32 build-script-executed out_dir for openplan-desktop; cannot stage plugins/*.psbcpack safely.'
     }
-    $resolvedDesktopOutDir = $script:opencodeDesktopOutDir
+    $resolvedDesktopOutDir = $script:openplanDesktopOutDir
   }
   $webPluginsDir = Join-Path $resolvedDesktopOutDir 'web-plugins'
   $pluginIndexPath = Join-Path $webPluginsDir 'index.json'
@@ -955,7 +955,7 @@ console.log('web plugin packs: verified ' + actualFiles.length + ' files against
   # A release ships every compressible emitted asset (Wasm, JS bundles + snippets, HTML, manifest,
   # locales, fonts, and dictionaries) Brotli-11 precompressed beside itself after final page
   # generation, as a static host serves them (`web-serve.ts` sends `.br` with `Vary: Accept-Encoding`).
-  # Fast-release builds (`-FastRelease` / `OPENCODE_WEB_FAST=1`) skip `.br` precompression while
+  # Fast-release builds (`-FastRelease` / `OPENPLAN_WEB_FAST=1`) skip `.br` precompression while
   # still reporting bundle sizes and validating the raw Wasm budget below.
   $emitBrotli = -not $Dev -and -not $fastRelease
   if ($emitBrotli) {

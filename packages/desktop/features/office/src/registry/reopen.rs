@@ -1,7 +1,7 @@
 //! CJK font-pack reload and sidecar recycle coordination for open Office documents.
 //!
 //! When the optional CJK font pack finishes downloading while one or more documents that requested
-//! CJK scripts are already open, recycles the `opencode-office-engine` sidecar so every document
+//! CJK scripts are already open, recycles the `openplan-office-engine` sidecar so every document
 //! reopens with a clean engine process and complete font pack while preserving user scroll, zoom,
 //! active sheet, and spreadsheet cell selection.
 

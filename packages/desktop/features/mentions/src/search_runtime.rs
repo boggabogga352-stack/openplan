@@ -2,11 +2,11 @@
 
 use std::cell::Cell;
 
-use opencode_kit::async_task::AsyncLatest;
-use opencode_kit::client::Server;
-use opencode_kit::servers::ServerKey;
-use opencode_search::case_fold::LowerQuery;
-use opencode_search::query::percent_encode;
+use openplan_kit::async_task::AsyncLatest;
+use openplan_kit::client::Server;
+use openplan_kit::servers::ServerKey;
+use openplan_search::case_fold::LowerQuery;
+use openplan_search::query::percent_encode;
 use rune::{Tx, Waker};
 
 use crate::list::upsert_sessions;
@@ -322,7 +322,7 @@ fn run_search(host: &mut dyn MentionsHost, effects: &mut dyn Iterator<Item = sea
                     }
                     search::FileRoot::Workspace => {
                         host.mentions_mut().files_fetch.request(query, move |query| async move {
-                            let found = opencode_kit::servers::fs::find_paths(&server, &directory, &query, false, None).await.ok();
+                            let found = openplan_kit::servers::fs::find_paths(&server, &directory, &query, false, None).await.ok();
                             (server_key, directory, attempt, found)
                         });
                     }
@@ -597,7 +597,7 @@ pub fn poll(host: &mut dyn MentionsHost, tx: &mut Tx) -> bool {
 /// POSIX filenames containing `\` are never split or collapsed as path separators.
 fn resolve_listed_path(base: &str, raw: &str, windows: bool) -> String {
     if windows {
-        return opencode_kit::servers::fs::absolute_path(raw, base);
+        return openplan_kit::servers::fs::absolute_path(raw, base);
     }
     let mut stack: Vec<&str> = Vec::new();
     if !raw.starts_with('/') {
@@ -642,8 +642,8 @@ fn direct_reference_child<'a>(
 ) -> Option<(&'a str, &'a str)> {
     let (direct, rel) = if windows {
         (
-            opencode_kit::path::strip_dir(absolute, current_dir)?,
-            opencode_kit::path::strip_dir(absolute, reference_path)?,
+            openplan_kit::path::strip_dir(absolute, current_dir)?,
+            openplan_kit::path::strip_dir(absolute, reference_path)?,
         )
     } else {
         (strip_posix_dir(absolute, current_dir)?, strip_posix_dir(absolute, reference_path)?)
@@ -673,8 +673,8 @@ async fn list_reference_entries(
     sub: &str,
 ) -> Option<Vec<String>> {
     let (raw_subdir, leaf) = sub.rsplit_once('/').unwrap_or(("", sub));
-    let windows = opencode_kit::path::windows(reference_path);
-    let is_abs = if windows { opencode_kit::path::is_absolute(raw_subdir) } else { raw_subdir.starts_with('/') };
+    let windows = openplan_kit::path::windows(reference_path);
+    let is_abs = if windows { openplan_kit::path::is_absolute(raw_subdir) } else { raw_subdir.starts_with('/') };
     let escaped = if windows {
         raw_subdir.split(['/', '\\']).any(|seg| seg == "..")
     } else {
@@ -690,7 +690,7 @@ async fn list_reference_entries(
     };
 
     let mut current_dir = reference_path.to_owned();
-    let mut entries = opencode_kit::servers::fs::list_entries(server, directory, &current_dir).await.ok()??;
+    let mut entries = openplan_kit::servers::fs::list_entries(server, directory, &current_dir).await.ok()??;
 
     for segment in &segments {
         let next = entries.iter().find_map(|(raw, is_dir)| {
@@ -705,7 +705,7 @@ async fn list_reference_entries(
             return Some(Vec::new());
         };
         current_dir = next_dir;
-        entries = match opencode_kit::servers::fs::list_entries(server, directory, &current_dir).await {
+        entries = match openplan_kit::servers::fs::list_entries(server, directory, &current_dir).await {
             Ok(Some(listed)) => listed,
             _ => return Some(Vec::new()),
         };

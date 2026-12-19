@@ -2,14 +2,14 @@ import { describe, expect, test } from "bun:test"
 import path from "node:path"
 import { loadExamples, pagesOf, syncExamples } from "~/docs/lib/ai-examples"
 
-// The @opencode/ai docs pages show only exact #region slices from packages/ai/examples (run offline
-// against recorded cassettes in packages/ai CI) and packages/ai-rs/crates/opencode-ai/examples
+// The @openplan/ai docs pages show only exact #region slices from packages/ai/examples (run offline
+// against recorded cassettes in packages/ai CI) and packages/ai-rs/crates/openplan-ai/examples
 // (tested with `cargo test --examples`). Run `bun run sync:ai-examples` from services/site after
 // updating an example.
 const examples = await loadExamples()
 const pages = await Promise.all(pagesOf().map(async (page) => ({ page, source: await Bun.file(page).text() })))
 
-describe("@opencode/ai docs examples", () => {
+describe("@openplan/ai docs examples", () => {
   test("covers every AI docs page", () => {
     expect(pages.map((p) => path.basename(p.page))).toEqual(["effect.mdx", "index.mdx", "rust.mdx"])
   })
@@ -39,7 +39,7 @@ describe("@opencode/ai docs examples", () => {
 
   test("rejects a Rust block that isn't an example region", () => {
     expect(() => syncExamples("```rust\nfn main() {}\n```", "page.mdx", examples)).toThrow(
-      "packages/ai-rs/crates/opencode-ai/examples",
+      "packages/ai-rs/crates/openplan-ai/examples",
     )
   })
 })

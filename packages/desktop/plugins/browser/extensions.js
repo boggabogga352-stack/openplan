@@ -1,9 +1,9 @@
 // Settings > Browser > Extensions section, "Add an extension" dialog, and InstallReview
 // confirmation step matching upstream `packages/gui-plugins/src/browser/{settings.tsx,
-// settings-view.ts,choices.tsx}` (`b9a60d9d07`; the Add dialog as of `5050225a09`, opencode#66355)
+// settings-view.ts,choices.tsx}` (`b9a60d9d07`; the Add dialog as of `5050225a09`, openplan#66355)
 // and `proof/reference/e51247f626/ws9/`.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 
 let _review = null;
 function getReview() {
@@ -314,7 +314,7 @@ function candidateRow(env, view, selected, item, blocked) {
 }
 
 // Renders the "Add an extension" dialog, switching cleanly into InstallReview when confirming
-// (`settings.tsx:466-788`, opencode#66355).
+// (`settings.tsx:466-788`, openplan#66355).
 extensions.renderAddDialog = function (env, view) {
     const st = env.state;
     if (st.review != null) {

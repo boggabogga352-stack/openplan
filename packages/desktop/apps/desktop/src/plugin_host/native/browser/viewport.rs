@@ -3,9 +3,9 @@
 //! requested CSS dimensions travel separately in the protocol (`HostMsg::Emulate`).
 use super::{App, Dep, El, NodeArgs, col, cx, later, p as pal_of, scope, with_app};
 use browser_pane::device::{Device, Profile};
-use opencode_plugin_runtime::js::{HostCtx, JsError, JsResult, Val, arg_val, method, record};
-use opencode_ui::focus::FocusExt as _;
-use opencode_ui::palette::Elevate as _;
+use openplan_plugin_runtime::js::{HostCtx, JsError, JsResult, Val, arg_val, method, record};
+use openplan_ui::focus::FocusExt as _;
+use openplan_ui::palette::Elevate as _;
 use rune::{Cursor, Drag, Phase, Tx, el};
 
 /// Grip gutter around the fixed viewport frame (`--viewport-grip: 14px`).
@@ -45,7 +45,7 @@ pub(super) fn methods(ctx: &mut HostCtx<'_>, obj: Val, id: u64) -> JsResult<()> 
         // dev, which an unnamed channel such as a PR build's maps to).
         if !matches!(
             crate::plugin_host::services::app::channel(),
-            opencode_plugin_spec::Channel::Local | opencode_plugin_spec::Channel::Dev
+            openplan_plugin_spec::Channel::Local | openplan_plugin_spec::Channel::Dev
         ) {
             return Err(JsError::runtime("device previews require a development build"));
         }
@@ -148,7 +148,7 @@ pub(super) fn frame(a: &NodeArgs, app: &App, id: u64, surface: El) -> El {
         let face = match axis {
             GripAxis::Width => base
                 .key("browser-device-width-grip")
-                .label_static(opencode_i18n::t!("plugin.browser.viewport.resizeWidth"))
+                .label_static(openplan_i18n::t!("plugin.browser.viewport.resizeWidth"))
                 .w(GRIP)
                 .h(44.0_f32.min(frame_h))
                 .pin(None, Some(((frame_h - 44.0_f32.min(frame_h)) * 0.5).max(0.0)), Some(-GRIP), None)
@@ -156,7 +156,7 @@ pub(super) fn frame(a: &NodeArgs, app: &App, id: u64, surface: El) -> El {
                 .child(el().w(3.0).h(24.0_f32.min(frame_h * 0.75)).radius(1.5).fill(p.icon_faint)),
             GripAxis::Height => base
                 .key("browser-device-height-grip")
-                .label_static(opencode_i18n::t!("plugin.browser.viewport.resizeHeight"))
+                .label_static(openplan_i18n::t!("plugin.browser.viewport.resizeHeight"))
                 .w(44.0_f32.min(frame_w))
                 .h(GRIP)
                 .pin(Some(((frame_w - 44.0_f32.min(frame_w)) * 0.5).max(0.0)), None, None, Some(-GRIP))
@@ -164,13 +164,13 @@ pub(super) fn frame(a: &NodeArgs, app: &App, id: u64, surface: El) -> El {
                 .child(el().w(24.0_f32.min(frame_w * 0.75)).h(3.0).radius(1.5).fill(p.icon_faint)),
             GripAxis::Corner => base
                 .key("browser-device-corner-grip")
-                .label_static(opencode_i18n::t!("plugin.browser.viewport.dimensions"))
+                .label_static(openplan_i18n::t!("plugin.browser.viewport.dimensions"))
                 .size(GRIP, GRIP)
                 .pin(None, None, Some(-GRIP), Some(-GRIP))
                 // `nwse-resize`, `nesw-resize` right to left (`packages/gui-plugins/src/browser/bar.css:268-271`).
-                .cursor(match opencode_i18n::direction() {
-                    opencode_i18n::Direction::Ltr => Cursor::ResizeNwse,
-                    opencode_i18n::Direction::Rtl => Cursor::ResizeNesw,
+                .cursor(match openplan_i18n::direction() {
+                    openplan_i18n::Direction::Ltr => Cursor::ResizeNwse,
+                    openplan_i18n::Direction::Rtl => Cursor::ResizeNesw,
                 })
                 .child(
                     el().size(7.0, 7.0)

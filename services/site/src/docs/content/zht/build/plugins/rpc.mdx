@@ -11,7 +11,7 @@ description: "將外掛的自訂方法與事件公開給其他外掛與用戶端
 使用 `Rpc.define` 列出 RPC 的方法、錯誤與事件。
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@openplan/plugin/rpc"
 
 export const Acme = Rpc.define({
   id: "acme",
@@ -112,7 +112,7 @@ errors: {
 }
 ```
 
-以 `rpc.` 開頭的錯誤名稱由 OpenCode 保留。
+以 `rpc.` 開頭的錯誤名稱由 OpenPlan 保留。
 
 ### 事件
 
@@ -135,7 +135,7 @@ events: {
 在 `setup` 內註冊實作：
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { Acme } from "./rpc.js"
 
 export default Plugin.define({
@@ -171,14 +171,14 @@ RPC 註冊後，即可透過 HTTP 或從另一個外掛呼叫。
 
 ### HTTP
 
-建立 OpenCode 用戶端，然後使用 `client.rpc` 為該
+建立 OpenPlan 用戶端，然後使用 `client.rpc` 為該
 RPC 建立子用戶端：
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -188,12 +188,12 @@ const result = await acme.search({ query: "hello" })
 
 ### 外掛
 
-外掛已經有 OpenCode 用戶端。例如，TUI 外掛可以從 `context.client` 建立
+外掛已經有 OpenPlan 用戶端。例如，TUI 外掛可以從 `context.client` 建立
 相同的 RPC 子用戶端：
 
 ```ts title="src/tui.ts"
-import { Plugin } from "@opencode/plugin/tui"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Plugin } from "@openplan/plugin/tui"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 export default Plugin.define({
   id: "acme-tui",
@@ -208,7 +208,7 @@ export default Plugin.define({
 [GUI 外掛](/build/plugins/gui)會透過 `Server` 服務，以 id 呼叫 RPC。此呼叫需要 `server-write` 能力：
 
 ```js title="gui/init.js"
-const plugin = require("@opencode/plugin")
+const plugin = require("@openplan/plugin")
 
 module.exports = plugin.defineWindow((ctx) => {
   const Server = ctx.GetService("Server")

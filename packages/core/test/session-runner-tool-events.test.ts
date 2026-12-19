@@ -1,30 +1,30 @@
 import { expect, test } from "bun:test"
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect"
 import { eq } from "drizzle-orm"
-import { StreamEvent } from "@opencode/ai/effect"
-import { Money } from "@opencode/schema/money"
-import { Bus } from "@opencode/core/bus"
-import { Database } from "@opencode/core/database/database"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { EventTable } from "@opencode/core/event/sql"
-import { Event } from "@opencode/schema/event"
-import { Agent } from "@opencode/core/agent"
-import { SessionEvent } from "@opencode/core/session/event"
-import { SessionMessage } from "@opencode/core/session/message"
-import { Session } from "@opencode/core/session"
-import { SessionProjector } from "@opencode/core/session/projector"
-import { SessionMessageTable, SessionTable } from "@opencode/core/session/sql"
-import { SessionHistory } from "@opencode/core/session/history"
-import { Project } from "@opencode/core/project"
-import { ProjectTable } from "@opencode/core/project/sql"
-import { Model } from "@opencode/core/model"
-import { Provider } from "@opencode/core/provider"
-import { AbsolutePath, RelativePath } from "@opencode/core/schema"
-import { Snapshot } from "@opencode/core/snapshot"
-import { createStreamEventPublisher } from "@opencode/core/session/runner/publish-stream-event"
-import { HOSTED_JSON_RESULT_KEY } from "@opencode/core/session/runner/to-llm-message"
-import { SessionUsage } from "@opencode/core/session/usage"
-import { LayerNode } from "@opencode/util/effect/layer-node"
+import { StreamEvent } from "@openplan/ai/effect"
+import { Money } from "@openplan/schema/money"
+import { Bus } from "@openplan/core/bus"
+import { Database } from "@openplan/core/database/database"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { EventTable } from "@openplan/core/event/sql"
+import { Event } from "@openplan/schema/event"
+import { Agent } from "@openplan/core/agent"
+import { SessionEvent } from "@openplan/core/session/event"
+import { SessionMessage } from "@openplan/core/session/message"
+import { Session } from "@openplan/core/session"
+import { SessionProjector } from "@openplan/core/session/projector"
+import { SessionMessageTable, SessionTable } from "@openplan/core/session/sql"
+import { SessionHistory } from "@openplan/core/session/history"
+import { Project } from "@openplan/core/project"
+import { ProjectTable } from "@openplan/core/project/sql"
+import { Model } from "@openplan/core/model"
+import { Provider } from "@openplan/core/provider"
+import { AbsolutePath, RelativePath } from "@openplan/core/schema"
+import { Snapshot } from "@openplan/core/snapshot"
+import { createStreamEventPublisher } from "@openplan/core/session/runner/publish-stream-event"
+import { HOSTED_JSON_RESULT_KEY } from "@openplan/core/session/runner/to-llm-message"
+import { SessionUsage } from "@openplan/core/session/usage"
+import { LayerNode } from "@openplan/util/effect/layer-node"
 import { it, testEffect } from "./lib/effect"
 import { TestClock } from "effect/testing"
 
@@ -64,7 +64,7 @@ const capture = (
       agent: Agent.ID.make("build"),
       model: {
         id: Model.ID.make("model"),
-        providerID: Provider.ID.opencode,
+        providerID: Provider.ID.openplan,
       },
       metadataKey,
       pendingSnapshot: options?.pendingSnapshot,
@@ -265,7 +265,7 @@ testEffect(
         sessionID,
         assistantMessageID,
         agent: Agent.defaultID,
-        model: { id: Model.ID.make("test-model"), providerID: Provider.ID.opencode },
+        model: { id: Model.ID.make("test-model"), providerID: Provider.ID.openplan },
         metadataKey: "openai",
         started: 0,
       },

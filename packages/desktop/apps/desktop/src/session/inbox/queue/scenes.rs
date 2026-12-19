@@ -1,6 +1,6 @@
 //! Named `--scene` fixtures for the queued-prompt composer dock (`queue*`).
 
-use opencode_kit::model::{Delivery, InboxItem};
+use openplan_kit::model::{Delivery, InboxItem};
 
 use crate::App;
 

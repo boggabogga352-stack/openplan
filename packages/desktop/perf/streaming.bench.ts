@@ -1,18 +1,18 @@
 // Measures live SSE streaming of a deterministic 50 KB assistant reply (markdown, fenced code
 // blocks, GFM tables, reasoning block) plus periodic `session.usage.updated` and subagent child
-// updates against the real desktop binary via `native("opencode-rune")`.
+// updates against the real desktop binary via `native("openplan-rune")`.
 //
 // Starts `perf/mock-server.ts` in Strobe's isolated `fixture()` process (so mock server CPU stays
 // separate in `cpu.fixture`, never polluting `ui.cpu`). Never uses port 4096.
 //
-//   strobe bench perf/streaming.bench.ts --base exe:<old>/opencode-desktop.exe --head exe:<new>/opencode-desktop.exe
+//   strobe bench perf/streaming.bench.ts --base exe:<old>/openplan-desktop.exe --head exe:<new>/openplan-desktop.exe
 //   strobe bench perf/streaming.bench.ts --head exe:<exe> --check
 import { bench, fixture, native } from "@hona/strobe"
 
 import { BUSY_ACTIVE_SESSION_ID } from "./busy-fixture"
 
 const BENCH_PASSWORD = "parity-harness"
-const AUTH_HEADER = `Basic ${Buffer.from(`opencode:${BENCH_PASSWORD}`).toString("base64")}`
+const AUTH_HEADER = `Basic ${Buffer.from(`openplan:${BENCH_PASSWORD}`).toString("base64")}`
 
 async function waitForSseClient(baseUrl: string, timeoutMs: number): Promise<void> {
   const deadline = Date.now() + timeoutMs
@@ -36,18 +36,18 @@ export default bench({
     ready: "http://127.0.0.1:{port}/__bench/health",
     timeout: 15_000,
     env: {
-      OPENCODE_SERVER_PASSWORD: BENCH_PASSWORD,
+      OPENPLAN_SERVER_PASSWORD: BENCH_PASSWORD,
     },
   }),
   targets: {
-    desktop: native("opencode-rune", {
-      name: "OpenCode (Rune), live streaming",
+    desktop: native("openplan-rune", {
+      name: "OpenPlan (Rune), live streaming",
       output: true,
       viewport: { width: 1280, height: 820 },
       args: ["--server", "{fixture.url}", "--session", BUSY_ACTIVE_SESSION_ID],
       env: {
-        OPENCODE_SERVER_PASSWORD: BENCH_PASSWORD,
-        OPENCODE_RUNE_HOLD_UPDATER_DORMANT: "1",
+        OPENPLAN_SERVER_PASSWORD: BENCH_PASSWORD,
+        OPENPLAN_RUNE_HOLD_UPDATER_DORMANT: "1",
         RUNE_PERF_WARN: "0",
       },
     }),

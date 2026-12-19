@@ -1,9 +1,9 @@
 ---
 title: "Narzędzia"
-description: "Wbudowane narzędzia OpenCode czytają i edytują pliki, uruchamiają polecenia powłoki, pobierają i przeszukują internet, uruchamiają subagentów i sterują przeglądarką."
+description: "Wbudowane narzędzia OpenPlan czytają i edytują pliki, uruchamiają polecenia powłoki, pobierają i przeszukują internet, uruchamiają subagentów i sterują przeglądarką."
 ---
 
-Poproś o wynik, jaki chcesz uzyskać. OpenCode dobiera dostępne narzędzia, w razie potrzeby prosi o zatwierdzenie
+Poproś o wynik, jaki chcesz uzyskać. OpenPlan dobiera dostępne narzędzia, w razie potrzeby prosi o zatwierdzenie
 i zwraca wynik.
 
 ```text
@@ -69,7 +69,7 @@ dokładnie raz, chyba że `replaceAll` ma wartość true.
 In src/config.ts, replace the unique text "timeout: 60" with "timeout: 30".
 ```
 
-Używaj `edit` do zmiany konkretnego fragmentu pliku. OpenCode może sformatować plik po zapisaniu. Uprawnienie: `edit` ze ścieżką docelową
+Używaj `edit` do zmiany konkretnego fragmentu pliku. OpenPlan może sformatować plik po zapisaniu. Uprawnienie: `edit` ze ścieżką docelową
 jako zasobem.
 
 ### Write
@@ -92,7 +92,7 @@ sekcji `*** Add File`, `*** Update File` i `*** Delete File`.
 Use patch to rename src/old.ts to src/new.ts and update its exported name.
 ```
 
-OpenCode udostępnia `patch` dla obsługiwanych modeli GPT; inne modele otrzymują zamiast tego `edit` i `write`.
+OpenPlan udostępnia `patch` dla obsługiwanych modeli GPT; inne modele otrzymują zamiast tego `edit` i `write`.
 Uprawnienie: `edit` z każdą zmienioną ścieżką jako zasobem.
 
 Ścieżki poza aktywną lokalizacją lub jej worktree projektu są też sprawdzane względem `external_directory`, które jest
@@ -225,8 +225,8 @@ pluginów egzekwują uprawnienia, które deklarują.
 
 ### Sesje
 
-Przestrzeń nazw Code Mode `opencode.session` zawiera narzędzia sesji. Bez Code Mode są wymieniane jako
-`opencode_session_rename` i `opencode_session_move`.
+Przestrzeń nazw Code Mode `openplan.session` zawiera narzędzia sesji. Bez Code Mode są wymieniane jako
+`openplan_session_rename` i `openplan_session_move`.
 
 - `rename` zmienia tytuł bieżącej sesji lub innej sesji wybranej przez `sessionID`.
 - `move` przenosi bieżącą lub inną wybraną sesję do katalogu wskazanego względną lub bezwzględną ścieżką `directory`.
@@ -238,12 +238,12 @@ Rename this session to "Timeout cleanup", then move it to the new worktree.
 
 ### Worktree
 
-Przestrzeń nazw `opencode` zarządza worktree projektu sesji:
+Przestrzeń nazw `openplan` zarządza worktree projektu sesji:
 
 - `worktree_create` tworzy worktree z `name` i zwraca jego `directory`. Konfiguracja worktree projektu wybiera miejsce
   docelowe i strategię.
 - `worktree_list` wyświetla worktree projektu.
-- `worktree_remove` usuwa worktree zapisany przez OpenCode dla projektu. Ustaw `force`, aby odrzucić niezacommitowane
+- `worktree_remove` usuwa worktree zapisany przez OpenPlan dla projektu. Ustaw `force`, aby odrzucić niezacommitowane
   zmiany.
 
 ```text
@@ -255,7 +255,7 @@ wbudowanej akcji uprawnień.
 
 ## Przeglądarka
 
-Przestrzeń nazw Code Mode `browser` steruje przeglądarką podłączoną przez aplikację OpenCode Desktop. Otwórz kartę,
+Przestrzeń nazw Code Mode `browser` steruje przeglądarką podłączoną przez aplikację OpenPlan Desktop. Otwórz kartę,
 zachowaj zwrócony `tabID`, a następnie przekazuj ten jawny ID do każdej operacji na stronie.
 
 ```text

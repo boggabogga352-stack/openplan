@@ -1,6 +1,6 @@
 // @ts-check
 // The `shout` fence: each line of the block in capitals, bold. A module of its own, which `init.js` imports.
-/** @import { Fence, Fenced, Read } from "opencode:plugin" */
+/** @import { Fence, Fenced, Read } from "openplan:plugin" */
 
 /**
  * @param {Read} _read

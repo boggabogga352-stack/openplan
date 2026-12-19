@@ -1,6 +1,6 @@
 ---
 title: "Responses WebSocket"
-description: "Run OpenAI Responses turns over one WebSocket on OpenCode Models or Go, continue with previous_response_id, and interrupt a running response."
+description: "Run OpenAI Responses turns over one WebSocket on OpenPlan Models or Go, continue with previous_response_id, and interrupt a running response."
 ---
 
 Responses WebSocket keeps one connection open for a conversation instead of sending a new HTTP request for every turn.
@@ -8,15 +8,15 @@ Each turn is an ordinary Responses request, so model routing, protocol translati
 on the [OpenAI Responses](/console/api/inference#openai-responses) endpoint. The conversation context is not stored
 after the connection closes.
 
-Use it with a paid model from [OpenCode Models](/console/models) or a [Go](/console/go) subscription from your own
-client. Free chat models are available only inside OpenCode.
+Use it with a paid model from [OpenPlan Models](/console/models) or a [Go](/console/go) subscription from your own
+client. Free chat models are available only inside OpenPlan.
 
 ## Endpoints
 
 | Models          | URL                                                  |
 | --------------- | ---------------------------------------------------- |
-| OpenCode Models | `wss://opencode.ai/inference/openai/v1/responses`    |
-| Go              | `wss://opencode.ai/inference/go/openai/v1/responses` |
+| OpenPlan Models | `wss://openplan.ai/inference/openai/v1/responses`    |
+| Go              | `wss://openplan.ai/inference/go/openai/v1/responses` |
 
 Both endpoints accept the same frames and headers. Use a Go model on the Go URL. See [Go endpoints](/console/go#endpoints)
 for Go model IDs.
@@ -32,7 +32,7 @@ bearer token, plus a stable session ID for the conversation.
 
 ```text
 Authorization: Bearer oc_sk_...
-x-opencode-session: conversation-1
+x-openplan-session: conversation-1
 ```
 
 The gateway uses the session ID to keep routing and prompt cache affinity stable for the conversation. It is not the
@@ -55,13 +55,13 @@ npm install ws
 ```js
 import WebSocket from "ws"
 
-const apiKey = process.env.OPENCODE_API_KEY
-if (!apiKey) throw new Error("Set OPENCODE_API_KEY before running this example.")
+const apiKey = process.env.OPENPLAN_API_KEY
+if (!apiKey) throw new Error("Set OPENPLAN_API_KEY before running this example.")
 
-const socket = new WebSocket("wss://opencode.ai/inference/openai/v1/responses", {
+const socket = new WebSocket("wss://openplan.ai/inference/openai/v1/responses", {
   headers: {
     Authorization: `Bearer ${apiKey}`,
-    "x-opencode-session": "conversation-1",
+    "x-openplan-session": "conversation-1",
   },
 })
 
@@ -100,13 +100,13 @@ socket.on("error", (error) => console.error(error))
 ```
 
 ```bash
-OPENCODE_API_KEY=oc_sk_... node example.mjs
+OPENPLAN_API_KEY=oc_sk_... node example.mjs
 ```
 
 To continue on the same connection, use the next section.
 
 <Callout>
-  A browser `WebSocket` cannot set `Authorization` or `x-opencode-session`. Use Node with `ws`, Bun, or another client
+  A browser `WebSocket` cannot set `Authorization` or `x-openplan-session`. Use Node with `ws`, Bun, or another client
   that can set handshake headers.
 </Callout>
 

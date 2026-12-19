@@ -14,17 +14,17 @@
 //! new build's exe already on a machine that ran an earlier one: 25-48 ms where a never-seen
 //! small exe took 391-1,654 ms.
 //!
-//! The library is this file's own path with `.dll` for `.exe`: `opencode-desktop.dll` beside
-//! `opencode-desktop.exe` in an install, and the same for a copy under another name (the
+//! The library is this file's own path with `.dll` for `.exe`: `openplan-desktop.dll` beside
+//! `openplan-desktop.exe` in an install, and the same for a copy under another name (the
 //! uninstaller's in the temp folder, which the app copies with its library).
 //!
-//! An update's helper (`opencode-update-helper-*.exe` / `rune-update-helper-*.exe`) is a hard
+//! An update's helper (`openplan-update-helper-*.exe` / `rune-update-helper-*.exe`) is a hard
 //! link to the staged version's exe in the updates folder, started with
 //! `--apply-update ... --staged <folder>`. Before loading the companion library, the helper
-//! verifies `<staged>\opencode-desktop.dll`, skips work when `library` already shares the same
+//! verifies `<staged>\openplan-desktop.dll`, skips work when `library` already shares the same
 //! non-zero Win32 file identity, and otherwise stages into an exclusively created temp sibling
 //! before atomically replacing `library` via `MoveFileExW(MOVEFILE_REPLACE_EXISTING)` — failing
-//! closed rather than loading a stale DLL or ever touching an installed `opencode-desktop.dll`.
+//! closed rather than loading a stale DLL or ever touching an installed `openplan-desktop.dll`.
 
 #[cfg(windows)]
 #[path = "../../desktop/src/workspace/servers/sidecar/trampoline.rs"]
@@ -49,10 +49,10 @@ mod thin {
     use std::path::{Path, PathBuf};
 
     /// The library's name in an install folder (`apps/installer/scripts/package.ps1`).
-    const LIBRARY: &str = "opencode-desktop.dll";
+    const LIBRARY: &str = "openplan-desktop.dll";
     /// The library's one export (`apps/desktop-library/src/lib.rs`).
-    const ENTRY: &[u8] = b"opencode_desktop_run\0";
-    const HELPER_PREFIXES: &[&str] = &["opencode-update-helper-", "rune-update-helper-"];
+    const ENTRY: &[u8] = b"openplan_desktop_run\0";
+    const HELPER_PREFIXES: &[&str] = &["openplan-update-helper-", "rune-update-helper-"];
     const STD_ERROR_HANDLE: u32 = -12i32 as u32;
     const FILE_TYPE_DISK: u32 = 1;
     const FILE_TYPE_CHAR: u32 = 2;
@@ -209,7 +209,7 @@ mod thin {
         entry()
     }
 
-    /// Validates `--staged <dir>\opencode-desktop.dll`, skips work if `library` already shares
+    /// Validates `--staged <dir>\openplan-desktop.dll`, skips work if `library` already shares
     /// its exact non-zero Win32 file identity, and otherwise stages into an exclusively created
     /// temp sibling before atomically replacing `library` via `MoveFileExW`.
     fn refresh_staged_library(library: &Path) -> Result<(), String> {
@@ -266,7 +266,7 @@ mod thin {
         if visible_stderr
             && std::io::Write::write_fmt(
                 &mut std::io::stderr(),
-                format_args!("opencode-desktop: {message}\n"),
+                format_args!("openplan-desktop: {message}\n"),
             )
             .is_ok()
         {
@@ -287,7 +287,7 @@ mod thin {
                 show(
                     std::ptr::null_mut(),
                     wide(message.as_ref()).as_ptr(),
-                    wide("OpenCode".as_ref()).as_ptr(),
+                    wide("OpenPlan".as_ref()).as_ptr(),
                     MB_ICONERROR,
                 );
             }

@@ -3,14 +3,14 @@ import { describe, expect } from "bun:test"
 import fs from "fs/promises"
 import path from "path"
 import { Deferred, Effect, Fiber, Layer, Logger } from "effect"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Environment } from "@opencode/core/environment/index"
-import { Git } from "@opencode/core/git"
-import { Global } from "@opencode/util/global"
-import { Location } from "@opencode/core/location"
-import { AbsolutePath, RelativePath } from "@opencode/core/schema"
-import { Snapshot } from "@opencode/core/snapshot"
-import { Hash } from "@opencode/util/hash"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { Environment } from "@openplan/core/environment/index"
+import { Git } from "@openplan/core/git"
+import { Global } from "@openplan/util/global"
+import { Location } from "@openplan/core/location"
+import { AbsolutePath, RelativePath } from "@openplan/core/schema"
+import { Snapshot } from "@openplan/core/snapshot"
+import { Hash } from "@openplan/util/hash"
 import { withTempDir } from "./fixture/tmpdir"
 import { testEffect } from "./lib/effect"
 
@@ -81,16 +81,16 @@ describe.concurrent("Snapshot", () => {
   )
 
   testEffect(Layer.empty).live(
-    "doesn't snapshot a home folder, or a folder that holds OpenCode's data, as a Git worktree",
+    "doesn't snapshot a home folder, or a folder that holds OpenPlan's data, as a Git worktree",
     () =>
       withTempDir((tmp) =>
         Effect.gen(function* () {
           const home = path.join(tmp.path, "home")
           const data = path.join(tmp.path, "data")
           const plain = path.join(tmp.path, "plain")
-          // A project that holds the data folder, as a home folder holds ~/.local/share/opencode.
+          // A project that holds the data folder, as a home folder holds ~/.local/share/openplan.
           const holder = path.join(tmp.path, "holder")
-          const held = path.join(holder, ".local", "share", "opencode")
+          const held = path.join(holder, ".local", "share", "openplan")
           yield* Effect.promise(async () => {
             for (const directory of [home, plain, holder]) {
               await fs.mkdir(directory, { recursive: true })
@@ -562,5 +562,5 @@ async function initGit(directory: string, commit = false) {
   await $`git init`.cwd(directory).quiet()
   await $`git -c core.fsmonitor=false add .`.cwd(directory).quiet()
   if (!commit) return
-  await $`git -c user.email=test@opencode.test -c user.name=Test commit --no-gpg-sign -m initial`.cwd(directory).quiet()
+  await $`git -c user.email=test@openplan.test -c user.name=Test commit --no-gpg-sign -m initial`.cwd(directory).quiet()
 }

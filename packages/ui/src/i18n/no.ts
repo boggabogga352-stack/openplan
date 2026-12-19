@@ -92,7 +92,7 @@ export const dict: Record<Keys, string> = {
 
   "dialog.usageExceeded.freeTier.title": "Gratisgrensen er nådd",
   "dialog.usageExceeded.freeTier.description":
-    "Abonner på OpenCode Go for $10/måned for pålitelig tilgang til de beste modellene med åpen kildekode.",
+    "Abonner på OpenPlan Go for $10/måned for pålitelig tilgang til de beste modellene med åpen kildekode.",
   "dialog.usageExceeded.freeTier.actionLabel": "Abonner",
 
   "ui.sessionTurn.status.delegating": "Delegerer arbeid",
@@ -293,8 +293,8 @@ export const dict: Record<Keys, string> = {
     "Modellbudsjettet er nådd · denne modellen er satt på pause til det tilbakestilles",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Bruk en gratis modell",
   "ui.sessionTurn.budgetLimit.switchModel": "Bytt modell",
-  "ui.sessionTurn.goLimit.title": "Du har nådd forbruksgrensen for OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Du har nådd forbruksgrensen for OpenCode Go. Den tilbakestilles {{time}}.",
+  "ui.sessionTurn.goLimit.title": "Du har nådd forbruksgrensen for OpenPlan Go.",
+  "ui.sessionTurn.goLimit.lineReset": "Du har nådd forbruksgrensen for OpenPlan Go. Den tilbakestilles {{time}}.",
   "ui.sessionTurn.goLimit.titleWindow": "Du har nådd forbruksgrensen for {{product}} ({{window}}).",
   "ui.sessionTurn.goLimit.lineWindowReset": "Du har nådd forbruksgrensen for {{product}} ({{window}}). Den tilbakestilles {{time}}.",
   "ui.sessionTurn.goLimit.window.fiveHour": "5-timers",
@@ -311,7 +311,7 @@ export const dict: Record<Keys, string> = {
   "ui.sessionTurn.goAccess.paused": "{{product}} er satt på pause til {{date}}.",
   "ui.sessionTurn.goAccess.pausedUndated": "{{product}} er satt på pause.",
   "ui.sessionTurn.goAction.addBalance": "Legg til saldo",
-  "ui.sessionTurn.goBalance.goTitle": "OpenCode Go-grensen er brukt opp.",
+  "ui.sessionTurn.goBalance.goTitle": "OpenPlan Go-grensen er brukt opp.",
   "ui.sessionTurn.goBalance.empty": "Saldoen din er brukt opp.",
   "ui.sessionTurn.goBalance.title": "Saldoen din er tom.",
   "ui.sessionTurn.goBalance.ownerOrAdmin": "En eier eller administrator kan legge til saldo.",

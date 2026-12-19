@@ -8,23 +8,23 @@
 
 use std::collections::VecDeque;
 use std::sync::OnceLock;
-use opencode_feature_connect::{
+use openplan_feature_connect::{
     Connect, ConnectHost, ConnectReply, ConnectRequest, Modal, OVERLAY_ID,
     activate_account as run_activate_account, apply_reply_on as connect_apply_reply_on,
     catalogs_changed_on, close as connect_close, close_detached as connect_close_detached_impl,
     execute_request as connect_execute_request, key as connect_key, open as connect_open,
     open_accounts as connect_open_accounts, unpaid, usage_limit, view as connect_view, welcome,
 };
-use opencode_feature_mcp::{
+use openplan_feature_mcp::{
     McpHost, McpReply, McpRequest, OVERLAY_ID as MCP_OVERLAY_ID,
     apply_reply_on as mcp_apply_reply_on, close_dialog as mcp_close_dialog,
     close_for_server as mcp_close_for_server_impl, execute_request as mcp_execute_request,
     key as mcp_key, open_dialog as mcp_open_dialog, sign_in as mcp_sign_in,
     toggle_dialog as mcp_toggle_dialog, view as mcp_view,
 };
-use opencode_kernel::{AppEnv, AppOverlays, Slot};
-use opencode_kit::client::Server;
-use opencode_kit::servers::ServerKey;
+use openplan_kernel::{AppEnv, AppOverlays, Slot};
+use openplan_kit::client::Server;
+use openplan_kit::servers::ServerKey;
 use rune::lazy::{LazyError, LazyState, LazyView};
 use rune::split::{SplitError, SplitSlot, slot};
 use rune::{Cx, El, Key, KeyEvent, Tx, Waker, el};
@@ -60,13 +60,13 @@ pub(crate) struct ConnectDialogsModule {
     close_connect_detached: fn(&mut App, &mut Tx),
     key_connect: fn(&mut App, &KeyEvent, &mut Tx) -> bool,
     catalogs_changed_on: fn(&mut App, &ServerKey, &mut Tx),
-    pub(super) execute_connect_request: fn(&Server, ConnectRequest) -> opencode_kit::async_task::BoxFuture<'_, ConnectReply>,
+    pub(super) execute_connect_request: fn(&Server, ConnectRequest) -> openplan_kit::async_task::BoxFuture<'_, ConnectReply>,
     pub(super) apply_connect_reply_on: fn(&mut App, &ServerKey, ConnectReply, &mut Tx),
     toggle_mcp_dialog: fn(&mut App, &mut Tx),
     pub(super) open_mcp_dialog: fn(&mut App, &mut Tx),
     pub(super) close_mcp_for_server: fn(&mut App, &ServerKey, bool, &mut Tx),
     key_mcp: fn(&mut App, &KeyEvent, &mut Tx) -> bool,
-    pub(super) execute_mcp_request: fn(&Server, McpRequest) -> opencode_kit::async_task::BoxFuture<'_, McpReply>,
+    pub(super) execute_mcp_request: fn(&Server, McpRequest) -> openplan_kit::async_task::BoxFuture<'_, McpReply>,
     pub(super) apply_mcp_reply_on: fn(&mut App, &ServerKey, McpReply, &mut Tx),
     render_overlay: fn(&App, &Pal, &Cx<App>, SplitOverlay) -> Vec<El>,
     dismiss_overlay: fn(&mut App, &mut Tx, SplitOverlay),

@@ -1,6 +1,6 @@
 ---
 title: "Compactación"
-description: "La compactación resume la conversación anterior, de forma automática o a petición, para que una sesión de OpenCode pueda continuar más allá del límite de contexto del modelo."
+description: "La compactación resume la conversación anterior, de forma automática o a petición, para que una sesión de OpenPlan pueda continuar más allá del límite de contexto del modelo."
 ---
 
 La compactación hace sitio en una sesión larga sustituyendo la conversación anterior por un
@@ -8,7 +8,7 @@ resumen, para que la sesión pueda continuar más allá del límite de contexto 
 
 ## Cómo funciona
 
-Cuando una sesión se acerca al límite de contexto del modelo, OpenCode resume toda
+Cuando una sesión se acerca al límite de contexto del modelo, OpenPlan resume toda
 la conversación actual. También conserva la conversación más reciente, unos 15,000 tokens de forma predeterminada,
 junto al resumen para que los detalles recientes exactos sigan disponibles.
 
@@ -26,9 +26,9 @@ ese punto de control.
 
 La compactación automática está activada de forma predeterminada:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": true,
     "keep": { "tokens": 15000 },
@@ -44,7 +44,7 @@ o solicita tú mismo la compactación antes de la automática.
 Solicita la compactación en cualquier momento, incluso para un historial corto:
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{}'
+openplan api post /api/session/ses_example/compact --data '{}'
 ```
 
 El comando `api` descubre y se autentica con el servicio en segundo plano. Su
@@ -61,16 +61,16 @@ Pasa un `id` para que un reintento exacto sea idempotente. Reutilizar ese ID par
 devuelve un conflicto.
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
+openplan api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
 ```
 
 ## Ajustes
 
-Agrega `compaction` a cualquier [archivo de configuración de OpenCode](/config):
+Agrega `compaction` a cualquier [archivo de configuración de OpenPlan](/config):
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": false,
     "keep": { "tokens": 24000 },
@@ -81,7 +81,7 @@ Agrega `compaction` a cualquier [archivo de configuración de OpenCode](/config)
 
 | Campo | Predeterminado | Comportamiento |
 | --- | ---: | --- |
-| `auto` | `true` | Compacta automáticamente al acercarse al límite de contexto. Si el proveedor rechaza una solicitud por ser demasiado larga, OpenCode la compacta y vuelve a intentarlo una vez. La compactación manual siempre funciona. |
+| `auto` | `true` | Compacta automáticamente al acercarse al límite de contexto. Si el proveedor rechaza una solicitud por ser demasiado larga, OpenPlan la compacta y vuelve a intentarlo una vez. La compactación manual siempre funciona. |
 | `background` | `true` | Escribe el resumen por adelantado para que la compactación automática no espere por él. Consulta la [compactación en segundo plano](#background-compaction). |
 | `keep.tokens` | `15000` | Conversación reciente aproximada que se conserva junto al resumen. Los valores mayores conservan más detalle pero dejan menos espacio para trabajo nuevo. |
 | `buffer` | `"15%"`, al menos 16k | Parte de la ventana de contexto del modelo que se reserva. La compactación automática empieza cuando la conversación llena el espacio no reservado. Los valores mayores adelantan la compactación. |
@@ -105,13 +105,13 @@ Agrega `compaction` a cualquier [archivo de configuración de OpenCode](/config)
 ### Ventana
 
 La ventana es el límite de entrada del modelo (`limit.input`), sin superar su límite de contexto (`limit.context`). Si el modelo solo tiene
-uno de los dos, se usa ese. Si no tiene ninguno, no hay compactación automática: OpenCode compacta una vez cuando el
+uno de los dos, se usa ese. Si no tiene ninguno, no hay compactación automática: OpenPlan compacta una vez cuando el
 proveedor rechaza una solicitud por ser demasiado larga.
 
 Si cambias los límites en la configuración, solo se sustituyen los campos que definas. Si el catálogo define ambos límites, aumentar solo
 `limit.context` deja la ventana en el límite de entrada del catálogo. Por eso, define también `limit.input`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -127,23 +127,23 @@ Si cambias los límites en la configuración, solo se sustituyen los campos que 
 
 ## Modelo
 
-De forma predeterminada, OpenCode escribe el resumen él mismo, usando el modelo de la sesión. Define
+De forma predeterminada, OpenPlan escribe el resumen él mismo, usando el modelo de la sesión. Define
 `agents.compaction.model` para usar otro modelo para los resúmenes:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "compaction": { "model": "anthropic/claude-sonnet-5-5" },
   },
 }
 ```
 
-Si ese modelo no se puede resolver, OpenCode recurre al modelo de la sesión.
+Si ese modelo no se puede resolver, OpenPlan recurre al modelo de la sesión.
 
 ## Compactación en segundo plano
 
-OpenCode escribe el resumen por adelantado, mientras la sesión sigue, y lo intercambia cuando toca compactar.
+OpenPlan escribe el resumen por adelantado, mientras la sesión sigue, y lo intercambia cuando toca compactar.
 Así, la compactación automática no pausa la sesión para escribir uno:
 
 ```text
@@ -165,9 +165,9 @@ y el umbral.
 
 Desactívala para escribir el resumen solo cuando toque compactar:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "background": false,
   },
@@ -179,9 +179,9 @@ Desactívala para escribir el resumen solo cuando toque compactar:
 Algunos proveedores pueden compactar la conversación por su cuenta. Habilítalo por
 proveedor o modelo con `settings.compaction`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "compaction": { "type": "native" } },
@@ -194,9 +194,9 @@ proveedor o modelo con `settings.compaction`:
 ```
 
 Un ajuste de modelo sobrescribe el ajuste de proveedor. `native` usa la compactación
-del proveedor; `summary` usa la de OpenCode.
+del proveedor; `summary` usa la de OpenPlan.
 
-Con la compactación nativa, OpenCode envía la conversación al endpoint de compactación
+Con la compactación nativa, OpenPlan envía la conversación al endpoint de compactación
 del proveedor. El proveedor devuelve un elemento opaco y cifrado que representa la conversación anterior. Tus mensajes
 y adjuntos recientes, hasta `keep.tokens`, se conservan junto a él:
 
@@ -210,7 +210,7 @@ after    [ encrypted checkpoint + recent user messages ]
 | Compatibilidad | Modelos OpenAI Responses. La compatibilidad varía según el despliegue y el modelo. |
 | Umbral | Los mismos ajustes `auto` y `buffer` que la compactación por resumen. Las solicitudes manuales también funcionan. |
 | Portabilidad | Un punto de control cifrado solo funciona con el mismo proveedor y modelo. Si cambias de modelo, la sesión continúa desde la conversación original. |
-| Demasiado largo | Si el proveedor rechaza una compactación por ser demasiado larga, OpenCode la reintenta con una solicitud más pequeña. No cambia a un resumen. |
+| Demasiado largo | Si el proveedor rechaza una compactación por ser demasiado larga, OpenPlan la reintenta con una solicitud más pequeña. No cambia a un resumen. |
 
 ## Resúmenes
 
@@ -239,7 +239,7 @@ base de la sesión; consulta [Instrucciones](/instructions).
 | --- | --- |
 | Modelo | La compactación por resumen respeta `agents.compaction.model`; si no, usa el modelo de la sesión. La compactación nativa siempre usa el modelo de la sesión. |
 | Historial | La compactación necesita conversación anterior que sustituir. No puede crear espacio cuando una solicitud es sobre todo instrucciones fijas y esquemas de herramientas. |
-| Tamaño | Si la conversación que se va a compactar es en sí demasiado larga, OpenCode envía una versión de texto acortada y puede omitir los intercambios más antiguos. |
+| Tamaño | Si la conversación que se va a compactar es en sí demasiado larga, OpenPlan envía una versión de texto acortada y puede omitir los intercambios más antiguos. |
 | Recuperación | Una solicitud rechazada por ser demasiado larga se compacta y se reintenta una vez. Un segundo rechazo se devuelve como error. |
 | Almacenamiento | Los mensajes anteriores siguen guardados aunque ya no se envíen al modelo. |
 

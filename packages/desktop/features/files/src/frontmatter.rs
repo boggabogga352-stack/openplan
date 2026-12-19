@@ -6,9 +6,9 @@
 
 use std::borrow::Cow;
 
-use opencode_ui::focus::FocusExt as _;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::UI;
+use openplan_ui::focus::FocusExt as _;
+use openplan_ui::palette::Pal;
+use openplan_ui::style::UI;
 use rune::{Cursor, El, TextStyle, Tx, col, el, row, text};
 
 use crate::FilesHost;
@@ -190,11 +190,11 @@ pub fn view<H: FilesHost + 'static>(p: &Pal, sid: &str, path: &str, all: &[Prope
         let value = text(e.value.clone()).font(if e.code { PROP_CODE } else { PROP }).color(p.text).wrap_anywhere().grow(1.0).shrink().min_w(0.0);
         row().role("listitem").w_full().items_start().gap(24.0).child(key).child(value)
     });
-    let entries = col().w_full().gap(6.0).role("list").label(opencode_i18n::t!("plugin.file.view.properties")).children(rows);
+    let entries = col().w_full().gap(6.0).role("list").label(openplan_i18n::t!("plugin.file.view.properties")).children(rows);
     let mut out = col().key("artifact-properties").w_full().mb(28.0).child(entries);
     if cut {
         let (sid, path) = (sid.to_owned(), path.to_owned());
-        let words = opencode_i18n::t!("plugin.file.view.properties.showAll", count = all.len());
+        let words = openplan_i18n::t!("plugin.file.view.properties.showAll", count = all.len());
         // `[data-slot="artifact-properties-more"]` (`artifact-view.css:289-307`): muted, the text
         // colour under the pointer, a pointer cursor and a 2 pt ring 2 out.
         out = out.child(

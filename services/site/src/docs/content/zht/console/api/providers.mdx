@@ -4,11 +4,11 @@ description: "使用控制台金鑰，透過控制台閘道呼叫連接到工作
 ---
 
 連接到你工作區的每個[供應商](/console/providers)都會透過控制台閘道在其專屬
-URL 提供。OpenCode 會在 `/connect` 後自動使用它；你也可以直接呼叫它，從自己的工具使用相同的供應商。
+URL 提供。OpenPlan 會在 `/connect` 後自動使用它；你也可以直接呼叫它，從自己的工具使用相同的供應商。
 控制台會在轉送前加入供應商憑證，因此供應商密鑰永遠不會離開工作區。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -22,7 +22,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 在 **Providers** 下開啟供應商頁面，複製 **Console API URL**。
 
 ```text
-https://opencode.ai/inference/custom/<connection_id>
+https://openplan.ai/inference/custom/<connection_id>
 ```
 
 ## 驗證
@@ -56,7 +56,7 @@ Authorization: Bearer <token>
 ### Chat Completions
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -68,7 +68,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 ### Responses API
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../responses" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -82,7 +82,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
 `max_tokens` 為必填。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../messages" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -98,7 +98,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
 回應。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{

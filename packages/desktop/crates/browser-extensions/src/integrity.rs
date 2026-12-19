@@ -1,6 +1,6 @@
 //! Deterministic sorted tree SHA-256 digest, safe directory copy, and manifest key pinning.
 //!
-//! Shared across `browser-extensions` and `opencode-browser-engine` (`--extension <id>:<sha256>:<dir>`),
+//! Shared across `browser-extensions` and `openplan-browser-engine` (`--extension <id>:<sha256>:<dir>`),
 //! matching upstream `packages/gui-plugins/src/browser/profile/integrity.ts`:
 //! - Strips `_metadata` (Chromium's compiled DNR rules cache) before hashing, refusing if
 //!   `_metadata` is a symlink.

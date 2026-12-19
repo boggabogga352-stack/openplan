@@ -1,21 +1,21 @@
 [package]
-name = "opencode-feature-history"
+name = "openplan-feature-history"
 version = "0.0.1"
-description = "Session timeline message navigation, Jump to message, Rewind, and Fork for OpenCode (Rune)"
+description = "Session timeline message navigation, Jump to message, Rewind, and Fork for OpenPlan (Rune)"
 edition = "2024"
 license.workspace = true
 publish = false
 
 [dependencies]
-opencode-i18n = { path = "../../crates/opencode-i18n" }
-opencode-kernel = { path = "../../crates/opencode-kernel" }
-opencode-kit = { path = "../../crates/opencode-kit" }
-opencode-runtime = { path = "../../crates/opencode-runtime" }
-opencode-search = { path = "../../crates/opencode-search" }
-opencode-ui = { path = "../../crates/opencode-ui" }
+openplan-i18n = { path = "../../crates/openplan-i18n" }
+openplan-kernel = { path = "../../crates/openplan-kernel" }
+openplan-kit = { path = "../../crates/openplan-kit" }
+openplan-runtime = { path = "../../crates/openplan-runtime" }
+openplan-search = { path = "../../crates/openplan-search" }
+openplan-ui = { path = "../../crates/openplan-ui" }
 rune.workspace = true
 rune-kit.workspace = true
-rune-theme-opencode.workspace = true
+rune-theme-openplan.workspace = true
 serde_json.workspace = true
 session-view = { path = "../../crates/session-view" }
 

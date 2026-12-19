@@ -9,7 +9,7 @@ impl PluginHostFeature {
     fn pin_visible_images(
         s: &App,
         plugins: &crate::plugin_host::PluginHost,
-        images: &mut opencode_plugin_runtime::images::Images,
+        images: &mut openplan_plugin_runtime::images::Images,
     ) {
         let settings_open = s.settings_open();
         let active_page = settings_open
@@ -134,7 +134,7 @@ impl PluginHostFeature {
     pub(crate) fn trim_source_images_active(s: &mut App) -> bool {
         let plugins = rune::Tracked::untracked(&s.plugins);
         let mut images = plugins.shared.images.borrow_mut();
-        if !images.has_excess_source_pixels(opencode_plugin_runtime::images::MAX_REST_SOURCE_PIXELS) {
+        if !images.has_excess_source_pixels(openplan_plugin_runtime::images::MAX_REST_SOURCE_PIXELS) {
             return false;
         }
         Self::pin_visible_images(s, plugins, &mut images);

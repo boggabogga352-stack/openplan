@@ -48,7 +48,7 @@ export async function createAcpFixture(
     readonly respond?: (request: unknown) => string | Response | Promise<string | Response>
   } = {},
 ) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-cli-acp-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "openplan-cli-acp-"))
   const home = path.join(root, "workspace")
   const config = path.join(root, "config")
   const models = path.join(root, "models.json")
@@ -71,7 +71,7 @@ export async function createAcpFixture(
       })
     },
   })
-  await Bun.write(path.join(config, "opencode.json"), JSON.stringify(verifierConfig(`http://127.0.0.1:${llm.port}/v1`)))
+  await Bun.write(path.join(config, "openplan.json"), JSON.stringify(verifierConfig(`http://127.0.0.1:${llm.port}/v1`)))
   await Bun.write(models, "{}")
 
   const processes = new Set<AcpProcess>()
@@ -83,12 +83,12 @@ export async function createAcpFixture(
       const acp = spawnAcp({
         env: isolatedEnv(root, {
           USERPROFILE: root,
-          OPENCODE_CONFIG: undefined,
-          OPENCODE_CONFIG_CONTENT: undefined,
-          OPENCODE_DISABLE_AUTOUPDATE: "true",
-          OPENCODE_MODELS_PATH: models,
+          OPENPLAN_CONFIG: undefined,
+          OPENPLAN_CONFIG_CONTENT: undefined,
+          OPENPLAN_DISABLE_AUTOUPDATE: "true",
+          OPENPLAN_MODELS_PATH: models,
           // The scripted model calls read and shell directly, which full_codemode moves inside execute.
-          OPENCODE_FLAGS: "-full_codemode",
+          OPENPLAN_FLAGS: "-full_codemode",
         }),
       })
       processes.add(acp)
@@ -128,7 +128,7 @@ export function initialize(acp: AcpProcess) {
     .request<InitializeResponse>("initialize", {
       protocolVersion: 1,
       clientCapabilities: { _meta: { "terminal-auth": true } },
-      clientInfo: { name: "opencode-local-acp", version: "0.1.0" },
+      clientInfo: { name: "openplan-local-acp", version: "0.1.0" },
     })
     .then(expectOk)
 }
@@ -202,8 +202,8 @@ function verifierConfig(llmUrl: string) {
 }
 
 function spawnAcp(input: { readonly env: Record<string, string | undefined> }): AcpProcess {
-  // OPENCODE_ACP_TEST_BIN runs the suites against another ACP binary, such as the Rust client.
-  const override = process.env.OPENCODE_ACP_TEST_BIN
+  // OPENPLAN_ACP_TEST_BIN runs the suites against another ACP binary, such as the Rust client.
+  const override = process.env.OPENPLAN_ACP_TEST_BIN
   const child = Bun.spawn(override ? [override, "acp"] : [process.execPath, "run", "src/index.ts", "acp"], {
     cwd: path.join(import.meta.dir, "../.."),
     env: input.env,

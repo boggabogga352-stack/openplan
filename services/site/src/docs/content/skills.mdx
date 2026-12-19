@@ -1,11 +1,11 @@
 ---
 title: "Skills"
-description: "Write SKILL.md files that give OpenCode agents reusable instructions for a task, loaded only when the task needs them."
+description: "Write SKILL.md files that give OpenPlan agents reusable instructions for a task, loaded only when the task needs them."
 ---
 
-Create a skill to give an agent reusable instructions for a specific task. Put a `SKILL.md` file in `.opencode/skills/<skill-id>` and describe when to use it in `description`.
+Create a skill to give an agent reusable instructions for a specific task. Put a `SKILL.md` file in `.openplan/skills/<skill-id>` and describe when to use it in `description`.
 
-```markdown title=".opencode/skills/git-release/SKILL.md"
+```markdown title=".openplan/skills/git-release/SKILL.md"
 ---
 name: Git Release
 description: Prepare release notes, version bumps, and GitHub releases
@@ -19,14 +19,14 @@ description: Prepare release notes, version bumps, and GitHub releases
 4. Run `scripts/changelog.ts` only after the user approves the version.
 ```
 
-OpenCode advertises this skill when it is relevant. The agent can then load its instructions with the `skill` tool instead of adding every skill to every prompt.
+OpenPlan advertises this skill when it is relevant. The agent can then load its instructions with the `skill` tool instead of adding every skill to every prompt.
 
 ## Create
 
 Keep related scripts, references, and templates beside `SKILL.md`:
 
 ```text
-.opencode/skills/
+.openplan/skills/
 └── git-release/
     ├── SKILL.md
     ├── scripts/
@@ -39,16 +39,16 @@ Paths written inside the skill are relative to the directory containing `SKILL.m
 
 ## Discovery
 
-OpenCode automatically searches these locations:
+OpenPlan automatically searches these locations:
 
 | Scope                 | Sources                                |
 | --------------------- | -------------------------------------- |
-| Global                | `~/.config/opencode/skills`            |
+| Global                | `~/.config/openplan/skills`            |
 | Global compatibility  | `~/.claude/skills`, `~/.agents/skills` |
-| Project               | `.opencode/skills`                     |
+| Project               | `.openplan/skills`                     |
 | Project compatibility | `.claude/skills`, `.agents/skills`     |
 
-For project sources, OpenCode searches from the current directory to the filesystem root and includes matching directories at every level.
+For project sources, OpenPlan searches from the current directory to the filesystem root and includes matching directories at every level.
 
 Each source can contain either form:
 
@@ -61,36 +61,36 @@ skills/
 
 - Markdown files must be at the source root, such as `skills/review.md`.
 - Files named exactly `SKILL.md` can be nested in grouping directories, such as `skills/git-release/SKILL.md` or `skills/teams/release/SKILL.md`.
-- A directory containing `SKILL.md` is one skill. OpenCode does not search inside it for more skills.
+- A directory containing `SKILL.md` is one skill. OpenPlan does not search inside it for more skills.
 - Hidden files and directories and `node_modules` are skipped.
 - Search stops six directories below the source root.
 
 ## Sources
 
-Add more local directories or HTTP catalogs with the `skills` array in any `opencode.json` or `opencode.jsonc`:
+Add more local directories or HTTP catalogs with the `skills` array in any `openplan.json` or `openplan.jsonc`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "skills": [
     "./team-skills",
-    "~/shared/opencode-skills",
+    "~/shared/openplan-skills",
     "/opt/company-skills",
-    "https://example.com/opencode/skills/",
+    "https://example.com/openplan/skills/",
   ],
 }
 ```
 
 | Value | Resolution |
 | ----- | ---------- |
-| Relative path | From the active OpenCode working directory, not the config file |
+| Relative path | From the active OpenPlan working directory, not the config file |
 | `~/` path | From the current user's home directory |
 | Absolute path | Used as written |
 | `http://` or `https://` URL | Loaded as an HTTP catalog |
 
 Every discovered config file contributes its entries. `skills` arrays are combined rather than replaced.
 
-A connected [OpenCode Console](/console) workspace can also share skills.
+A connected [OpenPlan Console](/console) workspace can also share skills.
 
 ## Catalogs
 
@@ -108,13 +108,13 @@ An HTTP catalog is a base URL with an `index.json` file:
 }
 ```
 
-For that entry, OpenCode downloads each file from `<base-url>/git-release/<file>`.
+For that entry, OpenPlan downloads each file from `<base-url>/git-release/<file>`.
 
 | Rule | Requirement |
 | ---- | ----------- |
 | Paths | Must be safe, relative, and same-origin |
 | Entry file | Include `SKILL.md` or `<name>.md`, such as `git-release.md` |
-| Updates | Increment `version` when files change so OpenCode refreshes its cache |
+| Updates | Increment `version` when files change so OpenPlan refreshes its cache |
 
 Each downloaded skill directory becomes a source root named after the entry, so both `git-release.md` and `SKILL.md` have the ID `git-release`.
 
@@ -127,7 +127,7 @@ Use frontmatter to name the skill and control where it appears:
 name: Git Release
 description: Prepare a repository release
 metadata:
-  opencode/autoinvoke: false
+  openplan/autoinvoke: false
 ---
 
 Prepare the changelog, version bump, tag, and release notes.
@@ -137,12 +137,12 @@ Prepare the changelog, version bump, tag, and release notes.
 | ------------------------------ | ----------------------------------------------------------------- |
 | `name`                         | Display name; defaults to the path-derived ID                     |
 | `description`                  | Summary used to show the skill to the model                       |
-| `metadata.opencode/autoinvoke` | Set to `false` to omit the skill from the model's available list  |
-| `disable-model-invocation`     | Set to `true` for the same effect as `opencode/autoinvoke: false` |
+| `metadata.openplan/autoinvoke` | Set to `false` to omit the skill from the model's available list  |
+| `disable-model-invocation`     | Set to `true` for the same effect as `openplan/autoinvoke: false` |
 
 All frontmatter is optional at runtime. Add a clear `description` when the model should discover the skill; skills without one are not advertised.
 
-`opencode/autoinvoke: false` only hides the skill from the model's available list. The skill remains registered and can still be loaded explicitly by ID. When both `disable-model-invocation` and `opencode/autoinvoke` are set, `opencode/autoinvoke` wins. V2 accepts portability fields such as `license` and `compatibility` but does not interpret them.
+`openplan/autoinvoke: false` only hides the skill from the model's available list. The skill remains registered and can still be loaded explicitly by ID. When both `disable-model-invocation` and `openplan/autoinvoke` are set, `openplan/autoinvoke` wins. V2 accepts portability fields such as `license` and `compatibility` but does not interpret them.
 
 ## IDs
 
@@ -164,11 +164,11 @@ V2 currently does not enforce this pattern, the 1–64 character recommendation,
 
 ## Precedence
 
-Skills are selected by ID. If two sources define `git-release`, the source registered later supplies the skill that OpenCode loads:
+Skills are selected by ID. If two sources define `git-release`, the source registered later supplies the skill that OpenPlan loads:
 
 ```text
-~/.config/opencode/skills/git-release/SKILL.md  ← lower precedence
-.opencode/skills/git-release/SKILL.md           ← loaded
+~/.config/openplan/skills/git-release/SKILL.md  ← lower precedence
+.openplan/skills/git-release/SKILL.md           ← loaded
 ```
 
 Sources are registered from lower to higher precedence:
@@ -176,15 +176,15 @@ Sources are registered from lower to higher precedence:
 1. Built-in skills
 2. `.claude/skills`, global first and then from the farthest ancestor toward the current directory
 3. `.agents/skills`, global first and then from the farthest ancestor toward the current directory
-4. `~/.config/opencode/skills`
-5. Project `.opencode/skills`, from the farthest ancestor toward the current directory
+4. `~/.config/openplan/skills`
+5. Project `.openplan/skills`, from the farthest ancestor toward the current directory
 6. Explicit `skills` config entries, in config priority and array order
 
 Avoid duplicate IDs unless you intend to override an earlier skill.
 
 ## Loading
 
-At each model step, OpenCode lists permitted skills that have a description and do not set `opencode/autoinvoke` to `false`. The list includes only the ID, name, and description, not the full Markdown body.
+At each model step, OpenPlan lists permitted skills that have a description and do not set `openplan/autoinvoke` to `false`. The list includes only the ID, name, and description, not the full Markdown body.
 
 The model loads a skill by calling the `skill` tool with its exact ID:
 
@@ -194,7 +194,7 @@ The model loads a skill by calling the `skill` tool with its exact ID:
 }
 ```
 
-OpenCode then:
+OpenPlan then:
 
 1. Selects the current definition for that ID.
 2. Checks the selected agent's `skill` permission.
@@ -209,7 +209,7 @@ Supporting file contents are not loaded automatically. The agent reads them when
 
 Use the `skill` action and the skill ID as the resource. Rules run in order, and the last matching rule wins:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "permissions": [
     { "action": "skill", "resource": "*", "effect": "allow" },
@@ -233,13 +233,13 @@ Connected [MCP servers](/mcp-servers) that offer skills through the `io.modelcon
 
 To ask before each new version of an MCP skill loads, add this rule after any broader `skill` allow:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "permissions": [{ "action": "skill", "resource": "*@sha256:*", "effect": "ask" }],
 }
 ```
 
-An MCP skill is checked as both its ID and `<id>@sha256:<hash>`, where the hash covers its files. Choosing **Allow always** saves that exact version for the project, so OpenCode asks again when the server changes the skill. Skills from local directories and catalogs have no version, so the rule doesn't match them.
+An MCP skill is checked as both its ID and `<id>@sha256:<hash>`, where the hash covers its files. Choosing **Allow always** saves that exact version for the project, so OpenPlan asks again when the server changes the skill. Skills from local directories and catalogs have no version, so the rule doesn't match them.
 
 Permissions are a user preference. Rules under `agents.<id>.permissions` run after every top-level rule, including managed ones, so a user's config can allow what a managed `ask` rule asks about. To block MCP skills, use a managed [policy](/policies) with `skill.use`:
 
@@ -256,7 +256,7 @@ Permissions are a user preference. Rules under `agents.<id>.permissions` run aft
 For example, this skill's ID is `release`, not its frontmatter name `Git Release`:
 
 ```text
-.opencode/skills/release/SKILL.md
+.openplan/skills/release/SKILL.md
                       └─ ID: release
 ```
 
@@ -265,6 +265,6 @@ If a skill is missing or loads the wrong content:
 1. Confirm the file is either a root-level `*.md` or a nested file named exactly `SKILL.md`.
 2. Check the path-derived, case-sensitive ID rather than the frontmatter `name`.
 3. Add a `description` if the model should discover the skill.
-4. Check `opencode/autoinvoke` and the selected agent's `skill` permissions.
+4. Check `openplan/autoinvoke` and the selected agent's `skill` permissions.
 5. Look for a later source that defines the same ID.
 6. For HTTP catalogs, verify `index.json`, same-origin file paths, and a changed `version`.

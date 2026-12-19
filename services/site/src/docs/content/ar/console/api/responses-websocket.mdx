@@ -1,21 +1,21 @@
 ---
 title: "Responses WebSocket"
-description: "شغّل جولات OpenAI Responses عبر WebSocket واحد على OpenCode Models أو Go، وتابع باستخدام previous_response_id، وقاطع استجابة قيد التشغيل."
+description: "شغّل جولات OpenAI Responses عبر WebSocket واحد على OpenPlan Models أو Go، وتابع باستخدام previous_response_id، وقاطع استجابة قيد التشغيل."
 ---
 
 يبقي Responses WebSocket اتصالًا واحدًا مفتوحًا لمحادثة بدلًا من إرسال طلب HTTP جديد في كل جولة. وكل جولة هي طلب
 Responses عادي، لذا يعمل توجيه النماذج وترجمة البروتوكول والفوترة والاستخدام كما تعمل على نقطة نهاية
 [OpenAI Responses](/console/api/inference#openai-responses). ولا يُخزَّن سياق المحادثة بعد إغلاق الاتصال.
 
-استخدمه مع نموذج مدفوع من [OpenCode Models](/console/models) أو مع اشتراك [Go](/console/go) من عميلك. ولا تتاح نماذج
-المحادثة المجانية إلا داخل OpenCode.
+استخدمه مع نموذج مدفوع من [OpenPlan Models](/console/models) أو مع اشتراك [Go](/console/go) من عميلك. ولا تتاح نماذج
+المحادثة المجانية إلا داخل OpenPlan.
 
 ## نقاط النهاية
 
 | النماذج         | URL                                                  |
 | --------------- | ---------------------------------------------------- |
-| OpenCode Models | `wss://opencode.ai/inference/openai/v1/responses`    |
-| Go              | `wss://opencode.ai/inference/go/openai/v1/responses` |
+| OpenPlan Models | `wss://openplan.ai/inference/openai/v1/responses`    |
+| Go              | `wss://openplan.ai/inference/go/openai/v1/responses` |
 
 ويقبل كلا نقطتي النهاية الإطارات والترويسات نفسها. استخدم نموذج Go على عنوان Go. راجع
 [نقاط نهاية Go](/console/go#endpoints) لمعرّفات نماذج Go.
@@ -31,7 +31,7 @@ Responses عادي، لذا يعمل توجيه النماذج وترجمة ال
 
 ```text
 Authorization: Bearer oc_sk_...
-x-opencode-session: conversation-1
+x-openplan-session: conversation-1
 ```
 
 تستخدم البوابة معرّف الجلسة لإبقاء التوجيه وارتباط ذاكرة التخزين المؤقت للمطالبات مستقرين للمحادثة. وهو ليس سياق
@@ -53,13 +53,13 @@ npm install ws
 ```js
 import WebSocket from "ws"
 
-const apiKey = process.env.OPENCODE_API_KEY
-if (!apiKey) throw new Error("Set OPENCODE_API_KEY before running this example.")
+const apiKey = process.env.OPENPLAN_API_KEY
+if (!apiKey) throw new Error("Set OPENPLAN_API_KEY before running this example.")
 
-const socket = new WebSocket("wss://opencode.ai/inference/openai/v1/responses", {
+const socket = new WebSocket("wss://openplan.ai/inference/openai/v1/responses", {
   headers: {
     Authorization: `Bearer ${apiKey}`,
-    "x-opencode-session": "conversation-1",
+    "x-openplan-session": "conversation-1",
   },
 })
 
@@ -98,13 +98,13 @@ socket.on("error", (error) => console.error(error))
 ```
 
 ```bash
-OPENCODE_API_KEY=oc_sk_... node example.mjs
+OPENPLAN_API_KEY=oc_sk_... node example.mjs
 ```
 
 للمتابعة على الاتصال نفسه، استخدم القسم التالي.
 
 <Callout>
-  لا يستطيع `WebSocket` في المتصفح تعيين `Authorization` أو `x-opencode-session`. استخدم Node مع `ws` أو Bun أو عميلًا
+  لا يستطيع `WebSocket` في المتصفح تعيين `Authorization` أو `x-openplan-session`. استخدم Node مع `ws` أو Bun أو عميلًا
   آخر يمكنه تعيين ترويسات المصافحة.
 </Callout>
 

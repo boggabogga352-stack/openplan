@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Writes `src/provider-packages.generated.ts` by introspecting every `@opencode/ai/providers/*`
+ * Writes `src/provider-packages.generated.ts` by introspecting every `@openplan/ai/providers/*`
  * entrypoint that exports `model()`.
  *
  *   bun script/provider-packages.ts          writes it
@@ -88,7 +88,7 @@ export async function generate(): Promise<string> {
 
   const rows: GeneratedSpec[] = []
   for (const key of keys) {
-    const specifier = `@opencode/ai${key.slice(1)}`
+    const specifier = `@openplan/ai${key.slice(1)}`
     const mod = (await import(path.join(aiRoot, manifest.exports[key]))) as {
       readonly model?: ProbeModel
     }

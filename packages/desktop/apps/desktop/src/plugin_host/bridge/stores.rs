@@ -15,7 +15,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_storage::{BootPacket, Lookup, plugin_namespace};
+use openplan_storage::{BootPacket, Lookup, plugin_namespace};
 use rune::Tx;
 use serde::Deserialize;
 
@@ -108,7 +108,7 @@ pub fn touch(plugin: &str, ns: &str, name: &str, key: &str) {
 
 /// Puts `key` first in store `name`'s sessions; the one past [`MAX_SESSIONS`] goes.
 fn move_first(plugin: &str, ns: &str, name: &str, key: &str) {
-    let index = format!("{}recent:{name}", opencode_storage::HOST_KEY_PREFIX);
+    let index = format!("{}recent:{name}", openplan_storage::HOST_KEY_PREFIX);
     let (changed, evicted) = STORES.with_borrow_mut(|s| {
         let list = s.recent.entry(ns.to_owned()).or_default().entry(name.to_owned()).or_insert_with(|| stored_order(ns, name, &index));
         if list.first().map(String::as_str) == Some(key) {

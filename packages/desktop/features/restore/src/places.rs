@@ -13,7 +13,7 @@
 
 use std::cell::{Cell, RefCell};
 
-use opencode_ui::scroller::Place;
+use openplan_ui::scroller::Place;
 use rune::Tx;
 use serde_json::{Value, json};
 
@@ -142,7 +142,7 @@ pub fn restore_places(host: &mut dyn RestoreHost) {
 /// hot transcript message ID absent from `t`, avoiding `timeline_has_row` / projection work while
 /// older pages are still loading. Never rejects rows that may live in a pending inbox (`u-`, `ui-`,
 /// `n-`) or key off tool-call IDs.
-fn transcript_definitely_lacks_row(t: &opencode_kit::model::Transcript, row: &str) -> bool {
+fn transcript_definitely_lacks_row(t: &openplan_kit::model::Transcript, row: &str) -> bool {
     let is_digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
     let missing = |mid: &str| t.hot_index_of(mid).is_none();
     if let Some(id) = row

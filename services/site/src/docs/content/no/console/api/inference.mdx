@@ -3,13 +3,13 @@ title: "Inferens-API"
 description: "Kall OpenAI-, Anthropic- og Gemini-kompatible modeller gjennom Console-inferens med én autentiseringsheader."
 ---
 
-Console-inferens tilbyr API-er som er kompatible med OpenAI, Anthropic og Gemini, på `https://opencode.ai/inference`.
+Console-inferens tilbyr API-er som er kompatible med OpenAI, Anthropic og Gemini, på `https://openplan.ai/inference`.
 For tekstmodeller sender du en JSON-`POST`-forespørsel til endepunktet som samsvarer med modellens API-familie, eller
 bruker [AI SDK](/console/api/ai-sdk)-leverandøren. Bruk [Responses WebSocket](/console/api/responses-websocket) for en
 vedvarende tilkobling, samt [Bilder](/console/api/images) og [Videoer](/console/api/videos) for medier.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/chat/completions" \
+curl -X POST "https://openplan.ai/inference/openai/v1/chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -20,8 +20,8 @@ curl -X POST "https://opencode.ai/inference/openai/v1/chat/completions" \
 
 ## Autentisering
 
-Erstatt `<token>` med en [personlig API-nøkkel](/console/api#personal-api-keys) eller en [tjenestekontonøkkel](/console/api#service-accounts) opprettet i [Console](https://opencode.ai/console). Betalte modeller
-krever headeren. Chatmodeller på gratisnivået er bare tilgjengelige fra OpenCode; andre klienter får HTTP `403`,
+Erstatt `<token>` med en [personlig API-nøkkel](/console/api#personal-api-keys) eller en [tjenestekontonøkkel](/console/api#service-accounts) opprettet i [Console](https://openplan.ai/console). Betalte modeller
+krever headeren. Chatmodeller på gratisnivået er bare tilgjengelige fra OpenPlan; andre klienter får HTTP `403`,
 selv med en API-nøkkel. Bruk betalte modeller eller et [Go](/console/go)-abonnement fra andre klienter.
 
 ```text
@@ -34,7 +34,7 @@ Authorization: Bearer <token>
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
 | OpenAI Chat Completions        | `/inference/openai/v1/chat/completions`                                                                                        |
 | OpenAI Responses               | `/inference/openai/v1/responses`                                                                                               |
-| Responses WebSocket            | OpenCode Models `wss://opencode.ai/inference/openai/v1/responses`<br />Go `wss://opencode.ai/inference/go/openai/v1/responses` |
+| Responses WebSocket            | OpenPlan Models `wss://openplan.ai/inference/openai/v1/responses`<br />Go `wss://openplan.ai/inference/go/openai/v1/responses` |
 | Anthropic Messages             | `/inference/anthropic/v1/messages`                                                                                             |
 | Gemini                         | `/inference/google/v1beta/models/<model>:generateContent`                                                                      |
 | System One (beslutninger)      | `/inference/systemone/v1/systemone`                                                                                            |
@@ -47,7 +47,7 @@ Hver tekstmodell tilbys gjennom én API-familie. Bilder og videoer bruker levera
 [modellendepunkter](/console/models#endpoints), eller hent den oppdaterte listen:
 
 ```bash
-curl https://opencode.ai/inference/v1/models
+curl https://openplan.ai/inference/v1/models
 ```
 
 [API-et for modellisten](/console/api/models) beskriver alle feltene i svaret og forklarer også Console-listen, som tar med de
@@ -58,7 +58,7 @@ tilkoblede leverandørene dine.
 Åpne modeller som `kimi-k3`, `glm-5.3` og `minimax-m3` bruker Chat Completions-API-et. Det gjør også gratismodellene.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/chat/completions" \
+curl -X POST "https://openplan.ai/inference/openai/v1/chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -72,7 +72,7 @@ curl -X POST "https://opencode.ai/inference/openai/v1/chat/completions" \
 GPT-modeller bruker Responses API.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/responses" \
+curl -X POST "https://openplan.ai/inference/openai/v1/responses" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -88,7 +88,7 @@ Bruk [Responses WebSocket](/console/api/responses-websocket) for å holde én ti
 Claude- og Qwen-modeller bruker Messages API. `max_tokens` er påkrevd.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/anthropic/v1/messages" \
+curl -X POST "https://openplan.ai/inference/anthropic/v1/messages" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -104,7 +104,7 @@ For Gemini-modeller angir du modellen og metoden i stien. Erstatt `:generateCont
 strømme svaret.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-4-argon:generateContent" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-4-argon:generateContent" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -118,7 +118,7 @@ Decision-modeller som `jev-1.14`, `gemini-decision-1` og `gpt-6-luna-decision` s
 `state` i stedet for å generere tekst. Se [decision-modeller](/console/models#jev) for spørsmålstyper og medieinndata.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/systemone/v1/systemone" \
+curl -X POST "https://openplan.ai/inference/systemone/v1/systemone" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -136,7 +136,7 @@ Embedding-modeller som `text-embedding-3-small` og `qwen3-embedding-8b` bruker E
 [embedding-modeller](/console/models#embedding-models) for alle modeller og alternativer.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/embeddings" \
+curl -X POST "https://openplan.ai/inference/openai/v1/embeddings" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -163,7 +163,7 @@ delen med brukstall for Chat Completions med `stream_options.include_usage`, `re
   "prompt_tokens": 1200,
   "completion_tokens": 300,
   "cost": 0.00412,
-  "opencode": {
+  "openplan": {
     "billing_source": "balance",
     "list_cost": 0.00412,
     "tokens": { "input": 1200, "output": 300, "reasoning": 120, "cache_read": 8000, "cache_write_5m": 0, "cache_write_1h": 0 }
@@ -174,11 +174,11 @@ delen med brukstall for Chat Completions med `stream_options.include_usage`, `re
 | Felt                      | Betydning                                                                                                                                                                                                                                                                   |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `cost`                    | Amerikanske dollar belastet saldoen din. `0` for gratis modeller og for [Go](/console/go)-bruk innenfor grensene. Med din egen leverandørnøkkel, et anslag på det leverandøren din belaster, med mindre den rapporterer sitt eget; utelatt når modellen ikke har noen pris. |
-| `opencode.billing_source` | `free`, `balance`, `go`, `go-plus` eller `byok` (din egen leverandørnøkkel).                                                                                                                                                                                                |
-| `opencode.list_cost`      | Amerikanske dollar til modellens pris, inkludert rushtid og lang kontekst-prising.                                                                                                                                                                                          |
-| `opencode.estimated`      | `true` når `cost` er et anslag til modellens pris i stedet for et beløp OpenCode belastet. Sett bare med din egen leverandørnøkkel.                                                                                                                                         |
-| `opencode.allowance`      | Bare Go: hvor mye forespørselen talte mot [bruksgrensene](/console/go#usage-limits) dine, i dollar av planens månedlige grense.                                                                                                                                             |
-| `opencode.tokens`         | Tokens du ble belastet for. `input` utelater bufferlesinger og -skrivinger; `output` inkluderer `reasoning`.                                                                                                                                                                |
+| `openplan.billing_source` | `free`, `balance`, `go`, `go-plus` eller `byok` (din egen leverandørnøkkel).                                                                                                                                                                                                |
+| `openplan.list_cost`      | Amerikanske dollar til modellens pris, inkludert rushtid og lang kontekst-prising.                                                                                                                                                                                          |
+| `openplan.estimated`      | `true` når `cost` er et anslag til modellens pris i stedet for et beløp OpenPlan belastet. Sett bare med din egen leverandørnøkkel.                                                                                                                                         |
+| `openplan.allowance`      | Bare Go: hvor mye forespørselen talte mot [bruksgrensene](/console/go#usage-limits) dine, i dollar av planens månedlige grense.                                                                                                                                             |
+| `openplan.tokens`         | Tokens du ble belastet for. `input` utelater bufferlesinger og -skrivinger; `output` inkluderer `reasoning`.                                                                                                                                                                |
 
 [Bilde-API](/console/api/images) returnerer de samme feltene i svaret. Ved strømming følger feltene med hvert ferdige bilde og viser kostnaden så langt.
 Kostnaden er kjent når hele svaret er sendt, før saldoen eller Go-bruken oppdateres. Hvis saldoen blir tom eller du når en Go-grense

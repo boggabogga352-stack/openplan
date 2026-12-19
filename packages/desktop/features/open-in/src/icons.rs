@@ -1,5 +1,5 @@
 //! Native OS app-bundle path discovery and off-thread icon rasterization for Open in apps
-//! without static vector marks in `rune_theme_opencode::app_icons` (such as macOS Finder,
+//! without static vector marks in `rune_theme_openplan::app_icons` (such as macOS Finder,
 //! Terminal, TextMate, Warp, and Xcode).
 
 #[cfg(target_os = "macos")]

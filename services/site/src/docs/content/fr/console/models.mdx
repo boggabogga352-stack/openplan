@@ -1,16 +1,16 @@
 ---
 title: Modèles de la Console
-description: Des modèles de code sélectionnés, une tarification à l’usage et un accès API via OpenCode Console.
+description: Des modèles de code sélectionnés, une tarification à l’usage et un accès API via OpenPlan Console.
 ---
 
-OpenCode Console propose une liste de modèles testés et vérifiés par l’équipe OpenCode. Connectez-vous, ajoutez des crédits et récupérez une clé d’API pour les utiliser avec OpenCode ou un autre agent de code.
+OpenPlan Console propose une liste de modèles testés et vérifiés par l’équipe OpenPlan. Connectez-vous, ajoutez des crédits et récupérez une clé d’API pour les utiliser avec OpenPlan ou un autre agent de code.
 
-Console fonctionne comme n’importe quel autre fournisseur dans OpenCode. C’est **entièrement facultatif**, et vous pouvez utiliser un autre fournisseur à la place. Pour un abonnement avec utilisation incluse, consultez [OpenCode Go](/console/go).
+Console fonctionne comme n’importe quel autre fournisseur dans OpenPlan. C’est **entièrement facultatif**, et vous pouvez utiliser un autre fournisseur à la place. Pour un abonnement avec utilisation incluse, consultez [OpenPlan Go](/console/go).
 
 ## Fonctionnement
 
-1. Connectez-vous à la [console](https://opencode.ai/console), ajoutez vos informations de facturation et des crédits, puis copiez votre clé d’API.
-2. Lancez `/connect` dans le TUI, choisissez le fournisseur OpenCode en paiement à l’usage et collez votre clé d’API.
+1. Connectez-vous à la [console](https://openplan.ai/console), ajoutez vos informations de facturation et des crédits, puis copiez votre clé d’API.
+2. Lancez `/connect` dans le TUI, choisissez le fournisseur OpenPlan en paiement à l’usage et collez votre clé d’API.
 
    ```text
    /connect
@@ -26,7 +26,7 @@ Vous êtes facturé à la requête et pouvez ajouter des crédits à votre compt
 
 ## Endpoints
 
-Vous pouvez aussi accéder aux modèles directement via les endpoints d’API suivants. Les modèles de chat de l’offre gratuite nécessitent OpenCode ; utilisez des modèles payants ou [Go](/console/go) depuis les autres clients.
+Vous pouvez aussi accéder aux modèles directement via les endpoints d’API suivants. Les modèles de chat de l’offre gratuite nécessitent OpenPlan ; utilisez des modèles payants ou [Go](/console/go) depuis les autres clients.
 
 Chaque modèle est listé avec son API native, mais chaque modèle texte fonctionne aussi via les autres API, que Console traduit. Consultez les [URL de base](/console/harnesses#base-urls) pour connaître toutes les API compatibles.
 
@@ -34,122 +34,122 @@ Chaque modèle est listé avec son API native, mais chaque modèle texte fonctio
 
 | Modèle | ID de modèle | Endpoint | Paquet AI SDK |
 | --- | --- | --- | --- |
-| GPT 6.2 Astra               | gpt-6.2-astra               | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 6.2 Sol                 | gpt-6.2-sol                 | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 6 Astra                 | gpt-6-astra                 | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 6 Sol                   | gpt-6-sol                   | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 6.1 Sol                 | gpt-6.1-sol                 | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 6 Luna                  | gpt-6-luna                  | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5.6 Sol                 | gpt-5.6-sol                 | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5.6 Terra               | gpt-5.6-terra               | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5.6 Luna                | gpt-5.6-luna                | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5.5                     | gpt-5.5                     | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5.5 Pro                 | gpt-5.5-pro                 | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5.4                     | gpt-5.4                     | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5.4 Pro                 | gpt-5.4-pro                 | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5.4 Mini                | gpt-5.4-mini                | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5.4 Nano                | gpt-5.4-nano                | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5.3 Codex               | gpt-5.3-codex               | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5.3 Codex Spark         | gpt-5.3-codex-spark         | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5.2                     | gpt-5.2                     | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5.2 Codex               | gpt-5.2-codex               | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5.1                     | gpt-5.1                     | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5.1 Codex               | gpt-5.1-codex               | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5.1 Codex Max           | gpt-5.1-codex-max           | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5.1 Codex Mini          | gpt-5.1-codex-mini          | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5                       | gpt-5                       | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5 Codex                 | gpt-5-codex                 | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| GPT 5 Nano                  | gpt-5-nano                  | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| Claude Fable 5.2            | claude-fable-5-2            | `https://opencode.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
-| Claude Fable 5.1            | claude-fable-5-1            | `https://opencode.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
-| Claude Fable 5              | claude-fable-5              | `https://opencode.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
-| Claude Opus 5.5             | claude-opus-5-5             | `https://opencode.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
-| Claude Opus 5               | claude-opus-5               | `https://opencode.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
-| Claude Opus 4.8             | claude-opus-4-8             | `https://opencode.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
-| Claude Opus 4.7             | claude-opus-4-7             | `https://opencode.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
-| Claude Opus 4.6             | claude-opus-4-6             | `https://opencode.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
-| Claude Opus 4.5             | claude-opus-4-5             | `https://opencode.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
-| Claude Sonnet 5.5           | claude-sonnet-5-5           | `https://opencode.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
-| Claude Sonnet 5             | claude-sonnet-5             | `https://opencode.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
-| Claude Sonnet 4.6           | claude-sonnet-4-6           | `https://opencode.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
-| Claude Haiku 5.5            | claude-haiku-5-5            | `https://opencode.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
-| Claude Haiku 4.5            | claude-haiku-4-5            | `https://opencode.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
-| Gemini 4 Neon               | gemini-4-neon               | `https://opencode.ai/inference/google/v1beta/models/gemini-4-neon`                          | `@ai-sdk/google`            |
-| Gemini 4 Carbon             | gemini-4-carbon             | `https://opencode.ai/inference/google/v1beta/models/gemini-4-carbon`                        | `@ai-sdk/google`            |
-| Gemini 4 Argon              | gemini-4-argon              | `https://opencode.ai/inference/google/v1beta/models/gemini-4-argon`                         | `@ai-sdk/google`            |
-| Gemini 4 Hydrogen           | gemini-4-hydrogen           | `https://opencode.ai/inference/google/v1beta/models/gemini-4-hydrogen`                      | `@ai-sdk/google`            |
-| Gemini 3.8 Flash            | gemini-3.8-flash            | `https://opencode.ai/inference/google/v1beta/models/gemini-3.8-flash`                       | `@ai-sdk/google`            |
-| Gemini 3.7 Flash            | gemini-3.7-flash            | `https://opencode.ai/inference/google/v1beta/models/gemini-3.7-flash`                       | `@ai-sdk/google`            |
-| Gemini 3.6 Flash            | gemini-3.6-flash            | `https://opencode.ai/inference/google/v1beta/models/gemini-3.6-flash`                       | `@ai-sdk/google`            |
-| Gemini 3.5 Flash            | gemini-3.5-flash            | `https://opencode.ai/inference/google/v1beta/models/gemini-3.5-flash`                       | `@ai-sdk/google`            |
-| Gemini 3.5 Flash Lite       | gemini-3.5-flash-lite       | `https://opencode.ai/inference/google/v1beta/models/gemini-3.5-flash-lite`                  | `@ai-sdk/google`            |
-| Grok 4.7                    | grok-4.7                    | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| Grok 4.6                    | grok-4.6                    | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| Grok 4.5                    | grok-4.5                    | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| Grok Build 0.1              | grok-build-0.1              | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| Muse Ember 1.0              | muse-ember-1.0              | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| Muse Wonder 1.0             | muse-wonder-1.0             | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| Muse Spark 1.3              | muse-spark-1.3              | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| Muse Spark 1.2              | muse-spark-1.2              | `https://opencode.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
-| Qwen3.8 Max                 | qwen3.8-max                 | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| Qwen3.8 Flash               | qwen3.8-flash               | `https://opencode.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
-| Qwen3.6 Plus                | qwen3.6-plus                | `https://opencode.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
-| Qwen3.5 Plus                | qwen3.5-plus                | `https://opencode.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
-| DeepSeek V4.1 Flash 1214 Ultra Fast | deepseek-v4.1-flash-ultra-fast | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| DeepSeek V4.1 Flash 1214 Fast    | deepseek-v4.1-flash-fast    | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| DeepSeek V4.1 Flash 1214         | deepseek-v4.1-flash         | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| DeepSeek V4 Pro             | deepseek-v4-pro             | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| MiniMax M3                  | minimax-m3                  | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| MiniMax M2.7                | minimax-m2.7                | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| MiniMax M2.5                | minimax-m2.5                | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| GLM 5.3 Flash               | glm-5.3-flash               | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| GLM 5.3                     | glm-5.3                     | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| GLM 5.3 Fast                | glm-5.3-fast                | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| Kimi K2.5                   | kimi-k2.5                   | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| Kimi K2.6                   | kimi-k2.6                   | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| Kimi K3                     | kimi-k3                     | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| Kimi K3.1 Pro               | kimi-k3.1-pro               | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| Kimi K3.1 Pro Fast          | kimi-k3.1-pro-fast          | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| Mistral Large 4             | mistral-large-4             | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| GPT 6 Luna Decision         | gpt-6-luna-decision         | `https://opencode.ai/inference/systemone/v1/systemone`                                      | -                           |
-| Gemini Decision 1           | gemini-decision-1           | `https://opencode.ai/inference/systemone/v1/systemone`                                      | -                           |
-| Jev 1.14                    | jev-1.14                    | `https://opencode.ai/inference/systemone/v1/systemone`                                      | -                           |
-| Jev 1.13                    | jev-1.13                    | `https://opencode.ai/inference/systemone/v1/systemone`                                      | -                           |
-| Jev 1.13 Free               | jev-1.13-free               | `https://opencode.ai/inference/systemone/v1/systemone`                                      | -                           |
-| GPT Image 2.5 Sunburst      | gpt-image-2.5-sunburst      | `https://opencode.ai/inference/openai/v1/images/generations`                                | `@ai-sdk/openai`            |
-| Nano Banana 2.1             | gemini-nano-banana-2.1      | `https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-2.1:generateContent` | `@ai-sdk/google`            |
-| Grok Imagine Image 2.0      | grok-imagine-image-2.0      | `https://opencode.ai/inference/xai/v1/images/generations`                                   | `@ai-sdk/xai`               |
-| text-embedding-3-small      | text-embedding-3-small      | `https://opencode.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
-| text-embedding-3-large      | text-embedding-3-large      | `https://opencode.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
-| Gemini Embedding 2          | gemini-embedding-2          | `https://opencode.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
-| Gemini Embedding 001        | gemini-embedding-001        | `https://opencode.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
-| Codestral Embed             | codestral-embed             | `https://opencode.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
-| Mistral Embed               | mistral-embed               | `https://opencode.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
-| Embed 5 Pro                 | cohere-embed-v5-pro         | `https://opencode.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
-| Embed 5 Fast                | cohere-embed-v5-fast        | `https://opencode.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
-| voyage-4                    | voyage-4                    | `https://opencode.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
-| voyage-code-4               | voyage-code-4               | `https://opencode.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
-| Qwen3 Embedding 8B          | qwen3-embedding-8b          | `https://opencode.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
-| BGE M3                      | bge-m3                      | `https://opencode.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
-| Big Pickle                  | big-pickle                  | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| Tidepool Alpha Free         | tidepool-alpha-free         | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| Iceman Free                 | iceman-free                 | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| DeepSeek V4.1 Flash 1214 Free    | deepseek-v4.1-flash-free    | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| Beam Free                   | beam-free                   | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| Flint 1.1 Free              | flint-v1.1-free             | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| Hy4 flash Free              | hy4-flash-free              | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| MiMo-V2.6-Flash Free        | mimo-v2.6-flash-free        | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| Nemotron 3.5 Lightning Free | nemotron-3.5-lightning-free | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
-| Nemotron 3.5 Super VL Free  | nemotron-3.5-super-vl-free  | `https://opencode.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| GPT 6.2 Astra               | gpt-6.2-astra               | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 6.2 Sol                 | gpt-6.2-sol                 | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 6 Astra                 | gpt-6-astra                 | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 6 Sol                   | gpt-6-sol                   | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 6.1 Sol                 | gpt-6.1-sol                 | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 6 Luna                  | gpt-6-luna                  | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5.6 Sol                 | gpt-5.6-sol                 | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5.6 Terra               | gpt-5.6-terra               | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5.6 Luna                | gpt-5.6-luna                | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5.5                     | gpt-5.5                     | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5.5 Pro                 | gpt-5.5-pro                 | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5.4                     | gpt-5.4                     | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5.4 Pro                 | gpt-5.4-pro                 | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5.4 Mini                | gpt-5.4-mini                | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5.4 Nano                | gpt-5.4-nano                | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5.3 Codex               | gpt-5.3-codex               | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5.3 Codex Spark         | gpt-5.3-codex-spark         | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5.2                     | gpt-5.2                     | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5.2 Codex               | gpt-5.2-codex               | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5.1                     | gpt-5.1                     | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5.1 Codex               | gpt-5.1-codex               | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5.1 Codex Max           | gpt-5.1-codex-max           | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5.1 Codex Mini          | gpt-5.1-codex-mini          | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5                       | gpt-5                       | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5 Codex                 | gpt-5-codex                 | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| GPT 5 Nano                  | gpt-5-nano                  | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| Claude Fable 5.2            | claude-fable-5-2            | `https://openplan.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
+| Claude Fable 5.1            | claude-fable-5-1            | `https://openplan.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
+| Claude Fable 5              | claude-fable-5              | `https://openplan.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
+| Claude Opus 5.5             | claude-opus-5-5             | `https://openplan.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
+| Claude Opus 5               | claude-opus-5               | `https://openplan.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
+| Claude Opus 4.8             | claude-opus-4-8             | `https://openplan.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
+| Claude Opus 4.7             | claude-opus-4-7             | `https://openplan.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
+| Claude Opus 4.6             | claude-opus-4-6             | `https://openplan.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
+| Claude Opus 4.5             | claude-opus-4-5             | `https://openplan.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
+| Claude Sonnet 5.5           | claude-sonnet-5-5           | `https://openplan.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
+| Claude Sonnet 5             | claude-sonnet-5             | `https://openplan.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
+| Claude Sonnet 4.6           | claude-sonnet-4-6           | `https://openplan.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
+| Claude Haiku 5.5            | claude-haiku-5-5            | `https://openplan.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
+| Claude Haiku 4.5            | claude-haiku-4-5            | `https://openplan.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
+| Gemini 4 Neon               | gemini-4-neon               | `https://openplan.ai/inference/google/v1beta/models/gemini-4-neon`                          | `@ai-sdk/google`            |
+| Gemini 4 Carbon             | gemini-4-carbon             | `https://openplan.ai/inference/google/v1beta/models/gemini-4-carbon`                        | `@ai-sdk/google`            |
+| Gemini 4 Argon              | gemini-4-argon              | `https://openplan.ai/inference/google/v1beta/models/gemini-4-argon`                         | `@ai-sdk/google`            |
+| Gemini 4 Hydrogen           | gemini-4-hydrogen           | `https://openplan.ai/inference/google/v1beta/models/gemini-4-hydrogen`                      | `@ai-sdk/google`            |
+| Gemini 3.8 Flash            | gemini-3.8-flash            | `https://openplan.ai/inference/google/v1beta/models/gemini-3.8-flash`                       | `@ai-sdk/google`            |
+| Gemini 3.7 Flash            | gemini-3.7-flash            | `https://openplan.ai/inference/google/v1beta/models/gemini-3.7-flash`                       | `@ai-sdk/google`            |
+| Gemini 3.6 Flash            | gemini-3.6-flash            | `https://openplan.ai/inference/google/v1beta/models/gemini-3.6-flash`                       | `@ai-sdk/google`            |
+| Gemini 3.5 Flash            | gemini-3.5-flash            | `https://openplan.ai/inference/google/v1beta/models/gemini-3.5-flash`                       | `@ai-sdk/google`            |
+| Gemini 3.5 Flash Lite       | gemini-3.5-flash-lite       | `https://openplan.ai/inference/google/v1beta/models/gemini-3.5-flash-lite`                  | `@ai-sdk/google`            |
+| Grok 4.7                    | grok-4.7                    | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| Grok 4.6                    | grok-4.6                    | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| Grok 4.5                    | grok-4.5                    | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| Grok Build 0.1              | grok-build-0.1              | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| Muse Ember 1.0              | muse-ember-1.0              | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| Muse Wonder 1.0             | muse-wonder-1.0             | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| Muse Spark 1.3              | muse-spark-1.3              | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| Muse Spark 1.2              | muse-spark-1.2              | `https://openplan.ai/inference/openai/v1/responses`                                         | `@ai-sdk/openai`            |
+| Qwen3.8 Max                 | qwen3.8-max                 | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| Qwen3.8 Flash               | qwen3.8-flash               | `https://openplan.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
+| Qwen3.6 Plus                | qwen3.6-plus                | `https://openplan.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
+| Qwen3.5 Plus                | qwen3.5-plus                | `https://openplan.ai/inference/anthropic/v1/messages`                                       | `@ai-sdk/anthropic`         |
+| DeepSeek V4.1 Flash 1214 Ultra Fast | deepseek-v4.1-flash-ultra-fast | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| DeepSeek V4.1 Flash 1214 Fast    | deepseek-v4.1-flash-fast    | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| DeepSeek V4.1 Flash 1214         | deepseek-v4.1-flash         | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| DeepSeek V4 Pro             | deepseek-v4-pro             | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| MiniMax M3                  | minimax-m3                  | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| MiniMax M2.7                | minimax-m2.7                | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| MiniMax M2.5                | minimax-m2.5                | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| GLM 5.3 Flash               | glm-5.3-flash               | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| GLM 5.3                     | glm-5.3                     | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| GLM 5.3 Fast                | glm-5.3-fast                | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| Kimi K2.5                   | kimi-k2.5                   | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| Kimi K2.6                   | kimi-k2.6                   | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| Kimi K3                     | kimi-k3                     | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| Kimi K3.1 Pro               | kimi-k3.1-pro               | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| Kimi K3.1 Pro Fast          | kimi-k3.1-pro-fast          | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| Mistral Large 4             | mistral-large-4             | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| GPT 6 Luna Decision         | gpt-6-luna-decision         | `https://openplan.ai/inference/systemone/v1/systemone`                                      | -                           |
+| Gemini Decision 1           | gemini-decision-1           | `https://openplan.ai/inference/systemone/v1/systemone`                                      | -                           |
+| Jev 1.14                    | jev-1.14                    | `https://openplan.ai/inference/systemone/v1/systemone`                                      | -                           |
+| Jev 1.13                    | jev-1.13                    | `https://openplan.ai/inference/systemone/v1/systemone`                                      | -                           |
+| Jev 1.13 Free               | jev-1.13-free               | `https://openplan.ai/inference/systemone/v1/systemone`                                      | -                           |
+| GPT Image 2.5 Sunburst      | gpt-image-2.5-sunburst      | `https://openplan.ai/inference/openai/v1/images/generations`                                | `@ai-sdk/openai`            |
+| Nano Banana 2.1             | gemini-nano-banana-2.1      | `https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-2.1:generateContent` | `@ai-sdk/google`            |
+| Grok Imagine Image 2.0      | grok-imagine-image-2.0      | `https://openplan.ai/inference/xai/v1/images/generations`                                   | `@ai-sdk/xai`               |
+| text-embedding-3-small      | text-embedding-3-small      | `https://openplan.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
+| text-embedding-3-large      | text-embedding-3-large      | `https://openplan.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
+| Gemini Embedding 2          | gemini-embedding-2          | `https://openplan.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
+| Gemini Embedding 001        | gemini-embedding-001        | `https://openplan.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
+| Codestral Embed             | codestral-embed             | `https://openplan.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
+| Mistral Embed               | mistral-embed               | `https://openplan.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
+| Embed 5 Pro                 | cohere-embed-v5-pro         | `https://openplan.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
+| Embed 5 Fast                | cohere-embed-v5-fast        | `https://openplan.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
+| voyage-4                    | voyage-4                    | `https://openplan.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
+| voyage-code-4               | voyage-code-4               | `https://openplan.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
+| Qwen3 Embedding 8B          | qwen3-embedding-8b          | `https://openplan.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
+| BGE M3                      | bge-m3                      | `https://openplan.ai/inference/openai/v1/embeddings`                                        | `@ai-sdk/openai-compatible` |
+| Big Pickle                  | big-pickle                  | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| Tidepool Alpha Free         | tidepool-alpha-free         | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| Iceman Free                 | iceman-free                 | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| DeepSeek V4.1 Flash 1214 Free    | deepseek-v4.1-flash-free    | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| Beam Free                   | beam-free                   | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| Flint 1.1 Free              | flint-v1.1-free             | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| Hy4 flash Free              | hy4-flash-free              | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| MiMo-V2.6-Flash Free        | mimo-v2.6-flash-free        | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| Nemotron 3.5 Lightning Free | nemotron-3.5-lightning-free | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
+| Nemotron 3.5 Super VL Free  | nemotron-3.5-super-vl-free  | `https://openplan.ai/inference/openai/v1/chat/completions`                                  | `@ai-sdk/openai-compatible` |
 
 </div>
 
-Ces paquets AI SDK sont destinés aux applications qui appellent les endpoints directement. Pour sélectionner un [modèle](/models) dans OpenCode, utilisez le format `opencode/<model-id>` :
+Ces paquets AI SDK sont destinés aux applications qui appellent les endpoints directement. Pour sélectionner un [modèle](/models) dans OpenPlan, utilisez le format `openplan/<model-id>` :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "model": "opencode/gpt-6.1-sol",
+  "$schema": "https://openplan.ai/config.json",
+  "model": "openplan/gpt-6.1-sol",
 }
 ```
 
@@ -158,7 +158,7 @@ Ces paquets AI SDK sont destinés aux applications qui appellent les endpoints d
 Récupérez la liste complète des modèles disponibles et leurs métadonnées depuis l’endpoint des modèles :
 
 ```bash
-curl https://opencode.ai/inference/v1/models
+curl https://openplan.ai/inference/v1/models
 ```
 
 Consultez l’[API de liste des modèles](/console/api/models) pour chaque champ de la réponse, et pour la liste Console qui inclut aussi les fournisseurs connectés à votre espace de travail.
@@ -167,11 +167,11 @@ Consultez l’[API de liste des modèles](/console/api/models) pour chaque champ
 
 Jev est un modèle System One de TypeSafe AI pour des décisions rapides et structurées. Au lieu de générer du texte, il évalue un `state` par rapport à des questions typées et renvoie des valeurs et des probabilités que votre code peut utiliser directement. Il prend en charge les questions oui/non (`noul`), à choix multiples (`choice`) et fondées sur une grille (`score`).
 
-Utilisez votre clé d’API OpenCode Console avec l’endpoint `https://opencode.ai/inference/systemone/v1/systemone`. Cet exemple vérifie si une demande de support est urgente :
+Utilisez votre clé d’API OpenPlan Console avec l’endpoint `https://openplan.ai/inference/systemone/v1/systemone`. Cet exemple vérifie si une demande de support est urgente :
 
 ```bash
-curl https://opencode.ai/inference/systemone/v1/systemone \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/systemone/v1/systemone \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "jev-1.14",
@@ -188,8 +188,8 @@ curl https://opencode.ai/inference/systemone/v1/systemone \
 Vous pouvez poser plusieurs questions dans une seule requête. Jev les évalue en parallèle et renvoie chaque réponse sous l’ID de question correspondant :
 
 ```bash
-curl https://opencode.ai/inference/systemone/v1/systemone \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/systemone/v1/systemone \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "jev-1.14",
@@ -220,8 +220,8 @@ Utilisez `jev-1.13-free` pour le modèle gratuit à durée limitée, qui exécut
 `gpt-6-luna-decision` et `gemini-decision-1` acceptent la même requête System One que Jev, sur le même endpoint. Passez les images, l’audio, la vidéo et les PDF dans `state` sous forme de parties de type chat (`image_url`, `input_audio`, `video_url`, `file`). GPT 6 Luna Decision accepte le texte et les images ; Gemini Decision 1 accepte aussi l’audio, la vidéo et les PDF.
 
 ```bash
-curl https://opencode.ai/inference/systemone/v1/systemone \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/systemone/v1/systemone \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemini-decision-1",
@@ -237,11 +237,11 @@ curl https://opencode.ai/inference/systemone/v1/systemone \
 
 ### Modèles d’image
 
-`gpt-image-2.5-sunburst`, `gemini-nano-banana-2.1` et `grok-imagine-image-2.0` génèrent et modifient des images. Ce ne sont pas des modèles de chat : ils n’apparaissent donc jamais dans `/models` ni dans l’endpoint des modèles, et `opencode/<model-id>` ne les sélectionne pas. Appelez-les sur leur API native avec une clé Console, ou laissez l’outil [`generate_image`](/tools#image-generate) d’OpenCode utiliser un modèle d’image en définissant `experimental.image_generate.model`, par exemple `opencode/gpt-image-2.5-sunburst`.
+`gpt-image-2.5-sunburst`, `gemini-nano-banana-2.1` et `grok-imagine-image-2.0` génèrent et modifient des images. Ce ne sont pas des modèles de chat : ils n’apparaissent donc jamais dans `/models` ni dans l’endpoint des modèles, et `openplan/<model-id>` ne les sélectionne pas. Appelez-les sur leur API native avec une clé Console, ou laissez l’outil [`generate_image`](/tools#image-generate) d’OpenPlan utiliser un modèle d’image en définissant `experimental.image_generate.model`, par exemple `openplan/gpt-image-2.5-sunburst`.
 
 ```bash
-curl https://opencode.ai/inference/openai/v1/images/generations \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/openai/v1/images/generations \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -254,11 +254,11 @@ Google accepte ses `contents` et `generationConfig` natifs, et xAI ses options n
 
 ### Modèles d’embedding
 
-`text-embedding-3-small`, `qwen3-embedding-8b` et les autres modèles d’embedding du tableau ci-dessus transforment du texte en vecteurs. OpenCode ne les utilise pas pour le chat : ils n’apparaissent donc jamais dans `/models`, et l’offre gratuite ne les inclut pas. [Go](/console/go#embedding-models) en inclut certains. Appelez-les sur l’API Embeddings d’OpenAI avec une clé Console.
+`text-embedding-3-small`, `qwen3-embedding-8b` et les autres modèles d’embedding du tableau ci-dessus transforment du texte en vecteurs. OpenPlan ne les utilise pas pour le chat : ils n’apparaissent donc jamais dans `/models`, et l’offre gratuite ne les inclut pas. [Go](/console/go#embedding-models) en inclut certains. Appelez-les sur l’API Embeddings d’OpenAI avec une clé Console.
 
 ```bash
-curl https://opencode.ai/inference/openai/v1/embeddings \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/openai/v1/embeddings \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "text-embedding-3-small",
@@ -404,7 +404,7 @@ Console utilise une tarification à l’usage. Voici les prix **par million de t
 
 **Kimi K3.1 Pro Fast :** Cette version rapide est temporaire et disponible pour une durée limitée uniquement.
 
-Vous pouvez voir des [modèles à faible coût](/models), comme Haiku, Nano ou Flash, dans votre historique d’utilisation. OpenCode utilise ces modèles pour générer les titres de session.
+Vous pouvez voir des [modèles à faible coût](/models), comme Haiku, Nano ou Flash, dans votre historique d’utilisation. OpenPlan utilise ces modèles pour générer les titres de session.
 
 <Callout>
   Des frais de traitement de 4,6 % + 0,31 $ s’ajoutent à chaque achat de crédits pour couvrir les frais de paiement ; nous
@@ -440,19 +440,19 @@ Les modèles d’embedding facturent uniquement les tokens d’entrée. Les prix
 
 ### Modèles gratuits
 
-- DeepSeek V4.1 Flash 1214 Free est gratuit sur OpenCode pour une durée limitée. Son fournisseur ne conserve pas les données et n’utilise pas vos données pour entraîner des modèles.
-- MiMo-V2.6-Flash Free est disponible sur OpenCode pour une durée limitée. L’équipe profite de cette période pour recueillir des retours.
-- Nemotron 3.5 Lightning Free est disponible sur OpenCode pour une durée limitée. L’équipe profite de cette période pour recueillir des retours et améliorer le modèle.
-- Nemotron 3.5 Super VL Free est disponible sur OpenCode pour une durée limitée. L’équipe profite de cette période pour recueillir des retours et améliorer le modèle.
-- Big Pickle est un modèle dont l’identité n’a pas été annoncée, gratuit sur OpenCode pour une durée limitée. L’équipe profite de cette période pour recueillir des retours et améliorer le modèle.
-- Tidepool Alpha Free est un modèle dont l’identité n’a pas été annoncée, gratuit sur OpenCode pour une durée limitée. L’équipe profite de cette période pour recueillir des retours et améliorer le modèle.
-- Iceman Free est un modèle dont l’identité n’a pas été annoncée, gratuit sur OpenCode pour une durée limitée. L’équipe profite de cette période pour recueillir des retours et améliorer le modèle.
-- Beam Free est gratuit sur OpenCode pour une durée limitée. Son fournisseur n’utilise pas vos données pour entraîner des modèles et les conserve 30 jours pour des raisons de sécurité. Il n’est pas disponible en Angola, en Biélorussie, au Cambodge, en Chine (y compris Hong Kong et Macao), à Cuba, en République démocratique du Congo, en Guinée équatoriale, en Iran, en Irak, au Laos, en Libye, au Nigéria, en Corée du Nord, en Russie, en Syrie, au Turkménistan, en Ouzbékistan, au Venezuela, ni dans les régions de Crimée, de Donetsk et de Louhansk en Ukraine.
-- Flint 1.1 Free est gratuit sur OpenCode pour une durée limitée. L’équipe profite de cette période pour recueillir des retours et améliorer le modèle.
-- Hy4 flash Free est gratuit sur OpenCode pour une durée limitée. Son fournisseur ne conserve pas les données et n’utilise pas vos données pour entraîner des modèles.
-- Jev 1.13 Free est disponible sur OpenCode pour une durée limitée.
+- DeepSeek V4.1 Flash 1214 Free est gratuit sur OpenPlan pour une durée limitée. Son fournisseur ne conserve pas les données et n’utilise pas vos données pour entraîner des modèles.
+- MiMo-V2.6-Flash Free est disponible sur OpenPlan pour une durée limitée. L’équipe profite de cette période pour recueillir des retours.
+- Nemotron 3.5 Lightning Free est disponible sur OpenPlan pour une durée limitée. L’équipe profite de cette période pour recueillir des retours et améliorer le modèle.
+- Nemotron 3.5 Super VL Free est disponible sur OpenPlan pour une durée limitée. L’équipe profite de cette période pour recueillir des retours et améliorer le modèle.
+- Big Pickle est un modèle dont l’identité n’a pas été annoncée, gratuit sur OpenPlan pour une durée limitée. L’équipe profite de cette période pour recueillir des retours et améliorer le modèle.
+- Tidepool Alpha Free est un modèle dont l’identité n’a pas été annoncée, gratuit sur OpenPlan pour une durée limitée. L’équipe profite de cette période pour recueillir des retours et améliorer le modèle.
+- Iceman Free est un modèle dont l’identité n’a pas été annoncée, gratuit sur OpenPlan pour une durée limitée. L’équipe profite de cette période pour recueillir des retours et améliorer le modèle.
+- Beam Free est gratuit sur OpenPlan pour une durée limitée. Son fournisseur n’utilise pas vos données pour entraîner des modèles et les conserve 30 jours pour des raisons de sécurité. Il n’est pas disponible en Angola, en Biélorussie, au Cambodge, en Chine (y compris Hong Kong et Macao), à Cuba, en République démocratique du Congo, en Guinée équatoriale, en Iran, en Irak, au Laos, en Libye, au Nigéria, en Corée du Nord, en Russie, en Syrie, au Turkménistan, en Ouzbékistan, au Venezuela, ni dans les régions de Crimée, de Donetsk et de Louhansk en Ukraine.
+- Flint 1.1 Free est gratuit sur OpenPlan pour une durée limitée. L’équipe profite de cette période pour recueillir des retours et améliorer le modèle.
+- Hy4 flash Free est gratuit sur OpenPlan pour une durée limitée. Son fournisseur ne conserve pas les données et n’utilise pas vos données pour entraîner des modèles.
+- Jev 1.13 Free est disponible sur OpenPlan pour une durée limitée.
 
-Pour masquer les modèles gratuits dans OpenCode, définissez `OPENCODE_DISABLE_FREE_MODELS=1`. Consultez les [modèles gratuits](/models#free-models).
+Pour masquer les modèles gratuits dans OpenPlan, définissez `OPENPLAN_DISABLE_FREE_MODELS=1`. Consultez les [modèles gratuits](/models#free-models).
 
 [Contactez-nous](mailto:help@anoma.ly) pour toute question.
 
@@ -518,7 +518,7 @@ Partagez les modèles Console avec votre équipe depuis un [espace de travail](/
 
 De nombreux modèles sont disponibles, mais peu fonctionnent bien comme agents de code. Les fournisseurs varient aussi en configuration, performance et qualité : un modèle utilisé via une passerelle comme OpenRouter peut donc se comporter différemment.
 
-<Callout type="tip">Nous avons testé un groupe restreint de modèles et de fournisseurs qui fonctionnent bien avec OpenCode.</Callout>
+<Callout type="tip">Nous avons testé un groupe restreint de modèles et de fournisseurs qui fonctionnent bien avec OpenPlan.</Callout>
 
 Pour construire ce catalogue, nous avons :
 
@@ -535,4 +535,4 @@ Nous avons construit Console pour :
 1. **Évaluer** les meilleurs modèles et fournisseurs pour les agents de code.
 2. Fournir les options de **plus haute qualité** sans dégrader les performances ni router vers des fournisseurs moins chers.
 3. Répercuter les **baisses de prix** en vendant au prix coûtant, avec un supplément qui couvre uniquement les frais de traitement.
-4. Préserver votre **liberté de choix** : utilisez Console avec n’importe quel agent de code, ou un autre fournisseur avec OpenCode.
+4. Préserver votre **liberté de choix** : utilisez Console avec n’importe quel agent de code, ou un autre fournisseur avec OpenPlan.

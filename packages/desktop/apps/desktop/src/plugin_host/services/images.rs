@@ -6,8 +6,8 @@
 
 use std::rc::Rc;
 
-use opencode_plugin_runtime::bindings::{Encoded, services::images as binding};
-use opencode_plugin_spec as spec;
+use openplan_plugin_runtime::bindings::{Encoded, services::images as binding};
+use openplan_plugin_spec as spec;
 use rune::{El, SurfaceFit, Transition, el};
 use rune_psychoscript::NodeArgs;
 
@@ -247,7 +247,7 @@ impl binding::Service for ImagesHost {
         _ctx: &mut HostCtx<'_>,
         image: spec::ImageId,
         bytes: Vec<u8>,
-        done: opencode_plugin_runtime::bindings::TypedCompleter<bool>,
+        done: openplan_plugin_runtime::bindings::TypedCompleter<bool>,
     ) -> JsResult<()> {
         let vm_id = Some(self.vmx.vm.get());
         with_app("Images.UpdateEncodedAsync", |app| {
@@ -456,7 +456,7 @@ pub fn node(a: &mut NodeArgs) -> Result<El, String> {
         else {
             return Ok(out);
         };
-        let file = opencode_kit::model::Attachment {
+        let file = openplan_kit::model::Attachment {
             mime: load::mime(&bytes).into(),
             name: label.unwrap_or_else(|| "image".into()),
             bytes,

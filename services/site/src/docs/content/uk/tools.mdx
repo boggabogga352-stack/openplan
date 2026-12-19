@@ -1,9 +1,9 @@
 ---
 title: "Інструменти"
-description: "Вбудовані інструменти OpenCode читають і редагують файли, запускають команди оболонки, завантажують і шукають у вебі, запускають субагентів і керують браузером."
+description: "Вбудовані інструменти OpenPlan читають і редагують файли, запускають команди оболонки, завантажують і шукають у вебі, запускають субагентів і керують браузером."
 ---
 
-Опишіть, якого результату хочете досягти. OpenCode сам вибере доступні інструменти, за потреби попросить дозволу й поверне результат.
+Опишіть, якого результату хочете досягти. OpenPlan сам вибере доступні інструменти, за потреби попросить дозволу й поверне результат.
 
 ```text
 Find where request timeouts are configured, change the default to 30 seconds,
@@ -60,7 +60,7 @@ Use grep for the literal text "request timed out" in src, including only *.ts fi
 In src/config.ts, replace the unique text "timeout: 60" with "timeout: 30".
 ```
 
-Використовуйте `edit` для точкової зміни. OpenCode може відформатувати файл після запису.
+Використовуйте `edit` для точкової зміни. OpenPlan може відформатувати файл після запису.
 Дозвіл: `edit` з цільовим шляхом як ресурсом.
 
 ### Запис
@@ -82,7 +82,7 @@ Create docs/example.md with a heading and one setup command.
 Use patch to rename src/old.ts to src/new.ts and update its exported name.
 ```
 
-OpenCode надає `patch` для підтримуваних моделей GPT; інші моделі натомість отримують `edit` і `write`. Дозвіл: `edit` з кожним зачепленим шляхом як ресурсом.
+OpenPlan надає `patch` для підтримуваних моделей GPT; інші моделі натомість отримують `edit` і `write`. Дозвіл: `edit` з кожним зачепленим шляхом як ресурсом.
 
 Шляхи поза активним Location або поза його робочим деревом проєкту також перевіряються за `external_directory`, який дозволено типово. Дивіться [Дозволи](/permissions) про нормалізацію шляхів, порядок правил і збережені схвалення. Щоб мати зовнішні матеріали доступними за назвою, налаштуйте [Посилання](/references).
 
@@ -185,7 +185,7 @@ Read package.json and README.md in parallel, then return their relevant setup de
 
 ### Сесії
 
-Простір назв `opencode.session` у Code Mode містить утиліти для сесій. Без Code Mode вони показуються як `opencode_session_rename` і `opencode_session_move`.
+Простір назв `openplan.session` у Code Mode містить утиліти для сесій. Без Code Mode вони показуються як `openplan_session_rename` і `openplan_session_move`.
 
 - `rename` змінює назву поточної сесії або іншої сесії, вибраної через `sessionID`.
 - `move` переміщує поточну сесію або іншу вибрану сесію до відносного чи абсолютного `directory`. Переміщення набуває чинності на безпечній межі, тож робота, що залежить від місця призначення, має бути в пізнішому виклику.
@@ -196,11 +196,11 @@ Rename this session to "Timeout cleanup", then move it to the new worktree.
 
 ### Робочі дерева
 
-Простір назв `opencode` керує робочими деревами для проєкту сесії:
+Простір назв `openplan` керує робочими деревами для проєкту сесії:
 
 - `worktree_create` створює робоче дерево з `name` і повертає його `directory`. Конфігурація робочих дерев проєкту вибирає місце призначення й стратегію.
 - `worktree_list` показує робочі дерева проєкту.
-- `worktree_remove` видаляє робоче дерево, яке OpenCode записав для проєкту. Встановіть `force`, щоб відкинути незакомічені зміни.
+- `worktree_remove` видаляє робоче дерево, яке OpenPlan записав для проєкту. Встановіть `force`, щоб відкинути незакомічені зміни.
 
 ```text
 Create a worktree named "login" and move this session into it.
@@ -210,7 +210,7 @@ Create a worktree named "login" and move this session into it.
 
 ## Браузер
 
-Простір назв `browser` у Code Mode керує браузером, який підключає десктопний застосунок OpenCode. Відкрийте вкладку, збережіть повернутий `tabID`, а потім передавайте цей явний ID кожній операції зі сторінкою.
+Простір назв `browser` у Code Mode керує браузером, який підключає десктопний застосунок OpenPlan. Відкрийте вкладку, збережіть повернутий `tabID`, а потім передавайте цей явний ID кожній операції зі сторінкою.
 
 ```text
 Open https://example.com, take a snapshot of that tab, and report the main heading.

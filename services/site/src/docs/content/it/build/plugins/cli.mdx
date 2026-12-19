@@ -1,6 +1,6 @@
 ---
 title: "Creare plugin TUI"
-description: "Crea la parte TUI di un plugin OpenCode per l'interfaccia del terminale usando @opencode/plugin/tui."
+description: "Crea la parte TUI di un plugin OpenPlan per l'interfaccia del terminale usando @openplan/plugin/tui."
 ---
 
 I plugin TUI estendono l'interfaccia del terminale con comandi, route, slot, renderer Markdown, notifiche e stato locale. Un
@@ -8,7 +8,7 @@ plugin TUI è la parte `./tui` di un [pacchetto plugin](/build/plugins), di soli
 server](/build/plugins/server).
 
 ```ts title="src/tui.tsx"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@openplan/plugin/tui"
 
 export default Plugin.define({
   id: "acme.cli",
@@ -18,12 +18,12 @@ export default Plugin.define({
 })
 ```
 
-Importa `@opencode/plugin/tui` direttamente. OpenCode risolve questo import a runtime, quindi i plugin TUI locali non hanno bisogno di un
-percorso assoluto a un checkout di OpenCode.
+Importa `@openplan/plugin/tui` direttamente. OpenPlan risolve questo import a runtime, quindi i plugin TUI locali non hanno bisogno di un
+percorso assoluto a un checkout di OpenPlan.
 
 ## Contesto
 
-`setup` riceve la configurazione, i metadati dell'app, la location corrente, il client OpenCode, i dati in cache, i token del tema, il
+`setup` riceve la configurazione, i metadati dell'app, la location corrente, il client OpenPlan, i dati in cache, i token del tema, il
 renderer OpenTUI e le API UI documentate sotto.
 
 ```ts
@@ -49,7 +49,7 @@ setup(context) {
 
 ## Client
 
-`context.client` è il client OpenCode generato e può chiamare il server collegato, compreso un server remoto.
+`context.client` è il client OpenPlan generato e può chiamare il server collegato, compreso un server remoto.
 
 ```ts
 const response = await context.client.plugin.list({
@@ -113,7 +113,7 @@ context.data.session.permission.invalidate(sessionID)
 I moduli possono essere elencati, aggiornati, ricevere risposta o essere annullati in una location.
 
 ```ts
-import type { SessionFormCancelInput, SessionFormReplyInput } from "@opencode/client"
+import type { SessionFormCancelInput, SessionFormReplyInput } from "@openplan/client"
 
 async function handleForm(reply: SessionFormReplyInput, cancel: SessionFormCancelInput) {
   const location = context.location
@@ -204,7 +204,7 @@ Le richieste di attenzione possono mostrare una notifica di sistema, riprodurre 
 
 ```ts
 const result = await context.attention.notify({
-  title: "OpenCode",
+  title: "OpenPlan",
   message: "Session done",
   notification: { when: "blurred" },
   sound: { name: "done", volume: 0.5, when: "always" },
@@ -238,14 +238,14 @@ struttura e i loro stili possono cambiare in qualsiasi release.
 
 ### Plugin creati per OpenTUI 0.5
 
-OpenCode esegue i plugin con il proprio OpenTUI. Da OpenTUI 0.6:
+OpenPlan esegue i plugin con il proprio OpenTUI. Da OpenTUI 0.6:
 
 - `SyntaxStyle.create()`, `SyntaxStyle.fromStyles()`, `SyntaxStyle.fromTheme()`, `TextBuffer.create()` e
   `EditBuffer.create()` prendono un owner come ultimo argomento. `OptimizedBuffer.create()` lo prende nell'opzione `owner`.
   Passa `context.renderer.nativeScene`. OpenTUI 0.5 ignora l'argomento extra, quindi il plugin funziona ancora sulle release
-  OpenCode precedenti.
-- `generateSyntax()` da `@opencode/theme/tui` prende l'owner come secondo argomento:
-  `generateSyntax(context.theme, context.renderer.nativeScene)`. Le versioni precedenti di `@opencode/theme` costruiscono lo stile
+  OpenPlan precedenti.
+- `generateSyntax()` da `@openplan/theme/tui` prende l'owner come secondo argomento:
+  `generateSyntax(context.theme, context.renderer.nativeScene)`. Le versioni precedenti di `@openplan/theme` costruiscono lo stile
   senza owner, quindi aggiorna anche il pacchetto.
 - `getLayoutNode()` è rimosso. Sostituisci `getLayoutNode().getMaxWidth()` e gli altri getter di stile con il
   metodo del renderable con lo stesso nome, su OpenTUI 0.6.5 o successivo. Sostituisci `getComputedLayout()` e gli altri getter di posizione e dimensione calcolate
@@ -261,7 +261,7 @@ Le [note di rilascio di OpenTUI 0.6.0](https://opentui.com/docs/releases/0.6.0) 
 Usa `usePlugin` per accedere al contesto corrente dentro il JSX renderizzato da una route, un dialogo o uno slot.
 
 ```tsx
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -308,7 +308,7 @@ Chiama `layer` da `setup`, anche dopo un `await`, o da un componente. Ogni livel
 - Il plugin viene disabilitato, ricaricato o fallisce il setup.
 - Il componente o il calcolo reattivo che l'ha creato, come uno slot, una route o un dialogo, viene eliminato.
 
-La factory del livello deve essere pura. OpenCode la valuta una volta senza tracciamento delle dipendenze per validare la forma iniziale dei comandi, poi in modo reattivo. Gli errori iniziali di forma dei comandi, come un comando della palette senza ID, vengono lanciati da `layer()`. OpenTUI gestisce gli errori di parsing dei binding. Gli errori degli aggiornamenti reattivi successivi seguono la gestione degli errori di Solid.
+La factory del livello deve essere pura. OpenPlan la valuta una volta senza tracciamento delle dipendenze per validare la forma iniziale dei comandi, poi in modo reattivo. Gli errori iniziali di forma dei comandi, come un comando della palette senza ID, vengono lanciati da `layer()`. OpenTUI gestisce gli errori di parsing dei binding. Gli errori degli aggiornamenti reattivi successivi seguono la gestione degli errori di Solid.
 
 ```ts
 async setup(context) {
@@ -540,7 +540,7 @@ context.ui.slot({ replace: "home.footer", render: () => <text>New footer</text> 
 ```
 
 Usa `home.footer.status` per aggiungere contenuto alla riga del piè di pagina integrata senza sostituirla. I contributi di stato compaiono
-dopo gli indicatori di salute di OpenCode e prima della versione.
+dopo gli indicatori di salute di OpenPlan e prima della versione.
 
 ```tsx
 context.ui.slot({ append: "home.footer.status", render: () => <text>SYNCED</text> })
@@ -597,8 +597,8 @@ Lo slot riceve proprietà reattive `name`, `sessionID`, `width`, `presentation` 
 finché non c'è spazio sufficiente per un pannello laterale.
 
 ```tsx
-import type { PanelInput } from "@opencode/plugin/tui/context"
-import { usePlugin } from "@opencode/plugin/tui"
+import type { PanelInput } from "@openplan/plugin/tui/context"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function ReviewPanel(props: { panel: PanelInput }) {
   const context = usePlugin()
@@ -638,7 +638,7 @@ Esponi il plugin TUI tramite `./tui`; aggiungi i peer di OpenTUI quando il plugi
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-plugin",
+  "name": "openplan-acme-plugin",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -658,7 +658,7 @@ Esponi il plugin TUI tramite `./tui`; aggiungi i peer di OpenTUI quando il plugi
 Esporta `./tui` accanto a una [parte server](/build/plugins/server) o a una [parte GUI](/build/plugins/gui) per il caricamento automatico.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "acme.server",
@@ -670,6 +670,6 @@ Configura un pacchetto solo TUI in [`cli.json`](/cli/plugins) così resta attivo
 
 ```json title="cli.json"
 {
-  "plugins": ["opencode-acme-plugin"]
+  "plugins": ["openplan-acme-plugin"]
 }
 ```

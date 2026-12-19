@@ -12,14 +12,14 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_kit::async_task::AsyncLatest;
+use openplan_kit::async_task::AsyncLatest;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::async_task::block_on_fast;
-use opencode_kit::client::Server;
-use opencode_kit::model::{OptTimestamp, Project, SessionInfo, SharedStr};
-use opencode_kit::servers::ServerKey;
-use opencode_search::case_fold::LowerQuery;
-use opencode_search::query::upsert_latest;
+use openplan_kit::async_task::block_on_fast;
+use openplan_kit::client::Server;
+use openplan_kit::model::{OptTimestamp, Project, SessionInfo, SharedStr};
+use openplan_kit::servers::ServerKey;
+use openplan_search::case_fold::LowerQuery;
+use openplan_search::query::upsert_latest;
 use rune::Tx;
 
 use crate::entries::{Action, Entry, Listed, MATCHES, RECENT_SESSIONS, asks_sessions};
@@ -279,7 +279,7 @@ pub(crate) fn own_tag(host: &dyn SwitcherHost) -> Option<String> {
 /// "<project> · <server>".
 pub(crate) fn located(project: &str, tag: Option<&str>) -> String {
     match tag {
-        Some(server) => opencode_i18n::t!("palette.session.location", project = project, server = server),
+        Some(server) => openplan_i18n::t!("palette.session.location", project = project, server = server),
         None => project.to_owned(),
     }
 }
@@ -293,9 +293,9 @@ pub(crate) fn remote_matches(host: &dyn SwitcherHost, q: &str, group: &'static s
     let trimmed = q.trim();
     let query = LowerQuery::new(trimmed);
     let exact_id = crate::parse_session_id(q);
-    let untitled = if trimmed.is_empty() { "" } else { opencode_i18n::t!("rune.session.untitled") };
+    let untitled = if trimmed.is_empty() { "" } else { openplan_i18n::t!("rune.session.untitled") };
     let limit = (if trimmed.is_empty() { RECENT_SESSIONS } else { MATCHES }).saturating_mul(remotes.len());
-    // Match only title or session ID (`shell/commands/palette.ts:412-416`, `opencode#67779`),
+    // Match only title or session ID (`shell/commands/palette.ts:412-416`, `openplan#67779`),
     // borrowing `single_line_title` so non-matching rows never allocate titles or look up projects.
     let keep = |s: &SessionInfo| {
         let exact = exact_id == Some(s.id.as_str());
@@ -306,7 +306,7 @@ pub(crate) fn remote_matches(host: &dyn SwitcherHost, q: &str, group: &'static s
             return !is_automation(&s.title);
         }
         exact
-            || query.matches(&opencode_ui::style::single_line_title(&s.title, untitled))
+            || query.matches(&openplan_ui::style::single_line_title(&s.title, untitled))
             || query.matches(s.id.as_str())
     };
     let cmp = |a: &(i64, &SessionInfo), b: &(i64, &SessionInfo)| b.0.cmp(&a.0).then_with(|| a.1.id.as_str().cmp(b.1.id.as_str()));
@@ -337,7 +337,7 @@ pub(crate) fn remote_matches(host: &dyn SwitcherHost, q: &str, group: &'static s
         let mut by_dir: HashMap<&str, &Project> = HashMap::with_capacity(r.projects.len());
         for p in r.projects.iter() {
             // Preserve `Iterator::find`'s first-match semantics on duplicate directories.
-            by_dir.entry(opencode_kit::path::trim(p.directory.trim())).or_insert(p);
+            by_dir.entry(openplan_kit::path::trim(p.directory.trim())).or_insert(p);
         }
         let mut by_id: Option<HashMap<&str, &Project>> = None;
         out.reserve(rows.len());
@@ -546,7 +546,7 @@ fn project_of<'r>(
 ) -> (String, String) {
     // Keep `crate::clean_dir` referenced while `lib.rs` stays untouched in this change.
     let _: fn(&str) -> String = clean_dir;
-    let dir = opencode_kit::path::trim(ses.directory.trim());
+    let dir = openplan_kit::path::trim(ses.directory.trim());
     let project = by_dir.get(dir).copied().or_else(|| {
         if ses.project == "global" {
             return None;

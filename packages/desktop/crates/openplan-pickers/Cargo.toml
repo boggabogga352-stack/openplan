@@ -1,0 +1,23 @@
+[package]
+name = "openplan-pickers"
+version = "0.0.1"
+description = "Embeddable OpenPlan composer agent, model, preset, effort, speed, and project pickers for Rune apps"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+openplan-i18n = { path = "../openplan-i18n" }
+openplan-kit = { path = "../openplan-kit" }
+openplan-search = { path = "../openplan-search" }
+openplan-ui = { path = "../openplan-ui" }
+rune.workspace = true
+rune-kit.workspace = true
+rune-knobs.workspace = true
+rune-theme-openplan.workspace = true
+rustc-hash.workspace = true
+serde = "1"
+serde_json.workspace = true
+
+[lints]
+workspace = true

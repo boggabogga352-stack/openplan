@@ -7,7 +7,7 @@ Generate the deterministic workload, then run the real desktop keyboard handler 
 
 ```sh
 bun perf/tab-switch.mjs /tmp/tab-switch.json
-cargo run --profile perf --features frame-profile --bin opencode-desktop -- \
+cargo run --profile perf --features frame-profile --bin openplan-desktop -- \
   --profile-tabs --snap unused.png --fixture /tmp/tab-switch.json --tab-layout horizontal
 ```
 

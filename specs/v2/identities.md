@@ -8,15 +8,15 @@ Companies put their AI traffic behind a gateway (LiteLLM, Kong AI Gateway, Portk
 
 Every gateway works the same way from the client's side: get a token from the company's identity provider (Okta, Microsoft Entra ID, Keycloak, Google, ...) and send it with each request. The gateway validates the token and maps its claims to users, teams and budgets. The differences between gateways are on the gateway's side, not in the client.
 
-An **identity** is a named way for opencode to get such a token. Providers and MCP servers refer to it by name. The person signs in once, in `/connect`, and every provider and MCP server that uses the identity starts working.
+An **identity** is a named way for openplan to get such a token. Providers and MCP servers refer to it by name. The person signs in once, in `/connect`, and every provider and MCP server that uses the identity starts working.
 
 ## Goals
 
 - One config shape for company sign-in that works with any gateway that accepts a token, without a plugin per gateway.
-- No pasted keys: IT delivers the config (managed config or `/.well-known/opencode`), the person signs in in the browser.
+- No pasted keys: IT delivers the config (managed config or `/.well-known/openplan`), the person signs in in the browser.
 - One sign-in covers model providers and MCP servers.
 - Tokens renew on their own; a person signs in again only when the identity provider requires it.
-- Works when the browser and the opencode server are on different machines (SSH, containers, remote servers).
+- Works when the browser and the openplan server are on different machines (SSH, containers, remote servers).
 
 ## Non-Goals
 
@@ -49,7 +49,7 @@ A new top-level `identities` map. Each entry has a `type`.
 
 - `issuer` is used to discover the provider's endpoints (`/.well-known/openid-configuration`).
 - `client_id` is a public client registered by IT. `client_secret` is accepted for identity providers that require one, as with MCP's `oauth` block, but is not recommended.
-- `scope` is the default scope, `openid` when unset. `offline_access` (or the provider's equivalent) lets opencode renew tokens without a new sign-in.
+- `scope` is the default scope, `openid` when unset. `offline_access` (or the provider's equivalent) lets openplan renew tokens without a new sign-in.
 - `token` picks what is sent: `"access"` (default) or `"id"`. Most gateways validate access tokens; some setups validate ID tokens.
 - `callback_port` and `redirect_uri` mean the same as in MCP's `oauth` block, except that `redirect_uri` must be an `http://` URL on `127.0.0.1` or `localhost` with the listener's port.
 - Without a token lifetime from the identity provider, a JWT access token's `exp` applies; an opaque token is renewed hourly when there is a refresh token, and otherwise sent until the gateway refuses it. After a refresh that returns no ID token, the previous one is reused only while it hasn't expired.
@@ -69,7 +69,7 @@ A new top-level `identities` map. Each entry has a `type`.
 ```
 
 - The command prints either a bare token or JSON with `token` and an optional `expires_at` (ISO 8601 or Unix seconds). Without an expiry, the token is cached for 5 minutes and the command runs again. A token within 30 seconds of its expiry is renewed, as with `oidc`.
-- The command runs on the machine running the opencode server.
+- The command runs on the machine running the openplan server.
 
 ### Using an identity
 
@@ -80,7 +80,7 @@ Providers and remote MCP servers take an `identity`. The token is sent as `Autho
   "providers": {
     "acme-ai": {
       "name": "Acme AI",
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.acme.com/v1" },
       "identity": "acme",
     },
@@ -134,7 +134,7 @@ Some identity providers issue a token for one audience only. In Microsoft Entra 
 }
 ```
 
-The person still signs in once. opencode uses the refresh token from that sign-in to get a token for each scope, as Entra and most identity providers allow.
+The person still signs in once. openplan uses the refresh token from that sign-in to get a token for each scope, as Entra and most identity providers allow.
 
 ## Sign-in
 
@@ -153,7 +153,7 @@ The person still signs in once. opencode uses the refresh token from that sign-i
 
 ## Delivery
 
-- IT ships the identity and the providers that use it in managed config (MDM) or `/.well-known/opencode`. The person runs `/connect`, picks "Acme AI", chooses "Sign in with Acme SSO" and signs in.
+- IT ships the identity and the providers that use it in managed config (MDM) or `/.well-known/openplan`. The person runs `/connect`, picks "Acme AI", chooses "Sign in with Acme SSO" and signs in.
 - Policy uses the existing actions. For example, IT can allow `integration.connect` and `provider.use` only for `acme-ai`, so personal API keys can't be used.
 
 ## Gateway Plugins
@@ -187,7 +187,7 @@ Not yet:
 - The device authorization grant.
 - `{identity:<id>}` in MCP server `headers`.
 - Retrying a provider request once with a renewed token after a 401.
-- Token exchange and trust rules for identities from `/.well-known/opencode` (see below).
+- Token exchange and trust rules for identities from `/.well-known/openplan` (see below).
 - Tracking where an identity's config came from, so a repository or `.well-known` config can't point it at another destination or add a token command. This is the same trust question as API keys and local MCP commands, and is handled separately.
 
 ## Open Questions
@@ -196,4 +196,4 @@ Not yet:
 - Is `identity` plus `{identity:...}` the right pair, or only one of them?
 - Should an identity also accept a pasted key (`type: "key"`), for gateways that issue per-person keys, so providers can switch between key and SSO without config changes?
 - Token exchange (RFC 8693) for gateways that want a token issued for them rather than the person's sign-in token.
-- `/.well-known/opencode` can now point people at a sign-in page. Should identities from `.well-known` require the issuer to be on the same domain, or a confirmation before first use?
+- `/.well-known/openplan` can now point people at a sign-in page. Should identities from `.well-known` require the issuer to be on the same domain, or a confirmation before first use?

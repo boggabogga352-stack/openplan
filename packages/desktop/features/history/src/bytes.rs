@@ -5,11 +5,11 @@ use std::collections::HashSet;
 use std::ops::Range;
 use std::sync::Arc;
 
-use opencode_kit::client::{Mention, PathAttachment};
-use opencode_kit::model::{Attachment, PromptComment};
-use opencode_runtime::ContextFile;
-use opencode_runtime::DehydratedFile;
-use opencode_runtime::machines::{fork as fork_m, rewind as rewind_m};
+use openplan_kit::client::{Mention, PathAttachment};
+use openplan_kit::model::{Attachment, PromptComment};
+use openplan_runtime::ContextFile;
+use openplan_runtime::DehydratedFile;
+use openplan_runtime::machines::{fork as fork_m, rewind as rewind_m};
 
 use crate::fork::ForkModal;
 use crate::message_nav::jump::machine as jump_m;

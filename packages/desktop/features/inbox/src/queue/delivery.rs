@@ -9,7 +9,7 @@
 //! item, so an automatic delivery flies from the row that is actually there into the row that
 //! actually mounts.
 
-use opencode_kit::model;
+use openplan_kit::model;
 
 use super::view::Row;
 
@@ -37,7 +37,7 @@ pub fn ends_for(id: &str, has_words: bool, has_files: bool) -> Option<TimelineEn
     }
     if has_files
         || !model::user_files(id).is_empty()
-        || !opencode_kit::mention::user_path_attachments(id).is_empty()
+        || !openplan_kit::mention::user_path_attachments(id).is_empty()
         || !model::user_secrets(id).is_empty()
     {
         return Some(TimelineEnds {

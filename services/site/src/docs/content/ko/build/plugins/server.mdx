@@ -1,13 +1,13 @@
 ---
 title: "서버"
-description: "OpenCode 플러그인의 서버 측 구현을 작성해 도구, 훅, 통합, 명령어, 에이전트를 추가하세요."
+description: "OpenPlan 플러그인의 서버 측 구현을 작성해 도구, 훅, 통합, 명령어, 에이전트를 추가하세요."
 ---
 
-플러그인의 서버 측 구현은 OpenCode 서버에서 실행됩니다. OpenCode의 동작을 바꾸고 도구, 훅, 통합, 명령어, 에이전트 같은
+플러그인의 서버 측 구현은 OpenPlan 서버에서 실행됩니다. OpenPlan의 동작을 바꾸고 도구, 훅, 통합, 명령어, 에이전트 같은
 기능을 추가합니다. 플러그인 패키지의 구성, 로드, 게시 방법은 [개요](/build/plugins)를 참고하세요.
 
-```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+```ts title=".openplan/plugins/example/index.ts"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -22,12 +22,12 @@ export default Plugin.define({
 `setup`은 플러그인이 로드될 때 실행됩니다. 플러그인을 언로드할 때 실행할 정리 함수를 반환할 수 있습니다.
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
   setup(ctx) {
-    console.log(`loaded in OpenCode ${ctx.app.version}`)
+    console.log(`loaded in OpenPlan ${ctx.app.version}`)
     return () => console.log("unloaded")
   },
 })
@@ -35,7 +35,7 @@ export default Plugin.define({
 
 ### 컨텍스트
 
-플러그인 컨텍스트는 사실상 [OpenCode 서버 클라이언트](/build/client)입니다. 읽기와 액션 메서드는 클라이언트와 같은
+플러그인 컨텍스트는 사실상 [OpenPlan 서버 클라이언트](/build/client)입니다. 읽기와 액션 메서드는 클라이언트와 같은
 입력과 응답을 사용합니다. 여기에 변환, 런타임 훅, 다시 로드, 등록, 플러그인 옵션을 위한 플러그인 전용 메서드가
 추가됩니다.
 
@@ -58,9 +58,9 @@ setup(ctx) {
 
 ### 옵션
 
-`opencode.json(c)`의 객체 형식으로 플러그인 옵션을 전달하세요.
+`openplan.json(c)`의 객체 형식으로 플러그인 옵션을 전달하세요.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": [
     {
@@ -76,7 +76,7 @@ setup(ctx) {
 `ctx.options`에서 그 값을 `setup` 중에 읽으세요.
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -88,12 +88,12 @@ export default Plugin.define({
 
 ## 변환
 
-변환은 OpenCode의 도메인 상태를 동기적으로 수정합니다. 각 변환은 같은 도메인에 먼저 등록된 변환이 반영된 상태에서 실행됩니다. `ctx.model.list()` 같은 메서드로 레지스트리를 조회하면 플러그인 초기화 중에도 그때까지의 등록이 모두 반영됩니다. 시작 시에는 업데이트 알림만 모아 보내므로 조회 결과는 지연되지 않습니다. 리소스 상태 API는 실행 중인 리소스의 상태를 보고합니다. 정의가 등록되었다고 해서 연결이나 다른 리소스 작업이 완료된 것은 아닙니다.
+변환은 OpenPlan의 도메인 상태를 동기적으로 수정합니다. 각 변환은 같은 도메인에 먼저 등록된 변환이 반영된 상태에서 실행됩니다. `ctx.model.list()` 같은 메서드로 레지스트리를 조회하면 플러그인 초기화 중에도 그때까지의 등록이 모두 반영됩니다. 시작 시에는 업데이트 알림만 모아 보내므로 조회 결과는 지연되지 않습니다. 리소스 상태 API는 실행 중인 리소스의 상태를 보고합니다. 정의가 등록되었다고 해서 연결이나 다른 리소스 작업이 완료된 것은 아닙니다.
 
 소스는 `ctx.provider.transform`을 통해 제공자와 변경 불가능한 모델 정의를 추가합니다.
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -106,7 +106,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@openplan/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -120,10 +120,10 @@ export default Plugin.define({
 
 변환을 등록하거나 제거하거나 `reload()`를 호출하면 레지스트리를 변경된 상태로 표시합니다. 다음 조회 시 새 값에 활성 변환을 모두 등록 순서대로 적용해 레지스트리를 다시 구성합니다. 변환은 실행 비용을 낮게 유지하고 반복 실행할 수 있도록 작성하세요. 이미 조회한 값은 레지스트리를 다시 구성해도 바뀌지 않습니다.
 
-제공자 변환과 가용성이 해결되면 OpenCode는 활성 제공자의 모델을 구체화하고 모든 모델 변환을 순서대로 재생합니다. 모델 정책은 새로 고쳐진 소스를 포함한 후보 전체를 검사할 수 있습니다.
+제공자 변환과 가용성이 해결되면 OpenPlan는 활성 제공자의 모델을 구체화하고 모든 모델 변환을 순서대로 재생합니다. 모델 정책은 새로 고쳐진 소스를 포함한 후보 전체를 검사할 수 있습니다.
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -143,7 +143,7 @@ export default Plugin.define({
 캡처한 입력은 자동으로 감시되지 않습니다. 동기 콜백 전에 외부 데이터를 로드한 다음 입력이 바뀌면 `reload()`를 호출하세요. 여기서 `loadFromSource()`는 `{ info: Provider.Info, models: readonly Model.Info[] }` 항목을 반환합니다.
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -273,7 +273,7 @@ source.models = await loadModels()
 await ctx.provider.reload()
 ```
 
-계정별로 모델을 검색할 때는 목록을 로드하는 데 사용한 연결을 `sourceConnection`으로 전달하세요. 다른 연결을 선택하면 플러그인이 새 목록을 게시할 때까지 OpenCode가 해당 제공자를 제외합니다.
+계정별로 모델을 검색할 때는 목록을 로드하는 데 사용한 연결을 `sourceConnection`으로 전달하세요. 다른 연결을 선택하면 플러그인이 새 목록을 게시할 때까지 OpenPlan가 해당 제공자를 제외합니다.
 
 ```ts
 const connection = await ctx.integration.connection.active("acme")
@@ -337,7 +337,7 @@ await ctx.model.transform((editor) => {
 })
 ```
 
-콜백은 모델의 원시 재정의 값을 편집합니다. OpenCode가 결과를 확정할 때 제공자 기본값을 한 번 병합하고, 그 뒤 변경 사항이 없으면 조회 시 같은 결과를 재사용합니다. `editor.provider`는 모델 변환 결과가 아니라 비활성 템플릿을 포함한 불변 소스 정의를 제공합니다.
+콜백은 모델의 원시 재정의 값을 편집합니다. OpenPlan가 결과를 확정할 때 제공자 기본값을 한 번 병합하고, 그 뒤 변경 사항이 없으면 조회 시 같은 결과를 재사용합니다. `editor.provider`는 모델 변환 결과가 아니라 비활성 템플릿을 포함한 불변 소스 정의를 제공합니다.
 
 ```ts
 await ctx.model.transform((editor) => {
@@ -596,8 +596,8 @@ await ctx.mcp.transform((editor) => {
 })
 ```
 
-변환에서 `disabled: true`를 설정하면 서버를 비활성화하고 연결을 끊으며, `disabled: false`는 활성화해 OpenCode가
-연결하게 합니다. OpenCode는 변환된 구성으로 서버 수명 주기를 조정합니다.
+변환에서 `disabled: true`를 설정하면 서버를 비활성화하고 연결을 끊으며, `disabled: false`는 활성화해 OpenPlan가
+연결하게 합니다. OpenPlan는 변환된 구성으로 서버 수명 주기를 조정합니다.
 
 변환이 사용하는 외부 상태가 바뀌면 `reload()`를 호출해 변환을 다시 적용하고 서버를 조정하세요.
 
@@ -708,7 +708,7 @@ const { images } = await ctx.experimental.generate.image({
 })
 
 const { answers } = await ctx.experimental.generate.decisions({
-  model: { providerID: "opencode", id: "jev-1.13" },
+  model: { providerID: "openplan", id: "jev-1.13" },
   input: [{ type: "text", text: "I was charged twice, please refund one." }],
   questions: [{ type: "predicate", name: "refund", instructions: "Is this a refund request?" }],
 })
@@ -871,7 +871,7 @@ const skills = await ctx.skill.list()
 스킬을 검사, 추가, 업데이트, 제거하는 변환을 등록합니다. `get(id)`은 현재 편집기 항목을 반환하며 스킬이 없으면 `undefined`입니다.
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@openplan/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -879,7 +879,7 @@ await ctx.skill.transform((editor) => {
     id: Skill.ID.make("review"),
     name: Skill.Name.make("Review"),
     description: "Review the current changes",
-    path: Skill.Info.fields.path.make("/workspace/.opencode/skills/review/SKILL.md"),
+    path: Skill.Info.fields.path.make("/workspace/.openplan/skills/review/SKILL.md"),
     content: "Review the current changes for correctness and missing tests.",
   })
   const review = editor.get("review")
@@ -1101,12 +1101,12 @@ await ctx.vcs.transform((editor) => {
 ```
 
 제공자 콜백은 현재 위치, 작업 사본 루트, 기준 프로젝트 루트, 선택 항목인 저장소 데이터의 보관 위치를 받습니다. diff 콜백은 선택한
-모드, 요청한 컨텍스트, 출력 바이트 한도도 받습니다. 저장소를 찾을 때는 계속 OpenCode의 내장 Git 및 Mercurial 감지기를
+모드, 요청한 컨텍스트, 출력 바이트 한도도 받습니다. 저장소를 찾을 때는 계속 OpenPlan의 내장 Git 및 Mercurial 감지기를
 사용합니다.
 
 제공자는 선택적으로 `init(scope, { signal })`을 구현해 `scope.worktree`에 저장소를 만들 수 있습니다. 초기화는
 감지된 저장소 유형이 아니라 ID로 제공자를 선택합니다(기본은 Git). 위치에 아직 저장소가 없어도 `init`이 있는
-제공자를 등록하세요. OpenCode는 호출 전에 디렉터리가 있고 저장소가 없는지 확인한 뒤 프로젝트를 다시 찾습니다. 새
+제공자를 등록하세요. OpenPlan는 호출 전에 디렉터리가 있고 저장소가 없는지 확인한 뒤 프로젝트를 다시 찾습니다. 새
 저장소 형식은 이 콜백 외에 탐색 지원이 더 필요합니다.
 
 #### 참조
@@ -1146,7 +1146,7 @@ interface VcsDefinition {
 `remove`, `list` 작업을 담당합니다.
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1162,7 +1162,7 @@ export default Plugin.define({
 
 `plugins`로 플러그인을 로드하고 공통 대상은 별도로 구성하세요.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "worktree": { "directory": "../worktrees" },
   "plugins": [{ "package": "./plugins/worktrees", "options": {} }],
@@ -1207,7 +1207,7 @@ await ctx.worktree.remove({
 ```
 
 워크트리를 관리하는 전략을 찾을 수 없으면 Git으로 대체하지 않고 제거에 실패합니다. 전략은 `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })` 오류를 던져 강제 제거 여부를 확인할 수 있습니다. `Worktree`는 `@opencode/plugin`에서 가져오므로 Core나 Git 오류에 의존하지 않습니다.
+message: "Uncommitted changes", forceRequired: true })` 오류를 던져 강제 제거 여부를 확인할 수 있습니다. `Worktree`는 `@openplan/plugin`에서 가져오므로 Core나 Git 오류에 의존하지 않습니다.
 
 새로 고침은 기준 설정을 로드하고 사용 가능한 모든 전략으로 이미 확인된 체크아웃 루트에서 워크트리를 찾습니다.
 검색 결과를 합치고 기존 관리 주체는 그대로 유지하며, 사라진 디렉터리는 목록에서 정리합니다. 한 소스에서 검색에
@@ -1221,10 +1221,10 @@ await ctx.worktree.refresh({ projectID })
 #### 참조
 
 구현은 이름 지정과 충돌 처리 후 제안된 대상을 받습니다. `create`에서 실제 디렉터리를 반환하세요. 백엔드가 자체
-레이아웃을 요구하면 다를 수 있습니다. OpenCode는 반환된 경로를 확인해 인벤토리, 시작 명령, API 결과에 사용합니다.
+레이아웃을 요구하면 다를 수 있습니다. OpenPlan는 반환된 경로를 확인해 인벤토리, 시작 명령, API 결과에 사용합니다.
 반환된 디렉터리는 존재해야 합니다.
 
-다른 대상을 선택하는 전략은 그곳에서 이름 충돌을 처리합니다. OpenCode는 전략을 호출하기 전에 제안된 상위 디렉터리를
+다른 대상을 선택하는 전략은 그곳에서 이름 충돌을 처리합니다. OpenPlan는 전략을 호출하기 전에 제안된 상위 디렉터리를
 만듭니다. `list`는 전략이 소유한 디렉터리와 저장소 루트만 보고해야 합니다.
 
 ```ts
@@ -1261,7 +1261,7 @@ Promise 콜백은 `signal` 취소에 협조해야 합니다. Effect 콜백은 Ef
 
 ```ts
 const providers = await ctx.websearch.providers()
-const results = await ctx.websearch.query({ query: "OpenCode plugins", providerID: "internal" })
+const results = await ctx.websearch.query({ query: "OpenPlan plugins", providerID: "internal" })
 ```
 
 변환으로 제공자를 등록하고 기본 제공자를 선택합니다.
@@ -1328,13 +1328,13 @@ return () => controller.abort()
 스키마: [`V2EventEncoded`](/build/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<OpenPlanEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<OpenPlanEvent, { type: Type }>>
 }
 ```
 
@@ -1347,7 +1347,7 @@ const registration = await ctx.session.hook("context", () => {})
 await registration.dispose()
 ```
 
-여러 플러그인이 같은 훅을 등록할 수 있습니다. OpenCode는 플러그인 순서대로 실행하므로 뒤의 훅이 앞의 훅이 만든
+여러 플러그인이 같은 훅을 등록할 수 있습니다. OpenPlan는 플러그인 순서대로 실행하므로 뒤의 훅이 앞의 훅이 만든
 변경을 봅니다.
 
 ### 세션
@@ -1356,7 +1356,7 @@ await registration.dispose()
 
 #### 포크
 
-`fork` 훅은 OpenCode가 기록을 복사한 뒤, 포크 호출이 반환되기 전에 실행됩니다. `sessionID`는 새 세션을 식별합니다.
+`fork` 훅은 OpenPlan가 기록을 복사한 뒤, 포크 호출이 반환되기 전에 실행됩니다. `sessionID`는 새 세션을 식별합니다.
 
 ```ts
 await ctx.session.hook("fork", ({ sessionID }) => console.log(sessionID))
@@ -1394,7 +1394,7 @@ await ctx.session.hook("prompt", (event) => {
 - 훅은 모든 모델 호출 전이 아니라 접수 중에 한 번 실행됩니다.
 - 모델 확인이 접수 후에 이루어지므로 제공자 범위 지정은 사용할 수 없습니다.
 
-편집한 내용이 최종 사용자 입력으로 저장됩니다. 준비에 실패하거나 준비가 중단되면 OpenCode는 프롬프트를 접수하지
+편집한 내용이 최종 사용자 입력으로 저장됩니다. 준비에 실패하거나 준비가 중단되면 OpenPlan는 프롬프트를 접수하지
 않습니다.
 
 프롬프트 훅은 다시 실행되어도 문제가 없도록 작성하세요. 훅의 부수 효과가 정확히 한 번만 발생한다고 보장할 수 없습니다.
@@ -1409,7 +1409,7 @@ await ctx.session.hook("prompt", (event) => {
 자체 훅이 있으므로 플러그인이 에이전트 루프와 보조 요청을 다르게 처리할 수 있습니다.
 
 - `context`는 에이전트 루프에서 실행됩니다. 도구 호출 후 작업을 계속할 때도 실행됩니다.
-- `compaction`은 체크포인트 요약에 실행됩니다. `messages`는 요약할 대화 기록이며 OpenCode는 훅 실행 후 자체 요약
+- `compaction`은 체크포인트 요약에 실행됩니다. `messages`는 요약할 대화 기록이며 OpenPlan는 훅 실행 후 자체 요약
   프롬프트를 덧붙입니다. `result`를 설정하면 직접 압축을 기록하고 모델 호출을 건너뛰며, 완료된 압축 메시지와 같은
   필드를 받습니다.
 - `generate`는 일시적 `ctx.session.generate` 호출에 실행됩니다.
@@ -1434,7 +1434,7 @@ await ctx.session.hook("compaction", async (event) => {
 `context`, `compaction`, `generate` 훅의 메시지는 저장된 메시지의 `metadata`를 읽기 전용으로 담습니다(예: `prompt`
 훅이 설정한 값). 이는 모델로 전송되지 않습니다.
 
-OpenCode 지침을 담는 `system` 파트는 `metadata.experimental.instructions`에 각 소스를 `{ key, text }`로
+OpenPlan 지침을 담는 `system` 파트는 `metadata.experimental.instructions`에 각 소스를 `{ key, text }`로
 나열합니다(예: `core/date`, `core/environment`). 따라서 훅이 소스를 구분할 수 있습니다. 목록은 복사본이므로 파트의
 `text`를 편집해도 갱신되지 않습니다. 실험 기능이며 바뀔 수 있습니다.
 
@@ -1549,7 +1549,7 @@ await ctx.session.hook(
 `receive`는 드라이버에 전달하기 전에 각 인바운드 프레임에서 실행됩니다. 두 훅은 프레임을 문자열로 담고 훅이 반환할 때 `frame`에 든
 값을 보냅니다.
 
-OpenCode는 다시 쓴 프레임을 검증하지 않습니다. 드라이버는 제공자의 응답에서 상태를 추적하므로 프로토콜 의미를 바꾸는
+OpenPlan는 다시 쓴 프레임을 검증하지 않습니다. 드라이버는 제공자의 응답에서 상태를 추적하므로 프로토콜 의미를 바꾸는
 재작성은 HTTP 본문 재작성과 마찬가지로 플러그인의 책임입니다.
 
 ```ts
@@ -1572,8 +1572,8 @@ await ctx.session.hook("experimental.ws.receive", (event) => {
 
 #### 재시도 정책
 
-제공자 요청이 실패했을 때 재시도 여부를 바꾸거나 대기 시간을 밀리초 단위로 지정합니다. 이 훅은 OpenCode가 실패를
-분류하고 정책을 제안한 뒤, 재시도를 예약하기 전에 실행됩니다. OpenCode가 내부적으로 다음 시도를 실행하는 방식은
+제공자 요청이 실패했을 때 재시도 여부를 바꾸거나 대기 시간을 밀리초 단위로 지정합니다. 이 훅은 OpenPlan가 실패를
+분류하고 정책을 제안한 뒤, 재시도를 예약하기 전에 실행됩니다. OpenPlan가 내부적으로 다음 시도를 실행하는 방식은
 이 훅에서 제공하지 않습니다.
 
 ```ts
@@ -1590,7 +1590,7 @@ await ctx.session.hook("retry", (event) => {
 })
 ```
 
-재시도 훅은 종료되는 실패를 재시도 가능하게 만들거나 제안된 재시도를 거부해 OpenCode의 초기 `decision`을 바꿀 수
+재시도 훅은 종료되는 실패를 재시도 가능하게 만들거나 제안된 재시도를 거부해 OpenPlan의 초기 `decision`을 바꿀 수
 있습니다.
 
 재시도 결정은 다음 규칙을 따릅니다.
@@ -1604,7 +1604,7 @@ await ctx.session.hook("retry", (event) => {
 #### 세션 참조
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@openplan/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1813,7 +1813,7 @@ interface ToolHookContext {
 객체 하나를 기본 export하세요.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -1839,5 +1839,5 @@ export default {
 - 각 구현은 자체 API로 유지하세요. export를 공유한다고 V1 훅이 V2 훅으로 변환되지는 않습니다.
 - `Plugin.define(...)`을 내보내는 객체에 펼쳐 넣어 V2 정의를 `server()`와 별도로 타입 검사하게 하세요.
 
-V1 객체 형식은 OpenCode `1.18.29`에서 지원됩니다. 더 오래된 V1 릴리스는 함수 export를 기대할 수 있으므로, 지원하려는
+V1 객체 형식은 OpenPlan `1.18.29`에서 지원됩니다. 더 오래된 V1 릴리스는 함수 export를 기대할 수 있으므로, 지원하려는
 가장 오래된 V1 릴리스와 V2에서 설치된 패키지를 테스트하세요.

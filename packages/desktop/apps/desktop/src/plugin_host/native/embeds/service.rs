@@ -2,8 +2,8 @@
 
 use std::rc::Rc;
 
-use opencode_plugin_runtime::bindings::{Encoded, TypedCompleter, services::embeds as binding};
-use opencode_plugin_runtime::js::{
+use openplan_plugin_runtime::bindings::{Encoded, TypedCompleter, services::embeds as binding};
+use openplan_plugin_runtime::js::{
     Completer, Data, DirectArgs, HostCtx, JsResult, Key, Val, arg_i64, arg_opt_decode,
     async_method, val_to_data,
 };
@@ -56,7 +56,7 @@ impl binding::Service for EmbedsServiceHost {
         &self,
         _ctx: &mut HostCtx<'_>,
         id: String,
-    ) -> JsResult<Encoded<opencode_plugin_spec::EmbedState>> {
+    ) -> JsResult<Encoded<openplan_plugin_spec::EmbedState>> {
         cx::read(Dep::Embed(self.0.clone(), id.clone()));
         with_host("Embeds.State", |host| {
             let embeds = host.embeds();
@@ -124,7 +124,7 @@ impl binding::Service for EmbedsServiceHost {
         &self,
         ctx: &mut HostCtx<'_>,
         id: String,
-        done: TypedCompleter<Option<opencode_plugin_spec::ImageId>>,
+        done: TypedCompleter<Option<openplan_plugin_spec::ImageId>>,
     ) -> JsResult<()> {
         let (plugin_id, vm_id) = caller_identity(ctx)?;
         let done = done.into_raw();
@@ -163,7 +163,7 @@ fn build_message_signal(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>) -> JsResult<Val> {
 }
 
 fn create_async(ctx: &mut HostCtx<'_>, args: DirectArgs<'_>, done: Completer) -> JsResult<()> {
-    let opts: opencode_plugin_spec::EmbedCreateOptions =
+    let opts: openplan_plugin_spec::EmbedCreateOptions =
         arg_opt_decode(ctx, args, 0, "Embeds.CreateAsync")?;
     let (plugin_id, vm_id) = caller_identity(ctx)?;
     let req = match create::validate_request(opts) {

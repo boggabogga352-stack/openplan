@@ -1,26 +1,26 @@
 ---
 title: 配置
-description: "在 opencode.json 或 opencode.jsonc 中配置 OpenCode，了解配置文件的位置、优先级以及变量替换方式。"
+description: "在 openplan.json 或 openplan.jsonc 中配置 OpenPlan，了解配置文件的位置、优先级以及变量替换方式。"
 ---
 
-在项目中创建 `opencode.jsonc` 即可配置 OpenCode。先添加 schema 以便编辑器校验，然后只设置你需要的选项。
+在项目中创建 `openplan.jsonc` 即可配置 OpenPlan。先添加 schema 以便编辑器校验，然后只设置你需要的选项。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "anthropic/claude-sonnet-5-5",
 }
 ```
 
-你也可以直接让 OpenCode 帮你修改这个文件。
+你也可以直接让 OpenPlan 帮你修改这个文件。
 
 ## 格式
 
-OpenCode 支持 JSON 和 JSONC。如果需要注释或尾随逗号，请使用 JSONC。
+OpenPlan 支持 JSON 和 JSONC。如果需要注释或尾随逗号，请使用 JSONC。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   // Use this model by default.
   "model": "anthropic/claude-sonnet-5-5",
 }
@@ -32,25 +32,25 @@ OpenCode 支持 JSON 和 JSONC。如果需要注释或尾随逗号，请使用 J
 
 | 平台 | 目录 |
 | -------- | --------------------------------------- |
-| macOS    | `/Library/Application Support/opencode` |
-| Linux    | `/etc/opencode`                         |
-| Windows  | `%ProgramData%\opencode`                |
+| macOS    | `/Library/Application Support/openplan` |
+| Linux    | `/etc/openplan`                         |
+| Windows  | `%ProgramData%\openplan`                |
 
-系统目录的用法与全局目录相同。除了 `opencode.json(c)`，它还会为这台机器上的每个用户加载 `agents/`、`commands/`、`skills/` 和 `plugins/`：
+系统目录的用法与全局目录相同。除了 `openplan.json(c)`，它还会为这台机器上的每个用户加载 `agents/`、`commands/`、`skills/` 和 `plugins/`：
 
 ```text
-/etc/opencode/
-├── opencode.json
+/etc/openplan/
+├── openplan.json
 ├── agents/review.md
 ├── commands/release.md
 └── skills/deploy/SKILL.md
 ```
 
-在 macOS 上，OpenCode 还会读取 MDM 工具为 `ai.opencode.managed` 域部署的托管偏好设置。针对特定用户的配置描述文件会取代整机范围的配置描述文件：
+在 macOS 上，OpenPlan 还会读取 MDM 工具为 `ai.openplan.managed` 域部署的托管偏好设置。针对特定用户的配置描述文件会取代整机范围的配置描述文件：
 
 ```text
-/Library/Managed Preferences/<user>/ai.opencode.managed.plist
-/Library/Managed Preferences/ai.opencode.managed.plist
+/Library/Managed Preferences/<user>/ai.openplan.managed.plist
+/Library/Managed Preferences/ai.openplan.managed.plist
 ```
 
 托管设置的优先级最高，用户和项目都无法覆盖其中设定的值；托管偏好设置又会覆盖系统目录。不过，仅靠设置无法阻止用户添加提供商、MCP 服务器、agent 或插件。如需强制执行限制，请在托管配置中使用[策略](/policies#precedence)。
@@ -58,50 +58,50 @@ OpenCode 支持 JSON 和 JSONC。如果需要注释或尾随逗号，请使用 J
 对所有项目生效的用户设置放在全局配置中：
 
 ```text
-~/.config/opencode/opencode.json(c)
+~/.config/openplan/openplan.json(c)
 ```
 
 项目设置可以放在以下任一文件中：
 
 ```text
-/home/user/projects/my-app/opencode.json(c)
-/home/user/projects/my-app/.opencode/opencode.json(c)
+/home/user/projects/my-app/openplan.json(c)
+/home/user/projects/my-app/.openplan/openplan.json(c)
 ```
 
-OpenCode 会从当前目录一直向上查找到文件系统根目录。它先按从最远到最近的顺序合并各目录下直接放置的 `opencode.json(c)` 文件，再按同样的顺序合并 `.opencode` 目录中的文件。因此，任何一个找到的 `.opencode` 配置都会覆盖所有直接放置的配置。除非确实需要这种行为，否则请在整个目录树中只使用其中一种形式。
+OpenPlan 会从当前目录一直向上查找到文件系统根目录。它先按从最远到最近的顺序合并各目录下直接放置的 `openplan.json(c)` 文件，再按同样的顺序合并 `.openplan` 目录中的文件。因此，任何一个找到的 `.openplan` 配置都会覆盖所有直接放置的配置。除非确实需要这种行为，否则请在整个目录树中只使用其中一种形式。
 
-例如，在 `/home/user/projects/acme/packages/web` 中启动 OpenCode：
+例如，在 `/home/user/projects/acme/packages/web` 中启动 OpenPlan：
 
 ```text
-/etc/opencode/opencode.json
-~/.config/opencode/opencode.json
+/etc/openplan/openplan.json
+~/.config/openplan/openplan.json
 
 /home/user/projects/acme/
-├── opencode.json
+├── openplan.json
 └── packages/
     └── web/
-        ├── opencode.json
+        ├── openplan.json
         └── src/
 ```
 
-OpenCode 按优先级从低到高依次应用这些文件：
+OpenPlan 按优先级从低到高依次应用这些文件：
 
-1. `~/.config/opencode/opencode.json`
-2. `/home/user/projects/acme/opencode.json`
-3. `/home/user/projects/acme/packages/web/opencode.json`
-4. `/etc/opencode/opencode.json`
+1. `~/.config/openplan/openplan.json`
+2. `/home/user/projects/acme/openplan.json`
+3. `/home/user/projects/acme/packages/web/openplan.json`
+4. `/etc/openplan/openplan.json`
 
 子包配置会覆盖仓库配置中的同名设置，仓库配置又会覆盖全局配置，而系统配置会覆盖以上所有配置。互不冲突的设置都会保留。全局和项目文件中的[策略](/policies#precedence)则按相反的顺序求值，系统策略的优先级高于所有这些策略。
 
 ## Schema
 
-完整的 OpenCode 配置 schema 位于 [opencode.ai/config.json](https://opencode.ai/config.json)。
+完整的 OpenPlan 配置 schema 位于 [openplan.ai/config.json](https://openplan.ai/config.json)。
 
 在配置文件中添加 `$schema` 字段，即可在支持 JSON Schema 的编辑器中获得校验和自动补全：
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json"
+  "$schema": "https://openplan.ai/config.json"
 }
 ```
 
@@ -155,7 +155,7 @@ OpenCode 按优先级从低到高依次应用这些文件：
 
 ### 用户名
 
-设置用户名。OpenCode 接受此字段，但不会在对话中显示它。
+设置用户名。OpenPlan 接受此字段，但不会在对话中显示它。
 
 ```jsonc
 {
@@ -286,7 +286,7 @@ OpenCode 按优先级从低到高依次应用这些文件：
 
 ### 搜索
 
-选择 OpenCode 搜索网页的方式。使用 `"random"` 可自动选择一个可用的提供商。
+选择 OpenPlan 搜索网页的方式。使用 `"random"` 可自动选择一个可用的提供商。
 
 ```jsonc
 {
@@ -370,7 +370,7 @@ OpenCode 按优先级从低到高依次应用这些文件：
 
 ### 技能
 
-添加 OpenCode 查找 agent 技能时要搜索的目录或 URL。
+添加 OpenPlan 查找 agent 技能时要搜索的目录或 URL。
 
 ```jsonc
 {
@@ -378,7 +378,7 @@ OpenCode 按优先级从低到高依次应用这些文件：
 }
 ```
 
-关于技能的结构以及 `.opencode/skills/` 下的自动发现，请参阅[技能指南](/skills)。
+关于技能的结构以及 `.openplan/skills/` 下的自动发现，请参阅[技能指南](/skills)。
 
 ### 命令
 
@@ -399,7 +399,7 @@ OpenCode 按优先级从低到高依次应用这些文件：
 
 ### 指令
 
-声明额外的指令文件、glob 模式或 HTTP(S) URL。OpenCode 会把它们与发现的 `AGENTS.md` 文件一起加载。
+声明额外的指令文件、glob 模式或 HTTP(S) URL。OpenPlan 会把它们与发现的 `AGENTS.md` 文件一起加载。
 
 ```jsonc
 {
@@ -411,7 +411,7 @@ OpenCode 按优先级从低到高依次应用这些文件：
 
 ### 引用
 
-将本地目录或 Git 仓库以具名辅助上下文的形式提供给 OpenCode。
+将本地目录或 Git 仓库以具名辅助上下文的形式提供给 OpenPlan。
 
 ```jsonc
 {
@@ -432,7 +432,7 @@ OpenCode 按优先级从低到高依次应用这些文件：
 
 ### Worktree
 
-设置新建本地 worktree 的父目录。OpenCode 会在其后追加指定的或自动生成的 worktree 名称。
+设置新建本地 worktree 的父目录。OpenPlan 会在其后追加指定的或自动生成的 worktree 名称。
 
 ```jsonc
 {
@@ -465,7 +465,7 @@ Git 是内置的默认策略。注册了策略的[插件](/build/plugins/server#
 ```jsonc
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugins/local",
       "options": {
@@ -513,10 +513,10 @@ Git 是内置的默认策略。注册了策略的[插件](/build/plugins/server#
 
 使用 `{env:VARIABLE_NAME}` 替换环境变量：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "model": "{env:OPENCODE_MODEL}",
+  "$schema": "https://openplan.ai/config.json",
+  "model": "{env:OPENPLAN_MODEL}",
   "providers": {
     "anthropic": {
       "settings": {
@@ -533,9 +533,9 @@ Git 是内置的默认策略。注册了策略的[插件](/build/plugins/server#
 
 使用 `{file:path/to/file}` 替换文件内容：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": {
@@ -566,9 +566,9 @@ Git 是内置的默认策略。注册了策略的[插件](/build/plugins/server#
 
 所有实验性设置都位于 `experimental` 键下：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "todo": true,
     "subagent_depth": 2,
@@ -588,7 +588,7 @@ Git 是内置的默认策略。注册了策略的[插件](/build/plugins/server#
 
 ### 图片生成
 
-`image_generate` 设置 [`generate_image`](/tools#image-generate) 工具的默认模型，格式为 `providerID/modelID`，可以带 `#variant`。当该模型不可用或无法处理请求时，OpenCode 会自动选择另一个图片模型。
+`image_generate` 设置 [`generate_image`](/tools#image-generate) 工具的默认模型，格式为 `providerID/modelID`，可以带 `#variant`。当该模型不可用或无法处理请求时，OpenPlan 会自动选择另一个图片模型。
 
 ```jsonc
 {
@@ -602,7 +602,7 @@ Git 是内置的默认策略。注册了策略的[插件](/build/plugins/server#
 
 ### Location 空闲超时
 
-`location_idle_timeout` 控制一个项目 Location 在多久没有会话活动后，OpenCode 会卸载其服务。它接受 `"2 hours"` 这样的时长，默认为 `"60 minutes"`。运行中的会话和后台任务会让 Location 保持加载。设为 `false` 可永不卸载空闲 Location。项目配置可以覆盖全局值。
+`location_idle_timeout` 控制一个项目 Location 在多久没有会话活动后，OpenPlan 会卸载其服务。它接受 `"2 hours"` 这样的时长，默认为 `"60 minutes"`。运行中的会话和后台任务会让 Location 保持加载。设为 `false` 可永不卸载空闲 Location。项目配置可以覆盖全局值。
 
 ```jsonc
 {

@@ -1099,7 +1099,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
-name = "opencode-acp"
+name = "openplan-acp"
 version = "0.1.0"
 dependencies = [
  "base64",
@@ -1108,9 +1108,9 @@ dependencies = [
  "indexmap",
  "libc",
  "log",
- "opencode-api",
- "opencode-service",
- "opencode-util",
+ "openplan-api",
+ "openplan-service",
+ "openplan-util",
  "percent-encoding",
  "regex",
  "serde",
@@ -1121,7 +1121,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-api"
+name = "openplan-api"
 version = "0.1.0"
 dependencies = [
  "base64",
@@ -1131,8 +1131,8 @@ dependencies = [
  "indexmap",
  "log",
  "memchr",
- "opencode-api-types",
- "opencode-util",
+ "openplan-api-types",
+ "openplan-util",
  "percent-encoding",
  "rand",
  "reqwest",
@@ -1148,7 +1148,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-api-types"
+name = "openplan-api-types"
 version = "0.1.0"
 dependencies = [
  "bytes",
@@ -1160,7 +1160,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-cli"
+name = "openplan-cli"
 version = "0.1.0"
 dependencies = [
  "base64",
@@ -1169,18 +1169,18 @@ dependencies = [
  "indexmap",
  "libc",
  "log",
- "opencode-acp",
- "opencode-api",
- "opencode-latex",
- "opencode-local",
- "opencode-mermaid",
- "opencode-mini",
- "opencode-plugin",
- "opencode-service",
- "opencode-store",
- "opencode-tui",
- "opencode-tui-ui",
- "opencode-util",
+ "openplan-acp",
+ "openplan-api",
+ "openplan-latex",
+ "openplan-local",
+ "openplan-mermaid",
+ "openplan-mini",
+ "openplan-plugin",
+ "openplan-service",
+ "openplan-store",
+ "openplan-tui",
+ "openplan-tui-ui",
+ "openplan-util",
  "opentui",
  "regex",
  "reqwest",
@@ -1194,13 +1194,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-drive"
+name = "openplan-drive"
 version = "0.1.0"
 dependencies = [
  "base64",
  "log",
- "opencode-api-types",
- "opencode-util",
+ "openplan-api-types",
+ "openplan-util",
  "opentui",
  "serde",
  "serde_json",
@@ -1208,13 +1208,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-latex"
+name = "openplan-latex"
 version = "0.1.0"
 dependencies = [
- "opencode-parity",
- "opencode-plugin",
- "opencode-plugin-abi",
- "opencode-tui-ui",
+ "openplan-parity",
+ "openplan-plugin",
+ "openplan-plugin-abi",
+ "openplan-tui-ui",
  "opentui",
  "serde_json",
  "unicode-segmentation",
@@ -1222,15 +1222,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-local"
+name = "openplan-local"
 version = "0.1.0"
 dependencies = [
  "base64",
  "indexmap",
  "log",
  "notify",
- "opencode-api-types",
- "opencode-util",
+ "openplan-api-types",
+ "openplan-util",
  "rand",
  "rustix",
  "serde",
@@ -1240,14 +1240,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-mermaid"
+name = "openplan-mermaid"
 version = "0.1.0"
 dependencies = [
  "indexmap",
- "opencode-parity",
- "opencode-plugin",
- "opencode-plugin-abi",
- "opencode-tui-ui",
+ "openplan-parity",
+ "openplan-plugin",
+ "openplan-plugin-abi",
+ "openplan-tui-ui",
  "opentui",
  "regex",
  "serde_json",
@@ -1255,18 +1255,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-mini"
+name = "openplan-mini"
 version = "0.1.0"
 dependencies = [
  "futures-util",
  "indexmap",
  "libc",
  "log",
- "opencode-api",
- "opencode-local",
- "opencode-store",
- "opencode-tui-ui",
- "opencode-util",
+ "openplan-api",
+ "openplan-local",
+ "openplan-store",
+ "openplan-tui-ui",
+ "openplan-util",
  "opentui",
  "rustix",
  "serde",
@@ -1276,7 +1276,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-parity"
+name = "openplan-parity"
 version = "0.1.0"
 dependencies = [
  "opentui",
@@ -1286,15 +1286,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-plugin"
+name = "openplan-plugin"
 version = "0.1.0"
 dependencies = [
  "libc",
  "log",
- "opencode-api-types",
- "opencode-plugin-abi",
- "opencode-tui-ui",
- "opencode-util",
+ "openplan-api-types",
+ "openplan-plugin-abi",
+ "openplan-tui-ui",
+ "openplan-util",
  "opentui",
  "oxc_allocator",
  "oxc_ast",
@@ -1313,25 +1313,25 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-plugin-abi"
+name = "openplan-plugin-abi"
 version = "0.1.0"
 dependencies = [
- "opencode-api-types",
+ "openplan-api-types",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "opencode-service"
+name = "openplan-service"
 version = "0.1.0"
 dependencies = [
  "base64",
  "bytes",
  "futures-util",
  "log",
- "opencode-api",
- "opencode-local",
- "opencode-util",
+ "openplan-api",
+ "openplan-local",
+ "openplan-util",
  "rand",
  "reqwest",
  "rustix",
@@ -1342,17 +1342,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-store"
+name = "openplan-store"
 version = "0.1.0"
 dependencies = [
  "bytes",
  "futures-util",
  "indexmap",
  "log",
- "opencode-api",
- "opencode-local",
- "opencode-service",
- "opencode-util",
+ "openplan-api",
+ "openplan-local",
+ "openplan-service",
+ "openplan-util",
  "serde",
  "serde_json",
  "tokio",
@@ -1360,7 +1360,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-tui"
+name = "openplan-tui"
 version = "0.1.0"
 dependencies = [
  "base64",
@@ -1369,17 +1369,17 @@ dependencies = [
  "indexmap",
  "libc",
  "log",
- "opencode-api",
- "opencode-drive",
- "opencode-latex",
- "opencode-local",
- "opencode-mermaid",
- "opencode-parity",
- "opencode-plugin",
- "opencode-plugin-abi",
- "opencode-store",
- "opencode-tui-ui",
- "opencode-util",
+ "openplan-api",
+ "openplan-drive",
+ "openplan-latex",
+ "openplan-local",
+ "openplan-mermaid",
+ "openplan-parity",
+ "openplan-plugin",
+ "openplan-plugin-abi",
+ "openplan-store",
+ "openplan-tui-ui",
+ "openplan-util",
  "opentui",
  "rand",
  "regex",
@@ -1394,15 +1394,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-tui-ui"
+name = "openplan-tui-ui"
 version = "0.1.0"
 dependencies = [
  "base64",
  "indexmap",
  "log",
- "opencode-api-types",
- "opencode-parity",
- "opencode-util",
+ "openplan-api-types",
+ "openplan-parity",
+ "openplan-util",
  "opentui",
  "regex",
  "serde",
@@ -1447,7 +1447,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-util"
+name = "openplan-util"
 version = "0.1.0"
 dependencies = [
  "libc",

@@ -1,4 +1,4 @@
-// Writes the third-party notices a release archive of opencode-native carries:
+// Writes the third-party notices a release archive of openplan-native carries:
 //   THIRD-PARTY-NOTICES.txt   the licence texts of the crates linked into the binary for one target, and of the
 //                             highlight queries compiled into it, each text once with what it covers
 //   RUST-LIBRARY-NOTICES.html the Rust standard library's, as the toolchain ships them
@@ -53,7 +53,7 @@ const packages = new Map(
   ]),
 )
 const linked = new Set(
-  cargo("tree", "--locked", "-p", "opencode-cli", "-e", "normal", "--target", target, "--prefix", "none", "-f", "{p}")
+  cargo("tree", "--locked", "-p", "openplan-cli", "-e", "normal", "--target", target, "--prefix", "none", "-f", "{p}")
     .trim()
     .split("\n")
     .map((line) => line.split(" (")[0]),
@@ -89,7 +89,7 @@ const sections = [...covers].map(([text, users]) => `${[...users].sort().join("\
 await Bun.write(
   path.join(directory, "THIRD-PARTY-NOTICES.txt"),
   [
-    `Third-party notices for opencode-native (${target})\n\nEach section names what it covers, then gives the licence text. OpenTUI's native library has its own in licenses/,\nand the Rust standard library in RUST-LIBRARY-NOTICES.html.\n`,
+    `Third-party notices for openplan-native (${target})\n\nEach section names what it covers, then gives the licence text. OpenTUI's native library has its own in licenses/,\nand the Rust standard library in RUST-LIBRARY-NOTICES.html.\n`,
     ...sections,
   ].join(`\n${"=".repeat(80)}\n`),
 )

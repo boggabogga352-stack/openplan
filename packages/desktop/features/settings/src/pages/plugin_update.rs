@@ -1,13 +1,13 @@
 //! Explicit state machine for checking and installing server plugin package updates in
 //! Settings › Extensions (`packages/app/src/settings/providers/plugin-update-machine.ts`,
-//! `anomalyco/opencode#64511`, `#64525`, `#64527`).
+//! `anomalyco/openplan#64511`, `#64525`, `#64527`).
 //!
 //! - `findings` holds what checks and updates learned per package target. Because the server
 //!   reloads plugins asynchronously after check/update returns, an intermediate `GET /api/plugin`
 //!   can still report old `outdated` flags; each finding stays until a settled list read agrees
 //!   with it (`#64525`).
 //! - Never reads the removed `ready` flag (`#64527`).
-//! - Older OpenCode servers (`v2.2.6`, `v2.3.0`) returning `404`/`405`/`501` transition cleanly
+//! - Older OpenPlan servers (`v2.2.6`, `v2.3.0`) returning `404`/`405`/`501` transition cleanly
 //!   to [`State::Unsupported`] with zero error toasts, hiding update controls quietly until the
 //!   selected server changes or reconnects.
 //! - Nothing ever checks or installs without an explicit user click (`Event::CheckRequested` /
@@ -15,7 +15,7 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::model::PluginInfo;
+use openplan_kit::model::PluginInfo;
 
 /// One package update in flight; `id` distinguishes it from updates on earlier servers.
 #[derive(Clone, Debug, PartialEq, Eq)]

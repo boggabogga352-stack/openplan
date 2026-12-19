@@ -4,19 +4,19 @@ use std::borrow::Cow;
 use std::collections::HashSet;
 use std::path::PathBuf;
 
-use opencode_api::client::Client;
-use opencode_api::generated::{
+use openplan_api::client::Client;
+use openplan_api::generated::{
     LocationPublicInfo, Project, SessionGetInput, SessionInfo, SessionListInput, SessionListInputOrder,
     SessionRemoveInput,
 };
-use opencode_local::cli_config::TabsScope;
-use opencode_store::state::State as Store;
-use opencode_store::{Location, SessionStatus};
-use opencode_tui_ui::dialog::DIALOG_LIST_INSET;
-use opencode_tui_ui::motion::Spinner;
-use opencode_tui_ui::path::{Flavor, relative};
-use opencode_tui_ui::select::{FooterHint, Gutter, Select, SelectAction};
-use opencode_util::time::{self, Zone};
+use openplan_local::cli_config::TabsScope;
+use openplan_store::state::State as Store;
+use openplan_store::{Location, SessionStatus};
+use openplan_tui_ui::dialog::DIALOG_LIST_INSET;
+use openplan_tui_ui::motion::Spinner;
+use openplan_tui_ui::path::{Flavor, relative};
+use openplan_tui_ui::select::{FooterHint, Gutter, Select, SelectAction};
+use openplan_util::time::{self, Zone};
 
 use crate::prelude::*;
 
@@ -521,7 +521,7 @@ impl List {
 }
 
 pub fn dialog_theme(tui: &Tui) -> Theme {
-    tui.page().surface(opencode_tui_ui::theme::Surface::Dialog)
+    tui.page().surface(openplan_tui_ui::theme::Surface::Dialog)
 }
 
 fn local_sessions(
@@ -716,7 +716,7 @@ fn resolve_up(flavor: Flavor, directory: &str, ups: usize) -> String {
 pub mod pins {
     use std::sync::OnceLock;
 
-    use opencode_local::serial::Serial;
+    use openplan_local::serial::Serial;
 
     use super::*;
 
@@ -732,7 +732,7 @@ pub mod pins {
                 .entry(key.clone())
                 .or_insert_with(|| {
                     key.as_deref()
-                        .map(opencode_local::pins::load)
+                        .map(openplan_local::pins::load)
                         .unwrap_or_default()
                         .into_iter()
                         .map(SessionID)
@@ -775,7 +775,7 @@ pub mod pins {
         let id = id.0.clone();
         static WRITER: OnceLock<Serial> = OnceLock::new();
         WRITER.get_or_init(|| Serial::new("session.json")).run(move || {
-            if let Err(error) = opencode_local::pins::set(&state, &id, pinned) {
+            if let Err(error) = openplan_local::pins::set(&state, &id, pinned) {
                 log::warn!("failed to save session.json: {error}");
             }
         });

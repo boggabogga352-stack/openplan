@@ -1,6 +1,6 @@
 ---
 title: "Scorciatoie da tastiera"
-description: "Personalizza le scorciatoie della CLI di OpenCode in cli.json e consulta l'ID e il binding predefinito di ogni comando."
+description: "Personalizza le scorciatoie della CLI di OpenPlan in cli.json e consulta l'ID e il binding predefinito di ogni comando."
 ---
 
 Personalizza i binding in `cli.json`:
@@ -95,14 +95,14 @@ Gli ID comando sconosciuti vengono ignorati.
 | `command.palette.show`     | `ctrl+p`                  | Elenca i comandi disponibili        |
 | `help.show`                | `none`                    | Apre il dialogo di aiuto            |
 | `docs.open`                | `none`                    | Apre la documentazione              |
-| `opencode.settings`        | `none`                    | Apre le impostazioni                |
+| `openplan.settings`        | `none`                    | Apre le impostazioni                |
 | `server.pair`              | `none`                    | Abbina un dispositivo               |
 | `service.restart`          | `none`                    | Riavvia il servizio                 |
 | `location.reload`          | `none`                    | Ricarica la configurazione          |
 
 ## Mini
 
-Il comando `app.clear` funziona solo in [`opencode mini`](/cli). Premi `ctrl+l` per pulire la schermata visibile e ridisegnare il prompt. Il terminale conserva la cronologia.
+Il comando `app.clear` funziona solo in [`openplan mini`](/cli). Premi `ctrl+l` per pulire la schermata visibile e ridisegnare il prompt. Il terminale conserva la cronologia.
 
 ```json title="cli.json"
 {
@@ -171,8 +171,8 @@ Le voci di configurazione ritirate `diff.toggle`, `diff.expand`, `diff.expand_al
 | `terminal.toggle`          | `<leader>t`     | Attiva/disattiva il pannello del terminale |
 | `terminal.close`           | `<leader>up`    | Chiude il pannello del terminale         |
 | `session.toggle.scrollbar` | `none`          | Attiva/disattiva la barra di scorrimento della sessione |
-| `opencode.status`          | `<leader>s`     | Mostra lo stato                          |
-| `opencode.debug`           | `none`          | Mostra le informazioni di debug          |
+| `openplan.status`          | `<leader>s`     | Mostra lo stato                          |
+| `openplan.debug`           | `none`          | Mostra le informazioni di debug          |
 
 ## Sessioni
 

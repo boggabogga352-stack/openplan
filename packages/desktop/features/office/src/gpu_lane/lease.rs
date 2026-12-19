@@ -79,7 +79,7 @@ fn step_lease(state: &mut LeaseState, event: LeaseEvent, release_fence_value: u6
 
 /// RAII lease for one accepted cross-process GPU frame.
 ///
-/// Guarantees a slot credit is ALWAYS returned to `opencode-office-engine` even if the page is
+/// Guarantees a slot credit is ALWAYS returned to `openplan-office-engine` even if the page is
 /// scrolled off, evicted, superseded by a newer ticket, or its document is closed before
 /// `OfficeCompositor::prepare` imports it. On macOS, where `IOSurface` is sampled in place,
 /// `mark_completed` fires from `PixelBuffer::on_release` strictly after every host handle and

@@ -1,27 +1,27 @@
 import { describe, expect } from "bun:test"
-import { Agent } from "@opencode/core/agent"
-import { CodeModeApi } from "@opencode/core/codemode/api"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Environment } from "@opencode/core/environment/index"
-import { FileMutation } from "@opencode/core/file-mutation"
-import { FileWrite } from "@opencode/core/file-write"
-import { Flag } from "@opencode/core/flag"
-import { Formatter } from "@opencode/core/formatter"
-import { InstructionBuiltIns } from "@opencode/core/instructions/builtins"
-import { InstructionDiscovery } from "@opencode/core/instruction-discovery"
-import { Instructions } from "@opencode/core/instructions/index"
-import { Location } from "@opencode/core/location"
-import { Mcp } from "@opencode/core/mcp/index"
-import { Model } from "@opencode/core/model"
-import { Project } from "@opencode/core/project"
-import { Provider } from "@opencode/core/provider"
-import { ReferenceInstructions } from "@opencode/core/reference/instructions"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Session } from "@opencode/core/session"
-import { SessionContext } from "@opencode/core/session/context"
-import { SkillInstructions } from "@opencode/core/skill/instructions"
-import { Workspace } from "@opencode/core/workspace"
-import { LayerNode } from "@opencode/util/effect/layer-node"
+import { Agent } from "@openplan/core/agent"
+import { CodeModeApi } from "@openplan/core/codemode/api"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { Environment } from "@openplan/core/environment/index"
+import { FileMutation } from "@openplan/core/file-mutation"
+import { FileWrite } from "@openplan/core/file-write"
+import { Flag } from "@openplan/core/flag"
+import { Formatter } from "@openplan/core/formatter"
+import { InstructionBuiltIns } from "@openplan/core/instructions/builtins"
+import { InstructionDiscovery } from "@openplan/core/instruction-discovery"
+import { Instructions } from "@openplan/core/instructions/index"
+import { Location } from "@openplan/core/location"
+import { Mcp } from "@openplan/core/mcp/index"
+import { Model } from "@openplan/core/model"
+import { Project } from "@openplan/core/project"
+import { Provider } from "@openplan/core/provider"
+import { ReferenceInstructions } from "@openplan/core/reference/instructions"
+import { AbsolutePath } from "@openplan/core/schema"
+import { Session } from "@openplan/core/session"
+import { SessionContext } from "@openplan/core/session/context"
+import { SkillInstructions } from "@openplan/core/skill/instructions"
+import { Workspace } from "@openplan/core/workspace"
+import { LayerNode } from "@openplan/util/effect/layer-node"
 import { Effect, Layer } from "effect"
 import { testEffect } from "./lib/effect"
 import { toolIdentity } from "./lib/tool"
@@ -104,17 +104,17 @@ const localRef = Location.Ref.make({ directory: AbsolutePath.make("/project") })
 const sandboxRef = Location.Ref.make({ directory, workspaceID })
 
 describe("SessionContext Code Mode API", () => {
-  local.effect("reaches the server's API through opencode:// fetch on the local environment", () =>
+  local.effect("reaches the server's API through openplan:// fetch on the local environment", () =>
     Effect.gen(function* () {
-      expect(yield* run(localRef, 'return await (await fetch("opencode:///api/info")).text()')).toBe("api-ok")
+      expect(yield* run(localRef, 'return await (await fetch("openplan:///api/info")).text()')).toBe("api-ok")
     }),
   )
 
   sandbox.effect("makes CodeModeApi unavailable in a wrk_ workspace environment", () =>
     Effect.gen(function* () {
       expect(
-        yield* run(sandboxRef, 'try { await fetch("opencode:///api/info") } catch (error) { return error.message }'),
-      ).toContain("opencode:// URLs are unavailable in this environment.")
+        yield* run(sandboxRef, 'try { await fetch("openplan:///api/info") } catch (error) { return error.message }'),
+      ).toContain("openplan:// URLs are unavailable in this environment.")
     }),
   )
 })

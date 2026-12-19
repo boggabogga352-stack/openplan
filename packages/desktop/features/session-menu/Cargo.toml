@@ -1,17 +1,17 @@
 [package]
-name = "opencode-feature-session-menu"
+name = "openplan-feature-session-menu"
 version = "0.0.1"
-description = "Session right-click context menus, inline and dialog rename, undoable delete, export, and per-session read/mute/hide preferences for OpenCode (Rune)"
+description = "Session right-click context menus, inline and dialog rename, undoable delete, export, and per-session read/mute/hide preferences for OpenPlan (Rune)"
 edition = "2024"
 license.workspace = true
 publish = false
 
 [dependencies]
-opencode-i18n = { path = "../../crates/opencode-i18n" }
-opencode-kernel = { path = "../../crates/opencode-kernel" }
-opencode-kit = { path = "../../crates/opencode-kit" }
-opencode-runtime = { path = "../../crates/opencode-runtime" }
-opencode-ui = { path = "../../crates/opencode-ui" }
+openplan-i18n = { path = "../../crates/openplan-i18n" }
+openplan-kernel = { path = "../../crates/openplan-kernel" }
+openplan-kit = { path = "../../crates/openplan-kit" }
+openplan-runtime = { path = "../../crates/openplan-runtime" }
+openplan-ui = { path = "../../crates/openplan-ui" }
 rune.workspace = true
 rune-kit.workspace = true
 serde_json.workspace = true

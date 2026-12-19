@@ -1,6 +1,6 @@
 import { Effect, Stream } from "effect"
-import { AI, ai } from "@opencode/ai/effect"
-import { openai } from "@opencode/ai/providers"
+import { AI, ai } from "@openplan/ai/effect"
+import { openai } from "@openplan/ai/providers"
 
 // #region raw-events
 export const program = ai.stream({ model: openai().model("gpt-4.1-mini"), prompt: "Say hi.", includeRaw: true }).pipe(

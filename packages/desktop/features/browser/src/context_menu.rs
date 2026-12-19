@@ -6,8 +6,8 @@ use browser_pane::{
     ContextMenuCommand, DownloadSaveRequest, ExtensionMenuItem, ExtensionMenuItemKind,
     PageContextMenu, PageDiagnostic,
 };
-use opencode_i18n::t;
-use opencode_ui::popup::{Item, Menu};
+use openplan_i18n::t;
+use openplan_ui::popup::{Item, Menu};
 use rune::{FileDialogOptions, Tx};
 
 use super::host::BrowserSurfaceHost;

@@ -18,7 +18,7 @@ async fn initialize_advertises_capabilities_and_offers_terminal_auth_only_when_a
 
     let plain = acp.initialize(json!({ "_meta": {} })).await;
     let terminal =
-        acp.initialize(json!({ "_meta": { "terminal-auth": true, "opencode/child-session-updates": true } })).await;
+        acp.initialize(json!({ "_meta": { "terminal-auth": true, "openplan/child-session-updates": true } })).await;
     let standard = acp
         .request("initialize", json!({ "protocolVersion": 1, "clientCapabilities": { "auth": { "terminal": true } } }))
         .await
@@ -33,31 +33,31 @@ async fn initialize_advertises_capabilities_and_offers_terminal_auth_only_when_a
                 "mcpCapabilities": { "http": true, "sse": false },
                 "promptCapabilities": { "embeddedContext": true, "image": true },
                 "sessionCapabilities": { "additionalDirectories": {}, "close": {}, "delete": {}, "fork": {}, "list": {}, "resume": {} },
-                "_meta": { "opencode/child-session-updates": true },
+                "_meta": { "openplan/child-session-updates": true },
             },
-            "agentInfo": { "name": "OpenCode" },
+            "agentInfo": { "name": "OpenPlan" },
             "_meta": { "steering": { "supported": true } },
         }),
     );
     assert_eq!(
         plain["authMethods"],
-        json!([{ "id": "opencode-login", "name": "Login with opencode", "description": "Run `opencode auth login` in the terminal" }])
+        json!([{ "id": "openplan-login", "name": "Login with openplan", "description": "Run `openplan auth login` in the terminal" }])
     );
     assert_eq!(
         terminal["authMethods"][0]["_meta"],
-        json!({ "terminal-auth": { "command": "opencode", "args": ["auth", "login"], "label": "OpenCode Login" } })
+        json!({ "terminal-auth": { "command": "openplan", "args": ["auth", "login"], "label": "OpenPlan Login" } })
     );
     assert_eq!(
         standard["authMethods"],
         json!([{
-            "id": "opencode-login",
-            "name": "Login with opencode",
-            "description": "Run `opencode auth login` in the terminal",
+            "id": "openplan-login",
+            "name": "Login with openplan",
+            "description": "Run `openplan auth login` in the terminal",
             "type": "terminal",
             "args": ["--login"],
         }])
     );
-    assert_eq!(acp.request("authenticate", json!({ "methodId": "opencode-login" })).await.unwrap(), json!({}));
+    assert_eq!(acp.request("authenticate", json!({ "methodId": "openplan-login" })).await.unwrap(), json!({}));
     assert_matches(
         &error(acp.request("authenticate", json!({ "methodId": "missing" })).await),
         &json!({ "code": -32602, "data": { "methodId": "missing" } }),
@@ -370,7 +370,7 @@ async fn links_subagent_sessions_to_their_parent_in_session_list() {
             (
                 "ses_child",
                 Some(
-                    &json!({ "opencode/child-session": { "id": "ses_child", "parentID": "ses_root", "title": "Session ses_child" } })
+                    &json!({ "openplan/child-session": { "id": "ses_child", "parentID": "ses_root", "title": "Session ses_child" } })
                 ),
             ),
         ]

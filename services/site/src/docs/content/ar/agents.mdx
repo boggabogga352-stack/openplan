@@ -5,7 +5,7 @@ description: "عرّف وكلاء يمكن إعادة استخدامهم في Ma
 
 أنشئ ملف Markdown لإضافة وكيل يمكن إعادة استخدامه. يضيف هذا المثال وكيل مراجعة لا يملك إلا إذن القراءة، ويمكن للوكيل الرئيسي تشغيله لمراجعة الكود:
 
-```md title=".opencode/agents/reviewer.md"
+```md title=".openplan/agents/reviewer.md"
 ---
 description: Reviews changes for correctness and regressions
 mode: subagent
@@ -35,14 +35,14 @@ Use the reviewer subagent to review my current changes.
 احفظ وكلاء Markdown عامًا لكل المشاريع أو داخل مشروع:
 
 ```text
-~/.config/opencode/agents/<name>.md
-.opencode/agents/<name>.md
+~/.config/openplan/agents/<name>.md
+.openplan/agents/<name>.md
 ```
 
-يبحث OpenCode عن مجلدات `.opencode` الخاصة بالمشروع بدءًا من المجلد الحالي وحتى جذر نظام الملفات. ويصبح المسار المتداخل جزءًا من معرّف الوكيل:
+يبحث OpenPlan عن مجلدات `.openplan` الخاصة بالمشروع بدءًا من المجلد الحالي وحتى جذر نظام الملفات. ويصبح المسار المتداخل جزءًا من معرّف الوكيل:
 
 ```text
-.opencode/agents/team/reviewer.md  →  team/reviewer
+.openplan/agents/team/reviewer.md  →  team/reviewer
 ```
 
 ## الصيغ
@@ -51,7 +51,7 @@ Use the reviewer subagent to review my current changes.
 
 يقبل الجزء العلوي الحقول نفسها التي يقبلها إدخال `agents` في الإعدادات. ويصبح متن Markdown مطالبة `system` للوكيل:
 
-```md title=".opencode/agents/explainer.md"
+```md title=".openplan/agents/explainer.md"
 ---
 description: Explains code without changing it
 mode: subagent
@@ -64,11 +64,11 @@ Explain the relevant code with short examples. Do not edit files.
 
 ### JSONC
 
-عرّف الوكلاء تحت `agents` في أي [ملف إعدادات لـ OpenCode](/config):
+عرّف الوكلاء تحت `agents` في أي [ملف إعدادات لـ OpenPlan](/config):
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "reviewer": {
       "description": "Reviews current changes",
@@ -86,9 +86,9 @@ Explain the relevant code with short examples. Do not edit files.
 
 اضبط الوكيل الرئيسي المستخدم عندما لا تكون الجلسة قد اختارت وكيلًا:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "default_agent": "writer",
   "agents": {
     "writer": { "mode": "primary" },
@@ -96,7 +96,7 @@ Explain the relevant code with short examples. Do not edit files.
 }
 ```
 
-يجب أن يكون الوكيل الافتراضي المختار موجودًا وظاهرًا، وأن يدعم العمل وكيلًا رئيسيًا. وإلا استخدم OpenCode الوكيل `build`، وإن لم يتوفر فأول
+يجب أن يكون الوكيل الافتراضي المختار موجودًا وظاهرًا، وأن يدعم العمل وكيلًا رئيسيًا. وإلا استخدم OpenPlan الوكيل `build`، وإن لم يتوفر فأول
 وكيل ظاهر يمكنه العمل وكيلًا رئيسيًا. لا يؤدي تغيير هذا الإعداد إلى استبدال الوكيل المحفوظ في جلسة قائمة.
 
 ## الأوضاع
@@ -137,12 +137,12 @@ Explain the relevant code with short examples. Do not edit files.
 
 ## الوكلاء المدمجون
 
-يتضمن OpenCode هؤلاء الوكلاء المرئيين:
+يتضمن OpenPlan هؤلاء الوكلاء المرئيين:
 
 | الوكيل | الوضع | الغرض |
 | --- | --- | --- |
 | **Build** (`build`) | `primary` | وكيل البرمجة الافتراضي. الأدوات والوصول خارج مساحة العمل مسموحان افتراضيًا؛ وقراءة ملفات البيئة الحساسة تطلب موافقة. |
-| **Plan** (`plan`) | `primary` | يستكشف ويخطط دون تحرير ملفات المشروع العادية. وقد يكتب ملفات خطة OpenCode عند الطلب، وتبقى أوامر shell خاضعة للأذونات. |
+| **Plan** (`plan`) | `primary` | يستكشف ويخطط دون تحرير ملفات المشروع العادية. وقد يكتب ملفات خطة OpenPlan عند الطلب، وتبقى أوامر shell خاضعة للأذونات. |
 | **General** (`general`) | `subagent` | يتولى البحث والعمل متعدد الخطوات بوصول واسع إلى الأدوات، لكنه لا يستطيع تشغيل مزيد من الوكلاء الفرعيين. |
 | **Explore** (`explore`) | `subagent` | يبحث ويقرأ الكود أو مصادر الويب دون تحرير ملفات. |
 
@@ -187,7 +187,7 @@ Explain the relevant code with short examples. Do not edit files.
 
 ### الوصف
 
-يوضّح `description` غرض الوكيل. أضفه إلى الوكلاء الفرعيين لأن OpenCode يعرضه للنموذج الذي يختار الوكيل المطلوب تشغيله:
+يوضّح `description` غرض الوكيل. أضفه إلى الوكلاء الفرعيين لأن OpenPlan يعرضه للنموذج الذي يختار الوكيل المطلوب تشغيله:
 
 ```yaml
 description: Reviews database migrations for safety
@@ -276,7 +276,7 @@ model: anthropic/claude-sonnet-5-5#high
 | `webfetch` و`websearch` | أدوات الويب |
 | `skill` | تحميل المهارات |
 
-ولموارد `read` و`edit` و`external_directory`، يوسّع OpenCode `~` و`$HOME`:
+ولموارد `read` و`edit` و`external_directory`، يوسّع OpenPlan `~` و`$HOME`:
 
 ```jsonc
 { "action": "read", "resource": "~/notes/**", "effect": "allow" }
@@ -292,7 +292,7 @@ model: anthropic/claude-sonnet-5-5#high
 steps: 8
 ```
 
-وفي الخطوة الأخيرة، يزيل OpenCode الأدوات ويطلب من النموذج التلخيص نصيًا. ويعيد إدخال المستخدم الجديد ضبط الحد.
+وفي الخطوة الأخيرة، يزيل OpenPlan الأدوات ويطلب من النموذج التلخيص نصيًا. ويعيد إدخال المستخدم الجديد ضبط الحد.
 
 ### الإخفاء
 

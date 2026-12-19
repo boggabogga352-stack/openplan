@@ -100,8 +100,8 @@ const source = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Model budget reached · this model is paused until it resets",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Use a free model",
   "ui.sessionTurn.budgetLimit.switchModel": "Switch model",
-  "ui.sessionTurn.goLimit.title": "You've reached your OpenCode Go usage limit.",
-  "ui.sessionTurn.goLimit.lineReset": "You've reached your OpenCode Go usage limit. It resets at {{time}}.",
+  "ui.sessionTurn.goLimit.title": "You've reached your OpenPlan Go usage limit.",
+  "ui.sessionTurn.goLimit.lineReset": "You've reached your OpenPlan Go usage limit. It resets at {{time}}.",
   "ui.sessionTurn.goLimit.titleWindow": "You've reached your {{product}} {{window}} limit.",
   "ui.sessionTurn.goLimit.lineWindowReset": "You've reached your {{product}} {{window}} limit. It resets at {{time}}.",
   "ui.sessionTurn.goLimit.window.fiveHour": "5-hour",
@@ -118,7 +118,7 @@ const source = {
   "ui.sessionTurn.goAccess.paused": "{{product}} is paused until {{date}}.",
   "ui.sessionTurn.goAccess.pausedUndated": "{{product}} is paused.",
   "ui.sessionTurn.goAction.addBalance": "Add balance",
-  "ui.sessionTurn.goBalance.goTitle": "OpenCode Go limit used up.",
+  "ui.sessionTurn.goBalance.goTitle": "OpenPlan Go limit used up.",
   "ui.sessionTurn.goBalance.empty": "Your balance has run out.",
   "ui.sessionTurn.goBalance.title": "Your balance is empty.",
   "ui.sessionTurn.goBalance.ownerOrAdmin": "An owner or admin can add balance.",
@@ -127,7 +127,7 @@ const source = {
 
   "dialog.usageExceeded.freeTier.title": "Free limit reached",
   "dialog.usageExceeded.freeTier.description":
-    "Subscribe to OpenCode Go for reliable access to the best open-source models for $10/month.",
+    "Subscribe to OpenPlan Go for reliable access to the best open-source models for $10/month.",
   "dialog.usageExceeded.freeTier.reset": "Your free messages reset at {{time}}.",
   "dialog.usageExceeded.freeTier.actionLabel": "Subscribe",
 
@@ -464,7 +464,7 @@ const source = {
   "ui.secret.scope.project": "Project",
   "ui.secret.card.global": "Secret · Global",
   "ui.secret.card.project": "Secret · Project",
-  "ui.secret.card.tooltip": "Saved to OpenCode Secrets; removing this chip only detaches it from this message.",
+  "ui.secret.card.tooltip": "Saved to OpenPlan Secrets; removing this chip only detaches it from this message.",
   "ui.secret.status.saved": "Saved · Write-only",
   "ui.secret.status.alreadySet": "Already set · Write-only",
   "ui.secret.status.declined": "Declined",

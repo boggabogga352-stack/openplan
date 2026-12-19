@@ -10,7 +10,7 @@ description: "プラグインのカスタムメソッドとイベントを、他
 `Rpc.define` を使って、RPC のメソッド、エラー、イベントを列挙します。
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@openplan/plugin/rpc"
 
 export const Acme = Rpc.define({
   id: "acme",
@@ -109,7 +109,7 @@ errors: {
 }
 ```
 
-`rpc.` で始まるエラー名は OpenCode が予約しています。
+`rpc.` で始まるエラー名は OpenPlan が予約しています。
 
 ### イベント
 
@@ -132,7 +132,7 @@ events: {
 `setup` の中で実装を登録します。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { Acme } from "./rpc.js"
 
 export default Plugin.define({
@@ -167,13 +167,13 @@ RPC を登録すると、HTTP 経由または別のプラグインから呼び�
 
 ### HTTP
 
-OpenCode クライアントを作成し、`client.rpc` でその RPC のサブクライアントを作成します。
+OpenPlan クライアントを作成し、`client.rpc` でその RPC のサブクライアントを作成します。
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -183,11 +183,11 @@ const result = await acme.search({ query: "hello" })
 
 ### プラグイン
 
-プラグインはすでに OpenCode クライアントを持っています。たとえば、TUI プラグインは `context.client` から同じ RPC サブクライアントを作成できます。
+プラグインはすでに OpenPlan クライアントを持っています。たとえば、TUI プラグインは `context.client` から同じ RPC サブクライアントを作成できます。
 
 ```ts title="src/tui.ts"
-import { Plugin } from "@opencode/plugin/tui"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Plugin } from "@openplan/plugin/tui"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 export default Plugin.define({
   id: "acme-tui",
@@ -202,7 +202,7 @@ export default Plugin.define({
 [GUI プラグイン](/build/plugins/gui)は、`Server` サービスを通じて ID を指定して RPC を呼び出します。この呼び出しには `server-write` ケイパビリティが必要です:
 
 ```js title="gui/init.js"
-const plugin = require("@opencode/plugin")
+const plugin = require("@openplan/plugin")
 
 module.exports = plugin.defineWindow((ctx) => {
   const Server = ctx.GetService("Server")

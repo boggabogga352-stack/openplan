@@ -1,9 +1,9 @@
 ---
 title: "Grundlagen"
-description: "Erstelle, wechsle und lösche Workspaces in OpenCode Console oder benenne sie um. Erfahre, welche Rechte die einzelnen Rollen haben."
+description: "Erstelle, wechsle und lösche Workspaces in OpenPlan Console oder benenne sie um. Erfahre, welche Rechte die einzelnen Rollen haben."
 ---
 
-Ein Workspace enthält alles in der [Console](https://opencode.ai/console): Mitglieder, Guthaben, Budgets, Anbieter,
+Ein Workspace enthält alles in der [Console](https://openplan.ai/console): Mitglieder, Guthaben, Budgets, Anbieter,
 Policies und Service-Konten. Nutzung und Abrechnung werden pro Workspace erfasst.
 
 Ein Workspace kann nur ein einziges Mitglied haben. Du kannst Guthaben,
@@ -31,16 +31,16 @@ Wähle im Workspace-Menü einen anderen Workspace. Die Console bleibt auf dersel
 
 Offene Einladungen erscheinen oben im selben Menü. Siehe [Mitglieder](/console/members#accept-an-invitation).
 
-## OpenCode verbinden
+## OpenPlan verbinden
 
-Führe `/connect` in OpenCode aus und wähle den Workspace im Browser. OpenCode nutzt dann die Modelle, Policies und
+Führe `/connect` in OpenPlan aus und wähle den Workspace im Browser. OpenPlan nutzt dann die Modelle, Policies und
 Budgets dieses Workspace.
 
 ```text
 /connect
 ```
 
-Führe `/connect` erneut aus, um OpenCode auf einen anderen Workspace umzustellen. Die [Policies](/policies#console) des
+Führe `/connect` erneut aus, um OpenPlan auf einen anderen Workspace umzustellen. Die [Policies](/policies#console) des
 Workspace werden durch die des neuen Workspace ersetzt und beim Trennen der Verbindung gelöscht.
 
 ## Rollen
@@ -49,7 +49,7 @@ Jedes Mitglied hat eine Rolle. Neue Mitglieder treten immer als **Member** bei.
 
 | Rolle  | Darf                                                                                                                 |
 | ------ | -------------------------------------------------------------------------------------------------------------------- |
-| Member | OpenCode nutzen, eigene Nutzung, Logs und eigenes Budget sehen.                                                      |
+| Member | OpenPlan nutzen, eigene Nutzung, Logs und eigenes Budget sehen.                                                      |
 | Admin  | Alles, was ein Mitglied darf, plus Mitglieder, Abrechnung, Budgets, Anbieter, Policies, Service-Konten und Einstellungen verwalten. |
 | Owner  | Alles, was ein Admin darf, plus SSO und Verzeichnissynchronisierung verwalten, die Rolle Owner vergeben und den Workspace löschen. |
 

@@ -1,20 +1,20 @@
 # S3 artifacts
 
-An opt-in OpenCode plugin that publishes artifacts to an S3-compatible bucket (AWS S3, Cloudflare R2, MinIO and others) as public static pages. It registers the `s3` artifact provider only once a bucket is configured.
+An opt-in OpenPlan plugin that publishes artifacts to an S3-compatible bucket (AWS S3, Cloudflare R2, MinIO and others) as public static pages. It registers the `s3` artifact provider only once a bucket is configured.
 
 ## Install
 
 ```sh
-opencode plugin add 'git+https://github.com/anomalyco/opencode.git#path:packages/plugins/s3-artifacts'
+openplan plugin add 'git+https://github.com/boggabogga352-stack/openplan#path:packages/plugins/s3-artifacts'
 ```
 
-Then configure it in `opencode.jsonc`:
+Then configure it in `openplan.jsonc`:
 
 ```jsonc
 {
   "plugins": [
     {
-      "package": "@opencode/plugin-s3-artifacts",
+      "package": "@openplan/plugin-s3-artifacts",
       "options": {
         "bucket": "my-artifacts",
         "prefix": "pages",

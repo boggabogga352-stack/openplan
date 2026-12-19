@@ -25,7 +25,7 @@ impl Pages {
             q.bridge_users.remove(id);
         }
         if !dropped.is_empty() {
-            opencode_ui::drop_off_ui(dropped);
+            openplan_ui::drop_off_ui(dropped);
         }
     }
 
@@ -94,7 +94,7 @@ impl crate::App {
         let stale: std::collections::HashSet<Box<str>> = t
             .messages
             .iter()
-            .map(opencode_kit::model::Message::id)
+            .map(openplan_kit::model::Message::id)
             .filter(|&mid| !self.composer_ext.attach.echoes.iter().any(|(s, id, _)| s.as_str() == sid && id.as_str() == mid))
             .map(Box::from)
             .collect();
@@ -103,7 +103,7 @@ impl crate::App {
 
     /// Requests a fresh inbox listing after `session.revert.committed` when pending items existed:
     /// non-monotonic IDs (such as automation prompts `msg_aut_*`) may sort past `to` in either
-    /// direction (`opencode#68219`).
+    /// direction (`openplan#68219`).
     pub(crate) fn reread_inbox(&mut self, sid: &str) {
         self.send_inbox_request(sid);
     }
@@ -142,12 +142,12 @@ impl crate::App {
                 }
             }
             None => {
-                r.send(opencode_kit::client::Request::Session(id.to_owned())).ok();
+                r.send(openplan_kit::client::Request::Session(id.to_owned())).ok();
             }
         }
     }
 
-    fn resolve_prefetch_target<'a>(&'a self, key: &'a str) -> Option<(opencode_kit::servers::ServerKey, &'a str)> {
+    fn resolve_prefetch_target<'a>(&'a self, key: &'a str) -> Option<(openplan_kit::servers::ServerKey, &'a str)> {
         let server = crate::servers::runtime::active(self);
         let id = match self.tab(key) {
             Some(t) if t.is_draft() || t.server != *server => return None,
@@ -537,7 +537,7 @@ impl crate::App {
         let (id, read_of, explicit_open) = match outcome {
             super::DeliveredOutcome::Direct(owned) => {
                 let meta = (owned.page.key.id.clone(), owned.page.read_of.clone(), owned.page.explicit_open);
-                opencode_ui::drop_off_ui(owned);
+                openplan_ui::drop_off_ui(owned);
                 meta
             }
             super::DeliveredOutcome::Ready { slot_id, key, explicit_open, read_of } => {
@@ -611,7 +611,7 @@ enum HoverPrefetchState {
     Idle,
     Pending {
         key: String,
-        server: opencode_kit::servers::ServerKey,
+        server: openplan_kit::servers::ServerKey,
         id: String,
         due: f64,
     },
@@ -620,7 +620,7 @@ enum HoverPrefetchState {
 enum HoverPrefetchEvent<'a> {
     Enter {
         key: &'a str,
-        server: opencode_kit::servers::ServerKey,
+        server: openplan_kit::servers::ServerKey,
         id: &'a str,
         now: f64,
     },
@@ -638,7 +638,7 @@ enum HoverPrefetchEffect {
     WakeAt(f64),
     CancelWake,
     Prefetch {
-        server: opencode_kit::servers::ServerKey,
+        server: openplan_kit::servers::ServerKey,
         id: String,
     },
 }
@@ -693,7 +693,7 @@ impl HoverPrefetch {
     }
 }
 
-pub(crate) static HOVER_PREFETCH: opencode_kernel::Slot<HoverPrefetch> = opencode_kernel::Slot::new();
+pub(crate) static HOVER_PREFETCH: openplan_kernel::Slot<HoverPrefetch> = openplan_kernel::Slot::new();
 
 fn apply_hover_prefetch(s: &crate::App, effect: HoverPrefetchEffect, tx: &mut rune::Tx) {
     match effect {

@@ -1,6 +1,6 @@
 ---
 title: "Создание плагинов TUI"
-description: "Создайте часть TUI плагина OpenCode для терминального интерфейса с @opencode/plugin/tui."
+description: "Создайте часть TUI плагина OpenPlan для терминального интерфейса с @openplan/plugin/tui."
 ---
 
 Плагины TUI расширяют терминальный интерфейс командами, маршрутами, слотами, рендерерами Markdown, уведомлениями и локальным состоянием.
@@ -8,7 +8,7 @@ description: "Создайте часть TUI плагина OpenCode для т�
 частью](/build/plugins/server).
 
 ```ts title="src/tui.tsx"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@openplan/plugin/tui"
 
 export default Plugin.define({
   id: "acme.cli",
@@ -18,12 +18,12 @@ export default Plugin.define({
 })
 ```
 
-Импортируйте `@opencode/plugin/tui` напрямую. OpenCode разрешает этот импорт во время работы, поэтому локальным плагинам TUI не нужен
-абсолютный путь к рабочей копии OpenCode.
+Импортируйте `@openplan/plugin/tui` напрямую. OpenPlan разрешает этот импорт во время работы, поэтому локальным плагинам TUI не нужен
+абсолютный путь к рабочей копии OpenPlan.
 
 ## Контекст
 
-`setup` получает конфигурацию, метаданные приложения, текущую локацию, клиент OpenCode, кэшированные данные, токены темы,
+`setup` получает конфигурацию, метаданные приложения, текущую локацию, клиент OpenPlan, кэшированные данные, токены темы,
 рендерер OpenTUI и API интерфейса, описанные ниже.
 
 ```ts
@@ -49,7 +49,7 @@ setup(context) {
 
 ## Клиент
 
-`context.client` — сгенерированный клиент OpenCode. С его помощью можно отправлять запросы на подключённый сервер, в том числе удалённый.
+`context.client` — сгенерированный клиент OpenPlan. С его помощью можно отправлять запросы на подключённый сервер, в том числе удалённый.
 
 ```ts
 const response = await context.client.plugin.list({
@@ -113,7 +113,7 @@ context.data.session.permission.invalidate(sessionID)
 Формы можно перечислять, обновлять, на них можно отвечать или отменять их в локации.
 
 ```ts
-import type { SessionFormCancelInput, SessionFormReplyInput } from "@opencode/client"
+import type { SessionFormCancelInput, SessionFormReplyInput } from "@openplan/client"
 
 async function handleForm(reply: SessionFormReplyInput, cancel: SessionFormCancelInput) {
   const location = context.location
@@ -204,7 +204,7 @@ context.data.location.model.invalidate(location)
 
 ```ts
 const result = await context.attention.notify({
-  title: "OpenCode",
+  title: "OpenPlan",
   message: "Session done",
   notification: { when: "blurred" },
   sound: { name: "done", volume: 0.5, when: "always" },
@@ -238,14 +238,14 @@ return () => context.renderer.idle().then(() => style.destroy())
 
 ### Плагины, собранные для OpenTUI 0.5
 
-OpenCode запускает плагины со своим OpenTUI. Начиная с OpenTUI 0.6:
+OpenPlan запускает плагины со своим OpenTUI. Начиная с OpenTUI 0.6:
 
 - `SyntaxStyle.create()`, `SyntaxStyle.fromStyles()`, `SyntaxStyle.fromTheme()`, `TextBuffer.create()` и
   `EditBuffer.create()` принимают владельца последним аргументом. `OptimizedBuffer.create()` принимает его в параметре `owner`.
   Передавайте `context.renderer.nativeScene`. OpenTUI 0.5 игнорирует лишний аргумент, поэтому плагин продолжает работать
-  на старых релизах OpenCode.
-- `generateSyntax()` из `@opencode/theme/tui` принимает владельца вторым аргументом:
-  `generateSyntax(context.theme, context.renderer.nativeScene)`. Старые версии `@opencode/theme` строят стиль
+  на старых релизах OpenPlan.
+- `generateSyntax()` из `@openplan/theme/tui` принимает владельца вторым аргументом:
+  `generateSyntax(context.theme, context.renderer.nativeScene)`. Старые версии `@openplan/theme` строят стиль
   без владельца, поэтому обновите и пакет.
 - `getLayoutNode()` удалён. Замените `getLayoutNode().getMaxWidth()` и другие геттеры стилей методом рендерируемого
   элемента с тем же именем в OpenTUI 0.6.5 или новее. Замените `getComputedLayout()` и другие геттеры вычисленных
@@ -261,7 +261,7 @@ OpenCode запускает плагины со своим OpenTUI. Начина
 Используйте `usePlugin`, чтобы получить доступ к текущему контексту внутри JSX, отрисованного маршрутом, диалогом или слотом.
 
 ```tsx
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -308,7 +308,7 @@ context.keymap.layer(() => ({
 - Плагин отключён, перезагружен или его setup завершился ошибкой.
 - Компонент или реактивное вычисление, создавшее его, например слот, маршрут или диалог, освобождено.
 
-Функция, создающая слой, должна быть чистой. OpenCode сначала вызывает её без отслеживания зависимостей, чтобы проверить структуру команд, а затем вызывает реактивно. Если структура при первом вызове неверна, например у команды палитры нет ID, `layer()` выбрасывает исключение. Ошибки разбора сочетаний обрабатывает OpenTUI, а ошибки при последующих реактивных обновлениях — Solid.
+Функция, создающая слой, должна быть чистой. OpenPlan сначала вызывает её без отслеживания зависимостей, чтобы проверить структуру команд, а затем вызывает реактивно. Если структура при первом вызове неверна, например у команды палитры нет ID, `layer()` выбрасывает исключение. Ошибки разбора сочетаний обрабатывает OpenTUI, а ошибки при последующих реактивных обновлениях — Solid.
 
 ```ts
 async setup(context) {
@@ -538,7 +538,7 @@ context.ui.slot({ replace: "home.footer", render: () => <text>New footer</text> 
 ```
 
 Используйте `home.footer.status`, чтобы добавить содержимое во встроенную строку нижней части, не заменяя её. Вклады статуса появляются
-после индикаторов здоровья OpenCode и перед версией.
+после индикаторов здоровья OpenPlan и перед версией.
 
 ```tsx
 context.ui.slot({ append: "home.footer.status", render: () => <text>SYNCED</text> })
@@ -595,8 +595,8 @@ context.ui.slot({
 пока не хватает места для боковой панели.
 
 ```tsx
-import type { PanelInput } from "@opencode/plugin/tui/context"
-import { usePlugin } from "@opencode/plugin/tui"
+import type { PanelInput } from "@openplan/plugin/tui/context"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function ReviewPanel(props: { panel: PanelInput }) {
   const context = usePlugin()
@@ -636,7 +636,7 @@ const displayPath = context.ui.format.path(context.location?.directory ?? "/home
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-plugin",
+  "name": "openplan-acme-plugin",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -656,7 +656,7 @@ const displayPath = context.ui.format.path(context.location?.directory ?? "/home
 Экспортируйте `./tui` рядом с [серверной частью](/build/plugins/server) или [частью GUI](/build/plugins/gui) для автоматической загрузки.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "acme.server",
@@ -668,6 +668,6 @@ export default Plugin.define({
 
 ```json title="cli.json"
 {
-  "plugins": ["opencode-acme-plugin"]
+  "plugins": ["openplan-acme-plugin"]
 }
 ```

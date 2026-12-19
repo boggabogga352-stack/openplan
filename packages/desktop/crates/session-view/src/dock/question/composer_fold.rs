@@ -1,12 +1,12 @@
 //! Explicit question-dock UI state machine ([`State`], [`Event`], [`Effect`], [`step`]) and
 //! composer-mode question header / fold controls (`session-question-dock-classic.tsx`,
-//! `question-answer-composer.css:283-412`, `opencode#68559`).
+//! `question-answer-composer.css:283-412`, `openplan#68559`).
 
 use std::f32::consts::PI;
 
 use rune::machine::Effects;
 use rune::{Anim, Curve, Easing, El, Tx, col, el, icon, row};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::shared::{
     COMPOSER_HEADER_CHROME, FOLD, MIN_PROMPT_W, ProgressMode, dock_narrower_than, header_icon_btn,
@@ -216,7 +216,7 @@ pub(super) fn header_tint<S: DockHost>(s: &S, form_id: &str, live: bool) -> bool
     live && s.dock().state.for_form(form_id).is_some_and(|a| a.header_pointer == HeaderPointer::Header)
 }
 
-/// Folds/restores the composer-mode question header (`session-question-dock-classic.tsx:813-835`, `opencode#68559`).
+/// Folds/restores the composer-mode question header (`session-question-dock-classic.tsx:813-835`, `openplan#68559`).
 fn set_fold<S: DockHost>(s: &mut S, f: &Form, minimized: bool, tx: &mut Tx) {
     if !busy(s, f) && s.dock().is_minimized(&f.id) != minimized {
         let (tab, _) = place(s, f);
@@ -247,12 +247,12 @@ fn track_actions_hover<S: DockHost>(s: &mut S, bound: &BoundRequest, inside: boo
 }
 
 fn dismiss_button<S: DockHost>(p: &Pal, bound: &std::rc::Rc<BoundRequest>, live: bool, track_action_hover: bool) -> El {
-    let b = header_icon_btn(p, "q-dismiss", opencode_i18n::t!("ui.common.dismiss"), icon(&ic::CLOSE, 16.0).color(p.icon_muted), live);
+    let b = header_icon_btn(p, "q-dismiss", openplan_i18n::t!("ui.common.dismiss"), icon(&ic::CLOSE, 16.0).color(p.icon_muted), live);
     if !live {
         return b;
     }
     let b_press = std::rc::Rc::clone(bound);
-    let b = b.help_keys([opencode_i18n::t!("common.key.esc")]).on_press(move |s: &mut S, tx: &mut Tx| if let Some(f) = asking_for(s, &b_press) { dismiss(s, &f, tx) });
+    let b = b.help_keys([openplan_i18n::t!("common.key.esc")]).on_press(move |s: &mut S, tx: &mut Tx| if let Some(f) = asking_for(s, &b_press) { dismiss(s, &f, tx) });
     if track_action_hover {
         let b_hover = std::rc::Rc::clone(bound);
         b.on_hover_change(move |s: &mut S, inside: bool, tx: &mut Tx| track_actions_hover(s, &b_hover, inside, tx))
@@ -266,7 +266,7 @@ fn open_fold_button<S: DockHost>(p: &Pal, bound: &std::rc::Rc<BoundRequest>, liv
     let btn = el()
         .key("q-minimize")
         .role("button")
-        .label(opencode_i18n::t!("session.question.minimize"))
+        .label(openplan_i18n::t!("session.question.minimize"))
         .expanded(true)
         .size(24.0, 24.0)
         .radius(6.0)
@@ -297,7 +297,7 @@ fn open_fold_button<S: DockHost>(p: &Pal, bound: &std::rc::Rc<BoundRequest>, liv
 /// Folded restore button beside Dismiss (`session-question-dock-classic.tsx:1019-1035`).
 fn restore_button<S: DockHost>(p: &Pal, bound: &std::rc::Rc<BoundRequest>, live: bool) -> El {
     let glyph = crate::style::turn_icon_spring(icon(&ic::CHEVRON_DOWN, 16.0).key("chevron").color(p.icon_muted), PI, FOLD);
-    let b = header_icon_btn(p, "q-minimize", opencode_i18n::t!("session.question.restore"), glyph, live)
+    let b = header_icon_btn(p, "q-minimize", openplan_i18n::t!("session.question.restore"), glyph, live)
         .expanded(false)
         .opacity(if live { 1.0 } else { 0.5 })
         .opacity_motion(tint_ease());

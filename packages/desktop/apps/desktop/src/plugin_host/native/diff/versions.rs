@@ -36,7 +36,7 @@ pub(crate) fn tree_version_impl(app: &App, session: &str) -> u64 {
     let mut h = std::hash::DefaultHasher::new();
     if let Some(sr) = session_review(app, session) {
         let (snap, localized) = sr.tree_snapshot_version();
-        (true, snap, localized.then(|| opencode_i18n::locale().id()), sr.highlighted_filter_path.as_deref())
+        (true, snap, localized.then(|| openplan_i18n::locale().id()), sr.highlighted_filter_path.as_deref())
             .hash(&mut h);
     }
     crate::files::view::tree_width_bits("review-tree", session).hash(&mut h);
@@ -76,7 +76,7 @@ pub fn narrow_version(app: &App, session: &str) -> u64 {
 }
 pub(crate) fn narrow_version_impl(app: &App, session: &str) -> u64 {
     let mut h = std::hash::DefaultHasher::new();
-    opencode_ui::style::touch_controls().hash(&mut h);
+    openplan_ui::style::touch_controls().hash(&mut h);
     if let Some(sr) = session_review(app, session) {
         sr.stamp.hash(&mut h);
         sr.narrow.open_diffs().len().hash(&mut h);

@@ -13,13 +13,13 @@
     "lib": ["ES2022"],
     "types": [],
     "paths": {
-      "@opencode/plugin": ["./types/plugin.d.ts"],
-      "@opencode/ui": ["./types/ui.d.ts"],
+      "@openplan/plugin": ["./types/plugin.d.ts"],
+      "@openplan/ui": ["./types/ui.d.ts"],
       "@rune/ui": ["./types/ui.d.ts"]
     }
   },
   "include": [
-    "opencode.d.ts",
+    "openplan.d.ts",
     "types/**/*.d.ts",
     "*/*.js",
     "*/*/*.js",

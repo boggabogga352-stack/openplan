@@ -3,7 +3,7 @@
 use std::borrow::Cow;
 use std::ops::Range;
 
-use opencode_kit::model::Message;
+use openplan_kit::model::Message;
 use rune::{TextHighlight, Tx};
 use session_view::palette::Pal;
 pub use session_view::style::{ACTIVE_KEY, find_hit_key, markdown_mark, markdown_mark_in, text_mark, text_mark_in};
@@ -120,7 +120,7 @@ impl<'a> PreparedFold<'a> {
         let idx = t.hot_index_of(id)?;
         let Message::User { text, .. } = t.messages.get(idx)? else { return None };
         let body = text.as_cow();
-        let quotes = !opencode_kit::model::user_comments(id).is_empty() && !body.trim().is_empty();
+        let quotes = !openplan_kit::model::user_comments(id).is_empty() && !body.trim().is_empty();
         let vp = s
             .timeline_view_rect()
             .map_or_else(session_view::fold::viewport_width, |[_, _, w, _]| {

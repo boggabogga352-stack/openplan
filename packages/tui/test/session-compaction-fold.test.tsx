@@ -1,6 +1,6 @@
 import { test } from "bun:test"
 import { InputRenderable } from "@opentui/core"
-import type { SessionMessageInfo } from "@opencode/client"
+import type { SessionMessageInfo } from "@openplan/client"
 import { createAppFixture } from "./fixture/app"
 import { waitForHighlightedFrame } from "./fixture/frame"
 import { directory, json } from "./fixture/tui-client"

@@ -1,17 +1,17 @@
 ---
 title: "権限"
-description: "アクションとパスやコマンドなどのリソースに照合する allow、deny、ask のルールで、OpenCode のエージェントが実行できる操作を制御します。ルールは記述順に評価されます。"
+description: "アクションとパスやコマンドなどのリソースに照合する allow、deny、ask のルールで、OpenPlan のエージェントが実行できる操作を制御します。ルールは記述順に評価されます。"
 ---
 
 権限は、エージェントがリソースに対して操作を実行できるかどうかを制御します。
 
 ## 設定
 
-たとえば、シェルコマンドの実行前には確認を求め、日常的な Git の状態確認はそのまま許可し、プッシュは常に拒否する設定がよく使われます。次のルールを、この順序で `opencode.jsonc` に追加します。
+たとえば、シェルコマンドの実行前には確認を求め、日常的な Git の状態確認はそのまま許可し、プッシュは常に拒否する設定がよく使われます。次のルールを、この順序で `openplan.jsonc` に追加します。
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
@@ -52,7 +52,7 @@ description: "アクションとパスやコマンドなどのリソースに照
 | `deny`  | 操作をブロック           |
 | `ask`   | クライアントの判断を待つ |
 
-一致するルールがない場合、OpenCode は `ask` を使用します。
+一致するルールがない場合、OpenPlan は `ask` を使用します。
 
 ## マッチング
 
@@ -82,7 +82,7 @@ description: "アクションとパスやコマンドなどのリソースに照
 
 これは `git status` と `git status --short` の両方に一致します。
 
-OpenCode はルールを順番に結合し、最後に一致したものを使用します。優先度の低い設定が最初に読み込まれ、次にグローバルルール、最後にエージェントルールが追加されます。
+OpenPlan はルールを順番に結合し、最後に一致したものを使用します。優先度の低い設定が最初に読み込まれ、次にグローバルルール、最後にエージェントルールが追加されます。
 
 ```jsonc
 {
@@ -114,8 +114,8 @@ V2 のアクション名は文字列であるため、プラグインがアク�
 | `generate_image`              | 選択した画像モデル（`providerID/modelID`）。設定されている場合は `#variant` も付きます |
 | `external_directory`          | 正規化された外部ディレクトリの境界。通常は `/*` で終わります             |
 | `<server>_<tool>`             | MCP ツールの場合は `*`。サーバー名とツール名では、英字、数字、`_`、`-` をそのまま使い、それ以外の文字は `_` に置き換えます |
-| `opencode_list_mcp_resources` | MCP サーバー名                                                           |
-| `opencode_read_mcp_resource`  | `<server>:<uri>`                                                         |
+| `openplan_list_mcp_resources` | MCP サーバー名                                                           |
+| `openplan_read_mcp_resource`  | `<server>:<uri>`                                                         |
 | `execute`                     | `*`。deny の場合は Code Mode が使われず、個々のツールが直接表示されます。Code Mode からツールを呼び出す場合も、ツールごとのルールが適用されます |
 
 MCP のアクション名ではハイフンがそのまま残ります。たとえば、`mcp-atlassian` というサーバーのツールに一致するのは `mcp-atlassian_*` であり、`mcp_atlassian_*` ではありません。
@@ -135,11 +135,11 @@ MCP のアクション名ではハイフンがそのまま残ります。たと�
 
 ## ディレクトリ
 
-パスが現在の Location にも、そのプロジェクトのワークツリー（ルートを除く）にも属さない場合、OpenCode は `read` や `edit` のルールを適用する前に `external_directory` のルールを確認します。デフォルトでは `external_directory` が許可されているため、ルールを追加しない限り、外部パスへのアクセス時に確認は求められません。プロジェクト外へのアクセス前に確認を求めるには、次のように設定します。
+パスが現在の Location にも、そのプロジェクトのワークツリー（ルートを除く）にも属さない場合、OpenPlan は `read` や `edit` のルールを適用する前に `external_directory` のルールを確認します。デフォルトでは `external_directory` が許可されているため、ルールを追加しない限り、外部パスへのアクセス時に確認は求められません。プロジェクト外へのアクセス前に確認を求めるには、次のように設定します。
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "external_directory", "resource": "*", "effect": "ask" },
   ],
@@ -150,7 +150,7 @@ MCP のアクション名ではハイフンがそのまま残ります。たと�
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "external_directory", "resource": "~/projects/reference/*", "effect": "allow" },
     { "action": "read", "resource": "~/projects/reference/*", "effect": "allow" },
@@ -177,11 +177,11 @@ MCP のアクション名ではハイフンがそのまま残ります。たと�
 
 ## スキャナー
 
-シェルの権限チェックには、Bash、Zsh、POSIX `sh`、PowerShell に対応した OpenCode 組み込みのシェルスキャナーを使います。不正な構文や `eval` のような動的評価を含むコマンドは、安全に解析できないことがあります。その場合、`shell` の deny ルールが 1 つでも適用されると、サブコマンドをそのルールと照合できないため、スキャナーエラーになります。それ以外の場合は、コマンド全体を 1 つの `shell` リソースとして承認し、さらに `external_directory` の `*` を承認する必要があります。2 つ目の承認には、すべてのディレクトリを許可するルールか、ユーザーの承認が必要です。どちらの承認もパターンとして保存されません。
+シェルの権限チェックには、Bash、Zsh、POSIX `sh`、PowerShell に対応した OpenPlan 組み込みのシェルスキャナーを使います。不正な構文や `eval` のような動的評価を含むコマンドは、安全に解析できないことがあります。その場合、`shell` の deny ルールが 1 つでも適用されると、サブコマンドをそのルールと照合できないため、スキャナーエラーになります。それ以外の場合は、コマンド全体を 1 つの `shell` リソースとして承認し、さらに `external_directory` の `*` を承認する必要があります。2 つ目の承認には、すべてのディレクトリを許可するルールか、ユーザーの承認が必要です。どちらの承認もパターンとして保存されません。
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [
     {
       "permissions": [
@@ -213,7 +213,7 @@ MCP のアクション名ではハイフンがそのまま残ります。たと�
 | エージェント | 追加されるポリシー                                                                                                       |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | `build`      | 質問を許可                                                                                                               |
-| `plan`       | 質問を許可。`~/.opencode/plan` 以下のファイルを除き編集を拒否                                                            |
+| `plan`       | 質問を許可。`~/.openplan/plan` 以下のファイルを除き編集を拒否                                                            |
 | `general`    | 質問とサブエージェントの起動を拒否                                                                                       |
 | `explore`    | シェル、読み取り、glob、grep、Web フェッチ、Web 検索、外部ディレクトリ以外のすべてを拒否。`.env` の読み取りは確認         |
 | `title`      | すべてのアクションを拒否                                                                                                 |
@@ -228,7 +228,7 @@ MCP のアクション名ではハイフンがそのまま残ります。たと�
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
@@ -263,7 +263,7 @@ MCP のアクション名ではハイフンがそのまま残ります。たと�
 shell: git status * → allow
 ```
 
-承認を保存すると、プロジェクト単位で永続的な `allow` ルールになります。設定済みの `deny` を上書きすることはありません。保存するパターンはツールによって異なります。`*` を提案するツールもありますが、シェルはコマンドの先頭部分、Web フェッチは URL のサイト全体（`https://opencode.ai/*` など）、スキルとサブエージェントは自身の ID を提案します。適用範囲の広い承認は見直し、不要になったものを削除してください。
+承認を保存すると、プロジェクト単位で永続的な `allow` ルールになります。設定済みの `deny` を上書きすることはありません。保存するパターンはツールによって異なります。`*` を提案するツールもありますが、シェルはコマンドの先頭部分、Web フェッチは URL のサイト全体（`https://openplan.ai/*` など）、スキルとサブエージェントは自身の ID を提案します。適用範囲の広い承認は見直し、不要になったものを削除してください。
 
 クライアントは拒否時にフィードバックを添えられます。非対話型のクライアントは承認リクエストの扱いを決める必要があります。設定済みの `deny` ルールは常に適用されます。
 

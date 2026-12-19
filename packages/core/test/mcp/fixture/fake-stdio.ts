@@ -1,6 +1,6 @@
 import { InMemoryTransport, deserializeMessage, serializeMessage } from "@modelcontextprotocol/client"
 import { Server } from "@modelcontextprotocol/server"
-import { Environment } from "@opencode/core/environment/index"
+import { Environment } from "@openplan/core/environment/index"
 import { Cause, Deferred, Effect, Exit, Layer, Queue, Sink, Stream } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/process"
 import { ExitCode, makeHandle, ProcessId } from "effect/process/ChildProcessSpawner"

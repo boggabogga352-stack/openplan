@@ -1,25 +1,25 @@
 ---
 title: "Plugins"
-description: "Legg til npm-pakker eller lokale pluginkataloger i OpenCode i opencode.json, og slå plugins på eller av etter ID eller jokertegn."
+description: "Legg til npm-pakker eller lokale pluginkataloger i OpenPlan i openplan.json, og slå plugins på eller av etter ID eller jokertegn."
 ---
 
-Legg til publiserte pakker, pakker med versjonsnummer, pakker med npm-scope eller lokale pluginkataloger i `opencode.json(c)`.
+Legg til publiserte pakker, pakker med versjonsnummer, pakker med npm-scope eller lokale pluginkataloger i `openplan.json(c)`.
 
 ## Konfigurer
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "plugins": [
-    "opencode-acme-plugin",
-    "opencode-acme-plugin@1.2.0",
-    "@acme/opencode-plugin",
+    "openplan-acme-plugin",
+    "openplan-acme-plugin@1.2.0",
+    "@acme/openplan-plugin",
     "./plugins/local",
     "../shared/plugin",
     "/absolute/path/plugin",
     "file:///home/me/plugins/local",
     {
-      "package": "@acme/opencode-plugin",
+      "package": "@acme/openplan-plugin",
       "options": {
         "agent": "reviewer",
         "strict": true,
@@ -32,39 +32,39 @@ Legg til publiserte pakker, pakker med versjonsnummer, pakker med npm-scope elle
 Relative stier tar utgangspunkt i katalogen til konfigurasjonsfilen der de er angitt.
 
 Konfigurerte lokale baner må være kataloger. En bane til en enkelt fil hoppes over. Se [Innlasting](/build/plugins#load) for
-hvordan OpenCode finner hver del i en katalog.
+hvordan OpenPlan finner hver del i en katalog.
 
 Plugin-matriser fra gjeldende konfigurasjonsfiler brukes fra lavest til høyest prioritet i stedet for å erstatte hverandre.
 
 ```text
-~/.config/opencode/opencode.jsonc
-./opencode.jsonc
-./.opencode/opencode.jsonc
+~/.config/openplan/openplan.jsonc
+./openplan.jsonc
+./.openplan/openplan.jsonc
 ```
 
 ## Oppdag
 
-OpenCode laster også `.ts`- og `.js`-filer og kataloger med pluginpakker som ligger rett under hver
-`.opencode/plugins/`-katalog den finner.
+OpenPlan laster også `.ts`- og `.js`-filer og kataloger med pluginpakker som ligger rett under hver
+`.openplan/plugins/`-katalog den finner.
 
 ```text
-.opencode/
+.openplan/
 └── plugins/
     ├── concise.ts
     ├── reviewer.js
     └── acme-package/
 ```
 
-Globale plugins bruker samme oppdagelsesoppsett under OpenCode-konfigurasjonskatalogen.
+Globale plugins bruker samme oppdagelsesoppsett under OpenPlan-konfigurasjonskatalogen.
 
 ```text
-~/.config/opencode/plugins/
+~/.config/openplan/plugins/
 ```
 
-En `plugins/`-katalog ved siden av en `opencode.json(c)` i prosjektroten oppdages ikke automatisk; konfigurer pluginkatalogene
-eksplisitt eller flytt den under `.opencode/`.
+En `plugins/`-katalog ved siden av en `openplan.json(c)` i prosjektroten oppdages ikke automatisk; konfigurer pluginkatalogene
+eksplisitt eller flytt den under `.openplan/`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": ["./plugins/local"]
 }
@@ -75,30 +75,30 @@ eksplisitt eller flytt den under `.opencode/`.
 Pluginoppføringer behandles i rekkefølge. Sett `-` foran en ID eller et jokertegn for å slå den av, bruk `*` for hver plugin, og
 bruk `.*` for å matche et ID-prefiks. En senere ID slår en plugin på igjen.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "plugins": ["*", "-opencode.provider.*", "opencode.provider.openai", "-acme.reviewer"]
+  "plugins": ["*", "-openplan.provider.*", "openplan.provider.openai", "-acme.reviewer"]
 }
 ```
 
-For å slå av varselet som legges til i nye forks, legg til `"-opencode.fork-notice"` i `plugins`.
+For å slå av varselet som legges til i nye forks, legg til `"-openplan.fork-notice"` i `plugins`.
 
 To innebygde plugins kan ikke fjernes, slik at et repositorium ikke kan slå av
-[policy](/policies)-håndheving: `opencode.config.policy` og
-`opencode.provider.opencode`, Console-tilkoblingen som leverer organisasjonspolicy.
+[policy](/policies)-håndheving: `openplan.config.policy` og
+`openplan.provider.openplan`, Console-tilkoblingen som leverer organisasjonspolicy.
 
 ## Administrer
 
 Bruk CLI-en til å installere, vise, sjekke, oppdatere eller fjerne globale plugins som er installert som pakker.
 
 ```sh
-opencode plugin add opencode-acme-plugin@1.2.0
-opencode plugin list
-opencode plugin list --builtin
-opencode plugin check
-opencode plugin update
-opencode plugin update opencode-acme-plugin
-opencode plugin remove opencode-acme-plugin@1.2.0
+openplan plugin add openplan-acme-plugin@1.2.0
+openplan plugin list
+openplan plugin list --builtin
+openplan plugin check
+openplan plugin update
+openplan plugin update openplan-acme-plugin
+openplan plugin remove openplan-acme-plugin@1.2.0
 ```
 
 `plugin check` ser etter oppdateringer for server-, GUI-only- og TUI-only-pakkeplugins. `plugin update` oppdaterer hver utdaterte pakke;
@@ -107,7 +107,7 @@ hoppes over.
 
 En pakke oppdaterer seg selv når den angir hva den skal følge: `name@latest`, et versjonsområde som `name@^1.2.0`,
 `name@~1.2.0`, `name@1.x` eller `name@>=1.2.0 <2`, en Git-gren som `github:acme/plugin#main`, eller et Git-`semver:`-område.
-OpenCode sjekker den ved oppstart og hver 24. time, installerer en nyere versjon og laster den på nytt. Et område flyttes bare til versjoner
+OpenPlan sjekker den ved oppstart og hver 24. time, installerer en nyere versjon og laster den på nytt. Et område flyttes bare til versjoner
 innenfor det. Hvis den nye versjonen ikke kan lastes, fortsetter den forrige å kjøre og forblir installert.
 
 Et bart navn (`name`) eller repositorium (`github:acme/plugin`) blir på versjonen den installerte. Det gjør også andre npm-tagger som
@@ -119,10 +119,10 @@ Git-repositorier kan bruke vertede snarveier, HTTPS eller SSH, inkludert private
 tilgangsopplysninger for Git.
 
 ```sh
-opencode plugin add @acme/opencode-plugin@latest
-opencode plugin add github:acme/opencode-plugin
-opencode plugin add git+ssh://git@github.com/acme/opencode-plugin.git#main
-opencode plugin add 'github:acme/plugins#main::path:packages/opencode-plugin'
+openplan plugin add @acme/openplan-plugin@latest
+openplan plugin add github:acme/openplan-plugin
+openplan plugin add git+ssh://git@github.com/acme/opencode-plugin.git#main
+openplan plugin add 'github:acme/plugins#main::path:packages/openplan-plugin'
 ```
 
 Grener, tagger, komplette commit-hasher og npms `::path:`-velgere for repositoriumunderkataloger støttes. Konfigurer
@@ -133,21 +133,21 @@ lokale baner direkte; tarball- og npm-aliasmål godtas ikke av `plugin add`.
 Endringer under overvåkede konfigurasjonskataloger lastes inn automatisk på nytt. Serveroppstart laster hurtigbufrede pakkeplugins umiddelbart,
 installerer manglende pakker i bakgrunnen og sjekker ulåste npm- og Git-plugins for oppdateringer. Eksakte npm-versjoner og
 fulle Git-commit-hasher forblir låst. Endringer i ikke-overvåkede lokale avhengigheter
-kan fortsatt kreve omstart av OpenCode.
+kan fortsatt kreve omstart av OpenPlan.
 
 ```sh
-touch .opencode/plugins/concise/index.ts
-opencode service restart
+touch .openplan/plugins/concise/index.ts
+openplan service restart
 ```
 
 ## Desktop
 
-En plugin som eksporterer `./gui-experimental`, legger også til paneler, kommandoer eller innstillinger i OpenCode Desktop. Appen laster
-plugins fra serveren den kjører. Konfigurer denne pluginen i global `opencode.json(c)` for å bruke den i alle vinduer.
+En plugin som eksporterer `./gui-experimental`, legger også til paneler, kommandoer eller innstillinger i OpenPlan Desktop. Appen laster
+plugins fra serveren den kjører. Konfigurer denne pluginen i global `openplan.json(c)` for å bruke den i alle vinduer.
 
-```jsonc title="~/.config/opencode/opencode.jsonc"
+```jsonc title="~/.config/openplan/openplan.jsonc"
 {
-  "plugins": ["opencode-acme-plugin"],
+  "plugins": ["openplan-acme-plugin"],
 }
 ```
 
@@ -161,7 +161,7 @@ TUI-only-plugins konfigureres separat og forblir aktive når du er koblet til en
 
 ```json title="cli.json"
 {
-  "plugins": ["opencode-acme-cli"]
+  "plugins": ["openplan-acme-cli"]
 }
 ```
 

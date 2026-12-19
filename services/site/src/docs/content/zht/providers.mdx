@@ -1,9 +1,9 @@
 ---
 title: "供應商"
-description: "將 OpenCode 連接到 OpenCode Go、ChatGPT、Google AI Ultra 方案、Amazon Bedrock、Google Vertex、GitHub Copilot 與 Ollama 等模型供應商，或新增自訂供應商。"
+description: "將 OpenPlan 連接到 OpenPlan Go、ChatGPT、Google AI Ultra 方案、Amazon Bedrock、Google Vertex、GitHub Copilot 與 Ollama 等模型供應商，或新增自訂供應商。"
 ---
 
-OpenCode 內建來自 [models.dev](https://models.dev) 的供應商與模型目錄。大多數供應商需要先連接帳號，才能選擇模型。
+OpenPlan 內建來自 [models.dev](https://models.dev) 的供應商與模型目錄。大多數供應商需要先連接帳號，才能選擇模型。
 
 ## 設定
 
@@ -16,12 +16,12 @@ OpenCode 內建來自 [models.dev](https://models.dev) 的供應商與模型目�
 
 ## Go
 
-[OpenCode Go](/console/go) 是選用的訂閱方案，提供經 OpenCode 團隊測試的編碼模型。請在
-[控制台](https://opencode.ai/console)訂閱，然後連接你的 **OpenCode** 帳號。
+[OpenPlan Go](/console/go) 是選用的訂閱方案，提供經 OpenPlan 團隊測試的編碼模型。請在
+[控制台](https://openplan.ai/console)訂閱，然後連接你的 **OpenPlan** 帳號。
 
 ```text
 /connect
-# Select OpenCode, then sign in with your OpenCode account.
+# Select OpenPlan, then sign in with your OpenPlan account.
 /models
 ```
 
@@ -38,20 +38,20 @@ OpenCode 內建來自 [models.dev](https://models.dev) 的供應商與模型目�
 ```
 
 ### 上下文上限
-使用 ChatGPT 或舊版 Codex 登入時，OpenCode 會採用 Codex 的預設輸入上限：Astra 與 GPT-6.1 之前的模型為
+使用 ChatGPT 或舊版 Codex 登入時，OpenPlan 會採用 Codex 的預設輸入上限：Astra 與 GPT-6.1 之前的模型為
 272,000 個 token，其他 GPT-6.1 與更新模型則為 500,000 個 token。
 
 直接使用 OpenAI API 金鑰時，GPT-6.1 與更新的 Sol、Terra 模型同樣採用 Codex 的 500,000 token 輸入視窗。
 輸入超過 272,000 token 時，仍會套用 OpenAI 的長上下文 API 費率。
 
-對於其他 GPT API 模型，以及 Zen、OpenRouter 等供應商，OpenCode 會將輸入上限設在供應商目錄價格開始調漲的
+對於其他 GPT API 模型，以及 Zen、OpenRouter 等供應商，OpenPlan 會將輸入上限設在供應商目錄價格開始調漲的
 第一個上下文長度。未記錄價格調漲的模型（例如 GPT-4.1）會保留目錄中的上限。自動壓縮會在達到輸入上限前開始，
 為下一步保留空間。
 
 若要在所有供應商取消這項上限，請在設定中停用負責限制上下文的外掛。`-` 前綴會停用指定的內建外掛，其他外掛不受影響。
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "plugins": ["-opencode.provider.openai-context-caps"],
+  "plugins": ["-openplan.provider.openai-context-caps"],
 }
 ```
 
@@ -77,7 +77,7 @@ claude auth login
 
 ## Google
 
-OpenCode 支援透過 Google AI Ultra 方案或 Gemini API 金鑰使用 Google 的 Gemini 模型。執行 `/connect`，
+OpenPlan 支援透過 Google AI Ultra 方案或 Gemini API 金鑰使用 Google 的 Gemini 模型。執行 `/connect`，
 選擇 Google AI Ultra plan，再選擇 Sign in with Google (AI Ultra)；或選擇 Gemini API key，並貼上從
 [Google AI Studio](https://aistudio.google.com/apikey)取得的金鑰。
 
@@ -92,14 +92,14 @@ OpenCode 支援透過 Google AI Ultra 方案或 Gemini API 金鑰使用 Google �
 當供應商的 API 尚未收錄在目錄中時，請新增供應商。這個 OpenAI 相容範例會同時定義憑證、
 執行階段套件、端點與第一個模型。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "acme": {
       "name": "Acme",
       "env": ["ACME_API_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -122,18 +122,18 @@ OpenCode 支援透過 Google AI Ultra 方案或 Gemini API 金鑰使用 Google �
 | `package` | 執行階段供應商套件。 |
 | `canonical` | 指定要繼承哪個內建供應商的目錄預設值，填入該供應商的 ID。 |
 | `compatibility` | 此供應商每個模型共用的 API 特殊行為。請參閱[相容性](/models#compatibility)。 |
-| `settings` | 具型別的 OpenCode 控制項，以及傳遞給執行階段套件的 JSON 選項。 |
+| `settings` | 具型別的 OpenPlan 控制項，以及傳遞給執行階段套件的 JSON 選項。 |
 | `headers` | 加入請求的 HTTP 標頭，值須為字串。 |
 | `body` | 合併到請求主體的 JSON 欄位。 |
-| `models` | 要新增或覆寫的模型，以 OpenCode 模型 ID 為鍵。 |
+| `models` | 要新增或覆寫的模型，以 OpenPlan 模型 ID 為鍵。 |
 
 ## 端點
 
 覆寫 `settings.baseURL`，即可讓目錄中供應商的請求改走代理或相容端點。既有的套件、模型與連線都會沿用。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "anthropic": {
       "settings": {
@@ -150,9 +150,9 @@ OpenCode 支援透過 Google AI Ultra 方案或 Gemini API 金鑰使用 Google �
 
 使用 `headers` 新增 HTTP 標頭，使用 `body` 指定應合併到每個請求主體的 JSON 欄位。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "headers": {
@@ -160,7 +160,7 @@ OpenCode 支援透過 Google AI Ultra 方案或 Gemini API 金鑰使用 Google �
       },
       "body": {
         "metadata": {
-          "application": "opencode",
+          "application": "openplan",
         },
       },
     },
@@ -170,9 +170,9 @@ OpenCode 支援透過 Google AI Ultra 方案或 Gemini API 金鑰使用 Google �
 
 若只有供應商的部分流量需要覆寫，也可以在模型或變體上設定這兩個欄位。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "models": {
@@ -199,9 +199,9 @@ HTTP 請求等待回應標頭最多五分鐘（Gemini 與 DeepSeek 模型為十�
 它沒有預設值。這些設定會套用至整個供應商，而非個別模型或變體。在
 WebSocket 傳輸上，`chunkTimeout` 改為限制訊框之間的間隔，預設為三十分鐘。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "anthropic": {
       "settings": {
@@ -213,7 +213,7 @@ WebSocket 傳輸上，`chunkTimeout` 改為限制訊框之間的間隔，預設�
 }
 ```
 
-請求超過任一上限時，會因傳輸錯誤而失敗。OpenCode 最多會重試三次逾時的請求。
+請求超過任一上限時，會因傳輸錯誤而失敗。OpenPlan 最多會重試三次逾時的請求。
 
 ## 請求編碼
 
@@ -222,9 +222,9 @@ WebSocket 傳輸上，`chunkTimeout` 改為限制訊框之間的間隔，預設�
 供應商與閘道會拒絕壓縮的主體。使用 ChatGPT 登入且未設定自訂
 `baseURL` 時，OpenAI 預設為 `"zstd"`；API 金鑰則傳送純 JSON。WebSocket 訊息不受影響。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "encoding": "none" },
@@ -238,12 +238,12 @@ WebSocket 傳輸上，`chunkTimeout` 改為限制訊框之間的間隔，預設�
 `package` 欄位會選擇與供應商通訊的執行階段。對於實作 OpenAI 請求格式的 API，請使用
 相容執行階段。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "acme": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -257,38 +257,38 @@ WebSocket 傳輸上，`chunkTimeout` 改為限制訊框之間的間隔，預設�
 
 原生套件選項包括：
 
-- `@opencode/ai/providers/openai`
-- `@opencode/ai/providers/openai/chat`
-- `@opencode/ai/providers/openai/responses`
-- `@opencode/ai/providers/openai-compatible`
-- `@opencode/ai/providers/openai-compatible/responses`
-- `@opencode/ai/providers/anthropic`
-- `@opencode/ai/providers/anthropic-compatible`
-- `@opencode/ai/providers/google`
-- `@opencode/ai/providers/google-vertex`
-- `@opencode/ai/providers/google-vertex/gemini`
-- `@opencode/ai/providers/google-vertex/chat`
-- `@opencode/ai/providers/google-vertex/responses`
-- `@opencode/ai/providers/google-vertex/messages`
-- `@opencode/ai/providers/azure`
-- `@opencode/ai/providers/azure/chat`
-- `@opencode/ai/providers/azure/responses`
-- `@opencode/ai/providers/amazon-bedrock`
-- `@opencode/ai/providers/amazon-bedrock/mantle`
-- `@opencode/ai/providers/amazon-bedrock/mantle/chat`
-- `@opencode/ai/providers/amazon-bedrock/mantle/messages`
-- `@opencode/ai/providers/amazon-bedrock/mantle/responses`
-- `@opencode/ai/providers/openrouter`
-- `@opencode/ai/providers/xai`
+- `@openplan/ai/providers/openai`
+- `@openplan/ai/providers/openai/chat`
+- `@openplan/ai/providers/openai/responses`
+- `@openplan/ai/providers/openai-compatible`
+- `@openplan/ai/providers/openai-compatible/responses`
+- `@openplan/ai/providers/anthropic`
+- `@openplan/ai/providers/anthropic-compatible`
+- `@openplan/ai/providers/google`
+- `@openplan/ai/providers/google-vertex`
+- `@openplan/ai/providers/google-vertex/gemini`
+- `@openplan/ai/providers/google-vertex/chat`
+- `@openplan/ai/providers/google-vertex/responses`
+- `@openplan/ai/providers/google-vertex/messages`
+- `@openplan/ai/providers/azure`
+- `@openplan/ai/providers/azure/chat`
+- `@openplan/ai/providers/azure/responses`
+- `@openplan/ai/providers/amazon-bedrock`
+- `@openplan/ai/providers/amazon-bedrock/mantle`
+- `@openplan/ai/providers/amazon-bedrock/mantle/chat`
+- `@openplan/ai/providers/amazon-bedrock/mantle/messages`
+- `@openplan/ai/providers/amazon-bedrock/mantle/responses`
+- `@openplan/ai/providers/openrouter`
+- `@openplan/ai/providers/xai`
 
-你也可以使用 `@acme/opencode-provider` 等 npm 套件，或本機套件的絕對 `file://` URL。
+你也可以使用 `@acme/openplan-provider` 等 npm 套件，或本機套件的絕對 `file://` URL。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "acme": {
-      "package": "@acme/opencode-provider",
+      "package": "@acme/openplan-provider",
       "models": { "acme-coder": {} },
     },
   },
@@ -297,12 +297,12 @@ WebSocket 傳輸上，`chunkTimeout` 改為限制訊框之間的間隔，預設�
 
 ## 模型
 
-在供應商的 `models` 對照表中新增或覆寫模型。對照表的鍵是 OpenCode 使用的模型 ID；`modelID` 會變更
+在供應商的 `models` 對照表中新增或覆寫模型。對照表的鍵是 OpenPlan 使用的模型 ID；`modelID` 會變更
 傳送給供應商的 ID。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "openai/coding",
   "providers": {
     "openai": {
@@ -324,9 +324,9 @@ WebSocket 傳輸上，`chunkTimeout` 改為限制訊框之間的間隔，預設�
 | `family` | 將相關模型歸在一起的模型系列。 |
 | `type` | 模型產生的內容：`chat`、`decision`、`image`、`video`、`realtime`、`embedding` 或 `transcription`。預設為 `chat`；一般工作階段只能選擇聊天模型。語音功能可選擇以語音回答的即時模型，但不包含設為 `disabled: true` 的模型。 |
 | `releaseDate` | 發布日期，格式為 `YYYY-MM-DD` 或 `YYYY-MM`。 |
-| `package` | 此模型的執行階段覆寫。轉錄模型會指定其轉錄協定，例如 `@opencode/ai/protocols/openai-transcription`；即時模型則不接受此項，因為語音工作階段會透過其 API 啟動。 |
+| `package` | 此模型的執行階段覆寫。轉錄模型會指定其轉錄協定，例如 `@openplan/ai/protocols/openai-transcription`；即時模型則不接受此項，因為語音工作階段會透過其 API 啟動。 |
 | `realtime` | 自訂閘道或本機即時模型使用的語音協定（`openai-realtime`、`openai-live`、`xai-realtime` 或 `gemini-live`）、選填的支援 `transports`（`webrtc`、`websocket`），以及選填的 WebSocket `auth` 模式（`ephemeral`、`none` 或 `direct`）。 |
-| `settings` | 模型層級的 OpenCode 控制項與套件專屬 JSON 設定。 |
+| `settings` | 模型層級的 OpenPlan 控制項與套件專屬 JSON 設定。 |
 | `headers` | 其他字串請求標頭。 |
 | `body` | 其他 JSON 請求主體欄位。 |
 | `capabilities` | 工具支援、可接受的輸入與輸出媒體類型、溫度支援，以及推理控制項。 |
@@ -343,9 +343,9 @@ WebSocket 傳輸上，`chunkTimeout` 改為限制訊框之間的間隔，預設�
 Azure 的標準目錄端點除了憑證之外，還需要資源名稱。請先設定一次 `settings.resourceName`，
 再連接 API 金鑰，或使用[供應商帳號](/cli/providers)所述的 Azure CLI Microsoft Entra ID 工作階段。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "azure": {
       "settings": {
@@ -384,13 +384,13 @@ az login --tenant TENANT_ID
 az account set --subscription NAME_OR_ID
 ```
 
-除了設定之外，`AZURE_RESOURCE_NAME` 也會提供資源名稱給 OpenCode 伺服器。舊版的
+除了設定之外，`AZURE_RESOURCE_NAME` 也會提供資源名稱給 OpenPlan 伺服器。舊版的
 `AZURE_COGNITIVE_SERVICES_RESOURCE_NAME` 變數也可使用。
 
 ### 部署
 
-Azure 只透過部署提供模型，因此 OpenCode 會顯示該資源的部署清單，而不是整個 Azure 目錄。
-啟動、連接或切換帳號後，清單會在背景載入。若要顯示後來新增的部署，請重新啟動 OpenCode 或重新連接。
+Azure 只透過部署提供模型，因此 OpenPlan 會顯示該資源的部署清單，而不是整個 Azure 目錄。
+啟動、連接或切換帳號後，清單會在背景載入。若要顯示後來新增的部署，請重新啟動 OpenPlan 或重新連接。
 
 - 在連線的清單載入完成之前，或載入失敗時，整個目錄仍可使用。
 - 同一連線重新載入失敗時，會保留上次完整的清單。
@@ -400,19 +400,19 @@ Azure 只透過部署提供模型，因此 OpenCode 會顯示該資源的部署�
 模型 ID 以部署名稱為準。Azure 的名稱不區分大小寫，因此 ID 一律使用小寫，例如
 `azure/gpt-production`。部署若以模型名稱命名（例如 `gpt-6-luna`），便會沿用目錄中的 ID。這些 ID 不會因其他部署新增或移除而改變。
 
-OpenCode 會依部署的模型，或 Azure 拼寫模型名稱不同時依名稱（例如 GPT-4 Turbo 的
+OpenPlan 會依部署的模型，或 Azure 拼寫模型名稱不同時依名稱（例如 GPT-4 Turbo 的
 `gpt-4`），將部署對應到目錄。以另一個模型命名的部署（例如以 `gpt-6.1-sol` 部署
 `gpt-6-luna`）會顯示該模型的名稱、限制與成本。
 
-使用 Azure CLI 時，OpenCode 會透過 Azure 管理 API 列出部署，因此需要該資源的讀取權限。若讀取失敗，或你是用 API 金鑰連接，OpenCode 就會改用該資源的舊版部署清單。OpenCode 會讀完所有分頁才公布清單。若自訂 `settings.baseURL`，則繼續使用模型目錄。
+使用 Azure CLI 時，OpenPlan 會透過 Azure 管理 API 列出部署，因此需要該資源的讀取權限。若讀取失敗，或你是用 API 金鑰連接，OpenPlan 就會改用該資源的舊版部署清單。OpenPlan 會讀完所有分頁才公布清單。若自訂 `settings.baseURL`，則繼續使用模型目錄。
 
 若部署的模型不在目錄中（例如微調模型），或你想自行將模型 ID
-對應到部署，請明確設定部署。OpenCode 會在日誌中警告並列出這類部署。明確設定的模型一律會
+對應到部署，請明確設定部署。OpenPlan 會在日誌中警告並列出這類部署。明確設定的模型一律會
 保留。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "azure": {
       "models": {
@@ -430,7 +430,7 @@ OpenCode 會依部署的模型，或 Azure 拼寫模型名稱不同時依名稱�
 若要為所有人設定 Azure，請以受管理設定提供資源名稱（請參閱[部署](/enterprise#deploy)）。之後每個人
 在 `/connect` 中以 **Microsoft Entra ID (Azure CLI)** 或 API 金鑰連接 Azure。
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "providers": {
     "azure": { "settings": { "resourceName": "contoso-ai" } },
@@ -451,7 +451,7 @@ OpenCode 會依部署的模型，或 Azure 拼寫模型名稱不同時依名稱�
 選用。在 `azure` 上指定[身分](/enterprise#company-sign-in)後，請求就會傳送該身分的權杖，而不使用金鑰或 Azure CLI
 連線，例如讓使用者不必安裝 Azure CLI 就能以 Entra ID 登入。
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "identities": {
     "contoso": {
@@ -474,10 +474,10 @@ OpenCode 會依部署的模型，或 Azure 拼寫模型名稱不同時依名稱�
 1. 註冊僅供你的租用戶使用的應用程式。在 **Authentication** 下新增 **Mobile and desktop applications** 平台，
    將 `http://127.0.0.1:51121/callback` 設為重新導向 URI，並使用與 `callback_port` 相同的連接埠。
 2. 在 **API permissions** 下新增 **Azure Cognitive Services** 的委派 `user_impersonation` 權限，並授予管理員同意。
-3. 在 `issuer` 中使用租用戶 ID，而不是 `common` 或 `organizations`：OpenCode 會檢查權杖是否來自該 issuer。
+3. 在 `issuer` 中使用租用戶 ID，而不是 `common` 或 `organizations`：OpenPlan 會檢查權杖是否來自該 issuer。
 
 使用者仍需具備[上述角色](#azure-for-organizations)。`az` 登入也可以作為 `command` 身分使用。
-`--query` 會將其輸出轉換成 OpenCode 讀取的 `token` 與 `expires_at`；少了它，OpenCode 就找不到權杖。
+`--query` 會將其輸出轉換成 OpenPlan 讀取的 `token` 與 `expires_at`；少了它，OpenPlan 就找不到權杖。
 
 ```jsonc
 {
@@ -504,9 +504,9 @@ OpenCode 會依部署的模型，或 Azure 拼寫模型名稱不同時依名稱�
 }
 ```
 
-- 使用身分時，OpenCode 不會列出你的部署，而是顯示 Azure 目錄，每個模型都使用同名的部署；其他部署請在 `models`
+- 使用身分時，OpenPlan 不會列出你的部署，而是顯示 Azure 目錄，每個模型都使用同名的部署；其他部署請在 `models`
   下對應（請參閱[部署](#deployments)）。
-- 已測試：OpenCode 的測試會檢查身分的權杖能在不使用 API 金鑰的情況下送達 Azure OpenAI 的 Responses 與
+- 已測試：OpenPlan 的測試會檢查身分的權杖能在不使用 API 金鑰的情況下送達 Azure OpenAI 的 Responses 與
   Chat Completions API，以及 Foundry 中的 Claude；即使已儲存 Azure CLI 連線也是如此。
 - 尚未測試：上述 Entra 應用程式註冊與 `az` 指令實際搭配 Azure 的情況，以及 Foundry 中的 Claude 是否接受
   `https://cognitiveservices.azure.com/.default` 的權杖。Azure CLI 連線會為 Claude 向
@@ -514,7 +514,7 @@ OpenCode 會依部署的模型，或 Azure 拼寫模型名稱不同時依名稱�
 
 ## Bedrock
 
-Amazon Bedrock 使用 AWS 預設憑證鏈。使用具名的 AWS 設定檔是最簡單、也最適合長期使用的做法。OpenCode 也能
+Amazon Bedrock 使用 AWS 預設憑證鏈。使用具名的 AWS 設定檔是最簡單、也最適合長期使用的做法。OpenPlan 也能
 辨識存取金鑰環境變數、Web 身分與容器憑證。
 
 ```bash
@@ -525,9 +525,9 @@ aws sso login --profile work
 請在供應商設定中選擇設定檔與地區。已設定的 `profile`、`AWS_PROFILE`、`AWS_ACCESS_KEY_ID`、Web
 身分權杖檔案或容器憑證 URI 會啟用供應商；只有地區則不會。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "amazon-bedrock": {
       "settings": {
@@ -539,12 +539,12 @@ aws sso login --profile work
 }
 ```
 
-若未明確指定地區，OpenCode 會依序使用 `AWS_REGION`、`AWS_DEFAULT_REGION`，最後是 `us-east-1`。若使用私有或
+若未明確指定地區，OpenPlan 會依序使用 `AWS_REGION`、`AWS_DEFAULT_REGION`，最後是 `us-east-1`。若使用私有或
 VPC 端點，請設定 `baseURL`，並沿用相同的設定檔與地區。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "amazon-bedrock": {
       "settings": {
@@ -557,7 +557,7 @@ VPC 端點，請設定 `baseURL`，並沿用相同的設定檔與地區。
 }
 ```
 
-Bedrock API 金鑰使用 `AWS_BEARER_TOKEN_BEDROCK`。其他 AWS 變數會提供 SigV4 使用，不會儲存為 OpenCode API 金鑰
+Bedrock API 金鑰使用 `AWS_BEARER_TOKEN_BEDROCK`。其他 AWS 變數會提供 SigV4 使用，不會儲存為 OpenPlan API 金鑰
 帳號。
 
 ## Vertex
@@ -569,9 +569,9 @@ Google Vertex 使用 Application Default Credentials（ADC），且需要專案�
 gcloud auth application-default login
 ```
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "google-vertex": {
       "settings": {
@@ -583,12 +583,12 @@ gcloud auth application-default login
 }
 ```
 
-OpenCode 也會依序從 `GOOGLE_VERTEX_PROJECT`、`GOOGLE_CLOUD_PROJECT`、`GCP_PROJECT` 或
+OpenPlan 也會依序從 `GOOGLE_VERTEX_PROJECT`、`GOOGLE_CLOUD_PROJECT`、`GCP_PROJECT` 或
 `GCLOUD_PROJECT` 解析專案。位置則從 `GOOGLE_VERTEX_LOCATION`、`GOOGLE_CLOUD_LOCATION` 或
 `VERTEX_LOCATION` 解析，預設為提供最多模型的 `global`。
 
 ```bash
-GOOGLE_CLOUD_PROJECT=my-project GOOGLE_VERTEX_LOCATION=europe-west4 opencode --standalone
+GOOGLE_CLOUD_PROJECT=my-project GOOGLE_VERTEX_LOCATION=europe-west4 openplan --standalone
 ```
 
 服務帳號也使用 ADC。請將 `GOOGLE_APPLICATION_CREDENTIALS` 指向服務帳號的 JSON 檔案；
@@ -597,7 +597,7 @@ GOOGLE_CLOUD_PROJECT=my-project GOOGLE_VERTEX_LOCATION=europe-west4 opencode --s
 ```bash
 GOOGLE_APPLICATION_CREDENTIALS=/secure/vertex.json \
 GOOGLE_CLOUD_PROJECT=my-project \
-opencode --standalone
+openplan --standalone
 ```
 
 Gemini、Anthropic 與 OpenAI 相容的 Vertex 目錄模型，請一律使用 `google-vertex` 供應商 ID。舊的
@@ -608,7 +608,7 @@ Gemini、Anthropic 與 OpenAI 相容的 Vertex 目錄模型，請一律使用 `g
 若要為所有人設定 Vertex，請以受管理設定提供專案與位置（請參閱[部署](/enterprise#deploy)）。
 之後每個人以 `gcloud auth application-default login` 建立 ADC。
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "providers": {
     "google-vertex": { "settings": { "project": "acme-ai", "location": "global" } },
@@ -632,7 +632,7 @@ gcloud auth application-default login --login-config=login.json
 選用。在 `google-vertex` 上指定[身分](/enterprise#company-sign-in)後，請求就會傳送該身分的權杖，而不使用 ADC，
 例如讓使用者不必安裝 `gcloud` 就能登入。Vertex 接受 Google OAuth 存取權杖，因此 Google 身分需使用 `token: "access"`。
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "identities": {
     "google": {
@@ -657,7 +657,7 @@ gcloud auth application-default login --login-config=login.json
    這需要 Google Workspace 或 Cloud Identity。
 2. 建立類型為 **Desktop app** 的用戶端。Google 要求提供其 client secret，即使它在桌面應用程式中並非機密。
 
-使用者仍需具備 Vertex AI User 角色。OpenCode 會向 Google 要求更新權杖，因此只有在 Google 要求時才需重新登入。
+使用者仍需具備 Vertex AI User 角色。OpenPlan 會向 Google 要求更新權杖，因此只有在 Google 要求時才需重新登入。
 `gcloud` 登入也可以作為 `command` 身分使用：
 
 ```jsonc
@@ -668,7 +668,7 @@ gcloud auth application-default login --login-config=login.json
 }
 ```
 
-- 已測試：OpenCode 的測試會檢查身分的權杖會取代 ADC 送達 Vertex 上的 Gemini 與 Claude，且 `Authorization`
+- 已測試：OpenPlan 的測試會檢查身分的權杖會取代 ADC 送達 Vertex 上的 Gemini 與 Claude，且 `Authorization`
   標頭中的 `{identity:<id>}` 也是如此。
 - 尚未測試：上述 OAuth 用戶端、`gcloud` 指令與 Workforce Identity Federation 實際搭配 Google Cloud 的情況。
 
@@ -683,7 +683,7 @@ GitHub Enterprise，完成裝置流程後再開啟 `/models`。
 /models
 ```
 
-若使用 GitHub Enterprise，請在提示時輸入部署 URL 或網域。OpenCode 會在可用時使用 GitHub 傳回的
+若使用 GitHub Enterprise，請在提示時輸入部署 URL 或網域。OpenPlan 會在可用時使用 GitHub 傳回的
 Copilot API 端點；否則會從企業網域推導端點。
 
 ```text
@@ -691,27 +691,27 @@ company.ghe.com
 ```
 
 已連接的帳號需要 Copilot Chat 存取權。若 GitHub 回報沒有授權，請註冊 Copilot Free 或請
-組織指派 Copilot 席次，然後重新連接。OpenCode 會在登入後，以及作用中的 Copilot 帳號變更時，
+組織指派 Copilot 席次，然後重新連接。OpenPlan 會在登入後，以及作用中的 Copilot 帳號變更時，
 擷取帳號目前的模型清單。
 
 ## Kong AI Gateway
 
-將 OpenCode 指向執行 [AI Proxy](https://developer.konghq.com/plugins/ai-proxy/) 或 AI Proxy
+將 OpenPlan 指向執行 [AI Proxy](https://developer.konghq.com/plugins/ai-proxy/) 或 AI Proxy
 Advanced 外掛，並使用其預設 OpenAI 格式的 Kong 路由。請直接使用 Kong 提供的路由 URL，不要加上
 `/chat/completions`。執行 `/connect`、選擇 Kong AI Gateway，然後輸入路由 URL 與金鑰；若設定或
-`KONG_BASE_URL` 已提供 URL，系統便會略過此步驟。你也可以將 `KONG_API_KEY` 提供給 OpenCode 伺服器。
+`KONG_BASE_URL` 已提供 URL，系統便會略過此步驟。你也可以將 `KONG_API_KEY` 提供給 OpenPlan 伺服器。
 金鑰會放在 Kong 的 [key-auth](https://developer.konghq.com/plugins/key-auth/) 外掛預設讀取的 `apikey`
 標頭中；若路由的 `key_names` 指定其他標頭，請改在 `headers` 中設定該標頭，而不要儲存金鑰。若 `kong`
 供應商自行設定了 `package`（在支援 Kong 之前撰寫的設定必須如此），則會繼續以 `Authorization: Bearer` 傳送金鑰。
 
 Kong 沒有列出模型的端點。若路由以 OpenAI 模型清單回應 `GET <route>/models`，就像 Kong 指南為需要模型清單的
-用戶端所設定的方式，OpenCode 會加入這些模型，並每 10 分鐘更新一次。否則，請在 `models` 下列出模型 ID。
+用戶端所設定的方式，OpenPlan 會加入這些模型，並每 10 分鐘更新一次。否則，請在 `models` 下列出模型 ID。
 若 AI Proxy 路由固定使用單一模型，則只接受該 ID。models.dev 已知的模型，例如 `gpt-5.2` 或
 `openai/gpt-5.2`，會取得其上限、工具與影像支援，以及推理強度；明確設定的值優先。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "kong": {
       "settings": { "baseURL": "https://kong.example.com/openai" },
@@ -735,19 +735,19 @@ Kong 沒有列出模型的端點。若路由以 OpenAI 模型清單回應 `GET <
 
 ## Ollama
 
-啟動 Ollama 並下載模型。OpenCode 會探查 `http://127.0.0.1:11434`，找出支援文字補全的模型並加入 `/models`，不必連接帳號。
+啟動 Ollama 並下載模型。OpenPlan 會探查 `http://127.0.0.1:11434`，找出支援文字補全的模型並加入 `/models`，不必連接帳號。
 
 ```bash
 ollama serve
 ollama pull qwen3:8b
 ```
 
-用 `settings.baseURL` 指定遠端或透過代理存取的 Ollama 伺服器。URL 須包含 `/v1`；OpenCode 會據此找出用於模型探索的原生路徑
-`/api/tags` 與 `/api/show`。若有設定 `apiKey`，OpenCode 會在探索和模型請求中以 Bearer 權杖傳送。
+用 `settings.baseURL` 指定遠端或透過代理存取的 Ollama 伺服器。URL 須包含 `/v1`；OpenPlan 會據此找出用於模型探索的原生路徑
+`/api/tags` 與 `/api/show`。若有設定 `apiKey`，OpenPlan 會在探索和模型請求中以 Bearer 權杖傳送。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "ollama": {
       "settings": {
@@ -759,17 +759,17 @@ ollama pull qwen3:8b
 }
 ```
 
-OpenCode 會定期更新探索到的模型清單，連線暫時中斷時則沿用上次成功取得的清單。只支援嵌入的模型不會出現，
-因為 OpenCode 只加入 Ollama 中繼資料標明支援 `completion` 的模型。
+OpenPlan 會定期更新探索到的模型清單，連線暫時中斷時則沿用上次成功取得的清單。只支援嵌入的模型不會出現，
+因為 OpenPlan 只加入 Ollama 中繼資料標明支援 `completion` 的模型。
 
 ## 執行階段
 
 LM Studio 與 vLLM 也內建本機探索。其預設端點為
 `http://127.0.0.1:1234/v1` 與 `http://127.0.0.1:8000/v1`。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "lmstudio": {
       "settings": { "baseURL": "http://gpu-host:1234/v1" },
@@ -789,17 +789,17 @@ LM Studio 會從 `/api/v1/models` 探索語言模型。vLLM 會先檢查 `/healt
 
 <Callout type="warning">
   Bifrost 支援目前仍是實驗性功能，可能在任何版本中變更。開發版本預設啟用；正式版本請使用
-  `"experimental": { "bifrost": true }` 或 `OPENCODE_FLAGS=bifrost` 啟用。
+  `"experimental": { "bifrost": true }` 或 `OPENPLAN_FLAGS=bifrost` 啟用。
 </Callout>
 
 執行 `/connect`、選擇 Bifrost，然後輸入 [Bifrost](https://docs.getbifrost.ai) 閘道的 URL（例如
 `http://localhost:8080`，可包含或不包含 `/v1`）以及[虛擬金鑰](https://docs.getbifrost.ai/features/governance/virtual-keys)。
 若設定或 `BIFROST_BASE_URL` 已提供 URL，系統便會略過此步驟。你也可以將 `BIFROST_API_KEY` 提供給
-OpenCode 伺服器，或在設定中指定，此時 URL 需包含 `/v1`。若閘道未強制使用虛擬金鑰，只提供 URL 即可。
+OpenPlan 伺服器，或在設定中指定，此時 URL 需包含 `/v1`。若閘道未強制使用虛擬金鑰，只提供 URL 即可。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": { "bifrost": true },
   "providers": {
     "bifrost": {
@@ -813,7 +813,7 @@ OpenCode 伺服器，或在設定中指定，此時 URL 需包含 `/v1`。若閘
 }
 ```
 
-OpenCode 會從 `/v1/models` 以 Bifrost 的 ID 列出虛擬金鑰可使用的模型，例如 `bifrost/openai/gpt-5.2`，
+OpenPlan 會從 `/v1/models` 以 Bifrost 的 ID 列出虛擬金鑰可使用的模型，例如 `bifrost/openai/gpt-5.2`，
 並附上 Bifrost 回報的上下文與輸出上限及價格，Bifrost 的預算也依據這些資料計算。工具、影像與推理支援
 來自 models.dev 上的相同模型；models.dev 不知道的模型會維持啟用工具呼叫，嵌入、影像與音訊模型則會被排除。
 清單每 10 分鐘更新一次，金鑰或設定變更時也會更新；服務中斷期間會保留上一份清單。若要覆寫模型，
@@ -832,18 +832,18 @@ Bifrost Enterprise 也接受來自你身分提供者的權杖來取代虛擬金�
 
 <Callout type="warning">
   Portkey 支援目前仍是實驗性功能，可能在任何版本中變更。開發版本預設啟用；正式版本請使用
-  `"experimental": { "portkey": true }` 或 `OPENCODE_FLAGS=portkey` 啟用。
+  `"experimental": { "portkey": true }` 或 `OPENPLAN_FLAGS=portkey` 啟用。
 </Callout>
 
-執行 `/connect`、選擇 Portkey，然後輸入 Portkey API 金鑰。OpenCode 會以完整 ID 列出該工作區
+執行 `/connect`、選擇 Portkey，然後輸入 Portkey API 金鑰。OpenPlan 會以完整 ID 列出該工作區
 [Model Catalog](https://portkey.ai/docs/product/model-catalog) 中的模型，例如
 `portkey/@openai-prod/gpt-4o`。使用 Portkey Cloud 時，請將閘道 URL 留空；使用自行託管或混合式閘道時，
 請輸入其 URL，可包含或不包含 `/v1`。你也可以將 `PORTKEY_API_KEY` 與 `PORTKEY_BASE_URL`
-提供給 OpenCode 伺服器，或在設定中指定：
+提供給 OpenPlan 伺服器，或在設定中指定：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": { "portkey": true },
   "providers": {
     "portkey": {
@@ -857,7 +857,7 @@ Bifrost Enterprise 也接受來自你身分提供者的權杖來取代虛擬金�
 }
 ```
 
-OpenCode 會同時在 `x-portkey-api-key` 中及以 bearer token 傳送金鑰。模型探索會使用與聊天請求相同的標頭讀取
+OpenPlan 會同時在 `x-portkey-api-key` 中及以 bearer token 傳送金鑰。模型探索會使用與聊天請求相同的標頭讀取
 `/v1/models`，因此在 `headers` 中設定金鑰或 JWT，即使不執行 `/connect` 也能使用。若有 config 或
 `x-portkey-provider` 標頭，Portkey 會改為[列出](https://portkey.ai/docs/api-reference/inference-api/models/models)
 該供應商自己的模型；加入 `"x-portkey-fetch-integrated-models": "true"` 可保留目錄中的模型。金鑰需要
@@ -868,7 +868,7 @@ Portkey Enterprise 也接受來自你身分提供者的 JWT 作為金鑰。請�
 Portkey 標頭。若未設定標頭，權杖會改以 Portkey 也能讀取的 bearer token 傳送。模型探索與聊天會傳送相同的權杖；
 `/connect` 只會提供該登入身分的 **Sign in with**，登出時則會隱藏探索到的模型。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "portkey": { "identity": "acme", "headers": { "x-portkey-api-key": "{identity:acme}" } },
@@ -876,19 +876,19 @@ Portkey 標頭。若未設定標頭，權杖會改以 Portkey 也能讀取的 be
 }
 ```
 
-Portkey 的清單不包含上限、能力或價格，因此 OpenCode 會從 models.dev 上的相同模型取得這些資料，並排除
+Portkey 的清單不包含上限、能力或價格，因此 OpenPlan 會從 models.dev 上的相同模型取得這些資料，並排除
 models.dev 已知的嵌入、影像與音訊模型。models.dev 不知道的模型會啟用工具呼叫、只接受文字，並使用預設上限。
 Claude 模型會取得 Anthropic 提示詞快取中斷點。清單每 10 分鐘更新一次，金鑰或設定變更時也會更新；
 服務中斷期間會保留上一份清單。若要覆寫模型，請在 `models` 下設定；你的值優先，其餘資料則來自模型探索。
 
 ## 閘道
 
-OpenRouter 使用其原生執行階段與目錄。請將 `OPENROUTER_API_KEY` 提供給 OpenCode 伺服器，或連接
+OpenRouter 使用其原生執行階段與目錄。請將 `OPENROUTER_API_KEY` 提供給 OpenPlan 伺服器，或連接
 OpenRouter 帳號，然後在供應商前綴後使用完整的 OpenRouter 模型 ID 來引用模型。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "openrouter/anthropic/claude-sonnet-5.5",
 }
 ```
@@ -896,9 +896,9 @@ OpenRouter 帳號，然後在供應商前綴後使用完整的 OpenRouter 模型
 覆寫端點或透過 OpenRouter 相容閘道路由時，請保留原生 OpenRouter 套件。
 這可保留 OpenRouter 的請求與推理行為。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openrouter": {
       "settings": {
@@ -915,14 +915,14 @@ OpenRouter 帳號，然後在供應商前綴後使用完整的 OpenRouter 模型
 若閘道提供 OpenAI 相容 API，但擁有自己的模型清單，請改為定義自訂供應商。
 設定鍵會成為供應商前綴，每個 `models` 鍵則會成為可選取的模型 ID。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "company/coder",
   "providers": {
     "company": {
       "env": ["COMPANY_GATEWAY_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://gateway.example.com/v1",
       },
@@ -939,9 +939,9 @@ OpenRouter 帳號，然後在供應商前綴後使用完整的 OpenRouter 模型
 若供團隊使用，請在每台電腦的[系統設定](/config#locations)中加入代理 URL。若只允許使用 LiteLLM，
 請加入[原則](/policies#providers)：
 
-```jsonc title="/Library/Application Support/opencode/opencode.json"
+```jsonc title="/Library/Application Support/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "litellm": { "settings": { "baseURL": "https://ai.company.example" } },
   },
@@ -954,7 +954,7 @@ OpenRouter 帳號，然後在供應商前綴後使用完整的 OpenRouter 模型
 
 接著，每位開發者執行 `/connect`、選擇 LiteLLM，再選擇 **Sign in with LiteLLM**。瀏覽器會開啟代理的
 登入頁面：若 LiteLLM 已設定 SSO，便使用你的身分提供者；否則使用 LiteLLM 的使用者名稱與密碼。
-登入後，選擇團隊並核准。OpenCode 會列出該使用者與團隊可使用的模型，並自動續期登入，
+登入後，選擇團隊並核准。OpenPlan 會列出該使用者與團隊可使用的模型，並自動續期登入，
 因此沒有人需要貼上金鑰或每天登入。移除連線時，也會從代理登出。
 
 若要改為透過 LiteLLM 的 JWT 驗證，讓使用者使用你公司的身分提供者登入，請參閱
@@ -968,12 +968,12 @@ LiteLLM Enterprise 授權。
 若沒有系統設定，`/connect` 會先要求輸入代理 URL。若供單一電腦、CI 或較舊的代理使用，請改選
 **LiteLLM API key** 並輸入 LiteLLM 金鑰；虛擬金鑰只會列出它能呼叫的模型。你也可以將
 `LITELLM_API_KEY`（或 `LITELLM_PROXY_API_KEY`）與 `LITELLM_BASE_URL`（或 `LITELLM_PROXY_URL`）
-提供給 OpenCode 伺服器，或在設定中指定。URL 可包含或不包含 `/v1`。模型探索使用與聊天請求相同的驗證方式：
+提供給 OpenPlan 伺服器，或在設定中指定。URL 可包含或不包含 `/v1`。模型探索使用與聊天請求相同的驗證方式：
 登入或已儲存的金鑰、供應商的 `env` 變數或 `settings.apiKey`，以及供應商上設定的任何 `headers`。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "litellm": {
       "settings": {
@@ -985,17 +985,17 @@ LiteLLM Enterprise 授權。
 }
 ```
 
-OpenCode 會讀取代理的 `/v1/model/info`，並加入其中的聊天模型，以及模型的上下文與輸出上限、工具呼叫、
+OpenPlan 會讀取代理的 `/v1/model/info`，並加入其中的聊天模型，以及模型的上下文與輸出上限、工具呼叫、
 影像與 PDF 輸入、推理強度和價格。嵌入、影像、音訊及其他非聊天模型會被排除。除非 LiteLLM 回報模型支援，
 否則工具與影像維持停用。Claude 模型會取得 Anthropic 提示詞快取中斷點。若同一模型名稱有多個部署，
-OpenCode 會採用其中最小的上限。可能無權讀取模型資訊的金鑰會改用 `/v1/models`；該端點提供上限，
+OpenPlan 會採用其中最小的上限。可能無權讀取模型資訊的金鑰會改用 `/v1/models`；該端點提供上限，
 但不提供能力，因此你在 `models` 下列出的模型會保留各自設定的能力。若沒有快取價格，快取 token 會按輸入價格計費。
 清單每 10 分鐘更新一次，金鑰或設定變更時也會更新；服務中斷期間會保留上一份清單。
 
 若要覆寫探索到的模型，請在 `models` 下設定；你的值優先，其餘資料則來自 LiteLLM。
 LiteLLM 不會回報部分影像模型的類型，因此若影像模型顯示為聊天模型，請將其停用：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "litellm": {
@@ -1017,14 +1017,14 @@ ID。
 | --- | --- |
 | `No model is available for session ...` | 目前沒有已啟用的模型可選取。請完成供應商專屬設定，然後在 `/models` 中選擇模型。 |
 | `Model unavailable: provider/model` | 供應商未啟用、模型 ID 不存在或已停用，或動態探索不再回傳它。若是自訂別名，請檢查 `models` 對照表的鍵，而不是 `modelID`。 |
-| `Cannot initialize provider/model: NAME is required to resolve the provider endpoint` | `baseURL` 中仍有 `${NAME}` 預留位置。請在 OpenCode 伺服器上設定該變數，或將範本換成完整的端點。 |
+| `Cannot initialize provider/model: NAME is required to resolve the provider endpoint` | `baseURL` 中仍有 `${NAME}` 預留位置。請在 OpenPlan 伺服器上設定該變數，或將範本換成完整的端點。 |
 | `Azure resource name is missing` | 設定 `providers.azure.settings.resourceName`、`AZURE_RESOURCE_NAME`，或完整的 `settings.baseURL`。 |
 | Vertex 沒有出現 | 在供應商設定或支援的專案變數中設定可解析的專案。只有 ADC 不會啟用供應商。 |
 | Bedrock 沒有出現 | 指定 AWS 設定檔，或提供 AWS 憑證鏈支援的其他憑證來源。單獨的 `AWS_REGION` 只會選擇地區。 |
 | Ollama 沒有模型 | 確認伺服器在從 `baseURL` 推導的路徑上提供 `/api/tags` 與 `/api/show`，且 `/api/show` 回報 `completion` 能力。 |
 | `Your Google account doesn't have an eligible Google AI Ultra plan` | 使用擁有該方案的 Google Account 登入，或前往 [ai.dev/ultra](https://ai.dev/ultra) 查看。 |
 | Copilot 沒有模型 | 確認作用中的 OAuth 帳號具有 Copilot Chat 存取權。模型同步失敗會記錄為 `failed to sync GitHub Copilot models`。 |
-| `Claude Code is not installed` | 安裝 Claude Code，或將 `OPENCODE_CLAUDE_PATH` 設為其路徑。 |
+| `Claude Code is not installed` | 安裝 Claude Code，或將 `OPENPLAN_CLAUDE_PATH` 設為其路徑。 |
 | `Claude Code is not logged in` | 執行 `claude auth login`，然後再次連接 Claude Agent。使用 `configDir` 時，請為該資料夾執行錯誤訊息顯示的指令。 |
 | `Claude Code ... is too old` | 執行 `claude update`。 |
 
@@ -1036,9 +1036,9 @@ V2 會拒絕已淘汰的供應商 ID，並直接提供替代方案。請使用 `
 OpenAI、xAI 和受支援的 Azure Responses 模型可在每個工作階段維持一條 WebSocket 連線。相鄰步驟會沿用未變更的請求前綴，
 只傳送自上次回應後新增的內容，以減少長時間工作階段的上傳量。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "transport": "http" },

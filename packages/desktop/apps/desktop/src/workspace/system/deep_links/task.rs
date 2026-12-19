@@ -1,6 +1,6 @@
-//! The jump list tasks OpenCode Desktop (Electron) registered on Windows: each starts the app with
-//! a flag instead of a link (`--opencode-task=new-window`, `--opencode-task=new-session`;
-//! `packages/desktop/src/main/native/jump-list.ts`, `opencode#65327`). Windows keeps that list
+//! The jump list tasks OpenPlan Desktop (Electron) registered on Windows: each starts the app with
+//! a flag instead of a link (`--openplan-task=new-window`, `--openplan-task=new-session`;
+//! `packages/desktop/src/main/native/jump-list.ts`, `openplan#65327`). Windows keeps that list
 //! after Rune replaces the app, until Rune's own list goes out (`jump_list`), so a click on one
 //! in between does what the link of the same name does (`parse::jump`).
 
@@ -14,7 +14,7 @@ use super::parse::Jump;
 use super::{run_jump, run_new_session_here};
 use crate::App;
 
-const FLAG: &str = "--opencode-task=";
+const FLAG: &str = "--openplan-task=";
 /// Cap on queued jump-list tasks waiting on boot or server readiness.
 const MAX_PENDING: usize = 16;
 

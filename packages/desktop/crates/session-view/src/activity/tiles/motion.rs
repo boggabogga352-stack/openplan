@@ -2,7 +2,7 @@
 
 use std::sync::OnceLock;
 
-use opencode_ui::virtual_key::with_u64_key;
+use openplan_ui::virtual_key::with_u64_key;
 use rune::{Beat, Color, Cycle, Direction, Easing, El, LoopSpec, Sequence, el, icon};
 
 use super::icons::{Cutout, DONE_CHECK, RUN_ARC, RUN_RING, UPDATE_RING};

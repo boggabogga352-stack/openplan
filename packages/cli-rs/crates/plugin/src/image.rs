@@ -289,7 +289,7 @@ fn copy(raw: *mut sys::ot_context, image: &sys::ot_handle) -> Option<Pixels> {
 /// pixels.
 pub(crate) fn size(bytes: &[u8]) -> Option<(u32, u32)> {
     // One reader for the host and the plugins, which read a header before they show it.
-    opencode_plugin_abi::image_size(bytes)
+    openplan_plugin_abi::image_size(bytes)
 }
 
 /// What an image node shows.

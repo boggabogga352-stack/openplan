@@ -22,8 +22,8 @@ use crate::wire::{EngineMsg, TabSnapshot};
 
 pub(crate) const MAX_COPIED_TEXT_BYTES: usize = 4 * 1024 * 1024;
 
-const MSG_COPY_SELECTION: &str = "opencode.copy_selection";
-const MSG_COPY_SELECTION_RESULT: &str = "opencode.copy_selection_result";
+const MSG_COPY_SELECTION: &str = "openplan.copy_selection";
+const MSG_COPY_SELECTION_RESULT: &str = "openplan.copy_selection_result";
 const MAX_DOM_ANCESTOR_DEPTH: usize = 64;
 const MAX_REQUEST_ID_CHARS: usize = 20;
 

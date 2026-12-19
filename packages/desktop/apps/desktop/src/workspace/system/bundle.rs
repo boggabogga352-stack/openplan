@@ -2,7 +2,7 @@
 //! fonts and the sound clips. macOS reads every byte of a new executable file before its first
 //! run (XProtect: 5.6-5.9 ms per MiB on an M4), on every install and update; a file beside the
 //! exe is read when the app asks for it and no sooner. `build-app.sh` builds with
-//! `OPENCODE_RUNE_BUNDLE_ASSETS=1` (`cfg(bundle_assets)`) and copies the files; every other
+//! `OPENPLAN_RUNE_BUNDLE_ASSETS=1` (`cfg(bundle_assets)`) and copies the files; every other
 //! build (`cargo run`, `bundle.sh`, Windows, Linux, the web) keeps them in the exe.
 
 use std::path::PathBuf;

@@ -2,7 +2,7 @@
 //! draft tab's new-session page, or a session on one of the servers the app keeps live at once
 //! (`/server/<base64 server>/session/<id>`).
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 
 impl crate::App {
     /// Keeps Home open when a returning window explicitly saved an empty tab list (`tabs: []`),
@@ -63,7 +63,7 @@ pub enum Route {
     /// Empty window, including restored legacy Home routes and server setup.
     #[default]
     Home,
-    /// Automations screen (`/automations`, opencode#66393).
+    /// Automations screen (`/automations`, openplan#66393).
     Automations,
     /// Session `id` on `server`. The window works against `server` while it shows it
     /// (`servers::runtime`'s checkout).

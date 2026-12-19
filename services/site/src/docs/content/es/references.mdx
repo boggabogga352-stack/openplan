@@ -1,15 +1,15 @@
 ---
 title: "Referencias"
-description: "Da a OpenCode acceso por alias a directorios locales y repositorios de Git externos al proyecto actual y adjúntalos a tus prompts."
+description: "Da a OpenPlan acceso por alias a directorios locales y repositorios de Git externos al proyecto actual y adjúntalos a tus prompts."
 ---
 
-Las referencias permiten que OpenCode acceda por alias a directorios fuera del proyecto
-actual. Agrega una en `opencode.json` o `opencode.jsonc` y luego adjunta su alias en
+Las referencias permiten que OpenPlan acceda por alias a directorios fuera del proyecto
+actual. Agrega una en `openplan.json` o `openplan.jsonc` y luego adjunta su alias en
 tu cliente cuando la necesites.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
@@ -104,7 +104,7 @@ Usa la forma abreviada de cadena para seguir la rama predeterminada del remoto:
 }
 ```
 
-Sin `branch`, OpenCode hace checkout y actualiza la rama predeterminada del remoto.
+Sin `branch`, OpenPlan hace checkout y actualiza la rama predeterminada del remoto.
 Los nombres de rama pueden contener letras, números, `/`, `_`, `.` y `-`, pero no pueden
 empezar por `-` ni contener `..`.
 
@@ -121,24 +121,24 @@ empezar por `-` ni contener `..`.
 
 ## Almacenamiento
 
-OpenCode normaliza cada remoto y guarda un checkout por remoto y rama
+OpenPlan normaliza cada remoto y guarda un checkout por remoto y rama
 en su directorio de datos global. Sin una rama explícita, la ruta usa esta
 forma:
 
 ```text
-opencode/repos/<host>/<repository-path>
+openplan/repos/<host>/<repository-path>
 ```
 
 En una instalación típica de Linux, `Effect-TS/effect` se guarda en:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
+~/.local/share/openplan/repos/github.com/Effect-TS/effect
 ```
 
 Una rama explícita agrega un sufijo `@<branch>` codificado:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect@main
+~/.local/share/openplan/repos/github.com/Effect-TS/effect@main
 ```
 
 ## Actualización

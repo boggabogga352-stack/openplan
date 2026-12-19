@@ -1,6 +1,6 @@
 import { Effect, Layer } from "effect"
-import { AI, ai, Message, WebSocket } from "@opencode/ai/effect"
-import { openai } from "@opencode/ai/providers"
+import { AI, ai, Message, WebSocket } from "@openplan/ai/effect"
+import { openai } from "@openplan/ai/providers"
 
 // #region pool
 // The pool is a scoped resource that calls read from context as `WebSocket.Service`. Times take a Duration input.

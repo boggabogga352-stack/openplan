@@ -1,4 +1,4 @@
-import { mistral } from "@opencode/ai/providers/mistral"
+import { mistral } from "@openplan/ai/providers/mistral"
 import { describe, expect } from "bun:test"
 import { Effect } from "effect"
 import { ai, StreamEvent, Message, SystemPart, ToolDefinition } from "../../src/effect.js"

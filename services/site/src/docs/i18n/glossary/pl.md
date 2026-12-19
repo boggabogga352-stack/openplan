@@ -27,8 +27,8 @@ translation keeps.
 
 ## Keep in English (never translate, never inflect inside code)
 
-Product and brand: OpenCode, OpenCode Zen, Zen, OpenCode Go, Go, Go Plus, Go Teams,
-OpenCode Console, Console, Desktop, OpenCode Desktop, OpenCode Models, Anomaly, Enterprise
+Product and brand: OpenPlan, OpenPlan Zen, Zen, OpenPlan Go, Go, Go Plus, Go Teams,
+OpenPlan Console, Console, Desktop, OpenPlan Desktop, OpenPlan Models, Anomaly, Enterprise
 (as the plan/segment name), Free only when it is a quoted UI label (**Free**).
 Roles and protocols: agent, subagent, harness, MCP, MCP server, LSP, ACP, SDK, CLI, TUI,
 API, JSON, JSONC, YAML, SSO, SCIM, OIDC, SAML, OAuth, ZDR, URL, HTTP, HTTPS, RPC, IPC,
@@ -56,7 +56,7 @@ or `/pl/docs/...`.
 | workspace | obszar roboczy | Console entity; keep `workspace` in code/keys |
 | team | zespół | Go Teams stays English |
 | member | członek | „członkowie", „członka" |
-| Console (product) | Console | OpenCode Console, bramka Console |
+| Console (product) | Console | OpenPlan Console, bramka Console |
 | account | konto | Never „konto użytkownika" when „konto" is enough |
 | sign in / log in | zaloguj się / logowanie | Noun „logowanie" |
 | authentication / authenticate | uwierzytelnianie / uwierzytelnić | Not „autoryzacja" (that is authorization) |
@@ -83,7 +83,7 @@ or `/pl/docs/...`.
 | spend limit / credit limit | limit wydatków / limit środków | |
 | allowance (Go) | limit | „limit Go" |
 | rate limit | limit zapytań | |
-| policy / policies | zasada / zasady | OpenCode policies; not „polityka" (privacy policy is „polityka prywatności") |
+| policy / policies | zasada / zasady | OpenPlan policies; not „polityka" (privacy policy is „polityka prywatności") |
 | workspace policy | zasady obszaru roboczego | |
 | transcript | zapis rozmowy | |
 | scrollback | historia przewijania | |
@@ -136,7 +136,7 @@ or `/pl/docs/...`.
 | changelog | dziennik zmian | |
 | quickstart | szybki start | |
 | install | zainstaluj / instalacja | |
-| upgrade | zaktualizuj / aktualizacja | `opencode upgrade` stays |
+| upgrade | zaktualizuj / aktualizacja | `openplan upgrade` stays |
 | uninstall | odinstaluj / odinstalowanie | |
 | debug | debugowanie | |
 | log | log | Plural „logi" |
@@ -187,7 +187,7 @@ or `/pl/docs/...`.
 | sidebar | pasek boczny | |
 | Diff viewer | widok Diff | For generic file changes use „zmiany”; keep `diff` in identifiers |
 | raised surfaces (theme) | tła elementów na wyższych warstwach | `background.raised` and `@dialog` stay unchanged |
-| well-known config origin | źródło konfiguracji well-known | Refers to discovery via `.well-known/opencode`, not a widely known source |
+| well-known config origin | źródło konfiguracji well-known | Refers to discovery via `.well-known/openplan`, not a widely known source |
 | free | darmowy | Tier descriptor; **Free** label stays English |
 | paid | płatny | |
 | monthly | miesięczny | |
@@ -221,13 +221,13 @@ or `/pl/docs/...`.
 
 ## Polish wording choices
 
-- „OpenCode to open source'owy agent do programowania" — follow `pl.ts` (it uses both
+- „OpenPlan to open source'owy agent do programowania" — follow `pl.ts` (it uses both
   „agent do kodowania" and „agent do programowania"; in docs prefer „agent kodujący" for
   the role and „agent do programowania" only in the intro sentence).
-  Never call OpenCode an AI coding agent; it is an open source coding agent.
+  Never call OpenPlan an AI coding agent; it is an open source coding agent.
 - „aplikacja desktopowa", „aplikacja webowa", „interfejs terminalowy", „aplikacja mobilna".
 - „polecenie" for a command, „flaga" for a flag, „opcja" for an option.
-- „w terminalu", „w OpenCode", „w Console", „w Go"; „na desktopie" only in marketing copy,
+- „w terminalu", „w OpenPlan", „w Console", „w Go"; „na desktopie" only in marketing copy,
   docs use „w aplikacji Desktop".
 - Avoid gendered assumptions; „użytkownik" only when the English means a user other than
   the reader.

@@ -5,8 +5,8 @@ use crate::support::{self, DIRECTORY, Fake, deref_harness, list};
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_plugin::{Host, SlotInput, slot};
-use opencode_tui::{Deps, Route};
+use openplan_plugin::{Host, SlotInput, slot};
+use openplan_tui::{Deps, Route};
 use opentui::prelude::*;
 use serde_json::{Value, json};
 
@@ -21,7 +21,7 @@ fn servers() -> Value {
 
 struct Sidebar {
     harness: support::Harness,
-    _home: Option<opencode_util::temp::TempDir>,
+    _home: Option<openplan_util::temp::TempDir>,
 }
 
 deref_harness!(Sidebar);
@@ -31,7 +31,7 @@ fn mount(plugins: &[&str], stored: bool) -> Sidebar {
         ("GET", "/api/mcp") => (200, list(DIRECTORY, servers())),
         _ => support::base(seen, DIRECTORY),
     });
-    let home = stored.then(|| opencode_util::temp::tempdir().unwrap());
+    let home = stored.then(|| openplan_util::temp::tempdir().unwrap());
     let config = json!({ "animations": false, "plugins": plugins });
     let deps = Deps {
         config: support::config(support::decode(&config.to_string())),
@@ -106,7 +106,7 @@ fn dismissing_the_card_stores_the_new_value() {
     let h = mount(&[], true);
     h.click("✕");
     h.wait_gone("Getting started");
-    let key = "plugin.opencode.sidebar.footer.getting-started";
+    let key = "plugin.openplan.sidebar.footer.getting-started";
     let stored: Value = serde_json::from_str(&h.tui.storage_read(key).unwrap()).unwrap();
     assert_eq!(stored, json!({ "dismissed": true }));
     let storage = h.tui.storage().unwrap();
@@ -114,13 +114,13 @@ fn dismissing_the_card_stores_the_new_value() {
     assert!(written, "{:?}", storage.load(key, &Value::Null));
 }
 
-const VIEW: &str = "plugin.opencode.sidebar.mcp.view";
-const CARD: &str = "plugin.opencode.sidebar.footer.getting-started";
+const VIEW: &str = "plugin.openplan.sidebar.mcp.view";
+const CARD: &str = "plugin.openplan.sidebar.footer.getting-started";
 
 impl Sidebar {
     fn write(&self, key: &str, value: Value) {
         let file = self.tui.storage().unwrap().file(key).unwrap();
-        opencode_local::storage::write_json_atomic(&file, &value).unwrap();
+        openplan_local::storage::write_json_atomic(&file, &value).unwrap();
     }
 
     /// Waits until `key` holds `value` on disk.
@@ -192,8 +192,8 @@ fn the_sections_let_go_of_their_settings_listeners() {
     let mounts = |count: usize| {
         for _ in 0..count {
             let parent = View::new(&h.app);
-            let content = opencode_tui::plugins::host::slot(&h.tui, &parent, slot::SIDEBAR_CONTENT, &input);
-            let footer = opencode_tui::plugins::host::slot(&h.tui, &parent, slot::SIDEBAR_FOOTER, &input);
+            let content = openplan_tui::plugins::host::slot(&h.tui, &parent, slot::SIDEBAR_CONTENT, &input);
+            let footer = openplan_tui::plugins::host::slot(&h.tui, &parent, slot::SIDEBAR_FOOTER, &input);
             assert!(!content.is_empty() && !footer.is_empty());
         }
         h.app.render();
@@ -264,8 +264,8 @@ fn hides_onboarding_for_a_connected_integration_or_configured_provider() {
     );
     let keyless = render(
         json!([]),
-        json!([{ "id": "opencode", "name": "OpenCode", "activation": "auto", "package": "opencode" }]),
-        json!([support::model("opencode", "free", "Free Model")]),
+        json!([{ "id": "openplan", "name": "OpenPlan", "activation": "auto", "package": "openplan" }]),
+        json!([support::model("openplan", "free", "Free Model")]),
     );
     assert!(!connected.contains("Getting started"), "{connected}");
     assert!(!configured.contains("Getting started"), "{configured}");
@@ -275,7 +275,7 @@ fn hides_onboarding_for_a_connected_integration_or_configured_provider() {
 // The toggle keeps the sidebar's shown state in `layout`; a later change of `session.sidebar` must still win.
 #[test]
 fn the_last_toggle_or_sidebar_setting_wins() {
-    use opencode_tui::dialogs::settings;
+    use openplan_tui::dialogs::settings;
     let config = json!({ "animations": false });
     let deps = Deps {
         config: support::config(support::decode(&config.to_string())),

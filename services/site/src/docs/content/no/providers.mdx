@@ -1,9 +1,9 @@
 ---
 title: "Leverandører"
-description: "Koble OpenCode til modellleverandører som OpenCode Go, ChatGPT, et Google AI Ultra-abonnement, Amazon Bedrock, Google Vertex, GitHub Copilot og Ollama, eller legg til en egen leverandør."
+description: "Koble OpenPlan til modellleverandører som OpenPlan Go, ChatGPT, et Google AI Ultra-abonnement, Amazon Bedrock, Google Vertex, GitHub Copilot og Ollama, eller legg til en egen leverandør."
 ---
 
-OpenCode bruker katalogen over leverandører og modeller fra [models.dev](https://models.dev). Hos de fleste leverandører
+OpenPlan bruker katalogen over leverandører og modeller fra [models.dev](https://models.dev). Hos de fleste leverandører
 må du koble til en konto før du velger modell.
 
 ## Oppsett
@@ -17,12 +17,12 @@ Kjør `/connect`, velg en leverandør og oppgi tilgangsopplysningene. Kjør dere
 
 ## Go
 
-[OpenCode Go](/console/go) er et valgfritt abonnement som gir tilgang til kodingsmodeller OpenCode-teamet har testet.
-Abonner i [Console](https://opencode.ai/console), og koble deretter til **OpenCode**-kontoen din.
+[OpenPlan Go](/console/go) er et valgfritt abonnement som gir tilgang til kodingsmodeller OpenPlan-teamet har testet.
+Abonner i [Console](https://openplan.ai/console), og koble deretter til **OpenPlan**-kontoen din.
 
 ```text
 /connect
-# Select OpenCode, then sign in with your OpenCode account.
+# Select OpenPlan, then sign in with your OpenPlan account.
 /models
 ```
 
@@ -31,7 +31,7 @@ Se [Go-veiledningen](/console/go) for bruksgrenser, endpoints og informasjon om 
 ## ChatGPT
 
 Du kan bruke et ChatGPT Plus or Pro-abonnement i stedet for en API-nøkkel fra OpenAI. Koble til **OpenAI** og velg **Sign in with ChatGPT**
-eller en av de eldre påloggingsmetodene for **Codex**. Bruken går av kvoten i abonnementet, så OpenCode viser ingen kostnad for disse modellene.
+eller en av de eldre påloggingsmetodene for **Codex**. Bruken går av kvoten i abonnementet, så OpenPlan viser ingen kostnad for disse modellene.
 
 ```text
 /connect
@@ -39,22 +39,22 @@ eller en av de eldre påloggingsmetodene for **Codex**. Bruken går av kvoten i 
 ```
 
 ### Kontekstgrenser
-Med en ChatGPT-pålogging eller en eldre Codex-pålogging følger OpenCode standardgrensene for inndata i Codex:
+Med en ChatGPT-pålogging eller en eldre Codex-pålogging følger OpenPlan standardgrensene for inndata i Codex:
 272 000 tokens for Astra og modeller før GPT-6.1, og 500 000 for andre modeller fra og med GPT-6.1.
 
 Direkte OpenAI API-nøkler bruker også Codex' inndatavindu på 500 000 tokens for GPT-6.1 og nyere
 Sol- og Terra-modeller. OpenAIs API-priser for lang kontekst gjelder fortsatt over 272 000 inndatatokens.
 
-For andre GPT-modeller via API og leverandører som Zen og OpenRouter begrenser OpenCode inndata ved den første
+For andre GPT-modeller via API og leverandører som Zen og OpenRouter begrenser OpenPlan inndata ved den første
 kontekstlengden der prisene i leverandørens katalog øker. Modeller uten registrert prisøkning,
 for eksempel GPT-4.1, beholder grensene fra katalogen. Automatisk komprimering starter før inndatagrensen
 for å gi plass til neste steg.
 
 Hvis du vil bruke modellens faktiske grense hos alle leverandører, slår du av pluginen som setter kontekstgrensen.
 Prefikset `-` deaktiverer den innebygde pluginen i konfigurasjonen uten å slå av de andre.
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "plugins": ["-opencode.provider.openai-context-caps"],
+  "plugins": ["-openplan.provider.openai-context-caps"],
 }
 ```
 
@@ -80,7 +80,7 @@ Se [Claude Agent](/claude-agent) for detaljer.
 
 ## Google
 
-OpenCode støtter Gemini-modeller fra Google med et Google AI Ultra-abonnement eller en Gemini API-nøkkel. Kjør `/connect`,
+OpenPlan støtter Gemini-modeller fra Google med et Google AI Ultra-abonnement eller en Gemini API-nøkkel. Kjør `/connect`,
 velg Google AI Ultra plan og deretter Sign in with Google (AI Ultra), eller velg Gemini API key og lim inn en nøkkel fra
 [Google AI Studio](https://aistudio.google.com/apikey).
 
@@ -95,14 +95,14 @@ du trenger Googles betalte datavilkår. [Les mer](https://ai.dev/connect) om å 
 Legg til en leverandør hvis API-et ikke allerede finnes i katalogen. Dette eksempelet viser hvordan du angir
 tilgangsopplysninger, pakke, endpoint og den første modellen for en OpenAI-kompatibel leverandør.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "acme": {
       "name": "Acme",
       "env": ["ACME_API_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -125,19 +125,19 @@ Nøkkelen i `providers`-objektet er leverandør-ID-en du bruker i modellreferans
 | `package` | Leverandørpakken som brukes ved kjøring. |
 | `canonical` | ID-en til den innebygde leverandøren som standardverdiene i katalogen arves fra. |
 | `compatibility` | API-særegenheter som deles av hver modell fra denne leverandøren. Se [Kompatibilitet](/models#compatibility). |
-| `settings` | OpenCode-innstillinger med definerte typer og JSON-alternativer som sendes til leverandørpakken. |
+| `settings` | OpenPlan-innstillinger med definerte typer og JSON-alternativer som sendes til leverandørpakken. |
 | `headers` | HTTP-headere med strengverdi som legges til forespørsler. |
 | `body` | JSON-felt som flettes inn i innholdet i forespørslene. |
-| `models` | Modeller som skal legges til eller overstyres, med OpenCode-modell-ID som nøkkel. |
+| `models` | Modeller som skal legges til eller overstyres, med OpenPlan-modell-ID som nøkkel. |
 
 ## Endpoint
 
 Overstyr `settings.baseURL` for å sende forespørsler til en leverandør fra katalogen via en proxy eller et kompatibelt endpoint. Den eksisterende pakken,
 modellene og tilkoblingen gjelder fortsatt.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "anthropic": {
       "settings": {
@@ -154,9 +154,9 @@ modellene og tilkoblingen gjelder fortsatt.
 
 Bruk `headers` for ekstra HTTP-headere og `body` for JSON-felt som skal flettes inn i innholdet i hver forespørsel.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "headers": {
@@ -164,7 +164,7 @@ Bruk `headers` for ekstra HTTP-headere og `body` for JSON-felt som skal flettes 
       },
       "body": {
         "metadata": {
-          "application": "opencode",
+          "application": "openplan",
         },
       },
     },
@@ -174,9 +174,9 @@ Bruk `headers` for ekstra HTTP-headere og `body` for JSON-felt som skal flettes 
 
 Begge feltene kan også angis på en modell eller variant når bare en del av en leverandørs trafikk trenger overstyringen.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "models": {
@@ -197,7 +197,7 @@ Begge feltene kan også angis på en modell eller variant når bare en del av en
 
 ## Tidsavbrudd
 
-For HTTP-forespørsler venter OpenCode opptil fem minutter på svarheaderne (ti minutter for Gemini- og DeepSeek-modeller)
+For HTTP-forespørsler venter OpenPlan opptil fem minutter på svarheaderne (ti minutter for Gemini- og DeepSeek-modeller)
 og opptil femten minutter mellom delene av et strømmet svar.
 Sett leverandørens `settings.headerTimeout` eller `settings.chunkTimeout` til et antall millisekunder for å endre
 ventetiden, eller til `false` for å slå av grensen. `settings.timeout` begrenser i tillegg den totale tiden fra
@@ -205,9 +205,9 @@ forespørselen sendes til hele svaret er mottatt. Den har ingen standardverdi. I
 leverandøren, ikke for enkeltmodeller eller varianter. Med WebSocket begrenser `chunkTimeout` i stedet ventetiden
 mellom rammer. Standardverdien er da tretti minutter.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "anthropic": {
       "settings": {
@@ -219,7 +219,7 @@ mellom rammer. Standardverdien er da tretti minutter.
 }
 ```
 
-Hvis en forespørsel overskrider en tidsgrense, oppstår en transportfeil. OpenCode prøver forespørselen på nytt opptil
+Hvis en forespørsel overskrider en tidsgrense, oppstår en transportfeil. OpenPlan prøver forespørselen på nytt opptil
 tre ganger.
 
 ## Forespørselskoding
@@ -230,9 +230,9 @@ Bruk bare komprimering som endpointet støtter: De fleste leverandører og gatew
 For OpenAI brukes `"zstd"` som standard hvis du er logget inn med ChatGPT og ikke har angitt en egen `baseURL`.
 Med API-nøkkel sendes ukomprimert JSON. WebSocket-meldinger påvirkes ikke.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "encoding": "none" },
@@ -246,12 +246,12 @@ Med API-nøkkel sendes ukomprimert JSON. WebSocket-meldinger påvirkes ikke.
 `package`-feltet velger kjøretiden som kommuniserer med en leverandør. Bruk den kompatible kjøretiden for API-er som
 implementerer OpenAIs forespørselsformat.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "acme": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -265,38 +265,38 @@ implementerer OpenAIs forespørselsformat.
 
 Blant de innebygde leverandørpakkene finner du:
 
-- `@opencode/ai/providers/openai`
-- `@opencode/ai/providers/openai/chat`
-- `@opencode/ai/providers/openai/responses`
-- `@opencode/ai/providers/openai-compatible`
-- `@opencode/ai/providers/openai-compatible/responses`
-- `@opencode/ai/providers/anthropic`
-- `@opencode/ai/providers/anthropic-compatible`
-- `@opencode/ai/providers/google`
-- `@opencode/ai/providers/google-vertex`
-- `@opencode/ai/providers/google-vertex/gemini`
-- `@opencode/ai/providers/google-vertex/chat`
-- `@opencode/ai/providers/google-vertex/responses`
-- `@opencode/ai/providers/google-vertex/messages`
-- `@opencode/ai/providers/azure`
-- `@opencode/ai/providers/azure/chat`
-- `@opencode/ai/providers/azure/responses`
-- `@opencode/ai/providers/amazon-bedrock`
-- `@opencode/ai/providers/amazon-bedrock/mantle`
-- `@opencode/ai/providers/amazon-bedrock/mantle/chat`
-- `@opencode/ai/providers/amazon-bedrock/mantle/messages`
-- `@opencode/ai/providers/amazon-bedrock/mantle/responses`
-- `@opencode/ai/providers/openrouter`
-- `@opencode/ai/providers/xai`
+- `@openplan/ai/providers/openai`
+- `@openplan/ai/providers/openai/chat`
+- `@openplan/ai/providers/openai/responses`
+- `@openplan/ai/providers/openai-compatible`
+- `@openplan/ai/providers/openai-compatible/responses`
+- `@openplan/ai/providers/anthropic`
+- `@openplan/ai/providers/anthropic-compatible`
+- `@openplan/ai/providers/google`
+- `@openplan/ai/providers/google-vertex`
+- `@openplan/ai/providers/google-vertex/gemini`
+- `@openplan/ai/providers/google-vertex/chat`
+- `@openplan/ai/providers/google-vertex/responses`
+- `@openplan/ai/providers/google-vertex/messages`
+- `@openplan/ai/providers/azure`
+- `@openplan/ai/providers/azure/chat`
+- `@openplan/ai/providers/azure/responses`
+- `@openplan/ai/providers/amazon-bedrock`
+- `@openplan/ai/providers/amazon-bedrock/mantle`
+- `@openplan/ai/providers/amazon-bedrock/mantle/chat`
+- `@openplan/ai/providers/amazon-bedrock/mantle/messages`
+- `@openplan/ai/providers/amazon-bedrock/mantle/responses`
+- `@openplan/ai/providers/openrouter`
+- `@openplan/ai/providers/xai`
 
-Du kan også bruke en npm-pakke som `@acme/opencode-provider` eller en absolutt `file://`-URL for en lokal pakke.
+Du kan også bruke en npm-pakke som `@acme/openplan-provider` eller en absolutt `file://`-URL for en lokal pakke.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "acme": {
-      "package": "@acme/opencode-provider",
+      "package": "@acme/openplan-provider",
       "models": { "acme-coder": {} },
     },
   },
@@ -305,12 +305,12 @@ Du kan også bruke en npm-pakke som `@acme/opencode-provider` eller en absolutt 
 
 ## Modeller
 
-Legg til eller overstyr modeller i leverandørens `models`-objekt. Nøkkelen er modell-ID-en OpenCode bruker, mens `modelID`
+Legg til eller overstyr modeller i leverandørens `models`-objekt. Nøkkelen er modell-ID-en OpenPlan bruker, mens `modelID`
 endrer ID-en som sendes til leverandøren.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "openai/coding",
   "providers": {
     "openai": {
@@ -332,9 +332,9 @@ endrer ID-en som sendes til leverandøren.
 | `family` | Modellfamilie som brukes til å gruppere relaterte modeller. |
 | `type` | Hva modellen produserer: `chat`, `decision`, `image`, `video`, `realtime`, `embedding` eller `transcription`. Standardverdien er `chat`. Du kan bare velge chatmodeller for økter. Sanntidsmodeller som svarer med tale, kan brukes til tale med mindre `disabled: true` er angitt. |
 | `releaseDate` | Utgivelsesdato som `YYYY-MM-DD` eller `YYYY-MM`. |
-| `package` | Overstyrer leverandørpakken for denne modellen. For en transkripsjonsmodell angir du transkripsjonsprotokollen, for eksempel `@opencode/ai/protocols/openai-transcription`. For sanntidsmodeller angir du ingen pakke, fordi taleøkter startes via modellens API. |
+| `package` | Overstyrer leverandørpakken for denne modellen. For en transkripsjonsmodell angir du transkripsjonsprotokollen, for eksempel `@openplan/ai/protocols/openai-transcription`. For sanntidsmodeller angir du ingen pakke, fordi taleøkter startes via modellens API. |
 | `realtime` | Taleprotokoll (`openai-realtime`, `openai-live`, `xai-realtime` eller `gemini-live`), eventuelt støttede `transports` (`webrtc`, `websocket`) og eventuell `auth`-modus for WebSocket (`ephemeral`, `none` eller `direct`) for sanntidsmodeller bak en egen gateway eller som kjører lokalt. |
-| `settings` | OpenCode-kontroller på modellnivå og pakkespesifikke JSON-innstillinger. |
+| `settings` | OpenPlan-kontroller på modellnivå og pakkespesifikke JSON-innstillinger. |
 | `headers` | Flere forespørselsheadere med strengverdi. |
 | `body` | Ekstra JSON-felt i forespørselens innhold. |
 | `capabilities` | Verktøystøtte, godtatte inndata- og utdatamedietyper, temperaturstøtte og resonneringskontroller. |
@@ -352,9 +352,9 @@ Standard-endpointet for Azure i katalogen krever et ressursnavn i tillegg til ti
 én gang, og koble deretter til en API-nøkkel eller bruk Microsoft Entra ID-økten fra Azure CLI som beskrevet i
 [Leverandørkontoer](/cli/providers).
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "azure": {
       "settings": {
@@ -393,39 +393,39 @@ az login --tenant TENANT_ID
 az account set --subscription NAME_OR_ID
 ```
 
-Du kan oppgi ressursnavnet til OpenCode-serveren med `AZURE_RESOURCE_NAME` i stedet for å angi det i konfigurasjonen. Den eldre
+Du kan oppgi ressursnavnet til OpenPlan-serveren med `AZURE_RESOURCE_NAME` i stedet for å angi det i konfigurasjonen. Den eldre
 variabelen `AZURE_COGNITIVE_SERVICES_RESOURCE_NAME` virker også.
 
 ### Utrullinger
 
-Azure gjør modeller tilgjengelige gjennom utrullinger. OpenCode viser derfor utrullingene i ressursen din i stedet for
+Azure gjør modeller tilgjengelige gjennom utrullinger. OpenPlan viser derfor utrullingene i ressursen din i stedet for
 hele Azure-katalogen. Listen lastes inn i bakgrunnen etter oppstart, tilkobling og kontobytte. Hvis du legger til en
-utrulling senere, kan du oppdatere listen ved å starte OpenCode på nytt eller koble til på nytt.
+utrulling senere, kan du oppdatere listen ved å starte OpenPlan på nytt eller koble til på nytt.
 
 - Hele katalogen er tilgjengelig til listen for tilkoblingen er lastet inn, eller hvis den ikke kan lastes inn.
-- Hvis en oppdatering for samme tilkobling mislykkes, beholder OpenCode den siste fullstendige listen.
-- Når du bytter konto, viser OpenCode først hele katalogen, aldri listen for forrige konto.
+- Hvis en oppdatering for samme tilkobling mislykkes, beholder OpenPlan den siste fullstendige listen.
+- Når du bytter konto, viser OpenPlan først hele katalogen, aldri listen for forrige konto.
 - Utrullinger arver grenser, kostnader og egenskaper fra de tilsvarende modellene i katalogen.
 
-OpenCode bruker utrullingsnavnene som modell-ID-er, med små bokstaver fordi Azure ikke skiller mellom store og små
+OpenPlan bruker utrullingsnavnene som modell-ID-er, med små bokstaver fordi Azure ikke skiller mellom store og små
 bokstaver i navn, for eksempel `azure/gpt-production`. En utrulling som har samme navn som modellen,
 for eksempel `gpt-6-luna`, beholder katalog-ID-en. ID-ene endres ikke når andre utrullinger legges til eller fjernes.
 
-OpenCode finner katalogoppføringen ut fra modellen som er rullet ut, eller ut fra navnet når Azure staver modellen
+OpenPlan finner katalogoppføringen ut fra modellen som er rullet ut, eller ut fra navnet når Azure staver modellen
 annerledes, som med `gpt-4` for GPT-4 Turbo. En utrulling som er oppkalt etter en annen modell, for eksempel `gpt-6.1-sol`
 som kjører `gpt-6-luna`, viser navnet, grensene og kostnadene til modellen som faktisk kjøres.
 
-Med Azure CLI henter OpenCode utrullinger via Azures administrasjons-API, som krever lesetilgang til ressursen.
-Hvis det mislykkes, eller du kobler til med en API-nøkkel, bruker OpenCode den eldre utrullingslisten for ressursen.
-OpenCode leser alle sidene før listen vises. Med en egendefinert `settings.baseURL` beholdes katalogen.
+Med Azure CLI henter OpenPlan utrullinger via Azures administrasjons-API, som krever lesetilgang til ressursen.
+Hvis det mislykkes, eller du kobler til med en API-nøkkel, bruker OpenPlan den eldre utrullingslisten for ressursen.
+OpenPlan leser alle sidene før listen vises. Med en egendefinert `settings.baseURL` beholdes katalogen.
 
 Konfigurer utrullingen selv hvis modellen ikke finnes i katalogen, for eksempel hvis den er finjustert, eller hvis du vil
-koble en modell-ID til en utrulling selv. OpenCode oppgir navnet på slike utrullinger i en advarsel i loggen.
-OpenCode beholder alltid modellene du selv har konfigurert.
+koble en modell-ID til en utrulling selv. OpenPlan oppgir navnet på slike utrullinger i en advarsel i loggen.
+OpenPlan beholder alltid modellene du selv har konfigurert.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "azure": {
       "models": {
@@ -443,7 +443,7 @@ OpenCode beholder alltid modellene du selv har konfigurert.
 For å sette opp Azure for alle, lever ressursnavnet i administrert konfigurasjon (se [Rull ut](/enterprise#deploy)).
 Hver person kobler deretter til Azure i `/connect` med **Microsoft Entra ID (Azure CLI)** eller en API-nøkkel.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "providers": {
     "azure": { "settings": { "resourceName": "contoso-ai" } },
@@ -466,7 +466,7 @@ Valgfritt. Angi en [identitet](/enterprise#company-sign-in) på `azure`, så sen
 i stedet for en nøkkel eller Azure CLI-tilkoblingen, for eksempel slik at folk logger inn med Entra ID uten
 å installere Azure CLI.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "identities": {
     "contoso": {
@@ -491,12 +491,12 @@ Gjør følgende i administrasjonssenteret til Microsoft Entra:
    `callback_port`.
 2. Legg til den delegerte tillatelsen `user_impersonation` for **Azure Cognitive Services** under **API permissions**,
    og gi administratorsamtykke.
-3. Bruk tenant-ID-en i `issuer`, ikke `common` eller `organizations`: OpenCode kontrollerer at tokens kommer fra
+3. Bruk tenant-ID-en i `issuer`, ikke `common` eller `organizations`: OpenPlan kontrollerer at tokens kommer fra
    den utstederen.
 
 Folk trenger fortsatt [rollene ovenfor](#azure-for-organizations). En `az`-innlogging fungerer også som en
-`command`-identitet. `--query` gjør utdataene om til `token` og `expires_at`, som OpenCode leser. Uten den
-finner OpenCode ikke noe token.
+`command`-identitet. `--query` gjør utdataene om til `token` og `expires_at`, som OpenPlan leser. Uten den
+finner OpenPlan ikke noe token.
 
 ```jsonc
 {
@@ -523,9 +523,9 @@ finner OpenCode ikke noe token.
 }
 ```
 
-- Med en identitet lister ikke OpenCode opp utrullingene dine. Azure-katalogen vises, og hver modell bruker
+- Med en identitet lister ikke OpenPlan opp utrullingene dine. Azure-katalogen vises, og hver modell bruker
   utrullingen med samme navn. Koble andre utrullinger under `models` (se [Utrullinger](#deployments)).
-- Testet: OpenCodes tester kontrollerer at identitetens token når frem til Responses- og Chat Completions-API-ene
+- Testet: OpenPlans tester kontrollerer at identitetens token når frem til Responses- og Chat Completions-API-ene
   i Azure OpenAI og til Claude i Foundry, uten API-nøkkel, selv når en Azure CLI-tilkobling er lagret.
 - Ikke testet ennå: Entra-appregistreringen og `az`-kommandoen ovenfor mot selve Azure, og om Claude i Foundry
   godtar et token for `https://cognitiveservices.azure.com/.default`. Azure CLI-tilkoblingen ber om
@@ -534,7 +534,7 @@ finner OpenCode ikke noe token.
 ## Bedrock
 
 Amazon Bedrock bruker AWS' standardrekkefølge for tilgangsopplysninger. En navngitt AWS-profil er det enkleste varige oppsettet.
-OpenCode støtter også tilgangsnøkler i miljøvariabler, webidentitet og tilgangsopplysninger fra containere.
+OpenPlan støtter også tilgangsnøkler i miljøvariabler, webidentitet og tilgangsopplysninger fra containere.
 
 ```bash
 aws configure sso --profile work
@@ -545,9 +545,9 @@ Velg profil og region i leverandørinnstillingene. Du kan aktivere leverandøren
 `AWS_ACCESS_KEY_ID`, en fil med et token for webidentitet eller en URI til tilgangsopplysninger for containeren.
 Det holder ikke å angi en region.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "amazon-bedrock": {
       "settings": {
@@ -559,12 +559,12 @@ Det holder ikke å angi en region.
 }
 ```
 
-Uten en eksplisitt region bruker OpenCode `AWS_REGION`, deretter `AWS_DEFAULT_REGION`, deretter `us-east-1`. For et privat eller
+Uten en eksplisitt region bruker OpenPlan `AWS_REGION`, deretter `AWS_DEFAULT_REGION`, deretter `us-east-1`. For et privat eller
 VPC-endpoint angir du `baseURL` og beholder samme profil og region.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "amazon-bedrock": {
       "settings": {
@@ -578,7 +578,7 @@ VPC-endpoint angir du `baseURL` og beholder samme profil og region.
 ```
 
 API-nøkler for Bedrock bruker `AWS_BEARER_TOKEN_BEDROCK`. Andre AWS-variabler brukes av SigV4 og lagres ikke som
-API-nøkkelbaserte kontoer i OpenCode.
+API-nøkkelbaserte kontoer i OpenPlan.
 
 ## Vertex
 
@@ -589,9 +589,9 @@ Opprett lokal ADC, og angi deretter prosjektet og plasseringen i leverandørinns
 gcloud auth application-default login
 ```
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "google-vertex": {
       "settings": {
@@ -603,12 +603,12 @@ gcloud auth application-default login
 }
 ```
 
-OpenCode kan også hente prosjektet fra `GOOGLE_VERTEX_PROJECT`, `GOOGLE_CLOUD_PROJECT`, `GCP_PROJECT` eller
-`GCLOUD_PROJECT`, i den rekkefølgen. OpenCode henter plasseringen fra `GOOGLE_VERTEX_LOCATION`, `GOOGLE_CLOUD_LOCATION` eller
+OpenPlan kan også hente prosjektet fra `GOOGLE_VERTEX_PROJECT`, `GOOGLE_CLOUD_PROJECT`, `GCP_PROJECT` eller
+`GCLOUD_PROJECT`, i den rekkefølgen. OpenPlan henter plasseringen fra `GOOGLE_VERTEX_LOCATION`, `GOOGLE_CLOUD_LOCATION` eller
 `VERTEX_LOCATION`, og bruker `global` som standard, der flest modeller er tilgjengelige.
 
 ```bash
-GOOGLE_CLOUD_PROJECT=my-project GOOGLE_VERTEX_LOCATION=europe-west4 opencode --standalone
+GOOGLE_CLOUD_PROJECT=my-project GOOGLE_VERTEX_LOCATION=europe-west4 openplan --standalone
 ```
 
 Tjenestekontoer bruker samme ADC-oppsett. La `GOOGLE_APPLICATION_CREDENTIALS` peke til JSON-filen for tjenestekontoen.
@@ -617,7 +617,7 @@ Du må fortsatt oppgi et prosjekt i innstillingene eller i en av prosjektvariabl
 ```bash
 GOOGLE_APPLICATION_CREDENTIALS=/secure/vertex.json \
 GOOGLE_CLOUD_PROJECT=my-project \
-opencode --standalone
+openplan --standalone
 ```
 
 Bruk den ene leverandør-ID-en `google-vertex` for Gemini-, Anthropic- og OpenAI-kompatible Vertex-katalogmodeller. Den gamle
@@ -628,7 +628,7 @@ leverandør-ID-en `google-vertex-anthropic` er utilgjengelig i V2.
 For å sette opp Vertex for alle, lever prosjektet og plasseringen i administrert konfigurasjon
 (se [Rull ut](/enterprise#deploy)). Hver person oppretter deretter ADC med `gcloud auth application-default login`.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "providers": {
     "google-vertex": { "settings": { "project": "acme-ai", "location": "global" } },
@@ -654,7 +654,7 @@ Valgfritt. Angi en [identitet](/enterprise#company-sign-in) på `google-vertex`,
 tokenet dens i stedet for ADC, for eksempel slik at folk logger inn uten å installere `gcloud`. Vertex godtar
 Google OAuth access tokens, så en Google-identitet bruker `token: "access"`.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "identities": {
     "google": {
@@ -680,7 +680,7 @@ Gjør følgende i Google Cloud-konsollen:
 2. Opprett en klient av typen **Desktop app**. Google krever klienthemmeligheten selv om den ikke er hemmelig i en
    desktop-app.
 
-Folk trenger fortsatt rollen Vertex AI User. OpenCode ber Google om et refresh token, så folk trenger bare å
+Folk trenger fortsatt rollen Vertex AI User. OpenPlan ber Google om et refresh token, så folk trenger bare å
 logge inn igjen når Google ber dem om det. En `gcloud`-innlogging fungerer også som en `command`-identitet:
 
 ```jsonc
@@ -691,7 +691,7 @@ logge inn igjen når Google ber dem om det. En `gcloud`-innlogging fungerer ogs�
 }
 ```
 
-- Testet: OpenCodes tester kontrollerer at identitetens token når frem til Gemini og Claude på Vertex i stedet for
+- Testet: OpenPlans tester kontrollerer at identitetens token når frem til Gemini og Claude på Vertex i stedet for
   ADC, og at `{identity:<id>}` i en `Authorization`-header også gjør det.
 - Ikke testet ennå: OAuth-klienten, `gcloud`-kommandoene og Workforce Identity Federation ovenfor mot selve
   Google Cloud.
@@ -707,37 +707,37 @@ GitHub Enterprise, fullfør innloggingen med enhetskode og åpne `/models`.
 /models
 ```
 
-For GitHub Enterprise oppgir du utrullingens URL eller domene når du blir spurt. OpenCode bruker Copilot API-endpointet som GitHub
-oppgir, hvis tilgjengelig. Ellers finner OpenCode endpointet ut fra bedriftsdomenet.
+For GitHub Enterprise oppgir du utrullingens URL eller domene når du blir spurt. OpenPlan bruker Copilot API-endpointet som GitHub
+oppgir, hvis tilgjengelig. Ellers finner OpenPlan endpointet ut fra bedriftsdomenet.
 
 ```text
 company.ghe.com
 ```
 
 Kontoen du kobler til, må ha tilgang til Copilot Chat. Hvis GitHub melder at kontoen mangler tilgang, registrerer du deg
-for Copilot Free eller ber organisasjonen om en Copilot-plass før du kobler til på nytt. OpenCode henter modellisten
+for Copilot Free eller ber organisasjonen om en Copilot-plass før du kobler til på nytt. OpenPlan henter modellisten
 etter pålogging og hver gang du bytter aktiv Copilot-konto.
 
 ## Kong AI Gateway
 
-Pek OpenCode mot en Kong-rute som kjører [AI Proxy](https://developer.konghq.com/plugins/ai-proxy/) eller AI Proxy
+Pek OpenPlan mot en Kong-rute som kjører [AI Proxy](https://developer.konghq.com/plugins/ai-proxy/) eller AI Proxy
 Advanced-pluginen i standardformatet for OpenAI. Bruk rutens URL slik Kong tilbyr den, uten `/chat/completions`. Kjør
 `/connect`, velg Kong AI Gateway og oppgi rutens URL og nøkkelen din. Du blir ikke spurt om URL-en når den er angitt i
-konfigurasjonen eller med `KONG_BASE_URL`. Du kan også oppgi `KONG_API_KEY` til OpenCode-serveren. Nøkkelen sendes i
+konfigurasjonen eller med `KONG_BASE_URL`. Du kan også oppgi `KONG_API_KEY` til OpenPlan-serveren. Nøkkelen sendes i
 `apikey`-headeren som Kongs [key-auth](https://developer.konghq.com/plugins/key-auth/)-plugin leser som standard. Hvis
 rutens `key_names` angir en annen header, angir du den headeren i `headers` i stedet for å lagre en nøkkel.
 En `kong`-leverandør som angir sin egen `package`, slik en leverandør som ble skrevet før Kong-støtten måtte gjøre,
 sender fortsatt nøkkelen som `Authorization: Bearer`.
 
 Kong har ikke noe endpoint som viser modeller. Når en rute svarer på `GET <route>/models` med en OpenAI-modelliste, slik
-Kongs veiledninger konfigurerer ruter for klienter som trenger dette, legger OpenCode til modellene og oppdaterer dem
+Kongs veiledninger konfigurerer ruter for klienter som trenger dette, legger OpenPlan til modellene og oppdaterer dem
 hvert tiende minutt. Ellers oppgir du modell-ID-ene under `models`. En rute som låser AI Proxy til én modell, godtar bare
 denne ID-en. Modeller som models.dev kjenner, for eksempel `gpt-5.2` eller `openai/gpt-5.2`, får grensene, støtten for
 verktøy og bilder og resonneringsinnsatsen derfra. Konfigurerte verdier har forrang.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "kong": {
       "settings": { "baseURL": "https://kong.example.com/openai" },
@@ -753,7 +753,7 @@ verktøy og bilder og resonneringsinnsatsen derfra. Konfigurerte verdier har for
 Kodingsagenter sender store forespørsler. Øk AI Proxy-pluginens `max_request_body_size` på ruten. Standardverdien i
 Kong 3.9 er 8 KB. En større forespørsel mislykkes med "request body doesn't contain valid prompts".
 
-Når OpenCode finner modeller, autentiserer den på samme måte som for chatforespørsler. Hvis ruten ligger bak Kongs
+Når OpenPlan finner modeller, autentiserer den på samme måte som for chatforespørsler. Hvis ruten ligger bak Kongs
 OpenID Connect-plugin, setter du leverandørens `identity` til en av [identitetene](/enterprise#company-sign-in) dine.
 Da tilbyr `/connect` bare denne påloggingen, og både søk etter modeller og chat sender tokenet fra identiteten. Du kan
 også angi et token i `headers`, for eksempel `"Authorization": "Bearer {env:KONG_TOKEN}"`. Se
@@ -761,7 +761,7 @@ også angi et token i `headers`, for eksempel `"Authorization": "Bearer {env:KON
 
 ## Ollama
 
-Start Ollama og hent en modell. OpenCode sjekker `http://127.0.0.1:11434`, finner completion-modeller og legger dem til i
+Start Ollama og hent en modell. OpenPlan sjekker `http://127.0.0.1:11434`, finner completion-modeller og legger dem til i
 `/models` uten at du trenger å koble til en konto.
 
 ```bash
@@ -769,14 +769,14 @@ ollama serve
 ollama pull qwen3:8b
 ```
 
-Bruk `settings.baseURL` for å få OpenCode til å bruke en ekstern Ollama-server eller en server bak en proxy. Ta med
-`/v1`, slik at OpenCode kan utlede stiene `/api/tags` og `/api/show` for å finne modeller via Ollamas eget API.
-`apiKey` er valgfri. Hvis du angir den, sender OpenCode den som et bearer-token både når den finner modeller og når
+Bruk `settings.baseURL` for å få OpenPlan til å bruke en ekstern Ollama-server eller en server bak en proxy. Ta med
+`/v1`, slik at OpenPlan kan utlede stiene `/api/tags` og `/api/show` for å finne modeller via Ollamas eget API.
+`apiKey` er valgfri. Hvis du angir den, sender OpenPlan den som et bearer-token både når den finner modeller og når
 den sender modellforespørsler.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "ollama": {
       "settings": {
@@ -788,18 +788,18 @@ den sender modellforespørsler.
 }
 ```
 
-OpenCode oppdaterer modellisten med jevne mellomrom. Ved midlertidige avbrudd beholder den den siste listen den fikk
-hentet. Modeller som bare brukes til embedding, vises ikke: OpenCode legger bare til modeller der metadataene fra
+OpenPlan oppdaterer modellisten med jevne mellomrom. Ved midlertidige avbrudd beholder den den siste listen den fikk
+hentet. Modeller som bare brukes til embedding, vises ikke: OpenPlan legger bare til modeller der metadataene fra
 Ollama inneholder `completion`-egenskapen.
 
 ## Kjøretider
 
-OpenCode finner også lokale modeller fra LM Studio og vLLM automatisk. Standardadressene til disse endpointene er
+OpenPlan finner også lokale modeller fra LM Studio og vLLM automatisk. Standardadressene til disse endpointene er
 `http://127.0.0.1:1234/v1` og `http://127.0.0.1:8000/v1`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "lmstudio": {
       "settings": { "baseURL": "http://gpu-host:1234/v1" },
@@ -811,8 +811,8 @@ OpenCode finner også lokale modeller fra LM Studio og vLLM automatisk. Standard
 }
 ```
 
-OpenCode finner språkmodeller i LM Studio via `/api/v1/models`. For vLLM sjekker OpenCode `/health` før den leser
-`/v1/models`. Siden OpenCode ikke kan fastslå hvilke vLLM-modeller som støtter verktøy, er verktøy slått av for
+OpenPlan finner språkmodeller i LM Studio via `/api/v1/models`. For vLLM sjekker OpenPlan `/health` før den leser
+`/v1/models`. Siden OpenPlan ikke kan fastslå hvilke vLLM-modeller som støtter verktøy, er verktøy slått av for
 modellene den finner. Hvis du bruker en annen OpenAI-kompatibel kjøretid, følger du oppskriften for
 [egendefinert leverandør](#custom) og oppgir modellene selv.
 
@@ -820,19 +820,19 @@ modellene den finner. Hvis du bruker en annen OpenAI-kompatibel kjøretid, følg
 
 <Callout type="warning">
   Støtten for Bifrost er eksperimentell og kan endres i enhver utgivelse. Den er aktivert i utviklingsbygg. I utgivelser
-  aktiverer du den med `"experimental": { "bifrost": true }` eller `OPENCODE_FLAGS=bifrost`.
+  aktiverer du den med `"experimental": { "bifrost": true }` eller `OPENPLAN_FLAGS=bifrost`.
 </Callout>
 
 Kjør `/connect`, velg Bifrost og oppgi URL-en til [Bifrost](https://docs.getbifrost.ai)-gatewayen din, for eksempel
 `http://localhost:8080`, med eller uten `/v1`, og en
 [virtuell nøkkel](https://docs.getbifrost.ai/features/governance/virtual-keys). Du blir ikke spurt om URL-en
 når den er angitt i konfigurasjonen eller med `BIFROST_BASE_URL`. Du kan også oppgi `BIFROST_API_KEY` til
-OpenCode-serveren eller angi dem i konfigurasjonen, der URL-en inkluderer `/v1`. En gateway som ikke krever
+OpenPlan-serveren eller angi dem i konfigurasjonen, der URL-en inkluderer `/v1`. En gateway som ikke krever
 virtuelle nøkler, fungerer med bare URL-en.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": { "bifrost": true },
   "providers": {
     "bifrost": {
@@ -846,7 +846,7 @@ virtuelle nøkler, fungerer med bare URL-en.
 }
 ```
 
-OpenCode henter modellene den virtuelle nøkkelen kan bruke, fra `/v1/models` og viser dem med Bifrosts ID,
+OpenPlan henter modellene den virtuelle nøkkelen kan bruke, fra `/v1/models` og viser dem med Bifrosts ID,
 for eksempel `bifrost/openai/gpt-5.2`, med grensene for kontekst og utdata og prisene som Bifrost oppgir
 og bruker i budsjettene sine. Støtte for verktøy, bilder og resonnering hentes fra samme modell på models.dev.
 En modell som models.dev ikke kjenner, beholder verktøykall aktivert, og embedding-, bilde- og lydmodeller utelates.
@@ -868,18 +868,18 @@ Bifrost med åpen kildekode validerer ikke slike tokens.
 
 <Callout type="warning">
   Støtten for Portkey er eksperimentell og kan endres i enhver utgivelse. Den er aktivert i utviklingsbygg. I utgivelser
-  aktiverer du den med `"experimental": { "portkey": true }` eller `OPENCODE_FLAGS=portkey`.
+  aktiverer du den med `"experimental": { "portkey": true }` eller `OPENPLAN_FLAGS=portkey`.
 </Callout>
 
-Kjør `/connect`, velg Portkey og oppgi en Portkey API-nøkkel. OpenCode viser modellene i arbeidsområdets
+Kjør `/connect`, velg Portkey og oppgi en Portkey API-nøkkel. OpenPlan viser modellene i arbeidsområdets
 [Model Catalog](https://portkey.ai/docs/product/model-catalog) med full ID, for eksempel
 `portkey/@openai-prod/gpt-4o`. La gateway-URL-en stå tom for Portkey Cloud, eller oppgi URL-en til en egen eller hybrid
-gateway, med eller uten `/v1`. Du kan også oppgi `PORTKEY_API_KEY` og `PORTKEY_BASE_URL` til OpenCode-serveren eller
+gateway, med eller uten `/v1`. Du kan også oppgi `PORTKEY_API_KEY` og `PORTKEY_BASE_URL` til OpenPlan-serveren eller
 angi dem i konfigurasjonen:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": { "portkey": true },
   "providers": {
     "portkey": {
@@ -893,7 +893,7 @@ angi dem i konfigurasjonen:
 }
 ```
 
-OpenCode sender nøkkelen i `x-portkey-api-key` og som et bearer-token. Modellsøket leser `/v1/models` med de samme
+OpenPlan sender nøkkelen i `x-portkey-api-key` og som et bearer-token. Modellsøket leser `/v1/models` med de samme
 headerne som chatforespørsler, så en nøkkel eller JWT angitt i `headers` fungerer uten `/connect`. Med en config- eller
 `x-portkey-provider`-header [viser](https://portkey.ai/docs/api-reference/inference-api/models/models) Portkey i stedet
 den aktuelle leverandørens egne modeller. Legg til `"x-portkey-fetch-integrated-models": "true"` for å beholde modellene
@@ -906,7 +906,7 @@ Portkeys header som vist nedenfor. Uten headeren sendes tokenet som bearer-token
 chat sender samme token, `/connect` tilbyr bare **Sign in with** denne identiteten, og modellene som ble funnet, skjules
 når identiteten er logget ut.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "portkey": { "identity": "acme", "headers": { "x-portkey-api-key": "{identity:acme}" } },
@@ -914,7 +914,7 @@ når identiteten er logget ut.
 }
 ```
 
-Portkeys liste inneholder ingen grenser, egenskaper eller priser. OpenCode henter derfor disse fra samme modell på
+Portkeys liste inneholder ingen grenser, egenskaper eller priser. OpenPlan henter derfor disse fra samme modell på
 models.dev og utelater embedding-, bilde- og lydmodellene den kjenner til. En modell som models.dev ikke kjenner, beholder
 verktøykall aktivert, godtar bare tekst og bruker standardgrensene. Claude-modeller får Anthropic-bruddpunkter for
 promptcache. Listen oppdateres hvert tiende minutt og når nøkkelen eller konfigurasjonen endres. Den siste listen beholdes
@@ -922,12 +922,12 @@ under et avbrudd. Overstyr en modell under `models`. Verdiene dine har forrang, 
 
 ## Gatewayer
 
-OpenRouter bruker sin egen kjøretid og katalog. Oppgi `OPENROUTER_API_KEY` til OpenCode-serveren eller koble til en
+OpenRouter bruker sin egen kjøretid og katalog. Oppgi `OPENROUTER_API_KEY` til OpenPlan-serveren eller koble til en
 OpenRouter-konto, og referer deretter til modeller med full OpenRouter-modell-ID etter leverandørprefikset.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "openrouter/anthropic/claude-sonnet-5.5",
 }
 ```
@@ -935,9 +935,9 @@ OpenRouter-konto, og referer deretter til modeller med full OpenRouter-modell-ID
 Behold OpenRouters egen pakke når du overstyrer endpointet eller bruker en OpenRouter-kompatibel gateway.
 Dette bevarer OpenRouters forespørsels- og resonneringsatferd.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openrouter": {
       "settings": {
@@ -954,14 +954,14 @@ Dette bevarer OpenRouters forespørsels- og resonneringsatferd.
 Hvis en gateway tilbyr et OpenAI-kompatibelt API, men har sin egen modelliste, legger du til en egendefinert leverandør
 i stedet. Konfigurasjonsnøkkelen blir leverandørprefikset, og hver nøkkel i `models` blir en modell-ID du kan velge.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "company/coder",
   "providers": {
     "company": {
       "env": ["COMPANY_GATEWAY_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://gateway.example.com/v1",
       },
@@ -978,9 +978,9 @@ i stedet. Konfigurasjonsnøkkelen blir leverandørprefikset, og hver nøkkel i `
 For et team legger du proxyens URL i [systemkonfigurasjonen](/config#locations) på hver maskin. Legg til
 [policyer](/policies#providers) hvis LiteLLM skal være den eneste leverandøren:
 
-```jsonc title="/Library/Application Support/opencode/opencode.json"
+```jsonc title="/Library/Application Support/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "litellm": { "settings": { "baseURL": "https://ai.company.example" } },
   },
@@ -993,7 +993,7 @@ For et team legger du proxyens URL i [systemkonfigurasjonen](/config#locations) 
 
 Hver utvikler kjører deretter `/connect`, velger LiteLLM og velger **Sign in with LiteLLM**. Nettleseren åpner proxyens
 påloggingsside: identitetsleverandøren din hvis LiteLLM er konfigurert med SSO, ellers LiteLLMs brukernavn og passord.
-Etter pålogging velger utvikleren et team og godkjenner. OpenCode viser modellene brukeren og teamet kan bruke, og
+Etter pålogging velger utvikleren et team og godkjenner. OpenPlan viser modellene brukeren og teamet kan bruke, og
 fornyer påloggingen automatisk. Ingen trenger dermed å lime inn en nøkkel eller logge inn hver dag. Når tilkoblingen
 fjernes, logges brukeren også ut av proxyen.
 
@@ -1008,13 +1008,13 @@ inkludert hvor lenge nøkkelen for en pålogging varer. LiteLLMs
 Uten systemkonfigurasjonen spør `/connect` først etter proxyens URL. For én maskin, CI eller en eldre proxy velger du
 **LiteLLM API key** i stedet og oppgir en LiteLLM-nøkkel. En virtuell nøkkel viser bare modellene den kan kalle. Du kan
 også oppgi `LITELLM_API_KEY` (eller `LITELLM_PROXY_API_KEY`) og `LITELLM_BASE_URL` (eller `LITELLM_PROXY_URL`) til
-OpenCode-serveren eller angi dem i konfigurasjonen. URL-en fungerer med og uten `/v1`. Modellsøket autentiseres på samme
+OpenPlan-serveren eller angi dem i konfigurasjonen. URL-en fungerer med og uten `/v1`. Modellsøket autentiseres på samme
 måte som chatforespørsler: med påloggingen eller en lagret nøkkel, leverandørens `env`-variabler eller `settings.apiKey`,
 samt eventuelle `headers` som er angitt for leverandøren.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "litellm": {
       "settings": {
@@ -1026,11 +1026,11 @@ samt eventuelle `headers` som er angitt for leverandøren.
 }
 ```
 
-OpenCode leser proxyens `/v1/model/info` og legger til chatmodellene med grenser for kontekst og utdata, verktøykall,
+OpenPlan leser proxyens `/v1/model/info` og legger til chatmodellene med grenser for kontekst og utdata, verktøykall,
 bilde- og PDF-inndata, resonneringsinnsats og priser. Embedding-, bilde-, lyd- og andre modeller som ikke er chatmodeller,
 utelates. Verktøy og bilder er deaktivert for en modell med mindre LiteLLM oppgir støtte for dem. Claude-modeller får
-Anthropic-bruddpunkter for promptcache. Når et modellnavn har flere utrullinger, bruker OpenCode de laveste grensene
-blant dem. Hvis en nøkkel ikke kan lese modellinformasjon, faller OpenCode tilbake til `/v1/models`, som gir grenser,
+Anthropic-bruddpunkter for promptcache. Når et modellnavn har flere utrullinger, bruker OpenPlan de laveste grensene
+blant dem. Hvis en nøkkel ikke kan lese modellinformasjon, faller OpenPlan tilbake til `/v1/models`, som gir grenser,
 men ingen egenskaper, så modeller du oppgir under `models`, beholder sine egne. Hvis det ikke finnes noen cachepris,
 prises cachede tokens som inndata. Listen oppdateres hvert tiende minutt og når nøkkelen eller
 konfigurasjonen endres. Den siste listen beholdes under et avbrudd.
@@ -1038,7 +1038,7 @@ konfigurasjonen endres. Den siste listen beholdes under et avbrudd.
 Overstyr en modell som er funnet, under `models`. Verdiene dine har forrang, og resten hentes fra LiteLLM. LiteLLM
 oppgir ingen type for enkelte bildemodeller. Deaktiver en slik modell hvis den vises som en chatmodell:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "litellm": {
@@ -1060,14 +1060,14 @@ den nøyaktige modell-ID-en før du bytter pakker.
 | --- | --- |
 | `No model is available for session ...` | Ingen aktivert modell er valgbar nå. Fullfør det leverandørspesifikke oppsettet, og velg deretter en modell i `/models`. |
 | `Model unavailable: provider/model` | Leverandøren er inaktiv, modell-ID-en mangler eller er deaktivert, eller modellen blir ikke lenger funnet automatisk. Hvis du bruker et egendefinert alias, sjekker du nøkkelen i `models` i stedet for `modelID`. |
-| `Cannot initialize provider/model: NAME is required to resolve the provider endpoint` | Det står fortsatt en `${NAME}`-plassholder i `baseURL`. Angi variabelen på OpenCode-serveren eller erstatt malen med hele adressen til endpointet. |
+| `Cannot initialize provider/model: NAME is required to resolve the provider endpoint` | Det står fortsatt en `${NAME}`-plassholder i `baseURL`. Angi variabelen på OpenPlan-serveren eller erstatt malen med hele adressen til endpointet. |
 | `Azure resource name is missing` | Angi `providers.azure.settings.resourceName`, `AZURE_RESOURCE_NAME` eller en komplett `settings.baseURL`. |
-| Vertex vises ikke | Angi et prosjekt OpenCode kan finne, i leverandørinnstillingene eller i en støttet prosjektvariabel. ADC alene aktiverer ikke leverandøren. |
+| Vertex vises ikke | Angi et prosjekt OpenPlan kan finne, i leverandørinnstillingene eller i en støttet prosjektvariabel. ADC alene aktiverer ikke leverandøren. |
 | Bedrock vises ikke | Oppgi en profil eller tilgangsopplysninger fra en annen kilde som AWS støtter. `AWS_REGION` angir bare regionen. |
 | Ollama har ingen modeller | Sjekk at serveren tilbyr `/api/tags` og `/api/show` på stien utledet fra `baseURL`, og at `/api/show` oppgir `completion`-egenskapen. |
 | `Your Google account doesn't have an eligible Google AI Ultra plan` | Logg inn med Google Account-kontoen som har abonnementet, eller sjekk det på [ai.dev/ultra](https://ai.dev/ultra). |
 | Copilot har ingen modeller | Bekreft at den aktive OAuth-kontoen har Copilot Chat-tilgang. En mislykket modellsynkronisering logges som `failed to sync GitHub Copilot models`. |
-| `Claude Code is not installed` | Installer Claude Code, eller angi `OPENCODE_CLAUDE_PATH` til banen. |
+| `Claude Code is not installed` | Installer Claude Code, eller angi `OPENPLAN_CLAUDE_PATH` til banen. |
 | `Claude Code is not logged in` | Kjør `claude auth login`, og koble deretter til Claude Agent igjen. Med `configDir` kjører du kommandoen feilen viser for den mappen. |
 | `Claude Code ... is too old` | Kjør `claude update`. |
 
@@ -1080,9 +1080,9 @@ OpenAI, xAI og støttede Azure Responses-modeller kan holde én WebSocket-tilkob
 gjenbruker det uendrede forespørselsprefikset og sender bare innhold som er lagt til siden forrige svar, noe som reduserer opplastinger i lange
 økter.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "transport": "http" },
@@ -1099,5 +1099,5 @@ WebSocket-atferden følger disse reglene:
 - OpenAI-leverandørens komprimering bruker samme tilkobling.
 - xAI fortsetter bare fra lagrede svar. Med standard `store: false` sendes hvert trinn i sin helhet over den gjenbrukte
   tilkoblingen.
-- Hvis WebSocket-tilkoblingen lukkes, prøver OpenCode å koble til igjen ved neste trinn. Hvis det mislykkes, fortsetter økten over HTTP.
+- Hvis WebSocket-tilkoblingen lukkes, prøver OpenPlan å koble til igjen ved neste trinn. Hvis det mislykkes, fortsetter økten over HTTP.
 - Leverandørplugins med `http.request`- eller `http.response`-hooks bruker fortsatt HTTP slik at du kan følge med på hver forespørsel.

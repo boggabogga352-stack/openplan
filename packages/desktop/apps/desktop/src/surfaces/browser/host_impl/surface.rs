@@ -7,13 +7,13 @@ use std::sync::Arc;
 
 use browser_pane::{ContextKind, PermissionStore, PreviewSpec, TabDriver};
 use browser_policy::{AppSchemeSource, Refusal};
-use opencode_feature_annotations::quote::QuoteHost;
-use opencode_kit::client::Server;
-use opencode_kit::model::{NoteComment, SessionInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_storage::StateClaim;
-use opencode_ui::compact_comment::{FollowUp, PathSearch};
-use opencode_ui::popup::Menu;
+use openplan_feature_annotations::quote::QuoteHost;
+use openplan_kit::client::Server;
+use openplan_kit::model::{NoteComment, SessionInfo};
+use openplan_kit::servers::ServerKey;
+use openplan_storage::StateClaim;
+use openplan_ui::compact_comment::{FollowUp, PathSearch};
+use openplan_ui::popup::Menu;
 use rune::{FileDialogOptions, Tracked, Tx, Waker};
 use rustc_hash::FxHashMap;
 
@@ -278,7 +278,7 @@ impl BrowserSurfaceHost for App {
     fn quote_follow_up(&self) -> FollowUp { QuoteHost::quote_follow_up(self) }
     fn can_send_comment(&self) -> bool { QuoteHost::can_send_comment(self) }
     fn prepare_comment_path_search(&self, query: &str) -> PathSearch {
-        opencode_feature_annotations::quote::editor::prepare_path_search(self, query)
+        openplan_feature_annotations::quote::editor::prepare_path_search(self, query)
     }
     fn has_extension_notifications(&self) -> bool { crate::notifications::has_extension_notifications() }
     fn build_version(&self) -> &'static str { crate::updater::build_version() }

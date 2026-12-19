@@ -1,7 +1,7 @@
 //! Home across servers (`home/model.ts`, `home/projects/controller.tsx`,
 //! `home/sessions/load-machine.ts`):
 //! - **Selection:** which server Home focuses and which of its used projects is selected, run by
-//!   MS-1's [`opencode_kit::servers::home`] machine against the servers Home lists. The window
+//!   MS-1's [`openplan_kit::servers::home`] machine against the servers Home lists. The window
 //!   works against the selected server while Home shows (`servers::runtime::desired`).
 //! - **Servers:** each listed server's name, badge, health and used projects, read once a poll
 //!   ([`Home::servers`]) for the projects column, and each one's collapse state and whether it's
@@ -21,13 +21,13 @@ pub use polling::{list_view, poll, retry};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_platform::storage;
-use opencode_servers::ServerConn;
-use opencode_servers::health::{self as server_health, Health};
-use opencode_servers::home::{self as machine, Selection};
-use opencode_servers::home_load;
+use openplan_kit::model::Project;
+use openplan_kit::servers::ServerKey;
+use openplan_platform::storage;
+use openplan_servers::ServerConn;
+use openplan_servers::health::{self as server_health, Health};
+use openplan_servers::home::{self as machine, Selection};
+use openplan_servers::home_load;
 use rune::machine::Attempt;
 use rune::{TextEdit, Tx};
 use serde_json::{Map, Value, json};
@@ -133,7 +133,7 @@ thread_local! {
 }
 
 /// Desktop's global keys: `layout.home.selection`, `home.servers.collapsed` and `server.hidden`.
-pub const GLOBAL: &str = "opencode.global.dat";
+pub const GLOBAL: &str = "openplan.global.dat";
 
 fn parse_store(read: impl Fn(&str, &str) -> Option<Value>) -> Store {
     let json = |key: &str| read(GLOBAL, key).unwrap_or(Value::Null);

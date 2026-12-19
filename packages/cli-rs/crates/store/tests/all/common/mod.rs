@@ -8,10 +8,10 @@ use std::time::{Duration, Instant};
 use bytes::Bytes;
 use futures_util::future::BoxFuture;
 use futures_util::{FutureExt, StreamExt};
-use opencode_api::client::Client;
-use opencode_api::generated::V2Event;
-use opencode_api::transport::{Request, Response, Transport};
-use opencode_store::{Changes, Data, Dirty, Options};
+use openplan_api::client::Client;
+use openplan_api::generated::V2Event;
+use openplan_api::transport::{Request, Response, Transport};
+use openplan_store::{Changes, Data, Dirty, Options};
 use serde_json::Value;
 use tokio::sync::watch;
 
@@ -65,7 +65,7 @@ struct Fake {
 }
 
 impl Transport for Fake {
-    fn send(&self, request: Request) -> opencode_api::transport::BoxFuture<'_, Result<Response, String>> {
+    fn send(&self, request: Request) -> openplan_api::transport::BoxFuture<'_, Result<Response, String>> {
         let req = Req {
             method: request.method.to_owned(),
             path: request.url.path().to_owned(),
@@ -103,7 +103,7 @@ where
 }
 
 pub fn client(handler: Handler) -> Client {
-    Client::with_transport("http://opencode.local", Arc::new(Fake { handler })).unwrap()
+    Client::with_transport("http://openplan.local", Arc::new(Fake { handler })).unwrap()
 }
 
 pub fn data(handler: Handler, options: Options) -> Data {

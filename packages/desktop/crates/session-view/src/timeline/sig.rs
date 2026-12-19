@@ -3,7 +3,7 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::num::NonZeroU64;
 
-use opencode_kit::model::{Message, ModelRef, NoticeKind, ProseText, ToolStatus, Transcript};
+use openplan_kit::model::{Message, ModelRef, NoticeKind, ProseText, ToolStatus, Transcript};
 
 use super::super::group_hash::{self, BaseStamp, SubagentRowStamp};
 use super::super::{Projection, RowContent, RowSpec, TurnRowKind};
@@ -70,7 +70,7 @@ pub(in super::super) fn user_mentions_hash<S: TimelineHost>(
     id: &str,
     text: &ProseText,
 ) -> u64 {
-    let mentions = opencode_kit::mention::user_mentions(id);
+    let mentions = openplan_kit::mention::user_mentions(id);
     let has_ses = text.may_have_session_id();
     if mentions.is_empty() && !has_ses {
         return 0;
@@ -94,11 +94,11 @@ pub(in super::super) fn user_mentions_hash<S: TimelineHost>(
                 (info, title)
             };
             let mut has_md_ses = false;
-            for (r, sid) in opencode_kit::mention::session_tokens(body) {
+            for (r, sid) in openplan_kit::mention::session_tokens(body) {
                 let (_, title) = resolve(sid);
                 (0u8, r.start, r.end, sid, title).hash(&mut h);
             }
-            for (r, sid) in opencode_kit::mention::find_session_ids(body) {
+            for (r, sid) in openplan_kit::mention::find_session_ids(body) {
                 has_md_ses = true;
                 let (info, title) = resolve(sid);
                 (
@@ -112,7 +112,7 @@ pub(in super::super) fn user_mentions_hash<S: TimelineHost>(
                 )
                     .hash(&mut h);
             }
-            for (r, sid) in opencode_kit::mention::plain_session_ids(body) {
+            for (r, sid) in openplan_kit::mention::plain_session_ids(body) {
                 let (_, title) = resolve(sid);
                 (2u8, r.start, r.end, sid, title).hash(&mut h);
             }
@@ -270,7 +270,7 @@ pub(in super::super) fn files_steps_wrap(
                 if let Step::Change { msg, script: sc, index, file, .. } = st {
                     let path: &str = &file.file;
                     let patchless_del = !file.is_card()
-                        && file.status == Some(opencode_kit::model::FileChangeStatus::Deleted);
+                        && file.status == Some(openplan_kit::model::FileChangeStatus::Deleted);
                     if patchless_del || !seen.contains(&path) {
                         if !patchless_del { seen.push(path); }
                         let shown = crate::tools::relative(path, session_dir);
@@ -387,7 +387,7 @@ fn spec_sig_inner(
                 return None;
             };
             if (host.user_blocked)(id)
-                || !opencode_kit::model::user_comments(id).is_empty()
+                || !openplan_kit::model::user_comments(id).is_empty()
                 || (ctx.fold_user
                     && text.may_have_session_id()
                     && !crate::user_markdown::active_on_prose(text))

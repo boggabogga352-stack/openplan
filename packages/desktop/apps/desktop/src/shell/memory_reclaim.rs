@@ -10,7 +10,7 @@ mod soak;
 mod sweep;
 pub(crate) mod trim;
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rune::Tracked;
 
 use self::keep::{
@@ -64,7 +64,7 @@ pub(crate) struct SweepSlot {
     heavy_surfaces: std::cell::Cell<u8>,
 }
 
-pub(crate) static SWEEP: opencode_kernel::Slot<SweepSlot> = opencode_kernel::Slot::new();
+pub(crate) static SWEEP: openplan_kernel::Slot<SweepSlot> = openplan_kernel::Slot::new();
 
 fn record_input_activity(s: &mut App, event: InputEvent) -> InputActivity {
     if let Some(sl) = s.kernel.slots.try_untracked(&SWEEP) {
@@ -284,8 +284,8 @@ pub(crate) fn rest_all(s: &mut App, tx: &mut rune::Tx) -> bool {
     let mode = SweepMode::FullRest;
     sweep_all(s, mode, tx.clock(), false);
     trim_view_tls_and_web_fetch(s);
-    opencode_kit::servers::fs::clear_cache();
-    opencode_storage::trim_cold();
+    openplan_kit::servers::fs::clear_cache();
+    openplan_storage::trim_cold();
     clear_server_etag_caches(s);
     #[cfg(all(not(target_arch = "wasm32"), not(any(target_os = "windows", target_os = "macos"))))]
     {
@@ -332,12 +332,12 @@ pub(crate) fn on_tab_switched(s: &mut App, incoming_session: Option<&str>) {
     maintenance::on_tab_switched(s, incoming_session);
 }
 
-pub(crate) fn drop_transcripts_off_ui(transcripts: Vec<opencode_kit::model::Transcript>) {
+pub(crate) fn drop_transcripts_off_ui(transcripts: Vec<openplan_kit::model::Transcript>) {
     offload_transcripts(transcripts);
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn drop_transcripts_now(transcripts: Vec<opencode_kit::model::Transcript>) {
+pub(crate) fn drop_transcripts_now(transcripts: Vec<openplan_kit::model::Transcript>) {
     drop_transcripts_sync(transcripts);
 }
 
@@ -382,11 +382,11 @@ pub(crate) fn sweep_code_view_after_close_impl(s: &App, files_vis: bool, review_
         .try_untracked(&crate::review::REVIEW)
         .is_some_and(crate::review::ReviewPane::has_heavy_diffs);
     if single_window && !files_has_docs && !review_has_heavy && !files_vis && !review_vis {
-        opencode_code_view::sweep_syntax_pool(true);
+        openplan_code_view::sweep_syntax_pool(true);
     } else {
         // Closed file/diff docs already cancelled and removed their exact syntax sessions; only
         // compact scratch off the UI thread so mounted docs across tabs/windows are never evicted.
-        opencode_code_view::compact_syntax_pool();
+        openplan_code_view::compact_syntax_pool();
     }
 }
 
@@ -671,7 +671,7 @@ fn clear_server_etag_caches(s: &App) {
 /// from shared UI-thread shell view TLS caches while keeping active tabs and the current sidebar
 /// surface warm.
 pub(super) fn trim_view_tls_and_web_fetch(s: &App) {
-    opencode_platform::web_fetch::trim_expired_or_rest();
+    openplan_platform::web_fetch::trim_expired_or_rest();
     let win_id = &Tracked::untracked(&s.window).id;
     if windows::any_other_window_unreported(win_id) || windows::any_other_live_window(win_id) {
         return;
@@ -743,7 +743,7 @@ fn sweep_all(s: &mut App, mode: SweepMode, now: f64, input_waiting: bool) {
             let _ = s.timeline_fx.expanded.prune_maintenance(&|id| acc.kept_ids.contains(id));
         }
         soak::prune_maintenance_maps(s, &initial_active, single_window, &acc.keep_servers, &acc.kept_ids, &mut acc.live_flag_dirs);
-        if !ran_user_retain { opencode_kit::model::prune_interners(); }
-        opencode_kit::model::release_tls_zstd_contexts();
+        if !ran_user_retain { openplan_kit::model::prune_interners(); }
+        openplan_kit::model::release_tls_zstd_contexts();
     }
 }

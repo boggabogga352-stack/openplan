@@ -4,7 +4,7 @@ import { copyFile, link, rename } from "node:fs/promises"
 import path from "node:path"
 import { sql } from "drizzle-orm"
 import { Effect } from "effect"
-import { Global } from "@opencode/util/global"
+import { Global } from "@openplan/util/global"
 import type { DatabaseMigration } from "../migration.js"
 
 const migration: DatabaseMigration.Imperative = {

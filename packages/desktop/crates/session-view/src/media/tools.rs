@@ -1,11 +1,11 @@
-//! Tool-call image gallery aware of the timeline media experiment (`opencode#68464`):
+//! Tool-call image gallery aware of the timeline media experiment (`openplan#68464`):
 //! hides images already claimed by a reply (`dedupe == Reply`) and renders 88 pt `Fill` tiles
 //! while keeping Rune's default bento grid untouched whenever `transcript_media` is off.
 
 use std::sync::Arc;
 
-use opencode_kit::model::Attachment;
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_kit::model::Attachment;
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{El, SurfaceFit, col, el, row};
 
 use crate::TimelineHost;

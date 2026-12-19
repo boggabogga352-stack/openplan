@@ -1,19 +1,19 @@
 //! The project/worktree/branch switcher dialog view (`new-session/location/dialog.tsx`):
 //! `<Dialog size="large" fit>` on `bg-base` with `--v2-elevation-overlay` and 12 pt corners.
 
-use opencode_i18n::t;
-use opencode_search::query::{Highlight, Lit};
-use opencode_ui::dialog as dlg;
-use opencode_ui::focus::FocusExt as _;
-use opencode_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::Pal;
-use opencode_ui::popover::ViewportWindow;
-use opencode_ui::scroller::{Bar, scroller};
-use opencode_ui::style::{UI, hover_reveal};
-use opencode_ui::widgets::DialogSize;
+use openplan_i18n::t;
+use openplan_search::query::{Highlight, Lit};
+use openplan_ui::dialog as dlg;
+use openplan_ui::focus::FocusExt as _;
+use openplan_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
+use openplan_ui::keymap::Bind;
+use openplan_ui::palette::Pal;
+use openplan_ui::popover::ViewportWindow;
+use openplan_ui::scroller::{Bar, scroller};
+use openplan_ui::style::{UI, hover_reveal};
+use openplan_ui::widgets::DialogSize;
 use rune::{Cx, Direction, El, PointerEvent, Transition, Tx, col, el, icon, row, text};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::{ProjectSwitcherHost, RowKind, StepMode, SwitcherRow, active, branches, rows_slice, same_directory, servers};
 
@@ -48,9 +48,9 @@ pub fn view<H: ProjectSwitcherHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El
     let (placeholder, step_title) = step_meta(&open.mode);
 
     // Every step past the first steps back from the search field's arrow (`dialog.tsx`:
-    // `view().ownsEscape`), the worktree step too (opencode#66090). A dialog opened on one
+    // `view().ownsEscape`), the worktree step too (openplan#66090). A dialog opened on one
     // project's worktrees alone has no step to go back to (`step().history.length > 0`,
-    // opencode#66096).
+    // openplan#66096).
     let leading = if !matches!(open.mode, StepMode::Projects) && !open.history.is_empty() {
         search_back_shell(p).on_press(|s: &mut H, tx: &mut Tx| super::back(s, tx))
     } else {
@@ -76,7 +76,7 @@ pub fn view<H: ProjectSwitcherHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El
     };
     let mut y = if step_title.is_some() { 0.0_f32 } else { 4.0 };
     if let Some(title) = step_title {
-        // The list's heading, not a control or a Tab stop (opencode#66090): it was the step's
+        // The list's heading, not a control or a Tab stop (openplan#66090): it was the step's
         // back button.
         list = list.role("group").label_static(title).child(dlg::compact_group_heading(p, "project-switcher-title", title));
         y += 32.0;
@@ -283,7 +283,7 @@ fn row_main(s: &dyn ProjectSwitcherHost, p: &Pal, r: &SwitcherRow, q: &str, w: f
         RowKind::NoProject => main
             .child(icon(&DASHED_SQUARE, 16.0).color(p.icon_muted))
             .child(title.shrink().min_w(0.0))
-            .children(s.draft_dir().is_some_and(opencode_kit::path::is_scratch).then(|| icon(&ic::CHECK, 16.0).color(p.icon_muted))),
+            .children(s.draft_dir().is_some_and(openplan_kit::path::is_scratch).then(|| icon(&ic::CHECK, 16.0).color(p.icon_muted))),
         RowKind::Add => main.child(icon(&ic::PLUS, 16.0).color(p.icon_muted)).child(title.shrink().min_w(0.0)),
     }
 }

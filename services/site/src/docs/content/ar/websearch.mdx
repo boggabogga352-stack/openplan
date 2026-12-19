@@ -1,19 +1,19 @@
 ---
 title: "البحث على الويب"
-description: "دع OpenCode يبحث على الويب باستخدام Exa أو Firecrawl أو Parallel أو Tavily أو TinyFish أو خطة Claude لديك، واختر المزوّد والأذونات للبحث."
+description: "دع OpenPlan يبحث على الويب باستخدام Exa أو Firecrawl أو Parallel أو Tavily أو TinyFish أو خطة Claude لديك، واختر المزوّد والأذونات للبحث."
 ---
 
-اطلب من OpenCode معلومات حديثة فيستطيع البحث على الويب وقراءة النتائج وتضمين روابط المصادر في استجابته.
+اطلب من OpenPlan معلومات حديثة فيستطيع البحث على الويب وقراءة النتائج وتضمين روابط المصادر في استجابته.
 
 ```text
 Find the latest Bun release and summarize the changes.
 ```
 
-ويطلب منك البحث الأول السماح بالبحث على الويب واختيار مزوّد. ويتذكّر OpenCode اختيارك للجلسات اللاحقة.
+ويطلب منك البحث الأول السماح بالبحث على الويب واختيار مزوّد. ويتذكّر OpenPlan اختيارك للجلسات اللاحقة.
 
 ## المزوّدون
 
-يتضمن OpenCode خمسة مزوّدي بحث:
+يتضمن OpenPlan خمسة مزوّدي بحث:
 
 | المزوّد | المعرّف | متغيّر البيئة |
 | --- | --- | --- |
@@ -23,21 +23,21 @@ Find the latest Bun release and summarize the changes.
 | Tavily | `tavily` | `TAVILY_API_KEY` |
 | TinyFish | `tinyfish` | `TINYFISH_API_KEY` (اختياري) |
 
-واربط حسابًا من TUI بـ `/connect`، أو اضبط متغيّر بيئة المزوّد قبل تشغيل OpenCode.
+واربط حسابًا من TUI بـ `/connect`، أو اضبط متغيّر بيئة المزوّد قبل تشغيل OpenPlan.
 
 ```bash
-$ TAVILY_API_KEY=your-key opencode
+$ TAVILY_API_KEY=your-key openplan
 ```
 
 ### Claude Agent
 
 عندما يكون [Claude Agent](/claude-agent) مرتبطًا، يقدّم أيضًا مزوّد بحث بالمعرّف `claude-agent`. فهو يشغّل WebSearch في Claude Code، لذا تُحتسب عمليات البحث على خطة Claude لديك ولا تحتاج مفتاح API للبحث. ويستطيع كل نموذج استخدامه، لا Claude وحده.
 
-ولا يُختار Claude Agent تلقائيًا أبدًا. فاختره في `opencode.jsonc`:
+ولا يُختار Claude Agent تلقائيًا أبدًا. فاختره في `openplan.jsonc`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "claude-agent",
   },
@@ -48,11 +48,11 @@ $ TAVILY_API_KEY=your-key opencode
 
 ## الاختيار
 
-حدّد مزوّدًا في `opencode.jsonc` كي لا يطلب منك OpenCode اختياره.
+حدّد مزوّدًا في `openplan.jsonc` كي لا يطلب منك OpenPlan اختياره.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "tavily",
   },
@@ -61,9 +61,9 @@ $ TAVILY_API_KEY=your-key opencode
 
 واستخدم `"random"` لاختيار مزوّد متاح تلقائيًا. وتواصل كل جلسة استخدام مزوّدها المختار حتى يبلغ ذلك المزوّد حد المعدل.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "random",
   },
@@ -77,7 +77,7 @@ $ TAVILY_API_KEY=your-key opencode
 ```text
 Exa returns HTTP 429
 → Exa enters cooldown
-→ OpenCode retries with another provider
+→ OpenPlan retries with another provider
 ```
 
 إذا كان جميع المزوّدين في فترة انتظار بعد بلوغ حد المعدل، يفشل البحث فورًا. عند نقل الجلسة أو إعادة تشغيل خادمها، يُمحى اختيار المزوّد المحفوظ لها؛ أما فترات الانتظار فتشترك فيها جلسات مساحة العمل نفسها.
@@ -86,9 +86,9 @@ Exa returns HTTP 429
 
 تستخدم عمليات البحث على الويب إجراء الإذن `websearch` واستعلام البحث كمورد. واسأل قبل عمليات البحث غير المسموح بها صراحةً.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     {
       "action": "websearch",
@@ -105,9 +105,9 @@ Exa returns HTTP 429
 
 اضبط `websearch` على `false` لإزالة أداة البحث على الويب من طلبات النموذج.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": false,
 }
 ```

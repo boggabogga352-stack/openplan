@@ -15,11 +15,11 @@ export class Info extends Schema.Class<Info>("ConfigExperimental.Info")({
     description: "Deprecated: ignored because Code Mode always runs on the VM.",
   }),
   session_tools: Schema.Boolean.pipe(optional).annotate({
-    description: "Deprecated: opencode.session.create and opencode.session.prompt are now always available in local sessions.",
+    description: "Deprecated: openplan.session.create and openplan.session.prompt are now always available in local sessions.",
   }),
   all_flags: Schema.Boolean.pipe(optional).annotate({
     description:
-      "Enable all flags except opt-in-only flags on any build channel, like OPENCODE_FLAGS=all. Per-flag config settings take precedence over all_flags; false leaves the build defaults in effect.",
+      "Enable all flags except opt-in-only flags on any build channel, like OPENPLAN_FLAGS=all. Per-flag config settings take precedence over all_flags; false leaves the build defaults in effect.",
   }),
   ...Record.map(ConfigFlag.registry, (description, key) =>
     Schema.Boolean.pipe(optional).annotate({

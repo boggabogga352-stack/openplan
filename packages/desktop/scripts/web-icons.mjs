@@ -1,17 +1,17 @@
-// Exports the non-core provider marks and file-type badges omitted from `opencode-web` under
-// `rune-theme-opencode/slim-web-icons` into static JSON packs (`provider-icons.json` and
+// Exports the non-core provider marks and file-type badges omitted from `openplan-web` under
+// `rune-theme-openplan/slim-web-icons` into static JSON packs (`provider-icons.json` and
 // `file-icons.json`) matching `register_provider_icons_json` and `register_file_icons_json`,
 // and validates every icon, alias chain, SVG fragment, and limit against `pack.rs`.
-// Usage: node (or bun) scripts/web-icons.mjs <rune-theme-opencode dir> <out dir>
+// Usage: node (or bun) scripts/web-icons.mjs <rune-theme-openplan dir> <out dir>
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const [pkgDir, outDir] = process.argv.slice(2);
 if (!pkgDir || !outDir) {
-  throw new Error("usage: node scripts/web-icons.mjs <rune-theme-opencode dir> <out dir>");
+  throw new Error("usage: node scripts/web-icons.mjs <rune-theme-openplan dir> <out dir>");
 }
 
-// Limits mirrored from `rune-theme-opencode/src/pack.rs`.
+// Limits mirrored from `rune-theme-openplan/src/pack.rs`.
 const MAX_PACK_JSON_BYTES = 2 * 1024 * 1024;
 const MAX_NAME_BYTES = 128;
 const MAX_BODY_BYTES = 64 * 1024;
@@ -266,7 +266,7 @@ function extractArraySlice(src, pattern, label) {
   return src.slice(openBracket + 1, closeBracket);
 }
 
-// ── Pack validation (exact parity with `rune-theme-opencode/src/pack.rs`) ────
+// ── Pack validation (exact parity with `rune-theme-openplan/src/pack.rs`) ────
 
 function isXmlWs(code) {
   return code === 32 || code === 9 || code === 10 || code === 13;

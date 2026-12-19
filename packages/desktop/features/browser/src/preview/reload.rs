@@ -7,7 +7,7 @@ use browser_pane::policy::preview::{
     relative_to_root, root_is_windows,
 };
 use browser_pane::protocol::RemoteScope;
-use opencode_servers::ServerKey;
+use openplan_servers::ServerKey;
 
 use super::super::host::BrowserSurfaceHost;
 use super::{PreviewTarget, home_dir_opt, resolve_preview_target_for};

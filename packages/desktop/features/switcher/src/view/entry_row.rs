@@ -2,11 +2,11 @@
 
 use std::borrow::Cow;
 
-use opencode_ui::dialog as dlg;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::UI;
+use openplan_ui::dialog as dlg;
+use openplan_ui::palette::Pal;
+use openplan_ui::style::UI;
 use rune::{Color, Direction, El, PointerEvent, Spring, Transition, Tx, col, icon, row};
-use rune_theme_opencode::file_icons;
+use rune_theme_openplan::file_icons;
 
 use super::parts::{command_keys, project_of, row_button, session_parts};
 use super::snippet::{LINE_H, SNIPPET_GAP, SNIPPET_H, SNIPPET_PAD, SnippetQuery, snippet, snippet_line};
@@ -174,14 +174,14 @@ fn row_text(p: &Pal, e: &Entry, q: &str, w: f32, archived: bool, words: Words) -
 }
 
 /// Zero-alloc split of a workspace file path into `(display_dir, basename)`, matching
-/// `format!("{}/", opencode_kit::path::parent(path))` byte for byte (`getDirectory`: the folder
+/// `format!("{}/", openplan_kit::path::parent(path))` byte for byte (`getDirectory`: the folder
 /// with its trailing `/`, or a bare `"/"` for a file at the root).
 pub(super) fn file_parts(path: &str) -> (Cow<'_, str>, &str) {
-    let (split_dir, name) = opencode_kit::path::split(path);
+    let (split_dir, name) = openplan_kit::path::split(path);
     if split_dir.is_empty() {
         return (Cow::Borrowed("/"), name);
     }
-    let parent = opencode_kit::path::parent(path);
+    let parent = openplan_kit::path::parent(path);
     if parent.is_empty() {
         return (Cow::Borrowed("/"), name);
     }

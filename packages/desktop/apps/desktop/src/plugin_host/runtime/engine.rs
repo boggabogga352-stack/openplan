@@ -12,9 +12,9 @@ use std::cell::Cell;
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use opencode_kernel::Slot;
-use opencode_kit::client_mcp::McpCall;
-use opencode_plugin_runtime::machines::LiveVm;
+use openplan_kernel::Slot;
+use openplan_kit::client_mcp::McpCall;
+use openplan_plugin_runtime::machines::LiveVm;
 use rune::lazy::LazyError;
 use rune::split::{SplitError, SplitSlot, slot};
 use rune::{Cx, El, KeyEvent, Tx, Waker};
@@ -106,7 +106,7 @@ pub(crate) struct PollVmsArgs {
     pub(crate) proc_limit: Option<usize>,
     pub(crate) events: Vec<(String, String, Arc<serde_json::Value>)>,
     pub(crate) video_changes: Vec<(String, u32)>,
-    pub(crate) audio_levels: Vec<opencode_plugin_runtime::audio::CaptureLevel>,
+    pub(crate) audio_levels: Vec<openplan_plugin_runtime::audio::CaptureLevel>,
     pub(crate) embed_messages: Vec<(std::rc::Rc<str>, Option<u64>, String, Data)>,
 }
 
@@ -174,7 +174,7 @@ pub(crate) struct PsychoscriptEngine {
     pub(crate) stop_vm: fn(&mut App, usize, Box<dyn LiveVm>, bool),
     pub(crate) reload_plugin: fn(&mut App, usize, Option<Box<dyn Any>>),
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) dispose_window_vm: fn(&mut App, usize, opencode_plugin_spec::DisposeReason),
+    pub(crate) dispose_window_vm: fn(&mut App, usize, openplan_plugin_spec::DisposeReason),
     pub(crate) stop_app_half: fn(&str),
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) app_half_before_quit: fn(Option<&App>),
@@ -188,7 +188,7 @@ pub(crate) struct PsychoscriptEngine {
     pub(crate) fire_named: fn(&App, usize, &str, Data) -> bool,
     pub(crate) sync_editor_watches: fn(&App, usize, usize),
     pub(crate) eval_fn: fn(&dyn LiveVm, &JsFn, &[Data]) -> Option<Data>,
-    pub(crate) eval_composer_pill: fn(&dyn LiveVm, &JsFn, &str, &str, bool) -> Option<(opencode_plugin_spec::ComposerPillView, Vec<Option<JsFn>>)>,
+    pub(crate) eval_composer_pill: fn(&dyn LiveVm, &JsFn, &str, &str, bool) -> Option<(openplan_plugin_spec::ComposerPillView, Vec<Option<JsFn>>)>,
     pub(crate) spawn_fn: fn(&dyn LiveVm, &JsFn, &[Data], Option<&mut Tx>),
     pub(crate) run_command_fn: fn(&mut App, usize, &JsFn, Option<&str>, &mut Tx) -> bool,
     pub(crate) run_mcp_call: fn(&mut App, usize, &JsFn, McpCall, &str, &str, &mut Tx),
@@ -198,7 +198,7 @@ pub(crate) struct PsychoscriptEngine {
         fn(&App, &Pal, usize, &str, &JsFn, u64, &mut dyn FnMut() -> Data) -> Option<El>,
     pub(crate) window_overlay_slots: fn(&App, &Pal, [f32; 2]) -> Vec<El>,
     pub(crate) popover_view: fn(&App, &Pal) -> Vec<El>,
-    pub(crate) dialog_view_in: fn(&App, &Pal, &Cx<App>, opencode_plugin_spec::DialogLayer) -> Vec<El>,
+    pub(crate) dialog_view_in: fn(&App, &Pal, &Cx<App>, openplan_plugin_spec::DialogLayer) -> Vec<El>,
     pub(crate) tooltip_overlay: fn(&App, &Pal) -> Vec<El>,
     pub(crate) tooltip_on_key: fn(&mut App, &KeyEvent, &mut Tx) -> bool,
     pub(crate) tooltip_poll: fn(&mut App, &mut Tx) -> bool,
@@ -285,7 +285,7 @@ pub(crate) async fn load_psychoscript_engine() -> PsychoscriptEngine {
         console_eval: console::eval_impl,
         i18n_clear_vm: |vm| {
             if let Some(s) = as_script(vm) {
-                opencode_plugin_runtime::i18n::clear_vm(s);
+                openplan_plugin_runtime::i18n::clear_vm(s);
             }
         },
         collect_garbage: memory::collect_garbage_impl,
@@ -301,7 +301,7 @@ pub(crate) async fn load_psychoscript_engine() -> PsychoscriptEngine {
         #[cfg(feature = "perf-monitor")]
         boot_image_bytes: rune_psychoscript::boot_image_retained_bytes_dedup,
         #[cfg(feature = "perf-monitor")]
-        compiled_chunks_bytes: opencode_plugin_runtime::chunk::estimated_bytes_dedup,
+        compiled_chunks_bytes: openplan_plugin_runtime::chunk::estimated_bytes_dedup,
         #[cfg(feature = "perf-monitor")]
         key_pool_bytes: rune_psychoscript::key_pool_retained_bytes,
         #[cfg(not(target_arch = "wasm32"))]
@@ -545,7 +545,7 @@ pub(crate) fn poll(app: &mut App, tx: &mut Tx) -> bool {
 pub(crate) fn reload_browser_page() -> bool {
     use wasm_bindgen::{JsCast, JsValue};
     let Some(window) = web_sys::window() else { return false };
-    let applied = js_sys::Reflect::get(&window, &JsValue::from_str("opencodeApplyWebUpdate"))
+    let applied = js_sys::Reflect::get(&window, &JsValue::from_str("openplanApplyWebUpdate"))
         .ok()
         .and_then(|v| v.dyn_into::<js_sys::Function>().ok())
         .and_then(|f| f.call0(&window).ok())

@@ -184,9 +184,9 @@ pub fn sanitize_and_attach_console() {
 
     let relaunched = [
         "RUNE_UPDATE_PREV_PID",
-        "OPENCODE_UPDATE_PREV_PID",
+        "OPENPLAN_UPDATE_PREV_PID",
         "RUNE_UPDATE_READY_FD",
-        "OPENCODE_UPDATE_READY_FD",
+        "OPENPLAN_UPDATE_READY_FD",
         "RUNE_READY_DIR",
         "RUNE_RELAUNCH_AFTER",
         "RUNE_INSTANCE_HANDED",

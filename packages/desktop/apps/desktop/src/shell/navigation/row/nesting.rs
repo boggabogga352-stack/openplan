@@ -1,8 +1,8 @@
 //! How a session row nests under its parent: the indent step, where a row's content starts, and the
 //! guide lines that join a parent to its subagents.
 
-use opencode_ui::palette::Pal;
-use opencode_ui::virtual_key::with_u64_key;
+use openplan_ui::palette::Pal;
+use openplan_ui::virtual_key::with_u64_key;
 use rune::{El, el};
 
 use super::design::Design;

@@ -4,7 +4,7 @@
 // tool, and the `review.changes` and `review.details` contracts the Files tree and the session
 // details read. The changes themselves come from the host's diff engine (`Diff`).
 
-const plugin = require("@opencode/plugin");
+const plugin = require("@openplan/plugin");
 
 let _kinds = null;
 function getKinds() {
@@ -152,7 +152,7 @@ module.exports = plugin.defineWindow((ctx) => {
 
     ctx.AddMcpTool({
         name: "open_diff",
-        description: "Open the Changes diff view in the OpenCode (Rune) side panel, optionally scoped to a mode and file.",
+        description: "Open the Changes diff view in the OpenPlan (Rune) side panel, optionally scoped to a mode and file.",
         inputSchema: {
             type: "object",
             properties: {
@@ -203,7 +203,7 @@ module.exports = plugin.defineWindow((ctx) => {
         },
     });
 
-    // `Changes` (`@opencode/plugin/gui/review`): the routed session's changes as the panel shows
+    // `Changes` (`@openplan/plugin/gui/review`): the routed session's changes as the panel shows
     // them, for the Files tree's change letters and the session details.
     Contracts.Provide("review.changes", {
         diffs(sid) {

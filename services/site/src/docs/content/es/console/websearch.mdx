@@ -1,47 +1,47 @@
 ---
 title: "Búsqueda web de Console"
-description: "Búsqueda web alojada para OpenCode y tu propio código a través de Console."
+description: "Búsqueda web alojada para OpenPlan y tu propio código a través de Console."
 ---
 
-Console ofrece búsqueda web alojada, **OpenCode Web Search**, a los usuarios de OpenCode conectados y a tu propio código mediante [HTTP](#http-api). Los miembros no necesitan una clave de proveedor de búsqueda aparte.
+Console ofrece búsqueda web alojada, **OpenPlan Web Search**, a los usuarios de OpenPlan conectados y a tu propio código mediante [HTTP](#http-api). Los miembros no necesitan una clave de proveedor de búsqueda aparte.
 
 Cada búsqueda completada cuesta **$0.01**. El importe se descuenta del saldo del espacio de trabajo y cuenta para los límites de gasto.
 
 ## Habilitar
 
-OpenCode Web Search está activada de forma predeterminada. Un espacio de trabajo que tiene o tuvo una suscripción a [Go](/console/go) empieza, en cambio, con ella desactivada.
+OpenPlan Web Search está activada de forma predeterminada. Un espacio de trabajo que tiene o tuvo una suscripción a [Go](/console/go) empieza, en cambio, con ella desactivada.
 
 Los propietarios y administradores del espacio de trabajo pueden activarla o desactivarla en cualquier momento:
 
-1. Inicia sesión en [Console](https://opencode.ai/console) como propietario o administrador del espacio de trabajo.
-2. Abre **Settings › Workspace** y activa o desactiva **OpenCode Web Search** en **General**.
+1. Inicia sesión en [Console](https://openplan.ai/console) como propietario o administrador del espacio de trabajo.
+2. Abre **Settings › Workspace** y activa o desactiva **OpenPlan Web Search** en **General**.
 
-Después, cada miembro conecta OpenCode al espacio de trabajo con `/connect`.
+Después, cada miembro conecta OpenPlan al espacio de trabajo con `/connect`.
 
 ```text
 /connect
 ```
 
-La configuración del espacio de trabajo selecciona **OpenCode Web Search** como proveedor predeterminado. Los miembros no necesitan definir `websearch.provider` ni agregar una clave de API de proveedor. Un miembro que defina su propio `websearch.provider` conserva esa opción.
+La configuración del espacio de trabajo selecciona **OpenPlan Web Search** como proveedor predeterminado. Los miembros no necesitan definir `websearch.provider` ni agregar una clave de API de proveedor. Un miembro que defina su propio `websearch.provider` conserva esa opción.
 
 ## Buscar
 
-Pide a OpenCode información actual en un prompt. Las búsquedas se ejecutan desde OpenCode, no desde una página interactiva de Console.
+Pide a OpenPlan información actual en un prompt. Las búsquedas se ejecutan desde OpenPlan, no desde una página interactiva de Console.
 
 ```text
 Find the latest Bun release and summarize the changes with source links.
 ```
 
-El proveedor alojado busca en la web pública y devuelve hasta ocho resultados. OpenCode usa los resultados para responder al prompt y citar las fuentes.
+El proveedor alojado busca en la web pública y devuelve hasta ocho resultados. OpenPlan usa los resultados para responder al prompt y citar las fuentes.
 
 Consulta la [guía de búsqueda web](/websearch) para configurar permisos o deshabilitar la herramienta.
 
 ## HTTP API
 
-`POST https://opencode.ai/console/api/websearch` ejecuta una búsqueda desde tu propio código, con el mismo proveedor, precio y límites que OpenCode.
+`POST https://openplan.ai/console/api/websearch` ejecuta una búsqueda desde tu propio código, con el mismo proveedor, precio y límites que OpenPlan.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/websearch" \
+curl --fail-with-body "https://openplan.ai/console/api/websearch" \
   --header "Authorization: Bearer oc_sk_..." \
   --header "Content-Type: application/json" \
   --data '{"query": "latest Bun release notes"}'
@@ -75,7 +75,7 @@ Envía un cuerpo JSON con la consulta.
 | Campo        | Obligatorio | Valor                                                                   |
 | ------------ | ----------- | ----------------------------------------------------------------------- |
 | `query`      | Sí          | De 1 a 500 caracteres, sin espacios en blanco al principio ni al final. |
-| `providerID` | No          | `opencode`, el único proveedor. Cualquier otro valor devuelve `400`.    |
+| `providerID` | No          | `openplan`, el único proveedor. Cualquier otro valor devuelve `400`.    |
 
 - Otros campos, un cuerpo de más de 4 KB o una consulta que incumpla estas reglas devuelven `400`.
 - Las consultas van a una búsqueda web pública, así que no incluyas secretos ni código privado.
@@ -86,7 +86,7 @@ Una búsqueda correcta devuelve `200` con hasta ocho resultados. La lista puede 
 
 ```json
 {
-  "providerID": "opencode",
+  "providerID": "openplan",
   "results": [
     {
       "url": "https://bun.sh/blog/bun-v1.3",
@@ -100,7 +100,7 @@ Una búsqueda correcta devuelve `200` con hasta ocho resultados. La lista puede 
 
 | Campo                      | Significado                                                                                         |
 | -------------------------- | --------------------------------------------------------------------------------------------------- |
-| `providerID`               | Siempre `opencode`.                                                                                 |
+| `providerID`               | Siempre `openplan`.                                                                                 |
 | `results[].url`            | La URL HTTPS de la página.                                                                          |
 | `results[].title`          | El título de la página. Puede faltar.                                                               |
 | `results[].content`        | Fragmentos de la página que mejor coinciden con la consulta, hasta 16 000 caracteres. Puede faltar. |
@@ -108,15 +108,15 @@ Una búsqueda correcta devuelve `200` con hasta ocho resultados. La lista puede 
 
 ### Comprobar la disponibilidad
 
-`GET https://opencode.ai/console/api/websearch/provider` lista el proveedor sin ejecutar ninguna búsqueda ni cobrar nada. Devuelve `404` cuando la búsqueda web está desactivada para el espacio de trabajo. Una clave **Read only** puede llamarlo.
+`GET https://openplan.ai/console/api/websearch/provider` lista el proveedor sin ejecutar ninguna búsqueda ni cobrar nada. Devuelve `404` cuando la búsqueda web está desactivada para el espacio de trabajo. Una clave **Read only** puede llamarlo.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/websearch/provider" \
+curl --fail-with-body "https://openplan.ai/console/api/websearch/provider" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
 ```json
-[{ "id": "opencode", "name": "OpenCode Web Search" }]
+[{ "id": "openplan", "name": "OpenPlan Web Search" }]
 ```
 
 ### Usarla como herramienta
@@ -137,9 +137,9 @@ Para dar búsqueda web a cualquier modelo, define una herramienta de función no
 
 ```ts
 async function webSearch(query: string) {
-  const response = await fetch("https://opencode.ai/console/api/websearch", {
+  const response = await fetch("https://openplan.ai/console/api/websearch", {
     method: "POST",
-    headers: { Authorization: `Bearer ${process.env.OPENCODE_API_KEY}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${process.env.OPENPLAN_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ query: query.trim() }),
   })
   if (!response.ok) return { error: `Web search failed with status ${response.status}` }

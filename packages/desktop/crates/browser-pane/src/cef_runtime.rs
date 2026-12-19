@@ -4,9 +4,9 @@
 //! bumps reuse the already-verified CEF install on disk:
 //! - macOS: `Chromium Embedded Framework.framework` is cached under `cef/<cef_build>/` and
 //!   APFS-cloned (`clonefile(2)`, instant CoW; recursive-copy fallback on non-APFS volumes) into
-//!   `OpenCode Browser Engine.app/Contents/Frameworks/`, then verified as a joined bundle.
-//! - Windows & Linux: CEF files in `cef/<cef_build>/OpenCode Browser Engine/` are hard-linked into
-//!   each version's `OpenCode Browser Engine/` folder (zero extra disk space, no reparse points).
+//!   `OpenPlan Browser Engine.app/Contents/Frameworks/`, then verified as a joined bundle.
+//! - Windows & Linux: CEF files in `cef/<cef_build>/OpenPlan Browser Engine/` are hard-linked into
+//!   each version's `OpenPlan Browser Engine/` folder (zero extra disk space, no reparse points).
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -201,7 +201,7 @@ fn copy_tree_safe(src_root: &Path, dst_root: &Path) -> Result<(), installer::Fau
     Ok(())
 }
 
-/// Windows & Linux: hard-links (or copies if unsupported) every file from `<cef_dir>/OpenCode Browser Engine/`
+/// Windows & Linux: hard-links (or copies if unsupported) every file from `<cef_dir>/OpenPlan Browser Engine/`
 /// into `bundle_dest`, skipping files already unpacked from the wrapper archive.
 #[cfg(not(target_os = "macos"))]
 pub(crate) fn link_into_bundle(cef_dir: &Path, bundle_dest: &Path) -> Result<(), installer::Fault> {

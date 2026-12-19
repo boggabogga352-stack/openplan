@@ -14,8 +14,8 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::style::markdown_mark;
+use openplan_ui::palette::{Elevate as _, Pal};
+use openplan_ui::style::markdown_mark;
 use rune::{El, GrowthSpec, Tx, col, el, memo};
 use rustc_hash::FxHashSet;
 
@@ -53,9 +53,9 @@ struct SharedRowCtx {
 fn compute_env_stamp(p: &Pal) -> u64 {
     let mut h = DefaultHasher::new();
     (
-        opencode_ui::scroller::device_scale().to_bits(),
+        openplan_ui::scroller::device_scale().to_bits(),
         p.readable,
-        opencode_ui::readability::stamp(),
+        openplan_ui::readability::stamp(),
         rune::text::font_epoch(),
         rune_kit::mermaid::web_ready_generation(),
     )
@@ -72,7 +72,7 @@ fn compute_style_stamp(p: &Pal, env_stamp: u64, width: ReadWidth) -> u64 {
         p.forced,
         env_stamp,
         width,
-        opencode_i18n::locale().id(),
+        openplan_i18n::locale().id(),
         crate::link_tip::version(),
         (
             rune_kit::syntax::web_ready_generation(),
@@ -103,7 +103,7 @@ fn prepare_body_ctx(
         paths_rev,
         read_w,
     );
-    let base: Rc<str> = Rc::from(opencode_kit::path::parent(path));
+    let base: Rc<str> = Rc::from(openplan_kit::path::parent(path));
     let found = slot.resolve_found(paths);
     let math_gen = slot.doc.math.then(super::math_gen_tracked);
     Rc::new(SharedRowCtx {
@@ -155,7 +155,7 @@ fn stack_base(vdoc: &VirtualDoc) -> El {
         .selection_group(true)
         .virtual_selection_skip_eager(true)
         .growth(GrowthSpec::default());
-    if opencode_ui::style::a11y_active() { base.caret_browsing(true).tab_index(-1).no_focus_ring() } else { base }
+    if openplan_ui::style::a11y_active() { base.caret_browsing(true).tab_index(-1).no_focus_ring() } else { base }
 }
 
 #[inline(never)]
@@ -645,7 +645,7 @@ fn prepare_page_scroller(sid: &str, path: &str, body: El, width: ReadWidth) -> (
     let column = if narrow || width == ReadWidth::Full {
         col().w_full().px(24.0)
     } else {
-        col().w_frac(0.75).px(opencode_ui::scroller::GUTTER * 0.125)
+        col().w_frac(0.75).px(openplan_ui::scroller::GUTTER * 0.125)
     };
     let content = col()
         .w_full()
@@ -728,7 +728,7 @@ pub(super) fn wrap_scroller<H: FilesHost + 'static>(
         // `scrollbar-gutter: stable` (`document-surface.css:23-26`): the bar's 8 pt gutter is there
         // whether or not the document overflows, inside the sheet's right edge.
         let build = |vp, ct| {
-            opencode_ui::scroller::scroller(key)
+            openplan_ui::scroller::scroller(key)
                 .stable_gutter()
                 .build::<H>(p, vp, ct)
         };
@@ -743,7 +743,7 @@ pub(super) fn wrap_scroller<H: FilesHost + 'static>(
     }
     let (key, viewport, content) = prepare_panel_scroller(p, sid, path, body, frame.width);
     let scroll_key = key.clone();
-    let build = |vp, ct| opencode_ui::scroller::scroller(key).build::<H>(p, vp, ct);
+    let build = |vp, ct| openplan_ui::scroller::scroller(key).build::<H>(p, vp, ct);
     let scroll = match virtual_slot {
         Some(slot) => {
             cache::attach_scroll_recall::<H>(sid, path, slot, frame, viewport, content, build)

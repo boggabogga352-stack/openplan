@@ -11,7 +11,7 @@ kalles av andre plugins eller klienter.
 Bruk `Rpc.define` for å liste RPC-ens metoder, feil og hendelser.
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@openplan/plugin/rpc"
 
 export const Acme = Rpc.define({
   id: "acme",
@@ -115,7 +115,7 @@ errors: {
 }
 ```
 
-Feilnavn som begynner med `rpc.`, er reservert av OpenCode.
+Feilnavn som begynner med `rpc.`, er reservert av OpenPlan.
 
 ### Hendelser
 
@@ -139,7 +139,7 @@ Skalarer, matriser, `null` og `undefined` er ikke gyldige hendelsesdata.
 Registrer implementasjonen inne i `setup`:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { Acme } from "./rpc.js"
 
 export default Plugin.define({
@@ -175,14 +175,14 @@ Når RPC-en er registrert, kan den kalles over HTTP eller fra en annen plugin.
 
 ### HTTP
 
-Lag en OpenCode-klient, og bruk deretter `client.rpc` for å lage en subklient for
+Lag en OpenPlan-klient, og bruk deretter `client.rpc` for å lage en subklient for
 RPC-en:
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -192,12 +192,12 @@ const result = await acme.search({ query: "hello" })
 
 ### Plugin
 
-Plugins har allerede en OpenCode-klient. For eksempel kan en TUI-plugin lage
+Plugins har allerede en OpenPlan-klient. For eksempel kan en TUI-plugin lage
 samme RPC-subklient fra `context.client`:
 
 ```ts title="src/tui.ts"
-import { Plugin } from "@opencode/plugin/tui"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Plugin } from "@openplan/plugin/tui"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 export default Plugin.define({
   id: "acme-tui",
@@ -212,7 +212,7 @@ export default Plugin.define({
 En [GUI-plugin](/build/plugins/gui) kaller RPC-en med ID-en dens gjennom `Server`-tjenesten. Kallet krever kapabiliteten `server-write`:
 
 ```js title="gui/init.js"
-const plugin = require("@opencode/plugin")
+const plugin = require("@openplan/plugin")
 
 module.exports = plugin.defineWindow((ctx) => {
   const Server = ctx.GetService("Server")

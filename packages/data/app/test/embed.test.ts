@@ -8,10 +8,10 @@ const card: ShareCard & { view: { period: "daily"; leaderboard: "weekly" } } = {
   title: "Top Models",
   range: "Past 55 days",
   highlight: "DeepSeek V4.1 Flash",
-  headline: "DeepSeek V4.1 Flash led OpenCode usage in the past 7 days, with 29T tokens",
+  headline: "DeepSeek V4.1 Flash led OpenPlan usage in the past 7 days, with 29T tokens",
   stat: { value: "29T", label: "tokens for DeepSeek V4.1 Flash, in the past 7 days" },
   updatedAt: "2026-11-24T00:10:00.000Z",
-  url: "opencode.ai/data",
+  url: "openplan.ai/data",
   view: { period: "daily", leaderboard: "weekly" },
   chart: {
     kind: "stacked",
@@ -24,7 +24,7 @@ const card: ShareCard & { view: { period: "daily"; leaderboard: "weekly" } } = {
 
 describe("embed urls", () => {
   test("an embed's URL reads back as the card's section, options and view", () => {
-    const url = embedUrl("https://opencode.ai/data/", card, { ...defaultShareOptions, size: "16:9", theme: "light" })
+    const url = embedUrl("https://openplan.ai/data/", card, { ...defaultShareOptions, size: "16:9", theme: "light" })
     expect(url.pathname).toBe("/data/embed/top-models")
     const read = readEmbed("top-models", url.searchParams)
     expect(read.section).toBe("top-models")
@@ -34,7 +34,7 @@ describe("embed urls", () => {
 
   test("a Model Speed embed keeps its metric and weights, not a period", () => {
     const url = embedUrl(
-      "https://opencode.ai/data/",
+      "https://openplan.ai/data/",
       {
         ...card,
         id: "model-speed",
@@ -56,7 +56,7 @@ describe("embed urls", () => {
   })
 
   test("the snippet keeps the size's shape and caps its width", () => {
-    const html = embedSnippet("https://opencode.ai/data/embed/retention", "Weekly Retention", "9:16")
+    const html = embedSnippet("https://openplan.ai/data/embed/retention", "Weekly Retention", "9:16")
     expect(html).toContain("aspect-ratio:1080/1920")
     expect(html).toContain("max-width:405px")
     expect(embedSize("16:9", 480)).toEqual({ width: 480, height: 270 })

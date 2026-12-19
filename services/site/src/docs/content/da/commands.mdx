@@ -3,9 +3,9 @@ title: "Kommandoer"
 description: "Gør prompts til genanvendelige slash-kommandoer i Markdown eller JSON med argumenter, shell-output og vedhæftninger."
 ---
 
-Opret `.opencode/commands/review.md` for at gøre en prompt til `/review`:
+Opret `.openplan/commands/review.md` for at gøre en prompt til `/review`:
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 Review $ARGUMENTS for bugs and missing tests.
 ```
 
@@ -15,20 +15,20 @@ Kør den fra TUI'en med et mål:
 /review src/auth.ts
 ```
 
-OpenCode sender `Review src/auth.ts for bugs and missing tests.` som en brugerprompt.
+OpenPlan sender `Review src/auth.ts for bugs and missing tests.` som en brugerprompt.
 
 ## Markdown
 
-Læg globale kommandoer i `~/.config/opencode/commands/` og projektkommandoer i `.opencode/commands/`.
+Læg globale kommandoer i `~/.config/openplan/commands/` og projektkommandoer i `.openplan/commands/`.
 
 ```text
-~/.config/opencode/commands/review.md
-.opencode/commands/review.md
+~/.config/openplan/commands/review.md
+.openplan/commands/review.md
 ```
 
 Kun `.md`-filer findes. Indlejrede stier bliver kommandonavne med `/` som separator:
 
-```md title=".opencode/commands/team/review.md"
+```md title=".openplan/commands/team/review.md"
 Review $ARGUMENTS using the team's checklist.
 ```
 
@@ -37,7 +37,7 @@ men brug `commands/` til nye filer.
 
 Tilføj YAML-frontmatter, når kommandoen skal have metadata. Selve Markdown-indholdet, uden blanktegn i begyndelsen og slutningen, er altid promptskabelonen.
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 ---
 description: Review code for correctness
 agent: plan
@@ -49,12 +49,12 @@ Review $ARGUMENTS. Report bugs first.
 
 ## JSON
 
-Definér kommandoer under `commands` i enhver OpenCode JSON- eller JSONC-[konfigurationsfil](/config). Hver kommando kræver en
+Definér kommandoer under `commands` i enhver OpenPlan JSON- eller JSONC-[konfigurationsfil](/config). Hver kommando kræver en
 `template`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "commands": {
     "review": {
       "description": "Review code for correctness",
@@ -79,7 +79,7 @@ Markdown-frontmatter og JSON-poster accepterer de samme felter, bortset fra at M
 
 Denne JSON-kommando angiver f.eks. alle aktuelle valgfrie felter:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "commands": {
     "audit": {
@@ -99,7 +99,7 @@ Læg ikke `template` i Markdown-frontmatter; bodyen leverer den.
 
 Brug `$ARGUMENTS` til hele argumentstrengen præcis som indtastet.
 
-```md title=".opencode/commands/component.md"
+```md title=".openplan/commands/component.md"
 Create a typed React component named $ARGUMENTS.
 ```
 
@@ -109,7 +109,7 @@ For `/component Account Settings` bliver pladsholderen `Account Settings`.
 
 Brug `$1`, `$2` og højere tal til fortolkede positionsargumenter. Enkelte eller dobbelte anførselstegn grupperer ord og fjernes.
 
-```md title=".opencode/commands/check.md"
+```md title=".openplan/commands/check.md"
 Check $1. Focus on $2.
 ```
 
@@ -117,17 +117,17 @@ For `/check src/auth.ts "error handling"` bliver `$1` til `src/auth.ts`, og `$2`
 
 Pladsholderen med det højeste tal bruger sit argument og alt efter det. Manglende positioner bliver tomme strenge.
 
-```md title=".opencode/commands/compare.md"
+```md title=".openplan/commands/compare.md"
 Compare $1 with $2.
 ```
 
-For `/compare api stable branch` sender OpenCode `Compare api with stable branch.`
+For `/compare api stable branch` sender OpenPlan `Compare api with stable branch.`
 
 ## Fallback
 
-Når en skabelon ikke har `$ARGUMENTS` eller en positionspladsholder, tilføjer OpenCode ikke-tomme argumenter efter en tom linje.
+Når en skabelon ikke har `$ARGUMENTS` eller en positionspladsholder, tilføjer OpenPlan ikke-tomme argumenter efter en tom linje.
 
-```md title=".opencode/commands/explain.md"
+```md title=".openplan/commands/explain.md"
 Explain this code clearly.
 ```
 
@@ -143,16 +143,16 @@ src/cache.ts
 
 Pak en shell-kommando i `!` efterfulgt af backticks for at indsætte dens output, før prompten sendes.
 
-```md title=".opencode/commands/review-diff.md"
+```md title=".openplan/commands/review-diff.md"
 Review this diff:
 
 !`git diff --stat && git diff`
 ```
 
-OpenCode kører hver blok med den konfigurerede shell på den aktive projektplacering og indsætter blokkens samlede output.
+OpenPlan kører hver blok med den konfigurerede shell på den aktive projektplacering og indsætter blokkens samlede output.
 Pladsholdere for argumenter erstattes først:
 
-```md title=".opencode/commands/history.md"
+```md title=".openplan/commands/history.md"
 Summarize these commits:
 
 !`git log --oneline -$1`
@@ -161,7 +161,7 @@ Summarize these commits:
 For `/history 5` modtager shellen `git log --oneline -5`. Læg ikke ubetroede argumenter i shell-blokke.
 
 <Callout type="warning">
-  Shell-blokke kører, når OpenCode evaluerer kommandoen, uden om agentens tilladelsesflow for værktøjer. Brug kun kommandoer fra
+  Shell-blokke kører, når OpenPlan evaluerer kommandoen, uden om agentens tilladelsesflow for værktøjer. Brug kun kommandoer fra
   kilder, du stoler på.
 </Callout>
 
@@ -169,18 +169,18 @@ For `/history 5` modtager shellen `git log --oneline -5`. Læg ikke ubetroede ar
 
 Gemte skabeloner udvider ikke `@path`; det forbliver almindelig prompttekst.
 
-```md title=".opencode/commands/readme.md"
+```md title=".openplan/commands/readme.md"
 Review @README.md.
 ```
 
-Hvis du vil vedhæfte en fil, skal du tilføje den via inputfeltet, når du kalder kommandoen. OpenCode bevarer disse
+Hvis du vil vedhæfte en fil, skal du tilføje den via inputfeltet, når du kalder kommandoen. OpenPlan bevarer disse
 vedhæftninger fra inputfeltet, når den sender den udvidede prompt.
 
 ## Kørsel
 
 Kommandoer udvider argumenter og shell-blokke, før de sender en varig brugerprompt. De kører som standard i den aktuelle session.
 
-```md title=".opencode/commands/plan.md"
+```md title=".openplan/commands/plan.md"
 ---
 agent: plan
 ---
@@ -198,7 +198,7 @@ Modelvalg følger disse regler:
 
 Denne kommando vælger f.eks. både sin agent og en eksplicit model:
 
-```md title=".opencode/commands/design.md"
+```md title=".openplan/commands/design.md"
 ---
 agent: plan
 model: openai/gpt-6.1-sol#high
@@ -211,7 +211,7 @@ Design $ARGUMENTS.
 
 Angiv `subagent: true` for at køre en kommando i en undersession i baggrunden.
 
-```md title=".opencode/commands/audit.md"
+```md title=".openplan/commands/audit.md"
 ---
 description: Audit changes
 agent: general
@@ -221,7 +221,7 @@ subagent: true
 Audit $ARGUMENTS for bugs and missing tests.
 ```
 
-Den overordnede session forbliver tilgængelig og beholder sin agent og model. Når undersessionen er færdig, sender OpenCode
+Den overordnede session forbliver tilgængelig og beholder sin agent og model. Når undersessionen er færdig, sender OpenPlan
 dens resultat eller fejl tilbage til den overordnede session.
 
 | Værdi | Adfærd |
@@ -245,16 +245,16 @@ Dette eksempel kører i den aktuelle session, fordi `subagent` har forrang.
 Markdown- og JSON-kommandoer deler ét register. Senere kilder erstatter tidligere kommandoer med samme navn.
 
 ```text
-~/.config/opencode/commands/review.md   # Lower priority
-.opencode/commands/review.md           # Replaces the global command
+~/.config/openplan/commands/review.md   # Lower priority
+.openplan/commands/review.md           # Replaces the global command
 ```
 
 Projektkilder har forrang over globale kilder, og nærmere projektkilder har forrang over kilder i overordnede mapper.
-En brugerdefineret definition kan også erstatte en tidligere indbygget kommando. OpenCode genindlæser automatisk
+En brugerdefineret definition kan også erstatte en tidligere indbygget kommando. OpenPlan genindlæser automatisk
 kommandofiler og ændringer i konfigurationen.
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 Review only the staged changes: !`git diff --cached`
 ```
 
-Når du gemmer denne fil, opdateres `/review` uden at genstarte OpenCode.
+Når du gemmer denne fil, opdateres `/review` uden at genstarte OpenPlan.

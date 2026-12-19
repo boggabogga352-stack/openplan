@@ -1,6 +1,6 @@
 ---
 title: "مزوّدو Console"
-description: "اربط حسابات مزوّدي النماذج الخاصة بك بمساحة عمل OpenCode Console واختر النماذج التي يمكن للأعضاء استخدامها."
+description: "اربط حسابات مزوّدي النماذج الخاصة بك بمساحة عمل OpenPlan Console واختر النماذج التي يمكن للأعضاء استخدامها."
 ---
 
 اربط حسابات المزوّدين التي تدفع مقابلها بالفعل، مثل Anthropic أو OpenAI أو AWS Bedrock، وشارك نماذجها
@@ -8,7 +8,7 @@ description: "اربط حسابات مزوّدي النماذج الخاصة ب�
 النماذج دون أن يروا مفتاح المزوّد أبدًا. والبوابة نفسها متاحة لأدواتك عبر
 [API المزوّدين](/console/api/providers).
 
-يدير المالك والمسؤول المزوّدين من تبويب **Providers**. ويحصل الأعضاء على النماذج المفعّلة في OpenCode بعد
+يدير المالك والمسؤول المزوّدين من تبويب **Providers**. ويحصل الأعضاء على النماذج المفعّلة في OpenPlan بعد
 تشغيل `/connect`.
 
 ## ربط مزوّد
@@ -83,7 +83,7 @@ OpenAI، فتجاوز الأسعار تحت **Cost Tiers** لتطابق تقار
 انقر **Add Model** لإضافة نموذج لا يتضمنه الكتالوج، مع **Display name** و**Model ID**. واستخدم
 **⋯ › Duplicate...** في نموذج موجود للبدء من إعداداته.
 
-## نماذج OpenCode
+## نماذج OpenPlan
 
 يدير تبويب **Models** [النماذج](/console/models) التي تقدّمها Console، والتي تُدفع من رصيد مساحة العمل. وهو
 يعمل كصفحة مزوّد:
@@ -94,7 +94,7 @@ OpenAI، فتجاوز الأسعار تحت **Cost Tiers** لتطابق تقار
 
 أوقف المزوّد كاملًا من **⋯ › Disable** لاستخدام مزوّديك وحدهم.
 
-## الاستخدام في OpenCode
+## الاستخدام في OpenPlan
 
 يشغّل الأعضاء `/connect` ويختارون مساحة العمل. ويظهر كل مزوّد مفعّل باسم مساحة العمل يتبعه
 اسم المزوّد، ويسرد `/models` نماذجه المفعّلة.
@@ -103,23 +103,23 @@ OpenAI، فتجاوز الأسعار تحت **Cost Tiers** لتطابق تقار
 Acme Inc. / Anthropic
 ```
 
-فعّل **Managed providers only** في **Settings › General** لتقييد OpenCode بمزوّدي مساحة العمل
+فعّل **Managed providers only** في **Settings › General** لتقييد OpenPlan بمزوّدي مساحة العمل
 للجميع.
 
 ## إرسال الهوية
 
-عندما يكون المزوّد بوابة تديرها أنت، فعّل **Send identity** في صفحته. عندئذٍ تضيف Console ترويسة `x-opencode-actor`
+عندما يكون المزوّد بوابة تديرها أنت، فعّل **Send identity** في صفحته. عندئذٍ تضيف Console ترويسة `x-openplan-actor`
 إلى كل طلب نموذج ترسله إليها. وتسمّي الترويسة العضو أو حساب الخدمة صاحب الطلب، فيمكن
 لبوابتك تسجيل الطلبات أو تقييدها حسب المرسل.
 
 ```text
-x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
+x-openplan-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
 ```
 
 - وهي متوقفة افتراضيًا، ويؤدي تغيير عنوان URL الأساسي إلى إيقافها.
 - لا يعرض المزوّد الذي ما زال على API مورّده، مثل `https://api.openai.com/v1`، هذا الإعداد، لأن
   المورّد يتجاهل الترويسة.
-- تحذف Console أي ترويسة `x-opencode-*` يرسلها أي عميل، لذا فإن ترويسة `x-opencode-actor` الوحيدة التي تستقبلها بوابتك هي
+- تحذف Console أي ترويسة `x-openplan-*` يرسلها أي عميل، لذا فإن ترويسة `x-openplan-actor` الوحيدة التي تستقبلها بوابتك هي
   التي وقّعتها Console.
 - يستدعي **Test connection** وسرد النماذج `GET <base URL>/models` ببيانات الاعتماد وحدها، فلا تشترط
   الترويسة على ذلك المسار.
@@ -131,8 +131,8 @@ x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZC
 | الحقل        | القيمة                                            |
 | ------------ | ------------------------------------------------ |
 | `alg`        | `ES256`                                          |
-| `typ`        | `opencode-actor+jwt`                             |
-| `iss`        | `https://opencode.ai/inference`                  |
+| `typ`        | `openplan-actor+jwt`                             |
+| `iss`        | `https://openplan.ai/inference`                  |
 | `aud`        | عنوان URL الأساسي للمزوّد دون شرطات مائلة في نهايته         |
 | `iat`, `exp` | `exp` بعد `iat` بـ 120 ثانية                     |
 
@@ -143,13 +143,13 @@ x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZC
 | `user_id`, `email`   | العضو، عندما يرسل عضو الطلب                                             |
 | `service_account_id` | حساب الخدمة، عندما يرسله حساب خدمة (بما في ذلك الوكلاء)                 |
 | `session_id`         | معرّف جلسة العميل، عندما يرسل واحدًا                                     |
-| `request_id`         | المعرّف الذي يستلمه العميل في ترويسة الاستجابة `x-opencode-log-id`       |
+| `request_id`         | المعرّف الذي يستلمه العميل في ترويسة الاستجابة `x-openplan-log-id`       |
 
 يحمل طلب العضو حمولة مثل هذه:
 
 ```json
 {
-  "iss": "https://opencode.ai/inference",
+  "iss": "https://openplan.ai/inference",
   "aud": "https://llm.example.com/v1",
   "sub": "user_...",
   "workspace_id": "org_...",
@@ -164,23 +164,23 @@ x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZC
 
 ### التحقق من الرمز
 
-تنشر Console مفاتيحها العامة على `https://opencode.ai/inference/.well-known/jwks.json`، وتُقدَّم مع
+تنشر Console مفاتيحها العامة على `https://openplan.ai/inference/.well-known/jwks.json`، وتُقدَّم مع
 `Cache-Control: public, max-age=300`. تحقّق من التوقيع والجهة المُصدرة والجهة المستهدفة ونوع الرمز والمدة المنقضية منذ إصداره، ثم من مساحة العمل. وهذا
 المثال يستخدم [jose](https://github.com/panva/jose).
 
 ```ts
 import { createRemoteJWKSet, jwtVerify } from "jose"
 
-const keys = createRemoteJWKSet(new URL("https://opencode.ai/inference/.well-known/jwks.json"))
+const keys = createRemoteJWKSet(new URL("https://openplan.ai/inference/.well-known/jwks.json"))
 
 export async function sender(request: Request) {
-  const token = request.headers.get("x-opencode-actor")
-  if (!token) throw new Error("Missing x-opencode-actor")
+  const token = request.headers.get("x-openplan-actor")
+  if (!token) throw new Error("Missing x-openplan-actor")
   const { payload } = await jwtVerify(token, keys, {
-    issuer: "https://opencode.ai/inference",
+    issuer: "https://openplan.ai/inference",
     audience: "https://llm.example.com/v1",
     algorithms: ["ES256"],
-    typ: "opencode-actor+jwt",
+    typ: "openplan-actor+jwt",
     maxTokenAge: "120s",
     clockTolerance: "5s",
   })
@@ -208,4 +208,4 @@ export async function sender(request: Request) {
 يفوترك المزوّد مقابل الرموز؛ ولا تخصم Console رصيدًا مقابلها. ومع ذلك تسجّل Console كل طلب
 وتكلفته باستخدام تسعير النموذج، لذا تشمله تقارير الاستخدام و[الميزانيات](/console/budgets).
 
-ولاستدعاء مزوّد من أدواتك بدل OpenCode، استخدم [API المزوّدين](/console/api/providers).
+ولاستدعاء مزوّد من أدواتك بدل OpenPlan، استخدم [API المزوّدين](/console/api/providers).

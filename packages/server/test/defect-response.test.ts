@@ -1,8 +1,8 @@
 import path from "node:path"
 import { expect } from "bun:test"
-import { OpenCode } from "@opencode/client"
-import { Database } from "@opencode/core/database/database"
-import { Global } from "@opencode/util/global"
+import { OpenPlan } from "@openplan/client"
+import { Database } from "@openplan/core/database/database"
+import { Global } from "@openplan/util/global"
 import { Context, Effect, Logger, References } from "effect"
 import { tempGlobalLayer } from "../../core/test/fixture/global"
 import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
@@ -12,11 +12,11 @@ import { serveRoutes } from "./fixture/routes"
 const large = "x".repeat(60_000)
 
 const boot = Effect.gen(function* () {
-  const dir = yield* tmpdirScoped("opencode-defect-response-")
+  const dir = yield* tmpdirScoped("openplan-defect-response-")
   const server = yield* serveRoutes(
     {
       app: { version: "test" },
-      database: { path: path.join(dir.path, "opencode.db") },
+      database: { path: path.join(dir.path, "openplan.db") },
       models: { fetch: false },
       fs: { filewatcher: false },
     },
@@ -29,15 +29,15 @@ const boot = Effect.gen(function* () {
     location: { directory: dir.path },
     request: (method: string, route: string, body?: unknown) =>
       Effect.promise(async () => {
-        const response = await server.fetch(`http://opencode.local${route}`, {
+        const response = await server.fetch(`http://openplan.local${route}`, {
           method,
           headers: { "content-type": "application/json" },
           ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         })
         return { status: response.status, body: await response.text() }
       }),
-    api: OpenCode.make({
-      baseUrl: "http://opencode.local",
+    api: OpenPlan.make({
+      baseUrl: "http://openplan.local",
       fetch: Object.assign(
         (input: string | URL | Request, init?: RequestInit) => server.handler(new Request(input, init)),
         { preconnect: fetch.preconnect },
@@ -94,7 +94,7 @@ it.live("the defect log redacts credentials in the request's query", () =>
     yield* server.db.run("CREATE TEMP TABLE session_v2 (shadow text)").pipe(Effect.orDie)
     const response = yield* Effect.promise(() =>
       server.handler(
-        new Request(`http://opencode.local/api/session/${session.id}?ticket=1.secret&auth_token=b3BlbmNvZGU6c2VjcmV0`),
+        new Request(`http://openplan.local/api/session/${session.id}?ticket=1.secret&auth_token=b3BlbmNvZGU6c2VjcmV0`),
         Context.make(Logger.CurrentLoggers, new Set([logger])),
       ),
     )

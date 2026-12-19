@@ -64,7 +64,7 @@
 //!     (`GcShrinkMode::Full`), preventing multi-hour `8k–64k`-slot arena bloat when `App::on_rest`
 //!     is starved.
 //! 11. **Safe `FullRest` cold cleanups & single-window `retain_global_user_messages`** — prunes
-//!     inactive theme/palette tables (`opencode_ui::themes::prune_inactive_on_rest`, while Settings is
+//!     inactive theme/palette tables (`openplan_ui::themes::prune_inactive_on_rest`, while Settings is
 //!     closed across all open windows), trims unmounted virtual Markdown plans (`files::markdown::rest_trim_cache`), and
 //!     runs full `retain_global_user_messages` (in `keep::run_user_retain`) when single-window,
 //!     `!input_waiting`, and zero `session_pages` workers are in flight.
@@ -438,7 +438,7 @@ pub(super) fn run_maintenance_gc_and_heap(s: &mut App, now: f64, input_waiting: 
     );
 }
 
-/// Dispatches `opencode_storage::trim_cold()` on a background worker on native targets (coalesced
+/// Dispatches `openplan_storage::trim_cold()` on a background worker on native targets (coalesced
 /// via a single-flight `AtomicBool` so back-to-back sweeps never stack), and runs it inline on
 /// `wasm32` where storage lives on the single browser thread.
 pub(super) fn dispatch_storage_trim_cold() {
@@ -457,17 +457,17 @@ pub(super) fn dispatch_storage_trim_cold() {
                 }
             }
             let _reset = Reset;
-            opencode_storage::trim_cold();
+            openplan_storage::trim_cold();
         })
         .is_err()
         {
             IN_FLIGHT.store(false, Ordering::Release);
-            opencode_storage::trim_cold();
+            openplan_storage::trim_cold();
         }
     }
     #[cfg(target_arch = "wasm32")]
     {
-        opencode_storage::trim_cold();
+        openplan_storage::trim_cold();
     }
 }
 
@@ -496,7 +496,7 @@ fn run_quiet_cleanups(s: &mut App) {
     crate::view::tab_preview::trim_idle(s);
     super::trim_view_tls_and_web_fetch(s);
     if !crate::windows::any_window_settings_open(s) {
-        opencode_ui::themes::prune_inactive_on_rest();
+        openplan_ui::themes::prune_inactive_on_rest();
     }
     if let Some(m) = crate::files::split::ready_module(s) { (m.mr_trim_markdown)(); }
     dispatch_storage_trim_cold();
@@ -521,7 +521,7 @@ pub(super) fn end_maintenance_reclaim() {
     crate::shell::perf::process::note_maintenance_end(rune::time::now());
 }
 
-/// UI-thread (`thread_local`) one-shot state machine triggering `opencode_storage::trim_cold()`
+/// UI-thread (`thread_local`) one-shot state machine triggering `openplan_storage::trim_cold()`
 /// once on `SweepMode::Active` after 60 s uptime so boot-hydrated clean documents reclaim without
 /// waiting for `App::on_rest`.
 mod storage_cold_trim {

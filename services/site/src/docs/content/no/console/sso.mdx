@@ -1,6 +1,6 @@
 ---
 title: "SSO"
-description: "Logg inn i et OpenCode Console-arbeidsområde gjennom identitetsleverandøren din med OIDC eller SAML."
+description: "Logg inn i et OpenPlan Console-arbeidsområde gjennom identitetsleverandøren din med OIDC eller SAML."
 ---
 
 Med enkel pålogging (SSO) logger medlemmer av arbeidsområdet inn via bedriftens identitetsleverandør.
@@ -22,7 +22,7 @@ Hvert arbeidsområde har én SSO-tilkobling.
 4. Kopier **Callback URL** fra tilkoblingen til leverandørens tillatte omdirigerings-URI-er.
 
 ```text
-https://opencode.ai/console/auth/sso/ssoconn_.../callback
+https://openplan.ai/console/auth/sso/ssoconn_.../callback
 ```
 
 Console sjekker at utstederen er tilgjengelig når du lagrer. SSO er aktivt så snart tilkoblingen er lagret.
@@ -37,8 +37,8 @@ Console sjekker at utstederen er tilgjengelig når du lagrer. SSO er aktivt så 
 4. Se gjennom detaljene og klikk **Activate SSO**.
 
 ```text
-ACS URL:       https://opencode.ai/console/auth/sso/ssoconn_.../callback
-SP Entity ID:  https://opencode.ai/console/auth/sso/ssoconn_.../metadata
+ACS URL:       https://openplan.ai/console/auth/sso/ssoconn_.../callback
+SP Entity ID:  https://openplan.ai/console/auth/sso/ssoconn_.../metadata
 ```
 
 Leverandøren må signere svaret eller SAML-påstanden og sende brukerens e-postadresse som et `email`-attributt eller som
@@ -46,12 +46,12 @@ NameID.
 
 ## Verifiser e-postdomener
 
-Personer som logger inn på [Console](https://opencode.ai/console) med en e-postadresse på et verifisert domene, sendes
+Personer som logger inn på [Console](https://openplan.ai/console) med en e-postadresse på et verifisert domene, sendes
 til identitetsleverandøren din. Når SSO er aktivt, klikker du **Add domain** under **Email domains**, angir domenet
 ditt og publiserer TXT-oppføringen som vises.
 
 ```text
-Name:   _opencode-console-challenge.example.com
+Name:   _openplan-console-challenge.example.com
 Type:   TXT
 Value:  oc-verify=...
 ```
@@ -62,7 +62,7 @@ tilhøre bare ett arbeidsområde.
 ## Håndheving av SSO
 
 Når et arbeidsområde har SSO, må administratorer og medlemmer logge inn gjennom det for å åpne arbeidsområdet, og
-Console omdirigerer dem automatisk. Tilkobling av OpenCode med `/connect` følger samme regel.
+Console omdirigerer dem automatisk. Tilkobling av OpenPlan med `/connect` følger samme regel.
 
 Eiere kan også logge inn uten SSO. Dermed har de fortsatt tilgang til innstillingene selv om leverandøren er feilkonfigurert.
 

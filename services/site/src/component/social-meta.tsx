@@ -8,13 +8,13 @@ export function SocialMeta(props: { title: string; description: string; path: st
   return (
     <>
       <Meta property="og:type" content="website" />
-      <Meta property="og:site_name" content="OpenCode" />
+      <Meta property="og:site_name" content="OpenPlan" />
       <Meta property="og:url" content={`${config.baseUrl}${language.route(props.path)}`} />
       <Meta property="og:title" content={props.title} />
       <Meta property="og:description" content={props.description} />
       <Meta property="og:image" content={image()} />
       <Meta name="twitter:card" content="summary_large_image" />
-      <Meta name="twitter:site" content="@opencode" />
+      <Meta name="twitter:site" content="@openplan" />
       <Meta name="twitter:title" content={props.title} />
       <Meta name="twitter:description" content={props.description} />
       <Meta name="twitter:image" content={image()} />

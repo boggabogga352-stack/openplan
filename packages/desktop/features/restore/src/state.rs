@@ -1,12 +1,12 @@
 //! Pure restoration state, route/tab/notice DTOs, Home's automation fold, and organized-sidebar
-//! serialization for `opencode-feature-restore`.
+//! serialization for `openplan-feature-restore`.
 
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
-use opencode_kit::servers::{ServerKey, TabKey};
+use openplan_kit::servers::{ServerKey, TabKey};
 use serde_json::{Value, json};
 
 use crate::{Parked, copies, draft_doc, preview, undo};
@@ -123,9 +123,9 @@ pub struct OrganizeState {
 pub enum StorageNotice {
     /// The database couldn't open (why): this run keeps its changes in memory.
     Memory(String),
-    /// Another copy of OpenCode has this profile open: this run keeps its changes in memory.
+    /// Another copy of OpenPlan has this profile open: this run keeps its changes in memory.
     InUse,
-    /// Another copy of OpenCode is finishing a save: windows show the last save until it has.
+    /// Another copy of OpenPlan is finishing a save: windows show the last save until it has.
     Waiting,
     /// The saved state was damaged: kept at this path, and the app started a new one.
     Damaged(String),
@@ -456,7 +456,7 @@ impl Restore {
     }
 
     /// Returns all in-flight and retained unhydrated `(slot, stub)` entries for `key`, sorted by slot.
-    pub fn draft_stub_files(&self, key: &str) -> Vec<(usize, opencode_runtime::DehydratedFile)> {
+    pub fn draft_stub_files(&self, key: &str) -> Vec<(usize, openplan_runtime::DehydratedFile)> {
         self.blobs.all_stub_files_slotted(key)
     }
 

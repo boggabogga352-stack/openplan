@@ -1,12 +1,12 @@
 ---
 title: "Temalar"
-description: "Açık ve koyu modlar, renk tonları, durum renkleri ve token'larla özel OpenCode terminal temalarını JSON dosyaları olarak oluşturun."
+description: "Açık ve koyu modlar, renk tonları, durum renkleri ve token'larla özel OpenPlan terminal temalarını JSON dosyaları olarak oluşturun."
 ---
 
 Terminal arayüzünde `Ctrl+P` tuşlarına basıp **Open settings** seçeneğini ve ardından **Theme** seçeneğini açarak bir tema
 seçin. Genel CLI yapılandırmanızda doğrudan da ayarlayabilirsiniz:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "tokyonight",
@@ -15,17 +15,17 @@ seçin. Genel CLI yapılandırmanızda doğrudan da ayarlayabilirsiniz:
 }
 ```
 
-Temalar terminal istemcisine aittir. Tema seçimini `opencode.json` değil `cli.json` içine koyun. Yapılandırma konumu ve
+Temalar terminal istemcisine aittir. Tema seçimini `openplan.json` değil `cli.json` içine koyun. Yapılandırma konumu ve
 diğer terminal ayarları için [CLI ayarlarına](/cli/config) bakın.
 
 ## Modlar
 
 Terminalinizin görünümünü izlemek için `system` kullanın veya temayı tek bir moda sabitleyin:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
-    "name": "opencode",
+    "name": "openplan",
     "mode": "dark"
   }
 }
@@ -37,13 +37,13 @@ Terminalinizin görünümünü izlemek için `system` kullanın veya temayı tek
 | `dark`   | Her zaman koyu temayı kullanır.               |
 | `light`  | Her zaman açık temayı kullanır.               |
 
-Özel bir tema yalnızca bir mod sunuyorsa OpenCode diğer mod istendiğinde o modu kullanır.
+Özel bir tema yalnızca bir mod sunuyorsa OpenPlan diğer mod istendiğinde o modu kullanır.
 
 ## Yerleşik temalar
 
 Yerleşik bir temayı adıyla seçin:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "catppuccin"
@@ -56,17 +56,17 @@ Kullanılabilir temalar şunlardır:
 - `aura`, `ayu`, `carbonfox`, `cobalt2`, `cursor`, `dracula`, `everforest`, `flexoki`
 - `catppuccin`, `catppuccin-frappe`, `catppuccin-macchiato`
 - `github`, `gruvbox`, `kanagawa`, `material`, `matrix`, `mercury`, `monokai`, `nightowl`, `nord`
-- `one-dark`, `opencode`, `opencode-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
+- `one-dark`, `openplan`, `openplan-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
 - `solarized`, `synthwave84`, `tokyonight`, `vercel`, `vesper`, `zenburn`
 
-`system` teması, OpenCode terminal paletinizi okuyabildiğinde kullanılabilir.
+`system` teması, OpenPlan terminal paletinizi okuyabildiğinde kullanılabilir.
 
 ## Dosyalar
 
 `ocean` adında genel bir tema oluşturmak için tema aracını kullanarak genel tema dizininde eksiksiz bir dosya oluşturun.
 İlgili yapısı şöyle görünür:
 
-```json title="~/.config/opencode/themes/ocean.json (excerpt)"
+```json title="~/.config/openplan/themes/ocean.json (excerpt)"
 {
   "base": {
     "text": {
@@ -86,16 +86,16 @@ dosya adı tema adıdır.
 
 | Kapsam | Dizin                                      |
 | ------- | ------------------------------------------ |
-| Genel  | `~/.config/opencode/themes/`               |
-| Proje  | Proje ağacındaki `.opencode/themes/`       |
+| Genel  | `~/.config/openplan/themes/`               |
+| Proje  | Proje ağacındaki `.openplan/themes/`       |
 
-OpenCode yalnızca `.json` dosyalarını okur. Geçerli dizine daha yakın bir tema, aynı ada sahip genel veya üst dizin
+OpenPlan yalnızca `.json` dosyalarını okur. Geçerli dizine daha yakın bir tema, aynı ada sahip genel veya üst dizin
 temasının yerini alır.
 
 ## Biçim
 
 Her V2 teması eksiksiz bir `base` token ağacı ve en az bir `light` veya `dark` ton paleti bildirir.
-Modlar yalnızca o dosyanın temelinden devralır; yerleşik OpenCode temasından veya birbirlerinden devralmaz. Özelleştirmeden
+Modlar yalnızca o dosyanın temelinden devralır; yerleşik OpenPlan temasından veya birbirlerinden devralmaz. Özelleştirmeden
 önce eksiksiz bir temel oluşturmak için tema aracını kullanın.
 
 Aşağıdaki örnekler yalnızca her kavramla ilgili bölümleri gösterir; eksiksiz tema dosyaları değildir.

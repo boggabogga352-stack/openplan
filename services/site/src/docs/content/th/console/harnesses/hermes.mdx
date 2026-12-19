@@ -3,23 +3,23 @@ title: "Hermes"
 description: "ใช้โมเดลของ Console และ Go จาก Hermes Agent"
 ---
 
-[Hermes Agent](https://hermes-agent.nousresearch.com) มีผู้ให้บริการ OpenCode สำหรับแบบจ่ายตามการใช้งานและ Go ในตัว จะเลือก
-API ที่ถูกต้องสำหรับโมเดลแบบเสียค่าใช้จ่ายหรือ Go แต่ละตัว โมเดลแชตระดับฟรีต้องใช้ OpenCode และจะคืน HTTP `403` จาก Hermes
+[Hermes Agent](https://hermes-agent.nousresearch.com) มีผู้ให้บริการ OpenPlan สำหรับแบบจ่ายตามการใช้งานและ Go ในตัว จะเลือก
+API ที่ถูกต้องสำหรับโมเดลแบบเสียค่าใช้จ่ายหรือ Go แต่ละตัว โมเดลแชตระดับฟรีต้องใช้ OpenPlan และจะคืน HTTP `403` จาก Hermes
 
 <Callout>
   [Console CLI](/console/harnesses#console-cli) ตั้งค่า Hermes ได้ด้วยคำสั่งเดียว รวมถึงนโยบายของเวิร์กสเปซ
-  เซิร์ฟเวอร์ MCP สกิล และคำแนะนำ รัน `npx @opencode/console setup hermes` ขั้นตอนด้านล่างเป็น
+  เซิร์ฟเวอร์ MCP สกิล และคำแนะนำ รัน `npx @openplan/console setup hermes` ขั้นตอนด้านล่างเป็น
   การตั้งค่าด้วยตัวเอง
 </Callout>
 
 | ผู้ให้บริการ   | แพ็กเกจ        | ตัวแปรคีย์            |
 | -------------- | ------------- | ---------------------- |
-| `opencode-zen` | จ่ายตามการใช้งาน | `OPENCODE_ZEN_API_KEY` |
-| `opencode-go`  | Go            | `OPENCODE_GO_API_KEY`  |
+| `openplan-zen` | จ่ายตามการใช้งาน | `OPENPLAN_ZEN_API_KEY` |
+| `openplan-go`  | Go            | `OPENPLAN_GO_API_KEY`  |
 
 ## การกำหนดค่า
 
-รันการตั้งค่าโมเดลแล้วเลือก **OpenCode Zen** สำหรับแบบจ่ายตามการใช้งาน หรือ **OpenCode Go** สำหรับ Go
+รันการตั้งค่าโมเดลแล้วเลือก **OpenPlan Zen** สำหรับแบบจ่ายตามการใช้งาน หรือ **OpenPlan Go** สำหรับ Go
 
 ```bash
 hermes model
@@ -30,7 +30,7 @@ hermes model
 
 ```yaml title="~/.hermes/config.yaml"
 model:
-  provider: opencode-go
+  provider: openplan-go
   default: kimi-k3
 ```
 
@@ -42,7 +42,7 @@ model:
 สลับโมเดลในเซสชันด้วย `/model` หรือเลือกโมเดลสำหรับการรันครั้งเดียว
 
 ```bash
-hermes chat --provider opencode-zen --model claude-sonnet-5-5
+hermes chat --provider openplan-zen --model claude-sonnet-5-5
 ```
 
 ## Console MCP
@@ -50,15 +50,15 @@ hermes chat --provider opencode-zen --model claude-sonnet-5-5
 เพิ่มเซิร์ฟเวอร์ [Console MCP](/console/harnesses#console-mcp) ด้วย OAuth แล้วลงชื่อเข้าใช้จากเบราว์เซอร์
 
 ```bash
-hermes mcp add opencode-console --url https://opencode.ai/console/mcp --auth oauth
-hermes mcp login opencode-console
+hermes mcp add openplan-console --url https://openplan.ai/console/mcp --auth oauth
+hermes mcp login openplan-console
 ```
 
 หรือเพิ่มลงใน `~/.hermes/config.yaml` แล้วรัน `/reload-mcp` ในเซสชัน
 
 ```yaml title="~/.hermes/config.yaml"
 mcp_servers:
-  opencode-console:
-    url: https://opencode.ai/console/mcp
+  openplan-console:
+    url: https://openplan.ai/console/mcp
     auth: oauth
 ```

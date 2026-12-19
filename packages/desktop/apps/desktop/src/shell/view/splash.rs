@@ -1,4 +1,4 @@
-//! First-launch startup splash screen and outlined OpenCode wordmark draw animation.
+//! First-launch startup splash screen and outlined OpenPlan wordmark draw animation.
 //!
 //! Official Electron references:
 //! - `packages/desktop/src/renderer/startup/splash.tsx` (geometry, insets, wordmark placement)
@@ -11,7 +11,7 @@ use std::cell::Cell;
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use opencode_kernel::Slot;
+use openplan_kernel::Slot;
 use rune::machine::Effects;
 use rune::time::Instant;
 use rune::{
@@ -39,7 +39,7 @@ const DRAW_STEP_INTERVAL: Duration = Duration::from_millis(16);
 const WORDMARK_VIEW_W: f32 = 234.0;
 const WORDMARK_VIEW_H: f32 = 42.0;
 
-/// Exact 8-path `234×42` OpenCode wordmark outline (`packages/app/src/new-session/wordmark.tsx:16-67`),
+/// Exact 8-path `234×42` OpenPlan wordmark outline (`packages/app/src/new-session/wordmark.tsx:16-67`),
 /// matching `features/egg/src/view.rs::logo_at`'s integer `78×14` pitch grid vertex-for-vertex so the
 /// splash outline and New Session wordmark overlap with zero sub-pixel shift.
 const WORDMARK_PATHS: [&str; 8] = [
@@ -208,7 +208,7 @@ fn step(state: &mut State, event: Event) -> Effects<Effect> {
     }
 }
 
-/// Per-window splash state stored in `opencode_kernel::StateSlots` (zero `struct App` fields).
+/// Per-window splash state stored in `openplan_kernel::StateSlots` (zero `struct App` fields).
 #[derive(Default)]
 pub(crate) struct Splash {
     state: Cell<State>,
@@ -445,7 +445,7 @@ fn wordmark_rect(s: &App, cx: &Cx<App>, safe: [f32; 4]) -> ([f32; 2], [f32; 4]) 
     (main, [panel_x + stage_x as f32, panel_y + stage_y as f32, stage_w as f32, stage_h as f32])
 }
 
-/// Builds the 8-path `234×42` outlined OpenCode wordmark trimmed to normalized `progress` (`0..=1`),
+/// Builds the 8-path `234×42` outlined OpenPlan wordmark trimmed to normalized `progress` (`0..=1`),
 /// matching SVG `pathLength="1"` (`wordmark.tsx:24-56`, `splash.css:1-14`) with a non-scaling `1.0`
 /// stroke (`Shape::view_box` preserves point stroke width).
 fn wordmark_shape(color: Color, progress: f32) -> Shape {

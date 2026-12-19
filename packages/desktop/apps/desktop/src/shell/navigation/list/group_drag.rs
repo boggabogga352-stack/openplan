@@ -12,7 +12,7 @@
 
 use std::cell::RefCell;
 
-use opencode_kernel::{KernelBuilder, Slot};
+use openplan_kernel::{KernelBuilder, Slot};
 use rune::{Drag, El, Phase, Tx};
 use rustc_hash::FxHashMap;
 

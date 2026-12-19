@@ -6,7 +6,7 @@ description: "أنشئ مهام فيديو غير متزامنة واستطلع�
 توليد الفيديو مهمة. ويعيد طلب الإنشاء معرّف مهمة فورًا، ويصل الفيديو من استطلاع لاحق بعد أن ينتهي المزوّد. ولا تعيد
 طلبات الإنشاء بايتات فيديو أبدًا. أما [API الصور](/console/api/images) فيجيب في طلب واحد بدلًا من ذلك.
 
-تستخدم الأمثلة نماذج مدفوعة من OpenCode Models. وتُحتسب مهام الفيديو على رصيد مساحة العمل. وقيم JSON للنماذج في
+تستخدم الأمثلة نماذج مدفوعة من OpenPlan Models. وتُحتسب مهام الفيديو على رصيد مساحة العمل. وقيم JSON للنماذج في
 الأمثلة توضيحية. ويسرد [كتالوج النماذج](/console/models#video-models) نماذج فيديو xAI وأسعارها. وتعيد
 [قائمة النماذج الحالية](/console/api/models#inference-model-lists) كل نموذج فيديو وإدخال `api` الخاص به.
 
@@ -22,7 +22,7 @@ Authorization: Bearer oc_sk_...
 
 ## نقاط النهاية
 
-يبدأ كل مسار بـ`https://opencode.ai/inference`. وتسمّي أقسام المزوّدين أدناه نماذجها وتعرض كل طلب.
+يبدأ كل مسار بـ`https://openplan.ai/inference`. وتسمّي أقسام المزوّدين أدناه نماذجها وتعرض كل طلب.
 
 | العائلة    | الإنشاء                            | الاستطلاع                              |
 | ---------- | ---------------------------------- | -------------------------------------- |
@@ -68,8 +68,8 @@ Authorization: Bearer oc_sk_...
 ### إنشاء مهمة xAI
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/videos/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/videos/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-video-1.5",
@@ -119,8 +119,8 @@ curl -X POST "https://opencode.ai/inference/xai/v1/videos/generations" \
 ### استطلاع مهمة xAI
 
 ```bash
-curl "https://opencode.ai/inference/xai/v1/videos/req-9f2c1a8b" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/xai/v1/videos/req-9f2c1a8b" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 الاستطلاع هو المهمة نفسها، مسطّحة، بلا غلاف. وأثناء تشغيل المهمة يبلّغ عن الحالة والتقدّم.
@@ -144,7 +144,7 @@ curl "https://opencode.ai/inference/xai/v1/videos/req-9f2c1a8b" \
   },
   "usage": {
     "cost": 0.84,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.84,
       "tokens": {
@@ -191,8 +191,8 @@ curl -L "$VIDEO_URL" -o clip.mp4
 ### إنشاء مهمة OpenRouter
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/videos" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/videos" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "veo-3.1",
@@ -252,8 +252,8 @@ URL عامة بـHTTPS. ويسرد إدخال Veo في الكتالوج مدخل
 ### استطلاع مهمة OpenRouter
 
 ```bash
-curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 تبلّغ المهمة الجارية عن حالتها، وقد تبلّغ عن التقدّم وتفصيل الحالة.
@@ -275,11 +275,11 @@ curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7"
   "id": "gen-vid-01HZX9Q2R7",
   "status": "completed",
   "generation_id": "gen-1787000000-abc",
-  "unsigned_urls": ["https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
+  "unsigned_urls": ["https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
   "expires_at": 1787086400,
   "usage": {
     "cost": 3.2,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 3.2,
       "tokens": {
@@ -296,12 +296,12 @@ curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7"
 }
 ```
 
-يبلّغ `usage` عن التكلفة المحتسبة وكتلة `opencode` نفسها الواردة في مثال xAI. نزّل أحد المخرجات بالمفتاح نفسه. ويعيد
+يبلّغ `usage` عن التكلفة المحتسبة وكتلة `openplan` نفسها الواردة في مثال xAI. نزّل أحد المخرجات بالمفتاح نفسه. ويعيد
 مسار المحتوى `404` حتى تُسوّى تكلفة المهمة، فأعد المحاولة بعد أن يبلّغ الاستطلاع عن `usage`.
 
 ```bash
 curl -L "$CONTENT_URL" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -o clip.mp4
 ```
 
@@ -330,8 +330,8 @@ curl -L "$CONTENT_URL" \
 ### إنشاء تفاعل Google
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemini-omni-1.2-flash",
@@ -382,8 +382,8 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/interactions" \
 ### استطلاع تفاعل Google
 
 ```bash
-curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 يعيد الاستطلاع التفاعل الأصلي. ويحمل التفاعل المكتمل فيديوه في خطوة `model_output`.
@@ -414,7 +414,7 @@ curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWk
     "total_thought_tokens": 1223,
     "output_tokens_by_modality": [{ "modality": "video", "tokens": 23168 }],
     "cost": 0.29,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.29,
       "tokens": {
@@ -430,7 +430,7 @@ curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWk
 }
 ```
 
-ويضيف الاستطلاع بعد التسوية `cost` و`opencode` إلى `usage`. و`opencode.tokens` صفر لمهمة فيديو، وأعداد الرموز الخاصة
+ويضيف الاستطلاع بعد التسوية `cost` و`openplan` إلى `usage`. و`openplan.tokens` صفر لمهمة فيديو، وأعداد الرموز الخاصة
 بالنموذج مذكورة أعلاه. وفكّ ترميز `steps[].content[].data` من base64 واحتفظ بـ`mime_type`.
 
 ```ts
@@ -466,8 +466,8 @@ await writeFile(`clip.${extension}`, bytes)
 أولًا. والاكتمال الذي يسبق الإلغاء يفوز ويُحتسب.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 ```json
@@ -522,5 +522,5 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcD
 
 - [كتالوج النماذج](/console/models#video-models) يسرد نماذج فيديو xAI وأسعارها.
 - [قائمة النماذج الحالية](/console/api/models#inference-model-lists) تعيد كل نموذج فيديو وإدخال `api` الخاص به.
-- [API الاستدلال](/console/api/inference) يغطي المصادقة والحقلين المشتركين `cost` و`opencode`.
+- [API الاستدلال](/console/api/inference) يغطي المصادقة والحقلين المشتركين `cost` و`openplan`.
 - [API الصور](/console/api/images) يغطي طلبات الصور المتزامنة.

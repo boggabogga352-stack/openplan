@@ -5,7 +5,7 @@
 
 use std::ops::ControlFlow;
 
-use opencode_kit::model::Pending;
+use openplan_kit::model::Pending;
 use rune::{Anim, Color, El, KeyEvent, Shadow, SpringPair, TextStyle, Transition, Tx, row, text};
 
 use crate::composer::ComposerHost;
@@ -72,7 +72,7 @@ pub trait DockHost: ComposerHost {
     }
     /// Anchor the host's approval menu to the split button for this request.
     fn dock_permission_menu(&self, id: &str, trigger: El) -> El;
-    fn dock_automation_schedule(&self, trigger: &opencode_kit::model::AutomationTrigger) -> String;
+    fn dock_automation_schedule(&self, trigger: &openplan_kit::model::AutomationTrigger) -> String;
     /// Answers permission `id` with `decision` (`once`, `always`, `reject`).
     fn dock_reply_permission(&mut self, id: &str, decision: &str);
     /// Sends form `id`'s answer (`Dock::answer`).
@@ -156,13 +156,13 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
 }
 
 /// Whether the face draws its own surfaces instead of the composer's card: the composer-integrated
-/// question dock (`opencode#66825`) and the permission dock draw their own cards.
+/// question dock (`openplan#66825`) and the permission dock draw their own cards.
 #[inline]
 pub fn bare<S: DockHost>(s: &S) -> bool {
     ops::bare(s)
 }
 
-pub use opencode_ui::palette::flat;
+pub use openplan_ui::palette::flat;
 
 /// What stands in the composer's place, by id: the question's form, else a permission.
 #[inline]
@@ -231,7 +231,7 @@ pub fn button(p: &Pal, key: &str, label: &str, variant: Variant, hint: Option<&s
     b = if live { b.focus_default(p).hover(hover).press(pressed) } else { b.opacity(dim).disabled(true).focusable(false).hit().cursor(rune::Cursor::NotAllowed) };
     match variant {
         Variant::Ghost => {}
-        Variant::Neutral => b = b.elevate(opencode_ui::toast::neutral_lift(p)),
+        Variant::Neutral => b = b.elevate(openplan_ui::toast::neutral_lift(p)),
         // `--v2-elevation-button-contrast` under the top-lit highlight (`--submit-highlight`,
         // brighter on dark's light Submit fill).
         Variant::Submit | Variant::Contrast => {

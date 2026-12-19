@@ -4,8 +4,8 @@
 // on `native()`).
 //
 // Works on both older builds (parsing `<updates>/apply.log` + `--launch-marks`) and newer builds
-// (reading `<updates>/apply-timing.json`). Set `OPENCODE_UPDATE_CLICK_MODE=1` (with
-// `OPENCODE_UPDATE_CLICK_SCRIPT`) to measure full in-app click-to-restart on signed builds.
+// (reading `<updates>/apply-timing.json`). Set `OPENPLAN_UPDATE_CLICK_MODE=1` (with
+// `OPENPLAN_UPDATE_CLICK_SCRIPT`) to measure full in-app click-to-restart on signed builds.
 //
 // Strobe `cli()` targets require folder variants rather than `exe:<path>`:
 //   strobe bench perf/update-restart.bench.ts --base <old-dir> --head <new-dir>
@@ -48,7 +48,7 @@ export default bench({
       run: async (ctx) => {
         const exe = resolveVariantExe({ exe: ctx.exe, root: ctx.root, variant: ctx.variant })
         const fixturePath = ensureBusyFixture(defaultBusyFixturePath())
-        const mode = process.env.OPENCODE_UPDATE_CLICK_MODE === "1" ? "full-click" : "helper-swap"
+        const mode = process.env.OPENPLAN_UPDATE_CLICK_MODE === "1" ? "full-click" : "helper-swap"
         await ctx.exec(
           `bun ${quoteArg(helper)} --exe ${quoteArg(exe)} --fixture ${quoteArg(fixturePath)} --scenario ${quoteArg(ctx.params.scenario)} --mode ${quoteArg(mode)}`,
         )

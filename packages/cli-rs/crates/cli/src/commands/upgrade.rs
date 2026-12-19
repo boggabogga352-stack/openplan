@@ -1,4 +1,4 @@
-//! `upgrade` replaces this opencode-native's folder with a `cli-rs-v` release from GitHub (deviation D01-upgrade).
+//! `upgrade` replaces this openplan-native's folder with a `cli-rs-v` release from GitHub (deviation D01-upgrade).
 
 mod install;
 mod version;
@@ -7,13 +7,13 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use opencode_api::transport::{fetch, http_client};
-use opencode_local::lock;
-use opencode_local::paths::Paths;
-use opencode_util::error::{self, Context as _};
-use opencode_util::hash::Sha256;
-use opencode_util::temp::TempDir;
-use opencode_util::{bail, err};
+use openplan_api::transport::{fetch, http_client};
+use openplan_local::lock;
+use openplan_local::paths::Paths;
+use openplan_util::error::{self, Context as _};
+use openplan_util::hash::Sha256;
+use openplan_util::temp::TempDir;
+use openplan_util::{bail, err};
 use serde::{Deserialize, Serialize};
 use tokio::sync::watch;
 
@@ -26,7 +26,7 @@ use install::RealFs;
 use version::Version;
 
 /// The target this binary was built for, and so the archive it updates from.
-const TARGET: &str = env!("OPENCODE_NATIVE_TARGET");
+const TARGET: &str = env!("OPENPLAN_NATIVE_TARGET");
 /// The targets each release has an archive for (`release-cli-rs.yml`).
 const TARGETS: [&str; 5] = [
     "x86_64-unknown-linux-gnu",
@@ -35,8 +35,8 @@ const TARGETS: [&str; 5] = [
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
 ];
-const RELEASES: &str = "https://github.com/anomalyco/opencode/releases/download";
-const TAGS: &str = "https://api.github.com/repos/anomalyco/opencode/git/matching-refs/tags/cli-rs-v";
+const RELEASES: &str = "https://github.com/boggabogga352-stack/openplan/releases/download";
+const TAGS: &str = "https://api.github.com/repos/anomalyco/openplan/git/matching-refs/tags/cli-rs-v";
 /// How long GitHub may leave a request, or a download, without a byte.
 const STALL: Duration = Duration::from_secs(30);
 const INTERRUPTED: &str = "Interrupted; nothing was changed";
@@ -44,7 +44,7 @@ const INTERRUPTED: &str = "Interrupted; nothing was changed";
 pub fn run(_context: &Context, args: &UpgradeArgs) -> error::Result<()> {
     if args.method.is_some() {
         bail!(
-            "opencode-native updates from its own releases and takes no --method; `opencode upgrade --method` updates \
+            "openplan-native updates from its own releases and takes no --method; `openplan upgrade --method` updates \
              a separate TypeScript install"
         );
     }
@@ -52,7 +52,7 @@ pub fn run(_context: &Context, args: &UpgradeArgs) -> error::Result<()> {
         args.target.as_deref().map(|text| Version::parse(text).with_context(|| format!("{text} is not a version")));
     let wanted = wanted.transpose()?;
     if !TARGETS.contains(&TARGET) {
-        bail!("opencode-native has no releases for {TARGET}; rebuild it from source to update it");
+        bail!("openplan-native has no releases for {TARGET}; rebuild it from source to update it");
     }
     let paths = Paths::from_env()?;
     // Ctrl+C and SIGTERM stop a download or an unpack, never a swap: teardown waits until the upgrade has finished or
@@ -100,19 +100,19 @@ async fn release(
         None => latest(paths).await?,
     };
     if wanted.is_none() && Version::parse(VERSION).is_some_and(|current| current >= version) {
-        return print(&format!("opencode-native {VERSION} is up to date\n"));
+        return print(&format!("openplan-native {VERSION} is up to date\n"));
     }
-    let name = format!("opencode-native-{version}-{TARGET}");
+    let name = format!("openplan-native-{version}-{TARGET}");
     let expected = checksum(&sums, &format!("{name}.tar.gz"))
         .with_context(|| format!("Release {version} has no archive for {TARGET}"))?;
     let Some(install) = install else {
         let next = match development() {
             true => "rebuild this development build to update it".to_owned(),
-            false => format!("`opencode-native upgrade {version}` installs it"),
+            false => format!("`openplan-native upgrade {version}` installs it"),
         };
-        return print(&format!("opencode-native {version} is available (this is {VERSION}); {next}\n"));
+        return print(&format!("openplan-native {version} is available (this is {VERSION}); {next}\n"));
     };
-    eprintln!("Downloading opencode-native {version} for {TARGET}...");
+    eprintln!("Downloading openplan-native {version} for {TARGET}...");
     let staging = install.staging.path();
     let archive = staging.join(format!("{name}.tar.gz"));
     let digest = download(&format!("{RELEASES}/cli-rs-v{version}/{name}.tar.gz"), &archive).await?;
@@ -121,16 +121,16 @@ async fn release(
         bail!(INTERRUPTED);
     }
     let replaced = install::replace(&RealFs, &install.dir, staging, &unpacked);
-    // The background service, or a scanner past the retries, can hold the old `opencode.exe`. Only then, and only
+    // The background service, or a scanner past the retries, can hold the old `openplan.exe`. Only then, and only
     // once everything is back, stop the services that run it and try again.
     #[cfg(windows)]
     let replaced = match replaced {
         Err(error)
             if error.downcast_ref::<install::Failure>().is_some_and(|failure| {
                 failure.restored
-                    && failure.name == opencode_util::bundle::SERVER
-                    && opencode_util::busy::busy(&failure.error)
-            }) && stop_services(paths, &install.dir.join(opencode_util::bundle::SERVER)).await =>
+                    && failure.name == openplan_util::bundle::SERVER
+                    && openplan_util::busy::busy(&failure.error)
+            }) && stop_services(paths, &install.dir.join(openplan_util::bundle::SERVER)).await =>
         {
             install::replace(&RealFs, &install.dir, staging, &unpacked)
         }
@@ -139,7 +139,7 @@ async fn release(
     replaced?;
     // The files it replaced, but on Windows the programs that still run, which a later start deletes.
     install::sweep(&RealFs, &install.dir);
-    print(&format!("Installed opencode-native {version} in {} (was {VERSION})\n", install.dir.display()))
+    print(&format!("Installed openplan-native {version} in {} (was {VERSION})\n", install.dir.display()))
 }
 
 /// A build without a release version, which `upgrade` does not replace.
@@ -158,14 +158,14 @@ struct Install {
 impl Install {
     fn prepare(paths: &Paths) -> error::Result<Install> {
         if development() {
-            bail!("This opencode-native is a development build ({VERSION}); rebuild it to update it");
+            bail!("This openplan-native is a development build ({VERSION}); rebuild it to update it");
         }
-        // The real folder: a link on `PATH` to a release's opencode-native updates that release.
-        let executable = opencode_util::bundle::executable().context("opencode-native cannot find itself")?;
-        let dir = executable.parent().context("opencode-native has no folder")?.to_owned();
+        // The real folder: a link on `PATH` to a release's openplan-native updates that release.
+        let executable = openplan_util::bundle::executable().context("openplan-native cannot find itself")?;
+        let dir = executable.parent().context("openplan-native has no folder")?.to_owned();
         install::check_dir(executable, &dir)?;
         let lock = install::lock(&paths.locks()).map_err(|error| match error {
-            lock::Error::Timeout(_) => err!("Another opencode-native upgrade is running"),
+            lock::Error::Timeout(_) => err!("Another openplan-native upgrade is running"),
             error => error.into(),
         })?;
         // What a killed upgrade left.
@@ -201,9 +201,9 @@ async fn latest(paths: &Paths) -> error::Result<(Version, String)> {
         }
         (403 | 429, _) => bail!(
             "GitHub's API limits requests without a token. Set GITHUB_TOKEN, or name the version: \
-             opencode-native upgrade <version>"
+             openplan-native upgrade <version>"
         ),
-        (status, _) => bail!("GitHub answered {status} for the list of opencode-native releases"),
+        (status, _) => bail!("GitHub answered {status} for the list of openplan-native releases"),
     };
     let refs: Vec<Ref> = serde_json::from_str(&body)?;
     if let Some(etag) = etag
@@ -220,7 +220,7 @@ async fn latest(paths: &Paths) -> error::Result<(Version, String)> {
             return Ok((version, sums));
         }
     }
-    bail!("opencode-native has no published release")
+    bail!("openplan-native has no published release")
 }
 
 /// GitHub's last answer to [`latest`] that came with an ETag, which a 304 repeats.
@@ -274,7 +274,7 @@ async fn download(url: &str, path: &Path) -> error::Result<String> {
 }
 
 fn get(url: &str) -> reqwest::RequestBuilder {
-    http_client().get(url).header(reqwest::header::USER_AGENT, format!("opencode-native/{VERSION}"))
+    http_client().get(url).header(reqwest::header::USER_AGENT, format!("openplan-native/{VERSION}"))
 }
 
 async fn send(request: reqwest::RequestBuilder) -> error::Result<reqwest::Response> {
@@ -288,27 +288,27 @@ async fn text(response: reqwest::Response) -> error::Result<String> {
 /// At every start on Windows, deletes what earlier upgrades left beside this program ([`install::sweep_if_idle`]).
 #[cfg(windows)]
 pub fn sweep() {
-    if let (Some(dir), Ok(paths)) = (opencode_util::bundle::executable().and_then(Path::parent), Paths::from_env()) {
+    if let (Some(dir), Ok(paths)) = (openplan_util::bundle::executable().and_then(Path::parent), Paths::from_env()) {
         install::sweep_if_idle(&RealFs, dir, &paths.locks());
     }
 }
 
-/// Stops every registered service whose process runs `server`, the `opencode.exe` a swap could not move, handing its
+/// Stops every registered service whose process runs `server`, the `openplan.exe` a swap could not move, handing its
 /// terminals to the next one. Whether it stopped any.
 #[cfg(windows)]
 async fn stop_services(paths: &Paths, server: &Path) -> bool {
-    use opencode_service::{discover, stop};
+    use openplan_service::{discover, stop};
     let files: Vec<_> = discover::scan(&paths.state, &[])
         .into_iter()
         .filter(|file| {
-            opencode_local::registration::read(file)
+            openplan_local::registration::read(file)
                 .is_some_and(|service| discover::process_executable(service.pid).as_deref() == Some(server))
         })
         .collect();
     if !files.is_empty() {
-        eprintln!("Stopping the background service, which runs the opencode being replaced...");
+        eprintln!("Stopping the background service, which runs the openplan being replaced...");
     }
-    let transport = std::sync::Arc::new(opencode_api::transport::Reqwest::default());
+    let transport = std::sync::Arc::new(openplan_api::transport::Reqwest::default());
     let mut stopped = false;
     for file in files {
         stopped |= stop::stop(transport.clone(), &file, stop::Pty::Handoff, stop::Poll::default()).await.is_ok();

@@ -1,32 +1,32 @@
-import { Message, SystemPart } from "@opencode/ai/effect"
+import { Message, SystemPart } from "@openplan/ai/effect"
 import type { LanguageModelV3, LanguageModelV3Prompt } from "@ai-sdk/provider"
 import type { AccountInfo } from "@anthropic-ai/claude-agent-sdk"
-import { AISDK } from "@opencode/core/aisdk"
-import { Agent } from "@opencode/core/agent"
-import { Bus } from "@opencode/core/bus"
-import type { ClaudeIO } from "@opencode/core/plugin/provider/claude-agent/claude/io"
-import { ClaudeSessions } from "@opencode/core/plugin/provider/claude-agent/claude/sessions"
-import { RequestKind } from "@opencode/core/plugin/provider/claude-agent/language-model/request-kind"
-import { ClaudeSystemPrompt } from "@opencode/core/plugin/provider/claude-agent/language-model/system-prompt"
-import { ClaudeIntegration } from "@opencode/core/plugin/provider/claude-agent/integration"
-import { ClaudeProvider } from "@opencode/core/plugin/provider/claude-agent/provider"
-import { ClaudeContextCapsPlugin } from "@opencode/core/plugin/provider/claude-context-caps"
-import { Config } from "@opencode/core/config"
-import { Credential } from "@opencode/core/credential"
-import { Database } from "@opencode/core/database/database"
-import { Environment } from "@opencode/core/environment/index"
-import { Integration } from "@opencode/core/integration"
-import { KV } from "@opencode/core/kv"
-import { Location } from "@opencode/core/location"
-import { Model } from "@opencode/core/model"
-import { Money } from "@opencode/schema/money"
-import { Plugin } from "@opencode/core/plugin"
-import { PluginHooks } from "@opencode/core/plugin/hooks"
-import { PluginHost } from "@opencode/core/plugin/host"
-import { ID, make } from "@opencode/core/plugin/provider/claude-agent/index"
-import { Provider } from "@opencode/core/provider"
-import { Session } from "@opencode/core/session"
-import { SessionInbox } from "@opencode/core/session/inbox"
+import { AISDK } from "@openplan/core/aisdk"
+import { Agent } from "@openplan/core/agent"
+import { Bus } from "@openplan/core/bus"
+import type { ClaudeIO } from "@openplan/core/plugin/provider/claude-agent/claude/io"
+import { ClaudeSessions } from "@openplan/core/plugin/provider/claude-agent/claude/sessions"
+import { RequestKind } from "@openplan/core/plugin/provider/claude-agent/language-model/request-kind"
+import { ClaudeSystemPrompt } from "@openplan/core/plugin/provider/claude-agent/language-model/system-prompt"
+import { ClaudeIntegration } from "@openplan/core/plugin/provider/claude-agent/integration"
+import { ClaudeProvider } from "@openplan/core/plugin/provider/claude-agent/provider"
+import { ClaudeContextCapsPlugin } from "@openplan/core/plugin/provider/claude-context-caps"
+import { Config } from "@openplan/core/config"
+import { Credential } from "@openplan/core/credential"
+import { Database } from "@openplan/core/database/database"
+import { Environment } from "@openplan/core/environment/index"
+import { Integration } from "@openplan/core/integration"
+import { KV } from "@openplan/core/kv"
+import { Location } from "@openplan/core/location"
+import { Model } from "@openplan/core/model"
+import { Money } from "@openplan/schema/money"
+import { Plugin } from "@openplan/core/plugin"
+import { PluginHooks } from "@openplan/core/plugin/hooks"
+import { PluginHost } from "@openplan/core/plugin/host"
+import { ID, make } from "@openplan/core/plugin/provider/claude-agent/index"
+import { Provider } from "@openplan/core/provider"
+import { Session } from "@openplan/core/session"
+import { SessionInbox } from "@openplan/core/session/inbox"
 import { describe, expect } from "bun:test"
 import { Effect, Option } from "effect"
 import os from "node:os"
@@ -42,7 +42,7 @@ const it = testEffect(PluginTestLayer)
 const integrationID = Integration.ID.make(ClaudeProvider.ID)
 const haiku = Model.Ref.make({ providerID: ClaudeProvider.ID, id: Model.ID.make("haiku") })
 
-// The registry outlives the plugin's scope in opencode, so each test closes its own, as an exiting opencode would.
+// The registry outlives the plugin's scope in openplan, so each test closes its own, as an exiting openplan would.
 const addPlugin = Effect.fn(function* (io: ClaudeIO.Interface) {
   const registry = ClaudeSessions.registry()
   yield* Effect.addFinalizer(() => registry.close())
@@ -120,7 +120,7 @@ const sonnetCost = Effect.fn(function* (account: AccountInfo, env?: Record<strin
 })
 
 describe("ClaudeAgentPlugin", () => {
-  it.live("skips where opencode cannot start local processes", () =>
+  it.live("skips where openplan cannot start local processes", () =>
     Effect.gen(function* () {
       const claude = FakeClaude.make([])
       yield* addPlugin(FakeIO.make({ claude })).pipe(Effect.provideService(Environment.Service, Environment.bare()))
@@ -685,14 +685,14 @@ describe("ClaudeAgentPlugin session hooks", () => {
     }),
   )
 
-  it.live("passes opencode's instructions to Claude, except the date and environment Claude Code writes itself", () =>
+  it.live("passes openplan's instructions to Claude, except the date and environment Claude Code writes itself", () =>
     Effect.gen(function* () {
       yield* addPlugin(FakeIO.make({ claude: FakeClaude.make([]) }))
       yield* addAgents
       const hooks = yield* PluginHooks.Service
       const event = hookEvent((yield* newSession).id)
       event.system = [
-        SystemPart.make("OPENCODE-PROMPT"),
+        SystemPart.make("OPENPLAN-PROMPT"),
         {
           ...SystemPart.make("JOINED-INSTRUCTIONS"),
           metadata: {
@@ -784,7 +784,7 @@ describe("ClaudeAgentPlugin provider config", () => {
       )
       expect(TestSessions.text(yield* Effect.promise(() => TestSessions.collect(result.stream)))).toBe("COPPER-OTTER")
 
-      // Model settings override the provider's, and only configured headers are sent, not opencode's own
+      // Model settings override the provider's, and only configured headers are sent, not openplan's own
       const chat = claude.runs.find((run) => run.args.includes("--include-partial-messages"))!.env
       expect(chat.ANTHROPIC_BASE_URL).toBe("https://haiku-gateway.example")
       expect(chat.CLAUDE_CONFIG_DIR).toBe(path.join(os.homedir(), ".claude-work"))

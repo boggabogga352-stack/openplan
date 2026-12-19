@@ -15,17 +15,17 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_kit::model::Message;
-use opencode_plugin_runtime::audio::CaptureLevel;
-use opencode_plugin_runtime::catalogs::Catalogs;
-use opencode_plugin_runtime::dormant::Record;
-use opencode_plugin_runtime::hot::Prepared;
+use openplan_kit::model::Message;
+use openplan_plugin_runtime::audio::CaptureLevel;
+use openplan_plugin_runtime::catalogs::Catalogs;
+use openplan_plugin_runtime::dormant::Record;
+use openplan_plugin_runtime::hot::Prepared;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_plugin_runtime::machines::{HotEffect, HotEvent};
-use opencode_plugin_runtime::machines::{LifeEffect, LifeEvent, LiveVm, TrustEvent};
-use opencode_plugin_runtime::sources::{Found, Origin, Tier};
-use opencode_plugin_runtime::websocket::WsPayload;
-use opencode_plugin_spec::{DisposeReason, Manifest};
+use openplan_plugin_runtime::machines::{HotEffect, HotEvent};
+use openplan_plugin_runtime::machines::{LifeEffect, LifeEvent, LiveVm, TrustEvent};
+use openplan_plugin_runtime::sources::{Found, Origin, Tier};
+use openplan_plugin_runtime::websocket::WsPayload;
+use openplan_plugin_spec::{DisposeReason, Manifest};
 use rune::Tx;
 use rune_psychoscript::bridge::{HostCtx, Val};
 use rune_psychoscript::{Compiled, Data, JsVal, Reload, Sources};

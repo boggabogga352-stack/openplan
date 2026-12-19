@@ -156,7 +156,7 @@ mod repo {
         if lname.is_empty() {
             return false;
         }
-        path.to_string_lossy().rsplit(opencode_kit::path::SEPARATORS).take(3).any(|c| {
+        path.to_string_lossy().rsplit(openplan_kit::path::SEPARATORS).take(3).any(|c| {
             if c.is_ascii() {
                 lname.is_ascii() && contains_ignore_ascii_case(c, lname)
             } else {

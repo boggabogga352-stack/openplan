@@ -14,7 +14,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use opencode_ui::palette::{Elevate as _, Pal};
+use openplan_ui::palette::{Elevate as _, Pal};
 use rune::machine::Attempt;
 use rune::{Align, Cx, El, Side, Tx, WakeKey};
 use rune_knobs::{Group, Knob};

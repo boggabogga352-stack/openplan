@@ -33,7 +33,7 @@ staging_percentage=${raw_staging:-100}
 [[ "$staging_percentage" =~ ^([0-9]|[1-9][0-9]|100)$ ]] ||
   die "Invalid staging_percentage: $staging_percentage (expected integer 0..100)"
 raw_notes=${INPUT_RELEASE_NOTES:-}
-npm_registry=${OPENCODE_NPM_REGISTRY_URL:-https://registry.npmjs.org}
+npm_registry=${OPENPLAN_NPM_REGISTRY_URL:-https://registry.npmjs.org}
 
 # Staging dial: dispatch on dev with version + staging_percentage and empty bump/release_notes.
 # Validates only dispatch intent, releaser permissions, and value formats here; live feed verification runs under the publish lock.
@@ -85,7 +85,7 @@ fi
 if [ "$channel" = latest ] && [ -n "${INPUT_VERSION:-}" ]; then
   version=$INPUT_VERSION
 elif [ "$channel" = latest ]; then
-  current=$(curl -fsS "$npm_registry/-/package/@opencode%2fcli/dist-tags" | jq -r .latest | tr -d '\r')
+  current=$(curl -fsS "$npm_registry/-/package/@openplan%2fcli/dist-tags" | jq -r .latest | tr -d '\r')
   [[ "$current" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || die "Unexpected latest version: $current"
   major=${BASH_REMATCH[1]} minor=${BASH_REMATCH[2]} patch=${BASH_REMATCH[3]}
   case "$raw_bump" in
@@ -103,8 +103,8 @@ if [ "$channel" = latest ]; then
   if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || [[ "$version" == 0.0.0-* ]]; then
     die "Invalid release version: $version"
   fi
-  status=$(curl -sS -o /dev/null -w '%{http_code}' "$npm_registry/@opencode%2fcli/$version")
-  [ "$status" != 200 ] || die "@opencode/cli@$version is already published"
+  status=$(curl -sS -o /dev/null -w '%{http_code}' "$npm_registry/@openplan%2fcli/$version")
+  [ "$status" != 200 ] || die "@openplan/cli@$version is already published"
 fi
 
 # What each channel builds and publishes.

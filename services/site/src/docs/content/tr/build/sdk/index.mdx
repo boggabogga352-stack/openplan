@@ -1,40 +1,40 @@
 ---
 title: "SDK'ya genel bakış"
-description: "OpenCode'u @opencode/sdk ile uygulamanızın içinde barındırın; API'yi HTTP dinleyicisi olmadan bellekte sunar."
+description: "OpenPlan'u @openplan/sdk ile uygulamanızın içinde barındırın; API'yi HTTP dinleyicisi olmadan bellekte sunar."
 ---
 
-`@opencode/sdk`, OpenCode'u doğrudan uygulamanızın içinde barındırır. [Ağ istemcisinden](/build/client) farklı olarak
-OpenCode sunucusunu uygulama içinde kurar ve API çağrılarını bellekteki HTTP yönlendiricisi üzerinden işler. HTTP bağlantılarını dinleyen bir port açmaz; istemci ile sunucu arasında ağ iletişimi gerekmez.
+`@openplan/sdk`, OpenPlan'u doğrudan uygulamanızın içinde barındırır. [Ağ istemcisinden](/build/client) farklı olarak
+OpenPlan sunucusunu uygulama içinde kurar ve API çağrılarını bellekteki HTTP yönlendiricisi üzerinden işler. HTTP bağlantılarını dinleyen bir port açmaz; istemci ile sunucu arasında ağ iletişimi gerekmez.
 
 Cloudflare Durable Objects için [Cloudflare rehberine](/build/sdk/cloudflare) bakın.
 
 SDK'yı kurun:
 
 ```sh
-bun add @opencode/sdk
+bun add @openplan/sdk
 ```
 
 ## Gömülü sunucu oluşturma
 
-`OpenCode.create()`, yaşam döngüsünden çağıran kodun sorumlu olduğu bir gömülü sunucu döndürür. Yönlendiriciyi, Location hizmetlerini, fiber'ları ve kapsama bağlı eklenti kayıtlarını serbest bırakmak için `await using` kullanın:
+`OpenPlan.create()`, yaşam döngüsünden çağıran kodun sorumlu olduğu bir gömülü sunucu döndürür. Yönlendiriciyi, Location hizmetlerini, fiber'ları ve kapsama bağlı eklenti kayıtlarını serbest bırakmak için `await using` kullanın:
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenPlan } from "@openplan/sdk"
 
-await using opencode = await OpenCode.create()
-const session = await opencode.sessions.create({
+await using openplan = await OpenPlan.create()
+const session = await openplan.sessions.create({
   location: { directory: "/workspace" },
 })
 
-await opencode.sessions.prompt({
+await openplan.sessions.prompt({
   sessionID: session.id,
   text: "Review the current changes",
 })
 ```
 
-Kaynakları açıkça yönetme özelliği kullanılamıyorsa `await opencode.close()` çağrısını doğrudan yapın.
+Kaynakları açıkça yönetme özelliği kullanılamıyorsa `await openplan.close()` çağrısını doğrudan yapın.
 
-Gömülü sunucu, `@opencode/client` ile aynı Promise değerlerini, tanımlı hataları, istek seçeneklerini ve `AsyncIterable` akışlarını kullanır. Üretilen istemcinin tamamını sunar ve oturum ile olay gruplarına kolayca erişmek için `sessions` ve `events` takma adlarını ekler.
+Gömülü sunucu, `@openplan/client` ile aynı Promise değerlerini, tanımlı hataları, istek seçeneklerini ve `AsyncIterable` akışlarını kullanır. Üretilen istemcinin tamamını sunar ve oturum ile olay gruplarına kolayca erişmek için `sessions` ve `events` takma adlarını ekler.
 
 ## Worktree'ler
 
@@ -44,9 +44,9 @@ stratejiyi kullanır; o strateji kullanılamıyorsa başarısız olur.
 
 ```ts
 const projectID = session.projectID
-const worktree = await opencode.worktree.create({ projectID, name: "task" })
-await opencode.worktree.refresh({ projectID })
-await opencode.worktree.remove({ projectID, directory: worktree.directory, force: false })
+const worktree = await openplan.worktree.create({ projectID, name: "task" })
+await openplan.worktree.refresh({ projectID })
+await openplan.worktree.remove({ projectID, directory: worktree.directory, force: false })
 ```
 
 Yenileme, bilinen checkout köklerinde mevcut tüm stratejileri kullanarak worktree'leri keşfeder. Özel bir stratejiyi
@@ -55,7 +55,7 @@ Yenileme, bilinen checkout köklerinde mevcut tüm stratejileri kullanarak workt
 ## Olay akışı
 
 ```ts
-for await (const event of opencode.events.subscribe()) {
+for await (const event of openplan.events.subscribe()) {
   console.log(event.type)
 }
 ```
@@ -65,11 +65,11 @@ bırakın.
 
 ## Özelleştirme
 
-OpenCode örneğinizi eklenti kaydederek özelleştirin. Gömülü sunucu başlatılırken agent'ları, modelleri, araçları ve diğer davranışları özelleştirmek için eklentileri `OpenCode.create()` çağrısına iletin:
+OpenPlan örneğinizi eklenti kaydederek özelleştirin. Gömülü sunucu başlatılırken agent'ları, modelleri, araçları ve diğer davranışları özelleştirmek için eklentileri `OpenPlan.create()` çağrısına iletin:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@openplan/plugin"
+import { OpenPlan } from "@openplan/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",
@@ -82,10 +82,10 @@ const plugin = Plugin.define({
   },
 })
 
-await using opencode = await OpenCode.create({ plugins: [plugin] })
+await using openplan = await OpenPlan.create({ plugins: [plugin] })
 ```
 
-Başlangıçtan sonra başka bir eklenti kaydetmek için `await opencode.plugin(plugin)` çağırın.
+Başlangıçtan sonra başka bir eklenti kaydetmek için `await openplan.plugin(plugin)` çağırın.
 
 Eklenti kancaları, dönüşümler, araçlar ve eksiksiz eklenti bağlamı için
 [eklentiler belgelerinin tamamına](/build/plugins/server) bakın.

@@ -2,7 +2,7 @@ export * as CodeModeSnapshotSweep from "./snapshot-sweep.js"
 
 import { sql } from "drizzle-orm"
 import { Duration, Effect, Layer, Schedule } from "effect"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { makeLocationNode } from "@openplan/util/effect/app-node"
 import { Database } from "../database/database.js"
 import { EnvironmentHost } from "../environment/host.js"
 import { Flag } from "../flag.js"

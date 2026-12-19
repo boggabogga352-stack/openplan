@@ -1,7 +1,7 @@
-// What OpenCode Desktop (the official app) leaves in its `userData` folder, made up: a
-// `drafts.sqlite` with a window's tabs, drafts and attachment blobs up to a size, `opencode.settings`
-// and the window's frame. A new profile of OpenCode (Rune) seeds itself from it on its first launch
-// (`crates/opencode-storage/src/native/seed`), which `launch.bench.ts` times.
+// What OpenPlan Desktop (the official app) leaves in its `userData` folder, made up: a
+// `drafts.sqlite` with a window's tabs, drafts and attachment blobs up to a size, `openplan.settings`
+// and the window's frame. A new profile of OpenPlan (Rune) seeds itself from it on its first launch
+// (`crates/openplan-storage/src/native/seed`), which `launch.bench.ts` times.
 //
 //   bun perf/desktop-profile.ts <folder> [--mb 64] [--running]
 //
@@ -25,7 +25,7 @@ const MIGRATIONS: [string, string[]][] = [
 export function desktopProfile(dir: string, opts: Desktop) {
   rmSync(dir, { recursive: true, force: true })
   mkdirSync(dir, { recursive: true })
-  writeFileSync(join(dir, "opencode.settings"), JSON.stringify({ windowIds: ["main"], firstLaunchOnboardingComplete: true, zoomLevel: 1, backgroundColor: "#121212" }, null, "\t"))
+  writeFileSync(join(dir, "openplan.settings"), JSON.stringify({ windowIds: ["main"], firstLaunchOnboardingComplete: true, zoomLevel: 1, backgroundColor: "#121212" }, null, "\t"))
   writeFileSync(join(dir, "window-state-main.json"), JSON.stringify({ x: 120, y: 80, width: 1280, height: 800, isMaximized: false, isFullScreen: false, displayBounds: { x: 0, y: 0, width: 1920, height: 1200 } }))
   const b64 = Buffer.from("sidecar").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
   const tabs = Array.from({ length: 6 }, (_, i) => ({ type: "session", server: "sidecar", sessionId: i === 0 ? opts.session : `ses_e37949d95ffeScaleSes${String(i).padStart(6, "0")}` }))
@@ -42,12 +42,12 @@ export function desktopProfile(dir: string, opts: Desktop) {
   const state = db.query("INSERT INTO state (name, key, value, updated_at) VALUES (?1, ?2, ?3, ?4)")
   db.transaction(() => {
     state.run("default.dat", "settings.v3", JSON.stringify({ general: { tabGroups: true }, appearance: { tabLayout: "vertical", sidebarOpen: true } }), now)
-    state.run("opencode.global.dat", "language", JSON.stringify({ locale: "en" }), now)
-    state.run("opencode.global.dat", "model", JSON.stringify({ favorite: [{ providerID: "opencode", modelID: "claude-opus-5-5" }], recent: [], user: [], variant: {} }), now)
-    state.run("opencode.window.main.dat", "tabs", JSON.stringify(tabs), now)
-    state.run("opencode.window.main.dat", "tabs.info", JSON.stringify(info), now)
-    state.run("opencode.window.main.dat", "tabs.recent", JSON.stringify({ key: tabKey(opts.session), target: { server: "sidecar", directory: "/repo" } }), now)
-    state.run("opencode.window.main.dat", "tabs.groups", JSON.stringify({ mode: "project", groupOrder: [], collapsed: {}, overrides: {}, manualGroups: [], manualAssignments: {}, colors: {} }), now)
+    state.run("openplan.global.dat", "language", JSON.stringify({ locale: "en" }), now)
+    state.run("openplan.global.dat", "model", JSON.stringify({ favorite: [{ providerID: "openplan", modelID: "claude-opus-5-5" }], recent: [], user: [], variant: {} }), now)
+    state.run("openplan.window.main.dat", "tabs", JSON.stringify(tabs), now)
+    state.run("openplan.window.main.dat", "tabs.info", JSON.stringify(info), now)
+    state.run("openplan.window.main.dat", "tabs.recent", JSON.stringify({ key: tabKey(opts.session), target: { server: "sidecar", directory: "/repo" } }), now)
+    state.run("openplan.window.main.dat", "tabs.groups", JSON.stringify({ mode: "project", groupOrder: [], collapsed: {}, overrides: {}, manualGroups: [], manualAssignments: {}, colors: {} }), now)
   })()
   // Attachments of drafts long sent: what makes a real file big, and nothing the seed takes.
   const blob = db.query("INSERT INTO blob (id, data, touched_at) VALUES (?1, ?2, ?3)")

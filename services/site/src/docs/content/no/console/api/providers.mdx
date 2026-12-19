@@ -4,11 +4,11 @@ description: "Kall leverandørene som er koblet til arbeidsområdet ditt, gjenno
 ---
 
 Hver [leverandør](/console/providers) som er koblet til arbeidsområdet ditt, får sin egen URL i Console-gatewayen.
-OpenCode bruker URL-en automatisk etter `/connect`. Bruk den direkte hvis du vil bruke de samme leverandørene fra egne verktøy.
+OpenPlan bruker URL-en automatisk etter `/connect`. Bruk den direkte hvis du vil bruke de samme leverandørene fra egne verktøy.
 Console legger til leverandørens tilgangsopplysninger før forespørselen videresendes. Den hemmelige verdien forlater dermed aldri arbeidsområdet.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -22,7 +22,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 Kopier **Console API URL** fra leverandørens side under **Providers**.
 
 ```text
-https://opencode.ai/inference/custom/<connection_id>
+https://openplan.ai/inference/custom/<connection_id>
 ```
 
 ## Autentisering
@@ -56,7 +56,7 @@ Forespørsler til modeller som ikke er aktivert på tilkoblingen, avvises.
 ### Chat Completions
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -68,7 +68,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 ### Responses API
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../responses" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -82,7 +82,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
 `max_tokens` er påkrevd.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../messages" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -98,7 +98,7 @@ Modellen og metoden er en del av stien. Erstatt `:generateContent` med `:streamG
 svaret.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{

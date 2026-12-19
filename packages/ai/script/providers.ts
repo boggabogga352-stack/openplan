@@ -107,7 +107,7 @@ export async function check() {
   const generated = await generate()
   const exported = Object.keys(JSON.parse(generated.files.get("package.json")!).exports)
   const snapshot = (await read("../core/src/models-dev/snapshot.txt")) ?? ""
-  const named = new Set([...snapshot.matchAll(/"@opencode\/ai(\/[^"]*)?"/g)].map((match) => `.${match[1] ?? ""}`))
+  const named = new Set([...snapshot.matchAll(/"@openplan\/ai(\/[^"]*)?"/g)].map((match) => `.${match[1] ?? ""}`))
   const stale = await Promise.all(
     [...generated.files].map(async ([name, text]) => ((await read(name)) === text ? [] : [`${name} is out of date`])),
   )
@@ -116,7 +116,7 @@ export async function check() {
     ...stale.flat(),
     ...[...named]
       .filter((key) => !exported.includes(key))
-      .map((key) => `models.dev names @opencode/ai${key.slice(1)}, which isn't exported`),
+      .map((key) => `models.dev names @openplan/ai${key.slice(1)}, which isn't exported`),
   ]
 }
 

@@ -5,9 +5,9 @@ use crate::support::{self, Fake, Harness, Log, WAIT, deref_harness};
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_api::generated::SessionID;
-use opencode_local::cli_config::{Grouping, Info, Session, Verbosity};
-use opencode_tui::{Deps, Route};
+use openplan_api::generated::SessionID;
+use openplan_local::cli_config::{Grouping, Info, Session, Verbosity};
+use openplan_tui::{Deps, Route};
 use opentui::prelude::Color;
 use serde_json::{Value, json};
 
@@ -364,8 +364,8 @@ fn the_edit_diff_splits_in_a_session_pane_above_120_columns() {
     let (_, removed) = h.find("old();");
     let (_, added) = h.find("new();");
     assert_ne!(added, removed, "{screen}");
-    opencode_tui::dialogs::settings::update(&h.tui, |draft| {
-        opencode_tui::dialogs::settings::set_path(draft, &["session", "sidebar"], json!("hide"))
+    openplan_tui::dialogs::settings::update(&h.tui, |draft| {
+        openplan_tui::dialogs::settings::set_path(draft, &["session", "sidebar"], json!("hide"))
     });
     let split = h.app.wait_until(WAIT, || {
         h.app.render();
@@ -515,7 +515,7 @@ fn a_running_shell_the_store_lists_reads_its_output_every_second() {
             "id": format!("evt_{kind}"), "created": 1, "type": kind,
             "location": { "directory": "/project" }, "data": data,
         });
-        serde_json::from_value::<opencode_api::generated::V2Event>(event).unwrap()
+        serde_json::from_value::<openplan_api::generated::V2Event>(event).unwrap()
     };
     h.tui.data.apply(vec![event(
         "shell.created",
@@ -564,7 +564,7 @@ fn a_theme_switch_restyles_these_rows_in_place() {
         { "tool": "grep", "status": "error", "input": { "pattern": "TODO" } },
     ]);
     let messages = turn(vec![
-        timed("c1", "webfetch", completed(json!({ "url": "https://opencode.ai/docs" }), "# Docs", json!({}))),
+        timed("c1", "webfetch", completed(json!({ "url": "https://openplan.ai/docs" }), "# Docs", json!({}))),
         timed("c2", "websearch", completed(json!({ "query": "rust tui" }), "results", json!({ "provider": "exa" }))),
         timed("c3", "skill", completed(json!({ "id": "x" }), "loaded", json!({ "name": "writing-doc" }))),
         timed(
@@ -681,9 +681,9 @@ fn a_subagent_row_follows_its_child_status() {
     let child = support::merge(session("ses_child", "Child work"), json!({ "parentID": "ses_t" }));
     h.tui.data.remember(serde_json::from_value(child).unwrap());
     let child = SessionID("ses_child".into());
-    h.tui.data.set_status(&child, opencode_store::SessionStatus::Running);
+    h.tui.data.set_status(&child, openplan_store::SessionStatus::Running);
     h.wait_for("   ⋯ General Subagent — Check the docs\n");
-    h.tui.data.set_status(&child, opencode_store::SessionStatus::Idle);
+    h.tui.data.set_status(&child, openplan_store::SessionStatus::Idle);
     h.wait_for("   ✓ General Subagent — Check the docs\n");
     let usage = support::event(
         "ses_child",
@@ -765,14 +765,14 @@ fn execute_lists_its_calls_and_opens_the_dialog() {
 /// inline-tool-wrap-snapshot.test.tsx and `fitExecuteCallSummary` at 70).
 #[test]
 fn a_collapsed_execute_call_keeps_its_url_host() {
-    let url = "https://raw.githubusercontent.com/opencode-ai/opencode/v1.0.0/code/lib/cli/src/generate.ts";
+    let url = "https://raw.githubusercontent.com/openplan-ai/openplan/v1.0.0/code/lib/cli/src/generate.ts";
     let calls = json!([{ "tool": "fetch", "status": "completed", "input": { "method": "GET", "url": url } }]);
     let messages =
         turn(vec![timed("c1", "execute", running(json!({ "code": "await fetch()" }), json!({ "toolCalls": calls })))]);
     let h = open(80, 20, messages, Vec::new());
     h.wait_for("   › fetch [method=GET, url=https://raw.githubusercontent.com/…/generate.ts]\n");
     h.app.resize(79, 20);
-    h.wait_for("   › fetch [method=GET, url=https://raw.githubusercontent.com/opencode-ai…]\n");
+    h.wait_for("   › fetch [method=GET, url=https://raw.githubusercontent.com/openplan-ai…]\n");
     h.click("fetch [method=GET");
     h.wait_for("   › fetch\n");
 }
@@ -780,12 +780,12 @@ fn a_collapsed_execute_call_keeps_its_url_host() {
 /// `session.scrollbar` and its padding take two cells of the row (69 here), and the call refits when it goes.
 #[test]
 fn a_collapsed_execute_call_fits_beside_the_scrollbar() {
-    let url = "https://raw.githubusercontent.com/opencode-ai/opencode/v1.0.0/code/lib/cli/src/generate.ts";
+    let url = "https://raw.githubusercontent.com/openplan-ai/openplan/v1.0.0/code/lib/cli/src/generate.ts";
     let calls = json!([{ "tool": "fetch", "status": "completed", "input": { "method": "GET", "url": url } }]);
     let messages =
         turn(vec![timed("c1", "execute", running(json!({ "code": "await fetch()" }), json!({ "toolCalls": calls })))]);
     let h = open_with(80, 20, messages, Vec::new(), Session { scrollbar: Some(true), ..Session::default() });
-    h.wait_for("   › fetch [method=GET, url=https://raw.githubusercontent.com/opencode-a…]\n");
+    h.wait_for("   › fetch [method=GET, url=https://raw.githubusercontent.com/openplan-a…]\n");
     h.dispatch("session.toggle.scrollbar");
     h.wait_for("   › fetch [method=GET, url=https://raw.githubusercontent.com/…/generate.ts]\n");
 }

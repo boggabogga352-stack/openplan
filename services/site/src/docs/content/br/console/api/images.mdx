@@ -6,8 +6,8 @@ description: "Gere e edite imagens pela inferência do Console com modelos OpenA
 O Console disponibiliza modelos de imagem na API de imagens nativa de cada provedor. A geração de imagem não é um job. Por padrão, uma requisição de imagem retorna uma resposta JSON com os bytes da imagem em base64. A OpenAI pode transmitir com `stream: true`, e o Google pode transmitir com `:streamGenerateContent`; os dois terminam nessa mesma resposta. Já a geração de vídeo é um job, então comece pela [API de Vídeos](/console/api/videos) quando a saída for um vídeo.
 
 ```bash
-curl https://opencode.ai/inference/openai/v1/images/generations \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/openai/v1/images/generations \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -18,7 +18,7 @@ curl https://opencode.ai/inference/openai/v1/images/generations \
 
 ## Autenticação
 
-Envie uma [chave de API pessoal](/console/api#personal-api-keys) ou uma [chave de conta de serviço](/console/api#service-accounts) como token Bearer. Os modelos de imagem são OpenCode Models pagos e são cobrados do saldo do espaço de trabalho. Uma assinatura Go ou o nível grátis não cobre esses modelos.
+Envie uma [chave de API pessoal](/console/api#personal-api-keys) ou uma [chave de conta de serviço](/console/api#service-accounts) como token Bearer. Os modelos de imagem são OpenPlan Models pagos e são cobrados do saldo do espaço de trabalho. Uma assinatura Go ou o nível grátis não cobre esses modelos.
 
 ```text
 Authorization: Bearer oc_sk_...
@@ -37,7 +37,7 @@ O [catálogo de modelos](/console/models#image-models) lista os modelos de image
 | xAI Images    | `grok-imagine-image-2.0`                         | `POST /inference/xai/v1/images/generations` e `/edits`         |
 | OpenRouter    | `seedream-5.5`                                   | `POST /inference/openrouter/api/v1/images`                     |
 
-Todo caminho começa com `https://opencode.ai`. Consulte a [lista de modelos ativa](/console/api/models#inference-model-lists).
+Todo caminho começa com `https://openplan.ai`. Consulte a [lista de modelos ativa](/console/api/models#inference-model-lists).
 
 ## Transmitir uma resposta
 
@@ -46,8 +46,8 @@ A OpenAI e o Google podem transmitir uma resposta de imagem como Server-Sent Eve
 Para a OpenAI, defina `stream: true` e, opcionalmente, `partial_images` de 0 a 3. Cada evento carrega bytes base64, e o evento de conclusão carrega o uso.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -62,7 +62,7 @@ event: image_generation.partial_image
 data: {"type":"image_generation.partial_image","partial_image_index":0,"b64_json":"..."}
 
 event: image_generation.completed
-data: {"type":"image_generation.completed","b64_json":"...","output_format":"png","usage":{"input_tokens":20,"output_tokens":10,"total_tokens":30,"cost":1.00046,"opencode":{"billing_source":"balance","list_cost":1.00046,"tokens":{"input":20,"output":10,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"type":"image_generation.completed","b64_json":"...","output_format":"png","usage":{"input_tokens":20,"output_tokens":10,"total_tokens":30,"cost":1.00046,"openplan":{"billing_source":"balance","list_cost":1.00046,"tokens":{"input":20,"output":10,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 Uma edição transmite `image_edit.partial_image` e `image_edit.completed`.
@@ -70,8 +70,8 @@ Uma edição transmite `image_edit.partial_image` e `image_edit.completed`.
 Para o Google, chame `:streamGenerateContent` no caminho do modelo. O Console responde às linhas `data:` de SSE com chunks nativos de candidatos. Leia os dados inline e o `usageMetadata` final.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:streamGenerateContent" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:streamGenerateContent" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "contents": [{ "role": "user", "parts": [{ "text": "A paper-plane icon on a blue background" }] }],
@@ -82,7 +82,7 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-ban
 ```text
 data: {"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"..."}}]}}]}
 data: {"candidates":[{"finishReason":"STOP","content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"..."}}]}}]}
-data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalTokenCount":1674,"candidatesTokensDetails":[{"modality":"IMAGE","tokenCount":1667}],"cost":0.0500205,"opencode":{"billing_source":"balance","list_cost":0.0500205,"tokens":{"input":7,"output":1667,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalTokenCount":1674,"candidatesTokensDetails":[{"modality":"IMAGE","tokenCount":1667}],"cost":0.0500205,"openplan":{"billing_source":"balance","list_cost":0.0500205,"tokens":{"input":7,"output":1667,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 O evento de conclusão ou o chunk final do Google também carrega os campos de cobrança descritos em [Cobrança](#billing). O `inlineData.mimeType` do chunk de imagem é o formato de saída.
@@ -94,8 +94,8 @@ Os modelos de imagem da OpenAI retornam bytes `b64_json`. O Console nunca retorn
 ### Gerar uma imagem da OpenAI
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -131,7 +131,7 @@ curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
     "output_tokens": 4160,
     "total_tokens": 4172,
     "cost": 1.124896,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 1.124896,
       "tokens": {
@@ -154,8 +154,8 @@ A resposta informa o tamanho e o formato renderizados, que podem diferir da requ
 As edições enviam as imagens de origem como dados de formulário multipart. Envie de 1 a 16 referências em `image[]`, com no máximo uma máscara PNG opcional em `mask`.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/edits" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/edits" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -F model=gpt-image-2.5-sunburst \
   -F "image[]=@living-room.png" \
   -F "mask=@window-mask.png" \
@@ -172,8 +172,8 @@ Os modelos de imagem do Google usam a requisição e a resposta `generateContent
 ### Gerar uma imagem do Gemini
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "contents": [{ "role": "user", "parts": [{ "text": "A paper-plane icon on a blue background" }] }],
@@ -220,7 +220,7 @@ Modelos de imagem do Gemini normalmente retornam uma imagem por requisição, ma
     "totalTokenCount": 1674,
     "candidatesTokensDetails": [{ "modality": "IMAGE", "tokenCount": 1667 }],
     "cost": 0.0500205,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.0500205,
       "tokens": {
@@ -240,7 +240,7 @@ Leia cada parte de imagem final em `candidates[].content.parts[].inlineData`. Um
 
 ### Editar uma imagem do Gemini
 
-Adicione a imagem de origem como uma parte `inlineData` ao lado do prompt. Os dados são base64, não uma data URL. Envie este JSON com um POST para `https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent` e o mesmo cabeçalho Bearer.
+Adicione a imagem de origem como uma parte `inlineData` ao lado do prompt. Os dados são base64, não uma data URL. Envie este JSON com um POST para `https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent` e o mesmo cabeçalho Bearer.
 
 ```json
 {
@@ -266,8 +266,8 @@ Os modelos da xAI respondem com JSON contendo linhas em base64, qualquer que sej
 ### Gerar uma imagem da xAI
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-image-2.0",
@@ -299,7 +299,7 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
   "usage": {
     "cost_in_usd_ticks": 800000000,
     "cost": 0.08,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.08,
       "tokens": { "input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cache_write_5m": 0, "cache_write_1h": 0 }
@@ -308,15 +308,15 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
 }
 ```
 
-A xAI pode reter uma imagem por moderação. Uma linha retida tem `respect_moderation: false` e nenhum byte. Só as linhas entregues são cobradas. `cost_in_usd_ticks` é o metadado de cobrança informado pela própria xAI, não o valor que o Console cobra; os campos `cost` e `opencode` são os campos de cobrança do Console.
+A xAI pode reter uma imagem por moderação. Uma linha retida tem `respect_moderation: false` e nenhum byte. Só as linhas entregues são cobradas. `cost_in_usd_ticks` é o metadado de cobrança informado pela própria xAI, não o valor que o Console cobra; os campos `cost` e `openplan` são os campos de cobrança do Console.
 
 ### Editar uma imagem da xAI
 
 As edições da xAI usam um corpo JSON. Envie uma referência em `image` ou várias em `images`. Uma referência é uma URL HTTPS pública ou uma data URL em base64.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/images/edits" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/images/edits" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-image-2.0",
@@ -335,8 +335,8 @@ A API de imagens do OpenRouter gera imagens do Seedream e retorna linhas em base
 ### Gerar uma imagem do Seedream
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/images" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "seedream-5.5",
@@ -367,7 +367,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
     "completion_tokens": 4096,
     "total_tokens": 4108,
     "cost": 0.02,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.02,
       "tokens": {
@@ -383,7 +383,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
 }
 ```
 
-Uma imagem de referência é uma edição, então envie-a como `input_references` no mesmo endpoint. Envie este JSON com um POST para `https://opencode.ai/inference/openrouter/api/v1/images` e o mesmo cabeçalho Bearer.
+Uma imagem de referência é uma edição, então envie-a como `input_references` no mesmo endpoint. Envie este JSON com um POST para `https://openplan.ai/inference/openrouter/api/v1/images` e o mesmo cabeçalho Bearer.
 
 ```json
 {
@@ -395,7 +395,7 @@ Uma imagem de referência é uma edição, então envie-a como `input_references
 
 ### Decompor uma imagem do Seedream em camadas
 
-O Seedream pode retornar uma decomposição em camadas. A decomposição em camadas exige exatamente uma referência de entrada, `n` igual a 1 ou omitido e uma contagem `max_images` obrigatória de 2 a 16. Omita `background`; a decomposição em camadas não o aceita. Envie este JSON com um POST para `https://opencode.ai/inference/openrouter/api/v1/images` e o mesmo cabeçalho Bearer.
+O Seedream pode retornar uma decomposição em camadas. A decomposição em camadas exige exatamente uma referência de entrada, `n` igual a 1 ou omitido e uma contagem `max_images` obrigatória de 2 a 16. Omita `background`; a decomposição em camadas não o aceita. Envie este JSON com um POST para `https://openplan.ai/inference/openrouter/api/v1/images` e o mesmo cabeçalho Bearer.
 
 ```json
 {
@@ -432,7 +432,7 @@ Cada camada retornada é cobrada como uma imagem.
 
 ## Cobrança
 
-Os modelos de imagem cobram por imagem concluída ou por token de imagem. Os campos de cobrança ficam em `usage` para OpenAI, xAI e OpenRouter, e em `usageMetadata` para o Gemini. `opencode.tokens` espelha as contagens de tokens na mesma resposta. A OpenAI soma a cobrança por imagem às cobranças de tokens de entrada e saída; o exemplo da xAI não informa contagens de tokens, então os contadores ficam zerados. Contagens de tokens e valores são ilustrativos. Veja [Custo](/console/api/inference#cost).
+Os modelos de imagem cobram por imagem concluída ou por token de imagem. Os campos de cobrança ficam em `usage` para OpenAI, xAI e OpenRouter, e em `usageMetadata` para o Gemini. `openplan.tokens` espelha as contagens de tokens na mesma resposta. A OpenAI soma a cobrança por imagem às cobranças de tokens de entrada e saída; o exemplo da xAI não informa contagens de tokens, então os contadores ficam zerados. Contagens de tokens e valores são ilustrativos. Veja [Custo](/console/api/inference#cost).
 
 ## Erros
 
@@ -466,5 +466,5 @@ Uma imagem que falha nunca é cobrada. O Console não armazena imagens geradas; 
 ## Relacionados
 
 - A [API de Lotes](/console/api/batches#generate-images) gera imagens a partir de prompts em modelos de imagem compatíveis com lotes, com preço de lote.
-- [`generate_image`](/tools#image-generate) usa um modelo de imagem de uma sessão do OpenCode.
+- [`generate_image`](/tools#image-generate) usa um modelo de imagem de uma sessão do OpenPlan.
 - A [API de Vídeos](/console/api/videos) cria jobs de vídeo assíncronos.

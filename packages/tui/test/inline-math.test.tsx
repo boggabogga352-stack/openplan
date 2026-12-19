@@ -3,7 +3,7 @@ import { SyntaxStyle, type MarkdownInlineHook, type MarkdownRenderable } from "@
 import { createTestRenderer } from "@opentui/core/testing"
 import { render } from "@opentui/solid"
 import { createSignal } from "solid-js"
-import type { InlineMathRenderer } from "@opencode/plugin/tui/context"
+import type { InlineMathRenderer } from "@openplan/plugin/tui/context"
 import { createInlineMath } from "../src/ui/inline-math"
 
 const upper: InlineMathRenderer = (tex) => (tex === "bad" ? undefined : `<${tex.toUpperCase()}>`)

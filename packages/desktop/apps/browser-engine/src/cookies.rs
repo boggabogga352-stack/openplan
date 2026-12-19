@@ -3,7 +3,7 @@
 //!
 //! - Uses Chromium's real OS-backed encrypted cookie store (DPAPI on Windows, Keychain on macOS,
 //!   Secret Service / KWallet on Linux — `--use-mock-keychain` is removed).
-//! - Excludes the short-lived internal probe cookie (`cookie-check.opencode.invalid`) from all
+//! - Excludes the short-lived internal probe cookie (`cookie-check.openplan.invalid`) from all
 //!   user-visible listings and remote mirrors.
 //! - Keeps remote server partitions unlinked by default (`share_sign_ins = false`). When enabled,
 //!   reconciles `Default` <-> each `RemoteServer` partition using `reconcile_cookie` (`link-machine.ts`),
@@ -30,8 +30,8 @@ use crate::engine::sign_in_gate::{HeldNav, SignInGates};
 use crate::output::Output;
 use crate::wire::{CookieSameSite as WireSameSite, EngineMsg, WireCookie};
 
-pub const PROBE_COOKIE_HOST: &str = "cookie-check.opencode.invalid";
-pub const PROBE_COOKIE_NAME: &str = "opencode_cookie_check";
+pub const PROBE_COOKIE_HOST: &str = "cookie-check.openplan.invalid";
+pub const PROBE_COOKIE_NAME: &str = "openplan_cookie_check";
 
 /// Seconds between 1601-01-01 (Chromium's `base::Time` epoch) and 1970-01-01 (Unix epoch).
 const WINDOWS_EPOCH_OFFSET_SECS: f64 = 11_644_473_600.0;
@@ -722,7 +722,7 @@ impl CookieController {
         let _ = mgr.delete_cookies(Some(&url_cef), Some(&name_cef), Some(&mut del_cb));
     }
 
-    /// Writes the short-lived persistence probe cookie (`cookie-check.opencode.invalid`) and
+    /// Writes the short-lived persistence probe cookie (`cookie-check.openplan.invalid`) and
     /// flushes the default cookie store so the host can inspect disk persistence (`probe.ts`).
     pub fn probe_persistence(&self, cache_dir: &str, request_id: u64, out_tx: Output) {
         let Some(mgr) = cef::cookie_manager_get_global_manager(None) else {

@@ -85,7 +85,7 @@ export function embedUrl(base: string, card: ShareCard & { view?: ShareView }, o
 export function embedSnippet(url: string, title: string, size: ShareOptions["size"]) {
   const [width, height] = shareSizes[size]
   const style = `width:100%;max-width:${widths[size]}px;aspect-ratio:${width}/${height};border:0`
-  return `<iframe src="${url}" title="OpenCode Data: ${title}" style="${style}" loading="lazy"></iframe>`
+  return `<iframe src="${url}" title="OpenPlan Data: ${title}" style="${style}" loading="lazy"></iframe>`
 }
 
 export function embedSize(size: ShareOptions["size"], maxWidth?: number) {

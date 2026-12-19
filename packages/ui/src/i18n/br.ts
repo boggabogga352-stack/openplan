@@ -120,7 +120,7 @@ export const dict = {
 
   "dialog.usageExceeded.freeTier.title": "Limite gratuito atingido",
   "dialog.usageExceeded.freeTier.description":
-    "Assine o OpenCode Go por $10/mês para ter acesso confiável aos melhores modelos de código aberto.",
+    "Assine o OpenPlan Go por $10/mês para ter acesso confiável aos melhores modelos de código aberto.",
   "dialog.usageExceeded.freeTier.actionLabel": "Assinar",
 
   "ui.sessionTurn.status.delegating": "Delegando trabalho",
@@ -303,8 +303,8 @@ export const dict = {
     "Orçamento do modelo atingido · este modelo está pausado até a redefinição",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Usar um modelo gratuito",
   "ui.sessionTurn.budgetLimit.switchModel": "Trocar modelo",
-  "ui.sessionTurn.goLimit.title": "Você atingiu o limite de uso do OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Você atingiu o limite de uso do OpenCode Go. Ele será redefinido às {{time}}.",
+  "ui.sessionTurn.goLimit.title": "Você atingiu o limite de uso do OpenPlan Go.",
+  "ui.sessionTurn.goLimit.lineReset": "Você atingiu o limite de uso do OpenPlan Go. Ele será redefinido às {{time}}.",
   "ui.sessionTurn.goLimit.titleWindow": "Você atingiu o limite de uso do {{product}} ({{window}}).",
   "ui.sessionTurn.goLimit.lineWindowReset": "Você atingiu o limite de uso do {{product}} ({{window}}). Ele será redefinido às {{time}}.",
   "ui.sessionTurn.goLimit.window.fiveHour": "de 5 horas",
@@ -321,7 +321,7 @@ export const dict = {
   "ui.sessionTurn.goAccess.paused": "O {{product}} está pausado até {{date}}.",
   "ui.sessionTurn.goAccess.pausedUndated": "O {{product}} está pausado.",
   "ui.sessionTurn.goAction.addBalance": "Adicionar saldo",
-  "ui.sessionTurn.goBalance.goTitle": "Limite do OpenCode Go esgotado.",
+  "ui.sessionTurn.goBalance.goTitle": "Limite do OpenPlan Go esgotado.",
   "ui.sessionTurn.goBalance.empty": "Seu saldo acabou.",
   "ui.sessionTurn.goBalance.title": "Seu saldo está vazio.",
   "ui.sessionTurn.goBalance.ownerOrAdmin": "Um proprietário ou administrador pode adicionar saldo.",

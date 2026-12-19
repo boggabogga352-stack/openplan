@@ -2,7 +2,7 @@ import { expect, test } from "bun:test"
 import fs from "node:fs/promises"
 import path from "node:path"
 import { ServiceConfig } from "../src/services/service-config"
-import { OPENCODE_VERSION } from "../src/version"
+import { OPENPLAN_VERSION } from "../src/version"
 import { isolatedEnv } from "./fixture/environment"
 import { tmpdir } from "./fixture/tmpdir"
 
@@ -30,7 +30,7 @@ test.concurrent("prints the snapshot path from the registered server without rep
     stdout: "/server/log/heap-1-2.heapsnapshot",
   })
   expect(requests).toEqual([
-    { method: "POST", path: "/api/debug/heap-dump", authorization: `Basic ${btoa("opencode:secret")}` },
+    { method: "POST", path: "/api/debug/heap-dump", authorization: `Basic ${btoa("openplan:secret")}` },
   ])
   expect(await Bun.file(registration.file).json()).toEqual(registration.info)
 })
@@ -69,7 +69,7 @@ test.concurrent("fails without starting a server when none is registered", async
 
   expect(result.stderr).toContain("No background server is running")
   expect(result.code).toBe(1)
-  expect(await Bun.file(path.join(root.path, "state", "opencode", ServiceConfig.filename())).exists()).toBe(false)
+  expect(await Bun.file(path.join(root.path, "state", "openplan", ServiceConfig.filename())).exists()).toBe(false)
 })
 
 test.concurrent("explains when the server predates heap dumps", async () => {
@@ -77,7 +77,7 @@ test.concurrent("explains when the server predates heap dumps", async () => {
   using server = fake(() => new Response(null, { status: 404 }))
 
   const result = await cli(root.path, ["debug", "heap-dump", "--server", server.url.href], {
-    OPENCODE_PASSWORD: "secret",
+    OPENPLAN_PASSWORD: "secret",
   })
 
   expect(result.stderr.trim()).toBe(
@@ -93,14 +93,14 @@ function fake(handle: (request: Request) => Response) {
     port: 0,
     fetch: (request) =>
       new URL(request.url).pathname === "/api/info"
-        ? Response.json({ version: OPENCODE_VERSION, pid: process.pid, urls: [] })
+        ? Response.json({ version: OPENPLAN_VERSION, pid: process.pid, urls: [] })
         : handle(request),
   })
 }
 
 async function register(root: string, url: string) {
-  const file = path.join(root, "state", "opencode", ServiceConfig.filename())
-  const info = { version: OPENCODE_VERSION, url, pid: process.pid, password: "secret" }
+  const file = path.join(root, "state", "openplan", ServiceConfig.filename())
+  const info = { version: OPENPLAN_VERSION, url, pid: process.pid, password: "secret" }
   await fs.mkdir(path.dirname(file), { recursive: true })
   await fs.writeFile(file, JSON.stringify(info))
   return { file, info }

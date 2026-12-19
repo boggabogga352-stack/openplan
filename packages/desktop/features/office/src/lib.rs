@@ -1,6 +1,6 @@
 //! Word, Excel and PowerPoint previews for the Microsoft Office plugin, driven through the
 //! `Office` service and the `ui.officePages` and `ui.officeSheet` nodes. BetterOffice and Vello
-//! live in the standalone lazy-downloaded `opencode-office-engine` sidecar (`engine/`), so the
+//! live in the standalone lazy-downloaded `openplan-office-engine` sidecar (`engine/`), so the
 //! desktop binary carries none of their code or fonts; rendered RGBA8 bitmaps upload straight to
 //! WGPU textures in `compositor.rs`.
 
@@ -27,7 +27,7 @@ pub use registry::{Bitmap, BitmapPixels, SheetFrame};
 pub const MAX_BYTES: usize = office_protocol::MAX_BIN_BYTES;
 
 /// Host hooks the Office viewer needs from its embedding Rune app.
-pub trait OfficeHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait OfficeHost: openplan_kernel::AppEnv + openplan_kernel::AppFeedback {
     /// Checks for desktop app updates (for example, when the published office engine requires a
     /// newer desktop build).
     fn check_for_updates(&mut self) {}

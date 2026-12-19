@@ -20,7 +20,7 @@ const getData = query(async () => {
 
 /**
  * A section's share card on its own, for an iframe on another site (share/embed.ts). It plays the card's animation
- * when it scrolls into view and rests on the finished card, silently, and opens the section on OpenCode Data when
+ * when it scrolls into view and rests on the finished card, silently, and opens the section on OpenPlan Data when
  * clicked.
  */
 export default function Embed() {
@@ -42,7 +42,7 @@ export default function Embed() {
     const value = data()
     if (!section || !value) return undefined
     const draft = homeShareCard(language.locale(), section, value, embed().view)
-    return draft && { ...draft, updatedAt: value.updatedAt, url: "opencode.ai/data" }
+    return draft && { ...draft, updatedAt: value.updatedAt, url: "openplan.ai/data" }
   })
   const title = () => shareTitle(language.locale(), embed().section ?? "top-models")
   const oembed = () =>
@@ -93,7 +93,7 @@ export default function Embed() {
 
   return (
     <main data-page="embed">
-      <Title>{`${title()} · OpenCode Data`}</Title>
+      <Title>{`${title()} · OpenPlan Data`}</Title>
       <Meta name="robots" content="noindex" />
       <Link rel="alternate" type="application/json+oembed" href={oembed()} title={title()} />
       <Show when={embed().section} fallback={<p data-slot="embed-missing">{i18n.t("share.embed.missing")}</p>}>

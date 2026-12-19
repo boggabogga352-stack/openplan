@@ -1,13 +1,13 @@
 ---
 title: "ไคลเอนต์ Effect"
-description: "เรียก OpenCode HTTP API จาก Effect ด้วย @opencode/client/effect ซึ่งคืน Effect และ Stream ที่มีชนิด"
+description: "เรียก OpenPlan HTTP API จาก Effect ด้วย @openplan/client/effect ซึ่งคืน Effect และ Stream ที่มีชนิด"
 ---
 
-`@opencode/client/effect` เป็นไคลเอนต์ที่ใช้ Effect โดยตรงสำหรับ OpenCode HTTP API คืน Effect และ Stream ที่มีชนิด
-และถอดรหัสการตอบกลับเป็นค่าตาม schema ของ OpenCode
+`@openplan/client/effect` เป็นไคลเอนต์ที่ใช้ Effect โดยตรงสำหรับ OpenPlan HTTP API คืน Effect และ Stream ที่มีชนิด
+และถอดรหัสการตอบกลับเป็นค่าตาม schema ของ OpenPlan
 
 ```sh
-bun add @opencode/client effect@4.0.1
+bun add @openplan/client effect@4.0.1
 ```
 
 ## สร้างไคลเอนต์
@@ -15,12 +15,12 @@ bun add @opencode/client effect@4.0.1
 สร้างไคลเอนต์ด้วย URL ของเซิร์ฟเวอร์ แล้วเรียกเมธอดที่จัดกลุ่มตามทรัพยากร API
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/client/effect"
+import { AbsolutePath, Location, OpenPlan } from "@openplan/client/effect"
 import { Effect } from "effect"
 import { FetchHttpClient } from "effect/http"
 
 const program = Effect.gen(function* () {
-  const client = yield* OpenCode.make({ baseUrl: "http://localhost:4096" })
+  const client = yield* OpenPlan.make({ baseUrl: "http://localhost:4096" })
   const session = yield* client.session.create({
     location: Location.Ref.make({ directory: AbsolutePath.make("/workspace") }),
   })
@@ -45,11 +45,11 @@ const session = await Effect.runPromise(program.pipe(Effect.provide(FetchHttpCli
 import { HttpClient, HttpClientRequest } from "effect/http"
 
 const httpClient = yield* HttpClient.HttpClient
-const client = yield* OpenCode.make({ baseUrl: "https://opencode.example.com" }).pipe(
+const client = yield* OpenPlan.make({ baseUrl: "https://openplan.example.com" }).pipe(
   Effect.provideService(
     HttpClient.HttpClient,
     HttpClient.mapRequest(httpClient, (request) =>
-      HttpClientRequest.setHeaders(request, { authorization: `Bearer ${process.env.OPENCODE_TOKEN}` }),
+      HttpClientRequest.setHeaders(request, { authorization: `Bearer ${process.env.OPENPLAN_TOKEN}` }),
     ),
   ),
 )
@@ -67,7 +67,7 @@ import { Effect, Stream } from "effect"
 
 yield* client.event
   .subscribe()
-  .pipe(Stream.runForEach((event) => Effect.logInfo("OpenCode event", { type: event.type })))
+  .pipe(Stream.runForEach((event) => Effect.logInfo("OpenPlan event", { type: event.type })))
 ```
 
 Stream ของอีเวนต์เนทีฟและ RPC ใช้การเชื่อมต่อร่วมกันหนึ่งรายการต่อไคลเอนต์ ระบบจะเชื่อมต่อเมื่อเริ่มอ่าน Stream ไม่ใช่ตอนสร้าง
@@ -80,7 +80,7 @@ Stream ของอีเวนต์เนทีฟและ RPC ใช้ก�
 
 {/* prettier-ignore */}
 ```ts
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
 const result = yield* acme.search({ query: "hello" }, { location: { directory: "/workspace" } })
@@ -109,7 +109,7 @@ RPC จากทุก location แต่ละรายการมี `locatio
 
 ## บริการเบื้องหลังในเครื่อง
 
-พอยต์เข้าที่ใช้เฉพาะ Node `@opencode/client/effect/service` ค้นหา เริ่ม ตรวจสอบสิทธิ์ และหยุด
+พอยต์เข้าที่ใช้เฉพาะ Node `@openplan/client/effect/service` ค้นหา เริ่ม ตรวจสอบสิทธิ์ และหยุด
 บริการเบื้องหลังในเครื่องเป็น Effect
 
 ```sh
@@ -120,15 +120,15 @@ bun add @effect/platform-node@4.0.1
 
 ```ts
 import { NodeFileSystem } from "@effect/platform-node"
-import { OpenCode } from "@opencode/client/effect"
-import { Service } from "@opencode/client/effect/service"
+import { OpenPlan } from "@openplan/client/effect"
+import { Service } from "@openplan/client/effect/service"
 import { Effect } from "effect"
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http"
 
 const program = Effect.gen(function* () {
   const endpoint = yield* Service.ensure()
   const httpClient = yield* HttpClient.HttpClient
-  const client = yield* OpenCode.make({ baseUrl: endpoint.url }).pipe(
+  const client = yield* OpenPlan.make({ baseUrl: endpoint.url }).pipe(
     Effect.provideService(
       HttpClient.HttpClient,
       HttpClient.mapRequest(httpClient, (request) =>

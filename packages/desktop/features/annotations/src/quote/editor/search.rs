@@ -1,7 +1,7 @@
 //! The `@` path search of the comment field: the fixture's files at once, or the server's search.
-//! The host-independent helpers live in [`opencode_ui::compact_comment`].
+//! The host-independent helpers live in [`openplan_ui::compact_comment`].
 
-pub use opencode_ui::compact_comment::{
+pub use openplan_ui::compact_comment::{
     PathSearch, dispatch_path_search, insert_mention, request_path_search,
 };
 

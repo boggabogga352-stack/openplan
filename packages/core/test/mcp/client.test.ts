@@ -1,6 +1,6 @@
 import { expect } from "bun:test"
 import { InMemoryTransport } from "@modelcontextprotocol/client"
-import { McpClient } from "@opencode/core/mcp/client"
+import { McpClient } from "@openplan/core/mcp/client"
 import { Effect, Exit, Fiber, FiberSet, Latch, Queue, Scope } from "effect"
 import { hostEnvironmentLayer } from "../fixture/environment"
 import { testEffect } from "../lib/effect"

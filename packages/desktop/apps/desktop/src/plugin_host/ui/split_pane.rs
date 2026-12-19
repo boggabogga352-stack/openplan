@@ -1,14 +1,14 @@
 //! Resizable `ui.splitPane(props, { first, second })` host node (contract 1.15).
 //!
 //! Divider dragging is governed by an explicit `SplitDragState` state machine stored in a
-//! registered `opencode_kernel::Slot`, with pointer drag and `Shift+Arrow` keyboard resize
+//! registered `openplan_kernel::Slot`, with pointer drag and `Shift+Arrow` keyboard resize
 //! clamped cleanly to `[minSize, maxSize]`.
 
 use std::cell::{Cell, RefCell};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_ui::virtual_key::with_stack_key_parts;
+use openplan_ui::virtual_key::with_stack_key_parts;
 use rune::{Color, Cursor, Drag, El, KeyEvent, Live, Phase, Tx, col, el, row};
 use rune_kit::headless::split_drag::{
     self, DragDirection, SplitDragConfig, SplitDragEffect, SplitDragEffects, SplitDragEvent,
@@ -33,7 +33,7 @@ const MOVE_EPSILON: f32 = 0.25;
 const MAX_SPLIT_LIVE: usize = 128;
 
 /// Kernel slot holding this window's plugin `ui.splitPane` runtime state.
-pub(crate) static SPLIT_PANE: opencode_kernel::Slot<SplitPaneRuntime> = opencode_kernel::Slot::new();
+pub(crate) static SPLIT_PANE: openplan_kernel::Slot<SplitPaneRuntime> = openplan_kernel::Slot::new();
 
 thread_local! {
     /// Per-render sequence counter for unkeyed `ui.splitPane` calls within one surface.
@@ -491,7 +491,7 @@ pub(crate) fn node(a: &mut NodeArgs) -> Result<El, String> {
             }
         })
         .on_key(move |app: &mut App, ev: &KeyEvent, tx: &mut Tx| {
-            let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+            let rtl = openplan_i18n::direction() == openplan_i18n::Direction::Rtl;
             let (axis, direction) = match dir {
                 SplitDir::Horizontal => (SplitKeyAxis::Horizontal, DragDirection::from_reversed(rtl)),
                 SplitDir::Vertical => (SplitKeyAxis::Vertical, DragDirection::Forward),

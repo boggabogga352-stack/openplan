@@ -5,7 +5,7 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_search::case_fold::{LowerQuery, contains_fold, lower_query};
+use openplan_search::case_fold::{LowerQuery, contains_fold, lower_query};
 use rune::Tx;
 use rune_knobs::{Group, Knob};
 use serde_json::{Value, json};

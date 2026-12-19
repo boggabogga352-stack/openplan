@@ -1,6 +1,6 @@
 import path from "path"
 import { isDeepStrictEqual } from "node:util"
-import { Flock } from "@opencode/util/flock"
+import { Flock } from "@openplan/util/flock"
 import { createSignal, onCleanup, onMount, useContext } from "solid-js"
 import { unwrap } from "solid-js/store"
 import { ClientContext } from "../context/client"

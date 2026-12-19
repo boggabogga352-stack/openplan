@@ -19,7 +19,7 @@ description: "Перенесите инструменты и хуки плаги
 // V1
 {
   "plugin": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     ["./plugin/local.ts", { "enabled": true }]
   ]
 }
@@ -27,7 +27,7 @@ description: "Перенесите инструменты и хуки плаги
 // V2
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugin/local",
       "options": { "enabled": true }
@@ -36,7 +36,7 @@ description: "Перенесите инструменты и хуки плаги
 }
 ```
 
-V2 обнаруживает локальные плагины и в `.opencode/plugin/`, и в `.opencode/plugins/`; для файлов V2 используйте `.opencode/plugins/`.
+V2 обнаруживает локальные плагины и в `.openplan/plugin/`, и в `.openplan/plugins/`; для файлов V2 используйте `.openplan/plugins/`.
 Настроенные локальные пути должны указывать на каталоги. Для примера выше переместите портированную реализацию в
 `./plugin/local/index.ts`; настроенный файл `./plugin/local.ts` пропускается с предупреждением в журнале.
 При перемещении держите вспомогательные модули рядом с плагином. Локальные и пакетные плагины используют один API
@@ -48,7 +48,7 @@ V2 обнаруживает локальные плагины и в `.opencode/p
 `setup`.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
   await client.app.log({
@@ -62,7 +62,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -74,12 +74,12 @@ export default Plugin.define({
 ```
 
 Каждому плагину V2 нужен стабильный `id`. Хранилище плагина привязано к этому ID, и ID идентифицирует плагин в состоянии
-и диагностике. Опубликованные плагины должны зависеть от версии `@opencode/plugin`, совместимой с релизом OpenCode,
+и диагностике. Опубликованные плагины должны зависеть от версии `@openplan/plugin`, совместимой с релизом OpenPlan,
 на который они ориентируются.
 
 ## Перенос контекста
 
-Контекст V2 — одновременно клиент OpenCode и API плагинов. Большинство операций сгруппированы по доменам, а не
+Контекст V2 — одновременно клиент OpenPlan и API плагинов. Большинство операций сгруппированы по доменам, а не
 живут в отдельном свойстве `client`.
 
 | V1                                      | V2                                                                  |
@@ -101,7 +101,7 @@ export default Plugin.define({
 
 ### Переход с домена каталога
 
-В прежних сборках плагины публиковали провайдеров и модели через `ctx.catalog`. Теперь в OpenCode для них есть отдельные домены `ctx.provider` и `ctx.model`, поэтому плагин, который вызывает `ctx.catalog.transform`, не загрузится.
+В прежних сборках плагины публиковали провайдеров и модели через `ctx.catalog`. Теперь в OpenPlan для них есть отдельные домены `ctx.provider` и `ctx.model`, поэтому плагин, который вызывает `ctx.catalog.transform`, не загрузится.
 
 | Прежний API каталога                          | Текущий эквивалент                                                            |
 | --------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -129,7 +129,7 @@ V1 возвращает хуки по строковому ключу. V2 рег
 изменяемое событие вместо отдельных объектов `input` и `output`.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const GuardPlugin: Plugin = async () => ({
   "tool.execute.before": async (input, output) => {
@@ -144,7 +144,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -207,7 +207,7 @@ V2 разделяет приём промпта, видимый модели к�
 слой, который нужен плагину.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const RequestPlugin: Plugin = async () => ({
   "chat.params": async (_input, output) => {
@@ -224,7 +224,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -252,7 +252,7 @@ V1 возвращает карту `tool`, построенную старым �
 редактор `ctx.tool.transform`. Схемы инструментов используют JSON Schema, а выполнение возвращает структурированное содержимое.
 
 ```ts title="V1"
-import { tool } from "@opencode-ai/plugin"
+import { tool } from "@openplan-ai/plugin"
 
 export const ToolsPlugin = async () => ({
   tool: {
@@ -268,7 +268,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -322,7 +322,7 @@ await ctx.model.transform((editor) => {
 возвращённой `setup`.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -360,7 +360,7 @@ const settings = await ctx.storage.get("settings")
 `setup()`. API остаются раздельными; эта форма не переводит хуки автоматически.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -381,7 +381,7 @@ export default {
 }
 ```
 
-Объектные точки входа V1 поддерживаются в OpenCode `1.18.29` и новее. Если вы поддерживаете более старые релизы V1, используйте отдельные
+Объектные точки входа V1 поддерживаются в OpenPlan `1.18.29` и новее. Если вы поддерживаете более старые релизы V1, используйте отдельные
 версии пакета или точки входа и тестируйте самый старый релиз, который заявляете. Удалите реализацию V1 после окончания
 окна поддержки.
 

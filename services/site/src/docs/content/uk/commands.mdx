@@ -3,9 +3,9 @@ title: "Команди"
 description: "Зберігайте промпти як слеш-команди в Markdown або JSON і запускайте їх повторно з аргументами, виводом оболонки та вкладеннями."
 ---
 
-Створіть `.opencode/commands/review.md`, щоб перетворити промпт на `/review`:
+Створіть `.openplan/commands/review.md`, щоб перетворити промпт на `/review`:
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 Review $ARGUMENTS for bugs and missing tests.
 ```
 
@@ -15,20 +15,20 @@ Review $ARGUMENTS for bugs and missing tests.
 /review src/auth.ts
 ```
 
-OpenCode надсилає `Review src/auth.ts for bugs and missing tests.` як промпт користувача.
+OpenPlan надсилає `Review src/auth.ts for bugs and missing tests.` як промпт користувача.
 
 ## Markdown
 
-Кладіть глобальні команди в `~/.config/opencode/commands/`, а команди проєкту — в `.opencode/commands/`.
+Кладіть глобальні команди в `~/.config/openplan/commands/`, а команди проєкту — в `.openplan/commands/`.
 
 ```text
-~/.config/opencode/commands/review.md
-.opencode/commands/review.md
+~/.config/openplan/commands/review.md
+.openplan/commands/review.md
 ```
 
 Виявляються лише файли `.md`. Вкладені шляхи стають назвами команд із розділювачами `/`:
 
-```md title=".opencode/commands/team/review.md"
+```md title=".openplan/commands/team/review.md"
 Review $ARGUMENTS using the team's checklist.
 ```
 
@@ -37,7 +37,7 @@ Review $ARGUMENTS using the team's checklist.
 
 Якщо команді потрібні метадані, додайте блок YAML на початку файлу. Шаблоном промпту завжди слугує основний текст Markdown без пробільних символів на початку й у кінці.
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 ---
 description: Review code for correctness
 agent: plan
@@ -49,12 +49,12 @@ Review $ARGUMENTS. Report bugs first.
 
 ## JSON
 
-Визначайте команди в `commands` у будь-якому [файлі конфігурації](/config) OpenCode у форматі JSON чи JSONC. Кожна команда потребує
+Визначайте команди в `commands` у будь-якому [файлі конфігурації](/config) OpenPlan у форматі JSON чи JSONC. Кожна команда потребує
 `template`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "commands": {
     "review": {
       "description": "Review code for correctness",
@@ -79,7 +79,7 @@ Frontmatter Markdown і записи JSON приймають ті самі по�
 
 Наприклад, ця команда JSON встановлює кожне поточне необов'язкове поле:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "commands": {
     "audit": {
@@ -99,7 +99,7 @@ Frontmatter Markdown і записи JSON приймають ті самі по�
 
 Використовуйте `$ARGUMENTS` для повного рядка аргументів точно як введено.
 
-```md title=".opencode/commands/component.md"
+```md title=".openplan/commands/component.md"
 Create a typed React component named $ARGUMENTS.
 ```
 
@@ -109,7 +109,7 @@ Create a typed React component named $ARGUMENTS.
 
 Використовуйте `$1`, `$2` і більші числа для розібраних позиційних аргументів. Одинарні чи подвійні лапки групують слова й видаляються.
 
-```md title=".opencode/commands/check.md"
+```md title=".openplan/commands/check.md"
 Check $1. Focus on $2.
 ```
 
@@ -117,17 +117,17 @@ Check $1. Focus on $2.
 
 У заповнювач із найбільшим номером підставляються відповідний аргумент і все, що йде за ним. На місце відсутніх аргументів підставляються порожні рядки.
 
-```md title=".opencode/commands/compare.md"
+```md title=".openplan/commands/compare.md"
 Compare $1 with $2.
 ```
 
-Для `/compare api stable branch` OpenCode надсилає `Compare api with stable branch.`
+Для `/compare api stable branch` OpenPlan надсилає `Compare api with stable branch.`
 
 ## Запасний варіант
 
-Коли шаблон не має `$ARGUMENTS` чи позиційного заповнювача, OpenCode додає непорожні аргументи після порожнього рядка.
+Коли шаблон не має `$ARGUMENTS` чи позиційного заповнювача, OpenPlan додає непорожні аргументи після порожнього рядка.
 
-```md title=".opencode/commands/explain.md"
+```md title=".openplan/commands/explain.md"
 Explain this code clearly.
 ```
 
@@ -143,16 +143,16 @@ src/cache.ts
 
 Обгорніть команду оболонки в `!`, за яким ідуть зворотні лапки, щоб вставити її вивід перед надсиланням промпту.
 
-```md title=".opencode/commands/review-diff.md"
+```md title=".openplan/commands/review-diff.md"
 Review this diff:
 
 !`git diff --stat && git diff`
 ```
 
-OpenCode виконує кожен блок налаштованою оболонкою в активному розташуванні проєкту й вставляє його об'єднаний вивід.
+OpenPlan виконує кожен блок налаштованою оболонкою в активному розташуванні проєкту й вставляє його об'єднаний вивід.
 Заповнювачі аргументів розгортаються першими:
 
-```md title=".opencode/commands/history.md"
+```md title=".openplan/commands/history.md"
 Summarize these commits:
 
 !`git log --oneline -$1`
@@ -161,7 +161,7 @@ Summarize these commits:
 Для `/history 5` оболонка отримує `git log --oneline -5`. Не вставляйте недовірені аргументи всередину блоків оболонки.
 
 <Callout type="warning">
-  OpenCode виконує блоки оболонки під час підготовки команди, без перевірки дозволів на інструменти агента. Використовуйте лише команди з
+  OpenPlan виконує блоки оболонки під час підготовки команди, без перевірки дозволів на інструменти агента. Використовуйте лише команди з
   джерел, яким довіряєте.
 </Callout>
 
@@ -169,11 +169,11 @@ Summarize these commits:
 
 Збережені шаблони не розгортають `@path`; він лишається звичайним текстом промпту.
 
-```md title=".opencode/commands/readme.md"
+```md title=".openplan/commands/readme.md"
 Review @README.md.
 ```
 
-Щоб прикріпити файл, додайте його через поле введення під час виклику команди. OpenCode зберігає ці вкладення,
+Щоб прикріпити файл, додайте його через поле введення під час виклику команди. OpenPlan зберігає ці вкладення,
 коли надсилає промпт після підстановки.
 
 ## Виконання
@@ -181,7 +181,7 @@ Review @README.md.
 Команди підставляють аргументи й вивід блоків оболонки перед надсиланням промпту користувача, який зберігається в сесії.
 За замовчуванням команди виконуються в поточній сесії.
 
-```md title=".opencode/commands/plan.md"
+```md title=".openplan/commands/plan.md"
 ---
 agent: plan
 ---
@@ -199,7 +199,7 @@ Plan $ARGUMENTS.
 
 Наприклад, ця команда вибирає і свого агента, і явну модель:
 
-```md title=".opencode/commands/design.md"
+```md title=".openplan/commands/design.md"
 ---
 agent: plan
 model: openai/gpt-6.1-sol#high
@@ -212,7 +212,7 @@ Design $ARGUMENTS.
 
 Встановіть `subagent: true`, щоб запустити команду у фоновій дочірній сесії.
 
-```md title=".opencode/commands/audit.md"
+```md title=".openplan/commands/audit.md"
 ---
 description: Audit changes
 agent: general
@@ -222,7 +222,7 @@ subagent: true
 Audit $ARGUMENTS for bugs and missing tests.
 ```
 
-Батьківська сесія лишається доступною й зберігає свого агента та модель. OpenCode надсилає результат або збій дочірньої сесії
+Батьківська сесія лишається доступною й зберігає свого агента та модель. OpenPlan надсилає результат або збій дочірньої сесії
 назад батьківській, коли вона завершується.
 
 | Значення | Поведінка |
@@ -246,16 +246,16 @@ subtask: true
 Команди Markdown і JSON мають один спільний реєстр. Пізніші джерела замінюють раніші команди з тією самою назвою.
 
 ```text
-~/.config/opencode/commands/review.md   # Lower priority
-.opencode/commands/review.md           # Replaces the global command
+~/.config/openplan/commands/review.md   # Lower priority
+.openplan/commands/review.md           # Replaces the global command
 ```
 
 Джерела проєкту мають перевагу над глобальними, а ближчі джерела проєкту — над джерелами предків.
-Власне визначення також може замінити ранішу вбудовану команду. OpenCode автоматично перезавантажує файли команд і зміни
+Власне визначення також може замінити ранішу вбудовану команду. OpenPlan автоматично перезавантажує файли команд і зміни
 конфігурації.
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 Review only the staged changes: !`git diff --cached`
 ```
 
-Збереження цього файлу оновлює `/review` без перезапуску OpenCode.
+Збереження цього файлу оновлює `/review` без перезапуску OpenPlan.

@@ -6,7 +6,7 @@
 use rune::TextEdit;
 use rune::machine::{Attempt, Effects, Seq};
 
-pub use opencode_ui::compact_comment::{
+pub use openplan_ui::compact_comment::{
     Config, Field, FieldEffect, FieldEvent, FieldKey, MENTION_LIMIT, MENTION_TIMEOUT, Mention, Token, field_step,
     token,
 };

@@ -1,26 +1,26 @@
 ---
 title: "Yapılandırma"
-description: "OpenCode'u opencode.json veya opencode.jsonc içinde yapılandırın; yapılandırma dosyalarının nerede durduğunu, nasıl öncelik kazandığını ve değişkenlerin nasıl değiştirileceğini görün."
+description: "OpenPlan'u openplan.json veya openplan.jsonc içinde yapılandırın; yapılandırma dosyalarının nerede durduğunu, nasıl öncelik kazandığını ve değişkenlerin nasıl değiştirileceğini görün."
 ---
 
-OpenCode'u yapılandırmak için projenizde `opencode.jsonc` oluşturun. Düzenleyici doğrulaması için şemayı ekleyin, ardından yalnızca ihtiyaç duyduğunuz seçenekleri ayarlayın.
+OpenPlan'u yapılandırmak için projenizde `openplan.jsonc` oluşturun. Düzenleyici doğrulaması için şemayı ekleyin, ardından yalnızca ihtiyaç duyduğunuz seçenekleri ayarlayın.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "anthropic/claude-sonnet-5-5",
 }
 ```
 
-OpenCode'dan bu dosyayı sizin için güncellemesini de isteyebilirsiniz.
+OpenPlan'dan bu dosyayı sizin için güncellemesini de isteyebilirsiniz.
 
 ## Biçim
 
-OpenCode JSON ve JSONC destekler. Yorum veya sondaki virgül istediğinizde JSONC kullanın.
+OpenPlan JSON ve JSONC destekler. Yorum veya sondaki virgül istediğinizde JSONC kullanın.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   // Use this model by default.
   "model": "anthropic/claude-sonnet-5-5",
 }
@@ -32,27 +32,27 @@ Yönetilen, makine genelindeki ayarları sistem yapılandırma dizinine koyun:
 
 | Platform | Dizin                                   |
 | -------- | --------------------------------------- |
-| macOS    | `/Library/Application Support/opencode` |
-| Linux    | `/etc/opencode`                         |
-| Windows  | `%ProgramData%\opencode`                |
+| macOS    | `/Library/Application Support/openplan` |
+| Linux    | `/etc/openplan`                         |
+| Windows  | `%ProgramData%\openplan`                |
 
-Sistem dizini genel dizin gibi çalışır. `opencode.json(c)` yanında makinedeki her kullanıcı için `agents/`, `commands/`,
+Sistem dizini genel dizin gibi çalışır. `openplan.json(c)` yanında makinedeki her kullanıcı için `agents/`, `commands/`,
 `skills/` ve `plugins/` dizinlerini de yükler:
 
 ```text
-/etc/opencode/
-├── opencode.json
+/etc/openplan/
+├── openplan.json
 ├── agents/review.md
 ├── commands/release.md
 └── skills/deploy/SKILL.md
 ```
 
-macOS'ta OpenCode ayrıca MDM araçlarının `ai.opencode.managed` alanı için dağıttığı yönetilen tercihleri okur. Kullanıcıya
+macOS'ta OpenPlan ayrıca MDM araçlarının `ai.openplan.managed` alanı için dağıttığı yönetilen tercihleri okur. Kullanıcıya
 özgü bir profil makine genelindeki profilin yerini alır:
 
 ```text
-/Library/Managed Preferences/<user>/ai.opencode.managed.plist
-/Library/Managed Preferences/ai.opencode.managed.plist
+/Library/Managed Preferences/<user>/ai.openplan.managed.plist
+/Library/Managed Preferences/ai.openplan.managed.plist
 ```
 
 Yönetilen ayarlar en yüksek önceliğe sahiptir; bu nedenle kullanıcılar ve projeler onların belirlediği değerleri geçersiz
@@ -63,41 +63,41 @@ agent veya eklenti eklemesini engelleyemez; kısıtlamaları uygulamak için yö
 Her proje için kullanıcı ayarlarını genel yapılandırmaya koyun:
 
 ```text
-~/.config/opencode/opencode.json(c)
+~/.config/openplan/openplan.json(c)
 ```
 
 Proje ayarlarını şu dosyalardan birine koyun:
 
 ```text
-/home/user/projects/my-app/opencode.json(c)
-/home/user/projects/my-app/.opencode/opencode.json(c)
+/home/user/projects/my-app/openplan.json(c)
+/home/user/projects/my-app/.openplan/openplan.json(c)
 ```
 
-OpenCode geçerli dizinden dosya sistemi köküne kadar arar. Önce doğrudan `opencode.json(c)` dosyalarını en uzak dizinden en
-yakına doğru, ardından `.opencode` dizinlerindeki dosyaları aynı sırayla birleştirir. Bu, keşfedilen her `.opencode`
+OpenPlan geçerli dizinden dosya sistemi köküne kadar arar. Önce doğrudan `openplan.json(c)` dosyalarını en uzak dizinden en
+yakına doğru, ardından `.openplan` dizinlerindeki dosyaları aynı sırayla birleştirir. Bu, keşfedilen her `.openplan`
 yapılandırmasının doğrudan her yapılandırmanın önüne geçmesi anlamına gelir. Bu davranışa ihtiyacınız yoksa bir dizin
 ağacında tek bir biçim kullanın.
 
-Örneğin OpenCode'u `/home/user/projects/acme/packages/web` dizininden başlatın:
+Örneğin OpenPlan'u `/home/user/projects/acme/packages/web` dizininden başlatın:
 
 ```text
-/etc/opencode/opencode.json
-~/.config/opencode/opencode.json
+/etc/openplan/openplan.json
+~/.config/openplan/openplan.json
 
 /home/user/projects/acme/
-├── opencode.json
+├── openplan.json
 └── packages/
     └── web/
-        ├── opencode.json
+        ├── openplan.json
         └── src/
 ```
 
-OpenCode bu dosyaları en düşükten en yüksek önceliğe uygular:
+OpenPlan bu dosyaları en düşükten en yüksek önceliğe uygular:
 
-1. `~/.config/opencode/opencode.json`
-2. `/home/user/projects/acme/opencode.json`
-3. `/home/user/projects/acme/packages/web/opencode.json`
-4. `/etc/opencode/opencode.json`
+1. `~/.config/openplan/openplan.json`
+2. `/home/user/projects/acme/openplan.json`
+3. `/home/user/projects/acme/packages/web/openplan.json`
+4. `/etc/openplan/openplan.json`
 
 Paket yapılandırması depo yapılandırmasındaki eşleşen ayarları, depo yapılandırması da genel yapılandırmayı geçersiz kılar.
 Sistem yapılandırması hepsini geçersiz kılar. Çakışmayan ayarlar korunur. Genel ve proje dosyalarındaki
@@ -105,15 +105,15 @@ Sistem yapılandırması hepsini geçersiz kılar. Çakışmayan ayarlar korunur
 
 ## Şema
 
-Eksiksiz OpenCode yapılandırma şeması
-[opencode.ai/config.json](https://opencode.ai/config.json) adresinde bulunur.
+Eksiksiz OpenPlan yapılandırma şeması
+[openplan.ai/config.json](https://openplan.ai/config.json) adresinde bulunur.
 
 JSON Schema destekleyen düzenleyicilerde doğrulama ve otomatik tamamlamayı etkinleştirmek için yapılandırma dosyanıza
 `$schema` alanını ekleyin:
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json"
+  "$schema": "https://openplan.ai/config.json"
 }
 ```
 
@@ -171,7 +171,7 @@ başlatın. Proje düzeyindeki değerler yok sayılır.
 
 ### Kullanıcı adı
 
-Bir kullanıcı adı ayarlayın. OpenCode bu alanı kabul eder ancak konuşmalarda göstermez.
+Bir kullanıcı adı ayarlayın. OpenPlan bu alanı kabul eder ancak konuşmalarda göstermez.
 
 ```jsonc
 {
@@ -306,7 +306,7 @@ Bir araç sonucundan saklanan azami satır ve bayt sayısını ayarlayın.
 
 ### Arama
 
-OpenCode'un web'de nasıl arama yapacağını seçin. Kullanılabilir bir sağlayıcıyı otomatik seçmek için `"random"` kullanın.
+OpenPlan'un web'de nasıl arama yapacağını seçin. Kullanılabilir bir sağlayıcıyı otomatik seçmek için `"random"` kullanın.
 
 ```jsonc
 {
@@ -399,7 +399,7 @@ Bir sağlayıcının veya modelin `settings.cache.warming` ayarı bunu geçersiz
 
 ### Skill'ler
 
-OpenCode'un agent skill'leri için araması gereken dizinleri veya URL'leri ekleyin.
+OpenPlan'un agent skill'leri için araması gereken dizinleri veya URL'leri ekleyin.
 
 ```jsonc
 {
@@ -407,7 +407,7 @@ OpenCode'un agent skill'leri için araması gereken dizinleri veya URL'leri ekle
 }
 ```
 
-Skill yapısı ve `.opencode/skills/` altındaki otomatik keşif için [skill'ler rehberine](/skills) bakın.
+Skill yapısı ve `.openplan/skills/` altındaki otomatik keşif için [skill'ler rehberine](/skills) bakın.
 
 ### Komutlar
 
@@ -428,7 +428,7 @@ Argümanlar, modeller, agent'lar ve dosya tabanlı komutlar için [komutlar rehb
 
 ### Talimatlar
 
-Ek talimat dosyaları, glob'lar veya HTTP(S) URL'leri bildirin. OpenCode bunları keşfedilen `AGENTS.md` dosyalarının yanında
+Ek talimat dosyaları, glob'lar veya HTTP(S) URL'leri bildirin. OpenPlan bunları keşfedilen `AGENTS.md` dosyalarının yanında
 yükler.
 
 ```jsonc
@@ -462,7 +462,7 @@ Kısa yazım, görünürlük ve yol çözümleme için [referanslar rehberine](/
 
 ### Worktree'ler
 
-Yeni yerel worktree'ler için üst dizini ayarlayın. OpenCode istenen veya oluşturulan worktree adını sonuna ekler.
+Yeni yerel worktree'ler için üst dizini ayarlayın. OpenPlan istenen veya oluşturulan worktree adını sonuna ekler.
 
 ```jsonc
 {
@@ -501,7 +501,7 @@ kullanın.
 ```jsonc
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugins/local",
       "options": {
@@ -550,10 +550,10 @@ Yapılandırmada ortam değişkenlerinin değerlerini ve dosya içeriklerini yer
 
 Bir ortam değişkeninin değerini yapılandırmaya yerleştirmek için `{env:VARIABLE_NAME}` kullanın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "model": "{env:OPENCODE_MODEL}",
+  "$schema": "https://openplan.ai/config.json",
+  "model": "{env:OPENPLAN_MODEL}",
   "providers": {
     "anthropic": {
       "settings": {
@@ -570,9 +570,9 @@ Ortam değişkeni ayarlanmamışsa boş bir dizeyle değiştirilir.
 
 Bir dosyanın içeriğini yapılandırmaya yerleştirmek için `{file:path/to/file}` kullanın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": {
@@ -604,9 +604,9 @@ Bunlar şunlar için kullanışlıdır:
 
 Tüm deneysel ayarlar `experimental` anahtarı altında bulunur:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "todo": true,
     "subagent_depth": 2,
@@ -629,7 +629,7 @@ bir subagent kendi subagent'larını başlatabilir, ancak onlar başka subagent 
 ### Görsel oluşturma
 
 `image_generate`, [`generate_image`](/tools#image-generate) aracı için varsayılan modeli `providerID/modelID` olarak,
-isteğe bağlı `#variant` ile belirler. O model kullanılamadığında veya bir isteği karşılayamadığında OpenCode otomatik olarak
+isteğe bağlı `#variant` ile belirler. O model kullanılamadığında veya bir isteği karşılayamadığında OpenPlan otomatik olarak
 başka bir görsel modeli seçer.
 
 ```jsonc
@@ -644,7 +644,7 @@ başka bir görsel modeli seçer.
 
 ### Location boşta kalma zaman aşımı
 
-`location_idle_timeout`, bir proje konumunun oturum etkinliği olmadan ne kadar süre geçebileceğini ve ardından OpenCode'un
+`location_idle_timeout`, bir proje konumunun oturum etkinliği olmadan ne kadar süre geçebileceğini ve ardından OpenPlan'un
 hizmetlerini boşaltacağını denetler. `"2 hours"` gibi bir süre alır ve varsayılan `"60 minutes"`dır. Çalışan oturumlar ve
 arka plan işleri bir konumu yüklü tutar. Boştaki konumları asla boşaltmamak için `false` yapın. Proje yapılandırması genel
 değeri geçersiz kılabilir.

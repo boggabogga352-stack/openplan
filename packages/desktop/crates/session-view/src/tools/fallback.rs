@@ -68,8 +68,8 @@ pub(super) fn view<S: TimelineHost>(
         }
         ScriptFileFallback::Text(content) => {
             if content.is_empty() {
-                let open = can_open.then(|| open_button::<S>(p, "open-file", opencode_i18n::t!("rune.file.open"), session, path));
-                return round_bottom(status_strip(p, "fallback-empty", opencode_i18n::t!("rune.diff.empty"), open));
+                let open = can_open.then(|| open_button::<S>(p, "open-file", openplan_i18n::t!("rune.file.open"), session, path));
+                return round_bottom(status_strip(p, "fallback-empty", openplan_i18n::t!("rune.diff.empty"), open));
             }
             let (shown, truncated) = slice_inline_preview(content);
             let mut h = FxHasher::default();
@@ -84,20 +84,20 @@ pub(super) fn view<S: TimelineHost>(
             let mut out = col().key("fallback-text").w_full();
             if kind == Kind::Update {
                 let open = (!truncated && can_open)
-                    .then(|| open_button::<S>(p, "open-file", opencode_i18n::t!("rune.file.open"), session, path));
+                    .then(|| open_button::<S>(p, "open-file", openplan_i18n::t!("rune.file.open"), session, path));
                 out = out.child(bar_strip(
                     p,
                     "fallback-note",
                     [0.0, 0.0, 1.0, 0.0],
-                    opencode_i18n::t!("rune.file.patchOmitted"),
+                    openplan_i18n::t!("rune.file.patchOmitted"),
                     open,
                 ));
             }
             out = out.child(diff_el);
             if truncated {
                 let open = can_open
-                    .then(|| open_button::<S>(p, "open-full", opencode_i18n::t!("rune.file.openFull"), session, path));
-                let note = opencode_i18n::t!(
+                    .then(|| open_button::<S>(p, "open-full", openplan_i18n::t!("rune.file.openFull"), session, path));
+                let note = openplan_i18n::t!(
                     "rune.file.truncated",
                     shown = format_bytes(shown.len()),
                     total = format_bytes(content.len()),
@@ -107,44 +107,44 @@ pub(super) fn view<S: TimelineHost>(
             out
         }
         ScriptFileFallback::Loading => {
-            round_bottom(status_strip(p, "fallback-loading", opencode_i18n::t!("rune.file.loading"), None))
+            round_bottom(status_strip(p, "fallback-loading", openplan_i18n::t!("rune.file.loading"), None))
         }
         ScriptFileFallback::Unloaded => {
-            let load = load_button::<S>(p, "load-file", opencode_i18n::t!("rune.file.load"), session, path);
-            round_bottom(status_strip(p, "fallback-unloaded", opencode_i18n::t!("rune.file.notLoaded"), Some(load)))
+            let load = load_button::<S>(p, "load-file", openplan_i18n::t!("rune.file.load"), session, path);
+            round_bottom(status_strip(p, "fallback-unloaded", openplan_i18n::t!("rune.file.notLoaded"), Some(load)))
         }
         ScriptFileFallback::Binary(size) => {
-            let open = can_open.then(|| open_button::<S>(p, "open-file", opencode_i18n::t!("rune.file.open"), session, path));
+            let open = can_open.then(|| open_button::<S>(p, "open-file", openplan_i18n::t!("rune.file.open"), session, path));
             round_bottom(status_strip(
                 p,
                 "fallback-binary",
-                opencode_i18n::t!("rune.file.binary", size = size),
+                openplan_i18n::t!("rune.file.binary", size = size),
                 open,
             ))
         }
         ScriptFileFallback::Image => {
-            let open = can_open.then(|| open_button::<S>(p, "open-file", opencode_i18n::t!("rune.file.open"), session, path));
-            round_bottom(status_strip(p, "fallback-image", opencode_i18n::t!("rune.file.image"), open))
+            let open = can_open.then(|| open_button::<S>(p, "open-file", openplan_i18n::t!("rune.file.open"), session, path));
+            round_bottom(status_strip(p, "fallback-image", openplan_i18n::t!("rune.file.image"), open))
         }
         ScriptFileFallback::Pdf => {
-            let open = can_open.then(|| open_button::<S>(p, "open-file", opencode_i18n::t!("rune.file.open"), session, path));
-            round_bottom(status_strip(p, "fallback-pdf", opencode_i18n::t!("rune.file.pdf"), open))
+            let open = can_open.then(|| open_button::<S>(p, "open-file", openplan_i18n::t!("rune.file.open"), session, path));
+            round_bottom(status_strip(p, "fallback-pdf", openplan_i18n::t!("rune.file.pdf"), open))
         }
         ScriptFileFallback::Missing => {
-            let retry = load_button::<S>(p, "retry-file", opencode_i18n::t!("rune.send.retry"), session, path);
+            let retry = load_button::<S>(p, "retry-file", openplan_i18n::t!("rune.send.retry"), session, path);
             round_bottom(status_strip(
                 p,
                 "fallback-missing",
-                opencode_i18n::t!("rune.files.link.notFound"),
+                openplan_i18n::t!("rune.files.link.notFound"),
                 Some(retry),
             ))
         }
         ScriptFileFallback::Failed => {
-            let retry = load_button::<S>(p, "retry-file", opencode_i18n::t!("rune.send.retry"), session, path);
+            let retry = load_button::<S>(p, "retry-file", openplan_i18n::t!("rune.send.retry"), session, path);
             round_bottom(status_strip(
                 p,
                 "fallback-failed",
-                opencode_i18n::t!("rune.file.readFailed", path = super::file_name(path)),
+                openplan_i18n::t!("rune.file.readFailed", path = super::file_name(path)),
                 Some(retry),
             ))
         }

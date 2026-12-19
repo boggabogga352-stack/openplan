@@ -11,10 +11,10 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use opencode_feature_settings::Settings;
-use opencode_feature_settings::preferences::{PreferenceRow, SwitchWrite};
-use opencode_kit::model::Transcript;
-use opencode_ui::popup::Menu;
+use openplan_feature_settings::Settings;
+use openplan_feature_settings::preferences::{PreferenceRow, SwitchWrite};
+use openplan_kit::model::Transcript;
+use openplan_ui::popup::Menu;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::Waker;
 use rune::{Direction, Tx};

@@ -10,8 +10,8 @@
 //!   replayed an existing draft journal and restored open tabs.
 //! - Once dismissed (`×`, `Escape`, or `Open anyway`), stays `State::Dismissed`.
 
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
+use openplan_i18n::t;
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::App;
@@ -87,7 +87,7 @@ fn set(state: &mut State, next: State, effect: Option<Effect>) -> Option<Effect>
     effect
 }
 
-pub(crate) static CRASH_NOTICE: opencode_kernel::Slot<State> = opencode_kernel::Slot::new();
+pub(crate) static CRASH_NOTICE: openplan_kernel::Slot<State> = openplan_kernel::Slot::new();
 
 pub fn note_skipped(state: &mut State, server: ServerKey, id: String, title: String) {
     let _ = step(state, Event::SkippedOnRestore(SkippedSession { server, id, title }));
@@ -151,7 +151,7 @@ pub fn poll(s: &mut App) -> bool {
 }
 
 fn lookup_session_title(s: &App, server: &ServerKey, id: &str) -> Option<String> {
-    let find_title = |sessions: &[opencode_kit::model::SessionInfo]| {
+    let find_title = |sessions: &[openplan_kit::model::SessionInfo]| {
         sessions
             .iter()
             .find(|x| x.id == id && !x.title.trim().is_empty())

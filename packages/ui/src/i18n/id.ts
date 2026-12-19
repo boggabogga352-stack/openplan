@@ -76,7 +76,7 @@ export const dict = {
 
   "dialog.usageExceeded.freeTier.title": "Batas gratis tercapai",
   "dialog.usageExceeded.freeTier.description":
-    "Berlangganan OpenCode Go seharga $10/bulan untuk akses andal ke model sumber terbuka terbaik.",
+    "Berlangganan OpenPlan Go seharga $10/bulan untuk akses andal ke model sumber terbuka terbaik.",
   "dialog.usageExceeded.freeTier.actionLabel": "Berlangganan",
 
   "ui.sessionTurn.status.delegating": "Mendelegasikan pekerjaan",
@@ -290,9 +290,9 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Anggaran model tercapai · model ini dijeda hingga diatur ulang",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Gunakan model gratis",
   "ui.sessionTurn.budgetLimit.switchModel": "Ganti model",
-  "ui.sessionTurn.goLimit.title": "Anda telah mencapai batas penggunaan OpenCode Go.",
+  "ui.sessionTurn.goLimit.title": "Anda telah mencapai batas penggunaan OpenPlan Go.",
   "ui.sessionTurn.goLimit.lineReset":
-    "Anda telah mencapai batas penggunaan OpenCode Go. Batas diatur ulang pada {{time}}.",
+    "Anda telah mencapai batas penggunaan OpenPlan Go. Batas diatur ulang pada {{time}}.",
   "ui.sessionTurn.goLimit.titleWindow": "Anda telah mencapai batas penggunaan {{product}} ({{window}}).",
   "ui.sessionTurn.goLimit.lineWindowReset": "Anda telah mencapai batas penggunaan {{product}} ({{window}}). Batas diatur ulang pada {{time}}.",
   "ui.sessionTurn.goLimit.window.fiveHour": "5 jam",
@@ -309,7 +309,7 @@ export const dict = {
   "ui.sessionTurn.goAccess.paused": "{{product}} dijeda hingga {{date}}.",
   "ui.sessionTurn.goAccess.pausedUndated": "{{product}} dijeda.",
   "ui.sessionTurn.goAction.addBalance": "Tambah saldo",
-  "ui.sessionTurn.goBalance.goTitle": "Batas OpenCode Go sudah habis.",
+  "ui.sessionTurn.goBalance.goTitle": "Batas OpenPlan Go sudah habis.",
   "ui.sessionTurn.goBalance.empty": "Saldo Anda sudah habis.",
   "ui.sessionTurn.goBalance.title": "Saldo Anda kosong.",
   "ui.sessionTurn.goBalance.ownerOrAdmin": "Pemilik atau admin dapat menambahkan saldo.",

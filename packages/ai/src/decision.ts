@@ -1,4 +1,4 @@
-import type { MediaInput } from "@opencode/schema/model-compatibility"
+import type { MediaInput } from "@openplan/schema/model-compatibility"
 import { Effect, Schema } from "effect"
 import { AIService } from "./ai-service.js"
 import { Media } from "./media.js"

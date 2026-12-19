@@ -26,7 +26,7 @@
   "memory.env": "ENV",
   "memory.label": "MEMLOG",
   "memory.tip": "मेमोरी डायग्नोस्टिक्स: हर 30 सेकंड में ऐप की मेमोरी को डेस्कटॉप लॉग में दर्ज करें। बंद करने तक पुनः आरंभ के बाद भी चालू रहता है; चलते समय बार खुला रहता है।",
-  "memory.tipEnv": "इस लॉन्च के लिए मेमोरी डायग्नोस्टिक्स चालू हैं: OPENCODE_DESKTOP_MEMORY_LOG सेट है।",
+  "memory.tipEnv": "इस लॉन्च के लिए मेमोरी डायग्नोस्टिक्स चालू हैं: OPENPLAN_DESKTOP_MEMORY_LOG सेट है।",
   "motion.close": "Knobs बंद करें",
   "motion.enabled": "सक्षम",
   "motion.focus": "फ़ोकस",

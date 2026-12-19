@@ -1,15 +1,15 @@
-//! Desktop adapter over `opencode_runtime::machines::memory_reclaim::sweep`.
+//! Desktop adapter over `openplan_runtime::machines::memory_reclaim::sweep`.
 
-use opencode_runtime::machines::memory_reclaim::sweep as runtime;
-pub(crate) use opencode_runtime::machines::memory_reclaim::sweep::MemorySweep;
-pub(super) use opencode_runtime::machines::memory_reclaim::sweep::{
+use openplan_runtime::machines::memory_reclaim::sweep as runtime;
+pub(crate) use openplan_runtime::machines::memory_reclaim::sweep::MemorySweep;
+pub(super) use openplan_runtime::machines::memory_reclaim::sweep::{
     InputActivity, InputEvent, SweepEvent,
 };
 #[cfg(all(
     not(target_arch = "wasm32"),
     not(any(target_os = "windows", target_os = "macos"))
 ))]
-pub(super) use opencode_runtime::machines::memory_reclaim::sweep::{SweepEffect, step_sweep};
+pub(super) use openplan_runtime::machines::memory_reclaim::sweep::{SweepEffect, step_sweep};
 
 /// Window after an `input_waiting` poll during which `InputActivity` retains its timestamp.
 /// Windows keeps `2.0 s` so active `SegmentHeap` compaction can enforce `>= 2.0 s` input

@@ -1,15 +1,15 @@
 //! Recall of a prompt refused by a usage or Go limit (`session.step.failed`);
-//! `region.tsx:258-290`, `opencode#68522`, `#69590`, `#69823`. Puts the failed turn's user
+//! `region.tsx:258-290`, `openplan#68522`, `#69590`, `#69823`. Puts the failed turn's user
 //! prompt back in the composer without rewinding the session, provided the user has not started
 //! typing something else.
 
-use opencode_kit::model::{Message, NoticeKind};
+use openplan_kit::model::{Message, NoticeKind};
 use serde_json::Value;
 
 use super::{RewindHost, draft_from_message};
 
 /// Window in which a refused step loaded from history is still fresh enough to restore its prompt
-/// (`recentFailure` in `packages/app/src/session/composer/go-limit-tray.tsx:87-99`, `opencode#69590`).
+/// (`recentFailure` in `packages/app/src/session/composer/go-limit-tray.tsx:87-99`, `openplan#69590`).
 const RECENT_FAILURE_MS: i64 = 60_000;
 
 fn recall_step_failure(host: &mut dyn RewindHost, session: &str, ty: &str, assistant_id: &str, created_ms: i64) -> bool {
@@ -80,7 +80,7 @@ fn recall_step_failure(host: &mut dyn RewindHost, session: &str, ty: &str, assis
 
 /// When `session.step.failed` reports a free allowance, Go usage limit, Go standing, or Go-active
 /// free-limit refusal (`provider.free-limit`, `provider.go-limit`, `provider.go-access`,
-/// `provider.go-active`; `region.tsx:258-290`, `opencode#68522`, `#69590`, `#69823`), puts the
+/// `provider.go-active`; `region.tsx:258-290`, `openplan#68522`, `#69590`, `#69823`), puts the
 /// failed turn's user prompt back in the composer without
 /// rewinding the session, provided the user has not started typing something else.
 pub fn recall_on_limit(host: &mut dyn RewindHost, session: &str, data: &Value) -> bool {
@@ -96,7 +96,7 @@ pub fn recall_on_limit(host: &mut dyn RewindHost, session: &str, data: &Value) -
 
 /// Recalls the failed turn's user prompt from `session`'s history while its refusal is fresh
 /// (`<= 60 s`), for a new session whose first prompt was refused before the session view
-/// listened for it (`region.tsx:294-300`, `opencode#69590`).
+/// listened for it (`region.tsx:294-300`, `openplan#69590`).
 pub fn recall_recent_limit(host: &mut dyn RewindHost, session: &str) -> bool {
     let now_ms = host.now_ms();
     let recent = host.transcript(session).and_then(|t| {

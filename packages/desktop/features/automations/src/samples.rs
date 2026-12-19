@@ -1,7 +1,7 @@
 //! Rows for the long-prompt scenes (`--scene automations-long-prompt`): a prompt of many paragraphs, crons
 //! past the single-time shapes, a delivery line with logs, and a server with no name.
 
-use opencode_kit::model::{
+use openplan_kit::model::{
     AutomationAction, AutomationInfo, AutomationOutcome, AutomationStatus, AutomationTarget,
     AutomationTime, AutomationTrigger,
 };

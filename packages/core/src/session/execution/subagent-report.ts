@@ -1,6 +1,6 @@
 export * as SubagentReport from "./subagent-report.js"
 
-import { Automation } from "@opencode/schema/automation"
+import { Automation } from "@openplan/schema/automation"
 import { CodeModeAgents } from "../../codemode/agents.js"
 import { Cause, Effect, Result } from "effect"
 import { Flag } from "../../flag.js"

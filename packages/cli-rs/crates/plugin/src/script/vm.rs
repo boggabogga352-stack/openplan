@@ -1,12 +1,12 @@
 //! One confined psychoscript activation on the UI thread, driven as one never-returning run by an inbox pump.
 //!
-//! A plugin's ES modules (`opencode:entry`, `opencode:plugin`, and the plugin's files) are lowered and compiled once by
+//! A plugin's ES modules (`openplan:entry`, `openplan:plugin`, and the plugin's files) are lowered and compiled once by
 //! psychoscript-std's module system off the UI thread into a shared [`Compiled`] program. Each [`Activation`] starts
 //! one `'static` run with `Runtime::offload(false)` so every compute stretch runs directly on the UI thread under
 //! `Clock::ThreadCpu` and a reachable-heap cap.
 //!
 //! The host functions are made once per build and reach the activation that runs them through [`RUNNING`]. Each run
-//! gets them as the global `__opencode_host`, which `opencode:plugin` takes and seals (`seal`) before any module of the
+//! gets them as the global `__openplan_host`, which `openplan:plugin` takes and seals (`seal`) before any module of the
 //! plugin runs, so the plugin reaches them only through the prelude. Each one but `next`, which only the prelude holds,
 //! is direct: it reads the program's arguments in place and copies them within the crossing bounds
 //! ([`value::Crossing`]), so a shared DAG or a sparse array is refused before the host builds it.
@@ -60,7 +60,7 @@ pub(crate) fn measuring_idle_heap<R>(start: impl FnOnce() -> R) -> R {
 }
 
 const OUTPUT: usize = 64 << 10;
-// The 1 MiB sources cap plus headroom for the synthetic `opencode:entry`.
+// The 1 MiB sources cap plus headroom for the synthetic `openplan:entry`.
 const MAX_SOURCE_BYTES: usize = crate::source::SOURCES as usize + 4096;
 // Slightly above `value::MAX_DEPTH` so the pump's call envelope fits alongside a 128-level value.
 pub(super) const VALUE_DEPTH: usize = value::MAX_DEPTH + 2;
@@ -69,10 +69,10 @@ pub(super) const VALUE_STRING_BYTES: usize = MEMORY;
 // Slack so `done(token, value)` does not eat into the contract value's parts budget.
 pub(super) const VALUE_NODES_SLACK: usize = 16;
 
-const ENTRY_MODULE: &str = "opencode:entry";
-const PLUGIN_MODULE: &str = "opencode:plugin";
+const ENTRY_MODULE: &str = "openplan:entry";
+const PLUGIN_MODULE: &str = "openplan:plugin";
 /// The run's global the prelude takes the host functions from.
-const HOST_GLOBAL: &str = "__opencode_host";
+const HOST_GLOBAL: &str = "__openplan_host";
 /// psychoscript-std's module host global, which `seal` keeps only `lookup` and `eval` of.
 const MODULE_HOST_GLOBAL: &str = "__ps_mod_host";
 
@@ -151,7 +151,7 @@ impl Compiled {
     }
 }
 
-/// Answers a plugin's imports while it is built: its own `.js` files by their path, and `opencode:plugin`.
+/// Answers a plugin's imports while it is built: its own `.js` files by their path, and `openplan:plugin`.
 struct PluginLoader {
     open: Mutex<Option<Open>>,
     modules: Arc<Mutex<Vec<CompiledModule>>>,
@@ -180,7 +180,7 @@ impl ModuleLoader for PluginLoader {
             .and_then(|rest| join(from, rest));
         let found = path.and_then(|path| open.files.iter().find(|(file, _)| *file == path));
         let Some((id, code)) = found else {
-            return Err(format!("{specifier} is not one of the plugin's .js files or opencode:plugin"));
+            return Err(format!("{specifier} is not one of the plugin's .js files or openplan:plugin"));
         };
         Ok(Some(LoadedModule::Source { id: id.clone(), code: code.clone(), typescript: false }))
     }
@@ -234,7 +234,7 @@ fn screened(path: &str, code: &str) -> Result<String, String> {
     Ok(asi::guard(code, &parsed.program).into_owned())
 }
 
-/// The entry program: it imports `opencode:plugin` first, so the prelude takes the host functions before any module of
+/// The entry program: it imports `openplan:plugin` first, so the prelude takes the host functions before any module of
 /// the plugin runs, then runs the plugin from `entry`.
 fn entry_source(entry: &str) -> String {
     let specifier = serde_json::to_string(&format!("./{entry}")).unwrap_or_else(|_| format!("{entry:?}"));
@@ -670,10 +670,10 @@ fn parse_stack_frames(stack: &str) -> Vec<(String, String)> {
     out
 }
 
-/// Whether `loc` is in the host's code: `opencode:*`, psychoscript-std's module runtime, or the entry program, which
+/// Whether `loc` is in the host's code: `openplan:*`, psychoscript-std's module runtime, or the entry program, which
 /// alone has no name.
 fn is_host_location(loc: &str) -> bool {
-    loc.starts_with("opencode:") || loc.starts_with("std:") || !loc.contains(".js:")
+    loc.starts_with("openplan:") || loc.starts_with("std:") || !loc.contains(".js:")
 }
 
 fn strip_location_suffix(msg: &str, location: Option<(u32, u32)>) -> &str {

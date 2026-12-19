@@ -1,4 +1,4 @@
-import { Workspace } from "@opencode/schema/workspace"
+import { Workspace } from "@openplan/schema/workspace"
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 export const WorkspaceTable = sqliteTable("workspace", {

@@ -1,6 +1,6 @@
 //! Writing to stdout, and how errors end the process.
 
-use opencode_util::error;
+use openplan_util::error;
 use std::io::{ErrorKind, Write};
 
 /// Writes to stdout. A downstream reader closing its pipe is a successful exit.
@@ -30,12 +30,12 @@ pub fn fail(error: error::Error) -> u8 {
     if let Some(exit) = error.downcast_ref::<Exit>() {
         return exit.0;
     }
-    let tag = match error.downcast_ref::<opencode_local::service_config::Error>() {
-        Some(opencode_local::service_config::Error::InvalidConfig { .. }) => {
-            opencode_local::service_config::INVALID_ERROR_TAG
+    let tag = match error.downcast_ref::<openplan_local::service_config::Error>() {
+        Some(openplan_local::service_config::Error::InvalidConfig { .. }) => {
+            openplan_local::service_config::INVALID_ERROR_TAG
         }
-        _ => error.downcast_ref::<opencode_service::connect::Error>().and_then(|error| error.tag).unwrap_or("Error"),
+        _ => error.downcast_ref::<openplan_service::connect::Error>().and_then(|error| error.tag).unwrap_or("Error"),
     };
-    eprintln!("{tag}: {}", opencode_tui_ui::terminal_text(&format!("{error:#}")));
+    eprintln!("{tag}: {}", openplan_tui_ui::terminal_text(&format!("{error:#}")));
     1
 }

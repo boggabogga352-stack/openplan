@@ -10,9 +10,9 @@ use std::ops::Deref;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use opencode_code_view::DiffDocState;
-use opencode_code_view::data::review::ReviewFileMeta;
-use opencode_code_view::prepared::drop_off_ui;
+use openplan_code_view::DiffDocState;
+use openplan_code_view::data::review::ReviewFileMeta;
+use openplan_code_view::prepared::drop_off_ui;
 use rune_kit::{FileNode, TreeModel};
 
 use crate::{

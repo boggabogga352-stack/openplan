@@ -85,11 +85,11 @@ export const renderReadme = (readme: string, map = snippets()) => {
 
 const entryPoints = {
   "@opencode/ai": "../src/index.ts",
-  "@opencode/ai/effect": "../src/effect.ts",
-  "@opencode/ai/testing": "../src/testing.ts",
-  "@opencode/ai/apis": "../src/apis.ts",
-  "@opencode/ai/experimental": "../src/experimental.ts",
-  "@opencode/ai/providers": "../src/providers.ts",
+  "@openplan/ai/effect": "../src/effect.ts",
+  "@openplan/ai/testing": "../src/testing.ts",
+  "@openplan/ai/apis": "../src/apis.ts",
+  "@openplan/ai/experimental": "../src/experimental.ts",
+  "@openplan/ai/providers": "../src/providers.ts",
 } as const
 type Entry = keyof typeof entryPoints
 
@@ -104,8 +104,8 @@ export interface AuditRow {
 /**
  * Every runtime export of the public entry points and every method of each `ai`, with the examples that use it. An
  * export counts as used when an example imports it, or reads it off a namespace it imported from the same entry
- * (`TestLLM.text` from `@opencode/ai/testing`); a method when an example that imports from that entry calls
- * `ai.<method>`. Type-only exports have no runtime value to list. `@opencode/ai/internal` and the per-provider paths
+ * (`TestLLM.text` from `@openplan/ai/testing`); a method when an example that imports from that entry calls
+ * `ai.<method>`. Type-only exports have no runtime value to list. `@openplan/ai/internal` and the per-provider paths
  * aren't listed.
  */
 export const audit = (): ReadonlyArray<AuditRow> => {
@@ -135,7 +135,7 @@ export const audit = (): ReadonlyArray<AuditRow> => {
       .map(({ file }) => file)
   const names = (entry: Entry) => [
     ...Object.keys(modules[entry]),
-    ...(entry === "@opencode/ai" || entry === "@opencode/ai/effect"
+    ...(entry === "@openplan/ai" || entry === "@openplan/ai/effect"
       ? Object.entries(modules[entry].ai as Record<string, unknown>).flatMap(([key, value]) =>
           typeof value === "object" && value !== null
             ? Object.keys(value).map((member) => `ai.${key}.${member}`)

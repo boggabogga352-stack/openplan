@@ -1,4 +1,4 @@
-import { isFileNotFoundError, mediaHashFromUri, type LocationRef } from "@opencode/client"
+import { isFileNotFoundError, mediaHashFromUri, type LocationRef } from "@openplan/client"
 import { mkdir, readdir, rename, rm, stat, utimes } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"

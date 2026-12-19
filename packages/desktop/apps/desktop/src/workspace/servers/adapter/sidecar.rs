@@ -4,10 +4,10 @@
 
 use std::cell::RefCell;
 
-use opencode_kit::client::Server as ClientServer;
-use opencode_kit::servers::ServerKey;
-use opencode_servers::ServerConn;
-use opencode_servers::health::ProbeResult;
+use openplan_kit::client::Server as ClientServer;
+use openplan_kit::servers::ServerKey;
+use openplan_servers::ServerConn;
+use openplan_servers::health::ProbeResult;
 use rune::{LiveRegion, Tx};
 
 use super::super::host::NativeProbeOutcome;
@@ -19,7 +19,7 @@ use super::super::{has_local_server_slot, health, local_server_disabled};
 use crate::App;
 use crate::status_toast::{self, DesktopToastAction, Entry, ToastButton, ToastHost};
 
-fn server_from_local(svc: opencode_kit::local_service::LocalService) -> ClientServer {
+fn server_from_local(svc: openplan_kit::local_service::LocalService) -> ClientServer {
     let srv = ClientServer::anonymous(&svc.base);
     match svc.password.as_deref() {
         Some(pw) => srv.with_password(pw),
@@ -35,7 +35,7 @@ fn managed_sidecar_candidate(sidecar_gen: u64, skip_unreachable: bool) -> Option
         return (!skip_unreachable || published.reachable()).then_some(published);
     }
     let file = sidecar::registration_file_cached()?;
-    opencode_kit::local_service::read_local_service_from(&[file])
+    openplan_kit::local_service::read_local_service_from(&[file])
         .map(server_from_local)
         .filter(|c| !skip_unreachable || c.reachable())
         .filter(sidecar::head_start_matches)
@@ -57,7 +57,7 @@ pub(super) fn probe_native(
             .map_or_else(|| (server, false), |c| (c, true))
     } else if discover_sidecar {
         (
-            opencode_kit::local_service::discover_local_server(&server),
+            openplan_kit::local_service::discover_local_server(&server),
             true,
         )
     } else {
@@ -73,7 +73,7 @@ pub(super) fn probe_native(
         && (!accepted || matches!(result, ProbeResult::Unreachable | ProbeResult::Unauthorized))
         && !sidecar::is_starting()
     {
-        let (fallback, up) = opencode_kit::local_service::discover_local_reach(&server, None);
+        let (fallback, up) = openplan_kit::local_service::discover_local_reach(&server, None);
         if up != Some(false)
             && (!accepted
                 || fallback.base != server.base
@@ -133,14 +133,14 @@ pub(crate) fn init_sidecar() {
 fn toast_entry(toast: NoticeToast) -> Entry {
     let restart_button = || {
         ToastButton::primary(
-            opencode_i18n::t!("rune.sidecar.versionMismatch.restart"),
+            openplan_i18n::t!("rune.sidecar.versionMismatch.restart"),
             DesktopToastAction::RestartLocalServer,
         )
         .with_key("toast-restart-local-server")
     };
     match toast.kind {
         NoticeToastKind::Mismatch | NoticeToastKind::Failed => Entry {
-            icon: Some(&rune_theme_opencode::icons::CIRCLE_EXCLAMATION),
+            icon: Some(&rune_theme_openplan::icons::CIRCLE_EXCLAMATION),
             buttons: vec![restart_button()],
             ..Entry::new(toast.title, Some(toast.description), true)
         },
@@ -149,7 +149,7 @@ fn toast_entry(toast: NoticeToast) -> Entry {
             ..Entry::new(toast.title, Some(toast.description), true)
         },
         NoticeToastKind::Restarted => Entry {
-            icon: Some(&rune_theme_opencode::icons::CIRCLE_CHECK),
+            icon: Some(&rune_theme_openplan::icons::CIRCLE_CHECK),
             ..Entry::new(toast.title, Some(toast.description), false)
         },
     }

@@ -16,7 +16,7 @@ import {
 } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/process"
 import { TestClock } from "effect/testing"
-import { CrossSpawnSpawner } from "@opencode/util/cross-spawn-spawner"
+import { CrossSpawnSpawner } from "@openplan/util/cross-spawn-spawner"
 import { Environment } from "../src/environment/index"
 import { Frames } from "../src/machine/frames"
 import { Machine } from "../src/machine/index"
@@ -595,7 +595,7 @@ describe("machine driver", () => {
         }),
       )
       expect(unsupported.message).toContain(
-        "gpu's worker does not support output-file; update opencode-worker on that machine",
+        "gpu's worker does not support output-file; update openplan-worker on that machine",
       )
       expect(legacy.received).toEqual([])
       expect(legacy.runs).toEqual([])

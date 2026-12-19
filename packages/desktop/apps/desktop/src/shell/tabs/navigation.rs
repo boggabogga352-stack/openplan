@@ -1,6 +1,6 @@
 //! Session navigation resolves every repeat, but opens only its final target per input batch.
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
+use openplan_kernel::{Feature, KernelBuilder, Slot};
 use rune::{KeyEvent, Tracked, Tx};
 use rustc_hash::FxHashSet;
 
@@ -116,7 +116,7 @@ impl App {
     /// Resolves a navigation UID (`Tab::uid` / `session_uid`) back to its `(server, session_id)`
     /// across open tabs, visible pins, New navigation's collected sessions, active-server sessions,
     /// and parked-server sessions/archives (including non-sidecar `~hash` UIDs).
-    fn resolve_session_uid(&self, uid: &str) -> Option<(opencode_kit::servers::ServerKey, String)> {
+    fn resolve_session_uid(&self, uid: &str) -> Option<(openplan_kit::servers::ServerKey, String)> {
         if let Some(t) = self.tab_by_uid(uid)
             && !t.is_draft()
         {

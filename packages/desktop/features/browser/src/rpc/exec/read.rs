@@ -4,7 +4,7 @@
 use std::time::Duration;
 
 use browser_pane::policy::{extension_origin, extension_page_refusal, matches_url};
-use opencode_kit::browser_rpc::{Command, MAX_WAIT_MS, Outcome, TargetMeta, failure_code};
+use openplan_kit::browser_rpc::{Command, MAX_WAIT_MS, Outcome, TargetMeta, failure_code};
 use rune::time::Instant;
 use serde_json::{Value, json};
 

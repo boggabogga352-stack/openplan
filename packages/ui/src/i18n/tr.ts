@@ -81,7 +81,7 @@ export const dict = {
 
   "dialog.usageExceeded.freeTier.title": "Ücretsiz sınıra ulaşıldı",
   "dialog.usageExceeded.freeTier.description":
-    "En iyi açık kaynaklı modellere güvenilir erişim için aylık $10 karşılığında OpenCode Go'ya abone olun.",
+    "En iyi açık kaynaklı modellere güvenilir erişim için aylık $10 karşılığında OpenPlan Go'ya abone olun.",
   "dialog.usageExceeded.freeTier.actionLabel": "Abone ol",
 
   "ui.sessionTurn.status.delegating": "Görev devrediliyor",
@@ -292,8 +292,8 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Model bütçesine ulaşıldı · bu model sıfırlanana kadar duraklatıldı",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Ücretsiz bir model kullan",
   "ui.sessionTurn.budgetLimit.switchModel": "Model değiştir",
-  "ui.sessionTurn.goLimit.title": "OpenCode Go kullanım sınırınıza ulaştınız.",
-  "ui.sessionTurn.goLimit.lineReset": "OpenCode Go kullanım sınırınıza ulaştınız. {{time}} itibarıyla sıfırlanır.",
+  "ui.sessionTurn.goLimit.title": "OpenPlan Go kullanım sınırınıza ulaştınız.",
+  "ui.sessionTurn.goLimit.lineReset": "OpenPlan Go kullanım sınırınıza ulaştınız. {{time}} itibarıyla sıfırlanır.",
   "ui.sessionTurn.goLimit.titleWindow": "{{product}} kullanım sınırınıza ulaştınız ({{window}}).",
   "ui.sessionTurn.goLimit.lineWindowReset": "{{product}} kullanım sınırınıza ulaştınız ({{window}}). {{time}} itibarıyla sıfırlanır.",
   "ui.sessionTurn.goLimit.window.fiveHour": "5 saatlik",
@@ -310,7 +310,7 @@ export const dict = {
   "ui.sessionTurn.goAccess.paused": "{{product}} {{date}} tarihine kadar duraklatıldı.",
   "ui.sessionTurn.goAccess.pausedUndated": "{{product}} duraklatıldı.",
   "ui.sessionTurn.goAction.addBalance": "Bakiye ekle",
-  "ui.sessionTurn.goBalance.goTitle": "OpenCode Go limiti doldu.",
+  "ui.sessionTurn.goBalance.goTitle": "OpenPlan Go limiti doldu.",
   "ui.sessionTurn.goBalance.empty": "Bakiyeniz tükendi.",
   "ui.sessionTurn.goBalance.title": "Bakiyeniz boş.",
   "ui.sessionTurn.goBalance.ownerOrAdmin": "Bir sahip veya yönetici bakiye ekleyebilir.",

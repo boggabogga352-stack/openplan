@@ -1,12 +1,12 @@
 ---
 title: "Temaer"
-description: "Lag egendefinerte OpenCode-terminaltemaer som JSON-filer, med lyse og mørke moduser, fargetoner, tilstandsfarger og tokens."
+description: "Lag egendefinerte OpenPlan-terminaltemaer som JSON-filer, med lyse og mørke moduser, fargetoner, tilstandsfarger og tokens."
 ---
 
 Velg et tema i terminalgrensesnittet ved å trykke `Ctrl+P`, velge **Open settings** og åpne **Theme**. Du kan også
 angi det direkte i den globale CLI-konfigurasjonen:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "tokyonight",
@@ -15,17 +15,17 @@ angi det direkte i den globale CLI-konfigurasjonen:
 }
 ```
 
-Temaer tilhører terminalklienten. Legg temavalg i `cli.json`, ikke `opencode.json`. Se
+Temaer tilhører terminalklienten. Legg temavalg i `cli.json`, ikke `openplan.json`. Se
 [CLI-innstillinger](/cli/config) for konfigurasjonsplasseringen og andre terminalinnstillinger.
 
 ## Moduser
 
 Bruk `system` for å følge terminalens utseende, eller lås temaet til én modus:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
-    "name": "opencode",
+    "name": "openplan",
     "mode": "dark"
   }
 }
@@ -37,13 +37,13 @@ Bruk `system` for å følge terminalens utseende, eller lås temaet til én modu
 | `dark`   | Bruker alltid det mørke temaet.               |
 | `light`  | Bruker alltid det lyse temaet.                |
 
-Hvis et egendefinert tema bare har én modus, bruker OpenCode den også når den andre modusen er valgt.
+Hvis et egendefinert tema bare har én modus, bruker OpenPlan den også når den andre modusen er valgt.
 
 ## Innebygde temaer
 
 Velg et innebygd tema etter navnet:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "catppuccin"
@@ -56,17 +56,17 @@ Blant de tilgjengelige temaene finner du:
 - `aura`, `ayu`, `carbonfox`, `cobalt2`, `cursor`, `dracula`, `everforest`, `flexoki`
 - `catppuccin`, `catppuccin-frappe`, `catppuccin-macchiato`
 - `github`, `gruvbox`, `kanagawa`, `material`, `matrix`, `mercury`, `monokai`, `nightowl`, `nord`
-- `one-dark`, `opencode`, `opencode-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
+- `one-dark`, `openplan`, `openplan-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
 - `solarized`, `synthwave84`, `tokyonight`, `vercel`, `vesper`, `zenburn`
 
-Temaet `system` er tilgjengelig når OpenCode kan lese terminalpaletten din.
+Temaet `system` er tilgjengelig når OpenPlan kan lese terminalpaletten din.
 
 ## Filer
 
 For å lage et globalt tema som heter `ocean`, bruk temavektøyet til å generere en komplett fil i den globale temakatalogen.
 Den relevante strukturen ser slik ut:
 
-```json title="~/.config/opencode/themes/ocean.json (excerpt)"
+```json title="~/.config/openplan/themes/ocean.json (excerpt)"
 {
   "base": {
     "text": {
@@ -86,16 +86,16 @@ temanavnet.
 
 | Omfang | Katalog                                    |
 | ------- | ------------------------------------------ |
-| Globalt | `~/.config/opencode/themes/`              |
-| Prosjekt | `.opencode/themes/` i prosjekttreet       |
+| Globalt | `~/.config/openplan/themes/`              |
+| Prosjekt | `.openplan/themes/` i prosjekttreet       |
 
-OpenCode leser bare `.json`-filer. Et tema nærmere gjeldende katalog overstyrer et tema med samme navn
+OpenPlan leser bare `.json`-filer. Et tema nærmere gjeldende katalog overstyrer et tema med samme navn
 i den globale katalogen eller en overordnet katalog.
 
 ## Format
 
 Hvert V2-tema har ett komplett `base`-tokentre og minst én `light`- eller `dark`-fargetonepalett.
-Moduser arver bare fra filens base; de arver ikke fra det innebygde OpenCode-temaet eller fra hverandre. Bruk
+Moduser arver bare fra filens base; de arver ikke fra det innebygde OpenPlan-temaet eller fra hverandre. Bruk
 temavektøyet til å generere en komplett base før du tilpasser den.
 
 Eksemplene nedenfor viser bare delene som er relevante for hvert begrep; de er ikke komplette temafiler.

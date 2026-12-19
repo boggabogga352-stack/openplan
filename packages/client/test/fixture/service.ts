@@ -12,8 +12,8 @@ if (mode === "record-start") {
   process.exit(1)
 }
 if (mode === "environment") {
-  await writeFile(registration + ".environment", process.env.OPENCODE_SERVICE_ENV_TEST ?? "")
-  await writeFile(registration + ".handoff", process.env.OPENCODE_PTY_HANDOFF ?? "null")
+  await writeFile(registration + ".environment", process.env.OPENPLAN_SERVICE_ENV_TEST ?? "")
+  await writeFile(registration + ".handoff", process.env.OPENPLAN_PTY_HANDOFF ?? "null")
 }
 if (mode === "signal") process.kill(process.pid, process.platform === "win32" ? "SIGTERM" : "SIGKILL")
 
@@ -63,7 +63,7 @@ const server = Bun.serve({
       return Response.json({ handoff: null })
     }
     if (pathname === "/api/experimental/persistent-pty/handoff" && (mode === "handoff" || mode === "slow-handoff")) {
-      if (request.method !== "POST" || request.headers.get("authorization") !== "Basic " + btoa("opencode:private"))
+      if (request.method !== "POST" || request.headers.get("authorization") !== "Basic " + btoa("openplan:private"))
         return new Response(null, { status: 401 })
       // A handoff suspends running Code Mode scripts before answering, past the old 2-second request timeout.
       if (mode === "slow-handoff") await Bun.sleep(2_200)
@@ -88,19 +88,19 @@ const server = Bun.serve({
     }
     if (mode === "starting" && !(await Bun.file(registration + ".release").exists()))
       return Response.json(
-        { version, pid: process.pid, urls: [server.url.toString()], paths: { tmp: "/tmp/opencode" } },
+        { version, pid: process.pid, urls: [server.url.toString()], paths: { tmp: "/tmp/openplan" } },
         { status: 503 },
       )
     if (mode === "failed-owner")
       return Response.json(
-        { version, pid: process.pid, urls: [server.url.toString()], paths: { tmp: "/tmp/opencode" } },
+        { version, pid: process.pid, urls: [server.url.toString()], paths: { tmp: "/tmp/openplan" } },
         { status: 500 },
       )
     return Response.json({
       version,
       pid: process.pid,
       urls: [server.url.toString()],
-      paths: { tmp: "/tmp/opencode" },
+      paths: { tmp: "/tmp/openplan" },
     })
   },
 })

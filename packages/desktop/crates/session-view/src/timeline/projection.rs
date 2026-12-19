@@ -14,7 +14,7 @@ use std::hash::{BuildHasher, Hash, Hasher};
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_kit::model::{self, Message, NoticeKind, Part, Transcript};
+use openplan_kit::model::{self, Message, NoticeKind, Part, Transcript};
 
 mod assemble;
 mod host;
@@ -226,7 +226,7 @@ fn take_session(source_id: u64, session: &str) -> Option<Session> {
 }
 
 pub(in crate::timeline) mod ops {
-    use opencode_kit::model::{Inbox, Transcript};
+    use openplan_kit::model::{Inbox, Transcript};
 
     use super::{Inputs, TimelineHost};
 

@@ -26,14 +26,14 @@ async function createIsolatedEnv(prefix: string) {
   const environment = {
     ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !leaksCredentials(name))),
     HOME: home,
-    OPENCODE_TEST_HOME: home,
+    OPENPLAN_TEST_HOME: home,
     XDG_CONFIG_HOME: path.join(home, ".config"),
     XDG_DATA_HOME: path.join(home, ".local", "share"),
     XDG_CACHE_HOME: path.join(home, ".cache"),
     XDG_STATE_HOME: path.join(home, ".local", "state"),
-    OPENCODE_CONFIG_DIR: path.join(home, ".config", "opencode"),
-    OPENCODE_CONFIG: undefined,
-    OPENCODE_CONFIG_CONTENT: undefined,
+    OPENPLAN_CONFIG_DIR: path.join(home, ".config", "openplan"),
+    OPENPLAN_CONFIG: undefined,
+    OPENPLAN_CONFIG_CONTENT: undefined,
     TMPDIR: temporary,
     ...(process.platform === "win32" ? { USERPROFILE: home, TMP: temporary, TEMP: temporary } : {}),
   }

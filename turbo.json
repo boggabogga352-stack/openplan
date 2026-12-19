@@ -8,8 +8,8 @@
     ".github/workflows/check-test.yml",
     "package.json"
   ],
-  "globalEnv": ["CI", "OPENCODE_DISABLE_SHARE"],
-  "globalPassThroughEnv": ["CI", "OPENCODE_DISABLE_SHARE"],
+  "globalEnv": ["CI", "OPENPLAN_DISABLE_SHARE"],
+  "globalPassThroughEnv": ["CI", "OPENPLAN_DISABLE_SHARE"],
   "tasks": {
     // `transit` folds every workspace dependency into the hash, so a change in a dependency re-checks its dependents
     // instead of replaying their cached result. Local `typecheck` runs `bun check`, which reads dependency sources
@@ -23,20 +23,20 @@
     "typecheck:tsc": {
       "dependsOn": ["transit"]
     },
-    "@opencode/cli#typecheck:tsc": {
-      "dependsOn": ["transit", "@opencode/core#typecheck:tsc"]
+    "@openplan/cli#typecheck:tsc": {
+      "dependsOn": ["transit", "@openplan/core#typecheck:tsc"]
     },
-    "@opencode/sdk#typecheck:tsc": {
-      "dependsOn": ["transit", "@opencode/core#typecheck:tsc"]
+    "@openplan/sdk#typecheck:tsc": {
+      "dependsOn": ["transit", "@openplan/core#typecheck:tsc"]
     },
-    "@opencode/server#typecheck:tsc": {
-      "dependsOn": ["transit", "@opencode/core#typecheck:tsc"]
+    "@openplan/server#typecheck:tsc": {
+      "dependsOn": ["transit", "@openplan/core#typecheck:tsc"]
     },
-    "@opencode/simulation#typecheck:tsc": {
-      "dependsOn": ["transit", "@opencode/core#typecheck:tsc"]
+    "@openplan/simulation#typecheck:tsc": {
+      "dependsOn": ["transit", "@openplan/core#typecheck:tsc"]
     },
-    "@opencode/tui#typecheck:tsc": {
-      "dependsOn": ["transit", "@opencode/core#typecheck:tsc"]
+    "@openplan/tui#typecheck:tsc": {
+      "dependsOn": ["transit", "@openplan/core#typecheck:tsc"]
     },
     "build": {
       "dependsOn": ["transit"],
@@ -58,7 +58,7 @@
       "dependsOn": ["transit"],
       "outputs": []
     },
-    "@opencode/sdk#verify:package": {
+    "@openplan/sdk#verify:package": {
       "outputs": []
     }
   }

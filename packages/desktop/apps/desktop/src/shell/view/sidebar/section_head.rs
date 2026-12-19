@@ -47,7 +47,7 @@ pub(crate) const PAD_END: f32 = 4.0;
 
 /// The list's own header, in either sort: Sessions with the List options button, on the rows'
 /// status column (2 pt from the end), below the pins and above the sections. It stays put so the button never
-/// lands on a section's or project's header, where it would read as theirs (`opencode#72857`).
+/// lands on a section's or project's header, where it would read as theirs (`openplan#72857`).
 pub(crate) fn list_header(s: &App, p: &Pal) -> El {
     row()
         .key("list-header")
@@ -56,7 +56,7 @@ pub(crate) fn list_header(s: &App, p: &Pal) -> El {
         .pl(PAD_START)
         .pr(2.0)
         .center_y()
-        .child(label(opencode_i18n::t!("navigation.view.sessions").to_owned(), p.muted, false))
+        .child(label(openplan_i18n::t!("navigation.view.sessions").to_owned(), p.muted, false))
         .child(el().grow(1.0))
         .child(crate::shell::navigation::customize::button(s, p))
 }

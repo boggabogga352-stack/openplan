@@ -1,5 +1,5 @@
 //! Public GitHub PR status and title cache for browser New tab session links
-//! (`packages/gui-plugins/src/browser/github-pr.ts`, `opencode#67580`): strict URL validation,
+//! (`packages/gui-plugins/src/browser/github-pr.ts`, `openplan#67580`): strict URL validation,
 //! 5-minute TTL cache with in-flight deduplication and negative caching for private repos, using
 //! `net_trust::agent_config()` off the UI thread.
 
@@ -373,7 +373,7 @@ pub fn load(url: &str, waker: Option<rune::Waker>) {
         let info = agent
             .get(&endpoint)
             .header("Accept", "application/vnd.github+json")
-            .header("User-Agent", "OpenCode")
+            .header("User-Agent", "OpenPlan")
             .call()
             .ok()
             .and_then(|mut resp| net_trust::read_body_string_lossy_limited(resp.body_mut(), net_trust::DEFAULT_BODY_LIMIT).ok())

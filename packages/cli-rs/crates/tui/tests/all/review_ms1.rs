@@ -5,9 +5,9 @@ use crate::support::{self, WAIT};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use opencode_api::memory::{Memory, Route as MemoryRoute};
-use opencode_api::transport::{BoxFuture, Request, Response, Transport};
-use opencode_tui::{Deps, Route, Tui};
+use openplan_api::memory::{Memory, Route as MemoryRoute};
+use openplan_api::transport::{BoxFuture, Request, Response, Transport};
+use openplan_tui::{Deps, Route, Tui};
 use opentui::testing::TestApp;
 use opentui::widget::Widget;
 use serde_json::{Value, json};

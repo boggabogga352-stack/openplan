@@ -1,9 +1,9 @@
 ---
 title: "Værktøjer"
-description: "OpenCodes indbyggede værktøjer læser og redigerer filer, kører shell-kommandoer, henter og søger på web, starter subagenter og styrer en browser."
+description: "OpenPlans indbyggede værktøjer læser og redigerer filer, kører shell-kommandoer, henter og søger på web, starter subagenter og styrer en browser."
 ---
 
-Bed om det resultat, du ønsker. OpenCode vælger de tilgængelige værktøjer, anmoder om
+Bed om det resultat, du ønsker. OpenPlan vælger de tilgængelige værktøjer, anmoder om
 godkendelse, når det er nødvendigt, og returnerer resultatet.
 
 ```text
@@ -73,7 +73,7 @@ er true.
 In src/config.ts, replace the unique text "timeout: 60" with "timeout: 30".
 ```
 
-Brug `edit` til en fokuseret ændring. OpenCode kan formatere filen efter skrivning.
+Brug `edit` til en fokuseret ændring. OpenPlan kan formatere filen efter skrivning.
 Tilladelse: `edit` med målstien som ressource.
 
 ### Write
@@ -97,7 +97,7 @@ Dets `patchText` bruger sektionerne `*** Add File`, `*** Update File` og `*** De
 Use patch to rename src/old.ts to src/new.ts and update its exported name.
 ```
 
-OpenCode eksponerer `patch` for understøttede GPT-modeller; andre modeller får i stedet `edit`
+OpenPlan eksponerer `patch` for understøttede GPT-modeller; andre modeller får i stedet `edit`
 og `write`. Tilladelse: `edit` med hver berørt sti som ressource.
 
 Stier uden for den aktive Location eller dens projektworktree kontrolleres også
@@ -243,8 +243,8 @@ værktøjer håndhæver de tilladelser, de angiver.
 
 ### Sessions
 
-Code Mode-navnerummet `opencode.session` indeholder sessionværktøjer. Uden Code
-Mode vises de som `opencode_session_rename` og `opencode_session_move`.
+Code Mode-navnerummet `openplan.session` indeholder sessionværktøjer. Uden Code
+Mode vises de som `openplan_session_rename` og `openplan_session_move`.
 
 - `rename` ændrer titlen på den aktuelle session eller en anden session,
   der er valgt med `sessionID`.
@@ -258,13 +258,13 @@ Rename this session to "Timeout cleanup", then move it to the new worktree.
 
 ### Worktrees
 
-Navnerummet `opencode` administrerer worktrees for sessionens projekt:
+Navnerummet `openplan` administrerer worktrees for sessionens projekt:
 
 - `worktree_create` opretter en worktree ud fra et `name` og returnerer dens
   `directory`. Projektets worktree-konfiguration vælger destination og
   strategi.
 - `worktree_list` viser projektets worktrees.
-- `worktree_remove` fjerner en worktree, som OpenCode har registreret for projektet. Sæt
+- `worktree_remove` fjerner en worktree, som OpenPlan har registreret for projektet. Sæt
   `force` for at kassere ikke-committede ændringer.
 
 ```text
@@ -276,7 +276,7 @@ ressource. De øvrige worktree-værktøjer anmoder ikke om en indbygget tilladel
 
 ## Browser
 
-Code Mode-navnerummet `browser` styrer browseren, der er tilknyttet OpenCode
+Code Mode-navnerummet `browser` styrer browseren, der er tilknyttet OpenPlan
 desktop-appen. Åbn en fane, gem dens returnerede `tabID`, og send derefter det eksplicitte ID til
 hver sidehandling.
 

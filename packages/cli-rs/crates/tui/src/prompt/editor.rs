@@ -2,18 +2,18 @@
 
 use futures_util::FutureExt;
 use futures_util::future::BoxFuture;
-use opencode_api::generated::{
+use openplan_api::generated::{
     ExperimentalSessionWaitInput, MessageListInput, MessageListInputOrder, SessionBackgroundInput,
     SessionInboxDelivery, SessionInboxListInput, SessionInfo, SessionInterruptInput,
     SessionMessageAssistantContentItem, SessionMessageID, SessionMessageUser, SessionRevertClearInput,
     SessionRevertCommitInput, SessionRevertStageInput,
 };
-use opencode_local::cli_config::Permissions;
-use opencode_local::jsonl::empty_prompt;
-use opencode_plugin::{abi, slot};
-use opencode_store::SessionStatus;
-use opencode_store::location::Location;
-use opencode_tui_ui::motion::{ScannerOptions, ScannerStyle, Spinner, SpinnerColor, scanner_colors, scanner_frames};
+use openplan_local::cli_config::Permissions;
+use openplan_local::jsonl::empty_prompt;
+use openplan_plugin::{abi, slot};
+use openplan_store::SessionStatus;
+use openplan_store::location::Location;
+use openplan_tui_ui::motion::{ScannerOptions, ScannerStyle, Spinner, SpinnerColor, scanner_colors, scanner_frames};
 use opentui::input::Keymap;
 use std::cell::OnceCell;
 use std::path::PathBuf;
@@ -229,7 +229,7 @@ fn commit_take_back(tui: &Tui, session: SessionID, id: SessionMessageID, prompt:
     );
 }
 
-fn interrupt_error(tui: &Tui, error: &opencode_api::error::Error) {
+fn interrupt_error(tui: &Tui, error: &openplan_api::error::Error) {
     tui.toasts.show(ToastOptions::new(Variant::Error, error.tui_message()).duration(Duration::from_millis(5000)));
 }
 
@@ -280,7 +280,7 @@ pub struct Inner {
     footer_row: View,
     location_box: View,
     location_width: Cell<u16>,
-    footer_slots: RefCell<(Option<opencode_plugin::SlotInput>, Vec<opencode_plugin::SlotMount>)>,
+    footer_slots: RefCell<(Option<openplan_plugin::SlotInput>, Vec<openplan_plugin::SlotMount>)>,
     hovered: Cell<bool>,
     running: View,
     /// The session ran at the last refresh; the keymap conditions read it, as they must not lock the store.
@@ -476,7 +476,7 @@ pub fn mount(tui: &Tui, session: Option<&SessionID>) -> Prompt {
         .child(&edge);
     let running = View::new(app).margin_edge(Edge::Left, 1).shrink(0.0).visible(false);
     let footer = Text::new(app, "").truncate(true).wrap(WrapMode::None);
-    let staging = super::r#move::Move::new(app, opencode_tui_ui::motion::enabled(tui.config().info.animations));
+    let staging = super::r#move::Move::new(app, openplan_tui_ui::motion::enabled(tui.config().info.animations));
     let editor_file = Text::new(app, "").truncate(true).wrap(WrapMode::None).shrink(1.0);
     let location_box = View::new(app)
         .row()
@@ -588,7 +588,7 @@ pub fn mount(tui: &Tui, session: Option<&SessionID>) -> Prompt {
     let settings = tui.settings.subscribe(bind!(inner, |inner, tui| {
         let cursor = crate::features::system_commands::cursor(&tui.config());
         inner.textarea.cursor_style(cursor.0, cursor.1);
-        inner.staging.set_animations(opencode_tui_ui::motion::enabled(tui.config().info.animations));
+        inner.staging.set_animations(openplan_tui_ui::motion::enabled(tui.config().info.animations));
         inner.relayout(tui, &abi::Changed::everything());
     }));
     inner.layers.borrow_mut().push(settings);
@@ -727,7 +727,7 @@ impl Inner {
     }
 
     pub(crate) fn text_end(&self) -> u32 {
-        opencode_tui_ui::prompt_input::end(&self.textarea)
+        openplan_tui_ui::prompt_input::end(&self.textarea)
     }
 
     pub(crate) fn shown(&self) -> bool {
@@ -855,7 +855,7 @@ impl Inner {
             (Some(catalog), Some(selection)) => {
                 let (model, provider) = catalog.labels(selection.model.as_ref());
                 Display {
-                    agent: Some(opencode_tui_ui::tool_info::titlecase(selection.agent.id.as_str())),
+                    agent: Some(openplan_tui_ui::tool_info::titlecase(selection.agent.id.as_str())),
                     auto: tui.config().permissions == Permissions::Autoaccept,
                     model,
                     provider,
@@ -871,7 +871,7 @@ impl Inner {
         };
         // Tinting produces an opaque border, even when the source token has alpha.
         let border =
-            opencode_tui_ui::theme::tint(theme.border.base, highlight, if display.agent.is_some() { 1.0 } else { 0.0 });
+            openplan_tui_ui::theme::tint(theme.border.base, highlight, if display.agent.is_some() { 1.0 } else { 0.0 });
         self.frame.border_color(border);
         self.bottom.border_color(border);
         self.metadata.set(&theme, mode, &display, highlight, self.app.size().0);
@@ -896,8 +896,8 @@ impl Inner {
         } else if !self.shows_location() {
             Vec::new()
         } else {
-            let home = opencode_local::paths::home();
-            let directory = opencode_tui_ui::path::abbreviate_home(&self.location(tui).directory, &home);
+            let home = openplan_local::paths::home();
+            let directory = openplan_tui_ui::path::abbreviate_home(&self.location(tui).directory, &home);
             let branch = catalog.as_ref().and_then(|catalog| catalog.branch.as_ref());
             let label = match branch {
                 Some(branch) => format!("{directory}:{branch}"),
@@ -915,7 +915,7 @@ impl Inner {
             .filter(|_| state != LabelState::None)
             .map(|selection| {
                 let width = (self.app.size().0 / 3).clamp(12, 48) as usize;
-                opencode_tui_ui::select::truncate_middle(&selection.label(), width)
+                openplan_tui_ui::select::truncate_middle(&selection.label(), width)
             })
             .unwrap_or_default();
         let color = if state == LabelState::Pending { theme.accent().step(500) } else { theme.text.muted };
@@ -955,7 +955,7 @@ impl Inner {
             }
             return;
         }
-        let animations = opencode_tui_ui::motion::enabled(tui.config().info.animations);
+        let animations = openplan_tui_ui::motion::enabled(tui.config().info.animations);
         let color = if animations { scanner_colors(&scanner(color)) } else { SpinnerColor::from(theme.text.muted) };
         if let Some(spinner) = spinner.as_ref() {
             spinner.set_animations(animations);
@@ -992,13 +992,13 @@ impl Inner {
             }
             return;
         }
-        let input = opencode_plugin::SlotInput {
+        let input = openplan_plugin::SlotInput {
             session_id: self.session.as_ref().map(|session| session.0.clone()),
-            prompt: Some(opencode_plugin::slot::PromptFooter {
+            prompt: Some(openplan_plugin::slot::PromptFooter {
                 shell: self.mode.get() == Mode::Shell,
                 show_details: self.interrupt.get() == 0 || self.app.size().0 >= 80,
             }),
-            ..opencode_plugin::SlotInput::default()
+            ..openplan_plugin::SlotInput::default()
         };
         let mut slots = self.footer_slots.borrow_mut();
         if slots.0.as_ref() == Some(&input) {
@@ -1107,7 +1107,7 @@ fn connect_location(inner: &Rc<Inner>) {
     inner.footer.on_hover(bind!(inner, |prompt, _, hovered| {
         prompt.hovered.set(hovered);
         if let Some(tui) = prompt.tui.upgrade() {
-            prompt.footer.mouse_pointer(opencode_tui_ui::click_pointer(prompt.shows_location()));
+            prompt.footer.mouse_pointer(openplan_tui_ui::click_pointer(prompt.shows_location()));
             prompt.refresh(&tui);
         }
     }));

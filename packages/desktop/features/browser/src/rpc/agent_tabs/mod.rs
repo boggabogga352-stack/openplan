@@ -12,7 +12,7 @@ use std::cell::Cell;
 use std::collections::BTreeSet;
 
 use browser_pane::ContextKind;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 use rustc_hash::{FxHashMap, FxHashSet};
 

@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rune::{Tracked, Tx};
 use rustc_hash::FxHashMap;
 

@@ -5,7 +5,7 @@ description: "Crie, consulte e baixe jobs de vídeo assíncronos pela inferênci
 
 A geração de vídeo é um job. Uma requisição de criação retorna um ID de job imediatamente, e o vídeo chega em uma consulta posterior, depois que o provedor termina. Requisições de criação nunca retornam bytes de vídeo. A [API de Imagens](/console/api/images) responde em uma única requisição.
 
-Os exemplos usam modelos pagos do OpenCode Models. Jobs de vídeo são cobrados do saldo do espaço de trabalho. Os valores JSON de modelo nos exemplos são ilustrativos. O [catálogo de modelos](/console/models#video-models) lista os modelos de vídeo da xAI e seus preços. A [lista de modelos ativa](/console/api/models#inference-model-lists) retorna todos os modelos de vídeo e a entrada `api` de cada um.
+Os exemplos usam modelos pagos do OpenPlan Models. Jobs de vídeo são cobrados do saldo do espaço de trabalho. Os valores JSON de modelo nos exemplos são ilustrativos. O [catálogo de modelos](/console/models#video-models) lista os modelos de vídeo da xAI e seus preços. A [lista de modelos ativa](/console/api/models#inference-model-lists) retorna todos os modelos de vídeo e a entrada `api` de cada um.
 
 ## Autenticação
 
@@ -19,7 +19,7 @@ O Google também aceita `x-goog-api-key`. Os exemplos usam o cabeçalho Bearer p
 
 ## Endpoints
 
-Todo caminho começa com `https://opencode.ai/inference`. As seções de provedor abaixo indicam os modelos de cada um e mostram cada requisição.
+Todo caminho começa com `https://openplan.ai/inference`. As seções de provedor abaixo indicam os modelos de cada um e mostram cada requisição.
 
 | Família    | Criar                              | Consultar                              |
 | ---------- | ---------------------------------- | -------------------------------------- |
@@ -56,8 +56,8 @@ A Grok Imagine API da xAI roda um job e informa o progresso até o job chegar a 
 ### Criar um job da xAI
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/videos/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/videos/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-video-1.5",
@@ -103,8 +103,8 @@ O Grok Imagine Video 1.5 documenta reference-to-video e referências de áudio. 
 ### Consultar o job da xAI
 
 ```bash
-curl "https://opencode.ai/inference/xai/v1/videos/req-9f2c1a8b" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/xai/v1/videos/req-9f2c1a8b" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 A consulta retorna o próprio job, sem envelope. Enquanto o job roda, ele informa um status e o progresso.
@@ -127,7 +127,7 @@ Um job concluído carrega a URL do vídeo e o número de segundos entregues. A U
   },
   "usage": {
     "cost": 0.84,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.84,
       "tokens": {
@@ -170,8 +170,8 @@ O OpenRouter roda jobs do Seedance e do Veo. Uma criação retorna um ID e um st
 ### Criar um job do OpenRouter
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/videos" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/videos" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "veo-3.1",
@@ -228,8 +228,8 @@ Quadros e referências de imagem podem ser dados inline ou uma URL HTTPS públic
 ### Consultar o job do OpenRouter
 
 ```bash
-curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 Um job em execução informa seu status, e pode informar o progresso e um detalhe de status.
@@ -250,11 +250,11 @@ Um job concluído informa URLs de conteúdo do gateway em `unsigned_urls` e um h
   "id": "gen-vid-01HZX9Q2R7",
   "status": "completed",
   "generation_id": "gen-1787000000-abc",
-  "unsigned_urls": ["https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
+  "unsigned_urls": ["https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
   "expires_at": 1787086400,
   "usage": {
     "cost": 3.2,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 3.2,
       "tokens": {
@@ -271,11 +271,11 @@ Um job concluído informa URLs de conteúdo do gateway em `unsigned_urls` e um h
 }
 ```
 
-`usage` informa o custo cobrado e o mesmo bloco `opencode` do exemplo da xAI. Baixe uma saída com a mesma chave. O caminho de conteúdo retorna `404` até a cobrança do job ser liquidada, então tente de novo depois que a consulta informar `usage`.
+`usage` informa o custo cobrado e o mesmo bloco `openplan` do exemplo da xAI. Baixe uma saída com a mesma chave. O caminho de conteúdo retorna `404` até a cobrança do job ser liquidada, então tente de novo depois que a consulta informar `usage`.
 
 ```bash
 curl -L "$CONTENT_URL" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -o clip.mp4
 ```
 
@@ -300,8 +300,8 @@ O Gemini Omni usa a API de tarefas Interactions. Uma criação roda uma interact
 ### Criar uma interaction do Google
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemini-omni-1.2-flash",
@@ -349,8 +349,8 @@ O gateway força `background: true` e `store: true` e nunca transmite um job de 
 ### Consultar a interaction do Google
 
 ```bash
-curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 Uma consulta retorna a interaction nativa. Uma interaction concluída carrega o vídeo em uma etapa `model_output`.
@@ -381,7 +381,7 @@ Uma consulta retorna a interaction nativa. Uma interaction concluída carrega o 
     "total_thought_tokens": 1223,
     "output_tokens_by_modality": [{ "modality": "video", "tokens": 23168 }],
     "cost": 0.29,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.29,
       "tokens": {
@@ -397,7 +397,7 @@ Uma consulta retorna a interaction nativa. Uma interaction concluída carrega o 
 }
 ```
 
-Uma consulta depois da liquidação adiciona `cost` e `opencode` a `usage`. `opencode.tokens` é zero para um job de vídeo, e as contagens de tokens do próprio modelo estão acima. Decodifique `steps[].content[].data` de base64 e mantenha o `mime_type`.
+Uma consulta depois da liquidação adiciona `cost` e `openplan` a `usage`. `openplan.tokens` é zero para um job de vídeo, e as contagens de tokens do próprio modelo estão acima. Decodifique `steps[].content[].data` de base64 e mantenha o `mime_type`.
 
 ```ts
 import { writeFile } from "node:fs/promises"
@@ -430,8 +430,8 @@ Uma interaction que falha ou fica incompleta informa o motivo em `errors` quando
 Cancele uma interaction em execução com um POST. A resposta é um objeto vazio. Uma consulta posterior informa `cancelled`, a menos que a interaction tenha concluído antes. Uma conclusão que corre com o cancelamento vence e é cobrada.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 ```json
@@ -483,5 +483,5 @@ Um job que falha depois da criação não é um erro HTTP. A consulta posterior 
 
 - O [catálogo de modelos](/console/models#video-models) lista os modelos de vídeo da xAI e seus preços.
 - A [lista de modelos ativa](/console/api/models#inference-model-lists) retorna todos os modelos de vídeo e a entrada `api` de cada um.
-- A [API de inferência](/console/api/inference) cobre autenticação e os campos compartilhados `cost` e `opencode`.
+- A [API de inferência](/console/api/inference) cobre autenticação e os campos compartilhados `cost` e `openplan`.
 - A [API de Imagens](/console/api/images) cobre requisições de imagem síncronas.

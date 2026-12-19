@@ -4,12 +4,12 @@
 // `disallowed-types` ban fails on correct code. This walks every crate of this workspace that the
 // web build compiles, from its root through its `mod` declarations, leaves out modules and items
 // compiled out for wasm32, and refuses std's `Instant` and `SystemTime::now` in what's left.
-// `scripts/web.ps1 -Check` runs it. Usage: bun scripts/web-clock.ts [package] (default opencode-web)
+// `scripts/web.ps1 -Check` runs it. Usage: bun scripts/web-clock.ts [package] (default openplan-web)
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, join, relative, basename } from "node:path"
 
 const root = join(import.meta.dir, "..")
-const entry = process.argv[2] ?? "opencode-web"
+const entry = process.argv[2] ?? "openplan-web"
 const meta = JSON.parse(
   Bun.spawnSync(["cargo", "metadata", "--format-version", "1", "--filter-platform", "wasm32-unknown-unknown", "--manifest-path", join(root, "Cargo.toml")], { stderr: "inherit" }).stdout.toString(),
 )

@@ -60,7 +60,7 @@ pub trait SidecarHost {
 pub struct SidecarEnv {
     /// Returns the app's data directory (`<data>/cli` staging and isolated server `XDG_STATE_HOME`).
     pub data_dir: fn() -> Option<PathBuf>,
-    /// Returns official OpenCode Desktop `userData` directories in channel priority order.
+    /// Returns official OpenPlan Desktop `userData` directories in channel priority order.
     pub official_dirs: fn() -> Vec<PathBuf>,
     /// Whether `RUNE_DIRS_ROOT` redirects all app directories under one scratch root.
     #[cfg(unix)]

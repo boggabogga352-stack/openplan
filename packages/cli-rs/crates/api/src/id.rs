@@ -53,9 +53,9 @@ pub fn create(descending: bool, timestamp: i64) -> String {
 }
 
 /// The same clock the client shows and the store times optimistic rows by: the P-TUI runner pins it
-/// (`OPENCODE_DRIVE_NOW`), and client-minted IDs must sort against the server's IDs minted on that clock.
+/// (`OPENPLAN_DRIVE_NOW`), and client-minted IDs must sort against the server's IDs minted on that clock.
 fn now() -> i64 {
-    opencode_util::time::now_ms()
+    openplan_util::time::now_ms()
 }
 
 #[cfg(test)]
@@ -97,16 +97,16 @@ mod tests {
     }
 
     /// Message IDs take their timestamp from the client's clock, which the P-TUI runner pins
-    /// (`OPENCODE_DRIVE_NOW`): a client-minted row must sort with the server's IDs minted on the same clock.
+    /// (`OPENPLAN_DRIVE_NOW`): a client-minted row must sort with the server's IDs minted on the same clock.
     #[test]
     fn message_timestamps_read_the_sim_clock() {
         const FIXED: i64 = 1_600_000_000_000;
         // The process reads the clock once, so a child sets it before anything else runs.
-        if std::env::var_os("OPENCODE_RS_CLOCK_CHILD").is_none() {
+        if std::env::var_os("OPENPLAN_RS_CLOCK_CHILD").is_none() {
             let output = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "id::tests::message_timestamps_read_the_sim_clock"])
-                .env("OPENCODE_RS_CLOCK_CHILD", "1")
-                .env("OPENCODE_DRIVE_NOW", FIXED.to_string())
+                .env("OPENPLAN_RS_CLOCK_CHILD", "1")
+                .env("OPENPLAN_DRIVE_NOW", FIXED.to_string())
                 .output()
                 .unwrap();
             let (stdout, stderr) = (String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));

@@ -1,26 +1,26 @@
 ---
 title: "Plugins"
-description: "Füge OpenCode in opencode.json npm-Pakete oder lokale Plugin-Verzeichnisse hinzu und aktiviere oder deaktiviere Plugins über ID oder Wildcard."
+description: "Füge OpenPlan in openplan.json npm-Pakete oder lokale Plugin-Verzeichnisse hinzu und aktiviere oder deaktiviere Plugins über ID oder Wildcard."
 ---
 
-Füge veröffentlichte Pakete, Pakete mit Versionsangabe, Pakete mit npm-Scope oder lokale Plugin-Verzeichnisse zu `opencode.json(c)`
+Füge veröffentlichte Pakete, Pakete mit Versionsangabe, Pakete mit npm-Scope oder lokale Plugin-Verzeichnisse zu `openplan.json(c)`
 hinzu.
 
 ## Konfigurieren
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "plugins": [
-    "opencode-acme-plugin",
-    "opencode-acme-plugin@1.2.0",
-    "@acme/opencode-plugin",
+    "openplan-acme-plugin",
+    "openplan-acme-plugin@1.2.0",
+    "@acme/openplan-plugin",
     "./plugins/local",
     "../shared/plugin",
     "/absolute/path/plugin",
     "file:///home/me/plugins/local",
     {
-      "package": "@acme/opencode-plugin",
+      "package": "@acme/openplan-plugin",
       "options": {
         "agent": "reviewer",
         "strict": true,
@@ -33,40 +33,40 @@ hinzu.
 Relative Pfade werden von der Konfigurationsdatei aus aufgelöst, die den Eintrag enthält.
 
 Konfigurierte lokale Pfade müssen Verzeichnisse sein. Ein Pfad zu einer einzelnen Datei wird übersprungen. Siehe
-[Laden](/build/plugins#load), wie OpenCode jeden Teil in einem Verzeichnis findet.
+[Laden](/build/plugins#load), wie OpenPlan jeden Teil in einem Verzeichnis findet.
 
 Plugin-Arrays aus zutreffenden Konfigurationsdateien werden von niedrigerer zu höherer Priorität angewendet, statt
 einander zu ersetzen.
 
 ```text
-~/.config/opencode/opencode.jsonc
-./opencode.jsonc
-./.opencode/opencode.jsonc
+~/.config/openplan/openplan.jsonc
+./openplan.jsonc
+./.openplan/openplan.jsonc
 ```
 
 ## Entdecken
 
-OpenCode lädt außerdem direkte `.ts`- und `.js`-Dateien und unmittelbare Plugin-Paketverzeichnisse aus jedem entdeckten
-`.opencode/plugins/`-Verzeichnis.
+OpenPlan lädt außerdem direkte `.ts`- und `.js`-Dateien und unmittelbare Plugin-Paketverzeichnisse aus jedem entdeckten
+`.openplan/plugins/`-Verzeichnis.
 
 ```text
-.opencode/
+.openplan/
 └── plugins/
     ├── concise.ts
     ├── reviewer.js
     └── acme-package/
 ```
 
-Globale Plugins nutzen dieselbe Entdeckungsstruktur unter dem OpenCode-Konfigurationsverzeichnis.
+Globale Plugins nutzen dieselbe Entdeckungsstruktur unter dem OpenPlan-Konfigurationsverzeichnis.
 
 ```text
-~/.config/opencode/plugins/
+~/.config/openplan/plugins/
 ```
 
-Ein `plugins/`-Verzeichnis neben einer `opencode.json(c)` in der Projektwurzel wird nicht automatisch entdeckt;
-konfiguriere seine Plugin-Verzeichnisse ausdrücklich oder verschiebe es unter `.opencode/`.
+Ein `plugins/`-Verzeichnis neben einer `openplan.json(c)` in der Projektwurzel wird nicht automatisch entdeckt;
+konfiguriere seine Plugin-Verzeichnisse ausdrücklich oder verschiebe es unter `.openplan/`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": ["./plugins/local"]
 }
@@ -78,17 +78,17 @@ Plugin-Einträge werden der Reihe nach verarbeitet. Stelle einer ID oder einem W
 deaktivieren, nutze `*` für jedes Plugin und `.*`, um auf ein ID-Präfix zu passen. Eine spätere ID aktiviert ein Plugin
 wieder.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "plugins": ["*", "-opencode.provider.*", "opencode.provider.openai", "-acme.reviewer"]
+  "plugins": ["*", "-openplan.provider.*", "openplan.provider.openai", "-acme.reviewer"]
 }
 ```
 
-Um den Hinweis zu deaktivieren, der neuen Forks hinzugefügt wird, füge `"-opencode.fork-notice"` zu `plugins` hinzu.
+Um den Hinweis zu deaktivieren, der neuen Forks hinzugefügt wird, füge `"-openplan.fork-notice"` zu `plugins` hinzu.
 
 Zwei eingebaute Plugins ignorieren Entfernungen, damit ein Repository die Durchsetzung der
-[Policy](/policies) nicht abschalten kann: `opencode.config.policy` und
-`opencode.provider.opencode`, die Console-Verbindung, die Organisations-
+[Policy](/policies) nicht abschalten kann: `openplan.config.policy` und
+`openplan.provider.openplan`, die Console-Verbindung, die Organisations-
 Policies liefert.
 
 ## Verwalten
@@ -96,22 +96,22 @@ Policies liefert.
 Installiere, liste, prüfe, aktualisiere oder entferne globale Paket-Plugins mit der CLI.
 
 ```sh
-opencode plugin add opencode-acme-plugin@1.2.0
-opencode plugin list
-opencode plugin list --builtin
-opencode plugin check
-opencode plugin update
-opencode plugin update opencode-acme-plugin
-opencode plugin remove opencode-acme-plugin@1.2.0
+openplan plugin add openplan-acme-plugin@1.2.0
+openplan plugin list
+openplan plugin list --builtin
+openplan plugin check
+openplan plugin update
+openplan plugin update openplan-acme-plugin
+openplan plugin remove openplan-acme-plugin@1.2.0
 ```
 
 `plugin check` prüft Server-, Nur-GUI- und Nur-TUI-Paket-Plugins auf Updates. `plugin update` aktualisiert jedes veraltete Paket;
 übergib ein konfiguriertes Paketziel, um nur dieses Paket zu prüfen oder zu aktualisieren. Lokale Plugins und exakte
 Paketrevisionen werden übersprungen.
 
-OpenCode aktualisiert ein Paket automatisch, wenn du `name@latest`, einen Versionsbereich wie `name@^1.2.0`,
+OpenPlan aktualisiert ein Paket automatisch, wenn du `name@latest`, einen Versionsbereich wie `name@^1.2.0`,
 `name@~1.2.0`, `name@1.x` oder `name@>=1.2.0 <2`, einen Git-Branch wie `github:acme/plugin#main` oder einen
-Git-`semver:`-Bereich angibst. OpenCode sucht beim Start und alle 24 Stunden nach einer neueren Version, installiert
+Git-`semver:`-Bereich angibst. OpenPlan sucht beim Start und alle 24 Stunden nach einer neueren Version, installiert
 sie und lädt das Paket neu. Bei einem Versionsbereich bleiben Updates auf die Versionen in diesem Bereich beschränkt.
 Lässt sich die neue Version nicht laden, läuft die vorherige weiter und
 bleibt installiert.
@@ -125,10 +125,10 @@ Git-Repositories können gehostete Kurzformen, HTTPS oder SSH verwenden, einschl
 deine vorhandenen Git-Zugangsdaten verfügbar sind.
 
 ```sh
-opencode plugin add @acme/opencode-plugin@latest
-opencode plugin add github:acme/opencode-plugin
-opencode plugin add git+ssh://git@github.com/acme/opencode-plugin.git#main
-opencode plugin add 'github:acme/plugins#main::path:packages/opencode-plugin'
+openplan plugin add @acme/openplan-plugin@latest
+openplan plugin add github:acme/openplan-plugin
+openplan plugin add git+ssh://git@github.com/acme/opencode-plugin.git#main
+openplan plugin add 'github:acme/plugins#main::path:packages/openplan-plugin'
 ```
 
 Branches, Tags, vollständige Commit-Hashes und die `::path:`-Repository-Unterverzeichniswähler von npm werden
@@ -139,22 +139,22 @@ unterstützt. Konfiguriere lokale Pfade direkt; Tarball- und npm-Alias-Ziele wer
 Änderungen unter beobachteten Konfigurationsverzeichnissen werden automatisch neu geladen. Der Serverstart lädt
 gespeicherte Paket-Plugins sofort, installiert fehlende Pakete im Hintergrund und prüft nicht gepinnte npm- und
 Git-Plugins auf Updates. Exakte npm-Versionen und vollständige Git-Commit-Hashes bleiben gepinnt. Änderungen an nicht
-beobachteten lokalen Abhängigkeiten können weiterhin einen Neustart von OpenCode erfordern.
+beobachteten lokalen Abhängigkeiten können weiterhin einen Neustart von OpenPlan erfordern.
 
 ```sh
-touch .opencode/plugins/concise/index.ts
-opencode service restart
+touch .openplan/plugins/concise/index.ts
+openplan service restart
 ```
 
 ## Desktop
 
-Ein Plugin, das `./gui-experimental` exportiert, fügt OpenCode Desktop außerdem Panels, Befehle oder Einstellungen hinzu.
+Ein Plugin, das `./gui-experimental` exportiert, fügt OpenPlan Desktop außerdem Panels, Befehle oder Einstellungen hinzu.
 Die App lädt Plugins von dem Server, den sie ausführt, konfiguriere das Plugin also in deiner globalen
-`opencode.json(c)`, um es in jedem Fenster zu nutzen.
+`openplan.json(c)`, um es in jedem Fenster zu nutzen.
 
-```jsonc title="~/.config/opencode/opencode.jsonc"
+```jsonc title="~/.config/openplan/openplan.jsonc"
 {
-  "plugins": ["opencode-acme-plugin"],
+  "plugins": ["openplan-acme-plugin"],
 }
 ```
 
@@ -168,7 +168,7 @@ Nur-TUI-Plugins werden separat konfiguriert und bleiben aktiv, wenn eine Verbind
 
 ```json title="cli.json"
 {
-  "plugins": ["opencode-acme-cli"]
+  "plugins": ["openplan-acme-cli"]
 }
 ```
 

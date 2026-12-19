@@ -1,5 +1,5 @@
 //! Per-workspace terminal persistence, one row per workspace in the app's database (`plugin.terminal`),
-//! matching OpenCode Desktop's `packages/gui-extensions/src/terminal/state.ts` & `model.ts`:
+//! matching OpenPlan Desktop's `packages/gui-extensions/src/terminal/state.ts` & `model.ts`:
 //! `active`, `all` tabs (`id`, `title`, `titleNumber`, `customTitle`, `cols`, `rows`, `scrollY`,
 //! `cursor`, and 2,000-row serialized VT `buffer`), lazy workspace hydration, and saves captured and
 //! written on a thread of their own, a second after the first change. The UI thread reads and writes

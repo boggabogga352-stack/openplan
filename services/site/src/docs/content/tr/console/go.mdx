@@ -3,7 +3,7 @@ title: "Go"
 description: "Tek kişi veya tüm ekip için üç planla açık kodlama modellerine güvenilir erişim."
 ---
 
-OpenCode Go, popüler açık kodlama modellerine üç planla güvenilir erişim sunar:
+OpenPlan Go, popüler açık kodlama modellerine üç planla güvenilir erişim sunar:
 
 | Plan         | Fiyat                   | Aboneliğe dahil kullanım                                                                  |
 | ------------ | ----------------------- | ----------------------------------------------------------------------------------------- |
@@ -14,16 +14,16 @@ OpenCode Go, popüler açık kodlama modellerine üç planla güvenilir erişim 
 Go ve Go Plus ayrıca 3, 6 ve 12 aylık dönemlerle de sunulur; aylık %10'a kadar daha ekonomiktir. Bkz.
 [Faturalandırma dönemleri](#billing-cycles).
 
-Go, OpenCode'daki diğer sağlayıcılar gibi çalışır. Abonelik **tamamen isteğe bağlıdır**. OpenCode'u abonelik olmadan da
+Go, OpenPlan'daki diğer sağlayıcılar gibi çalışır. Abonelik **tamamen isteğe bağlıdır**. OpenPlan'u abonelik olmadan da
 kullanabilirsiniz.
 
 Hizmet öncelikle uluslararası kullanıcılar için tasarlandı ve dünya genelinde istikrarlı erişim sunar.
 
 ## Nasıl çalışır
 
-1. [OpenCode Console'da](https://opencode.ai/console) oturum açın, Go, Go Plus veya Go Teams'e abone olun ve faturalandırma
+1. [OpenPlan Console'da](https://openplan.ai/console) oturum açın, Go, Go Plus veya Go Teams'e abone olun ve faturalandırma
    bilgilerinizi ekleyin.
-2. TUI'da `/connect` komutunu çalıştırın, **OpenCode** seçeneğini seçin ve OpenCode hesabınızla oturum açın.
+2. TUI'da `/connect` komutunu çalıştırın, **OpenPlan** seçeneğini seçin ve OpenPlan hesabınızla oturum açın.
 
    ```text
    /connect
@@ -44,7 +44,7 @@ Hizmet öncelikle uluslararası kullanıcılar için tasarlandı ve dünya genel
   tanımlanır. Hizmet hesapları Go Teams'e dahil değildir.
 </Callout>
 
-[Güncel model listesine](https://opencode.ai/console/go#models) bakın. Test edip yeni modeller ekledikçe değişebilir.
+[Güncel model listesine](https://openplan.ai/console/go#models) bakın. Test edip yeni modeller ekledikçe değişebilir.
 
 ### Kısıtlı modelleri etkinleştirme
 
@@ -91,16 +91,16 @@ Go Teams yalnızca aylıktır. Go ve Go Plus ayrıca 3, 6 ve 12 aylık dönemler
 
 ## Nerede kullanabilirim?
 
-OpenCode Go, [OpenCode](https://opencode.ai) ve benzer türde istekler gönderen diğer kodlama agent'ları için tasarlanmıştır.
+OpenPlan Go, [OpenPlan](https://openplan.ai) ve benzer türde istekler gönderen diğer kodlama agent'ları için tasarlanmıştır.
 Trafik, diğer kullanıcıların deneyimini bozan kötüye kullanım açısından izlenir.
 
 İstemcinizi şu şekilde yapılandırın:
 
 1. Kodlama agent'larına özgü istekler gönderin.
 2. İstemciyi genel bir SDK veya HTTP kitaplığı adıyla değil, `my-coding-agent/1.0` gibi kendine özgü bir user agent değeriyle tanıtın.
-3. Yönlendirmeyi ve prompt önbelleğini iyileştirebilmemiz için aynı konuşmaya ait tüm isteklerde `x-opencode-session` başlığıyla aynı oturum kimliğini gönderin.
+3. Yönlendirmeyi ve prompt önbelleğini iyileştirebilmemiz için aynı konuşmaya ait tüm isteklerde `x-openplan-session` başlığıyla aynı oturum kimliğini gönderin.
 
-[Karar](#decision-models) ve [gömme](#embedding-models) istekleri için `x-opencode-session` gerekmez. RAG kitaplığı,
+[Karar](#decision-models) ve [gömme](#embedding-models) istekleri için `x-openplan-session` gerekmez. RAG kitaplığı,
 bellek sağlayıcısı veya betik dahil herhangi bir istemci bu istekleri Go anahtarınızla gönderebilir.
 
 Go'yu Claude Code, Codex, Hermes, OpenClaw, Pi ve Raycast içinde kurmak için [Harness'ler](/console/harnesses) bölümüne
@@ -108,20 +108,20 @@ bakın.
 
 ### Doğrulanmış istemciler
 
-OpenCode'un yanı sıra şu istemcilerin OpenCode Go ile düzgün çalıştığı doğrulanmıştır; ancak gelecekte çalışmaya devam
+OpenPlan'un yanı sıra şu istemcilerin OpenPlan Go ile düzgün çalıştığı doğrulanmıştır; ancak gelecekte çalışmaya devam
 edeceklerini garanti etmiyoruz.
 
 | İstemci           | Oturum desteği                                                                                                                                                                                                                                                            |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Hermes**        | Ana ve yardımcı OpenCode isteklerinde başlığı gönderen **v0.21.6 veya üstüne** güncelleyin ([PR #101864](https://github.com/NousResearch/hermes-agent/pull/101864)).                                                                                                      |
+| **Hermes**        | Ana ve yardımcı OpenPlan isteklerinde başlığı gönderen **v0.21.6 veya üstüne** güncelleyin ([PR #101864](https://github.com/NousResearch/hermes-agent/pull/101864)).                                                                                                      |
 | **Claude Code**   | Go, istemcinin kendi oturum başlığını tanır. Başlık ekleyen özel bir sarmalayıcı gerekmez.                                                                                                                                                                                |
 | **Codex**         | Go, istemcinin kendi oturum başlığını tanır. Bazı sürümler ve proxy yapılandırmaları bu başlığı hâlâ atlıyor. İstekleri iletirken oturum başlığını koruyun.                                                                                                               |
-| **ZCode**         | Go, istemcinin kendi oturum başlığını tanır. [`x-opencode-session` talebimiz](https://github.com/zai-org/feedback/issues/492) hâlâ açık, ancak artık bu başlığı göndermek gerekmiyor.                                                                                     |
-| **Pi**            | Güncel derlemeler OpenCode için oturum bilgisi gönderir. Daha eski kurulumları güncelleyin.                                                                                                                                                                               |
+| **ZCode**         | Go, istemcinin kendi oturum başlığını tanır. [`x-openplan-session` talebimiz](https://github.com/zai-org/feedback/issues/492) hâlâ açık, ancak artık bu başlığı göndermek gerekmiyor.                                                                                     |
+| **Pi**            | Güncel derlemeler OpenPlan için oturum bilgisi gönderir. Daha eski kurulumları güncelleyin.                                                                                                                                                                               |
 | **jcode**         | [Oturum başlığı düzeltmesini](https://github.com/1jehuang/jcode/issues/1167) içeren **v0.81.6 veya üstüne** güncelleyin.                                                                                                                                                  |
-| **OpenClaw**      | Güncel derlemeler Go isteklerinde `x-opencode-session` gönderir. Tarayıcıda oturum açmak için **2026.11.7 veya daha yeni bir sürüm** gerekir.                                                                                                                             |
-| **Kilo Code CLI** | [PR #13752](https://github.com/Kilo-Org/kilocode/pull/13752) içeren derlemeler OpenCode oturum başlıklarını yeniden gönderir. Düzeltme yalnızca CLI için geçerlidir, VS Code uzantısını kapsamaz. Bkz. [issue #13723](https://github.com/Kilo-Org/kilocode/issues/13723). |
-| **MiMo Code**     | **v0.1.16 veya üstüne** güncelleyin. Bu sürümler Go isteklerinde `x-opencode-session` başlığını gönderir ([PR #2655](https://github.com/XiaomiMiMo/MiMo-Code/pull/2655)).                                                                                                 |
+| **OpenClaw**      | Güncel derlemeler Go isteklerinde `x-openplan-session` gönderir. Tarayıcıda oturum açmak için **2026.11.7 veya daha yeni bir sürüm** gerekir.                                                                                                                             |
+| **Kilo Code CLI** | [PR #13752](https://github.com/Kilo-Org/kilocode/pull/13752) içeren derlemeler OpenPlan oturum başlıklarını yeniden gönderir. Düzeltme yalnızca CLI için geçerlidir, VS Code uzantısını kapsamaz. Bkz. [issue #13723](https://github.com/Kilo-Org/kilocode/issues/13723). |
+| **MiMo Code**     | **v0.1.16 veya üstüne** güncelleyin. Bu sürümler Go isteklerinde `x-openplan-session` başlığını gönderir ([PR #2655](https://github.com/XiaomiMiMo/MiMo-Code/pull/2655)).                                                                                                 |
 
 ### Sorunlu olduğu bilinen istemciler
 
@@ -146,12 +146,12 @@ vardır.
 Model değiştirseniz de kullanımınız aynı kotadan düşülür. Bir limite ulaşırsanız ücretsiz bir model kullanabilir veya
 kotanız yenilenene kadar Console kredilerinizden ödeme yapmak için [Ek Kullanım](#usage-beyond-limits) seçeneğini açabilirsiniz.
 
-Her modelin [aylık limiti](https://opencode.ai/console/go#limits), ay boyunca yalnızca o modeli kullanırsanız planınızın
+Her modelin [aylık limiti](https://openplan.ai/console/go#limits), ay boyunca yalnızca o modeli kullanırsanız planınızın
 ne kadar kullanımı kapsadığını gösterir. Örneğin limiti $15 olan bir modelde $1,50 tutarında kullanım, aylık kotanızın
 %10'una karşılık gelir. Limiti $60 olan bir modelde de $6 tutarında kullanım aynı orana karşılık gelir. Go yanıtlarında
-isteğin kotadan ne kadar düşüldüğü [`opencode.allowance`](/console/api/inference#cost) alanında yer alır.
+isteğin kotadan ne kadar düşüldüğü [`openplan.allowance`](/console/api/inference#cost) alanında yer alır.
 
-[Token fiyatları](https://opencode.ai/console/go#pricing) 1M token başına olup Go, Go Plus ve Go Teams için aynıdır.
+[Token fiyatları](https://openplan.ai/console/go#pricing) 1M token başına olup Go, Go Plus ve Go Teams için aynıdır.
 
 [Karar](#decision-models) ve [gömme](#embedding-models) modellerine Go indirimi uygulanmaz; liste fiyatı geçerlidir.
 Aylık limit abonelik ücretine eşittir: Go'da $10, Go Plus'ta $40. Go Teams'te ise diğer modellerde olduğu gibi limit
@@ -166,9 +166,9 @@ Venezuela veya Ukrayna'nın Kırım, Donetsk ve Luhansk bölgelerinde kullanıla
 ### Tahmini istekler
 
 Console'un Go sayfası, olağan Go kullanımını temel alarak her model için
-[5 saat başına istekleri tahmin eder](https://opencode.ai/console/go#limits). Gerçek istek sayısı kullanımınıza göre değişir.
+[5 saat başına istekleri tahmin eder](https://openplan.ai/console/go#limits). Gerçek istek sayısı kullanımınıza göre değişir.
 
-Güncel kullanımınızı [Console](https://opencode.ai/console) üzerinden veya [kullanım endpoint'inden](#usage) izleyebilirsiniz.
+Güncel kullanımınızı [Console](https://openplan.ai/console) üzerinden veya [kullanım endpoint'inden](#usage) izleyebilirsiniz.
 
 <Callout type="tip">Kullanım limitine ulaşırsanız ücretsiz modelleri kullanmaya devam edebilirsiniz.</Callout>
 
@@ -197,18 +197,18 @@ edeceğinizden biraz daha fazla kullanım hakkı alırsınız.
 
 ## Endpoint'ler
 
-Go modellerine `https://opencode.ai/inference/go` adresindeki API üzerinden de erişebilirsiniz. Her modelin
-[kimliğine, yoluna ve AI SDK paketine](https://opencode.ai/console/go#api) bakın. Listede her model kendi API'siyle
+Go modellerine `https://openplan.ai/inference/go` adresindeki API üzerinden de erişebilirsiniz. Her modelin
+[kimliğine, yoluna ve AI SDK paketine](https://openplan.ai/console/go#api) bakın. Listede her model kendi API'siyle
 gösterilir. Console istekleri dönüştürdüğü için metin modelleri diğer API'lerle de çalışır. Adreslerin tamamı için
 [Base URL'ler](/console/harnesses#base-urls) bölümüne bakın.
 
-Bu AI SDK paketleri Go'yu doğrudan çağıran uygulamalar içindir. Go'yu OpenCode'da kullanmak için `/connect` ile bağlanın
-ve [modeli](/models) `opencode-go/<model-id>` biçimiyle ayarlayın:
+Bu AI SDK paketleri Go'yu doğrudan çağıran uygulamalar içindir. Go'yu OpenPlan'da kullanmak için `/connect` ile bağlanın
+ve [modeli](/models) `openplan-go/<model-id>` biçimiyle ayarlayın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "model": "opencode-go/kimi-k3",
+  "$schema": "https://openplan.ai/config.json",
+  "model": "openplan-go/kimi-k3",
 }
 ```
 
@@ -217,7 +217,7 @@ ve [modeli](/models) `opencode-go/<model-id>` biçimiyle ayarlayın:
 Kullanılabilir modellerin tam listesini ve üst verilerini model endpoint'inden alın:
 
 ```bash
-curl https://opencode.ai/inference/go/v1/models
+curl https://openplan.ai/inference/go/v1/models
 ```
 
 Go'nun aylık kullanım limitleri dahil yanıttaki her alan için [model listesi API'sine](/console/api/models) bakın.
@@ -226,11 +226,11 @@ Go'nun aylık kullanım limitleri dahil yanıttaki her alan için [model listesi
 
 Karar modelleri metin üretmek yerine bir `state` hakkında türü belirli soruları yanıtlar. Go anahtarınızla
 [Console modellerinde](/console/models#jev) olduğu gibi aynı System One isteğini
-`https://opencode.ai/inference/go/systemone/v1/systemone` adresine gönderin:
+`https://openplan.ai/inference/go/systemone/v1/systemone` adresine gönderin:
 
 ```bash
-curl https://opencode.ai/inference/go/systemone/v1/systemone \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/go/systemone/v1/systemone \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "jev-1.14",
@@ -252,18 +252,18 @@ curl https://opencode.ai/inference/go/systemone/v1/systemone \
 | GPT 6 Luna Decision (> 272K token) | gpt-6-luna-decision | $0,20  | Ücretsiz | $0,02          | $0,25          |
 
 - Fiyatlar 1M token başınadır.
-- OpenAI'nin Decisions biçimindeki istekler `https://opencode.ai/inference/go/openai/v1/decisions` adresinde çalışır.
+- OpenAI'nin Decisions biçimindeki istekler `https://openplan.ai/inference/go/openai/v1/decisions` adresinde çalışır.
 - Soru türleri için [Jev](/console/models#jev), `state` içinde görseller, ses, video ve PDF'ler için
   [GPT 6 Luna Decision ve Gemini Decision 1](/console/models#gpt-6-luna-decision-and-gemini-decision-1) bölümüne bakın.
 
 ### Gömme modelleri
 
 Gömme modelleri metni vektörlere dönüştürür. Bu modelleri çağırmak için OpenAI'nin Embeddings API'sine
-`https://opencode.ai/inference/go/openai/v1/embeddings` adresinden Go anahtarınızla istek gönderin:
+`https://openplan.ai/inference/go/openai/v1/embeddings` adresinden Go anahtarınızla istek gönderin:
 
 ```bash
-curl https://opencode.ai/inference/go/openai/v1/embeddings \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/go/openai/v1/embeddings \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "text-embedding-3-small",
@@ -285,7 +285,7 @@ curl https://opencode.ai/inference/go/openai/v1/embeddings \
 [Kullanım limitlerinizin](#usage-limits) ne kadarını tükettiğinizi sorgulayabilir ve sonucu kendi istemcinizde gösterebilirsiniz:
 
 ```bash
-curl https://opencode.ai/inference/go/v1/usage \
+curl https://openplan.ai/inference/go/v1/usage \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -316,12 +316,12 @@ Geçerli anahtarı olmayan isteklere HTTP `401` yanıtı verilir. Anahtar Go kap
 etkin bir Go aboneliği yoksa, nedenini açıklayan bir mesajla HTTP `403` yanıtı verilir.
 
 ```json
-{ "type": "error", "error": { "type": "EntitlementError", "message": "OpenCode Go subscription required." } }
+{ "type": "error", "error": { "type": "EntitlementError", "message": "OpenPlan Go subscription required." } }
 ```
 
 ## Gizlilik
 
-Her modelin [verileriniz üzerinde eğitim yapıp yapmadığına](https://opencode.ai/console/go#privacy) bakın.
+Her modelin [verileriniz üzerinde eğitim yapıp yapmadığına](https://openplan.ai/console/go#privacy) bakın.
 
 | Model                      | Veri saklama |
 | -------------------------- | ------------ |
@@ -372,7 +372,7 @@ rekabetçi fiyatlarla sunabildiği için genellikle çok daha ucuzlar.
 Ancak bu modellere güvenilir ve düşük gecikmeli erişim sağlamak zor olabilir. Sağlayıcılar kalite ve erişilebilirlik açısından
 farklılık gösterir.
 
-<Callout type="tip">OpenCode ile iyi çalışan bir grup model ve sağlayıcıyı seçip test ettik.</Callout>
+<Callout type="tip">OpenPlan ile iyi çalışan bir grup model ve sağlayıcıyı seçip test ettik.</Callout>
 
 Bunu düzeltmek için birkaç şey yaptık:
 
@@ -385,9 +385,9 @@ istiyorsanız Go Teams'i seçin.
 
 ## Hedefler
 
-OpenCode Go'yu şu amaçlarla oluşturduk:
+OpenPlan Go'yu şu amaçlarla oluşturduk:
 
 1. Düşük maliyetli bir abonelikle AI ile kod yazmayı daha fazla kişi için **erişilebilir** kılmak.
 2. En iyi açık kodlama modellerine **güvenilir** erişim sağlamak.
 3. Kodlama agent'larıyla kullanılmak üzere **test edilmiş ve performansı ölçülmüş** modeller seçmek.
-4. OpenCode ile başka herhangi bir sağlayıcıyı da kullanmanıza izin vererek **bağımlılık yaratmamak**.
+4. OpenPlan ile başka herhangi bir sağlayıcıyı da kullanmanıza izin vererek **bağımlılık yaratmamak**.

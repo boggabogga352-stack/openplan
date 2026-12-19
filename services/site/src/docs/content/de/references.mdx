@@ -1,15 +1,15 @@
 ---
 title: "Referenzen"
-description: "Gib OpenCode benannten Zugriff auf lokale Verzeichnisse und Git-Repositories außerhalb des aktuellen Projekts und hänge sie an Prompts an."
+description: "Gib OpenPlan benannten Zugriff auf lokale Verzeichnisse und Git-Repositories außerhalb des aktuellen Projekts und hänge sie an Prompts an."
 ---
 
-Referenzen geben OpenCode benannten Zugriff auf Verzeichnisse außerhalb des aktuellen
-Projekts. Füge eine in `opencode.json` oder `opencode.jsonc` hinzu und hänge ihren Alias in
+Referenzen geben OpenPlan benannten Zugriff auf Verzeichnisse außerhalb des aktuellen
+Projekts. Füge eine in `openplan.json` oder `openplan.jsonc` hinzu und hänge ihren Alias in
 deinem Client an, wenn du sie brauchst.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
@@ -104,7 +104,7 @@ Nutze die String-Kurzform, um dem Standardbranch des Remotes zu folgen:
 }
 ```
 
-Ohne `branch` checkt OpenCode den Standardbranch des Remotes aus und aktualisiert ihn.
+Ohne `branch` checkt OpenPlan den Standardbranch des Remotes aus und aktualisiert ihn.
 Branch-Namen dürfen Buchstaben, Zahlen, `/`, `_`, `.` und `-` enthalten, aber nicht
 mit `-` beginnen oder `..` enthalten.
 
@@ -121,24 +121,24 @@ mit `-` beginnen oder `..` enthalten.
 
 ## Speicherung
 
-OpenCode normalisiert jedes Remote und speichert einen Checkout pro Remote und Branch
+OpenPlan normalisiert jedes Remote und speichert einen Checkout pro Remote und Branch
 unter seinem globalen Datenverzeichnis. Ohne ausdrücklichen Branch nutzt der Pfad diese
 Form:
 
 ```text
-opencode/repos/<host>/<repository-path>
+openplan/repos/<host>/<repository-path>
 ```
 
 Bei einer typischen Linux-Installation wird `Effect-TS/effect` gespeichert unter:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
+~/.local/share/openplan/repos/github.com/Effect-TS/effect
 ```
 
 Ein ausdrücklicher Branch ergänzt ein kodiertes Suffix `@<branch>`:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect@main
+~/.local/share/openplan/repos/github.com/Effect-TS/effect@main
 ```
 
 ## Aktualisieren
@@ -151,8 +151,8 @@ in ihrer Location angenommen wurde.
 Prompt admitted → refresh check starts in background → agent continues
 ```
 
-OpenCode kann einen Checkout aktualisieren, wenn der letzte Versuch mindestens 24 Stunden zurückliegt oder noch kein
-Versuch aufgezeichnet wurde. Dabei ruft OpenCode den konfigurierten Branch oder den Standardbranch des Remotes ab und
+OpenPlan kann einen Checkout aktualisieren, wenn der letzte Versuch mindestens 24 Stunden zurückliegt oder noch kein
+Versuch aufgezeichnet wurde. Dabei ruft OpenPlan den konfigurierten Branch oder den Standardbranch des Remotes ab und
 setzt den Checkout darauf zurück.
 
 ```text

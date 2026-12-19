@@ -1,4 +1,4 @@
-//! Composer `@`-mention helpers for attached prompt media (`opencode#68157`):
+//! Composer `@`-mention helpers for attached prompt media (`openplan#68157`):
 //! unique label assignment (`attachmentMentionLabels`), inline pill insertion with space
 //! handling (`insertAttachmentMention`), open `@query` range detection, and pill demotion on
 //! attachment removal.
@@ -6,10 +6,10 @@
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
-use opencode_ui::palette::Pal;
+use openplan_ui::palette::Pal;
 use rune::{El, Mark, SurfaceFit, TextEdit, el, icon};
 
-/// One prompt attachment surfaced by the host for `@` mention suggestions (`opencode#68157`).
+/// One prompt attachment surfaced by the host for `@` mention suggestions (`openplan#68157`).
 #[derive(Clone)]
 pub struct AttachedItem {
     /// Stable attachment key (`inline_attachment_key` or `path_attachment_key`).
@@ -24,7 +24,7 @@ pub struct AttachedItem {
 
 /// Assigns each attachment `(id, filename)` a unique mention label, preserving labels already used
 /// by existing `attachment:<id>` pills in `edit` and suffixing duplicates before the extension
-/// (`attachmentMentionLabels`, `packages/app/src/composer/prompt-parts.ts`, `opencode#68157`).
+/// (`attachmentMentionLabels`, `packages/app/src/composer/prompt-parts.ts`, `openplan#68157`).
 pub fn attachment_mention_labels(
     attachments: &[(String, String)],
     edit: &TextEdit,
@@ -74,7 +74,7 @@ pub fn attachment_mention_labels(
 }
 
 /// Returns the byte range of an open `@query` immediately before `caret`, when `edit.text`
-/// matches `@{query}` (`activeMentionRange`, `interaction.ts`, `opencode#68157`).
+/// matches `@{query}` (`activeMentionRange`, `interaction.ts`, `openplan#68157`).
 pub fn active_mention_range(edit: &TextEdit, query: &str) -> Option<Range<usize>> {
     let caret = edit.focus.min(edit.text.len());
     // `@` is one byte, so `@{query}` ends at `caret` only when it starts `query.len() + 1` bytes
@@ -86,7 +86,7 @@ pub fn active_mention_range(edit: &TextEdit, query: &str) -> Option<Range<usize>
 /// Inserts an inline `@<label>` pill for attachment `attachment_id` at `replace_range` (or the
 /// current caret/selection), adding leading/trailing spaces only when needed and stepping past an
 /// existing space/tab without crossing a newline (`insertAttachmentMention`, `prompt-parts.ts`,
-/// `opencode#68157`).
+/// `openplan#68157`).
 pub fn insert_attachment_mention(
     edit: &mut TextEdit,
     attachment_id: &str,
@@ -128,7 +128,7 @@ pub fn insert_attachment_mention(
 }
 
 /// Converts any `attachment:<attachment_id>` pills in `edit` back into plain text without moving
-/// the caret (`removeAttachment`, `packages/app/src/composer/editor/actions.ts`, `opencode#68157`).
+/// the caret (`removeAttachment`, `packages/app/src/composer/editor/actions.ts`, `openplan#68157`).
 pub fn demote_attachment_pills(edit: &mut TextEdit, attachment_id: &str) {
     let target = ["attachment:", attachment_id].concat();
     if !edit.marks().iter().any(|m| matches!(&m.mark, Mark::Pill(id) if id == &target)) {
@@ -156,13 +156,13 @@ pub(crate) fn row_icon(p: &Pal, att: Option<&AttachedItem>, fallback_label: &str
         if let Some(px) = &att.preview {
             return el().size(16.0, 16.0).radius(3.0).pixels_fit(px, SurfaceFit::Fill);
         }
-        if att.mime == opencode_kit::prompt::DIRECTORY_MIME {
-            return icon(rune_theme_opencode::file_icons::folder(&att.filename, false), 16.0).color(p.text);
+        if att.mime == openplan_kit::prompt::DIRECTORY_MIME {
+            return icon(rune_theme_openplan::file_icons::folder(&att.filename, false), 16.0).color(p.text);
         }
         if att.mime.starts_with("image/") {
             return icon(&OUTLINE_PHOTO, 14.0).color(p.muted);
         }
-        return icon(rune_theme_opencode::file_icons::file(&att.filename), 16.0).color(p.text);
+        return icon(rune_theme_openplan::file_icons::file(&att.filename), 16.0).color(p.text);
     }
-    icon(rune_theme_opencode::file_icons::file(fallback_label), 16.0).color(p.text)
+    icon(rune_theme_openplan::file_icons::file(fallback_label), 16.0).color(p.text)
 }

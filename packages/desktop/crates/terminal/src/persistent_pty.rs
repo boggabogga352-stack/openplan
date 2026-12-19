@@ -1,4 +1,4 @@
-//! One attachment to an OpenCode session terminal (a persistent PTY), as Desktop's terminal pane
+//! One attachment to an OpenPlan session terminal (a persistent PTY), as Desktop's terminal pane
 //! makes it: the HTTP snapshot's checkpoint restores the screen, the socket replays what came
 //! after, then input and size frames go out at the pane's size. The server owns the grid: the
 //! emulator only takes the canonical size it announces (`attached`, `resized`), and it answers
@@ -24,10 +24,10 @@ use std::sync::mpsc::Receiver;
 use std::time::Duration;
 use rune_core::time::Instant;
 
-use opencode_kit::client::Server;
-use opencode_kit::persistent_pty::PersistentPtySnapshot;
+use openplan_kit::client::Server;
+use openplan_kit::persistent_pty::PersistentPtySnapshot;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::persistent_pty::attachment_id;
+use openplan_kit::persistent_pty::attachment_id;
 use rune_core::Waker;
 use rune_core::machine::Effects;
 use serde_json::Value;
@@ -71,7 +71,7 @@ const CTRL_BREAK: &[u8] = b"\x1b[17;29;0;1;8;1_\x1b[3;70;0;1;264;1_\x1b[3;70;0;0
 /// Why an attachment stopped, as the pane words it (`terminal.tsx` `failureText`).
 pub const DISCONNECTED: &str = "Terminal disconnected";
 pub const CONNECTION_FAILED: &str = "Terminal connection failed";
-pub const OUTDATED: &str = "This server is too old for terminals; update OpenCode on it";
+pub const OUTDATED: &str = "This server is too old for terminals; update OpenPlan on it";
 
 /// Caps on unencoded input held until `replay_complete` when `head == 0` skips the checkpoint.
 const MAX_DEFERRED_INPUT_BYTES: usize = 64 * 1024;
@@ -137,7 +137,7 @@ pub(crate) fn run_persistent_worker(
     waker: Waker,
 ) {
     let id = attachment_id();
-    let (snapshot, url) = match opencode_kit::async_task::block_on_fast(fetch(&server, &pty_id, &id, observer)) {
+    let (snapshot, url) = match openplan_kit::async_task::block_on_fast(fetch(&server, &pty_id, &id, observer)) {
         Ok(start) => start,
         Err(status) => return finish(&shared, &waker, status),
     };
@@ -403,8 +403,8 @@ impl<'a> Worker<'a> {
             shared,
             waker,
             id,
-            // A terminal on a Windows server is a pseudoconsole (opencode-pty asks for win32 input).
-            console: opencode_kit::path::windows(&snapshot.info.cwd),
+            // A terminal on a Windows server is a pseudoconsole (openplan-pty asks for win32 input).
+            console: openplan_kit::path::windows(&snapshot.info.cwd),
             unflushed: false,
             paced_move: None,
             next_move_at: None,
@@ -519,7 +519,7 @@ fn message(msg: &Value, id: &str) -> Option<Event> {
         },
         "resized" => Event::Resized {
             size: size_of(msg)?,
-            checkpoint: msg["checkpoint"].as_str().and_then(opencode_kit::model::base64_decode),
+            checkpoint: msg["checkpoint"].as_str().and_then(openplan_kit::model::base64_decode),
         },
         "replay_complete" => Event::ReplayComplete,
         "controller_changed" => Event::ControllerChanged { ours: msg["attachmentID"].as_str() == Some(id) },
@@ -554,7 +554,7 @@ fn size_of(v: &Value) -> Option<Size> {
     Some((dim("cols")?, dim("rows")?))
 }
 
-fn gone(err: &opencode_kit::wire_error::WireError) -> (SessionStatus, bool) {
+fn gone(err: &openplan_kit::wire_error::WireError) -> (SessionStatus, bool) {
     if err.status() == Some(404) {
         (SessionStatus::Exited { code: None }, false)
     } else {

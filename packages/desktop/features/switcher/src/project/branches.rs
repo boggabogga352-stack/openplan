@@ -6,8 +6,8 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use opencode_kit::model::project_git;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::model::project_git;
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 use rune::machine::{Attempt, Seq};
 
@@ -99,7 +99,7 @@ pub(super) fn rows(list: &List, query: &str) -> Vec<SwitcherRow> {
 
 pub(super) fn rows_cached(cache: &RefCell<Option<RowCache>>, list: &List, query: &str) -> CachedRows {
     let List::Ready(_) = list else { return CachedRows::Owned(Vec::new()) };
-    let locale = opencode_i18n::locale().tag();
+    let locale = openplan_i18n::locale().tag();
     let hit = cache.borrow().as_ref().and_then(|entry| (entry.query == query && entry.locale == locale).then(|| Rc::clone(&entry.rows)));
     if let Some(cached) = hit {
         return CachedRows::Shared(cached);

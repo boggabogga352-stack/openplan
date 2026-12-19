@@ -1,26 +1,26 @@
 import { describe, expect } from "bun:test"
 import { and, asc, eq } from "drizzle-orm"
 import { Effect, Schema } from "effect"
-import { Database } from "@opencode/core/database/database"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Bus } from "@opencode/core/bus"
-import { Event } from "@opencode/schema/event"
-import { EventTable } from "@opencode/core/event/sql"
-import { InstructionDiscovery } from "@opencode/core/instruction-discovery"
-import { Instructions } from "@opencode/core/instructions/index"
-import { Project } from "@opencode/core/project"
-import { ProjectTable } from "@opencode/core/project/sql"
-import { AbsolutePath } from "@opencode/core/schema"
-import { InstructionState } from "@opencode/core/session/instruction-state"
-import { SessionProjector } from "@opencode/core/session/projector"
-import { SessionSchema } from "@opencode/core/session/schema"
+import { Database } from "@openplan/core/database/database"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { LayerNode } from "@openplan/util/effect/layer-node"
+import { Bus } from "@openplan/core/bus"
+import { Event } from "@openplan/schema/event"
+import { EventTable } from "@openplan/core/event/sql"
+import { InstructionDiscovery } from "@openplan/core/instruction-discovery"
+import { Instructions } from "@openplan/core/instructions/index"
+import { Project } from "@openplan/core/project"
+import { ProjectTable } from "@openplan/core/project/sql"
+import { AbsolutePath } from "@openplan/core/schema"
+import { InstructionState } from "@openplan/core/session/instruction-state"
+import { SessionProjector } from "@openplan/core/session/projector"
+import { SessionSchema } from "@openplan/core/session/schema"
 import {
   InstructionBlobTable,
   InstructionStateTable,
   SessionMessageTable,
   SessionTable,
-} from "@opencode/core/session/sql"
+} from "@openplan/core/session/sql"
 import { testEffect } from "./lib/effect"
 
 const it = testEffect(

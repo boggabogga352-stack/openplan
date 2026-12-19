@@ -13,8 +13,8 @@ pub use settled::settled_tail;
 pub(super) use settled::sealed_row;
 
 
-use opencode_kit::model::{CompactionStatus, Message, Transcript};
-use opencode_ui::virtual_key::with_stack_key_parts;
+use openplan_kit::model::{CompactionStatus, Message, Transcript};
+use openplan_ui::virtual_key::with_stack_key_parts;
 use rune::{El, col, el, row, text};
 
 use super::parts::{footer_top, last_reply_text, settled_hover, sources_of};
@@ -144,14 +144,14 @@ fn render_turn_media<S: TimelineHost>(s: &S, p: &Pal, t: &Transcript, reply: usi
         return None;
     }
     let range = crate::media::turn::turn_range(t, reply);
-    let last_text = last_reply_text(&t.messages[reply]).filter(|p| p.may_have_inline_media() || s.reply_index(&t.session).is_some()).map_or(std::borrow::Cow::Borrowed(""), opencode_kit::model::ProseText::as_cow);
+    let last_text = last_reply_text(&t.messages[reply]).filter(|p| p.may_have_inline_media() || s.reply_index(&t.session).is_some()).map_or(std::borrow::Cow::Borrowed(""), openplan_kit::model::ProseText::as_cow);
     let tid = crate::media::turn::turn_id(t, reply);
     let media = crate::media::turn::gallery_for_turn(tid, &t.messages[range], &last_text, &cfg, s.timeline_detail(), s.reply_index(&t.session))?;
     crate::media::gallery::turn_gallery(s, p, &t.session, &media, &cfg, crate::style::content_w().max(0.0))
 }
 
 /// Whether the active turn currently shows a running compaction row (`liveCompaction`,
-/// `packages/app/src/session/timeline/message-timeline.tsx`, `opencode#68921`), which renders
+/// `packages/app/src/session/timeline/message-timeline.tsx`, `openplan#68921`), which renders
 /// its own Compacting indicator so `Working` steps aside.
 pub(super) fn live_compaction(t: &Transcript, revert: Option<&str>) -> bool {
     let visible = &t.messages[..t.visible_len(revert)];
@@ -202,7 +202,7 @@ pub(super) struct Lane {
 /// part of the active uncompleted, unhalted assistant step (a blank reasoning followed by an empty
 /// text part or hidden/stopped-empty tool is skipped by `turns::fold_turn`).
 fn separate_thought_row(messages: &[Message], detail: &crate::detail::Detail, executing: bool) -> bool {
-    use opencode_kit::model::{NoticeKind, Part};
+    use openplan_kit::model::{NoticeKind, Part};
     if crate::working::walk_trailing_thoughts(messages, detail, executing, |_, _, body, _| body.is_blank()) {
         return true;
     }
@@ -416,14 +416,14 @@ fn status_row<S: TimelineHost>(
         Activity::Empty => ("", None, None),
     };
     let launch = fades.filter(|_| landing && !quiet);
-    let wipe = launch.filter(|_| s.smooth_timeline() && opencode_i18n::direction() != opencode_i18n::Direction::Rtl);
+    let wipe = launch.filter(|_| s.smooth_timeline() && openplan_i18n::direction() != openplan_i18n::Direction::Rtl);
     // Sealed and live tails can share a run. Their drums must never share a reel.
     let mut status_pair = row().key("status-pair").h(H).center_y().gap(0.0);
     if !working && !drawn && hint.is_none() {
         // Keep the zero-opacity binding mounted so Working can fade back
         // after a thought or footer. Only the hidden reels are finished.
-        with_stack_key_parts(&["status/", session, "\0", turn_key], opencode_ui::drum::forget);
-        with_stack_key_parts(&["heading/", session, "\0", turn_key], opencode_ui::drum::forget);
+        with_stack_key_parts(&["status/", session, "\0", turn_key], openplan_ui::drum::forget);
+        with_stack_key_parts(&["heading/", session, "\0", turn_key], openplan_ui::drum::forget);
         status_pair = status_pair.instant_changes();
     } else {
         let heading_text = heading.unwrap_or_default();
@@ -433,12 +433,12 @@ fn status_row<S: TimelineHost>(
             let word_el = crate::working::reveal(s, wipe, words, word)
                 .transition(rune::Transition::none()).instant_entrances();
             let heading_el = crate::working::heading_row_edge(
-                s, p, drum, heading_text, 8.0, crate::working::HEADING_STAGGER, opencode_ui::roll::EDGE_X,
+                s, p, drum, heading_text, 8.0, crate::working::HEADING_STAGGER, openplan_ui::roll::EDGE_X,
             ).key("thought-heading");
             (word_el, heading_el)
         });
         if !heading_text.is_empty() || retry.is_some() { status_pair = status_pair.shrink().min_w(0.0); }
-        if !quiet { status_pair = status_pair.animate_layout().animated_changes().motion(opencode_ui::roll::SLIDE); }
+        if !quiet { status_pair = status_pair.animate_layout().animated_changes().motion(openplan_ui::roll::SLIDE); }
         status_pair = status_pair.child(word_el);
         let mut extra = row().key("status-extra").h(H).center_y().shrink().min_w(0.0)
             .transition(rune::Transition::none()).instant_entrances().child(heading_el);
@@ -469,7 +469,7 @@ fn status_row<S: TimelineHost>(
         status
             .animate_layout()
             .animated_changes()
-            .motion(opencode_ui::roll::SLIDE)
+            .motion(openplan_ui::roll::SLIDE)
             .transition(
                 rune::Transition::asymmetric(rune::Transition::identity(), rune::Transition::opacity())
                     .springs(rune::SpringPair::new(rune::Spring::NONE, rune::Spring::new(0.09, 0.0))),

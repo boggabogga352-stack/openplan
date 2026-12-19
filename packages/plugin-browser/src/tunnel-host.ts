@@ -1,7 +1,7 @@
 export * as BrowserTunnelHost from "./tunnel-host.js"
 
-import type { Location } from "@opencode/schema/location"
-import type { Session } from "@opencode/schema/session"
+import type { Location } from "@openplan/schema/location"
+import type { Session } from "@openplan/schema/session"
 import { Context, type Effect } from "effect"
 import type { PinStore } from "./egress-policy.js"
 
@@ -55,7 +55,7 @@ export interface Interface {
 }
 
 /** Optional host service; undefined in standalone unit tests without a WebSocket upgrade server. */
-export const Reference = Context.Reference<Interface | undefined>("@opencode/BrowserTunnelHost", {
+export const Reference = Context.Reference<Interface | undefined>("@openplan/BrowserTunnelHost", {
   defaultValue: () => undefined,
 })
 

@@ -36,9 +36,9 @@ use crate::protocol::WireCookie;
 
 /// Short-lived probe cookie written at startup to verify that real OS cookie encryption can write
 /// to disk (`profile/cookie.ts`, `profile/probe.ts`). Never shown to pages or extensions.
-pub const PROBE_COOKIE_HOST: &str = "cookie-check.opencode.invalid";
-pub const PROBE_COOKIE_URL: &str = "https://cookie-check.opencode.invalid/";
-pub const PROBE_COOKIE_NAME: &str = "opencode_cookie_check";
+pub const PROBE_COOKIE_HOST: &str = "cookie-check.openplan.invalid";
+pub const PROBE_COOKIE_URL: &str = "https://cookie-check.openplan.invalid/";
+pub const PROBE_COOKIE_NAME: &str = "openplan_cookie_check";
 
 /// Maximum cookie export file size accepted by `import_cookie_file` (`profile/index.ts:496`).
 pub const MAX_COOKIE_FILE_BYTES: u64 = 32 * 1024 * 1024;

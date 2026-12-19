@@ -36,9 +36,9 @@ pub(crate) fn any_other_window_page_work_in_flight(_exclude_id: &str) -> bool {
 mod native {
     use std::cell::RefCell;
 
-    use opencode_feature_windows::host::ShownContent;
-    use opencode_feature_windows::{registry, shown};
-    use opencode_kit::servers::ServerKey;
+    use openplan_feature_windows::host::ShownContent;
+    use openplan_feature_windows::{registry, shown};
+    use openplan_kit::servers::ServerKey;
     use rune::Tracked;
 
     use crate::App;

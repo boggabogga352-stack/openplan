@@ -10,7 +10,7 @@ Plugins kan stille brugerdefinerede metoder og hændelser til rådighed på serv
 Brug `Rpc.define` til at angive RPC'ens metoder, fejl og hændelser.
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@openplan/plugin/rpc"
 
 export const Acme = Rpc.define({
   id: "acme",
@@ -113,7 +113,7 @@ errors: {
 }
 ```
 
-Fejlnavne, der begynder med `rpc.`, er reserveret af OpenCode.
+Fejlnavne, der begynder med `rpc.`, er reserveret af OpenPlan.
 
 ### Hændelser
 
@@ -137,7 +137,7 @@ Skalarer, arrays, `null` og `undefined` er ikke gyldige hændelsesdata.
 Registrér implementeringen inde i `setup`:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { Acme } from "./rpc.js"
 
 export default Plugin.define({
@@ -173,14 +173,14 @@ Når RPC'en er registreret, kan den kaldes over HTTP eller fra et andet plugin.
 
 ### HTTP
 
-Opret en OpenCode-klient, og brug derefter `client.rpc` til at oprette en underklient til
+Opret en OpenPlan-klient, og brug derefter `client.rpc` til at oprette en underklient til
 RPC'en:
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -190,12 +190,12 @@ const result = await acme.search({ query: "hello" })
 
 ### Plugin
 
-Plugins har allerede en OpenCode-klient. F.eks. kan et TUI-plugin oprette
+Plugins har allerede en OpenPlan-klient. F.eks. kan et TUI-plugin oprette
 samme RPC-underklient fra `context.client`:
 
 ```ts title="src/tui.ts"
-import { Plugin } from "@opencode/plugin/tui"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Plugin } from "@openplan/plugin/tui"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 export default Plugin.define({
   id: "acme-tui",
@@ -210,7 +210,7 @@ export default Plugin.define({
 Et [GUI-plugin](/build/plugins/gui) kalder RPC'en via dens id gennem tjenesten `Server`. Kaldet kræver kapabiliteten `server-write`:
 
 ```js title="gui/init.js"
-const plugin = require("@opencode/plugin")
+const plugin = require("@openplan/plugin")
 
 module.exports = plugin.defineWindow((ctx) => {
   const Server = ctx.GetService("Server")

@@ -337,7 +337,7 @@ pub enum CatalogEvent<'a> {
     Wanted { directory: &'a str, opened: bool },
     Answered { attempt: Attempt, failed: bool },
     /// `agent.updated` or `skill.updated` arrived for `directory` (`None` = locationless
-    /// deferred plugin registration, `packages/client/src/solid/data.ts:1522-1540`, `opencode#66813`).
+    /// deferred plugin registration, `packages/client/src/solid/data.ts:1522-1540`, `openplan#66813`).
     Invalidated { directory: Option<&'a str> },
 }
 

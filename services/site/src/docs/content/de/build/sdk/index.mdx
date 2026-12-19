@@ -1,10 +1,10 @@
 ---
 title: "SDK-Überblick"
-description: "Hoste OpenCode in deiner Anwendung mit @opencode/sdk, das die API im Speicher ohne HTTP-Listener bereitstellt."
+description: "Hoste OpenPlan in deiner Anwendung mit @openplan/sdk, das die API im Speicher ohne HTTP-Listener bereitstellt."
 ---
 
-`@opencode/sdk` führt OpenCode direkt in deiner Anwendung aus. Anders als der [Netzwerk-Client](/build/client)
-setzt es den OpenCode-Server selbst zusammen und leitet API-Aufrufe im Speicher über dessen HTTP-Router. Es
+`@openplan/sdk` führt OpenPlan direkt in deiner Anwendung aus. Anders als der [Netzwerk-Client](/build/client)
+setzt es den OpenPlan-Server selbst zusammen und leitet API-Aufrufe im Speicher über dessen HTTP-Router. Es
 startet keinen HTTP-Listener und benötigt keinen zusätzlichen Netzwerkschritt zwischen Client und Server.
 
 Für Cloudflare Durable Objects siehe die [Cloudflare-Anleitung](/build/sdk/cloudflare).
@@ -12,33 +12,33 @@ Für Cloudflare Durable Objects siehe die [Cloudflare-Anleitung](/build/sdk/clou
 Installiere das SDK:
 
 ```sh
-bun add @opencode/sdk
+bun add @openplan/sdk
 ```
 
 ## Host erstellen
 
-`OpenCode.create()` gibt einen Host zurück, dessen Lebensdauer du explizit verwaltest. Nutze `await using`, um
+`OpenPlan.create()` gibt einen Host zurück, dessen Lebensdauer du explizit verwaltest. Nutze `await using`, um
 den Router, die Location-Dienste, die Fibers und die an den Scope gebundenen Plugin-Registrierungen
 freizugeben:
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenPlan } from "@openplan/sdk"
 
-await using opencode = await OpenCode.create()
-const session = await opencode.sessions.create({
+await using openplan = await OpenPlan.create()
+const session = await openplan.sessions.create({
   location: { directory: "/workspace" },
 })
 
-await opencode.sessions.prompt({
+await openplan.sessions.prompt({
   sessionID: session.id,
   text: "Review the current changes",
 })
 ```
 
-Wenn explizites Ressourcenmanagement nicht verfügbar ist, rufe `await opencode.close()` direkt auf.
+Wenn explizites Ressourcenmanagement nicht verfügbar ist, rufe `await openplan.close()` direkt auf.
 
 Der eingebettete Host verwendet dieselben Promise-Werte, deklarierten Fehler,
-Request-Optionen und `AsyncIterable`-Streams wie `@opencode/client`. Er stellt den
+Request-Optionen und `AsyncIterable`-Streams wie `@openplan/client`. Er stellt den
 vollständigen generierten Client bereit und ergänzt die Komfort-Aliase `sessions`
 und `events` für die Session- und Event-Gruppen.
 
@@ -51,9 +51,9 @@ hinterlegte Strategie verwendet. Ist sie nicht verfügbar, schlägt das Entferne
 
 ```ts
 const projectID = session.projectID
-const worktree = await opencode.worktree.create({ projectID, name: "task" })
-await opencode.worktree.refresh({ projectID })
-await opencode.worktree.remove({ projectID, directory: worktree.directory, force: false })
+const worktree = await openplan.worktree.create({ projectID, name: "task" })
+await openplan.worktree.refresh({ projectID })
+await openplan.worktree.remove({ projectID, directory: worktree.directory, force: false })
 ```
 
 Beim Aktualisieren werden Worktrees in den bekannten Checkout-Verzeichnissen mit allen verfügbaren Strategien
@@ -63,7 +63,7 @@ ermittelt. Registriere eine eigene Strategie über den
 ## Events streamen
 
 ```ts
-for await (const event of opencode.events.subscribe()) {
+for await (const event of openplan.events.subscribe()) {
   console.log(event.type)
 }
 ```
@@ -73,13 +73,13 @@ Iteration ab, um ihren Response-Body abzubrechen.
 
 ## Anpassen
 
-Passe deine OpenCode-Instanz an, indem du Plugins registrierst. Übergib Plugins an
-`OpenCode.create()`, um Agenten, Modelle, Tools und anderes Verhalten beim Start
+Passe deine OpenPlan-Instanz an, indem du Plugins registrierst. Übergib Plugins an
+`OpenPlan.create()`, um Agenten, Modelle, Tools und anderes Verhalten beim Start
 des eingebetteten Hosts anzupassen:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@openplan/plugin"
+import { OpenPlan } from "@openplan/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",
@@ -92,10 +92,10 @@ const plugin = Plugin.define({
   },
 })
 
-await using opencode = await OpenCode.create({ plugins: [plugin] })
+await using openplan = await OpenPlan.create({ plugins: [plugin] })
 ```
 
-Rufe `await opencode.plugin(plugin)` auf, um nach dem Start ein weiteres Plugin zu registrieren.
+Rufe `await openplan.plugin(plugin)` auf, um nach dem Start ein weiteres Plugin zu registrieren.
 
 Siehe die [vollständige Plugin-Dokumentation](/build/plugins/server) für Plugin-Hooks,
 Transforms, Tools und den vollständigen Plugin-Kontext.

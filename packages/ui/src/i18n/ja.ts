@@ -74,7 +74,7 @@ export const dict = {
 
   "dialog.usageExceeded.freeTier.title": "無料制限に達しました",
   "dialog.usageExceeded.freeTier.description":
-    "OpenCode Go にサブスクライブして、最高のオープンソースモデルに安定してアクセスできます。月額 $10。",
+    "OpenPlan Go にサブスクライブして、最高のオープンソースモデルに安定してアクセスできます。月額 $10。",
   "dialog.usageExceeded.freeTier.actionLabel": "サブスクライブ",
 
   "ui.sessionTurn.status.delegating": "作業を委任中",
@@ -286,8 +286,8 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "モデルの予算に達しました · このモデルはリセットまで一時停止",
   "ui.sessionTurn.budgetLimit.useFreeModel": "無料モデルを使用",
   "ui.sessionTurn.budgetLimit.switchModel": "モデルを切り替え",
-  "ui.sessionTurn.goLimit.title": "OpenCode Goの利用上限に達しました。",
-  "ui.sessionTurn.goLimit.lineReset": "OpenCode Goの利用上限に達しました。{{time}}にリセットされます。",
+  "ui.sessionTurn.goLimit.title": "OpenPlan Goの利用上限に達しました。",
+  "ui.sessionTurn.goLimit.lineReset": "OpenPlan Goの利用上限に達しました。{{time}}にリセットされます。",
   "ui.sessionTurn.goLimit.titleWindow": "{{product}}の利用上限に達しました ({{window}})。",
   "ui.sessionTurn.goLimit.lineWindowReset": "{{product}}の利用上限に達しました ({{window}})。{{time}}にリセットされます。",
   "ui.sessionTurn.goLimit.window.fiveHour": "5時間",
@@ -304,7 +304,7 @@ export const dict = {
   "ui.sessionTurn.goAccess.paused": "{{product}} は {{date}} まで一時停止中です。",
   "ui.sessionTurn.goAccess.pausedUndated": "{{product}} は一時停止中です。",
   "ui.sessionTurn.goAction.addBalance": "残高を追加",
-  "ui.sessionTurn.goBalance.goTitle": "OpenCode Go の利用上限に達しました。",
+  "ui.sessionTurn.goBalance.goTitle": "OpenPlan Go の利用上限に達しました。",
   "ui.sessionTurn.goBalance.empty": "残高がなくなりました。",
   "ui.sessionTurn.goBalance.title": "残高がありません。",
   "ui.sessionTurn.goBalance.ownerOrAdmin": "所有者または管理者が残高を追加できます。",

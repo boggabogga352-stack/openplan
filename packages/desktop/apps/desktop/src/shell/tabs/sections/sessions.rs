@@ -2,7 +2,7 @@
 //! goes into a section, a new one or out of its own by its uid (`tabs::session_uid`, its tab's).
 //! A section folds there under the list's own collapse state (`section:<id>`).
 
-use opencode_i18n::t;
+use openplan_i18n::t;
 use rune::Tx;
 
 use super::{Section, naming, naming_step, state, update};

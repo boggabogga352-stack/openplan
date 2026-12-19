@@ -1,26 +1,26 @@
 ---
 title: "Конфігурація"
-description: "Налаштуйте OpenCode у opencode.json або opencode.jsonc, дізнайтеся, де зберігаються файли конфігурації, який у них пріоритет і як підставляти змінні."
+description: "Налаштуйте OpenPlan у openplan.json або openplan.jsonc, дізнайтеся, де зберігаються файли конфігурації, який у них пріоритет і як підставляти змінні."
 ---
 
-Створіть `opencode.jsonc` у своєму проєкті, щоб налаштувати OpenCode. Додайте схему для перевірки в редакторі, а потім задайте лише потрібні вам параметри.
+Створіть `openplan.jsonc` у своєму проєкті, щоб налаштувати OpenPlan. Додайте схему для перевірки в редакторі, а потім задайте лише потрібні вам параметри.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "anthropic/claude-sonnet-5-5",
 }
 ```
 
-Ви також можете попросити OpenCode оновити цей файл за вас.
+Ви також можете попросити OpenPlan оновити цей файл за вас.
 
 ## Формат
 
-OpenCode підтримує JSON і JSONC. Використовуйте JSONC, якщо хочете коментарі або коми в кінці.
+OpenPlan підтримує JSON і JSONC. Використовуйте JSONC, якщо хочете коментарі або коми в кінці.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   // Use this model by default.
   "model": "anthropic/claude-sonnet-5-5",
 }
@@ -32,29 +32,29 @@ OpenCode підтримує JSON і JSONC. Використовуйте JSONC, �
 
 | Платформа | Каталог                                 |
 | --------- | --------------------------------------- |
-| macOS     | `/Library/Application Support/opencode` |
-| Linux     | `/etc/opencode`                         |
-| Windows   | `%ProgramData%\opencode`                |
+| macOS     | `/Library/Application Support/openplan` |
+| Linux     | `/etc/openplan`                         |
+| Windows   | `%ProgramData%\openplan`                |
 
 Системний каталог працює так само, як глобальний. Крім
-`opencode.json(c)`, він завантажує `agents/`, `commands/`, `skills/` і `plugins/`
+`openplan.json(c)`, він завантажує `agents/`, `commands/`, `skills/` і `plugins/`
 для кожного користувача на машині:
 
 ```text
-/etc/opencode/
-├── opencode.json
+/etc/openplan/
+├── openplan.json
 ├── agents/review.md
 ├── commands/release.md
 └── skills/deploy/SKILL.md
 ```
 
-На macOS OpenCode також читає керовані налаштування, які інструменти MDM розгортають
-для домену `ai.opencode.managed`. Профіль окремого користувача має перевагу над
+На macOS OpenPlan також читає керовані налаштування, які інструменти MDM розгортають
+для домену `ai.openplan.managed`. Профіль окремого користувача має перевагу над
 профілем для всіх користувачів пристрою:
 
 ```text
-/Library/Managed Preferences/<user>/ai.opencode.managed.plist
-/Library/Managed Preferences/ai.opencode.managed.plist
+/Library/Managed Preferences/<user>/ai.openplan.managed.plist
+/Library/Managed Preferences/ai.openplan.managed.plist
 ```
 
 Керовані налаштування мають найвищий пріоритет, тому користувачі та проєкти не можуть
@@ -66,42 +66,42 @@ OpenCode підтримує JSON і JSONC. Використовуйте JSONC, �
 Розмістіть користувацькі налаштування для всіх проєктів у глобальній конфігурації:
 
 ```text
-~/.config/opencode/opencode.json(c)
+~/.config/openplan/openplan.json(c)
 ```
 
 Розмістіть налаштування проєкту в одному з цих файлів:
 
 ```text
-/home/user/projects/my-app/opencode.json(c)
-/home/user/projects/my-app/.opencode/opencode.json(c)
+/home/user/projects/my-app/openplan.json(c)
+/home/user/projects/my-app/.openplan/openplan.json(c)
 ```
 
-OpenCode шукає від поточного каталогу до кореня файлової системи. Спершу він
-об'єднує прямі файли `opencode.json(c)` від найдальшого каталогу до
-найближчого, потім у тому самому порядку об'єднує файли в каталогах `.opencode`.
-Тобто кожна знайдена конфігурація `.opencode` перевизначає кожну пряму конфігурацію.
+OpenPlan шукає від поточного каталогу до кореня файлової системи. Спершу він
+об'єднує прямі файли `openplan.json(c)` від найдальшого каталогу до
+найближчого, потім у тому самому порядку об'єднує файли в каталогах `.openplan`.
+Тобто кожна знайдена конфігурація `.openplan` перевизначає кожну пряму конфігурацію.
 Використовуйте одну форму в усьому дереві каталогів, якщо вам не потрібна саме така поведінка.
 
-Наприклад, запустіть OpenCode з `/home/user/projects/acme/packages/web`:
+Наприклад, запустіть OpenPlan з `/home/user/projects/acme/packages/web`:
 
 ```text
-/etc/opencode/opencode.json
-~/.config/opencode/opencode.json
+/etc/openplan/openplan.json
+~/.config/openplan/openplan.json
 
 /home/user/projects/acme/
-├── opencode.json
+├── openplan.json
 └── packages/
     └── web/
-        ├── opencode.json
+        ├── openplan.json
         └── src/
 ```
 
-OpenCode застосовує ці файли від найнижчого до найвищого пріоритету:
+OpenPlan застосовує ці файли від найнижчого до найвищого пріоритету:
 
-1. `~/.config/opencode/opencode.json`
-2. `/home/user/projects/acme/opencode.json`
-3. `/home/user/projects/acme/packages/web/opencode.json`
-4. `/etc/opencode/opencode.json`
+1. `~/.config/openplan/openplan.json`
+2. `/home/user/projects/acme/openplan.json`
+3. `/home/user/projects/acme/packages/web/openplan.json`
+4. `/etc/openplan/openplan.json`
 
 Конфігурація пакета перевизначає відповідні налаштування з конфігурації репозиторію,
 а та — глобальну конфігурацію. Системна конфігурація перевизначає їх усі.
@@ -111,15 +111,15 @@ OpenCode застосовує ці файли від найнижчого до �
 
 ## Схема
 
-Повна схема конфігурації OpenCode доступна на
-[opencode.ai/config.json](https://opencode.ai/config.json).
+Повна схема конфігурації OpenPlan доступна на
+[openplan.ai/config.json](https://openplan.ai/config.json).
 
 Додайте поле `$schema` у файл конфігурації, щоб увімкнути перевірку та
 автодоповнення в редакторах, які підтримують JSON Schema:
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json"
+  "$schema": "https://openplan.ai/config.json"
 }
 ```
 
@@ -178,7 +178,7 @@ OpenCode застосовує ці файли від найнижчого до �
 
 ### Ім'я користувача
 
-Задайте ім'я користувача. OpenCode приймає це поле, але не показує його в
+Задайте ім'я користувача. OpenPlan приймає це поле, але не показує його в
 розмовах.
 
 ```jsonc
@@ -317,7 +317,7 @@ OpenCode застосовує ці файли від найнижчого до �
 
 ### Пошук
 
-Виберіть, як OpenCode шукає в інтернеті. Використовуйте `"random"`, щоб автоматично вибрати доступного
+Виберіть, як OpenPlan шукає в інтернеті. Використовуйте `"random"`, щоб автоматично вибрати доступного
 провайдера.
 
 ```jsonc
@@ -416,7 +416,7 @@ OpenCode застосовує ці файли від найнижчого до �
 
 ### Навички
 
-Додайте каталоги або URL-адреси, у яких OpenCode має шукати навички агентів.
+Додайте каталоги або URL-адреси, у яких OpenPlan має шукати навички агентів.
 
 ```jsonc
 {
@@ -424,7 +424,7 @@ OpenCode застосовує ці файли від найнижчого до �
 }
 ```
 
-Дивіться [посібник з навичок](/skills), щоб дізнатися про структуру навичок і автоматичне виявлення в `.opencode/skills/`.
+Дивіться [посібник з навичок](/skills), щоб дізнатися про структуру навичок і автоматичне виявлення в `.openplan/skills/`.
 
 ### Команди
 
@@ -445,7 +445,7 @@ OpenCode застосовує ці файли від найнижчого до �
 
 ### Інструкції
 
-Оголосіть додаткові файли інструкцій, glob-шаблони або HTTP(S)-адреси. OpenCode завантажує
+Оголосіть додаткові файли інструкцій, glob-шаблони або HTTP(S)-адреси. OpenPlan завантажує
 їх разом із знайденими файлами `AGENTS.md`.
 
 ```jsonc
@@ -480,7 +480,7 @@ OpenCode застосовує ці файли від найнижчого до �
 
 ### Робочі дерева
 
-Задайте батьківський каталог для нових локальних робочих дерев. OpenCode додає запитану або згенеровану назву робочого дерева.
+Задайте батьківський каталог для нових локальних робочих дерев. OpenPlan додає запитану або згенеровану назву робочого дерева.
 
 ```jsonc
 {
@@ -520,7 +520,7 @@ Git — вбудоване типове значення. [Плагін](/build/
 ```jsonc
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugins/local",
       "options": {
@@ -569,10 +569,10 @@ Git — вбудоване типове значення. [Плагін](/build/
 
 Використовуйте `{env:VARIABLE_NAME}`, щоб підставити змінні середовища:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "model": "{env:OPENCODE_MODEL}",
+  "$schema": "https://openplan.ai/config.json",
+  "model": "{env:OPENPLAN_MODEL}",
   "providers": {
     "anthropic": {
       "settings": {
@@ -589,9 +589,9 @@ Git — вбудоване типове значення. [Плагін](/build/
 
 Використовуйте `{file:path/to/file}`, щоб підставити вміст файлу:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": {
@@ -623,9 +623,9 @@ Git — вбудоване типове значення. [Плагін](/build/
 
 Усі експериментальні налаштування містяться під ключем `experimental`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "todo": true,
     "subagent_depth": 2,
@@ -647,7 +647,7 @@ Git — вбудоване типове значення. [Плагін](/build/
 ### Генерування зображень
 
 `image_generate` задає типову модель для інструмента [`generate_image`](/tools#image-generate) у форматі
-`providerID/modelID`, за потреби з `#variant`. Якщо ця модель недоступна або не може обробити запит, OpenCode
+`providerID/modelID`, за потреби з `#variant`. Якщо ця модель недоступна або не може обробити запит, OpenPlan
 автоматично вибирає іншу модель зображень.
 
 ```jsonc
@@ -662,7 +662,7 @@ Git — вбудоване типове значення. [Плагін](/build/
 
 ### Тайм-аут простою Location
 
-`location_idle_timeout` визначає, як довго Location проєкту може бути без активності сесій, перш ніж OpenCode вивантажить
+`location_idle_timeout` визначає, як довго Location проєкту може бути без активності сесій, перш ніж OpenPlan вивантажить
 її сервіси. Він приймає тривалість, наприклад `"2 hours"`, і типово дорівнює `"60 minutes"`. Активні сесії та фонові
 завдання утримують Location завантаженою. Встановіть `false`, щоб ніколи не вивантажувати неактивні Location. Конфігурація проєкту може перевизначити глобальне
 значення.

@@ -5,16 +5,16 @@ import {
   isInvalidRequestError,
   isMachineNotFoundError,
   isServiceUnavailableError,
-  OpenCode,
-} from "@opencode/client"
-import { Identity } from "@opencode/core/machine/identity"
-import { Machine } from "@opencode/core/machine/index"
-import { Iroh } from "@opencode/core/machine/iroh"
-import loadBinding from "@opencode/core/machine/iroh-binding"
-import { Join } from "@opencode/core/machine/join"
-import { Link } from "@opencode/core/machine/link"
-import { MACHINE_LINK_PATH } from "@opencode/protocol/groups/machine"
-import { Global } from "@opencode/util/global"
+  OpenPlan,
+} from "@openplan/client"
+import { Identity } from "@openplan/core/machine/identity"
+import { Machine } from "@openplan/core/machine/index"
+import { Iroh } from "@openplan/core/machine/iroh"
+import loadBinding from "@openplan/core/machine/iroh-binding"
+import { Join } from "@openplan/core/machine/join"
+import { Link } from "@openplan/core/machine/link"
+import { MACHINE_LINK_PATH } from "@openplan/protocol/groups/machine"
+import { Global } from "@openplan/util/global"
 import { Cause, Effect, Option, Queue, Stream } from "effect"
 import { HttpServer } from "effect/http"
 import { randomBytes } from "node:crypto"
@@ -29,10 +29,10 @@ import { serveRoutes } from "./fixture/routes"
 // the test timeout.
 const turn = Effect.promise(() => new Promise((resolve) => setImmediate(resolve)))
 
-const authorization = `Basic ${btoa("opencode:secret")}`
+const authorization = `Basic ${btoa("openplan:secret")}`
 
 const start = Effect.fnUntraced(function* (machines: boolean) {
-  const directory = (yield* tmpdirScoped("opencode-machine-routes-")).path
+  const directory = (yield* tmpdirScoped("openplan-machine-routes-")).path
   const started = yield* ServerProcess.start<never, never>({
     password: "secret",
     app: { version: "test-version" },
@@ -49,7 +49,7 @@ const start = Effect.fnUntraced(function* (machines: boolean) {
   return {
     base,
     link,
-    api: OpenCode.make({ baseUrl: base, headers: { authorization } }),
+    api: OpenPlan.make({ baseUrl: base, headers: { authorization } }),
   }
 })
 
@@ -653,7 +653,7 @@ it.live("a file ticket reads its one path without credentials and authenticates 
     expect(yield* get(issued.url, { range: "bytes=2-5" })).toEqual({ status: 206, body: "2345" })
 
     // Another path, a tampered, expired or rotated-password ticket, and a session token are each a 401.
-    const config = { password: Option.some("secret"), username: "opencode" }
+    const config = { password: Option.some("secret"), username: "openplan" }
     const expired = ServerAuth.issueFileTicket(config, path, Date.now() - 2 * ServerAuth.FILE_TICKET_TTL_SECONDS * 1000)
     const rotated = ServerAuth.issueFileTicket({ ...config, password: Option.some("rotated") }, path)
     const rejected = [
@@ -692,9 +692,9 @@ it.live("a file ticket reads its one path without credentials and authenticates 
     const elsewhere = [
       yield* get(`/api/experimental/machine/file/list?${new URLSearchParams({ path, ticket })}`),
       yield* get(`/api/experimental/machine?${new URLSearchParams({ ticket })}`),
-      yield* get(read({ path }), { authorization: `Basic ${btoa(`opencode:${ticket}`)}` }),
+      yield* get(read({ path }), { authorization: `Basic ${btoa(`openplan:${ticket}`)}` }),
       yield* get(`/api/experimental/machine/file/list?${new URLSearchParams({ path })}`, {
-        authorization: `Basic ${btoa(`opencode:${ticket}`)}`,
+        authorization: `Basic ${btoa(`openplan:${ticket}`)}`,
       }),
     ]
     expect(elsewhere.map((response) => response.status)).toEqual([401, 401, 401, 401])
@@ -706,7 +706,7 @@ it.live("a file ticket reads its one path without credentials and authenticates 
 
 it.live("without a password a file ticket is the plain read URL", () =>
   Effect.gen(function* () {
-    const directory = (yield* tmpdirScoped("opencode-machine-routes-")).path
+    const directory = (yield* tmpdirScoped("openplan-machine-routes-")).path
     const server = yield* serveRoutes(
       {
         app: { version: "test-version" },
@@ -720,7 +720,7 @@ it.live("without a password a file ticket is the plain read URL", () =>
     const response = yield* Effect.promise(() =>
       server
         .fetch(
-          `http://opencode.local/api/experimental/machine/file/ticket?${new URLSearchParams({ path: "gpu:~/a b.png" })}`,
+          `http://openplan.local/api/experimental/machine/file/ticket?${new URLSearchParams({ path: "gpu:~/a b.png" })}`,
           {
             method: "POST",
           },

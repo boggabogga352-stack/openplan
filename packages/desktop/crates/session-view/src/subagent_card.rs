@@ -4,7 +4,7 @@
 
 use rune::{Color, El, LiveText, TextStyle, text};
 
-use opencode_kit::model::ToolStatus;
+use openplan_kit::model::ToolStatus;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum State {
@@ -68,11 +68,11 @@ impl Run {
     /// The one line that says where it is: its step while running, else its result or error.
     pub fn line(&self) -> String {
         match self.state {
-            State::Running => self.steps.last().cloned().unwrap_or_else(|| opencode_i18n::t!("rune.subagent.starting").to_owned()),
-            State::Stopped => opencode_i18n::t!("ui.timeline.event.stopped").to_owned(),
-            State::Done => self.result.clone().unwrap_or_else(|| opencode_i18n::t!("session.child.status.succeeded").to_owned()),
-            State::Failed => self.error.clone().unwrap_or_else(|| opencode_i18n::t!("session.child.status.failed").to_owned()),
-            State::Steered => opencode_i18n::t!("rune.subagent.steered").to_owned(),
+            State::Running => self.steps.last().cloned().unwrap_or_else(|| openplan_i18n::t!("rune.subagent.starting").to_owned()),
+            State::Stopped => openplan_i18n::t!("ui.timeline.event.stopped").to_owned(),
+            State::Done => self.result.clone().unwrap_or_else(|| openplan_i18n::t!("session.child.status.succeeded").to_owned()),
+            State::Failed => self.error.clone().unwrap_or_else(|| openplan_i18n::t!("session.child.status.failed").to_owned()),
+            State::Steered => openplan_i18n::t!("rune.subagent.steered").to_owned(),
         }
     }
 }

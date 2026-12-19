@@ -6,8 +6,8 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use base64::Engine;
-use opencode_tui::app::{Launch, options, run, run_on};
-use opencode_tui::{Args, Deps};
+use openplan_tui::app::{Launch, options, run, run_on};
+use openplan_tui::{Args, Deps};
 use opentui::pty::Pty;
 use opentui::testing::TestApp;
 
@@ -18,7 +18,7 @@ use crate::support::{self, Fake, WAIT};
 #[test]
 fn a_lost_report_is_made_again_and_only_the_users_quit_clears_it() {
     let encode = |text: &str| base64::engine::general_purpose::STANDARD.encode(text);
-    let argv = ["opencode-native", "--session", "ses_a"].map(encode).join(",");
+    let argv = ["openplan-native", "--session", "ses_a"].map(encode).join(",");
     let report = format!("argv={argv}:cwd={}", encode("/start"));
     for (lost, quit) in [(false, false), (false, true), (true, false), (true, true)] {
         let app = TestApp::new(80, 24);
@@ -63,7 +63,7 @@ fn show_a_session() {
         return run(launch).unwrap();
     }
     // The first route reports before the token, which loses the report.
-    let again = |tui: &Rc<opencode_tui::Tui>| {
+    let again = |tui: &Rc<openplan_tui::Tui>| {
         tui.app.set_program_resume_token(token);
         tui.navigate(support::session_route("ses_a"));
         Ok(())

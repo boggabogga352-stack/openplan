@@ -1,12 +1,12 @@
 ---
 title: "Themes"
-description: "Erstelle eigene OpenCode-Terminal-Themes als JSON-Dateien mit hellem und dunklem Modus, Farbtönen, Zustandsfarben und Tokens."
+description: "Erstelle eigene OpenPlan-Terminal-Themes als JSON-Dateien mit hellem und dunklem Modus, Farbtönen, Zustandsfarben und Tokens."
 ---
 
 Wähle ein Theme in der Terminal-Oberfläche, indem du `Ctrl+P` drückst, **Open settings** wählst und **Theme** öffnest.
 Du kannst es auch direkt in deiner globalen CLI-Konfiguration setzen:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "tokyonight",
@@ -15,17 +15,17 @@ Du kannst es auch direkt in deiner globalen CLI-Konfiguration setzen:
 }
 ```
 
-Themes gehören zum Terminal-Client. Lege die Theme-Auswahl in `cli.json` ab, nicht in `opencode.json`. Siehe
+Themes gehören zum Terminal-Client. Lege die Theme-Auswahl in `cli.json` ab, nicht in `openplan.json`. Siehe
 [CLI-Einstellungen](/cli/config) für den Speicherort der Konfiguration und andere Terminal-Einstellungen.
 
 ## Modi
 
 Nutze `system`, um der Darstellung deines Terminals zu folgen, oder lege das Theme auf einen Modus fest:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
-    "name": "opencode",
+    "name": "openplan",
     "mode": "dark"
   }
 }
@@ -37,13 +37,13 @@ Nutze `system`, um der Darstellung deines Terminals zu folgen, oder lege das The
 | `dark`   | Verwendet immer das dunkle Theme.              |
 | `light`  | Verwendet immer das helle Theme.               |
 
-Wenn ein eigenes Theme nur einen Modus bereitstellt, verwendet OpenCode diesen Modus, wenn der andere angefordert wird.
+Wenn ein eigenes Theme nur einen Modus bereitstellt, verwendet OpenPlan diesen Modus, wenn der andere angefordert wird.
 
 ## Eingebaute Themes
 
 Wähle ein eingebautes Theme über seinen Namen:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "catppuccin"
@@ -56,17 +56,17 @@ Verfügbare Themes sind unter anderem:
 - `aura`, `ayu`, `carbonfox`, `cobalt2`, `cursor`, `dracula`, `everforest`, `flexoki`
 - `catppuccin`, `catppuccin-frappe`, `catppuccin-macchiato`
 - `github`, `gruvbox`, `kanagawa`, `material`, `matrix`, `mercury`, `monokai`, `nightowl`, `nord`
-- `one-dark`, `opencode`, `opencode-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
+- `one-dark`, `openplan`, `openplan-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
 - `solarized`, `synthwave84`, `tokyonight`, `vercel`, `vesper`, `zenburn`
 
-Das Theme `system` ist verfügbar, wenn OpenCode die Palette deines Terminals lesen kann.
+Das Theme `system` ist verfügbar, wenn OpenPlan die Palette deines Terminals lesen kann.
 
 ## Dateien
 
 Um ein globales Theme namens `ocean` zu erstellen, nutze das Theme-Tool, um eine vollständige Datei im globalen
 Theme-Verzeichnis zu erzeugen. Seine relevante Struktur sieht so aus:
 
-```json title="~/.config/opencode/themes/ocean.json (excerpt)"
+```json title="~/.config/openplan/themes/ocean.json (excerpt)"
 {
   "base": {
     "text": {
@@ -86,16 +86,16 @@ der Theme-Name.
 
 | Geltungsbereich | Verzeichnis                                |
 | --------------- | ------------------------------------------ |
-| Global          | `~/.config/opencode/themes/`               |
-| Projekt         | `.opencode/themes/` im Projektbaum         |
+| Global          | `~/.config/openplan/themes/`               |
+| Projekt         | `.openplan/themes/` im Projektbaum         |
 
-OpenCode liest nur `.json`-Dateien. Ein Theme näher am aktuellen Verzeichnis ersetzt ein globales oder übergeordnetes
+OpenPlan liest nur `.json`-Dateien. Ein Theme näher am aktuellen Verzeichnis ersetzt ein globales oder übergeordnetes
 Theme mit demselben Namen.
 
 ## Format
 
 Jedes V2-Theme definiert eine vollständige Token-Struktur unter `base` und mindestens eine Farbpalette für `light` oder
-`dark`. Die Modi erben nur die Basiswerte aus derselben Datei, nicht die des eingebauten OpenCode-Themes oder des
+`dark`. Die Modi erben nur die Basiswerte aus derselben Datei, nicht die des eingebauten OpenPlan-Themes oder des
 jeweils anderen Modus. Erzeuge mit dem Theme-Tool zunächst eine vollständige Basis und passe sie dann an.
 
 Die Beispiele unten zeigen nur die für das jeweilige Konzept relevanten Abschnitte; sie sind keine vollständigen

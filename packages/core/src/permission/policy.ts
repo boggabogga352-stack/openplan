@@ -1,8 +1,8 @@
 export * as PermissionPolicy from "./policy.js"
 
-import { Machine } from "@opencode/schema/machine"
-import type { Permission } from "@opencode/schema/permission"
-import { Workspace } from "@opencode/schema/workspace"
+import { Machine } from "@openplan/schema/machine"
+import type { Permission } from "@openplan/schema/permission"
+import { Workspace } from "@openplan/schema/workspace"
 import { Schema } from "effect"
 import { Wildcard } from "../util/wildcard.js"
 
@@ -16,7 +16,7 @@ export interface EvaluateOptions {
   readonly machineCaseInsensitive?: (machine: string) => boolean | undefined
 }
 
-/** macOS and Windows volumes ignore case by default, so `.OPENCODE/x` opens `.opencode/x`; rules for file paths must match it too. */
+/** macOS and Windows volumes ignore case by default, so `.OPENPLAN/x` opens `.openplan/x`; rules for file paths must match it too. */
 export function ignoresCase(action: string, resource?: string, options?: EvaluateOptions) {
   if (!pathActions.some((item) => item === action)) return process.platform === "win32"
   if (resource !== undefined) {

@@ -90,7 +90,7 @@ fn engine_command(
     cmd.arg("--socket")
         .arg(sock)
         .arg("--lang")
-        .arg(chromium_locale(opencode_i18n::locale().id()))
+        .arg(chromium_locale(openplan_i18n::locale().id()))
         .env(profile::PROFILE_ENV, profile);
     // Redirect Unix `TMPDIR` before `exec` so libSystem, Foundation, AppKit, and Chromium's
     // `ProcessSingleton` never touch macOS `/var/folders` even before `main()` runs.
@@ -427,7 +427,7 @@ pub(crate) fn spawn_and_attach(
     };
     let (said, heard) = mpsc::channel();
     if std::thread::Builder::new()
-        .name("opencode-browser-listen".into())
+        .name("openplan-browser-listen".into())
         .spawn(move || {
             let mut line = String::new();
             said.send(BufReader::new(stdout).read_line(&mut line).is_ok_and(|n| n > 0) && line.trim() == "listening").ok();
@@ -512,7 +512,7 @@ pub(crate) fn spawn_and_attach(
     }
     let link_err = link.clone();
     if std::thread::Builder::new()
-        .name("opencode-browser-watch".into())
+        .name("openplan-browser-watch".into())
         .spawn(move || {
             let mut group = group;
             let pre_ended = wait_until_exited(&child);
@@ -557,7 +557,7 @@ fn spawn_fault(err: &std::io::Error) -> Fault {
 /// while a newer generation may still use it, invalidating its PID before reaping it.
 fn reap_detached(mut child: Child, mut group: os_proc::ChildGroup) {
     std::thread::Builder::new()
-        .name("opencode-browser-reap".into())
+        .name("openplan-browser-reap".into())
         .spawn(move || {
             let _ = wait_until_exited(&child);
             group.unregister_before_reap();
@@ -578,7 +578,7 @@ pub(super) fn reap_killed(mut child: Child) {
         }
     }
     std::thread::Builder::new()
-        .name("opencode-browser-reap".into())
+        .name("openplan-browser-reap".into())
         .spawn(move || {
             child.wait().ok();
         })

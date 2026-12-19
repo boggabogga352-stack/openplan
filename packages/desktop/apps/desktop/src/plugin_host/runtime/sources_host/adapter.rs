@@ -10,11 +10,11 @@ use std::path::Path;
 use std::sync::Arc;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::path::{same_directory_key, trim};
+use openplan_kit::path::{same_directory_key, trim};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::servers::link::Link;
+use openplan_kit::servers::link::Link;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_plugin_runtime::sources::Found;
+use openplan_plugin_runtime::sources::Found;
 use rune::Tx;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{Tracked, Waker};
@@ -40,8 +40,8 @@ use crate::plugin_host::{Life, LifeEvent, Origin, Trust, console};
 use crate::plugin_host::{PluginHost, Tier};
 
 /// Registered in `PluginHostFeature::register`.
-pub(crate) static SIDECAR_GUI_SYNC: opencode_kernel::Slot<WindowSidecarSync> =
-    opencode_kernel::Slot::new();
+pub(crate) static SIDECAR_GUI_SYNC: openplan_kernel::Slot<WindowSidecarSync> =
+    openplan_kernel::Slot::new();
 
 #[cfg(not(target_arch = "wasm32"))]
 #[inline]

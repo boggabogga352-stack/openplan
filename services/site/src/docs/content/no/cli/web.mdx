@@ -1,15 +1,15 @@
 ---
 title: "Web"
-description: "Kjør OpenCode i nettleseren."
+description: "Kjør OpenPlan i nettleseren."
 ---
 
-OpenCode har et nettgrensesnitt på samme server som TUI-en bruker.
+OpenPlan har et nettgrensesnitt på samme server som TUI-en bruker.
 Nettgrensesnittet er tilgjengelig som standard og beskyttet med passord.
 
 ## Tilgang
 
 ```bash
-$ opencode pair
+$ openplan pair
 
   Open a link to connect. Links work once and expire in 5 minutes.
 
@@ -19,7 +19,7 @@ $ opencode pair
 ```
 
 Når du åpner en lenke i nettleseren, logges du inn med en informasjonskapsel for økten, og nettgrensesnittet åpnes.
-I OpenCode-appen kan du koble til på samme måte ved å skanne QR-koden eller lime inn lenken i feltet for serveradresse.
+I OpenPlan-appen kan du koble til på samme måte ved å skanne QR-koden eller lime inn lenken i feltet for serveradresse.
 Øktene varer i 30 dager. Hvis du endrer serverpassordet, logges alle øktene ut.
 
 ### Via SSH
@@ -41,29 +41,29 @@ plattformen:
 
 Windows reserverer porter fra og med 49152, og WSL-speilnettverk reserverer
 en annen blokk under det. Skriv ut gjeldende adresse med
-`opencode service status`:
+`openplan service status`:
 
 ```bash
-$ opencode service status
+$ openplan service status
 http://127.0.0.1:49374
 ```
 
-Du kan endre denne konfigurasjonen med kommandoen `opencode service`.
+Du kan endre denne konfigurasjonen med kommandoen `openplan service`.
 
 ### Ekstern tilgang
 
 For å koble til fra hvor som helst, par gjennom en ekstern [OpenTunnel](https://github.com/anomalyco/opentunnel)-adresse:
 
 ```bash
-$ opencode pair --remote
+$ openplan pair --remote
 ```
 
 Første gang den slår på ekstern tilgang, spør den før den fortsetter:
 
 ```text
-▲  This will expose your OpenCode server to the internet.
+▲  This will expose your OpenPlan server to the internet.
 │  Traffic is end-to-end encrypted, and access requires your server password.
-│  To pair locally instead, run `opencode pair` without the --remote flag.
+│  To pair locally instead, run `openplan pair` without the --remote flag.
 │
 ◆  Expose your server to the internet?
 │  ● Yes / ○ No
@@ -71,50 +71,50 @@ Første gang den slår på ekstern tilgang, spør den før den fortsetter:
 
 Uten en interaktiv terminal mislykkes kommandoen med mindre du sender `--yes` for å
 godta. Når du har godtatt, hopper senere kjøringer over spørsmålet, selv etter at ekstern tilgang er
-slått av med `opencode service set remote false`.
+slått av med `openplan service set remote false`.
 
 ## Konfigurer
 
-Angi et hvilket som helst alternativ med `opencode service set`:
+Angi et hvilket som helst alternativ med `openplan service set`:
 
 ```bash
 # Listen on every network interface
-$ opencode service set hostname 0.0.0.0
+$ openplan service set hostname 0.0.0.0
 
 # Use a fixed port instead of the channel default
-$ opencode service set port 49374
+$ openplan service set port 49374
 
 # Replace the generated password
-$ opencode service set password "a-long-secret"
+$ openplan service set password "a-long-secret"
 
 # Allow a web client served from another origin
-$ opencode service set cors https://app.example.com,https://other.example.com
+$ openplan service set cors https://app.example.com,https://other.example.com
 
 # Pass an environment variable to the server process
-$ opencode service set env OPENCODE_LOG_LEVEL DEBUG
+$ openplan service set env OPENPLAN_LOG_LEVEL DEBUG
 ```
 
 Endring av en innstilling stopper bakgrunnsserveren. Start den igjen for å bruke den nye konfigurasjonen:
 
 ```bash
-$ opencode service start
+$ openplan service start
 ```
 
 ## Frittstående
 
-`opencode serve` kjører den samme serveren i forgrunnen i stedet for gjennom den
+`openplan serve` kjører den samme serveren i forgrunnen i stedet for gjennom den
 delte bakgrunnstjenesten.
 
 ```bash
-$ opencode serve --hostname 0.0.0.0 --port 4096
+$ openplan serve --hostname 0.0.0.0 --port 4096
 server listening on http://0.0.0.0:4096
 server password <password>
 ```
 
 Bruk den når du vil:
 
-- Kjøre OpenCode på en delt vert, en vert som alltid er på, eller en ekstern vert, og deretter koble til klienter med
-  `opencode --server <url>`.
+- Kjøre OpenPlan på en delt vert, en vert som alltid er på, eller en ekstern vert, og deretter koble til klienter med
+  `openplan --server <url>`.
 - Styre vertsnavn, port og hvilke origins CORS tillater for én prosess.
 - Kjøre under en overvåker som systemd, Docker eller et annet miljø som forventer
   en forgrunnsprosess.
@@ -123,46 +123,46 @@ Bruk den når du vil:
 Koble en klient til den med `--server`:
 
 ```bash
-$ opencode --server http://127.0.0.1:4096
+$ openplan --server http://127.0.0.1:4096
 ```
 
 ### Autentisering
 
-Angi `OPENCODE_PASSWORD` for å bruke et fast passord i stedet for et generert. Den
-samme variabelen gir passordet til `opencode --server`.
+Angi `OPENPLAN_PASSWORD` for å bruke et fast passord i stedet for et generert. Den
+samme variabelen gir passordet til `openplan --server`.
 
 ```bash
-$ OPENCODE_PASSWORD="a-long-secret" opencode serve --port 4096
-$ OPENCODE_PASSWORD="a-long-secret" opencode --server http://127.0.0.1:4096
+$ OPENPLAN_PASSWORD="a-long-secret" openplan serve --port 4096
+$ OPENPLAN_PASSWORD="a-long-secret" openplan --server http://127.0.0.1:4096
 ```
 
-Andre HTTP-klienter bruker Basic-auth. Brukernavnet er alltid `opencode`, og bare
+Andre HTTP-klienter bruker Basic-auth. Brukernavnet er alltid `openplan`, og bare
 passordet kan endres.
 
 ```bash
-$ curl -u opencode:a-long-secret http://127.0.0.1:4096/api/info
+$ curl -u openplan:a-long-secret http://127.0.0.1:4096/api/info
 ```
 
-`opencode service set password` gjelder bare den administrerte bakgrunnstjenesten. `opencode serve` leser
-`OPENCODE_PASSWORD`. Hvis variabelen ikke er satt, opprettes et nytt passord ved hver oppstart.
+`openplan service set password` gjelder bare den administrerte bakgrunnstjenesten. `openplan serve` leser
+`OPENPLAN_PASSWORD`. Hvis variabelen ikke er satt, opprettes et nytt passord ved hver oppstart.
 
 ### Docker
 
-For hver versjon publiseres et image på `ghcr.io/anomalyco/opencode` med versjonsnummeret som tagg. Imaget kjører
-`opencode` som startkommando. Den starter TUI-en som standard, så legg til `serve`. Bind serveren til `0.0.0.0`.
+For hver versjon publiseres et image på `ghcr.io/anomalyco/openplan` med versjonsnummeret som tagg. Imaget kjører
+`openplan` som startkommando. Den starter TUI-en som standard, så legg til `serve`. Bind serveren til `0.0.0.0`.
 Standardadressen `127.0.0.1` kan bare nås fra innsiden av containeren.
 
 ```bash
-$ docker run -d --name opencode -p 4096:4096 \
-    -e OPENCODE_PASSWORD="a-long-secret" \
+$ docker run -d --name openplan -p 4096:4096 \
+    -e OPENPLAN_PASSWORD="a-long-secret" \
     -e ANTHROPIC_API_KEY \
-    -v opencode-data:/root/.local/share/opencode \
-    -v opencode-config:/root/.config/opencode \
+    -v openplan-data:/root/.local/share/openplan \
+    -v openplan-config:/root/.config/openplan \
     -v "$PWD":/workspace -w /workspace \
-    ghcr.io/anomalyco/opencode:<version> serve --hostname 0.0.0.0 --port 4096
+    ghcr.io/anomalyco/openplan:<version> serve --hostname 0.0.0.0 --port 4096
 ```
 
-- Angi `OPENCODE_PASSWORD` for å beholde samme passord etter omstart.
-- Monter datakatalogen `/root/.local/share/opencode`. Den inneholder databasen med øktene dine. Ellers går øktene
-  tapt når containeren fjernes. Monter konfigurasjonskatalogen `/root/.config/opencode` for å beholde den globale konfigurasjonen.
-- Sjekk at serveren er klar med `curl -u opencode:a-long-secret http://127.0.0.1:4096/api/info`.
+- Angi `OPENPLAN_PASSWORD` for å beholde samme passord etter omstart.
+- Monter datakatalogen `/root/.local/share/openplan`. Den inneholder databasen med øktene dine. Ellers går øktene
+  tapt når containeren fjernes. Monter konfigurasjonskatalogen `/root/.config/openplan` for å beholde den globale konfigurasjonen.
+- Sjekk at serveren er klar med `curl -u openplan:a-long-secret http://127.0.0.1:4096/api/info`.

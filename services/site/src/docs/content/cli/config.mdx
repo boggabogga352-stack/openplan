@@ -1,38 +1,38 @@
 ---
 title: "Settings"
-description: "Configure every OpenCode CLI and TUI setting."
+description: "Configure every OpenPlan CLI and TUI setting."
 ---
 
 CLI settings control the terminal clients only. They are separate from the server and project settings in
-`opencode.json(c)`.
+`openplan.json(c)`.
 
 Press `Ctrl+P`, then select **Open settings** to change common settings from the TUI.
 
-<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenCode TUI settings dialog" />
+<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenPlan TUI settings dialog" />
 
 ## Configuration file
 
-OpenCode stores CLI settings in one global file:
+OpenPlan stores CLI settings in one global file:
 
 ```text
-~/.config/opencode/cli.json
+~/.config/openplan/cli.json
 ```
 
-When `$XDG_CONFIG_HOME` is set, OpenCode uses:
+When `$XDG_CONFIG_HOME` is set, OpenPlan uses:
 
 ```text
-$XDG_CONFIG_HOME/opencode/cli.json
+$XDG_CONFIG_HOME/openplan/cli.json
 ```
 
 There is no project-local CLI settings file. Add the published JSON Schema for validation and autocomplete:
 
 ```json title="cli.json"
 {
-  "$schema": "https://opencode.ai/v2/cli.json"
+  "$schema": "https://openplan.ai/v2/cli.json"
 }
 ```
 
-OpenCode adds `$schema` when it creates or migrates this file. Valid edits reload while the TUI is running.
+OpenPlan adds `$schema` when it creates or migrates this file. Valid edits reload while the TUI is running.
 
 Unknown settings are ignored. Keep `$schema` so your editor flags invalid values.
 
@@ -50,13 +50,13 @@ V1 kept terminal client settings in `tui.json`. V2 reads it once, as a migration
 
 ## Inline config
 
-Set `OPENCODE_CLI_CONFIG_CONTENT` to apply CLI settings from inline JSON:
+Set `OPENPLAN_CLI_CONFIG_CONTENT` to apply CLI settings from inline JSON:
 
 ```sh
-OPENCODE_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' opencode
+OPENPLAN_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' openplan
 ```
 
-OpenCode merges the inline settings over the global `cli.json`. Nested objects are merged, while arrays and scalar
+OpenPlan merges the inline settings over the global `cli.json`. Nested objects are merged, while arrays and scalar
 values from the environment replace global values. Inline settings remain authoritative while the variable is set.
 
 ## Appearance
@@ -177,7 +177,7 @@ Configure the persistent session tab strip:
 }
 ```
 
-The legacy boolean `tabs.enabled` setting remains supported: `true` is `on` and `false` is `off`. OpenCode reads it without rewriting the config file.
+The legacy boolean `tabs.enabled` setting remains supported: `true` is `on` and `false` is `off`. OpenPlan reads it without rewriting the config file.
 
 <div class="docs-table-scroll" role="region" aria-label="Tab settings" tabIndex={0}>
 
@@ -246,7 +246,7 @@ Enable system notifications and attention sounds independently:
     "notifications": true,
     "sound": true,
     "volume": 0.4,
-    "sound_pack": "opencode.default",
+    "sound_pack": "openplan.default",
     "sounds": {
       "permission": "/home/me/sounds/permission.wav"
     }
@@ -302,7 +302,7 @@ Configure terminal integration:
 
 ## Mini
 
-The `mini` group controls [`opencode mini`](/cli#mini), the minimal interactive interface:
+The `mini` group controls [`openplan mini`](/cli#mini), the minimal interactive interface:
 
 ```json title="cli.json"
 {
@@ -396,7 +396,7 @@ Load terminal-only plugins in order:
 ```json title="cli.json"
 {
   "plugins": [
-    "-opencode.notifications",
+    "-openplan.notifications",
     {
       "package": "./plugins/status",
       "options": {

@@ -21,7 +21,7 @@ fn open(s: &mut App, tx: &mut Play<App>) {
     if s.fixture_run.variant == 3 {
         let sid = crate::stories::sid(s);
         if let Some(t) = s.transcripts.get_mut(&sid) {
-            t.messages.push(opencode_kit::model::Message::User {
+            t.messages.push(openplan_kit::model::Message::User {
                 id: "msg_zzfold_story".into(),
                 text: crate::stories::timeline::fold::LONG.into(),
             });

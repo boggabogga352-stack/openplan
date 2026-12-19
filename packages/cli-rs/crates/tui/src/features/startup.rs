@@ -2,9 +2,9 @@
 //! created from home.
 
 use indexmap::IndexMap;
-use opencode_api::generated::{SessionForkInput, SessionInfo, SessionListInput, SessionListInputOrder};
-use opencode_local::model_pref::Model;
-use opencode_tui_ui::motion::Spinner;
+use openplan_api::generated::{SessionForkInput, SessionInfo, SessionListInput, SessionListInputOrder};
+use openplan_local::model_pref::Model;
+use openplan_tui_ui::motion::Spinner;
 
 use crate::prelude::*;
 
@@ -29,12 +29,12 @@ pub struct Args {
     pub environment: Option<IndexMap<String, String>>,
     /// `--no-plugins`: no external plugin loads, of any carrier; the built-ins do.
     pub no_plugins: bool,
-    /// `OPENCODE_FLAGS` when the client started, which decides feature flags above any setting.
+    /// `OPENPLAN_FLAGS` when the client started, which decides feature flags above any setting.
     pub flags: Option<String>,
     /// An explicit `--server` other than the registered service: tabs and terminal selections are stored apart
     /// (`server.storageKey`).
     pub storage_key: Option<String>,
-    /// `skipInitialLoading` (`OPENCODE_FAST_BOOT`): no loading indicator shows while `--continue` or `--fork` resolves.
+    /// `skipInitialLoading` (`OPENPLAN_FAST_BOOT`): no loading indicator shows while `--continue` or `--fork` resolves.
     pub skip_initial_loading: bool,
 }
 
@@ -166,10 +166,10 @@ impl Startup {
     }
 }
 
-/// Decode the initial route from `OPENCODE_ROUTE`, ignoring invalid values.
+/// Decode the initial route from `OPENPLAN_ROUTE`, ignoring invalid values.
 pub fn env_route(value: &str) -> Option<Route> {
     let value: serde_json::Value =
-        serde_json::from_str(value).inspect_err(|error| log::warn!("OPENCODE_ROUTE is not JSON: {error}")).ok()?;
+        serde_json::from_str(value).inspect_err(|error| log::warn!("OPENPLAN_ROUTE is not JSON: {error}")).ok()?;
     let text = |key: &str| value.get(key)?.as_str().map(str::to_owned);
     match value.get("type")?.as_str()? {
         "home" => Some(Route::Home),
@@ -322,7 +322,7 @@ fn show_loading(tui: &Tui) {
         .justify(Justify::Center)
         .align_items(Align::Center)
         .child(&panel);
-    opencode_tui_ui::root::add(app, &view);
+    openplan_tui_ui::root::add(app, &view);
     *tui.startup.loading.borrow_mut() = Some((view, panel, spinner));
     restyle_loading(tui);
 }

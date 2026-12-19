@@ -38,7 +38,7 @@ mod native {
     use std::time::{Duration, Instant};
 
     use browser_pane::policy::{extension_origin, refusal};
-    use opencode_kit::servers::ServerKey;
+    use openplan_kit::servers::ServerKey;
     use rustc_hash::FxHashMap;
     use url::{Host, Url};
 
@@ -386,7 +386,7 @@ mod native {
         let v_can = vmx.clone();
         method(ctx, out, "canOpen", move |ctx, args| {
             cx::read(Dep::Browser);
-            if !v_can.half.allows(opencode_plugin_spec::Capability::Embeds) {
+            if !v_can.half.allows(openplan_plugin_spec::Capability::Embeds) {
                 return Ok(Val::bool(false));
             }
             let Some(arg) = parse_session_arg(ctx, arg_val(args, 0)) else {
@@ -420,7 +420,7 @@ mod native {
             let pid = plugin_id.clone();
             let vmx = vmx.clone();
             method(ctx, out, name, move |ctx, args| {
-                vmx.half.require(opencode_plugin_spec::Capability::Embeds, &format!("browser.{name}"))?;
+                vmx.half.require(openplan_plugin_spec::Capability::Embeds, &format!("browser.{name}"))?;
                 let arg = parse_session_arg(ctx, arg_val(args, 0)).ok_or_else(|| {
                     JsError::runtime(format!("browser.{name} requires a session reference."))
                 })?;
@@ -463,7 +463,7 @@ mod native {
         let v_open = vmx.clone();
         let pid_exp_open = plugin_id.clone();
         method(ctx, exp, "open", move |ctx, args| {
-            v_open.half.require(opencode_plugin_spec::Capability::Embeds, "browser.experimental.open")?;
+            v_open.half.require(openplan_plugin_spec::Capability::Embeds, "browser.experimental.open")?;
             let arg = parse_session_arg(ctx, arg_val(args, 0)).ok_or_else(|| {
                 JsError::runtime("browser.experimental.open requires a session reference.")
             })?;
@@ -495,7 +495,7 @@ mod native {
                 }
                 let pending = admit_open(app, vm_id, &driver)?;
                 let server_key = crate::servers::runtime::active(app).clone();
-                let handle = opencode_kit::browser_rpc::new_tab_id().replacen("tab_", "btab_", 1);
+                let handle = openplan_kit::browser_rpc::new_tab_id().replacen("tab_", "btab_", 1);
                 OWNED_TABS.with_borrow_mut(|tabs| {
                     tabs.insert(
                         handle.clone(),
@@ -546,7 +546,7 @@ mod native {
         let v_close = vmx.clone();
         let pid_exp_close = plugin_id;
         method(ctx, exp, "close", move |ctx, args| {
-            v_close.half.require(opencode_plugin_spec::Capability::Embeds, "browser.experimental.close")?;
+            v_close.half.require(openplan_plugin_spec::Capability::Embeds, "browser.experimental.close")?;
             let handle = arg_str(ctx, args, 0)?;
             let vm_id = v_close.vm.get();
             let entry = OWNED_TABS.with_borrow(|tabs| {

@@ -1,4 +1,4 @@
-//! OS-level process helpers for the local OpenCode background service: detached spawning
+//! OS-level process helpers for the local OpenPlan background service: detached spawning
 //! (matching Node's `spawn(..., { detached: true, windowsHide: true })` in
 //! `packages/client/src/service-contender.ts:18-24`), liveness checks, and graceful/forced
 //! termination (`packages/client/src/promise/service.ts:122-145`).
@@ -10,7 +10,7 @@ use std::process::{Child, ChildStderr, Command, ExitStatus, Stdio};
 /// A spawned detached background service process.
 ///
 /// On Unix (and Windows fallback), holds the direct [`Child`]. On Windows via the self-trampoline
-/// (`trampoline.rs`), holds an `OwnedHandle` to the grandchild (`opencode-cli.exe`) acquired
+/// (`trampoline.rs`), holds an `OwnedHandle` to the grandchild (`openplan-cli.exe`) acquired
 /// before the trampoline exited, plus the stderr pipe inherited through the trampoline.
 pub(super) struct DetachedChild {
     pid: u32,
@@ -49,7 +49,7 @@ impl DetachedChild {
                 #[cfg(unix)]
                 {
                     let _ = std::thread::Builder::new()
-                        .name("opencode-svc-reap".into())
+                        .name("openplan-svc-reap".into())
                         .spawn(move || {
                             let _ = child.wait().ok();
                         })
@@ -68,7 +68,7 @@ impl DetachedChild {
 /// stdin/stdout ignored and stderr piped so startup failures can be reported.
 ///
 /// On Windows, spawns through a short-lived self-trampoline (`trampoline.rs`) so Task Manager
-/// does not group `opencode-cli.exe` and its MCP children under the `OpenCode (Rune)` app row;
+/// does not group `openplan-cli.exe` and its MCP children under the `OpenPlan (Rune)` app row;
 /// falls back to direct spawning if the trampoline helper itself fails.
 pub(super) fn spawn_detached(
     program: &str,
@@ -81,7 +81,7 @@ pub(super) fn spawn_detached(
             Ok(child) => return Ok(child),
             Err(win::TrampolineError::Fail(err)) => return Err(err),
             Err(win::TrampolineError::Fallback(reason)) => {
-                eprintln!("opencode-rune: detached trampoline unavailable ({reason}); falling back to direct spawn");
+                eprintln!("openplan-rune: detached trampoline unavailable ({reason}); falling back to direct spawn");
             }
         }
     }
@@ -552,8 +552,8 @@ mod win {
     static CONSOLE_LOCK: Mutex<()> = Mutex::new(());
     static IGNORING_CTRL_BREAK: AtomicBool = AtomicBool::new(false);
 
-    /// Upper bound on process count for a private hidden sidecar console (e.g., `opencode-cli.exe`
-    /// or `cmd.exe /c opencode.cmd` plus our attached process) before falling back to group `0`.
+    /// Upper bound on process count for a private hidden sidecar console (e.g., `openplan-cli.exe`
+    /// or `cmd.exe /c openplan.cmd` plus our attached process) before falling back to group `0`.
     const MAX_PRIVATE_CONSOLE_PROCS: usize = 4;
     /// Short drain after the rare hidden-console group-0 fallback so any asynchronously queued
     /// `CtrlRoutine` thread in our own process runs while `ctrl_break_ignore` is still registered.

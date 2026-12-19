@@ -1,19 +1,19 @@
 //! Server UI feature flags (`GET /api/experimental/flag?location[directory]=...`,
 //! `packages/client/src/solid/data.ts:147-173,237-265`, `packages/client/test/solid-flag.test.ts`).
 //!
-//! Desktop adapter over `opencode_runtime::machines::location_flags`.
+//! Desktop adapter over `openplan_runtime::machines::location_flags`.
 
 use std::collections::BTreeMap;
 
-use opencode_kit::client::{FlagsOutcome, Request};
-use opencode_kit::servers::ServerKey;
-pub(crate) use opencode_runtime::machines::location_flags::LocationFlags;
-use opencode_runtime::machines::location_flags::{Effect, Event, FlagsPollCache, FlagsPollStamp, step};
+use openplan_kit::client::{FlagsOutcome, Request};
+use openplan_kit::servers::ServerKey;
+pub(crate) use openplan_runtime::machines::location_flags::LocationFlags;
+use openplan_runtime::machines::location_flags::{Effect, Event, FlagsPollCache, FlagsPollStamp, step};
 
 use crate::{App, Route, Source};
 
-/// Per-window resolved server UI feature flags, stored in `opencode_kernel::StateSlots`.
-pub(crate) static FLAGS: opencode_kernel::Slot<LocationFlags> = opencode_kernel::Slot::new();
+/// Per-window resolved server UI feature flags, stored in `openplan_kernel::StateSlots`.
+pub(crate) static FLAGS: openplan_kernel::Slot<LocationFlags> = openplan_kernel::Slot::new();
 
 /// Steps the store for `event`, taking the tracked slot only when something changes, and sends
 /// the resulting fetches and wakes.

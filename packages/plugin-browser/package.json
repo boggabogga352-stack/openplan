@@ -1,13 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@opencode/plugin-browser",
+  "name": "@openplan/plugin-browser",
   "version": "2.6.4",
-  "description": "OpenCode's desktop browser plugin",
+  "description": "OpenPlan's desktop browser plugin",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anomalyco/opencode.git",
+    "url": "git+https://github.com/boggabogga352-stack/openplan",
     "directory": "packages/plugin-browser"
   },
   "publishConfig": {
@@ -33,9 +33,9 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@opencode/plugin": "workspace:*",
-    "@opencode/schema": "workspace:*",
-    "@opencode/util": "workspace:*",
+    "@openplan/plugin": "workspace:*",
+    "@openplan/schema": "workspace:*",
+    "@openplan/util": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 
 use crate::RestoreHost;
 

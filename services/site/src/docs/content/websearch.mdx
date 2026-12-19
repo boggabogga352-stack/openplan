@@ -1,19 +1,19 @@
 ---
 title: "Web search"
-description: "Let OpenCode search the web with Exa, Firecrawl, Parallel, Perplexity, Tavily, TinyFish, or your Claude plan, and choose the provider and permissions for searches."
+description: "Let OpenPlan search the web with Exa, Firecrawl, Parallel, Perplexity, Tavily, TinyFish, or your Claude plan, and choose the provider and permissions for searches."
 ---
 
-Ask OpenCode for current information and it can search the web, read the results, and include source links in its response.
+Ask OpenPlan for current information and it can search the web, read the results, and include source links in its response.
 
 ```text
 Find the latest Bun release and summarize the changes.
 ```
 
-The first search asks you to allow web search and select a provider. OpenCode remembers your choice for later sessions.
+The first search asks you to allow web search and select a provider. OpenPlan remembers your choice for later sessions.
 
 ## Providers
 
-OpenCode includes five search providers:
+OpenPlan includes five search providers:
 
 | Provider | ID | Environment variable |
 | --- | --- | --- |
@@ -23,21 +23,21 @@ OpenCode includes five search providers:
 | Tavily | `tavily` | `TAVILY_API_KEY` |
 | TinyFish | `tinyfish` | `TINYFISH_API_KEY` (optional) |
 
-Connect an account from the TUI with `/connect`, or set the provider's environment variable before starting OpenCode.
+Connect an account from the TUI with `/connect`, or set the provider's environment variable before starting OpenPlan.
 
 ```bash
-$ TAVILY_API_KEY=your-key opencode
+$ TAVILY_API_KEY=your-key openplan
 ```
 
 ### Claude Agent
 
 When [Claude Agent](/claude-agent) is connected, it also offers a search provider with the ID `claude-agent`. It runs Claude Code's WebSearch, so searches count toward your Claude plan and need no search API key. Every model can use it, not just Claude.
 
-Claude Agent is never picked automatically. Select it in `opencode.jsonc`:
+Claude Agent is never picked automatically. Select it in `openplan.jsonc`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "claude-agent",
   },
@@ -48,23 +48,23 @@ WebSearch returns page contents encrypted, so a Claude model has to run each sea
 
 ### Perplexity
 
-When a Perplexity API key is connected, OpenCode also offers a search provider with the ID `perplexity`. The [Perplexity Search API](https://docs.perplexity.ai/docs/search/quickstart) needs an API key, so OpenCode lists this provider only while a key is connected.
+When a Perplexity API key is connected, OpenPlan also offers a search provider with the ID `perplexity`. The [Perplexity Search API](https://docs.perplexity.ai/docs/search/quickstart) needs an API key, so OpenPlan lists this provider only while a key is connected.
 
-Connect Perplexity from the TUI with `/connect`, or set `PERPLEXITY_API_KEY` before starting OpenCode. A key saved only under Perplexity Agent is not used for search.
+Connect Perplexity from the TUI with `/connect`, or set `PERPLEXITY_API_KEY` before starting OpenPlan. A key saved only under Perplexity Agent is not used for search.
 
 ```bash
-$ PERPLEXITY_API_KEY=your-key opencode
+$ PERPLEXITY_API_KEY=your-key openplan
 ```
 
 While a key is connected, random selection can pick Perplexity. Perplexity bills each successful search to the connected key.
 
 ## Selection
 
-Set a provider in `opencode.jsonc` to skip the selection prompt.
+Set a provider in `openplan.jsonc` to skip the selection prompt.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "tavily",
   },
@@ -73,9 +73,9 @@ Set a provider in `opencode.jsonc` to skip the selection prompt.
 
 Use `"random"` to choose an available provider automatically. Each session keeps using its selected provider until that provider fails over.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "random",
   },
@@ -89,7 +89,7 @@ With random selection, a search that hits a rate limit, a used-up quota or plan 
 ```text
 A provider returns HTTP 429
 → that provider enters cooldown
-→ OpenCode retries with another provider
+→ OpenPlan retries with another provider
 ```
 
 If every provider is cooling down, the search fails immediately. Moving a session or restarting its server clears its remembered provider; cooldowns are shared by sessions in the same workspace.
@@ -98,9 +98,9 @@ If every provider is cooling down, the search fails immediately. Moving a sessio
 
 Web searches use the `websearch` permission action and the search query as the resource. Ask before searches that are not explicitly allowed.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     {
       "action": "websearch",
@@ -117,9 +117,9 @@ See [Permissions](/permissions) for rule order and matching.
 
 Set `websearch` to `false` to remove the web search tool from model requests.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": false,
 }
 ```

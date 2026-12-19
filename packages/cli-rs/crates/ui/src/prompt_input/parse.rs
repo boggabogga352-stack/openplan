@@ -212,7 +212,7 @@ pub fn file_url(flavor: Flavor, path: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use opencode_util::rng::SplitMix64;
+    use openplan_util::rng::SplitMix64;
 
     use super::*;
 

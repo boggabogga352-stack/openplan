@@ -23,9 +23,9 @@ use crate::selection::MAX_COPIED_TEXT_BYTES;
 use crate::tab_client::TabNativeBridge;
 use crate::wire::EngineMsg;
 
-pub(crate) const EXTRA_INFO_HOST_CLIPBOARD: &str = "opencode.host_clipboard";
-const MSG_CLIPBOARD_WRITE_TEXT: &str = "opencode.clipboard_write_text";
-const MSG_CLIPBOARD_WRITE_TEXT_RESULT: &str = "opencode.clipboard_write_text_result";
+pub(crate) const EXTRA_INFO_HOST_CLIPBOARD: &str = "openplan.host_clipboard";
+const MSG_CLIPBOARD_WRITE_TEXT: &str = "openplan.clipboard_write_text";
+const MSG_CLIPBOARD_WRITE_TEXT_RESULT: &str = "openplan.clipboard_write_text_result";
 const MAX_FRAME_ANCESTOR_DEPTH: usize = 64;
 const MAX_PENDING_WRITES: usize = 64;
 

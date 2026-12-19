@@ -7,7 +7,7 @@ use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
 use indexmap::IndexMap;
-use opencode_util::path::Flavor;
+use openplan_util::path::Flavor;
 use serde_json::{Map, Value, json};
 
 use crate::jsonc;
@@ -283,7 +283,7 @@ fn rewrite(file: &Path, mut change: impl FnMut(&str) -> Option<String>) -> io::R
             if !unchanged(file, old.is_some().then_some(&bytes))? {
                 return Ok(false);
             }
-            opencode_util::busy::rename_synced(&temp, file).map(|()| true)
+            openplan_util::busy::rename_synced(&temp, file).map(|()| true)
         });
         if !matches!(replaced, Ok(true)) {
             let _ = fs::remove_file(&temp);
@@ -526,7 +526,7 @@ mod tests {
 
     #[test]
     fn history_heals_and_appends() {
-        let state = opencode_util::temp::tempdir().unwrap();
+        let state = openplan_util::temp::tempdir().unwrap();
         let file = state.path().join("prompt-history.jsonl");
         fs::write(&file, "{\"text\":\"a\",\"pasted\":[]}\nbroken\n{\"text\":1}\n").unwrap();
         let mut history = History::load(state.path());
@@ -542,7 +542,7 @@ mod tests {
 
     #[test]
     fn last_line_reads_backwards_like_lines() {
-        let state = opencode_util::temp::tempdir().unwrap();
+        let state = openplan_util::temp::tempdir().unwrap();
         let file = state.path().join("lines.jsonl");
         let texts = [
             "",
@@ -566,7 +566,7 @@ mod tests {
 
     #[test]
     fn a_failed_append_is_an_error() {
-        let state = opencode_util::temp::tempdir().unwrap();
+        let state = openplan_util::temp::tempdir().unwrap();
         for name in ["prompt-stash.jsonl", "prompt-history.jsonl", "frecency.jsonl"] {
             fs::create_dir(state.path().join(name)).unwrap();
         }
@@ -579,7 +579,7 @@ mod tests {
     // already taken is `None`, and the file keeps the newest 50, appending until then.
     #[test]
     fn stash_changes_follow_the_file() {
-        let state = opencode_util::temp::tempdir().unwrap();
+        let state = openplan_util::temp::tempdir().unwrap();
         let file = state.path().join("prompt-stash.jsonl");
         for n in 1..=60 {
             let (entries, trimmed) = push_stash(state.path(), &stash_entry(prompt(&n.to_string()), n)).unwrap();
@@ -618,7 +618,7 @@ mod tests {
     /// and its replace: the change is made again against what the file now holds.
     #[test]
     fn a_rewrite_redoes_its_change_when_another_client_rewrote_the_file() {
-        let state = opencode_util::temp::tempdir().unwrap();
+        let state = openplan_util::temp::tempdir().unwrap();
         let file = state.path().join("prompt-stash.jsonl");
         ts_stash(&file, "a", 1);
         ts_stash(&file, "b", 2);

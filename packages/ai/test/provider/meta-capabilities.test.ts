@@ -45,7 +45,7 @@ it.effect("Meta selects Messages and lowers native search alongside ordinary fun
         },
       ],
     })
-    const entrypoint = yield* Effect.promise(() => import("@opencode/ai/providers/meta/messages"))
+    const entrypoint = yield* Effect.promise(() => import("@openplan/ai/providers/meta/messages"))
     expect(entrypoint.model("muse-spark-1.3", {}).api.name).toBe("messages")
   }),
 )

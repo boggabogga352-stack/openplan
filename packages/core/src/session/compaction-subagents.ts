@@ -1,6 +1,6 @@
 export * as SessionCompactionSubagents from "./compaction-subagents.js"
 
-import { Automation } from "@opencode/schema/automation"
+import { Automation } from "@openplan/schema/automation"
 import { CodeModeAgents } from "../codemode/agents.js"
 import { DateTime, Effect, Option, Schema } from "effect"
 import type { Job } from "../job.js"

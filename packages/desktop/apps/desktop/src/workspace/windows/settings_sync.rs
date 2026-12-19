@@ -35,7 +35,7 @@ pub fn sync_keep_service_running(exclude_id: &str, enabled: bool) {
 }
 
 /// Syncs persisted `Settings` across every other open window (`settings/model.tsx` `sync: true`,
-/// `opencode#67759`): changes made in the popped-out Settings window or `settings_set` apply live.
+/// `openplan#67759`): changes made in the popped-out Settings window or `settings_set` apply live.
 pub fn sync_settings(exclude_id: &str, next: &crate::settings::Settings) {
     for_each_other_live_window(exclude_id, |app| {
         let next = next.clone();
@@ -76,7 +76,7 @@ pub fn sync_sections(exclude_id: &str, doc: &crate::tabs::sections::Doc) {
 
 /// Closes orphaned tabs belonging to deleted or replaced server `key` across every other open
 /// live window and syncs any open Edit server dialog there.
-pub fn sync_server_removed(exclude_id: &str, key: &opencode_kit::servers::ServerKey) {
+pub fn sync_server_removed(exclude_id: &str, key: &openplan_kit::servers::ServerKey) {
     for_each_other_live_window(exclude_id, |app| {
         let key = key.clone();
         app.update(move |s, tx| {

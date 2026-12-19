@@ -6,7 +6,7 @@
 //! S starts another, F finishes the oldest, E fails the newest, X stops the oldest, U sends the
 //! oldest running a follow-up, R replays.
 
-use opencode_kit::model::{Assistant, Finished, Message, Notice, NoticeKind, Outcome, Part, SessionInfo, ToolStatus, Transcript};
+use openplan_kit::model::{Assistant, Finished, Message, Notice, NoticeKind, Outcome, Part, SessionInfo, ToolStatus, Transcript};
 use rune::{Play, Tx};
 use serde_json::json;
 
@@ -120,7 +120,7 @@ pub fn delegate(s: &mut App, tx: &mut Tx) {
         "subagent",
         ToolStatus::Pending,
         Vec::new(),
-        opencode_kit::model::ToolPayload::new("subagent", json!({}), json!({})),
+        openplan_kit::model::ToolPayload::new("subagent", json!({}), json!({})),
     );
     if let Some(a) = last_answer(s, &parent) {
         a.parts.push(call);
@@ -151,11 +151,11 @@ fn spawn_as(s: &mut App, tx: &mut Tx, titled: bool) {
     let from = s.session(&parent).cloned().unwrap_or_default();
     s.sessions.push(SessionInfo {
         id: id.as_str().into(),
-        parent: opencode_kit::model::intern_parent(&parent),
+        parent: openplan_kit::model::intern_parent(&parent),
         project: from.project,
         directory: from.directory,
         title: title.into(),
-        agent: opencode_kit::model::intern_agent_opt(agent),
+        agent: openplan_kit::model::intern_agent_opt(agent),
         created: *s.now_ms,
         updated: *s.now_ms,
         ..Default::default()
@@ -165,7 +165,7 @@ fn spawn_as(s: &mut App, tx: &mut Tx, titled: bool) {
         "subagent",
         ToolStatus::Completed,
         Vec::new(),
-        opencode_kit::model::ToolPayload::new("subagent", json!({ "agent": agent, "description": title, "background": true }), json!({ "sessionID": id, "status": "running" })),
+        openplan_kit::model::ToolPayload::new("subagent", json!({ "agent": agent, "description": title, "background": true }), json!({ "sessionID": id, "status": "running" })),
     );
     if let Some(a) = last_answer(s, &parent) {
         let pos = a.parts.iter().position(|p| matches!(p, Part::Tool(t) if &*t.id == call_id));
@@ -240,7 +240,7 @@ pub fn follow_up(s: &mut App, tx: &mut Tx) {
         "subagent",
         ToolStatus::Completed,
         Vec::new(),
-        opencode_kit::model::ToolPayload::new("subagent", json!({ "agent": agent, "description": "Also cover the jitter cap", "sessionID": all[k] }), json!({ "sessionID": all[k], "status": "running" })),
+        openplan_kit::model::ToolPayload::new("subagent", json!({ "agent": agent, "description": "Also cover the jitter cap", "sessionID": all[k] }), json!({ "sessionID": all[k], "status": "running" })),
     );
     if let Some(a) = last_answer(s, &parent) {
         a.parts.push(call);

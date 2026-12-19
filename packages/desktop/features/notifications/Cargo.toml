@@ -1,16 +1,16 @@
 [package]
-name = "opencode-feature-notifications"
+name = "openplan-feature-notifications"
 version = "0.0.1"
-description = "System notifications, actionable permission/question toasts, coordinator, and activation helpers for OpenCode (Rune)"
+description = "System notifications, actionable permission/question toasts, coordinator, and activation helpers for OpenPlan (Rune)"
 edition = "2024"
 license.workspace = true
 publish = false
 
 [dependencies]
-opencode-i18n = { path = "../../crates/opencode-i18n" }
-opencode-kernel = { path = "../../crates/opencode-kernel" }
-opencode-kit = { path = "../../crates/opencode-kit" }
-opencode-runtime = { path = "../../crates/opencode-runtime" }
+openplan-i18n = { path = "../../crates/openplan-i18n" }
+openplan-kernel = { path = "../../crates/openplan-kernel" }
+openplan-kit = { path = "../../crates/openplan-kit" }
+openplan-runtime = { path = "../../crates/openplan-runtime" }
 rune.workspace = true
 rune-notify.workspace = true
 serde_json.workspace = true

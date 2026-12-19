@@ -1,14 +1,14 @@
 import path from "node:path"
 import { describe, expect, test } from "bun:test"
-import { Mcp } from "@opencode/core/mcp/index"
-import type { McpClient } from "@opencode/core/mcp/client"
-import { PermissionPolicy } from "@opencode/core/permission/policy"
-import { McpSkillPlugin } from "@opencode/core/plugin/mcp-skill"
-import { Session } from "@opencode/core/session"
-import { Skill } from "@opencode/core/skill"
-import { Tool } from "@opencode/core/tool"
-import { McpResourceTools } from "@opencode/core/tool/plugin/mcp-resource"
-import { Agent } from "@opencode/schema/agent"
+import { Mcp } from "@openplan/core/mcp/index"
+import type { McpClient } from "@openplan/core/mcp/client"
+import { PermissionPolicy } from "@openplan/core/permission/policy"
+import { McpSkillPlugin } from "@openplan/core/plugin/mcp-skill"
+import { Session } from "@openplan/core/session"
+import { Skill } from "@openplan/core/skill"
+import { Tool } from "@openplan/core/tool"
+import { McpResourceTools } from "@openplan/core/tool/plugin/mcp-resource"
+import { Agent } from "@openplan/schema/agent"
 import { Effect, Layer } from "effect"
 import { tmpdirScoped } from "../fixture/tmpdir"
 import { testEffect } from "../lib/effect"
@@ -155,7 +155,7 @@ describe("MCP skills", () => {
 
   it.live("stay listed while their server is down, and across a restart", () =>
     Effect.gen(function* () {
-      const database = path.join((yield* tmpdirScoped()).path, "opencode.db")
+      const database = path.join((yield* tmpdirScoped()).path, "openplan.db")
       const down = { value: false }
       const server = yield* serve({ era: "legacy", skills: true })
       server.intercept((request) =>
@@ -216,7 +216,7 @@ describe("MCP skills", () => {
           id: "call_read_mcp_resource",
           name: "execute",
           input: {
-            code: 'return await tools.opencode.read_mcp_resource({ server: "team", uri: "skill://team:deploy/scripts/run.sh" })',
+            code: 'return await tools.openplan.read_mcp_resource({ server: "team", uri: "skill://team:deploy/scripts/run.sh" })',
           },
         },
       })

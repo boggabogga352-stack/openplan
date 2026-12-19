@@ -1,6 +1,6 @@
 ---
 title: "Console providers"
-description: "Connect your own model provider accounts to an OpenCode Console workspace and choose which models members can use."
+description: "Connect your own model provider accounts to an OpenPlan Console workspace and choose which models members can use."
 ---
 
 Connect provider accounts you already pay for, such as Anthropic, OpenAI, or AWS Bedrock, and share their models
@@ -8,7 +8,7 @@ with everyone in the workspace. Console stores the credential and serves each pr
 use the models without ever seeing the provider key. The same gateway is available to your own tools through the
 [Providers API](/console/api/providers).
 
-Owners and admins manage their own provider keys under **API › BYOK**. Members get the enabled models in OpenCode after
+Owners and admins manage their own provider keys under **API › BYOK**. Members get the enabled models in OpenPlan after
 running `/connect`.
 
 ## Connect a provider
@@ -83,9 +83,9 @@ Add a **Context** tier when a model charges more above a context size, for examp
 Click **Add model** to add a model the catalog doesn't include, with its **Display name** and **Model ID**. Use
 **⋯ › Duplicate...** on an existing model to start from its settings.
 
-## OpenCode models
+## OpenPlan models
 
-Use **API › Models** to manage the free and pay-as-you-go [OpenCode models](/console/models).
+Use **API › Models** to manage the free and pay-as-you-go [OpenPlan models](/console/models).
 
 - Turn individual models on or off.
 - Turn **Free models** off to block free models for the workspace.
@@ -93,7 +93,7 @@ Use **API › Models** to manage the free and pay-as-you-go [OpenCode models](/c
 
 For models included in [Go](/console/go), open **Go subscription**.
 
-## Use in OpenCode
+## Use in OpenPlan
 
 Members run `/connect` and choose the workspace. Each enabled provider appears as the workspace name followed by the
 provider name, and `/models` lists its enabled models.
@@ -102,23 +102,23 @@ provider name, and `/models` lists its enabled models.
 Acme Inc. / Anthropic
 ```
 
-To restrict OpenCode to your workspace's providers, open **API › Models** and set **External providers in OpenCode**
+To restrict OpenPlan to your workspace's providers, open **API › Models** and set **External providers in OpenPlan**
 to **Only team providers** (**Only your providers** in a solo workspace).
 
 ## Send identity
 
-When a provider is a gateway you run, turn on **Send identity** on its page. Console then adds an `x-opencode-actor`
+When a provider is a gateway you run, turn on **Send identity** on its page. Console then adds an `x-openplan-actor`
 header to every model request it sends there. The header names the member or service account behind the request, so
 your gateway can log or restrict requests by sender.
 
 ```text
-x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
+x-openplan-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
 ```
 
 - It's off by default, and changing the base URL turns it off.
 - A provider still at its vendor's own API, such as `https://api.openai.com/v1`, doesn't show the setting, since the
   vendor ignores the header.
-- Console removes any `x-opencode-*` header a client sends, so the only `x-opencode-actor` your gateway receives is the
+- Console removes any `x-openplan-*` header a client sends, so the only `x-openplan-actor` your gateway receives is the
   one Console signed.
 - **Test provider** and model listing call `GET <base URL>/models` with the credential alone, so don't require the
   header on that route.
@@ -130,8 +130,8 @@ The header is a JWT that Console signs for each request.
 | Field        | Value                                            |
 | ------------ | ------------------------------------------------ |
 | `alg`        | `ES256`                                          |
-| `typ`        | `opencode-actor+jwt`                             |
-| `iss`        | `https://opencode.ai/inference`                  |
+| `typ`        | `openplan-actor+jwt`                             |
+| `iss`        | `https://openplan.ai/inference`                  |
 | `aud`        | The provider's base URL without trailing slashes |
 | `iat`, `exp` | `exp` is 120 seconds after `iat`                 |
 
@@ -142,13 +142,13 @@ The header is a JWT that Console signs for each request.
 | `user_id`, `email`   | The member, when a member sent the request                             |
 | `service_account_id` | The service account, when a service account sent it (agents included)  |
 | `session_id`         | The client's session ID, when it sent one                              |
-| `request_id`         | The ID the client gets back in the `x-opencode-log-id` response header |
+| `request_id`         | The ID the client gets back in the `x-openplan-log-id` response header |
 
 A member's request carries a payload like this:
 
 ```json
 {
-  "iss": "https://opencode.ai/inference",
+  "iss": "https://openplan.ai/inference",
   "aud": "https://llm.example.com/v1",
   "sub": "user_...",
   "workspace_id": "org_...",
@@ -163,23 +163,23 @@ A member's request carries a payload like this:
 
 ### Verify the token
 
-Console publishes its public keys at `https://opencode.ai/inference/.well-known/jwks.json`, served with
+Console publishes its public keys at `https://openplan.ai/inference/.well-known/jwks.json`, served with
 `Cache-Control: public, max-age=300`. Check the signature, issuer, audience, type and age, then the workspace. This
 example uses [jose](https://github.com/panva/jose).
 
 ```ts
 import { createRemoteJWKSet, jwtVerify } from "jose"
 
-const keys = createRemoteJWKSet(new URL("https://opencode.ai/inference/.well-known/jwks.json"))
+const keys = createRemoteJWKSet(new URL("https://openplan.ai/inference/.well-known/jwks.json"))
 
 export async function sender(request: Request) {
-  const token = request.headers.get("x-opencode-actor")
-  if (!token) throw new Error("Missing x-opencode-actor")
+  const token = request.headers.get("x-openplan-actor")
+  if (!token) throw new Error("Missing x-openplan-actor")
   const { payload } = await jwtVerify(token, keys, {
-    issuer: "https://opencode.ai/inference",
+    issuer: "https://openplan.ai/inference",
     audience: "https://llm.example.com/v1",
     algorithms: ["ES256"],
-    typ: "opencode-actor+jwt",
+    typ: "openplan-actor+jwt",
     maxTokenAge: "120s",
     clockTolerance: "5s",
   })
@@ -207,4 +207,4 @@ before you confirm with **Replace**.
 The provider bills you for tokens; Console does not charge credits for them. Console still records each request and
 its cost using the model's pricing, so usage reports and [budgets](/console/budgets) include it.
 
-To call a provider from your own tools instead of OpenCode, use the [Providers API](/console/api/providers).
+To call a provider from your own tools instead of OpenPlan, use the [Providers API](/console/api/providers).

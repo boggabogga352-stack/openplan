@@ -1,13 +1,13 @@
-//! Desktop host adapter for `opencode-feature-annotations::line_comments` (`features/annotations`).
+//! Desktop host adapter for `openplan-feature-annotations::line_comments` (`features/annotations`).
 
-pub use opencode_feature_annotations::line_comments::*;
+pub use openplan_feature_annotations::line_comments::*;
 
 use std::rc::Rc;
 
-use opencode_kernel::{EscapeLayer, Feature, KernelBuilder, Slot};
-use opencode_kit::model::CommentOrigin;
-use opencode_kit::servers::ServerKey;
-use opencode_ui::popup::Menu;
+use openplan_kernel::{EscapeLayer, Feature, KernelBuilder, Slot};
+use openplan_kit::model::CommentOrigin;
+use openplan_kit::servers::ServerKey;
+use openplan_ui::popup::Menu;
 use rune::{El, Tx};
 use rune_kit::diff::Side;
 use serde_json::Value;
@@ -227,8 +227,8 @@ impl LineCommentsHost for App {
                     .hash(&mut h);
                     (
                         plugins.mcp_calls.borrow().len(),
-                        rune_theme_opencode::file_icons::has_registered_pack(),
-                        rune_theme_opencode::provider_icons::has_registered_pack(),
+                        rune_theme_openplan::file_icons::has_registered_pack(),
+                        rune_theme_openplan::provider_icons::has_registered_pack(),
                     )
                         .hash(&mut h);
                 }
@@ -440,14 +440,14 @@ impl Feature<App> for AnnotationsFeature {
             .register_slot(&crate::quote::QUOTE)
             .register_slot(&LINE_COMMENTS);
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.quote_editor")
+            openplan_kernel::OverlayRegistration::<App>::new("overlay.quote_editor")
                 .with_render(crate::overlays::layer::FLOATING_CHROME, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
                     crate::quote::editor::view(s, p, cx).into_iter().collect()
                 }),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.quote_toolbar")
+            openplan_kernel::OverlayRegistration::<App>::new("overlay.quote_toolbar")
                 .with_render(crate::overlays::layer::FLOATING_CHROME, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
                     crate::quote::toolbar(s, p, cx).into_iter().collect()
@@ -455,7 +455,7 @@ impl Feature<App> for AnnotationsFeature {
                 .above("overlay.quote_editor"),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.line_comment_toolbar")
+            openplan_kernel::OverlayRegistration::<App>::new("overlay.line_comment_toolbar")
                 .with_render(crate::overlays::layer::FLOATING_CHROME, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
                     selection::toolbar(s, p, cx).into_iter().collect()

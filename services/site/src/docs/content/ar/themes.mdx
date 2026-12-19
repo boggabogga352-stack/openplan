@@ -1,12 +1,12 @@
 ---
 title: "السمات"
-description: "أنشئ سمات مخصّصة لطرفية OpenCode كملفات JSON، بأوضاع فاتحة وداكنة وتدرّجات وألوان حالات ورموز."
+description: "أنشئ سمات مخصّصة لطرفية OpenPlan كملفات JSON، بأوضاع فاتحة وداكنة وتدرّجات وألوان حالات ورموز."
 ---
 
 اختر سمة من واجهة الطرفية بالضغط على `Ctrl+P`، ثم اختيار **Open settings** وفتح **Theme**. ويمكنك أيضًا
 ضبطها مباشرةً في إعداد CLI العام:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "tokyonight",
@@ -15,17 +15,17 @@ description: "أنشئ سمات مخصّصة لطرفية OpenCode كملفات 
 }
 ```
 
-تنتمي السمات إلى عميل الطرفية. فضع اختيار السمة في `cli.json`، لا في `opencode.json`. راجع
+تنتمي السمات إلى عميل الطرفية. فضع اختيار السمة في `cli.json`، لا في `openplan.json`. راجع
 [إعدادات CLI](/cli/config) لموقع الإعداد وغيره من إعدادات الطرفية.
 
 ## الأوضاع
 
 استخدم `system` لاتباع مظهر طرفيتك، أو اقفل السمة على وضع واحد:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
-    "name": "opencode",
+    "name": "openplan",
     "mode": "dark"
   }
 }
@@ -37,13 +37,13 @@ description: "أنشئ سمات مخصّصة لطرفية OpenCode كملفات 
 | `dark`   | يستخدم السمة الداكنة دائمًا.                   |
 | `light`  | يستخدم السمة الفاتحة دائمًا.                  |
 
-وإذا وفّرت سمة مخصّصة وضعًا واحدًا فقط، استخدم OpenCode ذلك الوضع عند طلب الآخر.
+وإذا وفّرت سمة مخصّصة وضعًا واحدًا فقط، استخدم OpenPlan ذلك الوضع عند طلب الآخر.
 
 ## المدمجة
 
 اختر سمة مدمجة باسمها:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "catppuccin"
@@ -56,17 +56,17 @@ description: "أنشئ سمات مخصّصة لطرفية OpenCode كملفات 
 - `aura` و`ayu` و`carbonfox` و`cobalt2` و`cursor` و`dracula` و`everforest` و`flexoki`
 - `catppuccin` و`catppuccin-frappe` و`catppuccin-macchiato`
 - `github` و`gruvbox` و`kanagawa` و`material` و`matrix` و`mercury` و`monokai` و`nightowl` و`nord`
-- `one-dark` و`opencode` و`opencode-classic` و`orng` و`lucent-orng` و`osaka-jade` و`palenight` و`rosepine`
+- `one-dark` و`openplan` و`openplan-classic` و`orng` و`lucent-orng` و`osaka-jade` و`palenight` و`rosepine`
 - `solarized` و`synthwave84` و`tokyonight` و`vercel` و`vesper` و`zenburn`
 
-وتتوفر سمة `system` عندما يستطيع OpenCode قراءة لوحة ألوان طرفيتك.
+وتتوفر سمة `system` عندما يستطيع OpenPlan قراءة لوحة ألوان طرفيتك.
 
 ## الملفات
 
 لإنشاء سمة عامة باسم `ocean`، استخدم أداة السمات لتوليد ملف كامل في مجلد السمات العام.
 ويبدو هيكلها ذو الصلة هكذا:
 
-```json title="~/.config/opencode/themes/ocean.json (excerpt)"
+```json title="~/.config/openplan/themes/ocean.json (excerpt)"
 {
   "base": {
     "text": {
@@ -86,16 +86,16 @@ description: "أنشئ سمات مخصّصة لطرفية OpenCode كملفات 
 
 | النطاق   | المجلد                                  |
 | ------- | ------------------------------------------ |
-| عام  | `~/.config/opencode/themes/`               |
-| المشروع | `.opencode/themes/` في شجرة المشروع    |
+| عام  | `~/.config/openplan/themes/`               |
+| المشروع | `.openplan/themes/` في شجرة المشروع    |
 
-لا يقرأ OpenCode إلا ملفات `.json`. والسمة الأقرب إلى المجلد الحالي تحل محل سمة عامة أو في مجلد أعلى
+لا يقرأ OpenPlan إلا ملفات `.json`. والسمة الأقرب إلى المجلد الحالي تحل محل سمة عامة أو في مجلد أعلى
 بالاسم نفسه.
 
 ## الصيغة
 
 تعلن كل سمة V2 شجرة رموز `base` كاملة واحدة ولوحة تدرّجات `light` أو `dark` واحدة على الأقل.
-ولا ترث الأوضاع إلا من أساس ذلك الملف؛ فهي لا ترث من سمة OpenCode المدمجة ولا من بعضها. واستخدم
+ولا ترث الأوضاع إلا من أساس ذلك الملف؛ فهي لا ترث من سمة OpenPlan المدمجة ولا من بعضها. واستخدم
 أداة السمات لتوليد أساس كامل قبل تخصيصه.
 
 وتعرض الأمثلة أدناه الأقسام ذات الصلة بكل مفهوم فقط؛ وهي ليست ملفات سمات كاملة.

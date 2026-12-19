@@ -1,6 +1,6 @@
 export * as WebSearchMcp from "./mcp.js"
 
-import { isRecord } from "@opencode/util/record"
+import { isRecord } from "@openplan/util/record"
 import { Duration, Effect, Option, Schema, Scope } from "effect"
 import { makeParser } from "effect/encoding/Sse"
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http"

@@ -1,11 +1,11 @@
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
-use opencode_ui::keymap::{Section, overrides, sequence};
-use opencode_ui::palette::Pal;
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_i18n::t;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
+use openplan_ui::keymap::{Section, overrides, sequence};
+use openplan_ui::palette::Pal;
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{Chord, El, TextEdit, TextStyle, Tx, col, icon, row, text};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::cache::{Entry, cached_entries, section_index};
 use super::conflicts::sequence_starts_with;
@@ -136,9 +136,9 @@ fn filter_section_rows<'a>(slice: &'a [Entry], filter: SearchFilter<'_>) -> Sect
             slice
                 .iter()
                 .filter(|e| {
-                    opencode_search::model_search::score(query, &[&e.title]).is_some()
+                    openplan_search::model_search::score(query, &[&e.title]).is_some()
                         || e.labels.iter().any(|keys| {
-                            opencode_search::model_search::score(query, &[keys.as_ref()]).is_some()
+                            openplan_search::model_search::score(query, &[keys.as_ref()]).is_some()
                         })
                 })
                 .collect(),

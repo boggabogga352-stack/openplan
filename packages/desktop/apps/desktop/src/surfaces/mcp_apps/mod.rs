@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-mcp-apps` (`features/mcp-apps`).
+//! Desktop host adapter for `openplan-feature-mcp-apps` (`features/mcp-apps`).
 //!
 //! Wires `McpAppsHost`, `McpAppsFeature`, the transient `"mcp-app"` side-panel provider, and
 //! concrete `App` forwarding entry points over the decoupled feature crate. On `wasm32`, re-exports
@@ -7,7 +7,7 @@
 mod adapter;
 
 pub use adapter::{MCP_APPS, McpAppsFeature, has_pending_work, on_ime, on_rest, panel_version};
-pub use opencode_feature_mcp_apps::PLUGIN;
+pub use openplan_feature_mcp_apps::PLUGIN;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub use adapter::{

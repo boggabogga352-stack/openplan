@@ -3,10 +3,10 @@ title: "提供商 API"
 description: "使用控制台密钥，通过控制台网关调用接入工作区的提供商。"
 ---
 
-接入工作区的每个[提供商](/console/providers)都会通过控制台网关，以各自独立的 URL 提供服务。OpenCode 在 `/connect` 之后会自动使用它；你也可以直接调用该 URL，在自己的工具中使用相同的提供商。控制台会在转发请求前添加提供商凭据，因此提供商密钥永远不会离开工作区。
+接入工作区的每个[提供商](/console/providers)都会通过控制台网关，以各自独立的 URL 提供服务。OpenPlan 在 `/connect` 之后会自动使用它；你也可以直接调用该 URL，在自己的工具中使用相同的提供商。控制台会在转发请求前添加提供商凭据，因此提供商密钥永远不会离开工作区。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -20,7 +20,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 在 **Providers** 下打开提供商页面，复制其中的 **Console API URL**。
 
 ```text
-https://opencode.ai/inference/custom/<connection_id>
+https://openplan.ai/inference/custom/<connection_id>
 ```
 
 ## 认证
@@ -50,7 +50,7 @@ Authorization: Bearer <token>
 ### Chat Completions
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -62,7 +62,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 ### Responses API
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../responses" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -76,7 +76,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
 必须提供 `max_tokens`。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../messages" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -91,7 +91,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
 模型和方法是路径的一部分。将 `:generateContent` 替换为 `:streamGenerateContent` 即可流式返回响应。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{

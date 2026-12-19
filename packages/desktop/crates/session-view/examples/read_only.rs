@@ -120,7 +120,7 @@ mod native {
     pub(super) fn main() {
         let spec = AppSpec {
             scenes: SCENES,
-            fonts: rune_theme_opencode::FONTS,
+            fonts: rune_theme_openplan::FONTS,
             families: ("Inter", "OpenMono"),
             setup: Some(setup_replay),
             poll: Some(poll),
@@ -145,9 +145,9 @@ mod native {
                 .and_then(|bytes| serde_json::from_slice(&bytes).map_err(|e| e.to_string()))
             {
                 Ok(page) => {
-                    *s.talk.borrow_mut() = Some(opencode_kit::model::Transcript::new(
+                    *s.talk.borrow_mut() = Some(openplan_kit::model::Transcript::new(
                         crate::support::fixture::SESSION_ID.into(),
-                        opencode_kit::model::parse_messages(&page),
+                        openplan_kit::model::parse_messages(&page),
                     ));
                 }
                 Err(e) => eprintln!("session-view read_only: failed to load --messages {path}: {e}"),

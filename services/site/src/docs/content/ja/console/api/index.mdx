@@ -1,29 +1,29 @@
 ---
 title: "API の概要"
-description: "パーソナル API キーまたはサービスアカウントキーで OpenCode Console API を認証し、キーごとに実行できる操作の範囲を指定します。"
+description: "パーソナル API キーまたはサービスアカウントキーで OpenPlan Console API を認証し、キーごとに実行できる操作の範囲を指定します。"
 ---
 
 Console API を使用すると、スクリプトや連携からモデルを呼び出し、使用量をエクスポートし、ワークスペースのメンバー、タグ、ロール、招待を管理できます。すべてのリクエストは API キーで認証します。
 
 ```bash
-curl --fail-with-body "https://opencode.ai/inference/v1/models" \
+curl --fail-with-body "https://openplan.ai/inference/v1/models" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
 | API                                                     | エンドポイント                                                                                                                 |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [モデル](/console/api/models)                           | `https://opencode.ai/console/api/v1/models`                                                                                    |
-| [推論](/console/api/inference)                          | `https://opencode.ai/inference/...`                                                                                            |
-| [Responses WebSocket](/console/api/responses-websocket) | OpenCode Models `wss://opencode.ai/inference/openai/v1/responses`<br />Go `wss://opencode.ai/inference/go/openai/v1/responses` |
+| [モデル](/console/api/models)                           | `https://openplan.ai/console/api/v1/models`                                                                                    |
+| [推論](/console/api/inference)                          | `https://openplan.ai/inference/...`                                                                                            |
+| [Responses WebSocket](/console/api/responses-websocket) | OpenPlan Models `wss://openplan.ai/inference/openai/v1/responses`<br />Go `wss://openplan.ai/inference/go/openai/v1/responses` |
 | [画像](/console/api/images)                             | プロバイダー固有のネイティブ API                                                                                               |
 | [動画](/console/api/videos)                             | プロバイダー固有のネイティブ API                                                                                               |
-| [バッチ](/console/api/batches)                          | `https://opencode.ai/inference/v1/batches`                                                                                     |
-| [AI SDK](/console/api/ai-sdk)                           | `@opencode/ai-sdk-provider`                                                                                                    |
-| [プロバイダー](/console/api/providers)                  | `https://opencode.ai/inference/custom/...`                                                                                     |
-| [Web 検索](/console/websearch#http-api)                 | `https://opencode.ai/console/api/websearch`                                                                                    |
-| [使用量エクスポート](/console/api/usage-export)         | `https://opencode.ai/console/api/v2/usage/export`                                                                              |
-| [予算ポリシー](/console/api/budget-policies)            | `https://opencode.ai/console/api/v2/budget-policies`                                                                           |
-| [管理](/console/api/management)                         | `https://opencode.ai/console/api/v2/...`                                                                                       |
+| [バッチ](/console/api/batches)                          | `https://openplan.ai/inference/v1/batches`                                                                                     |
+| [AI SDK](/console/api/ai-sdk)                           | `@openplan/ai-sdk-provider`                                                                                                    |
+| [プロバイダー](/console/api/providers)                  | `https://openplan.ai/inference/custom/...`                                                                                     |
+| [Web 検索](/console/websearch#http-api)                 | `https://openplan.ai/console/api/websearch`                                                                                    |
+| [使用量エクスポート](/console/api/usage-export)         | `https://openplan.ai/console/api/v2/usage/export`                                                                              |
+| [予算ポリシー](/console/api/budget-policies)            | `https://openplan.ai/console/api/v2/budget-policies`                                                                           |
+| [管理](/console/api/management)                         | `https://openplan.ai/console/api/v2/...`                                                                                       |
 
 ## ディスカバリー
 
@@ -31,9 +31,9 @@ API を説明する公開 URL が 3 つあり、いずれもキーを必要と�
 
 | URL                                               | 返す内容                                                                                                                                         |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `https://opencode.ai/console/api/v2`              | キーが到達できるすべてのエンドポイントの JSON インデックス。各エンドポイントの `access` と `conditional_access`、デプロイの `links` を含みます。 |
-| `https://opencode.ai/console/api/v2/llms.txt`     | Markdown 形式のエージェント向けリファレンス。`https://opencode.ai/console/llms.txt` でも提供されます。                                           |
-| `https://opencode.ai/console/api/v2/openapi.json` | OpenAPI 3.1 ドキュメント。                                                                                                                       |
+| `https://openplan.ai/console/api/v2`              | キーが到達できるすべてのエンドポイントの JSON インデックス。各エンドポイントの `access` と `conditional_access`、デプロイの `links` を含みます。 |
+| `https://openplan.ai/console/api/v2/llms.txt`     | Markdown 形式のエージェント向けリファレンス。`https://openplan.ai/console/llms.txt` でも提供されます。                                           |
+| `https://openplan.ai/console/api/v2/openapi.json` | OpenAPI 3.1 ドキュメント。                                                                                                                       |
 
 インデックスと OpenAPI ドキュメントには、操作ごとにキーが何を持つ必要があるかが示されます。インデックスでは `access`、ドキュメントでは `x-required-access` です。一部のリクエストでのみ操作に必要なスコープは、インデックスの `conditional_access` とドキュメントの `x-conditional-access` で示され、どちらも `{ when, requires }` ルールのリストです。エラーの `code` のように値の集合が増える可能性があるレスポンス値はオープンな文字列で、今回のリリースの値は `x-known-values` にあります。
 
@@ -63,7 +63,7 @@ Authorization: Bearer oc_sk_...
 
 パーソナルキーはあなたとして動作します。あなたのロール、[予算](/console/budgets#member-budgets)、モデルルールが適用されます。
 
-1. [Console](https://opencode.ai/console) でワークスペースを選択し、アカウントメニューから **API keys** を選択します。オーナーと管理者は、サイドバーの **API › API keys** から開くこともできます。
+1. [Console](https://openplan.ai/console) でワークスペースを選択し、アカウントメニューから **API keys** を選択します。オーナーと管理者は、サイドバーの **API › API keys** から開くこともできます。
 2. **Create API key** をクリックして名前を入力します。**For** が表示されている場合は、**Me** を選択したままにします。
 3. 必要に応じて **Change** をクリックし、有効期限や権限を調整します。
 4. **Create** をクリックしてキーをコピーします。

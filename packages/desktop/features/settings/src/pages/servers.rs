@@ -2,7 +2,7 @@
 //! with one server, its connection (health, name, address, and row menu) and its preferences
 //! (Terminal shell, from the server's shells, written to its global config); with more, one card
 //! per server ([`inventory`]), with each reachable server's Terminal shell picker moved into a
-//! submenu of its `...` row menu (`anomalyco/opencode#63539`).
+//! submenu of its `...` row menu (`anomalyco/openplan#63539`).
 
 pub mod inventory;
 pub mod switcher;
@@ -10,22 +10,22 @@ pub mod unavailable;
 
 use std::collections::HashMap;
 
-use opencode_i18n::t;
-use opencode_kit::json::__serde::de::{Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
-use opencode_kit::json::lenient::{
+use openplan_i18n::t;
+use openplan_kit::json::__serde::de::{Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
+use openplan_kit::json::lenient::{
     KeyStr, SeqItem, StrictIgnored, StrictLenientBool, StrictLenientStr, StrictLenientString,
     StrictOptSeq, lenient_arms, strict_drain_map, strict_drain_seq, strict_map,
 };
-use opencode_kit::servers::ServerKey;
-use opencode_servers::ServerConn;
-use opencode_servers::health::{Health, Indicator, indicator, is_unauthorized};
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::popup::{self, Item, Menu, PopupHost};
-use opencode_ui::virtual_key::with_prefixed_key;
-use opencode_ui::widgets::{self, BODY_MED};
+use openplan_kit::servers::ServerKey;
+use openplan_servers::ServerConn;
+use openplan_servers::health::{Health, Indicator, indicator, is_unauthorized};
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::popup::{self, Item, Menu, PopupHost};
+use openplan_ui::virtual_key::with_prefixed_key;
+use openplan_ui::widgets::{self, BODY_MED};
 use rune::{Align, El, Tx, col, el, icon, row, rule, text};
 use rune_kit::ButtonVariant;
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::{ghost_menu_button, header_with, page_with, select_cb};
 use crate::host::{HttpServer, SettingsHost};
@@ -54,7 +54,7 @@ pub struct Shells {
 /// reached with its timer.
 pub struct Scope {
     pub key: ServerKey,
-    pub retry: opencode_servers::settings::Retry,
+    pub retry: openplan_servers::settings::Retry,
     pub wait: unavailable::Wait,
 }
 
@@ -62,7 +62,7 @@ impl Default for Scope {
     fn default() -> Scope {
         Scope {
             key: ServerKey::sidecar(),
-            retry: opencode_servers::settings::Retry::new(ServerKey::sidecar()),
+            retry: openplan_servers::settings::Retry::new(ServerKey::sidecar()),
             wait: unavailable::Wait::Off,
         }
     }
@@ -115,7 +115,7 @@ strict_map!('de, WireShell, WireShell(None), |map| {
 /// Streams `GET /api/config/shell` JSON bytes directly into `(path, name, acceptable)` rows without
 /// building a `serde_json::Value` DOM.
 pub fn parse_shells_bytes(bytes: &[u8]) -> Result<Option<Vec<(String, String, bool)>>, String> {
-    opencode_kit::json::from_slice::<StrictOptSeq<WireShell>>(bytes)
+    openplan_kit::json::from_slice::<StrictOptSeq<WireShell>>(bytes)
         .map(|r| r.0)
         .map_err(|e| e.to_string())
 }
@@ -192,7 +192,7 @@ impl<'de> Deserialize<'de> for WireGlobalShell {
 /// Streams `GET /api/config` JSON bytes directly into the global shell value without building a
 /// `serde_json::Value` DOM (returning `None` for non-array roots).
 pub fn parse_global_shell_bytes(bytes: &[u8]) -> Result<Option<String>, String> {
-    opencode_kit::json::from_slice::<WireGlobalShell>(bytes)
+    openplan_kit::json::from_slice::<WireGlobalShell>(bytes)
         .map(|r| r.0)
         .map_err(|e| e.to_string())
 }

@@ -598,7 +598,7 @@ self.addEventListener('fetch', event => {
         headers: {
           'content-type': 'text/plain; charset=utf-8',
           'cache-control': 'no-store',
-          'x-opencode-build-mismatch': '1',
+          'x-openplan-build-mismatch': '1',
         },
       });
     })());
@@ -657,7 +657,7 @@ self.addEventListener('fetch', event => {
         if (ct && !ct.includes('text/html')) return fallback();
         const html = await response.clone().text();
         // A 200 OK HTML page without `<script id="page"` is a proxy/captive-portal login wall
-        // rather than a newer OpenCode build: pass it through uncached.
+        // rather than a newer OpenPlan build: pass it through uncached.
         if (!html.includes('<script id="page"')) return response;
         try {
           const verified = await verifyAndWrapIndexResponse(response);
@@ -673,7 +673,7 @@ self.addEventListener('fetch', event => {
             headers: {
               'content-type': 'text/plain; charset=utf-8',
               'cache-control': 'no-store',
-              'x-opencode-build-mismatch': '1',
+              'x-openplan-build-mismatch': '1',
             },
           });
         }
@@ -720,7 +720,7 @@ self.addEventListener('fetch', event => {
           headers: {
             'content-type': 'text/plain; charset=utf-8',
             'cache-control': 'no-store',
-            'x-opencode-build-mismatch': '1',
+            'x-openplan-build-mismatch': '1',
           },
         });
       }

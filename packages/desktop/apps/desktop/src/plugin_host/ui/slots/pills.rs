@@ -65,9 +65,9 @@ fn view_stamp(app: &App, half: &Half, script: &dyn LiveVm, scope_ep: u64, extra:
 }
 
 /// Icon ink color for a composer pill or row's optional semantic `tone`.
-pub(in crate::plugin_host::ui) fn pill_tone_ink(p: &Pal, tone: Option<opencode_plugin_spec::Tone>) -> rune::Color {
+pub(in crate::plugin_host::ui) fn pill_tone_ink(p: &Pal, tone: Option<openplan_plugin_spec::Tone>) -> rune::Color {
     match tone {
-        Some(opencode_plugin_spec::Tone::Accent) => p.v2.icon_accent,
+        Some(openplan_plugin_spec::Tone::Accent) => p.v2.icon_accent,
         Some(t) => session_view::palette::token(p.dark, &format!("state-fg-{}", t.as_str())).unwrap_or(p.icon_muted),
         None => p.icon_muted,
     }
@@ -161,7 +161,7 @@ fn titlebar_pills(app: &App, p: &Pal, vertical: bool, always_only: bool) -> Vec<
                     let show = pl.half.contribs.borrow().titlebar_items.get(idx).and_then(|t| t.f("show").cloned());
                     let Some(show) = show else { continue };
                     let (raw, deps) = cx::recording(|| cx::enter(app, || engine::ready(app).and_then(|e| (e.eval_fn)(script, &show, &[]))));
-                    let value: Option<opencode_plugin_spec::TitlebarItemView> = raw.and_then(|d| opencode_plugin_runtime::js::decode_data(&d).ok());
+                    let value: Option<openplan_plugin_spec::TitlebarItemView> = raw.and_then(|d| openplan_plugin_runtime::js::decode_data(&d).ok());
                     let reads_popover = deps.iter().any(|d| matches!(d, cx::Dep::Popover(..)));
                     let entry = CachedView { vm, version: view_stamp(app, &pl.half, script, scope_epoch(SurfaceScope::Titlebar), 0, &deps), deps, value: value.clone() };
                     let mut cache = plugins.titlebar_answers.borrow_mut();
@@ -198,7 +198,7 @@ pub fn has_persistent_titlebar_items(app: &App) -> bool {
     let plugins = rune::Tracked::untracked(&app.plugins);
     plugins.running().any(|(_, p)| {
         let c = p.half.contribs.borrow();
-        c.slots.iter().any(|s| s.spec.at == opencode_plugin_spec::SlotName::TitlebarEnd)
+        c.slots.iter().any(|s| s.spec.at == openplan_plugin_spec::SlotName::TitlebarEnd)
             || c.titlebar_items.iter().any(|t| t.spec.always_in_titlebar == Some(true))
     })
 }

@@ -1,5 +1,5 @@
 //! The line comments of a session's file in one view: what the code and diff views ask
-//! (`opencode_code_view::notes::LineNotes`), and the hand-offs a view takes part in: revealing a
+//! (`openplan_code_view::notes::LineNotes`), and the hand-offs a view takes part in: revealing a
 //! comment a card or a new comment asked for (`comment.focus`), and showing a mode's lines
 //! selected again after the view reloaded them (a changed diff, a reread file).
 
@@ -7,9 +7,9 @@ use std::cell::Cell;
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_code_view::notes::{Handoff, LineNotes, diff_range};
-use opencode_code_view::{CodeDocState, DiffDocState, FileLineSelection};
-use opencode_kit::servers::ServerKey;
+use openplan_code_view::notes::{Handoff, LineNotes, diff_range};
+use openplan_code_view::{CodeDocState, DiffDocState, FileLineSelection};
+use openplan_kit::servers::ServerKey;
 use rune::machine::Seq;
 use rune::{El, Tx};
 use rune_kit::diff::Side;
@@ -223,7 +223,7 @@ pub(super) struct ModeSummary {
 }
 
 /// Cached outcome of `Mention::Loading` scans, fenced by `LineComments::field_seq`
-/// (`opencode_ui::compact_comment::field_step` is the sole entry into `Mention::Loading` and
+/// (`openplan_ui::compact_comment::field_step` is the sole entry into `Mention::Loading` and
 /// always advances `field_seq`).
 #[derive(Clone, Copy, Default)]
 pub(super) enum MentionCache {

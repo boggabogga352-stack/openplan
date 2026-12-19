@@ -6,9 +6,9 @@ use std::cell::{Cell, RefCell};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_runtime::TabStatus;
+use openplan_kit::model::Project;
+use openplan_kit::servers::ServerKey;
+use openplan_runtime::TabStatus;
 use rune::Tracked;
 use rustc_hash::FxHashMap;
 
@@ -93,7 +93,7 @@ impl CoreServerStamp {
             new_worktree: shared.new_worktree,
             permission_sent: shared.permission_sent,
             menus: shared.menus,
-            project_sandboxes_ver: opencode_kit::model::project_sandboxes_version(),
+            project_sandboxes_ver: openplan_kit::model::project_sandboxes_version(),
             unread_gen: shared.unread_gen,
         }
     }
@@ -385,7 +385,7 @@ pub(crate) enum LinkStatusKind {
 /// Classifies the active server's `Link` state without subscribing to monotonic `s.checkout.state`,
 /// returning `None` when no header connection status should show.
 pub(crate) fn active_link_status_kind(host: &dyn ServerRuntimeHost) -> Option<LinkStatusKind> {
-    use opencode_kit::servers::link::Link;
+    use openplan_kit::servers::link::Link;
     let key = host.checkout().active_untracked();
     match host.link_of(key.as_str()) {
         Link::SignedOut => Some(LinkStatusKind::SignedOut),

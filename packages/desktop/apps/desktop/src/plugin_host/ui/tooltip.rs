@@ -1,7 +1,7 @@
 //! Rich `ui.tooltip(props, { trigger, content })` host node and its `PLUGIN_TOP` overlay.
 //!
 //! Visibility is governed by one explicit state machine ([`TooltipState`], [`TooltipEvent`],
-//! [`step`]) stored in a registered kernel [`Slot`](opencode_kernel::Slot) (zero fields on
+//! [`step`]) stored in a registered kernel [`Slot`](openplan_kernel::Slot) (zero fields on
 //! `struct App`). The floating tooltip card renders at `PLUGIN_TOP` (escaping scrollports and
 //! ancestor clips), handles `virtual_rows` build ordering via a one-shot follow-up redraw, and
 //! recovers from overlay memo misses by rebuilding only the owning surface.
@@ -10,7 +10,7 @@ use std::cell::{Cell, RefCell};
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{Align, El, Side, Spring, Tracked, Transition, Tx, col, el};
 use rune_psychoscript::NodeArgs;
 use rustc_hash::{FxHashMap, FxHashSet};
@@ -21,7 +21,7 @@ use crate::palette::Pal;
 use crate::plugin_host::cx;
 
 /// Kernel slot holding this window's rich plugin tooltip runtime state.
-pub(crate) static TOOLTIP: opencode_kernel::Slot<TooltipRuntime> = opencode_kernel::Slot::new();
+pub(crate) static TOOLTIP: openplan_kernel::Slot<TooltipRuntime> = openplan_kernel::Slot::new();
 
 /// How the currently open rich tooltip was triggered.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -566,7 +566,7 @@ pub(in crate::plugin_host) fn overlay_impl(app: &App, p: &Pal) -> Vec<El> {
 }
 
 fn build_card(p: &Pal, tip: PendingTooltip) -> El {
-    let (px, py) = opencode_ui::tooltip::COMPACT_PADDING;
+    let (px, py) = openplan_ui::tooltip::COMPACT_PADDING;
     with_prefixed_key("plugin-tooltip-", &tip.anchor, |k| col().key(k))
         .role("tooltip")
         .px(px + 2.0)

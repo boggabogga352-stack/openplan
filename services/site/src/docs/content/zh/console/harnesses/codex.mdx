@@ -6,7 +6,7 @@ description: "在 Codex 中使用控制台和 Go 模型。"
 Codex 使用 OpenAI Responses API。将它指向控制台，即可使用任何付费或 Go 模型，包括 Claude、Gemini 和开源模型。对不接受 Responses 的模型，控制台会转换请求。
 
 <Callout>
-  [控制台 CLI](/console/harnesses#console-cli) 可以用一条命令设置好 Codex，包括工作区的策略、MCP 服务器、技能和指令。运行 `npx @opencode/console setup codex`。以下步骤介绍如何手动设置。
+  [控制台 CLI](/console/harnesses#console-cli) 可以用一条命令设置好 Codex，包括工作区的策略、MCP 服务器、技能和指令。运行 `npx @openplan/console setup codex`。以下步骤介绍如何手动设置。
 </Callout>
 
 ## 配置
@@ -15,19 +15,19 @@ Codex 使用 OpenAI Responses API。将它指向控制台，即可使用任何�
 
 ```toml title="~/.codex/config.toml"
 model = "gpt-6.1-sol"
-model_provider = "opencode"
+model_provider = "openplan"
 
-[model_providers.opencode]
-name = "OpenCode Console"
-base_url = "https://opencode.ai/inference/openai/v1"
-env_key = "OPENCODE_API_KEY"
+[model_providers.openplan]
+name = "OpenPlan Console"
+base_url = "https://openplan.ai/inference/openai/v1"
+env_key = "OPENPLAN_API_KEY"
 wire_api = "responses"
 ```
 
 Codex 会在基础 URL 后追加 `/responses`，并从 `env_key` 读取密钥。请创建[个人 API 密钥](/console/harnesses#get-an-api-key)，然后将其导出。
 
 ```bash
-export OPENCODE_API_KEY="oc_sk_..."
+export OPENPLAN_API_KEY="oc_sk_..."
 codex
 ```
 
@@ -41,12 +41,12 @@ codex
 
 ```toml title="~/.codex/config.toml"
 model = "kimi-k3"
-model_provider = "opencode-go"
+model_provider = "openplan-go"
 
-[model_providers.opencode-go]
-name = "OpenCode Go"
-base_url = "https://opencode.ai/inference/go/openai/v1"
-env_key = "OPENCODE_API_KEY"
+[model_providers.openplan-go]
+name = "OpenPlan Go"
+base_url = "https://openplan.ai/inference/go/openai/v1"
+env_key = "OPENPLAN_API_KEY"
 wire_api = "responses"
 ```
 
@@ -66,7 +66,7 @@ Codex 不知道其自有目录之外模型的上下文窗口或推理设置。�
 
 ```toml title="~/.codex/go.config.toml"
 model = "kimi-k3"
-model_provider = "opencode-go"
+model_provider = "openplan-go"
 ```
 
 ```bash
@@ -78,11 +78,11 @@ codex --profile go
 添加 [控制台 MCP](/console/harnesses#console-mcp) 服务器，并在浏览器中登录。
 
 ```bash
-codex mcp add opencode-console --url https://opencode.ai/console/mcp
+codex mcp add openplan-console --url https://openplan.ai/console/mcp
 ```
 
 如果登录没有自动开始，请手动运行以下命令。
 
 ```bash
-codex mcp login opencode-console
+codex mcp login openplan-console
 ```

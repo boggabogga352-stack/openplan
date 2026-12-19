@@ -1,6 +1,6 @@
 //! CEF subprocess handler (`HelperCefApp` + `HelperRenderProcessHandler`), shared by:
-//! - Windows: `RunWinMain` in `opencode-browser-engine.dll` (launched via CEF's sandboxed `bootstrap.exe`).
-//! - macOS / Linux: `opencode-browser-engine-helper` binary (macOS initializes `libcef_sandbox.dylib`
+//! - Windows: `RunWinMain` in `openplan-browser-engine.dll` (launched via CEF's sandboxed `bootstrap.exe`).
+//! - macOS / Linux: `openplan-browser-engine-helper` binary (macOS initializes `libcef_sandbox.dylib`
 //!   before loading `Chromium Embedded Framework.framework`).
 //!
 //! Runs inside sandboxed renderer, GPU, and utility subprocesses: never touches the filesystem,
@@ -150,7 +150,7 @@ fn lockdown_extension_child_frame(
         let mut exception = None;
         let _ = ctx.eval(
             Some(&CefString::from(CHILD_FRAME_V8_LOCKDOWN_JS)),
-            Some(&CefString::from("opencode-child-lockdown.js")),
+            Some(&CefString::from("openplan-child-lockdown.js")),
             1,
             Some(&mut retval),
             Some(&mut exception),
@@ -333,7 +333,7 @@ wrap_load_handler! {
 }
 
 /// Browsers the engine created print-gated (agent-driven or preview at birth: `extra_info`'s
-/// `opencode.print_gated`). Every frame's context in them gets `PRINT_LOCK_JS` before any page
+/// `openplan.print_gated`). Every frame's context in them gets `PRINT_LOCK_JS` before any page
 /// script, so `window.print()` can never open the native dialog that stops the whole engine (#662).
 static PRINT_GATED: std::sync::Mutex<Vec<i32>> = std::sync::Mutex::new(Vec::new());
 
@@ -354,7 +354,7 @@ fn lock_print(browser: Option<&Browser>, context: Option<&V8Context>) {
         return;
     }
     let (mut retval, mut exception) = (None, None);
-    let _ = ctx.eval(Some(&CefString::from(PRINT_LOCK_JS)), Some(&CefString::from("opencode-print-lock.js")), 1, Some(&mut retval), Some(&mut exception));
+    let _ = ctx.eval(Some(&CefString::from(PRINT_LOCK_JS)), Some(&CefString::from("openplan-print-lock.js")), 1, Some(&mut retval), Some(&mut exception));
     let _ = ctx.exit();
 }
 
@@ -363,7 +363,7 @@ fn send_renderer_pid(frame: Option<Frame>) {
     if frame.is_main() == 0 {
         return;
     }
-    let Some(mut msg) = cef::process_message_create(Some(&"opencode.renderer_pid".into())) else {
+    let Some(mut msg) = cef::process_message_create(Some(&"openplan.renderer_pid".into())) else {
         return;
     };
     if let Some(args) = msg.argument_list() {
@@ -377,7 +377,7 @@ wrap_render_process_handler! {
 
     impl RenderProcessHandler {
         fn on_browser_created(&self, browser: Option<&mut Browser>, extra_info: Option<&mut DictionaryValue>) {
-            let gated = extra_info.as_deref().is_some_and(|d| d.bool(Some(&CefString::from("opencode.print_gated"))) != 0);
+            let gated = extra_info.as_deref().is_some_and(|d| d.bool(Some(&CefString::from("openplan.print_gated"))) != 0);
             if let Some(b) = browser.as_deref().filter(|_| gated) {
                 PRINT_GATED.lock().unwrap().push(b.identifier());
             }
@@ -456,7 +456,7 @@ wrap_render_process_handler! {
             }
             let Some(msg) = message else { return 0 };
             let msg_name = msg.name();
-            if crate::notification_gate::cef_string_eq_ascii(&msg_name, "opencode.renderer_pid_ping") {
+            if crate::notification_gate::cef_string_eq_ascii(&msg_name, "openplan.renderer_pid_ping") {
                 send_renderer_pid(frame.cloned().or_else(|| browser.and_then(|b| b.main_frame())));
                 return 1;
             }

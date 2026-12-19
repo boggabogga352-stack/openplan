@@ -26,7 +26,7 @@
   "memory.env": "ENV",
   "memory.label": "MEMLOG",
   "memory.tip": "Diagnostika pamäte: každých 30 sekúnd zapisuje pamäť aplikácie do desktopových záznamov. Zostáva zapnutá aj po reštarte, kým ju nevypnete; počas behu zostáva panel otvorený.",
-  "memory.tipEnv": "Diagnostika pamäte je pre toto spustenie zapnutá: je nastavená premenná OPENCODE_DESKTOP_MEMORY_LOG.",
+  "memory.tipEnv": "Diagnostika pamäte je pre toto spustenie zapnutá: je nastavená premenná OPENPLAN_DESKTOP_MEMORY_LOG.",
   "motion.close": "Zavrieť Knobs",
   "motion.enabled": "Povolené",
   "motion.focus": "Zamerať",

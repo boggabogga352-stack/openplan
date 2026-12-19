@@ -1,11 +1,11 @@
 ---
 title: Thèmes
-description: Créez des thèmes personnalisés pour le terminal OpenCode sous forme de fichiers JSON, avec modes clair et sombre, teintes, couleurs d’état et tokens.
+description: Créez des thèmes personnalisés pour le terminal OpenPlan sous forme de fichiers JSON, avec modes clair et sombre, teintes, couleurs d’état et tokens.
 ---
 
 Choisissez un thème dans l’interface du terminal en appuyant sur `Ctrl+P`, en sélectionnant **Open settings** et en ouvrant **Theme**. Vous pouvez aussi le définir directement dans votre configuration CLI globale :
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "tokyonight",
@@ -14,16 +14,16 @@ Choisissez un thème dans l’interface du terminal en appuyant sur `Ctrl+P`, en
 }
 ```
 
-Les thèmes se configurent dans le client terminal. Sélectionnez le thème dans `cli.json`, pas dans `opencode.json`. Consultez les [réglages du CLI](/cli/config) pour connaître l’emplacement du fichier et les autres réglages du terminal.
+Les thèmes se configurent dans le client terminal. Sélectionnez le thème dans `cli.json`, pas dans `openplan.json`. Consultez les [réglages du CLI](/cli/config) pour connaître l’emplacement du fichier et les autres réglages du terminal.
 
 ## Modes
 
 Utilisez `system` pour suivre l’apparence de votre terminal, ou verrouillez le thème sur un mode :
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
-    "name": "opencode",
+    "name": "openplan",
     "mode": "dark"
   }
 }
@@ -35,13 +35,13 @@ Utilisez `system` pour suivre l’apparence de votre terminal, ou verrouillez le
 | `dark` | Utilise toujours le thème sombre. |
 | `light` | Utilise toujours le thème clair. |
 
-Si un thème personnalisé ne fournit qu’un mode, OpenCode utilise ce mode lorsque l’autre est demandé.
+Si un thème personnalisé ne fournit qu’un mode, OpenPlan utilise ce mode lorsque l’autre est demandé.
 
 ## Thèmes intégrés
 
 Sélectionnez un thème intégré par son nom :
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "catppuccin"
@@ -54,16 +54,16 @@ Les thèmes disponibles incluent :
 - `aura`, `ayu`, `carbonfox`, `cobalt2`, `cursor`, `dracula`, `everforest`, `flexoki`
 - `catppuccin`, `catppuccin-frappe`, `catppuccin-macchiato`
 - `github`, `gruvbox`, `kanagawa`, `material`, `matrix`, `mercury`, `monokai`, `nightowl`, `nord`
-- `one-dark`, `opencode`, `opencode-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
+- `one-dark`, `openplan`, `openplan-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
 - `solarized`, `synthwave84`, `tokyonight`, `vercel`, `vesper`, `zenburn`
 
-Le thème `system` est disponible lorsque OpenCode peut lire la palette de votre terminal.
+Le thème `system` est disponible lorsque OpenPlan peut lire la palette de votre terminal.
 
 ## Fichiers
 
 Pour créer un thème global nommé `ocean`, utilisez l’outil de thème pour générer un fichier complet dans le répertoire global des thèmes. Sa structure pertinente ressemble à ceci :
 
-```json title="~/.config/opencode/themes/ocean.json (excerpt)"
+```json title="~/.config/openplan/themes/ocean.json (excerpt)"
 {
   "base": {
     "text": {
@@ -82,14 +82,14 @@ Sélectionnez ensuite `ocean` dans les réglages ou définissez `theme.name` sur
 
 | Portée | Répertoire |
 | --- | --- |
-| Globale | `~/.config/opencode/themes/` |
-| Projet | `.opencode/themes/` dans l’arborescence du projet |
+| Globale | `~/.config/openplan/themes/` |
+| Projet | `.openplan/themes/` dans l’arborescence du projet |
 
-OpenCode ne lit que les fichiers `.json`. Un thème plus proche du répertoire courant remplace un thème global ou parent du même nom.
+OpenPlan ne lit que les fichiers `.json`. Un thème plus proche du répertoire courant remplace un thème global ou parent du même nom.
 
 ## Format
 
-Chaque thème V2 déclare une arborescence de tokens `base` complète et au moins une palette de teintes `light` ou `dark`. Les modes héritent uniquement de la base de ce fichier ; ils n’héritent ni du thème intégré d’OpenCode ni les uns des autres. Utilisez l’outil de thème pour générer une base complète avant de la personnaliser.
+Chaque thème V2 déclare une arborescence de tokens `base` complète et au moins une palette de teintes `light` ou `dark`. Les modes héritent uniquement de la base de ce fichier ; ils n’héritent ni du thème intégré d’OpenPlan ni les uns des autres. Utilisez l’outil de thème pour générer une base complète avant de la personnaliser.
 
 Les exemples ci-dessous ne montrent que les sections utiles à chaque concept ; ce ne sont pas des fichiers de thème complets.
 

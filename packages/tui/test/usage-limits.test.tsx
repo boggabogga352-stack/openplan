@@ -8,7 +8,7 @@ const location = { directory, project: { id: "proj_test", directory, canonical: 
 const model = (id: string, name: string, input: number) => ({
   id,
   modelID: id,
-  providerID: "opencode",
+  providerID: "openplan",
   name,
   status: "active",
   enabled: true,
@@ -27,7 +27,7 @@ test("shows what the workspace's limits leave and why a refused turn stopped", a
     location: { directory },
     title: "Usage limits",
     agent: "build",
-    model: { providerID: "opencode", id: "gpt-5.6-sol" },
+    model: { providerID: "openplan", id: "gpt-5.6-sol" },
     cost: 0,
     tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
     time: { created: 1, updated: 1 },
@@ -35,7 +35,7 @@ test("shows what the workspace's limits leave and why a refused turn stopped", a
   const resetsAt = "2026-11-01T00:00:00.000Z"
   // One request that fills Sol's context costs $4, so the $6 left won't cover three.
   const limits = {
-    workspace: { id: "wrk_1", name: "Acme", usageURL: "https://opencode.ai/wrk_1/activity/overview" },
+    workspace: { id: "wrk_1", name: "Acme", usageURL: "https://openplan.ai/wrk_1/activity/overview" },
     budgets: [
       {
         id: "picked",
@@ -45,8 +45,8 @@ test("shows what the workspace's limits leave and why a refused turn stopped", a
         per: "set",
         coverage: "models",
         models: [
-          { providerID: "opencode", modelID: "gpt-5.6-sol", name: "GPT 5.6 Sol" },
-          { providerID: "opencode", modelID: "claude-opus-5", name: "Claude Opus 5" },
+          { providerID: "openplan", modelID: "gpt-5.6-sol", name: "GPT 5.6 Sol" },
+          { providerID: "openplan", modelID: "claude-opus-5", name: "Claude Opus 5" },
         ],
         vendors: [],
         picked: true,
@@ -97,7 +97,7 @@ test("shows what the workspace's limits leave and why a refused turn stopped", a
       if (url.pathname === "/api/agent")
         return json({ location, data: [{ id: "build", mode: "primary", hidden: false, permissions: [] }] })
       if (url.pathname === "/api/provider")
-        return json({ location, data: [{ id: "opencode", integrationID: "opencode", name: "OpenCode" }] })
+        return json({ location, data: [{ id: "openplan", integrationID: "openplan", name: "OpenPlan" }] })
       if (url.pathname === "/api/model")
         return json({
           location,
@@ -108,8 +108,8 @@ test("shows what the workspace's limits leave and why a refused turn stopped", a
           location,
           data: [
             {
-              id: "opencode",
-              name: "OpenCode Console",
+              id: "openplan",
+              name: "OpenPlan Console",
               methods: [],
               connections: [{ type: "credential", method: "oauth", id: "cred_console", label: "Acme" }],
             },
@@ -127,7 +127,7 @@ test("shows what the workspace's limits leave and why a refused turn stopped", a
     (frame) =>
       frame.includes("GPT 5.6 Sol usage limit reached") &&
       frame.includes("Switch model with") &&
-      /GPT 5\.6 Sol OpenCode +\$6 left/.test(frame) &&
+      /GPT 5\.6 Sol OpenPlan +\$6 left/.test(frame) &&
       frame.includes("Running low on GPT 5.6 Sol"),
   )
 
@@ -169,7 +169,7 @@ test("a Go-active refusal points at the model picker", async () => {
     location: { directory },
     title: "Go active",
     agent: "build",
-    model: { providerID: "opencode", id: "gpt-5.6-sol" },
+    model: { providerID: "openplan", id: "gpt-5.6-sol" },
     cost: 0,
     tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
     time: { created: 1, updated: 1 },
@@ -195,7 +195,7 @@ test("a Go-active refusal points at the model picker", async () => {
               finish: "error",
               error: {
                 type: "provider.go-active",
-                message: "OpenCode Go is active. Switch to an OpenCode Go model to keep going.",
+                message: "OpenPlan Go is active. Switch to an OpenPlan Go model to keep going.",
                 status: 429,
               },
               time: { created: 2, completed: 3 },
@@ -209,14 +209,14 @@ test("a Go-active refusal points at the model picker", async () => {
       if (url.pathname === "/api/agent")
         return json({ location, data: [{ id: "build", mode: "primary", hidden: false, permissions: [] }] })
       if (url.pathname === "/api/provider")
-        return json({ location, data: [{ id: "opencode", integrationID: "opencode", name: "OpenCode" }] })
+        return json({ location, data: [{ id: "openplan", integrationID: "openplan", name: "OpenPlan" }] })
       if (url.pathname === "/api/model")
         return json({ location, data: [model("gpt-5.6-sol", "GPT 5.6 Sol", 4)] })
       if (url.pathname === "/api/experimental/usage/limits")
         return json({
           location,
           data: {
-            workspace: { id: "wrk_1", name: "Acme", usageURL: "https://opencode.ai/wrk_1/activity/overview" },
+            workspace: { id: "wrk_1", name: "Acme", usageURL: "https://openplan.ai/wrk_1/activity/overview" },
             budgets: [],
           },
         })
@@ -226,9 +226,9 @@ test("a Go-active refusal points at the model picker", async () => {
 
   await setup.ready
   await setup.waitForFrame((frame) => frame.includes("Refactor the parser"))
-  await setup.waitForFrame((frame) => frame.includes("OpenCode Go is active"))
+  await setup.waitForFrame((frame) => frame.includes("OpenPlan Go is active"))
   const frame = setup.captureCharFrame()
-  expect(frame).toContain("Switch to an OpenCode Go model with")
+  expect(frame).toContain("Switch to an OpenPlan Go model with")
   expect(frame).toContain("to continue.")
 })
 
@@ -239,7 +239,7 @@ test("/usage lists the Go allowance above the Console limits once the workspace 
     location: { directory },
     title: "Go usage",
     agent: "build",
-    model: { providerID: "opencode-go", id: "glm-5-go" },
+    model: { providerID: "openplan-go", id: "glm-5-go" },
     cost: 0,
     tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
     time: { created: 1, updated: 1 },
@@ -271,14 +271,14 @@ test("/usage lists the Go allowance above the Console limits once the workspace 
         if (url.pathname === "/api/agent")
           return json({ location, data: [{ id: "build", mode: "primary", hidden: false, permissions: [] }] })
         if (url.pathname === "/api/provider")
-          return json({ location, data: [{ id: "opencode-go", integrationID: "opencode", name: "OpenCode Go" }] })
+          return json({ location, data: [{ id: "openplan-go", integrationID: "openplan", name: "OpenPlan Go" }] })
         if (url.pathname === "/api/model")
-          return json({ location, data: [{ ...model("glm-5-go", "GLM-5", 1), providerID: "opencode-go" }] })
+          return json({ location, data: [{ ...model("glm-5-go", "GLM-5", 1), providerID: "openplan-go" }] })
         if (url.pathname === "/api/experimental/usage/limits")
           return json({
             location,
             data: {
-              workspace: { id: "wrk_1", name: "Acme", usageURL: "https://opencode.ai/wrk_1/activity/overview" },
+              workspace: { id: "wrk_1", name: "Acme", usageURL: "https://openplan.ai/wrk_1/activity/overview" },
               ...(withGo ? { go } : {}),
               budgets: [],
             },
@@ -295,13 +295,13 @@ test("/usage lists the Go allowance above the Console limits once the workspace 
   }
 
   const on = await open(true)
-  expect(on).toContain("OpenCode Go")
+  expect(on).toContain("OpenPlan Go")
   expect(on).toMatch(/5-hour resets .+100% used/)
   expect(on).toMatch(/Weekly resets .+62% used/)
   expect(on).toMatch(/Monthly resets .+30% used/)
   expect(on).not.toContain("No limits apply")
   // The prompt stays as it was: the allowance shows only in /usage.
-  expect(on).not.toMatch(/OpenCode Go +\d+% used/)
+  expect(on).not.toMatch(/OpenPlan Go +\d+% used/)
 
   const off = await open(false)
   expect(off).not.toContain("5-hour")

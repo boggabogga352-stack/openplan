@@ -2,7 +2,7 @@
 
 use std::borrow::Cow;
 
-use opencode_ui::palette::Pal;
+use openplan_ui::palette::Pal;
 use rune::{El, TextStyle};
 
 use super::super::view_model::{NavServer, SessionRow, Status};
@@ -23,7 +23,7 @@ pub(super) fn status_mark(p: &Pal, st: Status) -> Option<El> {
     }
 }
 
-pub(super) fn session_project<'a>(s: &'a App, sr: &SessionRow) -> Option<std::borrow::Cow<'a, opencode_kit::model::Project>> {
+pub(super) fn session_project<'a>(s: &'a App, sr: &SessionRow) -> Option<std::borrow::Cow<'a, openplan_kit::model::Project>> {
     if sr.session.server != *crate::servers::runtime::active(s) {
         return s
             .checkout
@@ -47,7 +47,7 @@ pub(super) fn session_project<'a>(s: &'a App, sr: &SessionRow) -> Option<std::bo
 /// Resolves a session's server display label from the collected `NavServer` list, falling back to
 /// `servers::registry::label_of` (which yields display name or stripped address;
 /// `packages/app/src/shell/navigation/row.tsx:463`).
-pub(super) fn server_name<'a>(s: &App, servers: &'a [NavServer], key: &opencode_kit::servers::ServerKey) -> Cow<'a, str> {
+pub(super) fn server_name<'a>(s: &App, servers: &'a [NavServer], key: &openplan_kit::servers::ServerKey) -> Cow<'a, str> {
     servers
         .iter()
         .find(|srv| srv.key == *key && !srv.name.is_empty())

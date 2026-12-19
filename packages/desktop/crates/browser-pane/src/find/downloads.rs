@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use crate::protocol::{DownloadFile, DownloadSaveRequest, HostMsg};
 
 impl crate::BrowserHost {
-    /// Sends confined `UploadFiles` for files staged in `<profile>/opencode-page-uploads/<tab_id>/`.
+    /// Sends confined `UploadFiles` for files staged in `<profile>/openplan-page-uploads/<tab_id>/`.
     pub fn upload_files(&mut self, tab_id: u64, backend_node_id: i64, files: Vec<String>, session_id: Option<String>, frame_id: Option<String>) -> Result<u64, String> {
         if !self.engine_agent_files() {
             return Err("File uploads require an updated browser engine.".into());
@@ -21,7 +21,7 @@ impl crate::BrowserHost {
         Ok(self.send_request(|request_id| HostMsg::DropFiles { tab_id, request_id, x, y, files }))
     }
 
-    /// The engine's profile folder holding `opencode-page-uploads/` (`OPENCODE_BROWSER_PROFILE`,
+    /// The engine's profile folder holding `openplan-page-uploads/` (`OPENPLAN_BROWSER_PROFILE`,
     /// else the configured profile, else this app's `browser-profile-<tag>`).
     pub fn uploads_profile_dir(&self) -> Option<PathBuf> {
         #[cfg(feature = "engine")]
@@ -61,8 +61,8 @@ impl crate::BrowserHost {
     }
 
     /// Confines agent-readable downloads to the exact per-context staging root owned by this app:
-    /// - `Default` tabs: `<profile>/opencode-page-downloads/<tab_id>/<file_id>/<file>` (or throwaway
-    ///   `<profile>-throwaway/pid-*/opencode-page-downloads/<tab_id>/<file_id>/<file>`).
+    /// - `Default` tabs: `<profile>/openplan-page-downloads/<tab_id>/<file_id>/<file>` (or throwaway
+    ///   `<profile>-throwaway/pid-*/openplan-page-downloads/<tab_id>/<file_id>/<file>`).
     /// - Isolated (`RemoteServer` / `Private`) tabs:
     ///   `<profile>-isolated-downloads/pid-<digits>/<tab_id>/<file_id>/<file>` (strictly off `<profile>`).
     /// Rejects non-`agent_driven` tabs, `Preview`/`Artifact` tabs, symlinks/reparse points, and
@@ -70,7 +70,7 @@ impl crate::BrowserHost {
     pub fn download_path(&self, tab_id: u64, file: &DownloadFile) -> Option<PathBuf> {
         #[cfg(feature = "engine")]
         {
-            const DOWNLOADS_DIR: &str = "opencode-page-downloads";
+            const DOWNLOADS_DIR: &str = "openplan-page-downloads";
             let tab = self.tabs.iter().find(|t| t.id == tab_id)?;
             if !tab.prompts.agent_driven
                 || tab.preview.is_some()

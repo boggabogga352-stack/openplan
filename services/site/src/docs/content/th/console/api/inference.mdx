@@ -3,13 +3,13 @@ title: "API ประมวลผลโมเดล"
 description: "เรียกใช้โมเดลที่เข้ากันได้กับ OpenAI, Anthropic และ Gemini ผ่านบริการประมวลผลโมเดลของ Console ด้วยเฮดเดอร์ยืนยันตัวตนเดียวกัน"
 ---
 
-บริการประมวลผลโมเดลของ Console มี API ที่เข้ากันได้กับ OpenAI, Anthropic และ Gemini ที่ `https://opencode.ai/inference`
+บริการประมวลผลโมเดลของ Console มี API ที่เข้ากันได้กับ OpenAI, Anthropic และ Gemini ที่ `https://openplan.ai/inference`
 สำหรับโมเดลข้อความ ให้ส่งคำขอ `POST` แบบ JSON ไปยังเอนด์พอยต์ของกลุ่ม API ที่โมเดลใช้ หรือใช้ผู้ให้บริการ
 [AI SDK](/console/api/ai-sdk) สำหรับการเชื่อมต่อแบบต่อเนื่อง ให้ใช้ [Responses WebSocket](/console/api/responses-websocket)
 และสำหรับสื่อ ให้ใช้ API [รูปภาพ](/console/api/images) และ [วิดีโอ](/console/api/videos)
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/chat/completions" \
+curl -X POST "https://openplan.ai/inference/openai/v1/chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -20,8 +20,8 @@ curl -X POST "https://opencode.ai/inference/openai/v1/chat/completions" \
 
 ## การตรวจสอบสิทธิ์
 
-แทนที่ `<token>` ด้วย[คีย์ API ส่วนตัว](/console/api#personal-api-keys)หรือ[คีย์บัญชีบริการ](/console/api#service-accounts)ที่สร้างใน [Console](https://opencode.ai/console) โมเดลแบบเสียค่าใช้จ่าย
-ต้องใช้เฮดเดอร์นี้ โมเดลแชตระดับฟรีใช้ได้จากภายใน OpenCode เท่านั้น ไคลเอนต์อื่นจะได้รับ HTTP `403`
+แทนที่ `<token>` ด้วย[คีย์ API ส่วนตัว](/console/api#personal-api-keys)หรือ[คีย์บัญชีบริการ](/console/api#service-accounts)ที่สร้างใน [Console](https://openplan.ai/console) โมเดลแบบเสียค่าใช้จ่าย
+ต้องใช้เฮดเดอร์นี้ โมเดลแชตระดับฟรีใช้ได้จากภายใน OpenPlan เท่านั้น ไคลเอนต์อื่นจะได้รับ HTTP `403`
 แม้มีคีย์ API ให้ใช้โมเดลแบบเสียค่าใช้จ่ายหรือการสมัครสมาชิก [Go](/console/go) จากไคลเอนต์อื่น
 
 ```text
@@ -34,7 +34,7 @@ Authorization: Bearer <token>
 | ----------------------- | --------------------------------------------------------- |
 | OpenAI Chat Completions | `/inference/openai/v1/chat/completions`                   |
 | OpenAI Responses        | `/inference/openai/v1/responses`                          |
-| Responses WebSocket | OpenCode Models `wss://opencode.ai/inference/openai/v1/responses`<br />Go `wss://opencode.ai/inference/go/openai/v1/responses` |
+| Responses WebSocket | OpenPlan Models `wss://openplan.ai/inference/openai/v1/responses`<br />Go `wss://openplan.ai/inference/go/openai/v1/responses` |
 | Anthropic Messages      | `/inference/anthropic/v1/messages`                        |
 | Gemini                  | `/inference/google/v1beta/models/<model>:generateContent` |
 | System One (decisions)  | `/inference/systemone/v1/systemone`                       |
@@ -46,7 +46,7 @@ Authorization: Bearer <token>
 โมเดลข้อความแต่ละโมเดลให้บริการผ่าน API หนึ่งกลุ่ม ส่วนรูปภาพและวิดีโอใช้ API แบบเนทีฟของผู้ให้บริการแต่ละราย ดูตาราง[เอนด์พอยต์ของโมเดล](/console/models#endpoints) หรือดึงรายการล่าสุด
 
 ```bash
-curl https://opencode.ai/inference/v1/models
+curl https://openplan.ai/inference/v1/models
 ```
 
 [API รายการโมเดล](/console/api/models)อธิบายทุกฟิลด์ในการตอบกลับ และรายการใน Console ที่รวม
@@ -57,7 +57,7 @@ curl https://opencode.ai/inference/v1/models
 โมเดลโอเพนซอร์สเช่น `kimi-k3`, `glm-5.3`, `minimax-m3` และโมเดลฟรีใช้ Chat Completions API
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/chat/completions" \
+curl -X POST "https://openplan.ai/inference/openai/v1/chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -71,7 +71,7 @@ curl -X POST "https://opencode.ai/inference/openai/v1/chat/completions" \
 โมเดล GPT ใช้ Responses API
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/responses" \
+curl -X POST "https://openplan.ai/inference/openai/v1/responses" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -87,7 +87,7 @@ curl -X POST "https://opencode.ai/inference/openai/v1/responses" \
 โมเดล Claude และ Qwen ใช้ Messages API `max_tokens` จำเป็น
 
 ```bash
-curl -X POST "https://opencode.ai/inference/anthropic/v1/messages" \
+curl -X POST "https://openplan.ai/inference/anthropic/v1/messages" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -103,7 +103,7 @@ curl -X POST "https://opencode.ai/inference/anthropic/v1/messages" \
 สตรีมการตอบกลับ
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-4-argon:generateContent" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-4-argon:generateContent" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -117,7 +117,7 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-4-argon:
 `state` แทนการสร้างข้อความ ดู[โมเดลตัดสินใจ](/console/models#jev)สำหรับชนิดคำถามและอินพุตสื่อ
 
 ```bash
-curl -X POST "https://opencode.ai/inference/systemone/v1/systemone" \
+curl -X POST "https://openplan.ai/inference/systemone/v1/systemone" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -135,7 +135,7 @@ curl -X POST "https://opencode.ai/inference/systemone/v1/systemone" \
 [โมเดล embedding](/console/models#embedding-models)สำหรับทุกโมเดลและตัวเลือก
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/embeddings" \
+curl -X POST "https://openplan.ai/inference/openai/v1/embeddings" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -161,7 +161,7 @@ Anthropic และใน `usageMetadata` สำหรับ Gemini สตรี
   "prompt_tokens": 1200,
   "completion_tokens": 300,
   "cost": 0.00412,
-  "opencode": {
+  "openplan": {
     "billing_source": "balance",
     "list_cost": 0.00412,
     "tokens": { "input": 1200, "output": 300, "reasoning": 120, "cache_read": 8000, "cache_write_5m": 0, "cache_write_1h": 0 }
@@ -172,11 +172,11 @@ Anthropic และใน `usageMetadata` สำหรับ Gemini สตรี
 | ฟิลด์                     | ความหมาย                                                                                                                      |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `cost`                    | ดอลลาร์สหรัฐที่เรียกเก็บจากยอดคงเหลือของคุณ `0` สำหรับโมเดลฟรีและสำหรับการใช้งาน [Go](/console/go) ภายในขีดจำกัด เมื่อใช้คีย์ผู้ให้บริการของคุณเอง จะเป็นประมาณการค่าบริการของผู้ให้บริการ เว้นแต่ผู้ให้บริการรายงานเอง ไม่มีฟิลด์นี้เมื่อโมเดลไม่มีราคา |
-| `opencode.billing_source` | `free`, `balance`, `go`, `go-plus` หรือ `byok` (คีย์ผู้ให้บริการของคุณเอง)                                                       |
-| `opencode.list_cost`      | ดอลลาร์สหรัฐตามราคาของโมเดล รวมช่วงเวลาที่มีผู้ใช้หนาแน่นและราคาสำหรับบริบทขนาดยาว                                              |
-| `opencode.estimated`      | `true` เมื่อ `cost` เป็นการประมาณการตามราคาของโมเดล ไม่ใช่จำนวนที่ OpenCode เรียกเก็บ ตั้งค่าเฉพาะเมื่อใช้คีย์ผู้ให้บริการของคุณเอง |
-| `opencode.allowance`      | เฉพาะ Go: จำนวนที่คำขอนับเข้า[ขีดจำกัดการใช้งาน](/console/go#usage-limits) เป็นดอลลาร์ของขีดจำกัดรายเดือนของแพ็กเกจ |
-| `opencode.tokens`         | จำนวนโทเคนที่นำมาคิดค่าบริการ `input` ไม่รวมการอ่านและเขียนแคช ส่วน `output` รวม `reasoning` |
+| `openplan.billing_source` | `free`, `balance`, `go`, `go-plus` หรือ `byok` (คีย์ผู้ให้บริการของคุณเอง)                                                       |
+| `openplan.list_cost`      | ดอลลาร์สหรัฐตามราคาของโมเดล รวมช่วงเวลาที่มีผู้ใช้หนาแน่นและราคาสำหรับบริบทขนาดยาว                                              |
+| `openplan.estimated`      | `true` เมื่อ `cost` เป็นการประมาณการตามราคาของโมเดล ไม่ใช่จำนวนที่ OpenPlan เรียกเก็บ ตั้งค่าเฉพาะเมื่อใช้คีย์ผู้ให้บริการของคุณเอง |
+| `openplan.allowance`      | เฉพาะ Go: จำนวนที่คำขอนับเข้า[ขีดจำกัดการใช้งาน](/console/go#usage-limits) เป็นดอลลาร์ของขีดจำกัดรายเดือนของแพ็กเกจ |
+| `openplan.tokens`         | จำนวนโทเคนที่นำมาคิดค่าบริการ `input` ไม่รวมการอ่านและเขียนแคช ส่วน `output` รวม `reasoning` |
 
 [API รูปภาพ](/console/api/images) รายงานฟิลด์เดียวกันในการตอบกลับ และในแต่ละภาพที่เสร็จของสตรีมพร้อมค่าใช้จ่ายสะสม
 ระบบทราบค่าใช้จ่ายเมื่อการตอบกลับสิ้นสุด ก่อนที่ยอดคงเหลือหรือการใช้งาน Go ของคุณจะอัปเดต หากยอดคงเหลือหรือขีดจำกัด Go

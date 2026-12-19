@@ -1,5 +1,5 @@
 //! Sibling [`RetainedRegion`] owners for the pinned session header overlay and bottom jump/pill
-//! controls, stored in [`opencode_kernel::StateSlots`] so `struct App` gains zero fields.
+//! controls, stored in [`openplan_kernel::StateSlots`] so `struct App` gains zero fields.
 //!
 //! Both regions sit outside `"session-content-{target}"` as absolutely positioned siblings
 //! (`session-header-overlay` on `timeline-stack`, `session-jump-controls` on
@@ -12,8 +12,8 @@
 use std::cell::Cell;
 use std::hash::{Hash, Hasher};
 
-use opencode_kernel::Slot;
-use opencode_kit::model::{SessionInfo, SharedStr, intern_directory};
+use openplan_kernel::Slot;
+use openplan_kit::model::{SessionInfo, SharedStr, intern_directory};
 use rune::{Cx, El, RetainedRegion, Tx, col};
 use rustc_hash::FxHasher;
 
@@ -287,9 +287,9 @@ fn build_pills(
         p.dark,
         p.forced,
         p.readable,
-        opencode_ui::readability::stamp(),
+        openplan_ui::readability::stamp(),
     );
-    let locale_id = opencode_i18n::locale().id();
+    let locale_id = openplan_i18n::locale().id();
     let device_scale = session_view::scroller::device_scale().to_bits();
     let hover_none = session_view::style::hover_none();
     let settled_software = session_view::style::settled_software();

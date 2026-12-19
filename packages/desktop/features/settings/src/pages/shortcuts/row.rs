@@ -1,13 +1,13 @@
 //! Single command shortcut row, controls, and inline conflict replacement bar.
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
-use opencode_ui::keymap::sequence;
-use opencode_ui::palette::Pal;
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_i18n::t;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
+use openplan_ui::keymap::sequence;
+use openplan_ui::palette::Pal;
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{Chord, El, LiveRegion, Tx, col, el, icon, row, text};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::cache::Entry;
 use super::render::{DESC, KEYS, KEYS_BUTTON, TITLE, UNASSIGNED, label};

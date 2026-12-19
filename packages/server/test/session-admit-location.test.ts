@@ -1,17 +1,17 @@
 import fs from "fs/promises"
 import { expect } from "bun:test"
-import { App } from "@opencode/core/app"
-import { Bus } from "@opencode/core/bus"
-import { Database } from "@opencode/core/database/database"
-import { Watcher } from "@opencode/core/filesystem/watcher"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { ModelsDev } from "@opencode/core/models-dev"
-import { Session } from "@opencode/core/session"
-import { SessionExecution } from "@opencode/core/session/execution"
-import { Location } from "@opencode/schema/location"
-import { AbsolutePath } from "@opencode/schema/schema"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Global } from "@opencode/util/global"
+import { App } from "@openplan/core/app"
+import { Bus } from "@openplan/core/bus"
+import { Database } from "@openplan/core/database/database"
+import { Watcher } from "@openplan/core/filesystem/watcher"
+import { LocationServiceMap } from "@openplan/core/location-service-map"
+import { ModelsDev } from "@openplan/core/models-dev"
+import { Session } from "@openplan/core/session"
+import { SessionExecution } from "@openplan/core/session/execution"
+import { Location } from "@openplan/schema/location"
+import { AbsolutePath } from "@openplan/schema/schema"
+import { LayerNode } from "@openplan/util/effect/layer-node"
+import { Global } from "@openplan/util/global"
 import { Context, Effect, Layer } from "effect"
 import { HttpEffect, HttpRouter, HttpServer } from "effect/http"
 import { tempGlobalLayer } from "../../core/test/fixture/global"
@@ -52,7 +52,7 @@ it.live("admits synthetic messages and compaction requests without booting or re
     const post = (route: string, body: unknown) =>
       Effect.promise(() =>
         handler(
-          new Request(`http://opencode.local${route}`, {
+          new Request(`http://openplan.local${route}`, {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify(body),

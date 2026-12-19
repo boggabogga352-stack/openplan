@@ -1,9 +1,9 @@
 ---
 title: Outils
-description: Les outils intégrés d’OpenCode lisent et modifient les fichiers, exécutent des commandes shell, récupèrent des pages et effectuent des recherches sur le web, lancent des subagents et pilotent un navigateur.
+description: Les outils intégrés d’OpenPlan lisent et modifient les fichiers, exécutent des commandes shell, récupèrent des pages et effectuent des recherches sur le web, lancent des subagents et pilotent un navigateur.
 ---
 
-Demandez le résultat souhaité. OpenCode choisit les outils disponibles, demande une approbation si nécessaire et renvoie le résultat.
+Demandez le résultat souhaité. OpenPlan choisit les outils disponibles, demande une approbation si nécessaire et renvoie le résultat.
 
 ```text
 Find where request timeouts are configured, change the default to 30 seconds,
@@ -58,7 +58,7 @@ La limite par défaut est de 100 lignes correspondantes et le délai de recherch
 In src/config.ts, replace the unique text "timeout: 60" with "timeout: 30".
 ```
 
-Utilisez `edit` pour une modification ciblée. OpenCode peut formater le fichier après l’avoir écrit. Autorisation : `edit` avec le chemin cible comme ressource.
+Utilisez `edit` pour une modification ciblée. OpenPlan peut formater le fichier après l’avoir écrit. Autorisation : `edit` avec le chemin cible comme ressource.
 
 ### Write
 
@@ -78,7 +78,7 @@ Utilisez plutôt `edit` lorsque seule une partie d’un fichier existant doit ch
 Use patch to rename src/old.ts to src/new.ts and update its exported name.
 ```
 
-OpenCode expose `patch` pour les modèles GPT pris en charge ; les autres modèles reçoivent `edit` et `write` à la place. Autorisation : `edit` avec chaque chemin concerné comme ressource.
+OpenPlan expose `patch` pour les modèles GPT pris en charge ; les autres modèles reçoivent `edit` et `write` à la place. Autorisation : `edit` avec chaque chemin concerné comme ressource.
 
 Les chemins hors de la Location active ou de son worktree de projet sont aussi vérifiés par rapport à `external_directory`, autorisé par défaut. Consultez [Autorisations](/permissions) pour la normalisation des chemins, l’ordre des règles et les approbations enregistrées. Pour rendre du contenu externe disponible par nom, configurez des [Références](/references).
 
@@ -180,7 +180,7 @@ Le runtime n’a pas d’accès direct au système de fichiers, ni d’imports, 
 
 ### Sessions
 
-L’espace de noms Code Mode `opencode.session` contient des utilitaires de session. Sans Code Mode, ils sont listés comme `opencode_session_rename` et `opencode_session_move`.
+L’espace de noms Code Mode `openplan.session` contient des utilitaires de session. Sans Code Mode, ils sont listés comme `openplan_session_rename` et `openplan_session_move`.
 
 - `rename` change le titre de la session actuelle, ou d’une autre session sélectionnée par `sessionID`.
 - `move` déplace la session actuelle, ou une autre session sélectionnée, vers un `directory` relatif ou absolu. Le déplacement prend effet à une limite sûre : le travail dépendant de la destination doit donc faire l’objet d’un appel ultérieur.
@@ -191,11 +191,11 @@ Rename this session to "Timeout cleanup", then move it to the new worktree.
 
 ### Worktrees
 
-L’espace de noms `opencode` gère les worktrees du projet de la session :
+L’espace de noms `openplan` gère les worktrees du projet de la session :
 
 - `worktree_create` crée un worktree à partir d’un `name` et renvoie son `directory`. La configuration des worktrees du projet choisit la destination et la stratégie.
 - `worktree_list` liste les worktrees du projet.
-- `worktree_remove` supprime un worktree qu’OpenCode a enregistré pour le projet. Définissez `force` pour abandonner les modifications non commitées.
+- `worktree_remove` supprime un worktree qu’OpenPlan a enregistré pour le projet. Définissez `force` pour abandonner les modifications non commitées.
 
 ```text
 Create a worktree named "login" and move this session into it.
@@ -205,7 +205,7 @@ Create a worktree named "login" and move this session into it.
 
 ## Navigateur
 
-L’espace de noms Code Mode `browser` contrôle le navigateur attaché par l’application Desktop d’OpenCode. Ouvrez un onglet, conservez le `tabID` renvoyé, puis passez cet ID explicite à chaque opération de page.
+L’espace de noms Code Mode `browser` contrôle le navigateur attaché par l’application Desktop d’OpenPlan. Ouvrez un onglet, conservez le `tabID` renvoyé, puis passez cet ID explicite à chaque opération de page.
 
 ```text
 Open https://example.com, take a snapshot of that tab, and report the main heading.

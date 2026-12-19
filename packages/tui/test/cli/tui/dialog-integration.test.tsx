@@ -1,6 +1,6 @@
 /** @jsxImportSource @opentui/solid */
 import { InputRenderable, TextareaRenderable } from "@opentui/core"
-import type { FormFields, LocationRef } from "@opencode/client"
+import type { FormFields, LocationRef } from "@openplan/client"
 import { testRender } from "@opentui/solid"
 import { expect, test } from "bun:test"
 import { onMount } from "solid-js"
@@ -358,7 +358,7 @@ test("asks for a sign-in an integration reports it needs before it has any conne
 async function renderMenu(integrationID?: string) {
   const calls = createFetch(async (url, request) => {
     if (url.pathname !== "/api/integration") return undefined
-    const directory = decodeURIComponent(request.headers.get("x-opencode-directory") ?? process.cwd())
+    const directory = decodeURIComponent(request.headers.get("x-openplan-directory") ?? process.cwd())
     return json({
       location: { directory, project: { id: "proj_test", directory, canonical: directory } },
       data: [
@@ -460,7 +460,7 @@ async function renderIntegration(activeLocation?: LocationRef, form?: FormFields
   const calls = createFetch(async (url, request) => {
     const directory =
       url.searchParams.get("location[directory]") ??
-      decodeURIComponent(request.headers.get("x-opencode-directory") ?? process.cwd())
+      decodeURIComponent(request.headers.get("x-openplan-directory") ?? process.cwd())
     const requestedLocation = { directory }
     const location = {
       ...requestedLocation,
@@ -664,7 +664,7 @@ async function renderOAuth(input: {
   const calls = createFetch(async (url, request) => {
     if (url.pathname.startsWith("/api/integration/opensend/connect/oauth"))
       requests.push({ method: request.method, path: url.pathname })
-    const directory = decodeURIComponent(request.headers.get("x-opencode-directory") ?? process.cwd())
+    const directory = decodeURIComponent(request.headers.get("x-openplan-directory") ?? process.cwd())
     const location = { directory, project: { id: "proj_test", directory, canonical: directory } }
     if (url.pathname === "/api/integration")
       return json({

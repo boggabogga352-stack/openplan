@@ -1,13 +1,13 @@
 //! Session and draft row views, inline row actions, and session context menu for New navigation
-//! (`packages/app/src/shell/navigation/{row,row-actions}.tsx`, `opencode#67793`).
+//! (`packages/app/src/shell/navigation/{row,row-actions}.tsx`, `openplan#67793`).
 
-use opencode_feature_settings::new_navigation::RowAction;
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
-use opencode_ui::virtual_key::{format_u64, with_prefixed_key, with_stack_key_parts};
+use openplan_feature_settings::new_navigation::RowAction;
+use openplan_i18n::t;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::Pal;
+use openplan_ui::virtual_key::{format_u64, with_prefixed_key, with_stack_key_parts};
 use rune::{Color, El, GrowthSpec, TextStyle, Tx, col, el, icon, row, text};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::row_actions::{ArchiveAction, ROW_END_PAD, STATUS_OVERHANG, actions_clear, inline_actions, open_session_menu, visible_action_count};
 use super::view_model::{DraftRow, NavServer, Row, Section, SectionHeading, SessionRow, Status, SubagentAction, SubagentMore, SubagentView};
@@ -131,8 +131,8 @@ fn render_draft_row_inner(p: &Pal, uid: &str, id: &str, title: String, selected:
         use std::hash::{Hash, Hasher};
         let mut h = std::hash::DefaultHasher::new();
         (
-            (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-            opencode_i18n::locale().id(),
+            (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp()),
+            openplan_i18n::locale().id(),
             session_view::scroller::device_scale().to_bits(),
             (uid, id, title.as_str(), selected, pos, size),
         )
@@ -203,8 +203,8 @@ fn render_subagent_more(p: &Pal, nesting: Nesting, more: &SubagentMore, next_dep
         use std::hash::{DefaultHasher, Hash, Hasher};
         let mut h = DefaultHasher::new();
         (
-            (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-            opencode_i18n::locale().id(),
+            (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp()),
+            openplan_i18n::locale().id(),
             session_view::scroller::device_scale().to_bits(),
             (nesting as u8, more.parent_key.as_str(), more.parent_uid.as_str(), more.count, more.depth, more.expanded, next_depth),
         )
@@ -282,8 +282,8 @@ fn render_session_row(
         use std::hash::{Hash, Hasher};
         let mut h = std::hash::DefaultHasher::new();
         (
-            (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-            opencode_i18n::locale().id(),
+            (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp()),
+            openplan_i18n::locale().id(),
             session_view::scroller::device_scale().to_bits(),
             hover_none,
             (rune::Tracked::id(&s.appearance_state.icons), rune::Tracked::version(&s.appearance_state.icons)),

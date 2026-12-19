@@ -5,11 +5,11 @@ use crate::support::{self, Fake, Harness, Log, WAIT, deref_harness};
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_api::generated::SessionID;
-use opencode_tui::{Args, Deps, Route};
+use openplan_api::generated::SessionID;
+use openplan_tui::{Args, Deps, Route};
 use serde_json::{Value, json};
 
-const DIRECTORY: &str = "/tmp/opencode/app";
+const DIRECTORY: &str = "/tmp/openplan/app";
 
 #[derive(Clone, Copy, PartialEq)]
 enum Mode {
@@ -32,8 +32,8 @@ fn fake(mode: Mode, now: f64, delete_status: u16) -> Fake {
                 }),
             ),
             ("GET", "/api/project") => (200, projects()),
-            ("GET", "/api/worktree") => (200, json!([{ "directory": "/tmp/opencode/app-feature" }])),
-            ("POST", "/api/worktree") => (200, json!({ "directory": "/tmp/opencode/app-new" })),
+            ("GET", "/api/worktree") => (200, json!([{ "directory": "/tmp/openplan/app-feature" }])),
+            ("POST", "/api/worktree") => (200, json!({ "directory": "/tmp/openplan/app-new" })),
             ("POST", "/api/worktree/refresh") => (204, Value::Null),
             ("GET", "/api/session") => {
                 let all = param("project").is_none() && param("directory").is_none();
@@ -76,8 +76,8 @@ fn fake(mode: Mode, now: f64, delete_status: u16) -> Fake {
 }
 
 fn noon(day: u32) -> f64 {
-    let date = opencode_util::time::Date { year: 2026, month: 3, day };
-    opencode_util::time::UTC.instant(date, 12 * 3600) as f64
+    let date = openplan_util::time::Date { year: 2026, month: 3, day };
+    openplan_util::time::UTC.instant(date, 12 * 3600) as f64
 }
 
 fn session(id: &str, title: Option<&str>, updated: f64, extra: Value) -> Value {
@@ -100,7 +100,7 @@ fn scoped() -> Vec<Value> {
     vec![
         session("ses_b", Some("Write docs"), noon(3) - 3_600_000.0, json!({})),
         session("ses_a", Some("Fix the parser"), noon(3), json!({})),
-        session("ses_c", None, noon(1), json!({ "location": { "directory": "/tmp/opencode/app-feature" } })),
+        session("ses_c", None, noon(1), json!({ "location": { "directory": "/tmp/openplan/app-feature" } })),
     ]
 }
 
@@ -121,7 +121,7 @@ fn recent(now: f64) -> Vec<Value> {
             "ses_r3",
             Some("Explore the worktree"),
             now - 2.0 * 86_400_000.0,
-            json!({ "location": { "directory": "/tmp/opencode/app-feature" } }),
+            json!({ "location": { "directory": "/tmp/openplan/app-feature" } }),
         ),
     ]
 }
@@ -148,7 +148,7 @@ struct Kit {
     harness: Harness,
     log: Log,
     state: std::path::PathBuf,
-    _home: opencode_util::temp::TempDir,
+    _home: openplan_util::temp::TempDir,
 }
 
 deref_harness!(Kit);
@@ -159,14 +159,14 @@ impl Kit {
     }
 
     fn with(mode: Mode, delete_status: u16) -> Self {
-        let home = opencode_util::temp::tempdir().unwrap();
+        let home = openplan_util::temp::tempdir().unwrap();
         let paths = support::home_paths(home.path());
         std::fs::create_dir_all(&paths.state).unwrap();
         std::fs::write(paths.state.join("session.json"), r#"{"pinned":["ses_b"]}"#).unwrap();
         let state = paths.state.clone();
-        let fake = fake(mode, opencode_tui::dialogs::session_list::now_ms(), delete_status);
+        let fake = fake(mode, openplan_tui::dialogs::session_list::now_ms(), delete_status);
         let log = fake.log();
-        let info = support::decode(r#"{ "tabs": { "mode": "off" }, "theme": { "name": "opencode", "mode": "dark" } }"#);
+        let info = support::decode(r#"{ "tabs": { "mode": "off" }, "theme": { "name": "openplan", "mode": "dark" } }"#);
         let deps = Deps {
             directory: DIRECTORY.into(),
             config: support::config(info),
@@ -187,7 +187,7 @@ impl Kit {
         tui.app.spawn(
             async move {
                 client
-                    .session_list(&opencode_api::generated::SessionListInput {
+                    .session_list(&openplan_api::generated::SessionListInput {
                         limit: Some(50),
                         parent_id: Some(None),
                         directory: Some(DIRECTORY.to_owned().into()),
@@ -312,7 +312,7 @@ fn a_session_below_a_worktree_root_is_named_by_the_worktree() {
         "ses_n",
         Some("Nested work"),
         noon(3),
-        json!({ "location": { "directory": "/tmp/opencode/app-feature/src/lib" }, "subpath": "src/lib" }),
+        json!({ "location": { "directory": "/tmp/openplan/app-feature/src/lib" }, "subpath": "src/lib" }),
     );
     let fake = Fake::new(move |seen| match (seen.method.as_str(), seen.path.as_str()) {
         ("GET", "/api/project") => (200, projects()),
@@ -329,8 +329,8 @@ fn a_session_below_a_worktree_root_is_named_by_the_worktree() {
     assert!(row.contains("app-feature") && !row.contains("lib"), "{screen}");
 }
 
-fn evented() -> (Harness, opencode_api::memory::Memory) {
-    use opencode_api::memory::{Memory, Route as MemoryRoute};
+fn evented() -> (Harness, openplan_api::memory::Memory) {
+    use openplan_api::memory::{Memory, Route as MemoryRoute};
     let session = session("ses_r1", Some("Review the plan"), 1.0, json!({}));
     let mut routes = vec![
         MemoryRoute::json("GET", "/api/session", 200, &json!({ "data": [session], "cursor": {} })),
@@ -341,7 +341,7 @@ fn evented() -> (Harness, opencode_api::memory::Memory) {
             200,
             &json!({ "directory": DIRECTORY, "project": { "id": "proj_app", "directory": DIRECTORY, "canonical": DIRECTORY } }),
         ),
-        MemoryRoute::json("GET", "/api/worktree", 200, &json!([{ "directory": "/tmp/opencode/app-feature" }])),
+        MemoryRoute::json("GET", "/api/worktree", 200, &json!([{ "directory": "/tmp/openplan/app-feature" }])),
         MemoryRoute::body("POST", "/api/worktree/refresh", 204, None, ""),
     ];
     routes.extend(support::session_routes(&session));
@@ -364,7 +364,7 @@ fn a_session_waiting_on_a_form_is_marked_with_a_question() {
         "data": { "form": { "id": "frm_1", "sessionID": "ses_r1", "title": "Pick one", "fields": [] } },
     }));
     let id = SessionID("ses_r1".into());
-    let attention = || harness.tui.data.read(|state| opencode_tui::dialogs::session_list::attention(state, &id));
+    let attention = || harness.tui.data.read(|state| openplan_tui::dialogs::session_list::attention(state, &id));
     harness.wait("the form never arrived", || harness.tui.data.read(|state| state.form_sessions().next().is_some()));
     assert_eq!(attention(), Some('?'));
 }
@@ -413,9 +413,9 @@ fn open_and_session_list_follow_project_updated() {
 #[test]
 fn session_list_and_open_read_the_home_location_not_the_launch_directory() {
     let kit = Kit::new(Mode::List);
-    opencode_tui::features::location::navigate_home(&kit.tui, Some(opencode_store::Location::new("/tmp/other")));
+    openplan_tui::features::location::navigate_home(&kit.tui, Some(openplan_store::Location::new("/tmp/other")));
     kit.clear_log();
-    let launch = "/api/location?location%5Bdirectory%5D=%2Ftmp%2Fopencode%2Fapp";
+    let launch = "/api/location?location%5Bdirectory%5D=%2Ftmp%2Fopenplan%2Fapp";
     kit.open_list();
     kit.wait_gone("Loading");
     let reads = kit.dialog_reads();
@@ -443,7 +443,7 @@ fn session_list_reads_the_scoped_list_then_all_projects_and_saves_the_scope() {
     assert_eq!(
         reads,
         [
-            "/api/location?location%5Bdirectory%5D=%2Ftmp%2Fopencode%2Fapp",
+            "/api/location?location%5Bdirectory%5D=%2Ftmp%2Fopenplan%2Fapp",
             "/api/project",
             "/api/session?limit=50&order=desc&parentID=null&archived=false&project=proj_app&subpath=",
         ],
@@ -545,7 +545,7 @@ fn rename_after_arming_delete_prefills_the_session_title() {
 
 #[test]
 fn a_running_current_session_keeps_the_current_marker_color_on_its_spinner() {
-    use opencode_api::memory::{Memory, Route as MemoryRoute};
+    use openplan_api::memory::{Memory, Route as MemoryRoute};
     let sessions = vec![
         session("ses_c", Some("session-C"), 3000.0, json!({})),
         session("ses_b", Some("session-B"), 2000.0, json!({})),
@@ -590,7 +590,7 @@ fn a_running_current_session_keeps_the_current_marker_color_on_its_spinner() {
         let col = line[..line.find('⋯').unwrap()].chars().count();
         capture.cells[row * capture.width as usize + col].fg
     };
-    let selected = harness.tui.page().surface(opencode_tui_ui::theme::Surface::Dialog).text.formfield.selected;
+    let selected = harness.tui.page().surface(openplan_tui_ui::theme::Surface::Dialog).text.formfield.selected;
     assert_eq!(spinner_fg("session-B"), selected);
     assert_ne!(spinner_fg("session-A"), selected);
 }
@@ -683,7 +683,7 @@ fn open_dialog_opens_a_session() {
 #[test]
 fn palette_uses_cached_archived_session_and_open_matches_short_id() {
     let kit = Kit::new(Mode::List);
-    let mut cached: opencode_api::generated::SessionInfo = serde_json::from_value(scoped().remove(0)).unwrap();
+    let mut cached: openplan_api::generated::SessionInfo = serde_json::from_value(scoped().remove(0)).unwrap();
     cached.time.archived = Some(3.0);
     kit.tui.data.remember(cached);
     kit.clear_log();

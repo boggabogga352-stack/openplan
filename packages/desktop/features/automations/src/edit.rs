@@ -7,8 +7,8 @@ mod schedule_view;
 
 use std::rc::Rc;
 
-use opencode_kit::model::{AutomationAction, AutomationExpiry, AutomationInfo, AutomationTarget, AutomationTrigger, AutomationUpdate};
-use opencode_kit::servers::ServerKey;
+use openplan_kit::model::{AutomationAction, AutomationExpiry, AutomationInfo, AutomationTarget, AutomationTrigger, AutomationUpdate};
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 
 use super::AutomationsHost;
@@ -288,7 +288,7 @@ pub fn dispatch(s: &mut dyn AutomationsHost, event: Event, tx: &mut Tx) {
                 return;
             }
             if !source::send_edit(s, &server, id, *update, token.clone()) {
-                let message = opencode_i18n::t!("common.requestFailed").to_owned();
+                let message = openplan_i18n::t!("common.requestFailed").to_owned();
                 dispatch(s, Event::Failed { token, message }, tx);
             }
         }

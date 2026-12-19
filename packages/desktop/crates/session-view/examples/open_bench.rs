@@ -12,8 +12,8 @@ use std::{
     time::Duration,
 };
 use rune::time::Instant;
-use opencode_kit::client::Server;
-use opencode_kit::model::Transcript;
+use openplan_kit::client::Server;
+use openplan_kit::model::Transcript;
 use rune::{Env, Runtime};
 use session_view::timeline;
 
@@ -111,7 +111,7 @@ fn run() -> Result<(), String> {
             let server = Server::new(&format!("http://{addr}")).with_password("fixture");
             let worker = std::thread::spawn(move || serve_replay(listener, raw, rtt, mbps));
             let start = Instant::now();
-            let (page, timing) = opencode_kit::async_task::block_on_fast(
+            let (page, timing) = openplan_kit::async_task::block_on_fast(
                 server.read_message_page("/api/session/fixture/message", false, false),
             )
             .map_err(|e| format!("replay request for {path}: {e}"))?;
@@ -121,7 +121,7 @@ fn run() -> Result<(), String> {
             let model = 0.0_f64;
             let count = messages.len();
             let markdown_parts = messages.iter().filter_map(|m| match m {
-                opencode_kit::model::Message::Assistant(a) => Some(a.parts.iter().filter(|p| matches!(p, opencode_kit::model::Part::Text { .. })).count()),
+                openplan_kit::model::Message::Assistant(a) => Some(a.parts.iter().filter(|p| matches!(p, openplan_kit::model::Part::Text { .. })).count()),
                 _ => None,
             }).sum::<usize>();
             let h = Host { talk: RefCell::new(Some(Transcript::new(SESSION_ID.into(), messages))), ..Host::default() };

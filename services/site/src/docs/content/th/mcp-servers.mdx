@@ -1,26 +1,26 @@
 ---
 title: "เซิร์ฟเวอร์ MCP"
-description: "เชื่อมต่อ OpenCode กับเซิร์ฟเวอร์ Model Context Protocol ในเครื่องและระยะไกลด้วย opencode mcp add หรือในการกำหนดค่า รวมถึงการลงชื่อเข้าใช้ OAuth"
+description: "เชื่อมต่อ OpenPlan กับเซิร์ฟเวอร์ Model Context Protocol ในเครื่องและระยะไกลด้วย openplan mcp add หรือในการกำหนดค่า รวมถึงการลงชื่อเข้าใช้ OAuth"
 ---
 
-OpenCode เชื่อมต่อกับเซิร์ฟเวอร์ [Model Context Protocol](https://modelcontextprotocol.io/) เพื่อเปิดให้ใช้เครื่องมือ พรอมต์ ทรัพยากร และคำแนะนำจากเซิร์ฟเวอร์ เครื่องมือ MCP ใช้พื้นที่ในบริบทของโมเดล จึงควรเพิ่มเฉพาะเซิร์ฟเวอร์ที่จำเป็น
+OpenPlan เชื่อมต่อกับเซิร์ฟเวอร์ [Model Context Protocol](https://modelcontextprotocol.io/) เพื่อเปิดให้ใช้เครื่องมือ พรอมต์ ทรัพยากร และคำแนะนำจากเซิร์ฟเวอร์ เครื่องมือ MCP ใช้พื้นที่ในบริบทของโมเดล จึงควรเพิ่มเฉพาะเซิร์ฟเวอร์ที่จำเป็น
 
 ## การตั้งค่า
 
 เพิ่มเซิร์ฟเวอร์ระยะไกลจากโปรเจกต์ที่ควรใช้ แล้วตรวจการเชื่อมต่อ
 
 ```sh
-opencode mcp add context7 --url https://mcp.context7.com/mcp
-opencode mcp list
+openplan mcp add context7 --url https://mcp.context7.com/mcp
+openplan mcp list
 ```
 
 คำสั่งเขียนเซิร์ฟเวอร์ลง[การกำหนดค่า](/config)ของโปรเจกต์ เพิ่ม `--global` เพื่อให้ใช้ได้ในทุกโปรเจกต์
 
 ```sh
-opencode mcp add context7 --global --url https://mcp.context7.com/mcp
+openplan mcp add context7 --global --url https://mcp.context7.com/mcp
 ```
 
-เซิร์ฟเวอร์ระยะไกลใช้ OAuth โดยค่าเริ่มต้น หากรายการแสดง `needs authentication` ให้เปิด OpenCode รัน `/mcps` เลือกเซิร์ฟเวอร์ แล้วลงชื่อเข้าใช้ เซิร์ฟเวอร์ที่เชื่อมต่อแล้วพร้อมให้เอเจนต์ใช้
+เซิร์ฟเวอร์ระยะไกลใช้ OAuth โดยค่าเริ่มต้น หากรายการแสดง `needs authentication` ให้เปิด OpenPlan รัน `/mcps` เลือกเซิร์ฟเวอร์ แล้วลงชื่อเข้าใช้ เซิร์ฟเวอร์ที่เชื่อมต่อแล้วพร้อมให้เอเจนต์ใช้
 
 ```text
 ✓ context7  connected
@@ -30,9 +30,9 @@ opencode mcp add context7 --global --url https://mcp.context7.com/mcp
 
 หากต้องการกำหนดเซิร์ฟเวอร์ด้วยตัวเอง ให้ตั้งชื่อที่ไม่ซ้ำภายใต้ `mcp.servers` V2 ไม่วางชื่อเซิร์ฟเวอร์โดยตรงใต้ `mcp`
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "my-server": {
@@ -62,7 +62,7 @@ opencode mcp add context7 --global --url https://mcp.context7.com/mcp
 
 การกำหนดค่าโปรเจกต์ที่ลำดับสูงกว่าจะแทนที่ออบเจกต์เซิร์ฟเวอร์ทั้งหมดที่ชื่อเดียวกัน ใช้ชื่อต่างกันสำหรับการเชื่อมต่อหรือบัญชีแยก มิฉะนั้นให้ระบุทุกฟิลด์ที่จำเป็นซ้ำในการแทนที่
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "mcp": {
     "servers": {
@@ -77,23 +77,23 @@ opencode mcp add context7 --global --url https://mcp.context7.com/mcp
 
 ## ในเครื่อง
 
-เซิร์ฟเวอร์ในเครื่องคือคำสั่งที่ OpenCode เริ่มผ่านการรับส่ง MCP stdio เพิ่มด้วยคำสั่งหลัง `--`
+เซิร์ฟเวอร์ในเครื่องคือคำสั่งที่ OpenPlan เริ่มผ่านการรับส่ง MCP stdio เพิ่มด้วยคำสั่งหลัง `--`
 
 ```sh
-opencode mcp add everything -- npx -y @modelcontextprotocol/server-everything
+openplan mcp add everything -- npx -y @modelcontextprotocol/server-everything
 ```
 
 ส่งตัวแปรสภาพแวดล้อมด้วยแฟล็ก `--env` ซ้ำ
 
 ```sh
-opencode mcp add everything --env LOG_LEVEL=info -- npx -y @modelcontextprotocol/server-everything
+openplan mcp add everything --env LOG_LEVEL=info -- npx -y @modelcontextprotocol/server-everything
 ```
 
 ใช้การกำหนดค่าสำหรับตัวเลือกโปรเซสอื่นเช่นไดเรกทอรีทำงาน
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "everything": {
@@ -115,7 +115,7 @@ opencode mcp add everything --env LOG_LEVEL=info -- npx -y @modelcontextprotocol
 | `type` | ใช่ | ต้องเป็น `"local"` |
 | `command` | ใช่ | ไฟล์ปฏิบัติการตามด้วยอาร์กิวเมนต์ |
 | `cwd` | ไม่ | ไดเรกทอรีทำงานของโปรเซส พาธสัมพัทธ์อ้างอิงจากเวิร์กสเปซ ซึ่งเป็นไดเรกทอรีทำงานเริ่มต้นด้วย |
-| `environment` | ไม่ | ตัวแปรสตริงที่เพิ่มในสภาพแวดล้อมโปรเซสที่สืบทอดมาของ OpenCode |
+| `environment` | ไม่ | ตัวแปรสตริงที่เพิ่มในสภาพแวดล้อมโปรเซสที่สืบทอดมาของ OpenPlan |
 | `disabled` | ไม่ | ป้องกันการเชื่อมต่อเมื่อเป็น `true` ค่าเริ่มต้น `false` |
 | `codemode` | ไม่ | ตั้งเป็น `false` เพื่อเปิดเครื่องมือโดยตรงแทนผ่าน Code Mode ค่าเริ่มต้น `true` |
 | `timeout` | ไม่ | การแทนที่เวลาหมดอายุต่อเซิร์ฟเวอร์ |
@@ -137,20 +137,20 @@ opencode mcp add everything --env LOG_LEVEL=info -- npx -y @modelcontextprotocol
 เซิร์ฟเวอร์ระยะไกลใช้การรับส่ง MCP Streamable HTTP และต้องใช้ URL สัมบูรณ์
 
 ```sh
-opencode mcp add context7 --url https://mcp.context7.com/mcp
+openplan mcp add context7 --url https://mcp.context7.com/mcp
 ```
 
 ส่งเฮดเดอร์คำขอด้วยแฟล็ก `--header` ซ้ำ ใส่เครื่องหมายคำพูดครอบการอ้างอิง `{env:NAME}` เพื่อให้ shell เขียนตามจริง
 
 ```sh
-opencode mcp add context7 --url https://mcp.context7.com/mcp --header 'CONTEXT7_API_KEY={env:CONTEXT7_API_KEY}'
+openplan mcp add context7 --url https://mcp.context7.com/mcp --header 'CONTEXT7_API_KEY={env:CONTEXT7_API_KEY}'
 ```
 
 ใช้การกำหนดค่าสำหรับตัวเลือกอื่น เก็บความลับในตัวแปรสภาพแวดล้อมแทนไฟล์
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "context7": {
@@ -191,13 +191,13 @@ opencode mcp add context7 --url https://mcp.context7.com/mcp --header 'CONTEXT7_
 
 ## OAuth
 
-เซิร์ฟเวอร์ระยะไกลใช้ OAuth เว้นแต่ตั้ง `oauth` เป็น `false` OpenCode จะค้นหาเซิร์ฟเวอร์ที่ให้สิทธิ์ ลงชื่อเข้าใช้ด้วย PKCE และต่ออายุโทเคน ระบบเก็บข้อมูลรับรองไว้นอกไฟล์กำหนดค่าของโปรเจกต์
+เซิร์ฟเวอร์ระยะไกลใช้ OAuth เว้นแต่ตั้ง `oauth` เป็น `false` OpenPlan จะค้นหาเซิร์ฟเวอร์ที่ให้สิทธิ์ ลงชื่อเข้าใช้ด้วย PKCE และต่ออายุโทเคน ระบบเก็บข้อมูลรับรองไว้นอกไฟล์กำหนดค่าของโปรเจกต์
 
 เซิร์ฟเวอร์ส่วนใหญ่ต้องการเพียง URL
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "sentry": {
@@ -212,28 +212,28 @@ opencode mcp add context7 --url https://mcp.context7.com/mcp --header 'CONTEXT7_
 หากเซิร์ฟเวอร์ต้องตรวจสอบสิทธิ์ ให้รัน `/mcps` เลือกมัน แล้วทำการอนุญาตในเบราว์เซอร์ให้เสร็จ CLI เริ่มขั้นตอนเดียวกันได้
 
 ```sh
-opencode mcp auth sentry
+openplan mcp auth sentry
 ```
 
 ### เบราว์เซอร์บนเครื่องอื่น
 
-เมื่อ OpenCode ทำงานผ่าน SSH ในคอนเทนเนอร์ หรือบนเซิร์ฟเวอร์ระยะไกล เบราว์เซอร์จะเข้าถึง OpenCode ไม่ได้หลังลงชื่อเข้าใช้และแสดงหน้าที่โหลดไม่ขึ้น ให้คัดลอก URL ของหน้านั้นจากแถบที่อยู่แล้ววางในพรอมต์ลงชื่อเข้าใช้
+เมื่อ OpenPlan ทำงานผ่าน SSH ในคอนเทนเนอร์ หรือบนเซิร์ฟเวอร์ระยะไกล เบราว์เซอร์จะเข้าถึง OpenPlan ไม่ได้หลังลงชื่อเข้าใช้และแสดงหน้าที่โหลดไม่ขึ้น ให้คัดลอก URL ของหน้านั้นจากแถบที่อยู่แล้ววางในพรอมต์ลงชื่อเข้าใช้
 
 ```text
 http://127.0.0.1:52817/callback?code=...&state=...
 ```
 
-พรอมต์จะปรากฏใน `/mcps` ใน `opencode mcp auth` และในกล่องโต้ตอบลงชื่อเข้าใช้ของแอปเดสก์ท็อปและเว็บแอปขณะที่ OpenCode รอเบราว์เซอร์
+พรอมต์จะปรากฏใน `/mcps` ใน `openplan mcp auth` และในกล่องโต้ตอบลงชื่อเข้าใช้ของแอปเดสก์ท็อปและเว็บแอปขณะที่ OpenPlan รอเบราว์เซอร์
 
 ### การลงทะเบียนไคลเอนต์
 
-OpenCode ระบุตัวเองต่อเซิร์ฟเวอร์การอนุญาตด้วยวิธีแรกที่ใช้ได้
+OpenPlan ระบุตัวเองต่อเซิร์ฟเวอร์การอนุญาตด้วยวิธีแรกที่ใช้ได้
 
 | วิธี | ใช้เมื่อ |
 | --- | --- |
 | ไคลเอนต์ที่ลงทะเบียนล่วงหน้า | กำหนด `oauth.client_id` ไว้ |
 | [Client ID Metadata Document](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization#client-id-metadata-documents) (CIMD) | เซิร์ฟเวอร์การอนุญาตรองรับ CIMD และไคลเอนต์สาธารณะ และไม่ได้ตั้ง `oauth.redirect_uri` |
-| [Dynamic client registration](https://datatracker.ietf.org/doc/html/rfc7591) (DCR) | เมื่อใช้ทั้งสองวิธีข้างต้นไม่ได้ OpenCode จะลงทะเบียนไคลเอนต์ เมื่อมีการลงชื่อเข้าใช้ครั้งต่อไป ระบบจะใช้ไคลเอนต์เดิมและรอรับการเชื่อมต่อที่พอร์ตที่ลงทะเบียนไว้ หากพอร์ตนั้นถูกใช้งานอยู่ ระบบจะลงทะเบียนใหม่ |
+| [Dynamic client registration](https://datatracker.ietf.org/doc/html/rfc7591) (DCR) | เมื่อใช้ทั้งสองวิธีข้างต้นไม่ได้ OpenPlan จะลงทะเบียนไคลเอนต์ เมื่อมีการลงชื่อเข้าใช้ครั้งต่อไป ระบบจะใช้ไคลเอนต์เดิมและรอรับการเชื่อมต่อที่พอร์ตที่ลงทะเบียนไว้ หากพอร์ตนั้นถูกใช้งานอยู่ ระบบจะลงทะเบียนใหม่ |
 
 เซิร์ฟเวอร์การอนุญาตเลือกใช้ CIMD ผ่านข้อมูลเมตา
 
@@ -245,10 +245,10 @@ OpenCode ระบุตัวเองต่อเซิร์ฟเวอร�
 }
 ```
 
-เมื่อใช้ CIMD OpenCode ส่ง URL เอกสารข้อมูลเมตาของตัวเองเป็น `client_id` และข้ามการลงทะเบียน
+เมื่อใช้ CIMD OpenPlan ส่ง URL เอกสารข้อมูลเมตาของตัวเองเป็น `client_id` และข้ามการลงทะเบียน
 
 ```text
-https://opencode.ai/oauth/opencode/client.json
+https://openplan.ai/oauth/openplan/client.json
 ```
 
 เอกสารอนุญาต redirect แบบลูปแบ็กเหล่านี้โดยไม่ต้องระบุพอร์ต
@@ -257,7 +257,7 @@ https://opencode.ai/oauth/opencode/client.json
 - `http://localhost/callback`
 - `http://127.0.0.1/mcp/oauth/callback` สำหรับไคลเอนต์รุ่นเก่า
 
-เซิร์ฟเวอร์การอนุญาตรับพอร์ตลูปแบ็กใดก็ได้สำหรับ redirect เหล่านี้ ตามที่ [RFC 8252](https://datatracker.ietf.org/doc/html/rfc8252#section-7.3) กำหนด `callback_port` จึงใช้ได้กับ CIMD ส่วน `redirect_uri` กำหนดเองใช้ไม่ได้ OpenCode จึงถอยไปใช้ DCR
+เซิร์ฟเวอร์การอนุญาตรับพอร์ตลูปแบ็กใดก็ได้สำหรับ redirect เหล่านี้ ตามที่ [RFC 8252](https://datatracker.ietf.org/doc/html/rfc8252#section-7.3) กำหนด `callback_port` จึงใช้ได้กับ CIMD ส่วน `redirect_uri` กำหนดเองใช้ไม่ได้ OpenPlan จึงถอยไปใช้ DCR
 
 หากเซิร์ฟเวอร์การอนุญาตไม่รองรับทั้ง CIMD และ DCR ให้กำหนดไคลเอนต์ที่ลงทะเบียนล่วงหน้า
 
@@ -265,9 +265,9 @@ https://opencode.ai/oauth/opencode/client.json
 
 เมื่อผู้ให้บริการให้ข้อมูลรับรองไคลเอนต์ ให้ใช้ฟิลด์ OAuth แบบ snake_case ของ V2
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "company-tools": {
@@ -290,7 +290,7 @@ https://opencode.ai/oauth/opencode/client.json
 | --- | --- |
 | `client_id` | ID ไคลเอนต์ที่ลงทะเบียนล่วงหน้า มีลำดับเหนือกว่า CIMD และ DCR |
 | `client_secret` | ค่าลับสำหรับไคลเอนต์ที่เก็บข้อมูลลับได้ ระบบส่งค่านี้ในบอดีของคำขอโทเคน ไม่ต้องระบุสำหรับไคลเอนต์สาธารณะ |
-| `scope` | รายการสโคปที่ขอ คั่นด้วยช่องว่าง ค่าเริ่มต้นคือสโคปที่เซิร์ฟเวอร์ระบุเมื่อปฏิเสธคำขอที่ยังไม่ได้ยืนยันตัวตน OpenCode จะส่งสโคปที่ได้รับอนุญาตอีกครั้งเมื่อต่ออายุโทเคน |
+| `scope` | รายการสโคปที่ขอ คั่นด้วยช่องว่าง ค่าเริ่มต้นคือสโคปที่เซิร์ฟเวอร์ระบุเมื่อปฏิเสธคำขอที่ยังไม่ได้ยืนยันตัวตน OpenPlan จะส่งสโคปที่ได้รับอนุญาตอีกครั้งเมื่อต่ออายุโทเคน |
 | `callback_port` | พอร์ต callback ในเครื่องตั้งแต่ `1` ถึง `65535` หากไม่ระบุ ระบบจะใช้พอร์ตของ `redirect_uri` ก่อน ถ้าไม่มีจึงใช้พอร์ตของไคลเอนต์ที่ลงทะเบียนไว้ในการลงชื่อเข้าใช้ครั้งก่อน หรือเลือกพอร์ตชั่วคราวที่ว่างหากยังไม่มีพอร์ตที่ลงทะเบียนไว้ |
 | `redirect_uri` | URI ลูปแบ็กที่ลงทะเบียนล่วงหน้าซึ่งพาธและพอร์ตไปถึงตัวรับ callback ในเครื่อง การตั้งค่าจะปิด CIMD |
 | `auth_server_metadata_url` | URL เอกสารข้อมูลเมตา OAuth หรือ OpenID Connect ของเซิร์ฟเวอร์การอนุญาต ตั้งเมื่อเซิร์ฟเวอร์ MCP ไม่เผยแพร่ข้อมูลเมตาทรัพยากรที่ได้รับการป้องกันซึ่งระบุเซิร์ฟเวอร์การอนุญาต |
@@ -298,16 +298,16 @@ https://opencode.ai/oauth/opencode/client.json
 ลบข้อมูลรับรอง OAuth ที่เก็บไว้เมื่อต้องการลงชื่อเข้าใช้อีกครั้งหรือสลับบัญชี
 
 ```sh
-opencode mcp logout sentry
+openplan mcp logout sentry
 ```
 
 ## เวลาหมดอายุ
 
 เวลาหมดอายุเป็นจำนวนเต็มบวกหน่วยมิลลิวินาที ตั้งค่าเริ่มต้นภายใต้ `mcp.timeout` ออบเจกต์ `timeout` ของเซิร์ฟเวอร์แทนที่ค่าเริ่มต้นที่ตรงกัน
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "timeout": {
       "startup": 45000,
@@ -335,11 +335,11 @@ opencode mcp logout sentry
 
 ## เวอร์ชันโปรโตคอล
 
-OpenCode ตรวจสอบเซิร์ฟเวอร์ทุกตัวสำหรับรีวิชัน 2026-07-28 โดยค่าเริ่มต้น และถอยไปใช้การจับมือ `initialize` แบบ MCP คลาสสิกเมื่อเซิร์ฟเวอร์ไม่รองรับ ตั้ง `protocol` ของเซิร์ฟเวอร์เป็น `legacy` เพื่อข้ามการตรวจสอบ
+OpenPlan ตรวจสอบเซิร์ฟเวอร์ทุกตัวสำหรับรีวิชัน 2026-07-28 โดยค่าเริ่มต้น และถอยไปใช้การจับมือ `initialize` แบบ MCP คลาสสิกเมื่อเซิร์ฟเวอร์ไม่รองรับ ตั้ง `protocol` ของเซิร์ฟเวอร์เป็น `legacy` เพื่อข้ามการตรวจสอบ
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "older": {
@@ -362,11 +362,11 @@ OpenCode ตรวจสอบเซิร์ฟเวอร์ทุกตั�
 
 ## การเชื่อมต่อที่แชร์
 
-เซิร์ฟเวอร์ OpenCode หนึ่งตัวเปิดหลายไดเรกทอรีได้ และแต่ละแห่งเชื่อมต่อเซิร์ฟเวอร์ MCP ทุกตัวแยกกัน ตั้ง `pool` เป็น `true` เพื่อให้ไดเรกทอรีที่ตั้งค่าเซิร์ฟเวอร์เหมือนกันแชร์การเชื่อมต่อเดียวและรายการเครื่องมือเดียว
+เซิร์ฟเวอร์ OpenPlan หนึ่งตัวเปิดหลายไดเรกทอรีได้ และแต่ละแห่งเชื่อมต่อเซิร์ฟเวอร์ MCP ทุกตัวแยกกัน ตั้ง `pool` เป็น `true` เพื่อให้ไดเรกทอรีที่ตั้งค่าเซิร์ฟเวอร์เหมือนกันแชร์การเชื่อมต่อเดียวและรายการเครื่องมือเดียว
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "cloudflare": {
@@ -381,13 +381,13 @@ OpenCode ตรวจสอบเซิร์ฟเวอร์ทุกตั�
 
 - แชร์เฉพาะการเชื่อมต่อในรีวิชัน 2026-07-28 เซิร์ฟเวอร์ที่ตอบด้วยรีวิชันเก่าหรือตั้งเป็น `legacy` จะคงการเชื่อมต่อหนึ่งรายการต่อไดเรกทอรี
 - ไดเรกทอรีใช้การเชื่อมต่อร่วมกันได้ก็ต่อเมื่อการตั้งค่าที่มีผลต่อการเชื่อมต่อตรงกันทั้งหมด สำหรับเซิร์ฟเวอร์ระยะไกลต้องตรงกันทั้ง URL เฮดเดอร์ การตั้งค่า OAuth และบัญชีที่ลงชื่อเข้าใช้ ส่วนเซิร์ฟเวอร์ในเครื่องต้องตรงกันทั้งคำสั่ง ไดเรกทอรีทำงาน และสภาพแวดล้อม ค่า timeout และ `protocol` ต้องตรงกันทั้งสองกรณี ชื่อเซิร์ฟเวอร์ไม่จำเป็นต้องตรงกัน แต่ระบบเก็บข้อมูลการลงชื่อเข้าใช้แยกตามชื่อ ดังนั้นเซิร์ฟเวอร์ที่ใช้ OAuth จึงใช้การเชื่อมต่อร่วมกันได้เฉพาะเมื่อชื่อเดียวกัน
-- เซิร์ฟเวอร์ในเครื่องแชร์เฉพาะระหว่างไดเรกทอรีบนเครื่องนี้ ไม่ใช่ในเวิร์กสเปซ การแชร์ข้ามโปรเจกต์ต้องมี `cwd` คงที่ เช่น `"~"` หากไม่มี จะรันในโฟลเดอร์ของแต่ละโปรเจกต์ แต่ละโปรเจกต์จึงได้ของตัวเองและ OpenCode บันทึกคำเตือน
+- เซิร์ฟเวอร์ในเครื่องแชร์เฉพาะระหว่างไดเรกทอรีบนเครื่องนี้ ไม่ใช่ในเวิร์กสเปซ การแชร์ข้ามโปรเจกต์ต้องมี `cwd` คงที่ เช่น `"~"` หากไม่มี จะรันในโฟลเดอร์ของแต่ละโปรเจกต์ แต่ละโปรเจกต์จึงได้ของตัวเองและ OpenPlan บันทึกคำเตือน
 - การเชื่อมต่อที่แชร์ไม่มีราก เมื่อเครื่องมือขออินพุต คำขอจะปรากฏในไดเรกทอรีที่เรียก
 - การเชื่อมต่อจะปิดทันทีที่ไดเรกทอรีสุดท้ายที่ใช้ปิดหรือยกเลิกการเชื่อมต่อเซิร์ฟเวอร์
 
 ## ชื่อ
 
-OpenCode ตั้งชื่อเครื่องมือ `<server>_<tool>` และแทนอักขระอื่นที่ไม่ใช่ตัวอักษร ตัวเลข `_` และ `-` ด้วย `_`
+OpenPlan ตั้งชื่อเครื่องมือ `<server>_<tool>` และแทนอักขระอื่นที่ไม่ใช่ตัวอักษร ตัวเลข `_` และ `-` ด้วย `_`
 
 ```text
 server: context 7
@@ -451,8 +451,8 @@ Code Mode เป็นค่าเริ่มต้น ตั้ง `codemode` 
 
 | การกระทำ | ทรัพยากร |
 | --- | --- |
-| `opencode_list_mcp_resources` | ชื่อเซิร์ฟเวอร์ |
-| `opencode_read_mcp_resource` | `<server>:<uri>` |
+| `openplan_list_mcp_resources` | ชื่อเซิร์ฟเวอร์ |
+| `openplan_read_mcp_resource` | `<server>:<uri>` |
 
 ตัวอย่างเช่น อนุญาตทุกการอ่านจากเซิร์ฟเวอร์ `docs`
 
@@ -460,7 +460,7 @@ Code Mode เป็นค่าเริ่มต้น ตั้ง `codemode` 
 {
   "permissions": [
     {
-      "action": "opencode_read_mcp_resource",
+      "action": "openplan_read_mcp_resource",
       "resource": "docs:*",
       "effect": "allow",
     },
@@ -470,7 +470,7 @@ Code Mode เป็นค่าเริ่มต้น ตั้ง `codemode` 
 
 ## คำแนะนำของเซิร์ฟเวอร์
 
-เมื่อเซิร์ฟเวอร์คืนคำแนะนำระหว่างการเริ่มต้น OpenCode จะเพิ่มลงในพรอมต์ระบบ
+เมื่อเซิร์ฟเวอร์คืนคำแนะนำระหว่างการเริ่มต้น OpenPlan จะเพิ่มลงในพรอมต์ระบบ
 
 ```text
 <mcp_instructions>
@@ -480,13 +480,13 @@ Code Mode เป็นค่าเริ่มต้น ตั้ง `codemode` 
 </mcp_instructions>
 ```
 
-สำหรับเซิร์ฟเวอร์ที่ใช้ Code Mode OpenCode จะเพิ่มบรรทัดที่บอกว่าเอเจนต์หาเครื่องมือของเซิร์ฟเวอร์ได้ที่ใด
+สำหรับเซิร์ฟเวอร์ที่ใช้ Code Mode OpenPlan จะเพิ่มบรรทัดที่บอกว่าเอเจนต์หาเครื่องมือของเซิร์ฟเวอร์ได้ที่ใด
 
 คำแนะนำของเซิร์ฟเวอร์จะถูกละเมื่อสิทธิ์ของเอเจนต์ปฏิเสธเครื่องมือทุกตัว เมื่อปฏิเสธ `execute` เครื่องมือของเซิร์ฟเวอร์จะแสดงโดยตรงและคำแนะนำยังคงอยู่โดยไม่มีบรรทัด Code Mode
 
 ## คำขออินพุต
 
-เซิร์ฟเวอร์ขออินพุตระหว่างการเรียกผ่าน MCP elicitation ได้ OpenCode แสดงคำขอเป็นแบบฟอร์ม หรือเป็นลิงก์ให้เปิดสำหรับคำขอแบบ URL
+เซิร์ฟเวอร์ขออินพุตระหว่างการเรียกผ่าน MCP elicitation ได้ OpenPlan แสดงคำขอเป็นแบบฟอร์ม หรือเป็นลิงก์ให้เปิดสำหรับคำขอแบบ URL
 
 ```text
 sentry is requesting input
@@ -496,7 +496,7 @@ sentry is requesting input
 
 ## บริบท
 
-สำหรับการเรียกที่ทำในนามของเซสชัน OpenCode ส่ง ID เซสชันใน `CallToolRequest.params._meta["ai.opencode/sessionID"]` ใช้กับเครื่องมือโดยตรงและ Code Mode ผ่าน stdio และ Streamable HTTP
+สำหรับการเรียกที่ทำในนามของเซสชัน OpenPlan ส่ง ID เซสชันใน `CallToolRequest.params._meta["ai.openplan/sessionID"]` ใช้กับเครื่องมือโดยตรงและ Code Mode ผ่าน stdio และ Streamable HTTP
 
 ```json
 {
@@ -504,7 +504,7 @@ sentry is requesting input
   "params": {
     "name": "lookup",
     "arguments": { "query": "example" },
-    "_meta": { "ai.opencode/sessionID": "ses_..." }
+    "_meta": { "ai.openplan/sessionID": "ses_..." }
   }
 }
 ```
@@ -513,7 +513,7 @@ ID นี้เป็นข้อมูลเมตาของคำขอ ไ�
 
 | กฎ | ลักษณะการทำงาน |
 | --- | --- |
-| ตัวตน | ระบุเซสชัน OpenCode ผู้เรียก ไม่ใช่เซสชันการรับส่ง MCP |
+| ตัวตน | ระบุเซสชัน OpenPlan ผู้เรียก ไม่ใช่เซสชันการรับส่ง MCP |
 | การมีอยู่ | อาจไม่มีสำหรับการเรียกที่ไม่มีบริบทเซสชัน |
 | ความปลอดภัย | อย่าใช้เพียงลำพังเพื่อการตรวจสอบสิทธิ์หรือการอนุญาต |
 | ความเป็นส่วนตัว | เซิร์ฟเวอร์ระยะไกลได้รับ ID ดิบและอาจบันทึกหรือเก็บไว้ |
@@ -523,21 +523,21 @@ ID นี้เป็นข้อมูลเมตาของคำขอ ไ�
 แสดงรายการเซิร์ฟเวอร์และสถานะการเชื่อมต่อปัจจุบันจากโปรเจกต์ใดก็ได้
 
 ```sh
-opencode mcp list
+openplan mcp list
 ```
 
-ใช้ `/mcps` ใน OpenCode เพื่อดู เชื่อมต่อ ยกเลิกการเชื่อมต่อ หรือตรวจสอบสิทธิ์เซิร์ฟเวอร์ ใช้ CLI เพื่อเพิ่มเซิร์ฟเวอร์และจัดการข้อมูลรับรอง OAuth
+ใช้ `/mcps` ใน OpenPlan เพื่อดู เชื่อมต่อ ยกเลิกการเชื่อมต่อ หรือตรวจสอบสิทธิ์เซิร์ฟเวอร์ ใช้ CLI เพื่อเพิ่มเซิร์ฟเวอร์และจัดการข้อมูลรับรอง OAuth
 
 ```sh
-opencode mcp add sentry --url https://mcp.sentry.dev/mcp
-opencode mcp auth sentry
-opencode mcp logout sentry
+openplan mcp add sentry --url https://mcp.sentry.dev/mcp
+openplan mcp auth sentry
+openplan mcp logout sentry
 ```
 
-รัน `opencode mcp auth` โดยไม่ระบุชื่อเพื่อเลือกจากเซิร์ฟเวอร์ที่รองรับ OAuth
+รัน `openplan mcp auth` โดยไม่ระบุชื่อเพื่อเลือกจากเซิร์ฟเวอร์ที่รองรับ OAuth
 
 ```sh
-opencode mcp auth
+openplan mcp auth
 ```
 
 หากต้องการนำเซิร์ฟเวอร์ออก ให้ลบรายการจากโปรเจกต์หรือการกำหนดค่าส่วนกลางที่เพิ่มไว้

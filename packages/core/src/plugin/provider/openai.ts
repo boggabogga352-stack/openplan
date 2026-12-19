@@ -1,7 +1,7 @@
-import { Message } from "@opencode/ai/effect"
-import type { IntegrationOAuthMethodRegistration } from "@opencode/plugin/effect/integration"
-import { define } from "@opencode/plugin/effect/plugin"
-import type { SessionRequest } from "@opencode/plugin/effect/session"
+import { Message } from "@openplan/ai/effect"
+import type { IntegrationOAuthMethodRegistration } from "@openplan/plugin/effect/integration"
+import { define } from "@openplan/plugin/effect/plugin"
+import type { SessionRequest } from "@openplan/plugin/effect/session"
 import { Clock, Context, Deferred, Effect, Exit, Option, Schema, Semaphore, Stream } from "effect"
 import type { Server } from "node:http"
 import { App } from "../../app.js"
@@ -28,7 +28,7 @@ const callbackFallbackPort = 1457
 const callbackBindAttempts = 10
 const callbackBindRetryDelay = 200
 
-export const CallbackBindRetryDelay = Context.Reference<number>("@opencode/OpenAI/CallbackBindRetryDelay", {
+export const CallbackBindRetryDelay = Context.Reference<number>("@openplan/OpenAI/CallbackBindRetryDelay", {
   defaultValue: () => callbackBindRetryDelay,
 })
 const pollingSafetyMargin = 3000
@@ -256,7 +256,7 @@ Before finishing, consider what you would do if the user said "keep going". If a
 // HACK: Persistent mode's deadline and clock are recorded as hidden synthetic messages, then rewritten to developer
 // messages on the way out. A proper mechanism replaces this later this week; do not copy it.
 const PERSISTENT_REMINDER = "openai.persistent-reminder"
-// OpenAI's turn budget for gpt-6.3-astra, minus its pointer to a clock tool opencode doesn't have.
+// OpenAI's turn budget for gpt-6.3-astra, minus its pointer to a clock tool openplan doesn't have.
 const PERSISTENT_BUDGET = `# Instructions
 
 Be extremely persistent. Use your 24-hour time budget fully to produce the best answer you can. Keep improving and verifying your work before submitting your final answer.
@@ -279,7 +279,7 @@ const isPersistent = (model: Model.Ref | undefined) =>
   model?.providerID === Provider.ID.openai && model.variant === "persistent"
 
 export const OpenAIPersistentRemindersPlugin = define({
-  id: "opencode.provider.openai.persistent-reminders",
+  id: "openplan.provider.openai.persistent-reminders",
   effect: Effect.fn(function* (ctx) {
     // HACK: core's own session service, until plugins can read history (planned with this hack's replacement). Every
     // reminder carries the state after it, so the newest one survives compaction, restarts and reloads.
@@ -369,7 +369,7 @@ export const OpenAIPersistentRemindersPlugin = define({
   }),
 })
 export const OpenAIPlugin = define({
-  id: "opencode.provider.openai",
+  id: "openplan.provider.openai",
   effect: Effect.fn(function* (ctx) {
     const loading = Semaphore.makeUnsafe(1)
     let chatgpt: Credential.OAuth | undefined
@@ -410,7 +410,7 @@ export const OpenAIPlugin = define({
         })
         if (!chatgpt) return
         provider.headers = Provider.mergeHeaders(provider.headers, {
-          originator: "opencode",
+          originator: "openplan",
           "x-codex-beta-features": "remote_compaction_v2",
           ...(typeof account === "string" ? { "chatgpt-account-id": account } : {}),
         })
@@ -476,7 +476,7 @@ export const OpenAIPlugin = define({
           const session = yield* ctx.session
             .get({ sessionID: evt.sessionID })
             .pipe(Effect.orElseSucceed(() => undefined))
-          evt.headers.originator = "opencode"
+          evt.headers.originator = "openplan"
           // ChatGPT routes its prompt cache on this header, so children share the parent's.
           evt.headers["session-id"] = session ? SessionAffinity.get(session) : evt.sessionID
         }),
@@ -586,7 +586,7 @@ function authorizeURL(redirect: string, pkce: OauthLoopback.Pkce, state: string)
     id_token_add_organizations: "true",
     codex_cli_simplified_flow: "true",
     state,
-    originator: "opencode",
+    originator: "openplan",
   })}`
 }
 

@@ -123,7 +123,7 @@ export async function start(options: Options) {
           if (part.type !== "tool_use") continue
           // Claude Code resolves aliases for hooks and MCP, but the assistant message keeps the model's spelling.
           if (Object.hasOwn(aliases, part.name)) part.name = aliases[part.name]
-          // Calls to tools we did not offer get Claude Code's own error, and the turn continues without OpenCode.
+          // Calls to tools we did not offer get Claude Code's own error, and the turn continues without OpenPlan.
           if (ToolNames.original(part.name, tools)) calledTools = true
         }
       }

@@ -1,9 +1,9 @@
 ---
 title: "Enterprise"
-description: "Controla qué modelos, proveedores e integraciones pueden usar las personas de tu organización en OpenCode."
+description: "Controla qué modelos, proveedores e integraciones pueden usar las personas de tu organización en OpenPlan."
 ---
 
-Usa [políticas](/policies) para controlar qué puede usar OpenCode en las máquinas de tu organización. Ponlas en la configuración
+Usa [políticas](/policies) para controlar qué puede usar OpenPlan en las máquinas de tu organización. Ponlas en la configuración
 gestionada para que los usuarios y los proyectos no puedan cambiarlas.
 
 ## Desplegar
@@ -12,19 +12,19 @@ Pon las políticas en el archivo de configuración del sistema:
 
 | Plataforma | Archivo                                               |
 | ---------- | ----------------------------------------------------- |
-| macOS      | `/Library/Application Support/opencode/opencode.json` |
-| Linux      | `/etc/opencode/opencode.json`                         |
-| Windows    | `C:\ProgramData\opencode\opencode.json`               |
+| macOS      | `/Library/Application Support/openplan/openplan.json` |
+| Linux      | `/etc/openplan/openplan.json`                         |
+| Windows    | `C:\ProgramData\openplan\openplan.json`               |
 
-En macOS, también puedes desplegarlas con MDM como preferencias gestionadas del dominio `ai.opencode.managed`. En Windows,
-despliégalas con Intune o Group Policy como el valor de cadena `Config` de `HKLM\SOFTWARE\Policies\opencode`: solo los
-administradores pueden cambiarlo, mientras que cualquier usuario puede escribir en `C:\ProgramData\opencode` a menos que restrinjas sus permisos.
+En macOS, también puedes desplegarlas con MDM como preferencias gestionadas del dominio `ai.openplan.managed`. En Windows,
+despliégalas con Intune o Group Policy como el valor de cadena `Config` de `HKLM\SOFTWARE\Policies\openplan`: solo los
+administradores pueden cambiarlo, mientras que cualquier usuario puede escribir en `C:\ProgramData\openplan` a menos que restrinjas sus permisos.
 Consulta las [ubicaciones de configuración](/config#locations).
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "policies": [{ "action": "integration.use", "resource": "opencode", "effect": "deny" }],
+  "$schema": "https://openplan.ai/config.json",
+  "policies": [{ "action": "integration.use", "resource": "openplan", "effect": "deny" }],
 }
 ```
 
@@ -37,18 +37,18 @@ Bloquea el nivel gratuito para quienes no hayan iniciado sesión. Todo lo demás
 
 ```jsonc
 {
-  "policies": [{ "action": "integration.use", "resource": "opencode", "effect": "deny" }],
+  "policies": [{ "action": "integration.use", "resource": "openplan", "effect": "deny" }],
 }
 ```
 
-El nivel gratis es la integración `opencode` sin cuenta. Las cuentas de Console con sesión iniciada son `opencode#<account>`, así que
+El nivel gratis es la integración `openplan` sin cuenta. Las cuentas de Console con sesión iniciada son `openplan#<account>`, así que
 esta declaración no les afecta.
 
 Un espacio de trabajo de Console también puede ofrecer modelos gratis. Para bloquearlos:
 
 - En tu propio espacio de trabajo, desactiva **Free models** en la pestaña Models de Console. Consulta
-  los [modelos de OpenCode](/console/providers#opencode-models).
-- Para ocultar los modelos gratis en todas las cuentas, define `OPENCODE_DISABLE_FREE_MODELS=1` en el servicio de OpenCode. Consulta
+  los [modelos de OpenPlan](/console/providers#openplan-models).
+- Para ocultar los modelos gratis en todas las cuentas, define `OPENPLAN_DISABLE_FREE_MODELS=1` en el servicio de OpenPlan. Consulta
   los [modelos gratis](/models#free-models).
 
 ## Exigir tu espacio de trabajo de Console
@@ -59,16 +59,16 @@ Permite solo el espacio de trabajo de Console de tu organización. No se puede c
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
-- `/connect` solo lista OpenCode Console, para que las personas puedan iniciar sesión.
+- `/connect` solo lista OpenPlan Console, para que las personas puedan iniciar sesión.
 - Solo funciona tu espacio de trabajo. Se bloquean el nivel gratis, las cuentas personales de Console, otras organizaciones, las claves de API de variables
-  de entorno y los proveedores de `opencode.json`.
+  de entorno y los proveedores de `openplan.json`.
 - Los modelos, los servidores MCP y la búsqueda web de tu espacio de trabajo funcionan. Cámbialos en Console sin volver a desplegar la política.
 
 Reemplaza `org_01M3CAP8H43Z49CER6NT0Y3ZF1` por el ID de organización de tu espacio de trabajo. Para bloquear también los modelos gratis en el espacio de trabajo,
@@ -82,7 +82,7 @@ Deniega todos los proveedores y luego permite los que apruebes. Este ejemplo per
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -97,21 +97,21 @@ Un proveedor denegado se elimina aunque alguien tenga credenciales para él. Con
 
 ## Servir la configuración desde tu dominio
 
-Envía el OpenCode de cada desarrollador a través del gateway de IA interno de tu empresa sin usar OpenCode Console. Aloja un
-manifiesto en `https://<company>/.well-known/opencode` y haz que cada desarrollador inicie sesión una vez.
+Envía el OpenPlan de cada desarrollador a través del gateway de IA interno de tu empresa sin usar OpenPlan Console. Aloja un
+manifiesto en `https://<company>/.well-known/openplan` y haz que cada desarrollador inicie sesión una vez.
 
 ```bash
-opencode auth login https://ai.company.example
+openplan auth login https://ai.company.example
 ```
 
-OpenCode obtiene el manifiesto, ejecuta su comando de inicio de sesión y guarda la salida del comando como credencial del desarrollador.
+OpenPlan obtiene el manifiesto, ejecuta su comando de inicio de sesión y guarda la salida del comando como credencial del desarrollador.
 Mientras tenga la sesión iniciada, la configuración proporcionada por el manifiesto se aplica en su máquina.
 
 ### Manifiesto
 
 Sirve el manifiesto como JSON con el estado 200.
 
-```json title="https://ai.company.example/.well-known/opencode"
+```json title="https://ai.company.example/.well-known/openplan"
 {
   "auth": {
     "command": ["company-ai", "token"],
@@ -121,7 +121,7 @@ Sirve el manifiesto como JSON con el estado 200.
     "model": "company/coder"
   },
   "remote_config": {
-    "url": "https://ai.company.example/opencode.json",
+    "url": "https://ai.company.example/openplan.json",
     "headers": { "Authorization": "Bearer {env:COMPANY_AI_KEY}" }
   }
 }
@@ -131,23 +131,23 @@ Sirve el manifiesto como JSON con el estado 200.
 | ----------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `auth.command`          | Obligatorio. El programa y los argumentos que imprimen la credencial del desarrollador.                    |
 | `auth.env`              | Obligatorio. El nombre que usan las referencias `{env:NAME}` para la credencial.                           |
-| `config`                | Configuración de OpenCode, con el mismo formato que `opencode.json`.                                       |
-| `remote_config.url`     | Una URL que devuelve la configuración de OpenCode, directamente o como `{ "config": { ... } }`.           |
+| `config`                | Configuración de OpenPlan, con el mismo formato que `openplan.json`.                                       |
+| `remote_config.url`     | Una URL que devuelve la configuración de OpenPlan, directamente o como `{ "config": { ... } }`.           |
 | `remote_config.headers` | Headers enviados con esa solicitud.                                                                        |
 
 Cuando se definen tanto `config` como `remote_config`, la configuración remota reemplaza los ajustes coincidentes. Se rechazan
-los manifiestos sin `auth` y `opencode auth login` falla con `No authentication method found`.
+los manifiestos sin `auth` y `openplan auth login` falla con `No authentication method found`.
 
 El manifiesto es público, por lo que cualquiera puede leer `config`. La mayoría de las configuraciones solo necesitan `config`, ya que la URL del gateway y las políticas
 no son secretas y `{env:NAME}` completa la credencial de cada desarrollador. Usa `remote_config` cuando la propia configuración sea
 privada o varíe según el desarrollador o el equipo, ya que su URL y sus headers pueden llevar la credencial del desarrollador.
 
-El manifiesto y la configuración remota cambian la configuración de OpenCode en cada máquina que inicia sesión, y `remote_config` puede
+El manifiesto y la configuración remota cambian la configuración de OpenPlan en cada máquina que inicia sesión, y `remote_config` puede
 enviar la credencial a su URL. Sirve ambos mediante HTTPS desde servidores que controles.
 
 ### Credenciales
 
-OpenCode ejecuta `auth.command` directamente, sin shell ni terminal, por lo que el comando no puede solicitar datos.
+OpenPlan ejecuta `auth.command` directamente, sin shell ni terminal, por lo que el comando no puede solicitar datos.
 
 - Su salida estándar, sin espacios al principio ni al final, se convierte en la credencial.
 - Su error estándar se muestra al desarrollador durante la ejecución.
@@ -166,18 +166,18 @@ configuraciones. Úsala como clave del proveedor.
 }
 ```
 
-OpenCode guarda la credencial una vez y no vuelve a ejecutar el comando. Cuando caduque la clave, el desarrollador debe ejecutar
-`opencode auth login` de nuevo.
+OpenPlan guarda la credencial una vez y no vuelve a ejecutar el comando. Cuando caduque la clave, el desarrollador debe ejecutar
+`openplan auth login` de nuevo.
 
 ### Comportamiento
 
-- La configuración solo se aplica mientras el desarrollador tenga la sesión iniciada. `opencode auth logout https://ai.company.example` la elimina
+- La configuración solo se aplica mientras el desarrollador tenga la sesión iniciada. `openplan auth logout https://ai.company.example` la elimina
   y vuelve a aplicarse tras la primera obtención correcta después de iniciar sesión de nuevo. Sin un terminal
-  interactivo, pasa también la etiqueta de la cuenta o el ID de credencial que muestra `opencode auth list`.
-- OpenCode obtiene la configuración remota después de cada inicio de sesión y vuelve a obtener el manifiesto y la configuración remota aproximadamente cada
+  interactivo, pasa también la etiqueta de la cuenta o el ID de credencial que muestra `openplan auth list`.
+- OpenPlan obtiene la configuración remota después de cada inicio de sesión y vuelve a obtener el manifiesto y la configuración remota aproximadamente cada
   10 minutos.
-- Si una actualización falla, continúa aplicándose la última configuración que resolvió OpenCode.
-- Si no se puede acceder al manifiesto, OpenCode usa el último manifiesto que obtuvo, incluso después de reiniciarse.
+- Si una actualización falla, continúa aplicándose la última configuración que resolvió OpenPlan.
+- Si no se puede acceder al manifiesto, OpenPlan usa el último manifiesto que obtuvo, incluso después de reiniciarse.
 
 Tus ajustes tienen menor prioridad que los del desarrollador y tus políticas tienen mayor prioridad que las suyas.
 
@@ -187,7 +187,7 @@ Tus ajustes tienen menor prioridad que los del desarrollador y tus políticas ti
 Para que tu gateway sea la única opción, combina el endpoint con políticas gestionadas. El ID de integración es la URL en la que
 inicia sesión el desarrollador.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
@@ -212,10 +212,10 @@ los ajustes del gateway y las claves de cada desarrollador.
 
 ### Ejemplo
 
-Este manifiesto envía OpenCode a través del gateway interno compatible con OpenAI de una empresa en `ai.company.example`.
+Este manifiesto envía OpenPlan a través del gateway interno compatible con OpenAI de una empresa en `ai.company.example`.
 `company-ai token` representa tu propia herramienta, que inicia la sesión del desarrollador e imprime su clave.
 
-```json title="https://ai.company.example/.well-known/opencode"
+```json title="https://ai.company.example/.well-known/openplan"
 {
   "auth": {
     "command": ["company-ai", "token"],
@@ -226,7 +226,7 @@ Este manifiesto envía OpenCode a través del gateway interno compatible con Ope
     "providers": {
       "company": {
         "name": "Company AI",
-        "package": "@opencode/ai/providers/openai-compatible",
+        "package": "@openplan/ai/providers/openai-compatible",
         "settings": {
           "baseURL": "https://ai.company.example/v1",
           "apiKey": "{env:COMPANY_AI_KEY}"
@@ -256,9 +256,9 @@ Permite que las personas inicien sesión una vez con el proveedor de identidad d
 remotos que indiquen la identidad envían su token con cada solicitud y tu gateway lo comprueba. Funciona cualquier proveedor de OpenID Connect;
 [Okta](#okta), que aparece a continuación, es una configuración probada.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -292,11 +292,11 @@ puedes indicar una en ellos.
   la use ofrece el mismo inicio de sesión en `/mcps`.
 - Un solo inicio de sesión cubre todos los proveedores y servidores MCP que usan la identidad. Cada uno aparece conectado como
   `alice@acme.com · Acme SSO`.
-- OpenCode renueva el token antes de que caduque. Con `offline_access`, las personas solo deben iniciar sesión de nuevo cuando se lo
+- OpenPlan renueva el token antes de que caduque. Con `offline_access`, las personas solo deben iniciar sesión de nuevo cuando se lo
   pida el proveedor de identidad.
 - Quitar el inicio de sesión de cualquiera de ellos cierra la sesión en todos. Hasta que alguien vuelva a iniciar sesión, las solicitudes fallan con
   `Sign in to Acme SSO in /connect.`
-- Cuando OpenCode se ejecuta mediante SSH, en un contenedor o en un servidor remoto, la página posterior al inicio de sesión no carga. Copia su
+- Cuando OpenPlan se ejecuta mediante SSH, en un contenedor o en un servidor remoto, la página posterior al inicio de sesión no carga. Copia su
   URL y pégala en la solicitud de inicio de sesión. Consulta [navegador en otra máquina](/mcp-servers#browser-on-another-machine).
 
 ### Identidades
@@ -307,10 +307,10 @@ mediante el flujo de código de autorización con PKCE.
 | Campo           | Propósito                                                                                                             |
 | --------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `name`          | Obligatorio. Se muestra al iniciar sesión, por ejemplo, **Sign in with Acme SSO**, y en los mensajes.                 |
-| `issuer`        | Obligatorio. La URL del emisor. OpenCode lee sus endpoints desde `/.well-known/openid-configuration`.                |
+| `issuer`        | Obligatorio. La URL del emisor. OpenPlan lee sus endpoints desde `/.well-known/openid-configuration`.                |
 | `client_id`     | Obligatorio. El cliente registrado con el proveedor de identidad. Registra un cliente público.                       |
 | `client_secret` | Solo para proveedores de identidad que lo requieran.                                                                 |
-| `scope`         | El valor predeterminado es `openid`. Añade `offline_access` para que OpenCode pueda renovar los tokens.              |
+| `scope`         | El valor predeterminado es `openid`. Añade `offline_access` para que OpenPlan pueda renovar los tokens.              |
 | `token`         | `access` (predeterminado) envía el access token; `id`, el ID token, para gateways que comprueban ID tokens.          |
 | `callback_port` | El puerto de la redirección `http://127.0.0.1:<port>/callback`, cuando el proveedor requiere uno fijo.               |
 | `redirect_uri`  | La URI de redirección registrada, cuando no sea `http://127.0.0.1:<port>/callback`.                                  |
@@ -327,7 +327,7 @@ la sesión de las personas. No requiere iniciar sesión en `/connect`.
 ```
 
 El programa imprime el token sin formato o JSON con `token` y un `expires_at` opcional (ISO 8601 o segundos Unix). Se
-ejecuta sin shell en la máquina que ejecuta OpenCode. OpenCode conserva el token hasta `expires_at` o durante 5 minutos
+ejecuta sin shell en la máquina que ejecuta OpenPlan. OpenPlan conserva el token hasta `expires_at` o durante 5 minutos
 si no se especifica.
 
 ### Usar una identidad
@@ -365,7 +365,7 @@ Usa el ID de cliente de la aplicación como `client_id` y `openid profile email 
 
 ## Gateways de IA
 
-Envía OpenCode a través del gateway de IA de tu empresa y permite que cada desarrollador acceda con su propio inicio de sesión. OpenCode
+Envía OpenPlan a través del gateway de IA de tu empresa y permite que cada desarrollador acceda con su propio inicio de sesión. OpenPlan
 admite directamente [LiteLLM](/providers#litellm) y [Kong AI Gateway](/providers#kong-ai-gateway), incluidos los límites y
 las capacidades de sus modelos; LiteLLM también muestra los modelos que puede usar cada persona. Otros gateways compatibles con OpenAI
 funcionan como [proveedores personalizados](/providers#gateways) que indican una identidad.
@@ -375,9 +375,9 @@ funcionan como [proveedores personalizados](/providers#gateways) que indican una
 Con el [inicio de sesión de la empresa](#company-sign-in), LiteLLM comprueba el token de cada persona y sus grupos determinan qué modelos
 puede usar. Distribuye esta configuración en todas las máquinas:
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -423,7 +423,7 @@ curl https://ai.company.example/team/new \
   -d '{"team_id": "platform", "models": ["claude-sonnet-5-5", "gpt-6-astra"]}'
 ```
 
-- Después de iniciar sesión, OpenCode muestra los modelos del equipo de la persona. Si alguien está en varios equipos,
+- Después de iniciar sesión, OpenPlan muestra los modelos del equipo de la persona. Si alguien está en varios equipos,
   LiteLLM muestra los modelos de uno solo, pero las solicitudes pueden usar los modelos de cualquiera de sus equipos.
   Las solicitudes para un modelo que no tiene ninguno de sus equipos fallan con `team_model_access_denied` de LiteLLM.
 - LiteLLM crea el usuario en el primer uso y contabiliza el gasto del usuario y del equipo.
@@ -436,9 +436,9 @@ Esta configuración se ha probado con AI Gateway 2.x de Kong Konnect y un plano 
 [inicio de sesión de la empresa](#company-sign-in), Kong comprueba el token de cada persona y sus grupos pueden determinar qué modelos
 puede usar. Distribuye esta configuración en todas las máquinas, con los modelos que sirve tu gateway:
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -512,11 +512,11 @@ En Konnect:
 - Kong envía la credencial del proveedor al upstream, no el token de la persona, y registra cada solicitud con su AI Consumer,
   modelo, tokens y coste.
 - AI Gateway 2.x no tiene un endpoint que muestre los modelos, así que indícalos en `models` como se muestra arriba. También puedes añadir un AI Agent de tipo
-  `http` que sirva `GET /v1/models` con una lista de modelos de OpenAI, detrás de la misma estrategia de autenticación; OpenCode mostrará
+  `http` que sirva `GET /v1/models` con una lista de modelos de OpenAI, detrás de la misma estrategia de autenticación; OpenPlan mostrará
   esos modelos después de iniciar sesión. Esa lista no se filtra por acceso, por lo que las personas podrían ver modelos que no pueden usar y la
   estrategia de autenticación reenvía de forma predeterminada el token de la persona al upstream del agente.
 - Para scripts y CI, una ruta puede usar en su lugar una AI Auth Strategy de tipo `key-auth`. En `/connect`, las personas escriben
-  la clave y OpenCode la envía en el header `apikey` que lee key-auth; Kong no la acepta como bearer token.
+  la clave y OpenPlan la envía en el header `apikey` que lee key-auth; Kong no la acepta como bearer token.
 
 ## Restringir servidores MCP y herramientas
 
@@ -539,9 +539,9 @@ Consulta [Servidores MCP, skills y plugins](/policies#mcp-servers-skills-and-plu
 
 Pon esta plantilla en el archivo de configuración del sistema (consulta [Desplegar](#deploy)).
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [
     { "action": "tool.use", "resource": "browser:*", "effect": "deny" },
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
@@ -573,16 +573,16 @@ Para exigir también la aprobación de una persona para cada comando de shell, a
 - `experimental.permission.save` desactiva **Allow always** e ignora las aprobaciones guardadas.
 - `experimental.tool.auto` hace que se solicite permiso para cada comando de shell, incluso cuando las reglas de un agente lo permitan.
 
-En Windows, cualquier usuario puede añadir archivos de forma predeterminada a las carpetas de `C:\ProgramData`. Un archivo `opencode.jsonc` o una carpeta `plugins` que un
+En Windows, cualquier usuario puede añadir archivos de forma predeterminada a las carpetas de `C:\ProgramData`. Un archivo `openplan.jsonc` o una carpeta `plugins` que un
 usuario añada junto a tu archivo se cargaría como configuración gestionada. Antes de copiar tu configuración, ejecuta estos
 comandos en un Command Prompt con privilegios elevados. Eliminan la carpeta y todo lo que haya puesto un usuario en ella (los enlaces se eliminan, no
 se siguen), vuelven a crearla y conceden control total a SYSTEM y Administrators y acceso de lectura a los demás usuarios. Los
 SID conocidos funcionan en cualquier idioma de Windows.
 
 ```cmd
-rmdir /S /Q "C:\ProgramData\opencode" & mkdir "C:\ProgramData\opencode" ^
-  && icacls "C:\ProgramData\opencode" /setowner "*S-1-5-32-544" /Q ^
-  && icacls "C:\ProgramData\opencode" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)(F)" /grant:r "*S-1-5-32-544:(OI)(CI)(F)" /grant:r "*S-1-5-32-545:(OI)(CI)(RX)" /Q
+rmdir /S /Q "C:\ProgramData\openplan" & mkdir "C:\ProgramData\openplan" ^
+  && icacls "C:\ProgramData\openplan" /setowner "*S-1-5-32-544" /Q ^
+  && icacls "C:\ProgramData\openplan" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)(F)" /grant:r "*S-1-5-32-544:(OI)(CI)(F)" /grant:r "*S-1-5-32-545:(OI)(CI)(RX)" /Q
 ```
 
 Los permisos solo se establecen en una carpeta que estos comandos acaban de crear. Si `mkdir` indica que la carpeta ya existe, no se pudieron
@@ -593,7 +593,7 @@ Ejecútalos aunque gestiones las políticas únicamente mediante un espacio de t
 ### Acceso remoto
 
 El servicio en segundo plano escucha en `127.0.0.1` y requiere una contraseña que genera la primera vez que se inicia. El acceso remoto está
-desactivado hasta que alguien ejecuta `opencode pair --remote` u `opencode service set remote true`. Cualquiera de los comandos sirve OpenCode en
+desactivado hasta que alguien ejecuta `openplan pair --remote` u `openplan service set remote true`. Cualquiera de los comandos sirve OpenPlan en
 internet mediante una dirección de OpenTunnel bajo `opentunnel.xyz`.
 
 Para desactivar el acceso remoto, añade esta declaración al archivo de configuración del sistema o a las preferencias gestionadas de MDM
@@ -605,27 +605,27 @@ Para desactivar el acceso remoto, añade esta declaración al archivo de configu
 }
 ```
 
-OpenCode rechazará los enlaces de emparejamiento, los dispositivos ya emparejados y las conexiones desde otras máquinas y no iniciará
+OpenPlan rechazará los enlaces de emparejamiento, los dispositivos ya emparejados y las conexiones desde otras máquinas y no iniciará
 el túnel. El CLI, la aplicación de escritorio y los editores de la misma máquina seguirán funcionando.
 
 La configuración gestionada se aplica desde el momento en que se inicia el servicio, antes de conectarse a Console, e impide que se inicie el túnel.
 Una política del espacio de trabajo de Console se carga de forma asíncrona después del inicio: una vez cargada, bloquea el emparejamiento, las sesiones
 emparejadas y las conexiones que no sean loopback, pero no impedirá que el túnel se inicie al reiniciar; usa la configuración gestionada
-para ello. Después de desplegar o cambiar una declaración gestionada, ejecuta `opencode service restart` como cada usuario
+para ello. Después de desplegar o cambiar una declaración gestionada, ejecuta `openplan service restart` como cada usuario
 para detener los túneles activos y cerrar las conexiones abiertas.
 
 Los clientes anteriores ignoran la declaración y los ajustes del servicio se guardan en el directorio de configuración de cada usuario, donde pueden
 cambiarlos. Ejecuta también lo siguiente como cada usuario:
 
-1. Ejecuta `opencode service get remote`. Si imprime `true`, ejecuta `opencode service set remote false`.
-2. Ejecuta `opencode service get hostname`. Si imprime una dirección distinta de `127.0.0.1`, ejecuta
-   `opencode service unset hostname`. Con la política, un servicio vinculado a una dirección de red rechaza incluso sus propios
+1. Ejecuta `openplan service get remote`. Si imprime `true`, ejecuta `openplan service set remote false`.
+2. Ejecuta `openplan service get hostname`. Si imprime una dirección distinta de `127.0.0.1`, ejecuta
+   `openplan service unset hostname`. Con la política, un servicio vinculado a una dirección de red rechaza incluso sus propios
    clientes locales.
 3. Bloquea `opentunnel.xyz` y `*.opentunnel.xyz` en los controles de tu red o endpoint. Esto sigue aplicándose aunque un usuario vuelva a
    activar el acceso remoto.
 
 Bloquea de la misma forma otros servicios de túnel, como ngrok y Cloudflare Tunnel. Pueden exponer cualquier puerto local,
-incluido el de OpenCode.
+incluido el de OpenPlan.
 
 ### Espacio de trabajo de Console
 
@@ -645,7 +645,7 @@ La regla de Console que limita a los miembros a los servidores MCP aprobados sol
 - Revisa el registro del servidor en busca de advertencias. Una declaración que no supera la validación se descarta y el resto se sigue aplicando.
 - Una llamada a herramienta bloqueada falla con `Blocked by configuration policy` o `Blocked by <workspace>'s policy` cuando la regla
   procede de un espacio de trabajo de Console. Para comprobar el bloqueo del navegador, pide a un agente de la aplicación de escritorio que abra una página web.
-- Ejecuta `opencode debug config` para mostrar todas las fuentes de configuración que cargó OpenCode, junto con sus `policies`.
+- Ejecuta `openplan debug config` para mostrar todas las fuentes de configuración que cargó OpenPlan, junto con sus `policies`.
 
 ## Versiones
 

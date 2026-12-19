@@ -1,7 +1,7 @@
 //! Tab reuse execution path for `experimental.browser` `tabs.open`.
 
 use browser_pane::PreviewSpec;
-use opencode_kit::browser_rpc::{Outcome, failure_code};
+use openplan_kit::browser_rpc::{Outcome, failure_code};
 use rune::time::Instant;
 
 use super::super::agent_tabs::{find_reusable_agent_tab_for_rpc, note_agent_nav, tab_user_takeovers};

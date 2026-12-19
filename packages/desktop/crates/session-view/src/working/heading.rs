@@ -2,12 +2,12 @@
 
 use std::borrow::Cow;
 
-use opencode_kit::model::ReasoningText;
-use opencode_ui::drum::Drum;
-use opencode_ui::roll::HEADING_STAGGER;
+use openplan_kit::model::ReasoningText;
+use openplan_ui::drum::Drum;
+use openplan_ui::roll::HEADING_STAGGER;
 use rune::El;
 
-pub use opencode_kit::model::reasoning_heading;
+pub use openplan_kit::model::reasoning_heading;
 
 use crate::TimelineHost;
 use crate::palette::Pal;
@@ -22,7 +22,7 @@ pub fn heading_row<S: TimelineHost>(s: &S, p: &Pal, key: &str, heading: &str) ->
 /// Like [`heading_row`], with a leading gap (`lead`) that opens/closes with the cell and an
 /// optional stagger delay when entering alongside `Working -> Thinking`.
 pub fn heading_row_with<S: TimelineHost>(s: &S, p: &Pal, key: &str, heading: &str, lead: f32, delay: f32) -> El {
-    heading_row_edge(s, p, key, heading, lead, delay, opencode_ui::roll::EDGE_X)
+    heading_row_edge(s, p, key, heading, lead, delay, openplan_ui::roll::EDGE_X)
 }
 
 /// Like [`heading_row_with`], with an explicit trailing fade-ramp width (`edge_x`) so an
@@ -51,12 +51,12 @@ pub struct LiveThoughts<'a> {
 }
 
 pub(crate) fn walk_trailing_thoughts<'a>(
-    messages: &'a [opencode_kit::model::Message],
+    messages: &'a [openplan_kit::model::Message],
     detail: &crate::detail::Detail,
     executing: bool,
     mut keep_going: impl FnMut(&'a str, usize, &'a ReasoningText, bool) -> bool,
 ) -> bool {
-    use opencode_kit::model::{Message, NoticeKind, Part};
+    use openplan_kit::model::{Message, NoticeKind, Part};
     let mut saw_live = false;
     for m in messages.iter().rev() {
         let a = match m {
@@ -90,7 +90,7 @@ pub(crate) fn walk_trailing_thoughts<'a>(
 }
 
 /// Collects the trailing reasoning parts of the active run, in display order.
-pub fn live_thoughts<'a>(messages: &'a [opencode_kit::model::Message], detail: &crate::detail::Detail, executing: bool) -> Option<LiveThoughts<'a>> {
+pub fn live_thoughts<'a>(messages: &'a [openplan_kit::model::Message], detail: &crate::detail::Detail, executing: bool) -> Option<LiveThoughts<'a>> {
     let mut found = Vec::new();
     walk_trailing_thoughts(messages, detail, executing, |msg, ord, body, streaming| {
         found.push((msg, ord, body, streaming));

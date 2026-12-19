@@ -72,7 +72,7 @@ export declare namespace R2Sql {
   }
 }
 
-export class R2Sql extends Context.Service<R2Sql, R2Sql.Service>()("@opencode/data/R2Sql") {
+export class R2Sql extends Context.Service<R2Sql, R2Sql.Service>()("@openplan/data/R2Sql") {
   static readonly layer: Layer.Layer<R2Sql> = Layer.succeed(
     R2Sql,
     R2Sql.of({

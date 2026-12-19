@@ -1,13 +1,13 @@
 ---
 title: "การอ้างอิง"
-description: "มอบการเข้าถึงแบบมีชื่อให้ OpenCode สำหรับไดเรกทอรีในเครื่องและรีโพ Git นอกโปรเจกต์ปัจจุบัน แล้วแนบเข้ากับพรอมต์"
+description: "มอบการเข้าถึงแบบมีชื่อให้ OpenPlan สำหรับไดเรกทอรีในเครื่องและรีโพ Git นอกโปรเจกต์ปัจจุบัน แล้วแนบเข้ากับพรอมต์"
 ---
 
-การอ้างอิงช่วยให้ OpenCode เข้าถึงไดเรกทอรีนอกโปรเจกต์ปัจจุบันผ่านชื่อที่คุณตั้งไว้ เพิ่มการอ้างอิงใน `opencode.json` หรือ `opencode.jsonc` แล้วแนบ alias ในไคลเอนต์เมื่อต้องการใช้
+การอ้างอิงช่วยให้ OpenPlan เข้าถึงไดเรกทอรีนอกโปรเจกต์ปัจจุบันผ่านชื่อที่คุณตั้งไว้ เพิ่มการอ้างอิงใน `openplan.json` หรือ `openplan.jsonc` แล้วแนบ alias ในไคลเอนต์เมื่อต้องการใช้
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
@@ -102,7 +102,7 @@ Read the attached docs reference and summarize api/authentication.md.
 }
 ```
 
-หากไม่มี `branch` OpenCode จะเช็กเอาต์และรีเฟรชสาขาเริ่มต้นของรีโมท
+หากไม่มี `branch` OpenPlan จะเช็กเอาต์และรีเฟรชสาขาเริ่มต้นของรีโมท
 ชื่อสาขาอาจมีตัวอักษร ตัวเลข `/`, `_`, `.` และ `-` แต่ต้องไม่
 ขึ้นต้นด้วย `-` หรือมี `..`
 
@@ -119,24 +119,24 @@ Read the attached docs reference and summarize api/authentication.md.
 
 ## ที่เก็บข้อมูล
 
-OpenCode ปรับแต่ละรีโมทให้เป็นมาตรฐานและเก็บเช็กเอาต์หนึ่งรายการต่อรีโมทและสาขา
+OpenPlan ปรับแต่ละรีโมทให้เป็นมาตรฐานและเก็บเช็กเอาต์หนึ่งรายการต่อรีโมทและสาขา
 ภายใต้ไดเรกทอรีข้อมูลส่วนกลาง หากไม่มีสาขาอย่างชัดเจน พาธจะใช้
 รูปแบบนี้
 
 ```text
-opencode/repos/<host>/<repository-path>
+openplan/repos/<host>/<repository-path>
 ```
 
 ในการติดตั้ง Linux ทั่วไป `Effect-TS/effect` จะถูกเก็บที่
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
+~/.local/share/openplan/repos/github.com/Effect-TS/effect
 ```
 
 สาขาที่ระบุชัดเจนจะเพิ่มส่วนต่อท้าย `@<branch>` ที่เข้ารหัส
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect@main
+~/.local/share/openplan/repos/github.com/Effect-TS/effect@main
 ```
 
 ## การรีเฟรช

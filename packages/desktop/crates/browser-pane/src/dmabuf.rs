@@ -44,7 +44,7 @@ fn step(state: &mut Import, event: ImportEvent) -> bool {
 fn dmabuf_disabled_by_env() -> bool {
     static DISABLED: OnceLock<bool> = OnceLock::new();
     *DISABLED.get_or_init(|| {
-        std::env::var_os("OPENCODE_BROWSER_DISABLE_DMABUF").is_some_and(|value| value == "1")
+        std::env::var_os("OPENPLAN_BROWSER_DISABLE_DMABUF").is_some_and(|value| value == "1")
     })
 }
 
@@ -123,7 +123,7 @@ impl Pools {
         self.forgotten.remove(&info.tab_id);
         self.acked_bgra.remove(&info.tab_id);
         if dmabuf_disabled_by_env() {
-            fail(&self.tx, "disabled by OPENCODE_BROWSER_DISABLE_DMABUF=1".into());
+            fail(&self.tx, "disabled by OPENPLAN_BROWSER_DISABLE_DMABUF=1".into());
             return replaced;
         }
         if fds.len() != info.buffers as usize {

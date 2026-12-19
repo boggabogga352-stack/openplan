@@ -1,7 +1,7 @@
 //! Browser Service Worker fallback (`ServiceWorkerRegistration.showNotification`) for platforms
 //! where page-level `new Notification(...)` throws `TypeError` (such as Android Chrome and iOS
 //! PWAs), plus a listener forwarding `NOTIFICATION_CLICK` messages from `sw.js` into
-//! `opencode-feature-notifications`.
+//! `openplan-feature-notifications`.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -168,7 +168,7 @@ fn normalize_http_base(raw: &str) -> Option<String> {
 
 fn resolve_server_url(raw: Option<&str>) -> String {
     let candidate = match raw.map(str::trim) {
-        Some(s) if !s.is_empty() && s != opencode_kit::servers::ServerKey::SIDECAR => {
+        Some(s) if !s.is_empty() && s != openplan_kit::servers::ServerKey::SIDECAR => {
             normalize_http_base(s)
         }
         _ => crate::servers::runtime::own_server()
@@ -368,11 +368,11 @@ fn handle_sw_message(event: &JsValue) {
             }
         }
     }
-    opencode_feature_notifications::clicked(&rune_notify::Click { id, info });
+    openplan_feature_notifications::clicked(&rune_notify::Click { id, info });
 }
 
 pub(super) fn install() {
-    opencode_feature_notifications::set_web_fallback(post, remove);
+    openplan_feature_notifications::set_web_fallback(post, remove);
     static INSTALLED: Once = Once::new();
     INSTALLED.call_once(|| {
         let Some(sw) = service_worker_container() else {

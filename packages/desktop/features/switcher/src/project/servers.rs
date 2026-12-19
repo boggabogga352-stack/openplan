@@ -6,12 +6,12 @@
 
 use std::collections::HashMap;
 
-use opencode_i18n::t;
-use opencode_kit::model::{Project, project_git};
-use opencode_kit::servers::ServerKey;
+use openplan_i18n::t;
+use openplan_kit::model::{Project, project_git};
+use openplan_kit::servers::ServerKey;
 use rune::{El, Icon, TextStyle, icon, row, text};
-use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
+use rune_theme_openplan::icons as ic;
+use openplan_ui::palette::Pal;
 
 use super::{ProjectSwitcherHost, QueryMatcher, RowKind, StepMode, SwitcherRow};
 use crate::folder_name;
@@ -157,7 +157,7 @@ pub fn project_rows(host: &dyn ProjectSwitcherHost, q: &str, others: bool) -> Ve
         .filter(|(_, _, used)| if others { !used } else { *used || has_query })
         .filter(|(l, p, _)| matcher.matches_any(&[&p.name, &p.directory, if l.kind == Kind::Current { "" } else { &l.name }]))
         .map(|(l, p, used)| {
-            let drillable = opencode_kit::project::with_project_scope(l.key.as_str(), || project_git(&p.id))
+            let drillable = openplan_kit::project::with_project_scope(l.key.as_str(), || project_git(&p.id))
                 || l.worktrees.get(&p.id).is_some_and(|w| !w.is_empty());
             build_project_row(p, format!("project:{}:{}", l.key, p.directory), used, drillable, Some(l.key.clone()))
         })

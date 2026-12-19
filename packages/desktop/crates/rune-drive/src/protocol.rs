@@ -224,7 +224,7 @@ pub(crate) fn handshake(params: &Value, version: &str) -> Result<Value, String> 
     Ok(json!({
         "protocolVersion": 1,
         "role": "ui",
-        "server": { "name": "opencode-rune", "version": if version.is_empty() { "unknown" } else { version } },
+        "server": { "name": "openplan-rune", "version": if version.is_empty() { "unknown" } else { version } },
         "capabilities": CAPABILITIES,
         "surface": SURFACE,
     }))

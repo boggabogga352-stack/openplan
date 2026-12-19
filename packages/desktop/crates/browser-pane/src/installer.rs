@@ -1,5 +1,5 @@
 //! The engine's availability state, its failure messages, and, with the `engine` feature, where
-//! installed engines live (`browser-engine\<version>\OpenCode Browser Engine`), which one runs,
+//! installed engines live (`browser-engine\<version>\OpenPlan Browser Engine`), which one runs,
 //! and the socket the app talks to it on. `source` says where a new one comes from and which
 //! ones this build accepts, `download` and `unpack` fetch and install it, `prefetch` runs the job.
 
@@ -25,16 +25,16 @@ pub(crate) use net_trust::sidecar::{debug_env_os as dev_override, is_reparse_or_
 /// that accepts it.
 pub const ENGINE_REVISION: u32 = 69;
 pub const ENGINE_BUNDLE_NAME: &str = if cfg!(any(windows, target_os = "linux")) {
-    "OpenCode Browser Engine"
+    "OpenPlan Browser Engine"
 } else {
-    "OpenCode Browser Engine.app"
+    "OpenPlan Browser Engine.app"
 };
 pub const ENGINE_BIN_REL: &str = if cfg!(windows) {
-    "opencode-browser-engine.exe"
+    "openplan-browser-engine.exe"
 } else if cfg!(target_os = "linux") {
-    "opencode-browser-engine"
+    "openplan-browser-engine"
 } else {
-    "Contents/MacOS/opencode-browser-engine"
+    "Contents/MacOS/openplan-browser-engine"
 };
 /// Approximate archive size in decimal megabytes shown before the first download (macOS 128 MB,
 /// Linux 131 MB, Windows 142 MB; the index gives the exact size once read).
@@ -342,15 +342,15 @@ pub fn quit_wait() -> bool {
 
 #[cfg(feature = "engine")]
 pub(crate) fn engine_dirs() -> Option<rune::dirs::AppDirs> {
-    HOME.get().cloned().or_else(|| rune::dirs::AppDirs::new("co.anomaly.opencode"))
+    HOME.get().cloned().or_else(|| rune::dirs::AppDirs::new("co.anomaly.openplan"))
 }
 
 #[cfg(feature = "engine")]
 pub(crate) fn fallback_dir() -> PathBuf {
     #[cfg(unix)]
-    return std::env::temp_dir().join(format!("co.anomaly.opencode-{}", user_id()));
+    return std::env::temp_dir().join(format!("co.anomaly.openplan-{}", user_id()));
     #[cfg(not(unix))]
-    std::env::temp_dir().join("co.anomaly.opencode")
+    std::env::temp_dir().join("co.anomaly.openplan")
 }
 
 #[cfg(all(feature = "engine", unix))]
@@ -373,14 +373,14 @@ pub struct Installed {
     pub bin: PathBuf,
 }
 
-/// The engine to start: `OPENCODE_BROWSER_ENGINE_BIN` or `OPENCODE_BROWSER_ENGINE_APP` in debug
+/// The engine to start: `OPENPLAN_BROWSER_ENGINE_BIN` or `OPENPLAN_BROWSER_ENGINE_APP` in debug
 /// builds, and otherwise the newest complete, trusted installed version this build accepts.
 #[cfg(feature = "engine")]
 pub fn installed() -> Option<Installed> {
-    if let Some(bin) = dev_override("OPENCODE_BROWSER_ENGINE_BIN").map(PathBuf::from).filter(|p| p.is_file()) {
+    if let Some(bin) = dev_override("OPENPLAN_BROWSER_ENGINE_BIN").map(PathBuf::from).filter(|p| p.is_file()) {
         return Some(Installed { version: None, bin });
     }
-    if let Some(bin) = dev_override("OPENCODE_BROWSER_ENGINE_APP").map(|app| PathBuf::from(app).join(ENGINE_BIN_REL)).filter(|p| p.is_file()) {
+    if let Some(bin) = dev_override("OPENPLAN_BROWSER_ENGINE_APP").map(|app| PathBuf::from(app).join(ENGINE_BIN_REL)).filter(|p| p.is_file()) {
         return Some(Installed { version: None, bin });
     }
     let root = try_engines_root()?;
@@ -404,9 +404,9 @@ pub(crate) fn is_complete(version_dir: &Path) -> bool {
         return false;
     }
     #[cfg(windows)]
-    let extras = ["opencode-browser-engine.dll", "chrome_elf.dll", "libcef.dll"];
+    let extras = ["openplan-browser-engine.dll", "chrome_elf.dll", "libcef.dll"];
     #[cfg(target_os = "linux")]
-    let extras = ["opencode-browser-engine-helper", "libcef.so"];
+    let extras = ["openplan-browser-engine-helper", "libcef.so"];
     #[cfg(target_os = "macos")]
     let extras = [
         "Contents/Frameworks/Chromium Embedded Framework.framework/Chromium Embedded Framework",
@@ -433,7 +433,7 @@ pub(crate) fn bin_in(version_dir: &Path) -> PathBuf {
 }
 
 /// Shared OS lock held on `<root>/.<version>.lock` while this process uses `version`, so
-/// another OpenCode instance sweeping old engine versions never removes an active sibling.
+/// another OpenPlan instance sweeping old engine versions never removes an active sibling.
 #[cfg(feature = "engine")]
 static ACTIVE_LOCK: std::sync::Mutex<Option<(Version, std::fs::File)>> = std::sync::Mutex::new(None);
 
@@ -568,7 +568,7 @@ pub(crate) fn remove_old(root: &Path, keep: Version) {
                 Err(e) => Err(e),
             };
             let Ok(main) = open(bin.clone()) else { continue };
-            let Ok(helper) = open(bin.with_file_name("opencode-browser-engine-helper")) else { continue };
+            let Ok(helper) = open(bin.with_file_name("openplan-browser-engine-helper")) else { continue };
             (main, helper)
         };
         if move_dir_to_trash(root, &dir, &name) {
@@ -612,14 +612,14 @@ pub(crate) fn sweep_partials(root: &Path) {
 
 #[cfg(feature = "engine")]
 pub fn try_socket_path() -> Result<PathBuf, &'static str> {
-    if let Some(custom) = dev_override("OPENCODE_BROWSER_SOCKET") {
+    if let Some(custom) = dev_override("OPENPLAN_BROWSER_SOCKET") {
         return custom_socket(Path::new(&custom));
     }
     #[cfg(target_os = "linux")]
     {
         resolve_linux_socket().map_err(|fault| match fault {
             Fault::Dirs(msg) => msg,
-            _ => "The browser IPC directory must be owned by you with mode 0700 and have secure parent directories (or set XDG_RUNTIME_DIR / XDG_CACHE_HOME; OPENCODE_BROWSER_SOCKET in debug builds).",
+            _ => "The browser IPC directory must be owned by you with mode 0700 and have secure parent directories (or set XDG_RUNTIME_DIR / XDG_CACHE_HOME; OPENPLAN_BROWSER_SOCKET in debug builds).",
         })
     }
     #[cfg(not(target_os = "linux"))]
@@ -635,7 +635,7 @@ pub fn try_socket_path() -> Result<PathBuf, &'static str> {
 pub(crate) fn socket_path_or_fault(override_path: Option<&Path>) -> Result<PathBuf, Fault> {
     #[cfg(target_os = "linux")]
     {
-        if let Some(path) = override_path.map(Path::to_path_buf).or_else(|| dev_override("OPENCODE_BROWSER_SOCKET").map(PathBuf::from)) {
+        if let Some(path) = override_path.map(Path::to_path_buf).or_else(|| dev_override("OPENPLAN_BROWSER_SOCKET").map(PathBuf::from)) {
             return crate::socket_dir::validate(&path, user_id()).map_err(Fault::Launch);
         }
         resolve_linux_socket()
@@ -676,9 +676,9 @@ fn fit_socket(path: PathBuf) -> Result<PathBuf, &'static str> {
     let hash = hex_sha256_prefix(path.as_os_str().as_encoded_bytes(), 8);
     let tmp = std::env::temp_dir();
     #[cfg(target_os = "linux")]
-    let candidate = tmp.join(format!("opencode-browser-{}", user_id()));
+    let candidate = tmp.join(format!("openplan-browser-{}", user_id()));
     #[cfg(not(target_os = "linux"))]
-    let candidate = tmp.join("opencode-browser");
+    let candidate = tmp.join("openplan-browser");
     let dir = if candidate.as_os_str().len() + SHORT_SOCKET_LEAF <= SOCKET_PATH_MAX { candidate } else { short_socket_dir(&tmp) };
     #[cfg(target_os = "linux")]
     if !crate::socket_dir::is_symlink_free(&dir) { return Err(ERR); }
@@ -689,7 +689,7 @@ fn fit_socket(path: PathBuf) -> Result<PathBuf, &'static str> {
 }
 
 #[cfg(all(feature = "engine", target_os = "linux"))]
-fn short_socket_dir(_tmp: &Path) -> PathBuf { PathBuf::from(format!("/tmp/opencode-browser-{}", user_id())) }
+fn short_socket_dir(_tmp: &Path) -> PathBuf { PathBuf::from(format!("/tmp/openplan-browser-{}", user_id())) }
 
 /// macOS fallback when `TMPDIR` is too long: system per-user temp dir via `confstr`.
 #[cfg(all(feature = "engine", target_os = "macos"))]
@@ -700,7 +700,7 @@ fn short_socket_dir(tmp: &Path) -> PathBuf {
     // SAFETY: confstr writes at most `buf.len()` bytes (NUL included) and returns needed size (0 on failure).
     let n = unsafe { libc::confstr(libc::_CS_DARWIN_USER_TEMP_DIR, buf.as_mut_ptr().cast(), buf.len()) };
     let base = if n > 1 && n <= buf.len() { PathBuf::from(std::ffi::OsStr::from_bytes(&buf[..n - 1])) } else { tmp.to_path_buf() };
-    base.join("opencode-browser")
+    base.join("openplan-browser")
 }
 
 /// Windows fallback when `%TEMP%` is too long: 8.3 short path, or a private short directory.
@@ -713,7 +713,7 @@ fn short_socket_dir(tmp: &Path) -> PathBuf {
     // SAFETY: `wide` is NUL-terminated; `GetShortPathNameW` writes at most `buf.len()` UTF-16 units.
     let n = unsafe { windows::Win32::Storage::FileSystem::GetShortPathNameW(windows::core::PCWSTR(wide.as_ptr()), Some(&mut buf)) } as usize;
     let base = if n > 0 && n < buf.len() { PathBuf::from(std::ffi::OsString::from_wide(&buf[..n])) } else { tmp.to_path_buf() };
-    let short = base.join("opencode-browser");
+    let short = base.join("openplan-browser");
     if short.as_os_str().len() + SHORT_SOCKET_LEAF <= SOCKET_PATH_MAX {
         return short;
     }

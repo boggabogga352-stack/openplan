@@ -3,7 +3,7 @@
 //! its lines, and X does what Esc does; a click on a step's row opens it as in the app. R sets
 //! it up again. Opening is instant, so nothing plays on its own.
 
-use opencode_kit::model::{Message, Part};
+use openplan_kit::model::{Message, Part};
 use rune::{El, el, row};
 
 use crate::App;

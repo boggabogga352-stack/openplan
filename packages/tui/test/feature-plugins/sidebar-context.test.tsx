@@ -2,7 +2,7 @@
 import { expect, test } from "bun:test"
 import { RGBA } from "@opentui/core"
 import { testRender } from "@opentui/solid"
-import type { Context } from "@opencode/plugin/tui/context"
+import type { Context } from "@openplan/plugin/tui/context"
 import { SidebarContext } from "../../src/feature-plugins/sidebar/context"
 
 function context(options?: { cost?: number; tokens?: number }) {
@@ -90,7 +90,7 @@ test("sidebar shows cold start, warm cache hit %, and subagent spend breakdown",
               {
                 id: "m1",
                 type: "assistant",
-                model: { providerID: "opencode", id: "deepseek-v4.1-flash" },
+                model: { providerID: "openplan", id: "deepseek-v4.1-flash" },
                 tokens: {
                   input: opts.input,
                   output: 50,
@@ -105,7 +105,7 @@ test("sidebar shows cold start, warm cache hit %, and subagent spend breakdown",
           model: {
             list: () =>
               opts.supportsCache
-                ? [{ providerID: "opencode", id: "deepseek-v4.1-flash", limit: { context: 128_000 }, cost: [{ input: 0.12, output: 0.48, cache: { read: 0.0024, write: 0 } }] }]
+                ? [{ providerID: "openplan", id: "deepseek-v4.1-flash", limit: { context: 128_000 }, cost: [{ input: 0.12, output: 0.48, cache: { read: 0.0024, write: 0 } }] }]
                 : [],
           },
         },

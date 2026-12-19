@@ -1,6 +1,6 @@
 ---
 title: "Console sağlayıcıları"
-description: "Kendi model sağlayıcı hesaplarınızı bir OpenCode Console çalışma alanına bağlayın ve üyelerin hangi modelleri kullanabileceğini seçin."
+description: "Kendi model sağlayıcı hesaplarınızı bir OpenPlan Console çalışma alanına bağlayın ve üyelerin hangi modelleri kullanabileceğini seçin."
 ---
 
 Zaten ödeme yaptığınız sağlayıcı hesaplarını, örneğin Anthropic, OpenAI veya AWS Bedrock, bağlayın ve modellerini
@@ -9,7 +9,7 @@ böylece üyeler sağlayıcı anahtarını hiç görmeden modelleri kullanır. A
 [Providers API](/console/api/providers) üzerinden de açıktır.
 
 Sahipler ve yöneticiler sağlayıcıları **Providers** sekmesinden yönetir. Üyeler `/connect` çalıştırdıktan sonra etkin
-modelleri OpenCode'da alır.
+modelleri OpenPlan'da alır.
 
 ## Sağlayıcı bağlama
 
@@ -84,7 +84,7 @@ bir **Context** katmanı ekleyin.
 Katalogda olmayan bir modeli **Display name** ve **Model ID** ile eklemek için **Add Model** düğmesine tıklayın. Mevcut
 bir modelin ayarlarından başlamak için modelde **⋯ › Duplicate...** kullanın.
 
-## OpenCode modelleri
+## OpenPlan modelleri
 
 **Models** sekmesi, Console'un sunduğu ve çalışma alanı kredilerinden ödenen [modelleri](/console/models) yönetir. Bir
 sağlayıcı sayfası gibi çalışır:
@@ -95,7 +95,7 @@ sağlayıcı sayfası gibi çalışır:
 
 Yalnızca kendi sağlayıcılarınızı kullanmak için sağlayıcının tamamını **⋯ › Disable** ile devre dışı bırakın.
 
-## OpenCode'da kullanma
+## OpenPlan'da kullanma
 
 Üyeler `/connect` çalıştırır ve çalışma alanını seçer. Etkin her sağlayıcı, çalışma alanı adının ardından sağlayıcı adıyla
 görünür ve `/models` etkin modellerini listeler.
@@ -104,24 +104,24 @@ görünür ve `/models` etkin modellerini listeler.
 Acme Inc. / Anthropic
 ```
 
-OpenCode'u herkes için çalışma alanının sağlayıcılarıyla sınırlamak üzere **Settings › General** bölümünde
+OpenPlan'u herkes için çalışma alanının sağlayıcılarıyla sınırlamak üzere **Settings › General** bölümünde
 **Managed providers only** seçeneğini açın.
 
 ## Kimlik gönderme
 
 Bir sağlayıcı sizin çalıştırdığınız bir ağ geçidiyse sayfasında **Send identity** seçeneğini açın. Console ardından oraya
-gönderdiği her model isteğine bir `x-opencode-actor` başlığı ekler. Başlık isteğin arkasındaki üyeyi veya hizmet hesabını
+gönderdiği her model isteğine bir `x-openplan-actor` başlığı ekler. Başlık isteğin arkasındaki üyeyi veya hizmet hesabını
 adlandırır; böylece ağ geçidiniz istekleri gönderene göre günlüğe yazabilir veya kısıtlayabilir.
 
 ```text
-x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
+x-openplan-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
 ```
 
 - Bu ayar varsayılan olarak kapalıdır. Base URL'yi değiştirirseniz ayar kapanır.
 - Hâlâ satıcının kendi API'sinde olan bir sağlayıcı, örneğin `https://api.openai.com/v1`, ayarı göstermez; çünkü satıcı
   başlığı yok sayar.
-- Console, bir istemcinin gönderdiği her `x-opencode-*` başlığını kaldırır; böylece ağ geçidinizin aldığı tek
-  `x-opencode-actor`, Console'un imzaladığıdır.
+- Console, bir istemcinin gönderdiği her `x-openplan-*` başlığını kaldırır; böylece ağ geçidinizin aldığı tek
+  `x-openplan-actor`, Console'un imzaladığıdır.
 - **Test connection** ve model listeleme, `GET <base URL>/models` çağrısını yalnızca kimlik bilgisiyle yapar; bu nedenle o
   rotada başlığı zorunlu kılmayın.
 
@@ -132,8 +132,8 @@ Başlık, Console'un her istek için imzaladığı bir JWT'dir.
 | Alan         | Değer                                            |
 | ------------ | ------------------------------------------------ |
 | `alg`        | `ES256`                                          |
-| `typ`        | `opencode-actor+jwt`                             |
-| `iss`        | `https://opencode.ai/inference`                  |
+| `typ`        | `openplan-actor+jwt`                             |
+| `iss`        | `https://openplan.ai/inference`                  |
 | `aud`        | Sağlayıcının, sondaki eğik çizgiler çıkarılmış base URL'si |
 | `iat`, `exp` | `exp`, `iat` değerinden 120 saniye sonradır      |
 
@@ -144,13 +144,13 @@ Başlık, Console'un her istek için imzaladığı bir JWT'dir.
 | `user_id`, `email`   | İsteği bir üye gönderdiğinde o üye                                     |
 | `service_account_id` | İsteği bir hizmet hesabı gönderdiğinde o hizmet hesabı (agent'lar dahil) |
 | `session_id`         | İstemci bir tane gönderdiyse istemcinin oturum kimliği                 |
-| `request_id`         | İstemcinin `x-opencode-log-id` yanıt başlığında geri aldığı kimlik    |
+| `request_id`         | İstemcinin `x-openplan-log-id` yanıt başlığında geri aldığı kimlik    |
 
 Bir üyenin isteği şuna benzer bir yük taşır:
 
 ```json
 {
-  "iss": "https://opencode.ai/inference",
+  "iss": "https://openplan.ai/inference",
   "aud": "https://llm.example.com/v1",
   "sub": "user_...",
   "workspace_id": "org_...",
@@ -165,23 +165,23 @@ Bir üyenin isteği şuna benzer bir yük taşır:
 
 ### Token'ı doğrulama
 
-Console ortak anahtarlarını `https://opencode.ai/inference/.well-known/jwks.json` adresinde yayımlar ve
+Console ortak anahtarlarını `https://openplan.ai/inference/.well-known/jwks.json` adresinde yayımlar ve
 `Cache-Control: public, max-age=300` ile sunar. İmzayı, issuer'ı, audience'ı, türü ve yaşı, ardından çalışma alanını
 denetleyin. Bu örnek [jose](https://github.com/panva/jose) kullanır.
 
 ```ts
 import { createRemoteJWKSet, jwtVerify } from "jose"
 
-const keys = createRemoteJWKSet(new URL("https://opencode.ai/inference/.well-known/jwks.json"))
+const keys = createRemoteJWKSet(new URL("https://openplan.ai/inference/.well-known/jwks.json"))
 
 export async function sender(request: Request) {
-  const token = request.headers.get("x-opencode-actor")
-  if (!token) throw new Error("Missing x-opencode-actor")
+  const token = request.headers.get("x-openplan-actor")
+  if (!token) throw new Error("Missing x-openplan-actor")
   const { payload } = await jwtVerify(token, keys, {
-    issuer: "https://opencode.ai/inference",
+    issuer: "https://openplan.ai/inference",
     audience: "https://llm.example.com/v1",
     algorithms: ["ES256"],
-    typ: "opencode-actor+jwt",
+    typ: "openplan-actor+jwt",
     maxTokenAge: "120s",
     clockTolerance: "5s",
   })
@@ -206,4 +206,4 @@ Anahtarı yenilemek için sağlayıcı sayfasındaki kimlik bilgisine tıklayın
 
 Token ücretlerini sağlayıcınız faturalandırır; Console bu kullanım için bakiyenizden kredi düşmez. Ancak Console, her isteği ve modelin fiyatlarına göre hesaplanan maliyetini kaydeder. Böylece bu maliyet kullanım raporlarına ve [bütçelere](/console/budgets) dahil edilir.
 
-Bir sağlayıcıyı OpenCode yerine kendi araçlarınızdan çağırmak için [Providers API](/console/api/providers) kullanın.
+Bir sağlayıcıyı OpenPlan yerine kendi araçlarınızdan çağırmak için [Providers API](/console/api/providers) kullanın.

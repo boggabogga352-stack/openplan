@@ -100,8 +100,8 @@ flowchart TD
   repo[Organization profile repo] --> build[Build]
   build --> worker[Isolated organization Worker]
   worker --> sessions[SessionDOs]
-  sessions --> opencode[OpenCode + native plugins]
-  opencode --> modal[Modal workspaces]
+  sessions --> openplan[OpenPlan + native plugins]
+  openplan --> modal[Modal workspaces]
 \`\`\``,
     syntaxStyle,
     renderBlock: createMermaidMarkdownRenderer(renderer),

@@ -1,11 +1,11 @@
 //! Settings › Worktrees' project filter menu in the toolbar.
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::{self, Item, Menu, MenuButton as _, PopupHost};
+use openplan_i18n::t;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::Pal;
+use openplan_ui::popup::{self, Item, Menu, MenuButton as _, PopupHost};
 use rune::{Align, El, Tx, icon, row, text};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::Filter;
 use super::list::with_worktrees;

@@ -1,5 +1,5 @@
-import type { BucketID } from "@opencode/schema/session-context-usage"
-import { isRecord } from "@opencode/util/record"
+import type { BucketID } from "@openplan/schema/session-context-usage"
+import { isRecord } from "@openplan/util/record"
 import type { SessionMessage } from "./message.js"
 
 export interface GlobalPaths {

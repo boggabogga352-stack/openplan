@@ -3,7 +3,7 @@
 //! Security boundary:
 //! - Both refuse extension surfaces (`engine::tab_is_extension_surface`), as `TypedCdpCall` does.
 //! - `UploadFiles` and `DropFiles` verify every path is a regular file strictly inside the
-//!   marker-guarded `<profile>/opencode-page-uploads/<tab_id>/` staging directory (`<= 8` files,
+//!   marker-guarded `<profile>/openplan-page-uploads/<tab_id>/` staging directory (`<= 8` files,
 //!   `<= 5 MiB` total, canonical symlink-free check) before invoking Chromium's `DOM.setFileInputFiles`
 //!   or `Input.dispatchDragEvent`.
 
@@ -19,8 +19,8 @@ use crate::handlers::CdpPending;
 use crate::output::Output;
 use crate::wire::EngineMsg;
 
-pub const UPLOADS_DIR: &str = "opencode-page-uploads";
-pub const UPLOADS_MARKER: &str = ".opencode-page-uploads";
+pub const UPLOADS_DIR: &str = "openplan-page-uploads";
+pub const UPLOADS_MARKER: &str = ".openplan-page-uploads";
 const MAX_UPLOAD_FILES: usize = 8;
 const MAX_UPLOAD_BYTES: u64 = 5 * 1024 * 1024;
 

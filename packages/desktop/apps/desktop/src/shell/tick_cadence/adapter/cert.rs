@@ -5,21 +5,21 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_feature_tick_cadence::browser::BrowserDormancy;
-use opencode_feature_tick_cadence::cert::{CadenceCertKey, HistoryKey, ScaleKey, wrap_waker};
-use opencode_feature_tick_cadence::host::WakerTarget;
-use opencode_feature_tick_cadence::inputs::str_hash;
-use opencode_feature_tick_cadence::rpc::{
+use openplan_feature_tick_cadence::browser::BrowserDormancy;
+use openplan_feature_tick_cadence::cert::{CadenceCertKey, HistoryKey, ScaleKey, wrap_waker};
+use openplan_feature_tick_cadence::host::WakerTarget;
+use openplan_feature_tick_cadence::inputs::str_hash;
+use openplan_feature_tick_cadence::rpc::{
     LINE_REVEAL_EARLY_WAKE_GUARD, LINE_REVEAL_MAX_ARMED_SPAN,
 };
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_tick_cadence::skip_flags::SKIP_BROWSER_RPC_QUIET;
-use opencode_feature_tick_cadence::skip_flags::{
+use openplan_feature_tick_cadence::skip_flags::SKIP_BROWSER_RPC_QUIET;
+use openplan_feature_tick_cadence::skip_flags::{
     SKIP_FILES_QUIET, SKIP_HOME_IDLE, SKIP_LAYOUT_QUIET, SKIP_LINE_REVEAL_QUIET,
     SKIP_PLUGINS_QUIET, SKIP_SWITCHER_IDLE, SKIP_TERMINAL_QUIET, SKIP_TIMELINE_QUIET,
 };
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kernel::{Slot, StateSlots};
+use openplan_kernel::{Slot, StateSlots};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::WindowHandle;
 use rune::{Tracked, Tx};
@@ -349,10 +349,10 @@ pub(super) fn capture_cert_key(
             conn_ver,
             outbound_ver,
             crate::updater::revision_untracked(s)
-                ^ opencode_kit::model::project_sandboxes_version().rotate_left(29),
+                ^ openplan_kit::model::project_sandboxes_version().rotate_left(29),
             crate::themes::generation()
                 ^ (crate::themes::active() as u64).rotate_left(17)
-                ^ (opencode_i18n::I18N.locale_untracked() as u64).rotate_left(33),
+                ^ (openplan_i18n::I18N.locale_untracked() as u64).rotate_left(33),
             crate::plugin_host::services::app_meta::host_window_closed_seq()
                 ^ crate::plugin_host::services::app_meta::workspace_removed_seq().rotate_left(19)
                 ^ sidecar_pub.rotate_left(41),

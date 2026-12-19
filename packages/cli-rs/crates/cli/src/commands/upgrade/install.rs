@@ -8,24 +8,24 @@ use std::path::{Component, Path, PathBuf};
 use std::time::Duration;
 
 use flate2::read::GzDecoder;
-use opencode_local::lock;
-use opencode_util::bundle::SERVER;
-use opencode_util::error;
-use opencode_util::{bail, busy};
+use openplan_local::lock;
+use openplan_util::bundle::SERVER;
+use openplan_util::error;
+use openplan_util::{bail, busy};
 use tar::EntryType;
 
 use super::INTERRUPTED;
 
-const CLIENT: &str = if cfg!(windows) { "opencode-native.exe" } else { "opencode-native" };
+const CLIENT: &str = if cfg!(windows) { "openplan-native.exe" } else { "openplan-native" };
 
 /// The server's version, which a release ships beside it.
-const SERVER_VERSION: &str = "opencode.version";
+const SERVER_VERSION: &str = "openplan.version";
 
 /// How a staging folder's name starts. Only an upgrade makes these, so [`sweep`] deletes any it finds.
-pub const STAGING: &str = ".opencode-upgrade-";
+pub const STAGING: &str = ".openplan-upgrade-";
 
 /// Where a swap moves the files it replaces, in a folder named like its staging folder.
-const OLD: &str = ".opencode-native-old";
+const OLD: &str = ".openplan-native-old";
 
 /// Written into a backup once its swap is done: only then may [`sweep`] delete it, never mid-swap, after a crash or
 /// after an undo that failed.
@@ -159,9 +159,9 @@ impl Fs for RealFs {
     }
 }
 
-/// Moves each entry of `unpacked` into `dir`, after the entry it replaces moves to a backup in `.opencode-native-old`.
+/// Moves each entry of `unpacked` into `dir`, after the entry it replaces moves to a backup in `.openplan-native-old`.
 /// Each move is a rename inside `dir`, so a running program keeps its file and none is written in place. A failed move
-/// undoes the ones before it; what cannot be put back stays in an `opencode-native-backup-…` folder in `dir`, or in
+/// undoes the ones before it; what cannot be put back stays in an `openplan-native-backup-…` folder in `dir`, or in
 /// the backup when that cannot move, and no sweep deletes either.
 pub fn replace(fs: &impl Fs, dir: &Path, staging: &Path, unpacked: &Path) -> error::Result<()> {
     let mut names = fs.list(unpacked)?;
@@ -176,7 +176,7 @@ pub fn replace(fs: &impl Fs, dir: &Path, staging: &Path, unpacked: &Path) -> err
         return Ok(());
     };
     if !failure.restored {
-        let kept = dir.join(id.to_string_lossy().replacen(STAGING, "opencode-native-backup-", 1));
+        let kept = dir.join(id.to_string_lossy().replacen(STAGING, "openplan-native-backup-", 1));
         if fs.rename(&backup, &kept).is_ok() {
             failure.kept = kept;
         }
@@ -234,7 +234,7 @@ impl fmt::Display for Failure {
 impl std::error::Error for Failure {}
 
 /// Refuses an install `upgrade` must not replace: one a package manager owns, or any folder but a release's, such as
-/// `~/.local/bin`, where the `opencode` the upgrade adds could hide another install.
+/// `~/.local/bin`, where the `openplan` the upgrade adds could hide another install.
 pub fn check_dir(executable: &Path, dir: &Path) -> error::Result<()> {
     let text = executable.to_string_lossy();
     if text.contains("/Cellar/") || text.contains("/nix/store/") {
@@ -243,8 +243,8 @@ pub fn check_dir(executable: &Path, dir: &Path) -> error::Result<()> {
     let server = fs::symlink_metadata(dir.join(SERVER)).is_ok_and(|meta| meta.is_file());
     if !server || !dir.join(SERVER_VERSION).is_file() {
         bail!(
-            "{} is not an opencode-native release folder, which has its own opencode and opencode.version beside \
-             opencode-native. Unpack a release into a folder of its own and link opencode-native from there",
+            "{} is not an openplan-native release folder, which has its own openplan and openplan.version beside \
+             openplan-native. Unpack a release into a folder of its own and link openplan-native from there",
             dir.display()
         );
     }
@@ -256,7 +256,7 @@ pub fn lock(locks: &Path) -> Result<lock::Lock, lock::Error> {
     lock::acquire(locks, "native-upgrade", &lock::Options { timeout: Duration::ZERO, ..Default::default() })
 }
 
-/// Deletes the staging folders in `dir`, which hold only downloads, and the backups in `.opencode-native-old` whose swap
+/// Deletes the staging folders in `dir`, which hold only downloads, and the backups in `.openplan-native-old` whose swap
 /// marked them done: all but programs that still run, and the marker until nothing else is left. Nothing else; only
 /// under [`lock`], so a running upgrade keeps its own.
 pub fn sweep(fs: &impl Fs, dir: &Path) {
@@ -301,10 +301,10 @@ mod simulation;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use opencode_util::hash::sha256_hex;
-    use opencode_util::temp::{TempDir, tempdir};
+    use openplan_util::hash::sha256_hex;
+    use openplan_util::temp::{TempDir, tempdir};
 
-    const NAME: &str = "opencode-native-1.2.3-test";
+    const NAME: &str = "openplan-native-1.2.3-test";
 
     type Entry = (String, &'static str, EntryType);
 
@@ -372,7 +372,7 @@ mod tests {
         let dir = tempdir().unwrap();
         let incomplete: Vec<Entry> = release().into_iter().filter(|entry| !entry.0.ends_with(SERVER_VERSION)).collect();
         let error = unpack_in(dir.path(), &incomplete, None, false).unwrap_err();
-        assert!(error.to_string().contains("has no opencode.version"), "{error}");
+        assert!(error.to_string().contains("has no openplan.version"), "{error}");
     }
 
     #[test]
@@ -406,7 +406,7 @@ mod tests {
         let dir = tempdir().unwrap();
         let old = [(CLIENT, "1"), (SERVER, "1"), (SERVER_VERSION, "1"), ("licenses/a.txt", "1"), ("notes.txt", "mine")];
         write(dir.path(), &old);
-        let unmarked = dir.path().join(OLD).join(".opencode-upgrade-unmarked");
+        let unmarked = dir.path().join(OLD).join(".openplan-upgrade-unmarked");
         write(&unmarked, &[(SERVER, "a crashed upgrade's")]);
         let staging = TempDir::with_prefix(dir.path(), STAGING).unwrap();
         let new =
@@ -425,19 +425,19 @@ mod tests {
     fn only_a_release_folder_is_replaced() {
         let dir = tempdir().unwrap();
         let client = dir.path().join(CLIENT);
-        let refused = |dir: &Path| check_dir(&client, dir).unwrap_err().to_string().contains("not an opencode-native");
-        assert!(refused(dir.path()), "a lone opencode-native, as in ~/.local/bin");
+        let refused = |dir: &Path| check_dir(&client, dir).unwrap_err().to_string().contains("not an openplan-native");
+        assert!(refused(dir.path()), "a lone openplan-native, as in ~/.local/bin");
         write(dir.path(), &[(SERVER, "a separate TypeScript install")]);
-        assert!(refused(dir.path()), "no opencode.version");
+        assert!(refused(dir.path()), "no openplan.version");
         write(dir.path(), &[(SERVER_VERSION, "1.0.0")]);
         check_dir(&client, dir.path()).unwrap();
         #[cfg(unix)]
         {
             fs::remove_file(dir.path().join(SERVER)).unwrap();
-            std::os::unix::fs::symlink("/usr/bin/opencode", dir.path().join(SERVER)).unwrap();
+            std::os::unix::fs::symlink("/usr/bin/openplan", dir.path().join(SERVER)).unwrap();
             assert!(refused(dir.path()), "a link to another install");
         }
-        for owned in ["/opt/homebrew/Cellar/opencode-native/1.0/bin", "/nix/store/abc-opencode-native/bin"] {
+        for owned in ["/opt/homebrew/Cellar/openplan-native/1.0/bin", "/nix/store/abc-openplan-native/bin"] {
             assert!(check_dir(&Path::new(owned).join(CLIENT), dir.path()).unwrap_err().to_string().contains("package"));
         }
     }

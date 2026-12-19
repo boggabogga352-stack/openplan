@@ -5,11 +5,11 @@
 //! compact UTF-8 JSON bytes and one monotonic `content_id`. Dead `Weak` entries are swept on every
 //! new insert so evicted or disconnected servers leak zero memory.
 //!
-//! Storing compact UTF-8 bytes (compressed via `opencode-kit`'s shared `ColdStr` zstd/deflate
+//! Storing compact UTF-8 bytes (compressed via `openplan-kit`'s shared `ColdStr` zstd/deflate
 //! contexts when `>= 512 B`) instead of live `serde_json::Value` (`preserve_order` `IndexMap`)
 //! trees avoids keeping tens of thousands of pointer-heavy DOM allocations resident after parsing.
 //! `Providers`, `Models`, and `Agents` are additionally slimmed in fixed key order to the exact
-//! field subset read by `crates/opencode-pickers/src/parse_stream.rs`
+//! field subset read by `crates/openplan-pickers/src/parse_stream.rs`
 //! (`parse_providers_str`, `parse_models_stream`, `parse_agents_str`). `Config` keeps only `model`
 //! (for `parse_config_str`) and `plugin_options`/`pluginOptions`/`plugin`/`plugins` (with
 //! `preserve_order` key order intact for `app_meta::update_from_config_str`). `Integrations` is never projected onto `Pickers` (it is parsed
@@ -22,7 +22,7 @@ use std::hash::{Hash, Hasher};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, Weak};
 
-use opencode_kit::model::ReasoningText;
+use openplan_kit::model::ReasoningText;
 use rustc_hash::FxHashMap;
 use serde_json::{Number, Value};
 
@@ -46,7 +46,7 @@ fn next_content_id() -> u64 {
 struct InternedBytes {
     kind: u8,
     /// Compact UTF-8 slim JSON payload; payloads `>= 512 B` are `zstd -1` compressed on native
-    /// (`flate2` fast deflate on `wasm32`) using `opencode-kit`'s shared `ColdStr` TLS contexts
+    /// (`flate2` fast deflate on `wasm32`) using `openplan-kit`'s shared `ColdStr` TLS contexts
     /// (released on worker idle by `release_tls_zstd_contexts`).
     payload: ReasoningText,
     content_id: u64,
@@ -431,7 +431,7 @@ pub(crate) fn write_slim_provider_item(arr: &mut ArrWriter<'_>, id: &str, name: 
 }
 
 /// Keeps only `id`, `name`, and `integrationID` in fixed key order
-/// (mirrors `parse_providers_value` in `crates/opencode-pickers/src/parse_stream.rs`; `catalog::parse_providers`
+/// (mirrors `parse_providers_value` in `crates/openplan-pickers/src/parse_stream.rs`; `catalog::parse_providers`
 /// always reads the raw unslimmed `&Value` before storage).
 fn write_slim_providers(raw: &Value, out: &mut Vec<u8>) -> JsonResult {
     let items = raw.as_array().map_or(&[][..], Vec::as_slice);
@@ -468,7 +468,7 @@ pub(crate) fn write_slim_agent_item(arr: &mut ArrWriter<'_>, a: &RawAgent<'_>) -
 
 /// Drops subagents, hidden agents, system prompts, and tool schemas; keeps only `id` (or fallback
 /// `name`), `native`, and `model.{id,providerID,variant}` in fixed key order
-/// (mirrors `parse_agents_value` in `crates/opencode-pickers/src/parse_stream.rs`).
+/// (mirrors `parse_agents_value` in `crates/openplan-pickers/src/parse_stream.rs`).
 fn write_slim_agents(raw: &Value, out: &mut Vec<u8>) -> JsonResult {
     let items = raw.as_array().map_or(&[][..], Vec::as_slice);
     let mut arr = ArrWriter::start(out);

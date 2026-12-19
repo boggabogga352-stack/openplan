@@ -1,6 +1,6 @@
 import { Schema } from "effect"
-import { withStatics } from "@opencode/schema/schema"
-import { Tool } from "@opencode/schema/tool"
+import { withStatics } from "@openplan/schema/schema"
+import { Tool } from "@openplan/schema/tool"
 import { defaultToolResultValue } from "../utils/tool-result.js"
 import { CacheHint, JsonSchema } from "./options.js"
 

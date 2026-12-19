@@ -3,7 +3,7 @@
 //! above an active `Thinking` row, and after a click at `t = 0.50 s`, reasoning ends (`0.56 s`),
 //! prose starts (`0.59 s`), streams (`0.63 s`), and ends (`0.90 s`) on distinct frames.
 
-use opencode_kit::model::{Assistant, Message, OptTimestamp, Part, ReasoningText, ToolPayload, ToolStatus};
+use openplan_kit::model::{Assistant, Message, OptTimestamp, Part, ReasoningText, ToolPayload, ToolStatus};
 use serde_json::json;
 
 use crate::App;

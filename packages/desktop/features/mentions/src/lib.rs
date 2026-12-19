@@ -11,10 +11,10 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use opencode_kit::client::{Request, Server};
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
-use opencode_search::path_index::LivePaths;
+use openplan_kit::client::{Request, Server};
+use openplan_kit::model::SessionInfo;
+use openplan_kit::servers::ServerKey;
+use openplan_search::path_index::LivePaths;
 use rune::machine::{Attempt, Seq};
 use rune::{KeyEvent, PointerPress, TextEdit, Tx, Waker};
 use serde_json::Value;
@@ -107,7 +107,7 @@ fn exact_peer(a: &ServerKey, b: &ServerKey) -> bool { a == b }
 
 /// Object-safe host boundary for the `@` mentions popover, search polling, mention badges, and
 /// session chips.
-pub trait MentionsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait MentionsHost: openplan_kernel::AppEnv + openplan_kernel::AppFeedback {
     fn mentions(&self) -> &Mentions;
     fn mentions_mut(&mut self) -> &mut Mentions;
 
@@ -137,7 +137,7 @@ pub trait MentionsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
     /// Project ID associated with `dir`, if any.
     fn project_id_at(&self, _dir: &str) -> Option<String> { None }
     /// Display label for `session`'s project (defaults to directory basename).
-    fn project_label(&self, session: &SessionInfo) -> String { opencode_kit::path::basename(&session.directory).to_owned() }
+    fn project_label(&self, session: &SessionInfo) -> String { openplan_kit::path::basename(&session.directory).to_owned() }
     /// Whether `id` is currently open in a session tab.
     fn is_session_tab_open(&self, _id: &str) -> bool { false }
     /// Cache-invalidation stamp for loaded sessions, projects, and tabs.
@@ -148,10 +148,10 @@ pub trait MentionsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
     /// stamp-gated fast-hit caching and always queries both hooks.
     fn context_stamp(&self) -> (u64, u64, u64) { (0, 0, 0) }
     /// Side-region tab keys `(strip_keys, active_key)` for the routed session, used to surface
-    /// open `"file:"` tabs as recent mentions via `opencode_search::file_rank::file_tab_path`.
+    /// open `"file:"` tabs as recent mentions via `openplan_search::file_rank::file_tab_path`.
     fn side_tab_keys(&self) -> Option<(Vec<String>, Option<String>)> { None }
 
-    /// Live OpenCode server connection for `/api/agent`, `/api/skill`, `/api/reference`,
+    /// Live OpenPlan server connection for `/api/agent`, `/api/skill`, `/api/reference`,
     /// `/api/fs/find`, and `/api/session` searches.
     fn live_server(&self) -> Option<Server> { None }
     /// Sends a background read request (such as `Request::Lookup` or `Request::Info`).
@@ -169,7 +169,7 @@ pub trait MentionsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
     /// (or `None` when dismissed).
     fn open_context_menu(&mut self, _spec: ContextMenuSpec, _press: PointerPress, _tx: &mut Tx, _on_pick: ContextMenuPick) {}
     /// Whether picking a popover row should focus the composer.
-    fn auto_focus_composer(&self, tx: &Tx) -> bool { !opencode_ui::style::touch_controls() || tx.by_keys() }
+    fn auto_focus_composer(&self, tx: &Tx) -> bool { !openplan_ui::style::touch_controls() || tx.by_keys() }
 
     /// The open `@` context popover's query (`None` when closed).
     fn mention_query(&self) -> Option<&str>;
@@ -191,7 +191,7 @@ pub trait MentionsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
     fn open_mentions_popover(&mut self, _tx: &mut Tx) {}
     /// Dismisses the active suggestion popover in the host's suggestion machine.
     fn dismiss_suggestions(&mut self, _tx: &mut Tx) {}
-    /// Current prompt attachments available for `@` mentioning (`opencode#68157`).
+    /// Current prompt attachments available for `@` mentioning (`openplan#68157`).
     fn mention_attachments(&self) -> Vec<AttachedItem> { Vec::new() }
     /// Plugin-contributed `@` mention items for `query` (capped to 32 items by the host).
     fn plugin_mention_items(&self, _query: &str) -> Vec<Item> { Vec::new() }
@@ -533,7 +533,7 @@ pub(crate) fn cap_found(found: &mut Vec<SessionInfo>, max: usize, protect: &dyn 
 /// Display title for a session, falling back to the localized "Untitled session" label.
 pub fn title_of(s: &SessionInfo) -> String {
     if s.title.is_empty() {
-        opencode_i18n::t!("rune.session.untitled").into()
+        openplan_i18n::t!("rune.session.untitled").into()
     } else {
         s.title.to_string()
     }
@@ -579,18 +579,18 @@ pub(crate) fn nested_reference<'a>(query: &'a str, references: &'a [Reference]) 
 /// Resolves a path returned by `/api/fs/list` inside `reference.path` to `(absolute, label)`,
 /// retaining `alias/` in the display label and rejecting paths that escape `reference.path`.
 pub(crate) fn resolve_reference_path(reference: &Reference, raw: &str) -> Option<(String, String)> {
-    let windows = opencode_kit::path::windows(&reference.path);
+    let windows = openplan_kit::path::windows(&reference.path);
     let trimmed = if windows {
         raw.strip_prefix("./").or_else(|| raw.strip_prefix(".\\")).unwrap_or(raw)
     } else {
         raw.strip_prefix("./").unwrap_or(raw)
     };
     let is_abs = if windows {
-        opencode_kit::path::is_absolute(trimmed)
+        openplan_kit::path::is_absolute(trimmed)
     } else {
         trimmed.starts_with('/')
     };
-    // `wire.rs` encodes via `opencode_kit::path::encode_path`, which splits on `\`; omit POSIX
+    // `wire.rs` encodes via `openplan_kit::path::encode_path`, which splits on `\`; omit POSIX
     // roots and entries with literal backslashes rather than mis-targeting another path on send.
     if trimmed.is_empty()
         || trimmed == "."

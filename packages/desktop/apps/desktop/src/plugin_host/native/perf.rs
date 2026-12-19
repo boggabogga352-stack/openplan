@@ -10,7 +10,7 @@
 #[cfg(feature = "perf-monitor")]
 use std::rc::Rc;
 
-use opencode_plugin_spec::PerfChartKind as SpecChartKind;
+use openplan_plugin_spec::PerfChartKind as SpecChartKind;
 use rune::{El, el};
 #[cfg(feature = "perf-monitor")]
 use rune_perf_monitor::ui::{ChartOpts, PerfChartKind, StageMode, build_shape};

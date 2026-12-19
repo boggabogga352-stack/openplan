@@ -108,7 +108,7 @@ impl Spinner {
         self.threads = Some(Threads { frames, frame_thread, stop_input, input_thread });
     }
 
-    #[allow(dead_code, reason = "only opencode-prompt-demo uses it")]
+    #[allow(dead_code, reason = "only openplan-prompt-demo uses it")]
     /// Changes the message while it spins.
     pub fn message(&self, message: &str) {
         lock(&self.shared).message = trim_dots(message);

@@ -6,7 +6,7 @@
 use std::cell::OnceCell;
 use std::collections::HashSet;
 
-use opencode_kit::model::{Message, Part, SessionInfo, ToolPart, Transcript};
+use openplan_kit::model::{Message, Part, SessionInfo, ToolPart, Transcript};
 use rune::time::Instant;
 use rustc_hash::FxHashMap;
 

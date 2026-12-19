@@ -1,0 +1,19 @@
+[package]
+name = "openplan-runtime"
+version = "0.0.1"
+description = "Headless runtime primitives and explicit state machines for OpenPlan Rune hosts"
+edition = "2024"
+license.workspace = true
+publish = false
+
+[dependencies]
+http = "1"
+openplan-i18n = { path = "../openplan-i18n" }
+openplan-kit = { path = "../openplan-kit" }
+rune.workspace = true
+rustc-hash.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true
+
+[lints]
+workspace = true

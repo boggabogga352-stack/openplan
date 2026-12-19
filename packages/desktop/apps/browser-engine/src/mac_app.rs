@@ -12,7 +12,7 @@ use objc2_foundation::{NSInteger, NSPoint, NSProcessInfo};
 
 thread_local! {
     /// Nesting depth of active host IPC `send_*_event` calls on the main thread that permit
-    /// synthesizing a fresh `NSEvent` from `-[OpenCodeCefApplication currentEvent]`.
+    /// synthesizing a fresh `NSEvent` from `-[OpenPlanCefApplication currentEvent]`.
     static SYNTHESIZE_CURRENT_EVENT_DEPTH: Cell<u32> = const { Cell::new(0) };
 }
 
@@ -23,11 +23,11 @@ pub struct AppIvars {
 
 define_class!(
     #[unsafe(super(NSApplication))]
-    #[name = "OpenCodeCefApplication"]
+    #[name = "OpenPlanCefApplication"]
     #[ivars = AppIvars]
-    pub struct OpenCodeCefApplication;
+    pub struct OpenPlanCefApplication;
 
-    impl OpenCodeCefApplication {
+    impl OpenPlanCefApplication {
         #[unsafe(method(sendEvent:))]
         unsafe fn send_event(&self, event: &NSEvent) {
             let prev = self.ivars().handling_send_event.get();
@@ -51,24 +51,24 @@ define_class!(
         }
     }
 
-    unsafe impl CrAppControlProtocol for OpenCodeCefApplication {
+    unsafe impl CrAppControlProtocol for OpenPlanCefApplication {
         #[unsafe(method(setHandlingSendEvent:))]
         unsafe fn set_handling_send_event(&self, handling: Bool) {
             self.ivars().handling_send_event.set(handling);
         }
     }
 
-    unsafe impl CrAppProtocol for OpenCodeCefApplication {
+    unsafe impl CrAppProtocol for OpenPlanCefApplication {
         #[unsafe(method(isHandlingSendEvent))]
         unsafe fn is_handling_send_event(&self) -> Bool {
             self.ivars().handling_send_event.get()
         }
     }
 
-    unsafe impl CefAppProtocol for OpenCodeCefApplication {}
+    unsafe impl CefAppProtocol for OpenPlanCefApplication {}
 );
 
-impl OpenCodeCefApplication {
+impl OpenPlanCefApplication {
     extern_methods! {
         #[unsafe(method(sharedApplication))]
         pub fn shared_application() -> Retained<Self>;
@@ -82,7 +82,7 @@ fn mach_uptime_seconds() -> f64 {
     NSProcessInfo::processInfo().systemUptime()
 }
 
-/// Runs `f` on the main thread with synthetic `-[OpenCodeCefApplication currentEvent]` enabled
+/// Runs `f` on the main thread with synthetic `-[OpenPlanCefApplication currentEvent]` enabled
 /// (only while no genuine AppKit `sendEvent:` is in flight) inside an autorelease pool so any
 /// synthesized `NSEvent` drains immediately on return.
 ///
@@ -146,8 +146,8 @@ fn synthetic_current_event() -> *mut NSEvent {
 
 pub fn ensure_ns_application() {
     let mtm = MainThreadMarker::new().expect("CEF must initialize on the main thread");
-    let _ = OpenCodeCefApplication::shared_application();
-    assert!(NSApp(mtm).isKindOfClass(OpenCodeCefApplication::class()));
+    let _ = OpenPlanCefApplication::shared_application();
+    assert!(NSApp(mtm).isKindOfClass(OpenPlanCefApplication::class()));
 }
 
 #[link(name = "CoreFoundation", kind = "framework")]
@@ -209,14 +209,14 @@ pub struct KeyDecision {
 static COOKIE_KEY: std::sync::OnceLock<CookieKey> = std::sync::OnceLock::new();
 
 /// Decides this run's key once, in the browser process, before CEF starts (`Profile::open`). Only
-/// a Developer ID build without `OPENCODE_BROWSER_MOCK_KEYCHAIN=1` whose default keychain is
+/// a Developer ID build without `OPENPLAN_BROWSER_MOCK_KEYCHAIN=1` whose default keychain is
 /// unlocked, readable and writable uses the Keychain. A locked keychain would make Chromium show
 /// macOS's unlock dialog and hold every cookie until it is answered, and a missing one (or no
 /// login session) fails the read outright, so such a run uses the mock key; `Profile::open` then
 /// gives it a throwaway profile (READER-9 #378 should-fix 2).
 pub fn decide_cookie_key() -> KeyDecision {
-    let signed = is_developer_id_signed() || debug_override("OPENCODE_BROWSER_FAULT_SIGNED").is_some();
-    let mock = std::env::var_os("OPENCODE_BROWSER_MOCK_KEYCHAIN").as_deref() == Some(std::ffi::OsStr::new("1"));
+    let signed = is_developer_id_signed() || debug_override("OPENPLAN_BROWSER_FAULT_SIGNED").is_some();
+    let mock = std::env::var_os("OPENPLAN_BROWSER_MOCK_KEYCHAIN").as_deref() == Some(std::ffi::OsStr::new("1"));
     let key = if signed && !mock && keychain_ready() { CookieKey::Keychain } else { CookieKey::Mock };
     let _ = COOKIE_KEY.set(key);
     KeyDecision { key, signed }
@@ -228,8 +228,8 @@ pub fn cookie_key() -> CookieKey {
 }
 
 /// Debug builds only: lets a proof stand in for a Developer ID signature
-/// (`OPENCODE_BROWSER_FAULT_SIGNED=1`) or for the default keychain
-/// (`OPENCODE_BROWSER_FAULT_KEYCHAIN=<throwaway keychain path>`). Release builds never read them.
+/// (`OPENPLAN_BROWSER_FAULT_SIGNED=1`) or for the default keychain
+/// (`OPENPLAN_BROWSER_FAULT_KEYCHAIN=<throwaway keychain path>`). Release builds never read them.
 fn debug_override(name: &str) -> Option<std::ffi::OsString> {
     if cfg!(debug_assertions) { std::env::var_os(name).filter(|v| !v.is_empty()) } else { None }
 }
@@ -243,7 +243,7 @@ fn keychain_ready() -> bool {
     const READY: u32 = K_SEC_UNLOCK_STATE_STATUS | K_SEC_READ_PERM_STATUS | K_SEC_WRITE_PERM_STATUS;
     unsafe {
         let mut keychain: *const c_void = std::ptr::null();
-        let opened = match debug_override("OPENCODE_BROWSER_FAULT_KEYCHAIN")
+        let opened = match debug_override("OPENPLAN_BROWSER_FAULT_KEYCHAIN")
             .and_then(|p| std::ffi::CString::new(p.into_encoded_bytes()).ok())
         {
             Some(path) => SecKeychainOpen(path.as_ptr(), &mut keychain),
@@ -264,11 +264,11 @@ fn keychain_ready() -> bool {
 /// team `5NZ4Q7NXJ4` (the shape `apps/desktop/update-requirement.txt` pins for the app), on the
 /// engine's own bundle identifier (`scripts/package-release.sh`), so no other Anomaly binary
 /// passes for it.
-const DEVELOPER_ID_REQUIREMENT: &str = "anchor apple generic and identifier \"co.anomaly.opencode.browser-engine\" and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = \"5NZ4Q7NXJ4\"";
+const DEVELOPER_ID_REQUIREMENT: &str = "anchor apple generic and identifier \"co.anomaly.openplan.browser-engine\" and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = \"5NZ4Q7NXJ4\"";
 
 /// Whether the running engine is a valid Developer ID build signed by Anomaly's team
 /// (`SecCodeCheckValidity` against [`DEVELOPER_ID_REQUIREMENT`]). Only such a build opens the real
-/// Keychain item `"OpenCode Browser Safe Storage"`, whose access list names that signature. Ad-hoc,
+/// Keychain item `"OpenPlan Browser Safe Storage"`, whose access list names that signature. Ad-hoc,
 /// "Apple Development", other-team or self-signed builds, and a signed build whose signature no
 /// longer validates, would make macOS ask the person for their password (`SecurityAgent`) or
 /// re-ACL the item, so they stay on `--use-mock-keychain` (READER-9 #378 should-fix 1).

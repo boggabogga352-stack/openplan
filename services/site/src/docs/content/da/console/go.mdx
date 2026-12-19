@@ -3,7 +3,7 @@ title: "Go"
 description: "Pålidelig adgang til åbne modeller til kodning med tre abonnementsmuligheder til én person eller et helt team."
 ---
 
-OpenCode Go giver dig pålidelig adgang til populære åbne modeller til kodning med tre planer:
+OpenPlan Go giver dig pålidelig adgang til populære åbne modeller til kodning med tre planer:
 
 | Plan         | Pris                 | Inkluderet forbrug                                                       |
 | ------------ | -------------------- | ------------------------------------------------------------------------ |
@@ -14,14 +14,14 @@ OpenCode Go giver dig pålidelig adgang til populære åbne modeller til kodning
 Go og Go Plus fås også i perioder på 3, 6 og 12 måneder til op til 10% lavere pris pr. måned. Se
 [Faktureringsperioder](#billing-cycles).
 
-Go fungerer som enhver anden udbyder i OpenCode. Det er **helt valgfrit**, og du behøver det ikke for at bruge OpenCode.
+Go fungerer som enhver anden udbyder i OpenPlan. Det er **helt valgfrit**, og du behøver det ikke for at bruge OpenPlan.
 
 Tjenesten er primært udviklet til internationale brugere og giver stabil global adgang.
 
 ## Sådan fungerer det
 
-1. Log ind på [OpenCode Console](https://opencode.ai/console), abonnér på Go, Go Plus eller Go Teams, og tilføj dine faktureringsoplysninger.
-2. Kør `/connect` i TUI'en, vælg **OpenCode**, og log ind med din OpenCode-konto.
+1. Log ind på [OpenPlan Console](https://openplan.ai/console), abonnér på Go, Go Plus eller Go Teams, og tilføj dine faktureringsoplysninger.
+2. Kør `/connect` i TUI'en, vælg **OpenPlan**, og log ind med din OpenPlan-konto.
 
    ```text
    /connect
@@ -42,7 +42,7 @@ Tjenesten er primært udviklet til internationale brugere og giver stabil global
   af Go Teams.
 </Callout>
 
-Se den [aktuelle modelliste](https://opencode.ai/console/go#models). Den kan ændre sig, efterhånden som vi tester og tilføjer nye.
+Se den [aktuelle modelliste](https://openplan.ai/console/go#models). Den kan ændre sig, efterhånden som vi tester og tilføjer nye.
 
 ### Aktivér modeller med begrænset adgang
 
@@ -90,7 +90,7 @@ end månedlig betaling:
 
 ## Hvor kan jeg bruge det?
 
-OpenCode Go er udviklet til [OpenCode](https://opencode.ai) og andre kodningsagenter,
+OpenPlan Go er udviklet til [OpenPlan](https://openplan.ai) og andre kodningsagenter,
 der producerer lignende typer anmodninger. Trafikken overvåges for misbrug, der
 forringer oplevelsen for andre brugere.
 
@@ -99,30 +99,30 @@ Din klient bør:
 1. Sende den type anmodninger, en kodningsagent typisk sender.
 2. Identificere sig med sin egen user agent, f.eks. `my-coding-agent/1.0`, i stedet
    for et generisk SDK- eller HTTP-biblioteksnavn.
-3. Sende et stabilt sessions-ID i `x-opencode-session` for hver samtale, så vi kan optimere routing og
+3. Sende et stabilt sessions-ID i `x-openplan-session` for hver samtale, så vi kan optimere routing og
    prompt-caching.
 
-[Beslutnings-](#decision-models) og [embedding-](#embedding-models)anmodninger kræver ikke `x-opencode-session`, så enhver
+[Beslutnings-](#decision-models) og [embedding-](#embedding-models)anmodninger kræver ikke `x-openplan-session`, så enhver
 klient, f.eks. et RAG-bibliotek, en hukommelsesudbyder eller et script, kan sende dem med din Go-nøgle.
 
 Se [Harnesses](/console/harnesses) for at opsætte Go i Claude Code, Codex, Hermes, OpenClaw, Pi og Raycast.
 
 ### Validerede klienter
 
-Ud over OpenCode er følgende klienter valideret til at fungere korrekt
-med OpenCode Go, selvom vi ikke garanterer, at de vil blive ved med at virke i fremtiden.
+Ud over OpenPlan er følgende klienter valideret til at fungere korrekt
+med OpenPlan Go, selvom vi ikke garanterer, at de vil blive ved med at virke i fremtiden.
 
 | Klient            | Sessionsunderstøttelse                                                                                                                                                                                                              |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Hermes**        | Opdater til **v0.21.6 eller nyere**, som sender headeren på primære og sekundære OpenCode-anmodninger ([PR #101864](https://github.com/NousResearch/hermes-agent/pull/101864)).                                                     |
+| **Hermes**        | Opdater til **v0.21.6 eller nyere**, som sender headeren på primære og sekundære OpenPlan-anmodninger ([PR #101864](https://github.com/NousResearch/hermes-agent/pull/101864)).                                                     |
 | **Claude Code**   | Go genkender klientens egen sessionsheader. Der er ikke brug for en wrapper til at tilføje en brugerdefineret header.                                                                                                               |
 | **Codex**         | Go genkender klientens egen sessionsheader. Nogle versioner og proxyopsætninger udelader den stadig. Bevar sessionsheaderen, når du videresender anmodninger.                                                                       |
-| **ZCode**         | Go genkender klientens egen sessionsheader. Vores [anmodning om `x-opencode-session`](https://github.com/zai-org/feedback/issues/492) er stadig åben, men det er ikke længere nødvendigt at sende netop den header.                 |
-| **Pi**            | Aktuelle builds sender sessionsoplysninger for OpenCode. Opdater ældre installationer.                                                                                                                                              |
+| **ZCode**         | Go genkender klientens egen sessionsheader. Vores [anmodning om `x-openplan-session`](https://github.com/zai-org/feedback/issues/492) er stadig åben, men det er ikke længere nødvendigt at sende netop den header.                 |
+| **Pi**            | Aktuelle builds sender sessionsoplysninger for OpenPlan. Opdater ældre installationer.                                                                                                                                              |
 | **jcode**         | Opdater til **v0.81.6 eller nyere**, som indeholder [rettelsen af sessionsheaderen](https://github.com/1jehuang/jcode/issues/1167).                                                                                                 |
-| **OpenClaw**      | Aktuelle builds sender `x-opencode-session` på Go-anmodninger. Login i browseren kræver **2026.11.7 eller nyere**.                                                                                                                  |
-| **Kilo Code CLI** | Builds med [PR #13752](https://github.com/Kilo-Org/kilocode/pull/13752) gendanner OpenCode-sessionsheadere. Rettelsen gælder CLI'en, ikke VS Code-udvidelsen. Se [issue #13723](https://github.com/Kilo-Org/kilocode/issues/13723). |
-| **MiMo Code**     | Opdater til **v0.1.16 eller nyere**. Fra den version sender klienten `x-opencode-session` med anmodninger til Go ([PR #2655](https://github.com/XiaomiMiMo/MiMo-Code/pull/2655)).                                                   |
+| **OpenClaw**      | Aktuelle builds sender `x-openplan-session` på Go-anmodninger. Login i browseren kræver **2026.11.7 eller nyere**.                                                                                                                  |
+| **Kilo Code CLI** | Builds med [PR #13752](https://github.com/Kilo-Org/kilocode/pull/13752) gendanner OpenPlan-sessionsheadere. Rettelsen gælder CLI'en, ikke VS Code-udvidelsen. Se [issue #13723](https://github.com/Kilo-Org/kilocode/issues/13723). |
+| **MiMo Code**     | Opdater til **v0.1.16 eller nyere**. Fra den version sender klienten `x-openplan-session` med anmodninger til Go ([PR #2655](https://github.com/XiaomiMiMo/MiMo-Code/pull/2655)).                                                   |
 
 ### Klienter med kendte problemer
 
@@ -146,9 +146,9 @@ De betalte modeller, du bruger på Go, deler én kvote. På Go Teams har hvert m
 Du bruger af den samme kvote, selvom du skifter model. Hvis du når en grænse, kan du bruge en gratis model eller slå
 [Extra Usage](#usage-beyond-limits) til for at betale med din Console-kredit, indtil du igen kan bruge af kvoten.
 
-Hver models [månedlige grænse](https://opencode.ai/console/go#limits) viser, hvor meget forbrug dit abonnement dækker, hvis du kun bruger den model i løbet af måneden. Et forbrug på f.eks. $1.50 på en model med en grænse på $15 bruger 10% af månedskvoten. Det samme gør et forbrug på $6 på en model med en grænse på $60. Svar fra Go angiver i [`opencode.allowance`](/console/api/inference#cost), hvor meget hver anmodning tæller med i kvoten.
+Hver models [månedlige grænse](https://openplan.ai/console/go#limits) viser, hvor meget forbrug dit abonnement dækker, hvis du kun bruger den model i løbet af måneden. Et forbrug på f.eks. $1.50 på en model med en grænse på $15 bruger 10% af månedskvoten. Det samme gør et forbrug på $6 på en model med en grænse på $60. Svar fra Go angiver i [`openplan.allowance`](/console/api/inference#cost), hvor meget hver anmodning tæller med i kvoten.
 
-[Tokenpriser](https://opencode.ai/console/go#pricing) er pr. 1 mio. tokens og er de samme for Go, Go Plus og Go Teams.
+[Tokenpriser](https://openplan.ai/console/go#pricing) er pr. 1 mio. tokens og er de samme for Go, Go Plus og Go Teams.
 
 [Beslutnings-](#decision-models) og [embedding-](#embedding-models)modeller afregnes til listepris uden Go-rabat:
 Den månedlige grænse svarer til det, du betaler, altså $10 med Go og $40 med Go Plus. Med Go Teams er grænsen $15, dvs. $5 højere end med Go, ligesom for alle andre modeller.
@@ -159,10 +159,10 @@ Den månedlige grænse svarer til det, du betaler, altså $10 med Go og $40 med 
 
 ### Anslået antal anmodninger
 
-Go-siden i Console [anslår anmodninger pr. 5 timer](https://opencode.ai/console/go#limits) for hver model ud fra
+Go-siden i Console [anslår anmodninger pr. 5 timer](https://openplan.ai/console/go#limits) for hver model ud fra
 typisk Go-forbrug. Det faktiske forbrug varierer.
 
-Du kan følge dit aktuelle forbrug i [Console](https://opencode.ai/console) eller via [endpointet for forbrug](#usage).
+Du kan følge dit aktuelle forbrug i [Console](https://openplan.ai/console) eller via [endpointet for forbrug](#usage).
 
 <Callout type="tip">Hvis du når forbrugsgrænsen, kan du fortsat bruge de gratis modeller.</Callout>
 
@@ -188,15 +188,15 @@ Du får stadig lidt mere for pengene, end hvis du betalte udbyderne direkte, men
 
 ## Endpoints
 
-Du kan også bruge Go-modellerne via API'et på `https://opencode.ai/inference/go`. Se hver models [ID, sti og AI SDK-pakke](https://opencode.ai/console/go#api). Listen viser det API, hver model selv understøtter, men alle tekstmodeller virker også via de andre API'er, fordi Console oversætter anmodningerne. Se [Base URL'er](/console/harnesses#base-urls) for den fulde oversigt.
+Du kan også bruge Go-modellerne via API'et på `https://openplan.ai/inference/go`. Se hver models [ID, sti og AI SDK-pakke](https://openplan.ai/console/go#api). Listen viser det API, hver model selv understøtter, men alle tekstmodeller virker også via de andre API'er, fordi Console oversætter anmodningerne. Se [Base URL'er](/console/harnesses#base-urls) for den fulde oversigt.
 
-Disse AI SDK-pakker er til applikationer, der kalder Go direkte. Hvis du vil bruge Go i OpenCode, skal du oprette forbindelse med `/connect` og angive
-[modellen](/models) i formatet `opencode-go/<model-id>`:
+Disse AI SDK-pakker er til applikationer, der kalder Go direkte. Hvis du vil bruge Go i OpenPlan, skal du oprette forbindelse med `/connect` og angive
+[modellen](/models) i formatet `openplan-go/<model-id>`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "model": "opencode-go/kimi-k3",
+  "$schema": "https://openplan.ai/config.json",
+  "model": "openplan-go/kimi-k3",
 }
 ```
 
@@ -205,7 +205,7 @@ Disse AI SDK-pakker er til applikationer, der kalder Go direkte. Hvis du vil bru
 Hent alle tilgængelige modeller og deres metadata fra modelendpointet:
 
 ```bash
-curl https://opencode.ai/inference/go/v1/models
+curl https://openplan.ai/inference/go/v1/models
 ```
 
 I dokumentationen til [API'et til modelliste](/console/api/models) kan du se alle felter i svaret, også de månedlige forbrugsgrænser for Go.
@@ -213,11 +213,11 @@ I dokumentationen til [API'et til modelliste](/console/api/models) kan du se all
 ### Beslutningsmodeller
 
 Beslutningsmodeller besvarer typede spørgsmål om en `state` i stedet for at generere tekst. Send den samme System One-anmodning
-som på [Console-modeller](/console/models#jev) til `https://opencode.ai/inference/go/systemone/v1/systemone` med din Go-nøgle:
+som på [Console-modeller](/console/models#jev) til `https://openplan.ai/inference/go/systemone/v1/systemone` med din Go-nøgle:
 
 ```bash
-curl https://opencode.ai/inference/go/systemone/v1/systemone \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/go/systemone/v1/systemone \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "jev-1.14",
@@ -239,7 +239,7 @@ curl https://opencode.ai/inference/go/systemone/v1/systemone \
 | GPT 6 Luna Decision (> 272K tokens) | gpt-6-luna-decision | $0.20  | Gratis | $0.02         | $0.25           |
 
 - Priser er pr. 1 mio. tokens.
-- Anmodninger i OpenAIs Decisions-format virker på `https://opencode.ai/inference/go/openai/v1/decisions`.
+- Anmodninger i OpenAIs Decisions-format virker på `https://openplan.ai/inference/go/openai/v1/decisions`.
 - Se [Jev](/console/models#jev) for spørgsmålstyper og
   [GPT 6 Luna Decision og Gemini Decision 1](/console/models#gpt-6-luna-decision-and-gemini-decision-1) for billeder,
   lyd, video og PDF'er i `state`.
@@ -247,11 +247,11 @@ curl https://opencode.ai/inference/go/systemone/v1/systemone \
 ### Embedding-modeller
 
 Embedding-modeller omdanner tekst til vektorer. Kald dem på OpenAIs Embeddings-API på
-`https://opencode.ai/inference/go/openai/v1/embeddings` med din Go-nøgle:
+`https://openplan.ai/inference/go/openai/v1/embeddings` med din Go-nøgle:
 
 ```bash
-curl https://opencode.ai/inference/go/openai/v1/embeddings \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/go/openai/v1/embeddings \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "text-embedding-3-small",
@@ -273,7 +273,7 @@ curl https://opencode.ai/inference/go/openai/v1/embeddings \
 Tjek, hvor stor en andel af dine [forbrugsgrænser](#usage-limits) du har nået, f.eks. for at vise forbruget i din egen klient:
 
 ```bash
-curl https://opencode.ai/inference/go/v1/usage \
+curl https://openplan.ai/inference/go/v1/usage \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -303,12 +303,12 @@ Anmodninger uden en gyldig nøgle returnerer HTTP `401`. Nøgler, som Go ikke d�
 hvorfor, f.eks. når arbejdsområdet ikke har et aktivt Go-abonnement.
 
 ```json
-{ "type": "error", "error": { "type": "EntitlementError", "message": "OpenCode Go subscription required." } }
+{ "type": "error", "error": { "type": "EntitlementError", "message": "OpenPlan Go subscription required." } }
 ```
 
 ## Privatliv
 
-Se, om hver model [træner på dine data](https://opencode.ai/console/go#privacy).
+Se, om hver model [træner på dine data](https://openplan.ai/console/go#privacy).
 
 | Model                      | Dataopbevaring |
 | -------------------------- | -------------- |
@@ -357,7 +357,7 @@ Se, om hver model [træner på dine data](https://opencode.ai/console/go#privacy
 
 Det kan dog være svært at få pålidelig adgang til dem med lav latenstid. Udbydere varierer i kvalitet og tilgængelighed.
 
-<Callout type="tip">Vi testede en udvalgt gruppe modeller og udbydere, der fungerer godt med OpenCode.</Callout>
+<Callout type="tip">Vi testede en udvalgt gruppe modeller og udbydere, der fungerer godt med OpenPlan.</Callout>
 
 For at løse problemet gjorde vi følgende:
 
@@ -370,9 +370,9 @@ Teams for at dække hele dit team.
 
 ## Mål
 
-Vi skabte OpenCode Go for at:
+Vi skabte OpenPlan Go for at:
 
 1. Gøre AI-kodning **tilgængelig** for flere med et billigt abonnement.
 2. Give **pålidelig** adgang til de bedste åbne kodningsmodeller.
 3. Udvælge modeller, der er **testet og benchmarket** til brug med kodningsagenter.
-4. Undgå **leverandørbinding** ved at lade dig bruge andre udbydere med OpenCode.
+4. Undgå **leverandørbinding** ved at lade dig bruge andre udbydere med OpenPlan.

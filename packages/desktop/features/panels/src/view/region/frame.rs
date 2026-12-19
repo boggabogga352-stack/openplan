@@ -3,7 +3,7 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_ui::palette::{Elevate as _, Pal};
+use openplan_ui::palette::{Elevate as _, Pal};
 use rune::{Anim, Curve, Easing, El, col, el};
 
 use super::super::{SIDE_SPRING, toggle_in_strip, toggle_in_strip_when_open};
@@ -154,9 +154,9 @@ pub(super) fn prepare_side_frame(
 pub(super) fn side_region_outer_base() -> El {
     el().key("side-region")
         .role("complementary")
-        .label_static(opencode_i18n::t!("rune.settings.timeline.row.fileLinks.sidePanel"))
+        .label_static(openplan_i18n::t!("rune.settings.timeline.row.fileLinks.sidePanel"))
         .h_full()
-        .motion(if opencode_ui::style::settled_software() {
+        .motion(if openplan_ui::style::settled_software() {
             rune::Spring::NONE
         } else {
             SIDE_SPRING
@@ -174,7 +174,7 @@ pub(super) fn side_card_base(p: &Pal, col_open: bool) -> El {
     card_frame(p)
         .key("side-panel")
         .role("region")
-        .label_static(opencode_i18n::t!("session.panel.reviewAndFiles"))
+        .label_static(openplan_i18n::t!("session.panel.reviewAndFiles"))
         // No ring, as `#review-panel` (`tabIndex={-1}`, `outline-none`, `side-region.tsx:105-109`).
         .focusable(col_open)
         .tab_index(-1)
@@ -408,8 +408,8 @@ pub(super) fn prepare_open_side_body<'a>(
     (
         (p.theme, p.generation, p.dark),
         (
-            opencode_i18n::locale().id(),
-            opencode_ui::keymap::overrides::version(),
+            openplan_i18n::locale().id(),
+            openplan_ui::keymap::overrides::version(),
             pose_scroll,
             rune_kit::syntax::web_ready_generation(),
             rune_kit::mermaid::web_ready_generation(),
@@ -428,7 +428,7 @@ pub(super) fn prepare_open_side_body<'a>(
         (host.panel_tabs_stamp(), pose_chrome, reg_stamp, host.panel_header_window_drag()),
         host.plugin_surfaces_version(),
         host.plugin_tooltip_version(),
-        (composer_dims_strip, opencode_ui::style::a11y_active()),
+        (composer_dims_strip, openplan_ui::style::a11y_active()),
     )
         .hash(&mut h);
     OpenSideBodyPrep {
@@ -496,8 +496,8 @@ pub(super) fn finish_side_region(
             .corners([CARD_RADIUS; 4])
             .fill(p.bg_deep)
             .opacity(if prep.col_open { 0.0 } else { 1.0 })
-            .opacity_motion(if opencode_ui::style::settled_software() {
-                opencode_ui::style::INSTANT
+            .opacity_motion(if openplan_ui::style::settled_software() {
+                openplan_ui::style::INSTANT
             } else if prep.col_open {
                 OPEN_FADE
             } else {

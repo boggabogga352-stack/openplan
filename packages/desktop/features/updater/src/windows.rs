@@ -10,7 +10,7 @@ pub const EXPECTED_PUBLISHER: &str = "Anomaly Innovations, Inc https://anoma.ly/
 pub use authenticode::ACCEPTED_PUBLISHERS;
 
 #[cfg(windows)]
-pub(crate) const POLICY_KEY: &str = r"SOFTWARE\Policies\Anomaly\OpenCode";
+pub(crate) const POLICY_KEY: &str = r"SOFTWARE\Policies\Anomaly\OpenPlan";
 
 #[cfg(windows)]
 pub(crate) struct WindowsBuildArgs<'a> {
@@ -57,7 +57,7 @@ pub(crate) fn supervisor_config(
     product: &win_install::Product,
 ) -> rune_update::windows::supervisor::SupervisorConfig {
     // `--apply-update` exits before `storage::start()`, so pass `store: None` instead of an
-    // unconfigured `OpenCodeUpdateStore`.
+    // unconfigured `OpenPlanUpdateStore`.
     let refresh_product = product.clone();
     rune_update::windows::supervisor::SupervisorConfig {
         companion_dll: Some(win_install::DLL.to_owned()),

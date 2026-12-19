@@ -49,7 +49,7 @@ permissions:
 
 env:
   CARGO_INCREMENTAL: "0"
-  OPENCODE_CHANNEL: ${{ inputs.channel }}
+  OPENPLAN_CHANNEL: ${{ inputs.channel }}
 
 jobs:
   build:
@@ -183,18 +183,18 @@ jobs:
           CEF_VERSION: ${{ inputs.cef_version }}
           BROWSER_VERSION: ${{ inputs.browser_version }}
           OFFICE_VERSION: ${{ inputs.office_version }}
-          OPENCODE_RUNE_MAX_GLIBC: "2.31"
+          OPENPLAN_RUNE_MAX_GLIBC: "2.31"
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           if [ "$BUILD_CEF" = true ]; then
             bash apps/browser-engine/scripts/package-linux.sh --arch "$ARCH" --component cef "$RUNNER_TEMP/cef"
-            cp "$RUNNER_TEMP/cef/OpenCode-Browser-CEF-$CEF_VERSION-linux-$ARCH.tar.zst" "$RUNNER_TEMP/out/"
+            cp "$RUNNER_TEMP/cef/OpenPlan-Browser-CEF-$CEF_VERSION-linux-$ARCH.tar.zst" "$RUNNER_TEMP/out/"
           fi
           if [ "$BUILD_BROWSER" = true ]; then
             bash apps/browser-engine/scripts/package-linux.sh --arch "$ARCH" --component wrapper "$RUNNER_TEMP/wrapper"
-            wrapper_arc="$RUNNER_TEMP/wrapper/OpenCode-Browser-Engine-Wrapper-$BROWSER_VERSION-linux-$ARCH.tar.zst"
+            wrapper_arc="$RUNNER_TEMP/wrapper/OpenPlan-Browser-Engine-Wrapper-$BROWSER_VERSION-linux-$ARCH.tar.zst"
             cp "$wrapper_arc" "$RUNNER_TEMP/out/"
-            cef_arc="$RUNNER_TEMP/out/OpenCode-Browser-CEF-$CEF_VERSION-linux-$ARCH.tar.zst"
+            cef_arc="$RUNNER_TEMP/out/OpenPlan-Browser-CEF-$CEF_VERSION-linux-$ARCH.tar.zst"
             if [ "$BUILD_CEF" != true ]; then
               cef_arc="$RUNNER_TEMP/live-cef.tar.zst"
               bash ../../.github/release/engine-feed.sh --resolve-cef "linux-$ARCH-cef" --cef-version "$CEF_VERSION" --download "$cef_arc" > /dev/null
@@ -202,13 +202,13 @@ jobs:
             bash apps/browser-engine/scripts/package-linux.sh --arch "$ARCH" --combine "$cef_arc" "$wrapper_arc" "$RUNNER_TEMP/out"
             if unshare -Ur true 2>/dev/null; then
               mkdir -p "$RUNNER_TEMP/probe"
-              tar --zstd -xf "$RUNNER_TEMP/out/OpenCode-Browser-Engine-$BROWSER_VERSION-linux-$ARCH.tar.zst" -C "$RUNNER_TEMP/probe"
-              bash ../../.github/release/verify-engine-runtime.sh linux-bin "$RUNNER_TEMP/probe/OpenCode Browser Engine/opencode-browser-engine"
+              tar --zstd -xf "$RUNNER_TEMP/out/OpenPlan-Browser-Engine-$BROWSER_VERSION-linux-$ARCH.tar.zst" -C "$RUNNER_TEMP/probe"
+              bash ../../.github/release/verify-engine-runtime.sh linux-bin "$RUNNER_TEMP/probe/OpenPlan Browser Engine/openplan-browser-engine"
             fi
           fi
           if [ "$BUILD_OFFICE" = true ]; then
             bash apps/office-engine/scripts/package-linux.sh --arch "$ARCH" "$RUNNER_TEMP/office"
-            cp "$RUNNER_TEMP/office/OpenCode-Office-Engine-$OFFICE_VERSION-linux-$ARCH.tar.zst" "$RUNNER_TEMP/out/"
+            cp "$RUNNER_TEMP/office/OpenPlan-Office-Engine-$OFFICE_VERSION-linux-$ARCH.tar.zst" "$RUNNER_TEMP/out/"
           fi
 
       - name: Build unsigned macOS engines

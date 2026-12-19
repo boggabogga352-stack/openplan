@@ -1,20 +1,20 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import { expect } from "bun:test"
-import { OpenCode } from "@opencode/client"
-import { Agent } from "@opencode/core/agent"
-import { Environment } from "@opencode/core/environment/index"
-import { Generate } from "@opencode/core/generate"
-import { Job } from "@opencode/core/job"
-import { Location } from "@opencode/core/location"
-import { Model } from "@opencode/core/model"
-import { Provider } from "@opencode/core/provider"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Tool } from "@opencode/core/tool"
-import { Session } from "@opencode/core/session"
-import { SessionMessage } from "@opencode/core/session/message"
-import { VideoGeneration } from "@opencode/core/video-generation"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { OpenPlan } from "@openplan/client"
+import { Agent } from "@openplan/core/agent"
+import { Environment } from "@openplan/core/environment/index"
+import { Generate } from "@openplan/core/generate"
+import { Job } from "@openplan/core/job"
+import { Location } from "@openplan/core/location"
+import { Model } from "@openplan/core/model"
+import { Provider } from "@openplan/core/provider"
+import { AbsolutePath } from "@openplan/core/schema"
+import { Tool } from "@openplan/core/tool"
+import { Session } from "@openplan/core/session"
+import { SessionMessage } from "@openplan/core/session/message"
+import { VideoGeneration } from "@openplan/core/video-generation"
+import { makeLocationNode } from "@openplan/util/effect/app-node"
 import { Context, Effect, Layer, Stream } from "effect"
 import { HttpServer } from "effect/http"
 import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
@@ -50,13 +50,13 @@ const generate = makeLocationNode({
 
 it.live("resumes a running video job in ServerProcess.start with the route services", () =>
   Effect.gen(function* () {
-    const root = (yield* tmpdirScoped("opencode-server-video-restart-")).path
+    const root = (yield* tmpdirScoped("openplan-server-video-restart-")).path
     const directory = path.join(root, "project")
     const output = path.join(root, "output")
     const file = path.join(output, "restored.mp4")
     yield* Effect.promise(() => Promise.all([fs.mkdir(directory, { recursive: true }), fs.mkdir(output)]))
 
-    const database = path.join(root, "opencode.db")
+    const database = path.join(root, "openplan.db")
     const options = {
       app: { version: "test" },
       database: { path: database },
@@ -70,8 +70,8 @@ it.live("resumes a running video job in ServerProcess.start with the route servi
         const { handler, context } = yield* ServerFetch.makeWithContext(options, {
           overrides: [Generate.node.replace(generate)],
         })
-        const client = OpenCode.make({
-          baseUrl: "http://opencode.local",
+        const client = OpenPlan.make({
+          baseUrl: "http://openplan.local",
           fetch: Object.assign(
             (input: string | URL | Request, init?: RequestInit) => handler(new Request(input, init)),
             { preconnect: fetch.preconnect },
@@ -126,9 +126,9 @@ it.live("resumes a running video job in ServerProcess.start with the route servi
       { ...options, hostname: "127.0.0.1", port: 0, password: "secret" },
       { onListen: () => Effect.succeed(Effect.void) },
     )
-    const api = OpenCode.make({
+    const api = OpenPlan.make({
       baseUrl: HttpServer.formatAddress(server.address),
-      headers: { authorization: `Basic ${btoa("opencode:secret")}` },
+      headers: { authorization: `Basic ${btoa("openplan:secret")}` },
     })
 
     const inbox = yield* eventually(

@@ -1,11 +1,11 @@
-//! Off-thread server jobs scheduled by `opencode-feature-projects` (`ProjectsJob`,
+//! Off-thread server jobs scheduled by `openplan-feature-projects` (`ProjectsJob`,
 //! `RemoteRequest`, `ProjectsReply`) and applied back on the UI thread via [`apply_reply`].
 
 use std::sync::Arc;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::{SessionInfo, parse_session};
-use opencode_kit::wire_error::WireError;
+use openplan_kit::client::Server;
+use openplan_kit::model::{SessionInfo, parse_session};
+use openplan_kit::wire_error::WireError;
 use rune::Tx;
 use rune::machine::Attempt;
 use serde_json::{Map, Value};
@@ -85,7 +85,7 @@ pub async fn execute_remote(srv: &Server, request: RemoteRequest) -> ProjectsRep
         RemoteRequest::Locate { attempt } => {
             // `bootstrapGlobal`: the home is inferred from the server's location or its project's.
             let (location, project_dir) = srv
-                .get_json_with("/api/location", opencode_kit::project::parse_location_dirs_bytes)
+                .get_json_with("/api/location", openplan_kit::project::parse_location_dirs_bytes)
                 .await
                 .ok()
                 .unwrap_or((None, None));

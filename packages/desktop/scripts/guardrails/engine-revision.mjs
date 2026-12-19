@@ -1,7 +1,7 @@
 // Guardrail: one ENGINE_REVISION names one engine source.
 //
 // The release workflow builds and publishes the browser engine only when the live index lacks
-// `<cef>-<ENGINE_REVISION>` (.github/release/opencode-rune-plan.sh), so a change to anything the engine
+// `<cef>-<ENGINE_REVISION>` (.github/release/openplan-rune-plan.sh), so a change to anything the engine
 // is built from, merged without a bump, would leave `dev` at a revision whose published bytes came from
 // other sources. This check compares the engine's inputs with scripts/guardrails/engine-inputs.txt:
 //   - inputs changed, ENGINE_REVISION unchanged  -> fail

@@ -1,6 +1,6 @@
 ---
 title: "Compaction"
-description: "Compaction fasst ältere Unterhaltungen zusammen, automatisch oder auf Anfrage, damit eine OpenCode-Session über das Kontextlimit des Modells hinaus weiterlaufen kann."
+description: "Compaction fasst ältere Unterhaltungen zusammen, automatisch oder auf Anfrage, damit eine OpenPlan-Session über das Kontextlimit des Modells hinaus weiterlaufen kann."
 ---
 
 Compaction schafft Platz in einer langen Session, indem sie ältere Unterhaltung durch eine
@@ -8,7 +8,7 @@ Zusammenfassung ersetzt, sodass die Session über das Kontextlimit des Modells h
 
 ## So funktioniert es
 
-Wenn sich eine Session dem Kontextlimit des Modells nähert, fasst OpenCode die
+Wenn sich eine Session dem Kontextlimit des Modells nähert, fasst OpenPlan die
 gesamte aktuelle Unterhaltung zusammen. Es behält außerdem die jüngste Unterhaltung, standardmäßig etwa
 15.000 Tokens, neben der Zusammenfassung, damit Details aus dem jüngsten Verlauf im Original verfügbar bleiben.
 
@@ -26,9 +26,9 @@ Zusammenfassung anhand der Unterhaltung seit diesem Checkpoint.
 
 Automatische Compaction ist standardmäßig aktiviert:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": true,
     "keep": { "tokens": 15000 },
@@ -44,7 +44,7 @@ oder fordere Compaction selbst an, bevor die automatische läuft.
 Fordere Compaction jederzeit an, auch für einen kurzen Verlauf:
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{}'
+openplan api post /api/session/ses_example/compact --data '{}'
 ```
 
 Der Befehl `api` entdeckt den Hintergrunddienst und authentifiziert sich bei ihm. Seine
@@ -62,16 +62,16 @@ Folge den `session.compaction.*`-Events, um zu erfahren, wann sie fertig ist. Si
 Anfrage wiederzuverwenden, gibt einen Konflikt zurück.
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
+openplan api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
 ```
 
 ## Einstellungen
 
-Füge `compaction` zu einer beliebigen [OpenCode-Konfigurationsdatei](/config) hinzu:
+Füge `compaction` zu einer beliebigen [OpenPlan-Konfigurationsdatei](/config) hinzu:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": false,
     "keep": { "tokens": 24000 },
@@ -82,7 +82,7 @@ Füge `compaction` zu einer beliebigen [OpenCode-Konfigurationsdatei](/config) h
 
 | Feld | Standard | Verhalten |
 | --- | ---: | --- |
-| `auto` | `true` | Kompaktiert automatisch nahe dem Kontextlimit. Lehnt ein Anbieter eine zu lange Anfrage ab, kompaktiert OpenCode und sendet sie einmal erneut. Manuelle Compaction funktioniert immer. |
+| `auto` | `true` | Kompaktiert automatisch nahe dem Kontextlimit. Lehnt ein Anbieter eine zu lange Anfrage ab, kompaktiert OpenPlan und sendet sie einmal erneut. Manuelle Compaction funktioniert immer. |
 | `background` | `true` | Schreibt die Zusammenfassung vorab, damit die automatische Compaction nicht darauf warten muss. Siehe [Hintergrund-Compaction](#background-compaction). |
 | `keep.tokens` | `15000` | Ungefähre jüngste Unterhaltung, die neben der Zusammenfassung behalten wird. Größere Werte bewahren mehr Details, lassen aber weniger Raum für neue Arbeit. |
 | `buffer` | `"15%"`, mindestens 16k | Anteil des Kontextfensters des Modells, der frei bleibt. Automatische Compaction startet, sobald die Unterhaltung den Rest erreicht. Größere Werte kompaktieren früher. |
@@ -107,13 +107,13 @@ Füge `compaction` zu einer beliebigen [OpenCode-Konfigurationsdatei](/config) h
 
 Die Größe des Fensters entspricht dem Eingabelimit des Modells (`limit.input`), höchstens aber seinem Kontextlimit
 (`limit.context`). Ist nur eines der beiden Limits gesetzt, gilt dieses. Ist keines von beiden gesetzt, gibt es keine
-automatische Compaction. Lehnt der Anbieter eine Anfrage als zu lang ab, kompaktiert OpenCode einmal.
+automatische Compaction. Lehnt der Anbieter eine Anfrage als zu lang ab, kompaktiert OpenPlan einmal.
 
 Jeder Grenzwert in der Konfiguration überschreibt nur das jeweilige Feld. Sind im Katalog beide Limits gesetzt und
 erhöhst du nur `limit.context`, bleibt das Eingabelimit aus dem Katalog für das Fenster maßgeblich. Setze deshalb auch
 `limit.input`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -129,23 +129,23 @@ erhöhst du nur `limit.context`, bleibt das Eingabelimit aus dem Katalog für da
 
 ## Modell
 
-Standardmäßig schreibt OpenCode die Zusammenfassung selbst mit dem Modell der Session. Setze
+Standardmäßig schreibt OpenPlan die Zusammenfassung selbst mit dem Modell der Session. Setze
 `agents.compaction.model`, um ein anderes Modell für Zusammenfassungen zu nutzen:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "compaction": { "model": "anthropic/claude-sonnet-5-5" },
   },
 }
 ```
 
-Wenn dieses Modell nicht aufgelöst werden kann, fällt OpenCode auf das Modell der Session zurück.
+Wenn dieses Modell nicht aufgelöst werden kann, fällt OpenPlan auf das Modell der Session zurück.
 
 ## Hintergrund-Compaction
 
-OpenCode schreibt die Zusammenfassung vorab, während die Session weiterläuft, und tauscht sie ein, wenn die Compaction
+OpenPlan schreibt die Zusammenfassung vorab, während die Session weiterläuft, und tauscht sie ein, wenn die Compaction
 fällig ist. Die automatische Compaction pausiert die Session dann nicht, um eine zu schreiben:
 
 ```text
@@ -161,15 +161,15 @@ letzten Compaction und der Schwelle.
 | --- | --- |
 | Kosten | Die Zusammenfassungsanfrage nutzt den Prompt-Cache wieder. Eine Zusammenfassung, die nie genutzt wird, etwa weil die Session vor der Schwelle endet, kostet trotzdem Tokens. |
 | Warten | Wird die Zusammenfassung noch geschrieben, wenn die Compaction fällig ist, wartet die Session auf ihr Ende. |
-| Neue Zusammenfassung | OpenCode fasst wie gewohnt zusammen, wenn der seit der vorbereiteten Zusammenfassung hinzugekommene Verlauf mehr als etwa 40 % des Schwellenwerts ausmacht oder sich der Anfang des Verlaufs geändert hat. |
+| Neue Zusammenfassung | OpenPlan fasst wie gewohnt zusammen, wenn der seit der vorbereiteten Zusammenfassung hinzugekommene Verlauf mehr als etwa 40 % des Schwellenwerts ausmacht oder sich der Anfang des Verlaufs geändert hat. |
 | Übersprungen | Wird für native Compaction nicht genutzt. Direkt nach einem Modellwechsel oder nach einer Pause länger als die Prompt-Cache-Lebensdauer beginnt sie stattdessen mit der nächsten Antwort. |
 | Speicherung | Vorbereitete Zusammenfassungen liegen im Arbeitsspeicher und gehen bei einem Neustart verloren. |
 
 Deaktiviere es, um die Zusammenfassung erst zu schreiben, wenn die Compaction fällig ist:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "background": false,
   },
@@ -181,9 +181,9 @@ Deaktiviere es, um die Zusammenfassung erst zu schreiben, wenn die Compaction f�
 Manche Anbieter können die Unterhaltung stattdessen auf ihrer Seite kompaktieren. Aktiviere es pro
 Anbieter oder Modell mit `settings.compaction`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "compaction": { "type": "native" } },
@@ -196,9 +196,9 @@ Anbieter oder Modell mit `settings.compaction`:
 ```
 
 Eine Modelleinstellung überschreibt die Anbietereinstellung. `native` nutzt die Compaction des
-Anbieters; `summary` nutzt die von OpenCode.
+Anbieters; `summary` nutzt die von OpenPlan.
 
-Bei nativer Compaction sendet OpenCode die Unterhaltung an den Compaction-Endpunkt des
+Bei nativer Compaction sendet OpenPlan die Unterhaltung an den Compaction-Endpunkt des
 Anbieters. Der Anbieter gibt ein undurchsichtiges, verschlüsseltes Element zurück, das
 die ältere Unterhaltung ersetzt. Deine aktuellen Nachrichten und Anhänge bis
 `keep.tokens` bleiben daneben erhalten:
@@ -213,7 +213,7 @@ after    [ encrypted checkpoint + recent user messages ]
 | Unterstützung | OpenAI Responses-Modelle. Die Unterstützung hängt von Deployment und Modell ab. |
 | Schwelle | Dieselben `auto`- und `buffer`-Einstellungen wie bei der Zusammenfassungs-Compaction. Manuelle Anfragen funktionieren ebenfalls. |
 | Portabilität | Ein verschlüsselter Checkpoint funktioniert nur mit demselben Anbieter und Modell. Wenn du das Modell wechselst, läuft die Session stattdessen ab der ursprünglichen Unterhaltung weiter. |
-| Zu lang | Lehnt der Anbieter eine Compaction als zu lang ab, versucht OpenCode sie mit einer kleineren Anfrage erneut. Es wechselt nicht auf eine Zusammenfassung. |
+| Zu lang | Lehnt der Anbieter eine Compaction als zu lang ab, versucht OpenPlan sie mit einer kleineren Anfrage erneut. Es wechselt nicht auf eine Zusammenfassung. |
 
 ## Zusammenfassungen
 
@@ -242,8 +242,8 @@ Basis der Session; siehe [Anweisungen](/instructions).
 | --- | --- |
 | Modell | Zusammenfassungs-Compaction beachtet `agents.compaction.model`; andernfalls nutzt sie das Modell der Session. Native Compaction nutzt immer das Modell der Session. |
 | Verlauf | Compaction braucht ältere Unterhaltung zum Ersetzen. Sie kann keinen Raum schaffen, wenn eine Anfrage überwiegend aus festen Anweisungen und Tool-Schemas besteht. |
-| Größe | Ist die zu kompaktierende Unterhaltung selbst zu lang, sendet OpenCode eine gekürzte Textversion und lässt möglicherweise die ältesten Austausche weg. |
-| Wiederholung | Wird eine Anfrage als zu lang abgelehnt, kompaktiert OpenCode sie und sendet sie einmal erneut. Eine zweite Ablehnung wird als Fehler zurückgegeben. |
+| Größe | Ist die zu kompaktierende Unterhaltung selbst zu lang, sendet OpenPlan eine gekürzte Textversion und lässt möglicherweise die ältesten Austausche weg. |
+| Wiederholung | Wird eine Anfrage als zu lang abgelehnt, kompaktiert OpenPlan sie und sendet sie einmal erneut. Eine zweite Ablehnung wird als Fehler zurückgegeben. |
 | Speicherung | Frühere Nachrichten bleiben gespeichert, auch wenn sie nicht mehr an das Modell gesendet werden. |
 
 Compaction kann hier zum Beispiel nicht helfen:

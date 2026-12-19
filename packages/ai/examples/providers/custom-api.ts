@@ -1,4 +1,4 @@
-import { AI, Api, Provider, StreamEvent } from "@opencode/ai"
+import { AI, Api, Provider, StreamEvent } from "@openplan/ai"
 
 export async function main(fetch?: typeof globalThis.fetch) {
   const ai = AI.make({ fetch })

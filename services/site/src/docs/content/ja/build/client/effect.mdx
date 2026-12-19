@@ -1,12 +1,12 @@
 ---
 title: "Effect クライアント"
-description: "@opencode/client/effect で Effect から OpenCode HTTP API を呼び出します。型付きの Effect と Stream を返します。"
+description: "@openplan/client/effect で Effect から OpenPlan HTTP API を呼び出します。型付きの Effect と Stream を返します。"
 ---
 
-`@opencode/client/effect` は OpenCode HTTP API 用の Effect ネイティブのクライアントです。型付きの Effect と Stream を返し、レスポンスを OpenCode のスキーマ値にデコードします。
+`@openplan/client/effect` は OpenPlan HTTP API 用の Effect ネイティブのクライアントです。型付きの Effect と Stream を返し、レスポンスを OpenPlan のスキーマ値にデコードします。
 
 ```sh
-bun add @opencode/client effect@4.0.1
+bun add @openplan/client effect@4.0.1
 ```
 
 ## クライアントを作成する
@@ -14,12 +14,12 @@ bun add @opencode/client effect@4.0.1
 サーバーの URL でクライアントを作成し、API リソースごとにグループ化されたメソッドを呼び出します。
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/client/effect"
+import { AbsolutePath, Location, OpenPlan } from "@openplan/client/effect"
 import { Effect } from "effect"
 import { FetchHttpClient } from "effect/http"
 
 const program = Effect.gen(function* () {
-  const client = yield* OpenCode.make({ baseUrl: "http://localhost:4096" })
+  const client = yield* OpenPlan.make({ baseUrl: "http://localhost:4096" })
   const session = yield* client.session.create({
     location: Location.Ref.make({ directory: AbsolutePath.make("/workspace") }),
   })
@@ -42,11 +42,11 @@ const session = await Effect.runPromise(program.pipe(Effect.provide(FetchHttpCli
 import { HttpClient, HttpClientRequest } from "effect/http"
 
 const httpClient = yield* HttpClient.HttpClient
-const client = yield* OpenCode.make({ baseUrl: "https://opencode.example.com" }).pipe(
+const client = yield* OpenPlan.make({ baseUrl: "https://openplan.example.com" }).pipe(
   Effect.provideService(
     HttpClient.HttpClient,
     HttpClient.mapRequest(httpClient, (request) =>
-      HttpClientRequest.setHeaders(request, { authorization: `Bearer ${process.env.OPENCODE_TOKEN}` }),
+      HttpClientRequest.setHeaders(request, { authorization: `Bearer ${process.env.OPENPLAN_TOKEN}` }),
     ),
   ),
 )
@@ -64,7 +64,7 @@ import { Effect, Stream } from "effect"
 
 yield* client.event
   .subscribe()
-  .pipe(Stream.runForEach((event) => Effect.logInfo("OpenCode event", { type: event.type })))
+  .pipe(Stream.runForEach((event) => Effect.logInfo("OpenPlan event", { type: event.type })))
 ```
 
 ネイティブイベントと RPC イベントの Stream は、クライアントごとに 1 つの接続を共有します。Stream を作成しただけでは接続せず、読み取りを開始した時点で接続します。1 つの読み取りを止めても、他の読み取りは続きます。すべての読み取りが終わると、イベントソースが閉じます。ソースが EOF に達したり障害が発生したりすると、購読は終了します。自動で再試行したり、過去のイベントを再配信したりはしません。後からネイティブイベントを購読すると、新着イベントの前に現在の接続マーカーを受け取ります。
@@ -75,7 +75,7 @@ Promise クライアントとサーバープラグインと同じ共有コント
 
 {/* prettier-ignore */}
 ```ts
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
 const result = yield* acme.search({ query: "hello" }, { location: { directory: "/workspace" } })
@@ -95,7 +95,7 @@ RPC のイベントはコールバック形式の `on` リスナーではなく�
 
 ## ローカルのバックグラウンドサービス
 
-Node 専用の `@opencode/client/effect/service` エントリポイントは、ローカルのバックグラウンドサービスの検出、起動、認証、停止を Effect として行います。
+Node 専用の `@openplan/client/effect/service` エントリポイントは、ローカルのバックグラウンドサービスの検出、起動、認証、停止を Effect として行います。
 
 ```sh
 bun add @effect/platform-node@4.0.1
@@ -105,15 +105,15 @@ bun add @effect/platform-node@4.0.1
 
 ```ts
 import { NodeFileSystem } from "@effect/platform-node"
-import { OpenCode } from "@opencode/client/effect"
-import { Service } from "@opencode/client/effect/service"
+import { OpenPlan } from "@openplan/client/effect"
+import { Service } from "@openplan/client/effect/service"
 import { Effect } from "effect"
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http"
 
 const program = Effect.gen(function* () {
   const endpoint = yield* Service.ensure()
   const httpClient = yield* HttpClient.HttpClient
-  const client = yield* OpenCode.make({ baseUrl: endpoint.url }).pipe(
+  const client = yield* OpenPlan.make({ baseUrl: endpoint.url }).pipe(
     Effect.provideService(
       HttpClient.HttpClient,
       HttpClient.mapRequest(httpClient, (request) =>

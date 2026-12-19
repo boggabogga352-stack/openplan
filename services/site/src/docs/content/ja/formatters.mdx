@@ -1,40 +1,40 @@
 ---
 title: "フォーマッター"
-description: "OpenCode がファイルを編集した後に、Prettier、Biome、gofmt、Ruff などの組み込みフォーマッターや独自のコマンドでフォーマットします。"
+description: "OpenPlan がファイルを編集した後に、Prettier、Biome、gofmt、Ruff などの組み込みフォーマッターや独自のコマンドでフォーマットします。"
 ---
 
-OpenCode は、`write`、`edit`、`patch` ツールがファイルを変更した後にフォーマットできます。フォーマッターはデフォルトで無効なので、設定で有効にします。
+OpenPlan は、`write`、`edit`、`patch` ツールがファイルを変更した後にフォーマットできます。フォーマッターはデフォルトで無効なので、設定で有効にします。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
 
 ## 有効化
 
-`formatter` を `true` にすると、すべての組み込みフォーマッターが有効になります。OpenCode が実行するのは、実行ファイルが見つかり、プロジェクト固有の要件も満たしている場合だけです。
+`formatter` を `true` にすると、すべての組み込みフォーマッターが有効になります。OpenPlan が実行するのは、実行ファイルが見つかり、プロジェクト固有の要件も満たしている場合だけです。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
 
 オブジェクトを指定した場合も組み込みが有効になり、上書きやカスタムフォーマッターの追加ができます。空のオブジェクトは継承したフォーマッター設定を保持し、`true` は組み込みにリセットします。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {},
 }
 ```
 
 ## 組み込み
 
-OpenCode には次のフォーマッターの定義が含まれています。ほとんどは指定されたコマンドが利用可能である必要があり、追加の検出ルールがある定義は下記に記載しています。
+OpenPlan には次のフォーマッターの定義が含まれています。ほとんどは指定されたコマンドが利用可能である必要があり、追加の検出ルールがある定義は下記に記載しています。
 
 | フォーマッター | 拡張子 | 要件 |
 | --- | --- | --- |
@@ -65,9 +65,9 @@ OpenCode には次のフォーマッターの定義が含まれています。�
 | `cljfmt` | `.clj`, `.cljs`, `.cljc`, `.edn` | `cljfmt` コマンド |
 | `dfmt` | `.d` | `dfmt` コマンド |
 
-たとえば、組み込みフォーマッターを有効にすると、OpenCode はプロジェクトの依存関係にある Prettier を検出し、対象ファイルに対して実行します。
+たとえば、組み込みフォーマッターを有効にすると、OpenPlan はプロジェクトの依存関係にある Prettier を検出し、対象ファイルに対して実行します。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": true,
 }
@@ -77,9 +77,9 @@ OpenCode には次のフォーマッターの定義が含まれています。�
 
 名前付きのエントリを追加すると、組み込みを変更するか、カスタムフォーマッターを定義できます。カスタムフォーマッターを実行するには `command` と `extensions` の両方が必要です。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {
     "prettier": {
       "environment": {
@@ -104,7 +104,7 @@ OpenCode には次のフォーマッターの定義が含まれています。�
 
 すべてのフィールドは任意です。組み込みフォーマッターでは省略したフィールドの値を継承します。新規エントリでは、コマンドか拡張子のどちらか一方でも指定しないと実行できません。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {
@@ -116,9 +116,9 @@ OpenCode には次のフォーマッターの定義が含まれています。�
 
 ## コマンド
 
-`command` はシェルコマンドの文字列ではなく、引数の配列です。OpenCode は `$FILE` をファイルの絶対パスに置き換え、アクティブなプロジェクトディレクトリからコマンドを実行します。
+`command` はシェルコマンドの文字列ではなく、引数の配列です。OpenPlan は `$FILE` をファイルの絶対パスに置き換え、アクティブなプロジェクトディレクトリからコマンドを実行します。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "custom": {
@@ -131,9 +131,9 @@ OpenCode には次のフォーマッターの定義が含まれています。�
 
 ## マッチング
 
-OpenCode はファイルの最後の拡張子を `extensions` と比較します。マッチングは大文字と小文字を区別し、`.part.md` のような複合的なエントリは `notes.part.md` に一致しません。最後の拡張子が `.md` だからです。
+OpenPlan はファイルの最後の拡張子を `extensions` と比較します。マッチングは大文字と小文字を区別し、`.part.md` のような複合的なエントリは `notes.part.md` に一致しません。最後の拡張子が `.md` だからです。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "markdown": {
@@ -144,9 +144,9 @@ OpenCode はファイルの最後の拡張子を `extensions` と比較します
 }
 ```
 
-複数のフォーマッターが一致する場合、OpenCode は登録順に試し、最初に成功したコマンドで停止します。組み込みは組み込みの順序を維持し、カスタムのエントリはオブジェクトの順序で続きます。1 つが失敗して終了した場合、OpenCode は失敗をログに記録し、次の一致を試します。
+複数のフォーマッターが一致する場合、OpenPlan は登録順に試し、最初に成功したコマンドで停止します。組み込みは組み込みの順序を維持し、カスタムのエントリはオブジェクトの順序で続きます。1 つが失敗して終了した場合、OpenPlan は失敗をログに記録し、次の一致を試します。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "preferred": {
@@ -165,16 +165,16 @@ OpenCode はファイルの最後の拡張子を `extensions` と比較します
 
 どの設定ファイルも `formatter` を設定していない場合、フォーマットは無効です。優先度の低いファイルが有効にしたフォーマットを無効にするには、`false` を設定します。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": false,
 }
 ```
 
 1 つの組み込みだけを無効にして他を有効なままにするには、その名前のエントリを無効としてマークします。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {

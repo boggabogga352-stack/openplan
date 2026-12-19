@@ -5,9 +5,9 @@
 #   package-linux.sh [--arch x64|arm64] --combine <cef.tar.zst> <wrapper.tar.zst> [<out-dir>]
 #
 # Components:
-#   combined (default): OpenCode-Browser-Engine-<cef>.<rev>-linux-<arch>.tar.zst (target linux-<arch>)
-#   cef:                OpenCode-Browser-CEF-<cef>-linux-<arch>.tar.zst (target linux-<arch>-cef; no Cargo build)
-#   wrapper:            OpenCode-Browser-Engine-Wrapper-<cef>.<rev>-linux-<arch>.tar.zst (target linux-<arch>-wrapper)
+#   combined (default): OpenPlan-Browser-Engine-<cef>.<rev>-linux-<arch>.tar.zst (target linux-<arch>)
+#   cef:                OpenPlan-Browser-CEF-<cef>-linux-<arch>.tar.zst (target linux-<arch>-cef; no Cargo build)
+#   wrapper:            OpenPlan-Browser-Engine-Wrapper-<cef>.<rev>-linux-<arch>.tar.zst (target linux-<arch>-wrapper)
 #
 # CEF is our own prebuilt minimal distribution (anomalyco/cef-builds) with the proprietary
 # codecs (H.264, AAC, HEVC) the official builds leave out, fetched once and checked against the
@@ -132,7 +132,7 @@ check_elf_glibc() {
   local max_glibc=$2
   local forbid_libstdcxx=${3:-1}
   command -v readelf >/dev/null 2>&1 || {
-    echo "package-linux: readelf not found (install binutils) while OPENCODE_RUNE_MAX_GLIBC=$max_glibc is set" >&2
+    echo "package-linux: readelf not found (install binutils) while OPENPLAN_RUNE_MAX_GLIBC=$max_glibc is set" >&2
     return 1
   }
   local elf_info
@@ -170,20 +170,20 @@ if [ -n "$combine_cef" ]; then
   [[ $cef_build =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $revision =~ ^[0-9]+$ ]]
   work=$(mktemp -d "$out/.linux.XXXXXXXX")
   trap 'rm -rf "$work"' EXIT
-  bundle='OpenCode Browser Engine'
+  bundle='OpenPlan Browser Engine'
   app="$work/$bundle"
   tar --zstd -xf "$combine_cef" -C "$work"
   tar --zstd -xf "$combine_wrapper" -C "$work"
-  [ -f "$app/libcef.so" ] && [ -x "$app/opencode-browser-engine" ] && [ -x "$app/opencode-browser-engine-helper" ] || {
+  [ -f "$app/libcef.so" ] && [ -x "$app/openplan-browser-engine" ] && [ -x "$app/openplan-browser-engine-helper" ] || {
     echo "package-linux: combined archive missing required binaries under $app" >&2
     exit 1
   }
-  if [ -n "${OPENCODE_RUNE_MAX_GLIBC:-}" ]; then
-    check_elf_glibc "$app/libcef.so" "$OPENCODE_RUNE_MAX_GLIBC" 0
-    check_elf_glibc "$app/opencode-browser-engine" "$OPENCODE_RUNE_MAX_GLIBC"
-    check_elf_glibc "$app/opencode-browser-engine-helper" "$OPENCODE_RUNE_MAX_GLIBC"
+  if [ -n "${OPENPLAN_RUNE_MAX_GLIBC:-}" ]; then
+    check_elf_glibc "$app/libcef.so" "$OPENPLAN_RUNE_MAX_GLIBC" 0
+    check_elf_glibc "$app/openplan-browser-engine" "$OPENPLAN_RUNE_MAX_GLIBC"
+    check_elf_glibc "$app/openplan-browser-engine-helper" "$OPENPLAN_RUNE_MAX_GLIBC"
   fi
-  name="OpenCode-Browser-Engine-$cef_build.$revision-$target_key.tar.zst"
+  name="OpenPlan-Browser-Engine-$cef_build.$revision-$target_key.tar.zst"
   tar --format=ustar --sort=name --mtime=@0 --owner=0 --group=0 -C "$work" -cf - "$bundle" | zstd -T2 -10 -o "$work/$name"
   mv "$work/$name" "$out/"
   printf '%s (%s bytes)\nsha256 %s\n' "$out/$name" "$(stat -c %s "$out/$name")" "$(sha256sum "$out/$name" | cut -d' ' -f1)"
@@ -249,7 +249,7 @@ cef="$cef_dir"
 if [ "$component" != "cef" ]; then
   cargo build --locked --release --bins
   bin=$(cargo metadata --no-deps --format-version 1 | jq -r .target_directory)/release
-  cef=$("$bin/opencode-browser-engine" --print-cef-dir)
+  cef=$("$bin/openplan-browser-engine" --print-cef-dir)
 fi
 
 version=$(sed -n 's/^#define CEF_VERSION "\([0-9.]*\)+.*"/\1/p' "$cef/include/cef_version.h")
@@ -258,15 +258,15 @@ revision=$(sed -n 's/^pub const ENGINE_REVISION: u32 = \([0-9]*\);/\1/p' ../../c
 
 work=$(mktemp -d "$out/.linux.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
-bundle='OpenCode Browser Engine'
+bundle='OpenPlan Browser Engine'
 app="$work/$bundle"
 mkdir -p "$app"
 
 if [ "$component" != "cef" ]; then
-  install -m755 "$bin/opencode-browser-engine" "$bin/opencode-browser-engine-helper" "$app/"
-  if [ -n "${OPENCODE_RUNE_MAX_GLIBC:-}" ]; then
-    check_elf_glibc "$app/opencode-browser-engine" "$OPENCODE_RUNE_MAX_GLIBC"
-    check_elf_glibc "$app/opencode-browser-engine-helper" "$OPENCODE_RUNE_MAX_GLIBC"
+  install -m755 "$bin/openplan-browser-engine" "$bin/openplan-browser-engine-helper" "$app/"
+  if [ -n "${OPENPLAN_RUNE_MAX_GLIBC:-}" ]; then
+    check_elf_glibc "$app/openplan-browser-engine" "$OPENPLAN_RUNE_MAX_GLIBC"
+    check_elf_glibc "$app/openplan-browser-engine-helper" "$OPENPLAN_RUNE_MAX_GLIBC"
   fi
 fi
 
@@ -274,8 +274,8 @@ if [ "$component" != "wrapper" ]; then
   mkdir -p "$app/locales"
   # The distribution carries debug symbols in libcef.so. Only its dynamic symbols ship.
   strip --strip-unneeded -o "$app/libcef.so" "$cef/libcef.so"
-  if [ -n "${OPENCODE_RUNE_MAX_GLIBC:-}" ]; then
-    check_elf_glibc "$app/libcef.so" "$OPENCODE_RUNE_MAX_GLIBC" 0
+  if [ -n "${OPENPLAN_RUNE_MAX_GLIBC:-}" ]; then
+    check_elf_glibc "$app/libcef.so" "$OPENPLAN_RUNE_MAX_GLIBC" 0
   fi
   install -m644 "$cef"/{chrome_100_percent.pak,chrome_200_percent.pak,icudtl.dat,resources.pak,v8_context_snapshot.bin,CREDITS.html} "$app/"
   install -m644 "$cef/libvulkan.so.1" "$app/"
@@ -285,7 +285,7 @@ if [ "$component" != "wrapper" ]; then
     archive=$(jq -er .name "$cef/archive.json")
     tar -xOjf "$(dirname "$cef")/$archive" "${archive%.tar.bz2}/LICENSE.txt" > "$app/LICENSE.txt"
   fi
-  for locale in $(jq -r '.locales[].id' ../../crates/opencode-i18n/locales/locales.json); do
+  for locale in $(jq -r '.locales[].id' ../../crates/openplan-i18n/locales/locales.json); do
     case $locale in en) locale=en-US;; zh) locale=zh-CN;; zht) locale=zh-TW;; no) locale=nb;; esac
     if [[ -f "$cef/locales/$locale.pak" ]]; then install -m644 "$cef/locales/$locale.pak" "$app/locales/"; fi
   done
@@ -293,21 +293,21 @@ fi
 
 case "$component" in
   combined)
-    name="OpenCode-Browser-Engine-$version.$revision-$target_key.tar.zst"
+    name="OpenPlan-Browser-Engine-$version.$revision-$target_key.tar.zst"
     index_name="index.json"
     artifact="browser-engine"
     index_version="$version-$revision"
     index_target="$target_key"
     ;;
   cef)
-    name="OpenCode-Browser-CEF-$version-$target_key.tar.zst"
+    name="OpenPlan-Browser-CEF-$version-$target_key.tar.zst"
     index_name="index.json"
     artifact="browser-engine"
     index_version="$version-$revision"
     index_target="$target_key-cef"
     ;;
   wrapper)
-    name="OpenCode-Browser-Engine-Wrapper-$version.$revision-$target_key.tar.zst"
+    name="OpenPlan-Browser-Engine-Wrapper-$version.$revision-$target_key.tar.zst"
     index_name="index.json"
     artifact="browser-engine"
     index_version="$version-$revision"

@@ -1,12 +1,12 @@
 ---
 title: "Temaer"
-description: "Opret brugerdefinerede OpenCode-terminaltemaer som JSON-filer med lyse og mørke tilstande, farvetoner, tilstandsfarver og tokens."
+description: "Opret brugerdefinerede OpenPlan-terminaltemaer som JSON-filer med lyse og mørke tilstande, farvetoner, tilstandsfarver og tokens."
 ---
 
 Vælg et tema i terminalbrugerfladen ved at trykke på `Ctrl+P`, vælge **Open settings** og åbne **Theme**. Du kan også
 angive det direkte i din globale CLI-konfiguration:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "tokyonight",
@@ -15,17 +15,17 @@ angive det direkte i din globale CLI-konfiguration:
 }
 ```
 
-Temaer hører til terminalklienten. Læg temavalget i `cli.json`, ikke i `opencode.json`. Se
+Temaer hører til terminalklienten. Læg temavalget i `cli.json`, ikke i `openplan.json`. Se
 [CLI-indstillinger](/cli/config) for konfigurationsplaceringen og andre terminalindstillinger.
 
 ## Tilstande
 
 Brug `system` til at følge terminalens udseende, eller lås temaet til én tilstand:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
-    "name": "opencode",
+    "name": "openplan",
     "mode": "dark"
   }
 }
@@ -37,13 +37,13 @@ Brug `system` til at følge terminalens udseende, eller lås temaet til én tils
 | `dark`   | Bruger altid det mørke tema.                  |
 | `light`  | Bruger altid det lyse tema.                   |
 
-Hvis et brugerdefineret tema kun har én tilstand, bruger OpenCode den, selv når du vælger den anden.
+Hvis et brugerdefineret tema kun har én tilstand, bruger OpenPlan den, selv når du vælger den anden.
 
 ## Indbyggede temaer
 
 Vælg et indbygget tema efter dets navn:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "catppuccin"
@@ -56,17 +56,17 @@ Tilgængelige temaer omfatter:
 - `aura`, `ayu`, `carbonfox`, `cobalt2`, `cursor`, `dracula`, `everforest`, `flexoki`
 - `catppuccin`, `catppuccin-frappe`, `catppuccin-macchiato`
 - `github`, `gruvbox`, `kanagawa`, `material`, `matrix`, `mercury`, `monokai`, `nightowl`, `nord`
-- `one-dark`, `opencode`, `opencode-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
+- `one-dark`, `openplan`, `openplan-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
 - `solarized`, `synthwave84`, `tokyonight`, `vercel`, `vesper`, `zenburn`
 
-Temaet `system` er tilgængeligt, når OpenCode kan læse din terminalpalette.
+Temaet `system` er tilgængeligt, når OpenPlan kan læse din terminalpalette.
 
 ## Filer
 
 Hvis du vil oprette et globalt tema med navnet `ocean`, skal du bruge temaværktøjet til at generere en komplet fil i den globale temamappe.
 Dens relevante struktur ser sådan ud:
 
-```json title="~/.config/opencode/themes/ocean.json (excerpt)"
+```json title="~/.config/openplan/themes/ocean.json (excerpt)"
 {
   "base": {
     "text": {
@@ -86,16 +86,16 @@ temanavnet.
 
 | Omfang  | Mappe                                   |
 | ------- | --------------------------------------- |
-| Global  | `~/.config/opencode/themes/`            |
-| Projekt | `.opencode/themes/` i projekttræet      |
+| Global  | `~/.config/openplan/themes/`            |
+| Projekt | `.openplan/themes/` i projekttræet      |
 
-OpenCode læser kun `.json`-filer. Et tema tættere på den aktuelle mappe erstatter et globalt tema eller et tema i en overordnet mappe med
+OpenPlan læser kun `.json`-filer. Et tema tættere på den aktuelle mappe erstatter et globalt tema eller et tema i en overordnet mappe med
 samme navn.
 
 ## Format
 
 Hvert V2-tema erklærer ét komplet `base`-tokentræ og mindst én `light`- eller `dark`-farvetonepalette.
-Tilstande arver kun fra filens base; de arver ikke fra det indbyggede OpenCode-tema eller fra hinanden. Brug
+Tilstande arver kun fra filens base; de arver ikke fra det indbyggede OpenPlan-tema eller fra hinanden. Brug
 temaværktøjet til at generere en komplet base, før du tilpasser den.
 
 Eksemplerne nedenfor viser kun de sektioner, der er relevante for hvert begreb; de er ikke komplette temafiler.

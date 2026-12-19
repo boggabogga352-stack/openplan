@@ -1,8 +1,8 @@
 import { NodeFileSystem } from "@effect/platform-node"
 import { Effect } from "effect"
 import { fileURLToPath } from "node:url"
-import { AI, ai } from "@opencode/ai/effect"
-import { assemblyai } from "@opencode/ai/providers"
+import { AI, ai } from "@openplan/ai/effect"
+import { assemblyai } from "@openplan/ai/providers"
 
 // #region transcription-jobs
 const model = assemblyai({ baseURL: "https://api.eu.assemblyai.com" }).transcription("universal-3-5-pro")

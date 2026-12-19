@@ -5,11 +5,11 @@ use std::collections::VecDeque;
 use std::fmt;
 use std::rc::Rc;
 
-use opencode_kit::json::lenient::{
+use openplan_kit::json::lenient::{
     KeyStr, StrictIgnored, StrictLenientF64, StrictLenientStr, StrictLenientU64, lenient_arms,
     strict_drain_map, strict_drain_seq,
 };
-use opencode_kit::model::{ToolPayload, ToolStatus};
+use openplan_kit::model::{ToolPayload, ToolStatus};
 use serde::de::{self, Deserialize, DeserializeSeed, Deserializer, MapAccess, SeqAccess, Visitor};
 
 use crate::media::parse::{MediaTag, inline_media_tag};
@@ -656,7 +656,7 @@ fn parse_prompt_preview(input: &serde_json::Value) -> Option<Box<str>> {
 
 fn parse_input(payload: &ToolPayload) -> ParsedInput {
     // `ToolPayload` exposes only `input(&self) -> Value` (no `raw_input(&self)`), delegating to
-    // `opencode_kit::json::from_str` already compiled in `opencode-kit` (preserving lone-surrogate
+    // `openplan_kit::json::from_str` already compiled in `openplan-kit` (preserving lone-surrogate
     // sanitization, duplicate-key last-wins, and invalid-JSON semantics without adding a
     // `serde_json::Value` `Deserialize` monomorphization in `session-view`).
     let input = payload.input();

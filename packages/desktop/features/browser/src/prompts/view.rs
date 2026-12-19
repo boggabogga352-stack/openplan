@@ -8,16 +8,16 @@ pub use bars::view_bars;
 
 use browser_pane::prompts::DialogGate;
 use browser_pane::DialogKind;
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Elevate;
+use openplan_i18n::t;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::Elevate;
 use rune::{El, KeyEvent, Tx, col, el, icon, row, text};
 use rune_kit::{ButtonVariant, TextInput};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::keys::{dismiss_modal, handle_modal_key};
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{UI_MED, UI_SMALL};
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::style::{UI_MED, UI_SMALL};
 use super::super::host::{BrowserSurfaceHost, browser_panel_key};
 use super::{
     AUTH_CANCEL_KEY, AUTH_CARD_KEY, AUTH_PASS_KEY, AUTH_SUBMIT_KEY, AUTH_USER_KEY,
@@ -54,16 +54,16 @@ pub fn view_modal<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_id: u64) 
             .child(text(title.clone()).font(UI_MED).color(p.text).wrap());
         if !message.is_empty() {
             if leave {
-                body = body.child(text(message).font(opencode_ui::widgets::BODY).color(p.muted).wrap());
+                body = body.child(text(message).font(openplan_ui::widgets::BODY).color(p.muted).wrap());
             } else {
                 // Scrollable bounded page text (`prompts.tsx:434`: `max-h-[160px] overflow-y-auto`).
                 body = body.child(
-                    opencode_ui::scroller::scroller(pane_modal_key("browser-prompt-msg", tab_id))
+                    openplan_ui::scroller::scroller(pane_modal_key("browser-prompt-msg", tab_id))
                         .build::<H>(
                             p,
                             col().w_full().max_h(160.0),
                             text(message)
-                                .font(opencode_ui::widgets::BODY)
+                                .font(openplan_ui::widgets::BODY)
                                 .color(p.text)
                                 .wrap_anywhere()
                                 .selectable(true)
@@ -128,7 +128,7 @@ pub fn view_modal<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_id: u64) 
         if kind != DialogKind::Alert {
             let cancel_label = if leave { t!("rune.browser.prompt.leave.stay") } else { t!("rune.browser.prompt.cancel") };
             footer = footer.child(
-                opencode_ui::widgets::button(cancel_label, ButtonVariant::Ghost)
+                openplan_ui::widgets::button(cancel_label, ButtonVariant::Ghost)
                     .on_press(move |app: &mut H| answer_dialog_if_armed(app, tab_id, dialog_id, false, false))
                     .build(k)
                     .key(pane_modal_key(PROMPT_CANCEL_KEY, tab_id)),
@@ -136,7 +136,7 @@ pub fn view_modal<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_id: u64) 
         }
         let ok_label = if leave { t!("rune.browser.prompt.leave.leave") } else { t!("rune.browser.prompt.ok") };
         footer = footer.child(
-            opencode_ui::widgets::button(ok_label, ButtonVariant::Contrast)
+            openplan_ui::widgets::button(ok_label, ButtonVariant::Contrast)
                 .on_press(move |app: &mut H| answer_dialog_if_armed(app, tab_id, dialog_id, true, kind == DialogKind::Prompt))
                 .build(k)
                 .key(pane_modal_key(PROMPT_OK_KEY, tab_id)),
@@ -169,7 +169,7 @@ pub fn view_modal<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_id: u64) 
         if failed {
             body = body.child(
                 text(t!("rune.browser.prompt.auth.failed"))
-                    .font(opencode_ui::widgets::BODY)
+                    .font(openplan_ui::widgets::BODY)
                     .color(p.danger)
                     .wrap(),
             );
@@ -179,7 +179,7 @@ pub fn view_modal<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_id: u64) 
             let isolated = format!("\u{2068}{}\u{2069}", queued.challenge.realm);
             body = body.child(
                 text(t!("rune.browser.prompt.auth.realm", realm = isolated))
-                    .font(opencode_ui::widgets::BODY)
+                    .font(openplan_ui::widgets::BODY)
                     .color(p.muted)
                     .wrap_anywhere(),
             );
@@ -221,13 +221,13 @@ pub fn view_modal<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_id: u64) 
             .w_full().gap(8.0).pt(4.0).center_y()
             .child(start)
             .child(
-                opencode_ui::widgets::button(t!("rune.browser.prompt.cancel"), ButtonVariant::Ghost)
+                openplan_ui::widgets::button(t!("rune.browser.prompt.cancel"), ButtonVariant::Ghost)
                     .on_press(move |app: &mut H| answer_auth_if_armed(app, tab_id, auth_id, false))
                     .build(k)
                     .key(pane_modal_key(AUTH_CANCEL_KEY, tab_id)),
             )
             .child(
-                opencode_ui::widgets::button(t!("rune.browser.prompt.auth.signIn"), ButtonVariant::Contrast)
+                openplan_ui::widgets::button(t!("rune.browser.prompt.auth.signIn"), ButtonVariant::Contrast)
                     .on_press(move |app: &mut H| answer_auth_if_armed(app, tab_id, auth_id, true))
                     .build(k)
                     .key(pane_modal_key(AUTH_SUBMIT_KEY, tab_id)),

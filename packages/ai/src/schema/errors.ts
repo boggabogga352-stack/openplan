@@ -1,6 +1,6 @@
 import { Schema } from "effect"
-import { NonNegativeInt } from "@opencode/schema"
-import { Tool } from "@opencode/schema/tool"
+import { NonNegativeInt } from "@openplan/schema"
+import { Tool } from "@openplan/schema/tool"
 import { ProviderID, RouteID } from "./ids.js"
 import { FinishDetails, PartialResponse } from "./finish.js"
 import { reportedCode } from "../utils/provider-codes.js"
@@ -62,7 +62,7 @@ export class QuotaExceeded extends Schema.TaggedError<QuotaExceeded>("AI.Error.Q
   retryAfterMs: Schema.optional(NonNegativeInt),
 }) {
   get isRetryable(): boolean {
-    // OpenCode Console's Go-active refusal is fixed by switching models, so a sampled retry hint must not retry it.
+    // OpenPlan Console's Go-active refusal is fixed by switching models, so a sampled retry hint must not retry it.
     if (this.body?.includes("FreeLimitGoActiveError")) return false
     return retryHint(this.http) ?? false
   }

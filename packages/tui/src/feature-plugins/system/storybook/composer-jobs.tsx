@@ -1,5 +1,5 @@
-import type { JobInfo, SessionMessageInfo } from "@opencode/client"
-import type { Plugin } from "@opencode/plugin/tui"
+import type { JobInfo, SessionMessageInfo } from "@openplan/client"
+import type { Plugin } from "@openplan/plugin/tui"
 import { createSignal } from "solid-js"
 import { ClientContext, useClient } from "../../../context/client"
 import { DataContext, useData } from "../../../context/data"
@@ -36,7 +36,7 @@ const initial = (now: number): JobInfo[] => [
     id: "image_fixture",
     time: { started: now - 8_000 },
     path: "/work/renders/poster",
-    model: "opencode/gpt-image-2",
+    model: "openplan/gpt-image-2",
   },
 ]
 
@@ -113,7 +113,7 @@ function JobsStory(props: { context: Plugin.Context }) {
         id,
         time: { started: now },
         path: `/work/renders/still-${id.slice(-2)}`,
-        model: "opencode/gpt-image-2",
+        model: "openplan/gpt-image-2",
       })),
     ),
     command("s", "add script", () =>

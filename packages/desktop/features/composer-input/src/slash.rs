@@ -10,10 +10,10 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_kit::async_task::AsyncLatest;
-use opencode_kit::client::Server;
-use opencode_kit::integration::location_query;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::async_task::AsyncLatest;
+use openplan_kit::client::Server;
+use openplan_kit::integration::location_query;
+use openplan_kit::servers::ServerKey;
 use rune::machine::{Attempt, Seq};
 use rune::{Chord, Mark, MarkRange, TextEdit, Tx, Waker};
 
@@ -51,7 +51,7 @@ pub struct BuiltinSlashCommand {
     /// `/name ` instead of running immediately.
     pub args: bool,
     /// What its argument completes as in the composer (Desktop's `slashComplete`).
-    pub complete: Option<opencode_kernel::SlashComplete>,
+    pub complete: Option<openplan_kernel::SlashComplete>,
 }
 
 /// One row of the popover: a server command, or an app command (`builtin`, its id).
@@ -221,7 +221,7 @@ struct Projection {
     locale: &'static str,
     overrides: u64,
     list: Rc<[Item]>,
-    arena: opencode_search::SearchArena,
+    arena: openplan_search::SearchArena,
     last_query: Option<(String, Rc<[usize]>)>,
 }
 
@@ -402,7 +402,7 @@ pub trait SlashHost {
     fn slash_prefetch_ready(&self) -> bool {
         false
     }
-    /// Live OpenCode server connection, when connected.
+    /// Live OpenPlan server connection, when connected.
     fn slash_live_server(&self) -> Option<Server> {
         None
     }
@@ -484,8 +484,8 @@ pub fn slash_list(host: &dyn SlashHost) -> Vec<Item> {
 
 fn ensure_projection(host: &dyn SlashHost) {
     let stamp = host.builtin_slash_stamp();
-    let locale = opencode_i18n::locale().id();
-    let overrides = opencode_ui::keymap::overrides::version();
+    let locale = openplan_i18n::locale().id();
+    let overrides = openplan_ui::keymap::overrides::version();
     if stamp != 0
         && host.slash().projection.borrow().as_ref().is_some_and(|p| p.stamp == stamp && p.locale == locale && p.overrides == overrides)
     {
@@ -499,18 +499,18 @@ fn ensure_projection(host: &dyn SlashHost) {
     // Each key on its own row (`2 * i` the name, `2 * i + 1` the title), so a fuzzy match never
     // runs from one into the other (`co` isn't in "mcp" then "Toggle MCPs"), and a command
     // ranks by its better key, as fuzzysort's `keys` do.
-    let mut arena = opencode_search::SearchArena::default();
+    let mut arena = openplan_search::SearchArena::default();
     for row in &mut list {
         row.row_key = format!("command-{}", row.id);
         row.label = format!("/{}", row.name);
-        row.keycaps = opencode_ui::keymap::sequence::caps(&row.keys);
+        row.keycaps = openplan_ui::keymap::sequence::caps(&row.keys);
         arena.push(&row.name);
         arena.push(&row.title);
     }
     *cache = Some(Projection { stamp, locale, overrides, list: Rc::from(list), arena, last_query: None });
 }
 
-fn matched_indices(query: &str, list: &[Item], arena: &opencode_search::SearchArena) -> Vec<usize> {
+fn matched_indices(query: &str, list: &[Item], arena: &openplan_search::SearchArena) -> Vec<usize> {
     let mut seen = vec![false; list.len()];
     arena
         .query(query, list.len() * 2)

@@ -2,8 +2,8 @@
 //! matching official Desktop's `ctx.dialogs.{confirm,alert,prompt,select}`.
 //!
 //! State lives in an explicit state machine (`PromptDialogState`) stored inside an
-//! `opencode_kernel::Slot` registered by `PluginHostFeature` so `struct App` gains zero fields,
-//! and renders through `opencode_ui::widgets::sized_modal` with `DialogSize::Normal`.
+//! `openplan_kernel::Slot` registered by `PluginHostFeature` so `struct App` gains zero fields,
+//! and renders through `openplan_ui::widgets::sized_modal` with `DialogSize::Normal`.
 
 use std::rc::Rc;
 
@@ -33,7 +33,7 @@ const PROMPT_INPUT_KEY: &str = "plugin-prompt-input";
 const SELECT_FILTER_KEY: &str = "plugin-prompt-filter";
 const CANCEL_BTN_KEY: &str = "plugin-prompt-cancel";
 
-pub(crate) static PROMPT_DIALOG: opencode_kernel::Slot<PromptDialogSlot> = opencode_kernel::Slot::new();
+pub(crate) static PROMPT_DIALOG: openplan_kernel::Slot<PromptDialogSlot> = openplan_kernel::Slot::new();
 
 /// Whether a host prompt/confirm/alert/select dialog is currently open.
 pub fn is_open(app: &App) -> bool {
@@ -74,7 +74,7 @@ fn run_effects(app: &mut App, effects: Vec<PromptDialogEffect>, mut tx: Option<&
             PromptDialogEffect::OverlayOpened { return_focus, focus_key } => {
                 app.composer.focused = false;
                 crate::plugin_host::blur_fields(app);
-                opencode_kernel::AppOverlays::on_overlay_opened(app, OVERLAY_ID, return_focus);
+                openplan_kernel::AppOverlays::on_overlay_opened(app, OVERLAY_ID, return_focus);
                 if let Some(key) = focus_key && let Some(t) = tx.as_deref_mut() {
                     t.focus(key, t.focus_visible());
                 }
@@ -83,16 +83,16 @@ fn run_effects(app: &mut App, effects: Vec<PromptDialogEffect>, mut tx: Option<&
                 // `OverlayEvent::Escape` pops `OVERLAY_ID` before invoking `dismiss`, so re-push
                 // it when a queued dialog immediately takes over.
                 if !app.kernel.overlays.contains(OVERLAY_ID) {
-                    opencode_kernel::AppOverlays::on_overlay_opened(app, OVERLAY_ID, return_focus);
+                    openplan_kernel::AppOverlays::on_overlay_opened(app, OVERLAY_ID, return_focus);
                 }
                 if let Some(key) = focus_key && let Some(t) = tx.as_deref_mut() {
                     t.focus(key, t.focus_visible());
                 }
             }
             PromptDialogEffect::OverlayClosed => {
-                let overlay_effects = app.kernel.step_overlay(opencode_kernel::OverlayEvent::Close(OVERLAY_ID));
+                let overlay_effects = app.kernel.step_overlay(openplan_kernel::OverlayEvent::Close(OVERLAY_ID));
                 for fx in overlay_effects {
-                    if let opencode_kernel::OverlayEffect::Dismissed { restore_focus: Some(focus), .. } = fx
+                    if let openplan_kernel::OverlayEffect::Dismissed { restore_focus: Some(focus), .. } = fx
                         && let Some(t) = tx.as_deref_mut()
                     {
                         t.return_focus(focus, t.focus_visible());

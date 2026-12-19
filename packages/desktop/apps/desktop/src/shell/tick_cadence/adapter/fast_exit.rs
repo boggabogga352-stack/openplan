@@ -11,10 +11,10 @@
 use std::cell::Cell;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_feature_tick_cadence::browser::BrowserDormancy;
-use opencode_feature_tick_cadence::cadence::{CadenceCells, FAST_EXIT_INTERVAL_SECS};
-use opencode_feature_tick_cadence::cert::{CadenceCertKey, PreambleCache};
-use opencode_feature_tick_cadence::skip_flags::FAST_EXIT_REQUIRED_SKIP_MASK;
+use openplan_feature_tick_cadence::browser::BrowserDormancy;
+use openplan_feature_tick_cadence::cadence::{CadenceCells, FAST_EXIT_INTERVAL_SECS};
+use openplan_feature_tick_cadence::cert::{CadenceCertKey, PreambleCache};
+use openplan_feature_tick_cadence::skip_flags::FAST_EXIT_REQUIRED_SKIP_MASK;
 use rune::{Tracked, Tx};
 
 use crate::App;

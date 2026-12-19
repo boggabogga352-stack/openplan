@@ -1,6 +1,6 @@
 //! `ctx:AddWindow` contribution and `Windows` service: floating / auxiliary Rune windows
 //! owned by individual plugins (enabling Dynamic Island, floating status HUDs, and
-//! mini-windows such as `opencode-island`).
+//! mini-windows such as `openplan-island`).
 //!
 //! On `wasm32`, browsers cannot open auxiliary OS windows, so this module exposes zero-sized
 //! no-op stubs and omits `dispatch`, `host`, and `machine`.
@@ -27,11 +27,11 @@ mod native {
     use std::hash::{Hash, Hasher};
     use std::rc::Rc;
 
-    use opencode_plugin_runtime::bindings::services::windows as win_binding;
-    use opencode_plugin_runtime::js::{
+    use openplan_plugin_runtime::bindings::services::windows as win_binding;
+    use openplan_plugin_runtime::js::{
         Data, HostCtx, JsError, JsFn, JsResult, Val, arg_str, arg_val, map, method,
     };
-    use opencode_plugin_spec as spec;
+    use openplan_plugin_spec as spec;
     use rune::{AppHandle, Tx, WindowHandle};
     use rune_psychoscript::LogLevel;
 
@@ -81,7 +81,7 @@ mod native {
     }
 
     /// Per-parent-window kernel state slot for auxiliary plugin windows.
-    pub static AUX_MANAGER: opencode_kernel::Slot<AuxWindowManager> = opencode_kernel::Slot::new();
+    pub static AUX_MANAGER: openplan_kernel::Slot<AuxWindowManager> = openplan_kernel::Slot::new();
 
     fn entry_key(plugin: &str, id: &str) -> (Rc<str>, String) {
         (Rc::<str>::from(plugin), id.to_owned())
@@ -173,11 +173,11 @@ mod native {
         fn focus(&self, _ctx: &mut HostCtx<'_>, id: String) -> JsResult<()> {
             self.ask(WindowAction::Focus { id })
         }
-        fn list(&self, _ctx: &mut HostCtx<'_>) -> JsResult<opencode_plugin_runtime::bindings::Encoded<Vec<spec::WindowInfo>>> {
+        fn list(&self, _ctx: &mut HostCtx<'_>) -> JsResult<openplan_plugin_runtime::bindings::Encoded<Vec<spec::WindowInfo>>> {
             cx::read(Dep::AuxWindows(self.0.clone()));
             with_app("Windows.List", |app| {
                 let (Some(mgr), Some(half)) = (app.kernel.slots.try_get(&AUX_MANAGER), app.plugins.half(&self.0)) else {
-                    return Ok(opencode_plugin_runtime::bindings::Encoded::Value(Vec::new()));
+                    return Ok(openplan_plugin_runtime::bindings::Encoded::Value(Vec::new()));
                 };
                 let items: Vec<spec::WindowInfo> = half.contribs.borrow().windows.iter().map(|c| {
                     let entry = find_entry(mgr, &self.0, &c.spec.id);
@@ -191,7 +191,7 @@ mod native {
                 Ok(items.into())
             })
         }
-        fn displays(&self, _ctx: &mut HostCtx<'_>) -> JsResult<opencode_plugin_runtime::bindings::Encoded<Vec<spec::DisplayInfo>>> {
+        fn displays(&self, _ctx: &mut HostCtx<'_>) -> JsResult<openplan_plugin_runtime::bindings::Encoded<Vec<spec::DisplayInfo>>> {
             let items: Vec<spec::DisplayInfo> = rune::displays()
                 .into_iter()
                 .map(|d| {
@@ -213,7 +213,7 @@ mod native {
                 .collect();
             Ok(items.into())
         }
-        fn parent_bounds(&self, _ctx: &mut HostCtx<'_>) -> JsResult<opencode_plugin_runtime::bindings::Encoded<Option<spec::WindowBounds>>> {
+        fn parent_bounds(&self, _ctx: &mut HostCtx<'_>) -> JsResult<openplan_plugin_runtime::bindings::Encoded<Option<spec::WindowBounds>>> {
             with_app("Windows.ParentBounds", |app| {
                 let bounds = crate::windows::handle(&app.window.id)
                     .and_then(|h| h.placement())

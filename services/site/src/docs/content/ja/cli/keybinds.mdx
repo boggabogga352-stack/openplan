@@ -1,6 +1,6 @@
 ---
 title: "キーバインド"
-description: "cli.json で OpenCode CLI のキーバインドをカスタマイズし、各コマンドの ID とデフォルトのバインドを確認します。"
+description: "cli.json で OpenPlan CLI のキーバインドをカスタマイズし、各コマンドの ID とデフォルトのバインドを確認します。"
 ---
 
 バインドは `cli.json` でカスタマイズします。
@@ -95,14 +95,14 @@ description: "cli.json で OpenCode CLI のキーバインドをカスタマイ�
 | `command.palette.show`     | `ctrl+p`                  | 利用可能なコマンドを一覧表示       |
 | `help.show`                | `none`                    | ヘルプダイアログを開く             |
 | `docs.open`                | `none`                    | ドキュメントを開く                 |
-| `opencode.settings`        | `none`                    | 設定を開く                         |
+| `openplan.settings`        | `none`                    | 設定を開く                         |
 | `server.pair`              | `none`                    | デバイスをペアリング               |
 | `service.restart`          | `none`                    | サービスを再起動                   |
 | `location.reload`          | `none`                    | 設定を再読み込み                   |
 
 ## Mini
 
-`app.clear` コマンドは [`opencode mini`](/cli) でのみ機能します。`ctrl+l` を押すと、表示中の画面をクリアしてプロンプトを描き直します。ターミナルはスクロールバックを保持します。
+`app.clear` コマンドは [`openplan mini`](/cli) でのみ機能します。`ctrl+l` を押すと、表示中の画面をクリアしてプロンプトを描き直します。ターミナルはスクロールバックを保持します。
 
 ```json title="cli.json"
 {
@@ -171,8 +171,8 @@ description: "cli.json で OpenCode CLI のキーバインドをカスタマイ�
 | `terminal.toggle`          | `<leader>t`     | ターミナルのペインを切り替え             |
 | `terminal.close`           | `<leader>up`    | ターミナルのペインを閉じる               |
 | `session.toggle.scrollbar` | `none`          | セッションのスクロールバーを切り替え     |
-| `opencode.status`          | `<leader>s`     | ステータスを表示                         |
-| `opencode.debug`           | `none`          | デバッグ情報を表示                       |
+| `openplan.status`          | `<leader>s`     | ステータスを表示                         |
+| `openplan.debug`           | `none`          | デバッグ情報を表示                       |
 
 ## セッション
 

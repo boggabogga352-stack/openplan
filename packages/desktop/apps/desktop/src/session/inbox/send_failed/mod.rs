@@ -1,22 +1,22 @@
-//! Desktop host adapter for `opencode-feature-inbox::send_failed` (`features/inbox`).
+//! Desktop host adapter for `openplan-feature-inbox::send_failed` (`features/inbox`).
 
-pub use opencode_feature_inbox::send_failed::*;
+pub use openplan_feature_inbox::send_failed::*;
 
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
 pub(crate) mod stories;
 
 use std::collections::HashMap;
 
-use opencode_kit::client::{PathAttachment, Prompt, Server, Write};
-use opencode_kit::model::{Attachment, Inbox, Message, ModelRef, PromptComment, Transcript};
-use opencode_kit::wire_error::WireError;
-use opencode_kit::async_task::AsyncQueue;
+use openplan_kit::client::{PathAttachment, Prompt, Server, Write};
+use openplan_kit::model::{Attachment, Inbox, Message, ModelRef, PromptComment, Transcript};
+use openplan_kit::wire_error::WireError;
+use openplan_kit::async_task::AsyncQueue;
 use rune::{TextEdit, Tx};
 use session_view::composer::history::Entry;
 
 use crate::{App, Route, Source};
 
-const SIDECAR_URL_NS: &str = "opencode.global.dat";
+const SIDECAR_URL_NS: &str = "openplan.global.dat";
 const SIDECAR_URL_KEY: &str = "rune.outbox.sidecar_url";
 
 fn recorded_sidecar_urls() -> Vec<String> {
@@ -139,7 +139,7 @@ impl SendFailedHost for App {
             && !crate::servers::local_server_disabled()
             && server.is_local();
         Some(if is_managed_sidecar {
-            opencode_kit::servers::ServerKey::SIDECAR.to_owned()
+            openplan_kit::servers::ServerKey::SIDECAR.to_owned()
         } else {
             server.base.clone()
         })
@@ -161,7 +161,7 @@ impl SendFailedHost for App {
         let mut push = |raw: &str| {
             let clean = raw.trim_end_matches('/');
             if !clean.is_empty()
-                && clean != opencode_kit::servers::ServerKey::SIDECAR
+                && clean != openplan_kit::servers::ServerKey::SIDECAR
                 && !is_excluded(clean)
                 && !urls.iter().any(|u: &String| u == clean)
             {
@@ -179,11 +179,11 @@ impl SendFailedHost for App {
             if let Some(actual) = crate::servers::sidecar::current() && actual.is_local() {
                 push(&actual.base);
             }
-            if let Some(svc) = opencode_kit::local_service::read_local_service() {
+            if let Some(svc) = openplan_kit::local_service::read_local_service() {
                 push(&svc.base);
             }
         }
-        let adopt_default_hash = !is_excluded(opencode_kit::client::DEFAULT_SERVER);
+        let adopt_default_hash = !is_excluded(openplan_kit::client::DEFAULT_SERVER);
         (urls, adopt_default_hash)
     }
 
@@ -193,7 +193,7 @@ impl SendFailedHost for App {
         }
         let clean = url.trim_end_matches('/');
         if clean.is_empty()
-            || clean == opencode_kit::servers::ServerKey::SIDECAR
+            || clean == openplan_kit::servers::ServerKey::SIDECAR
             || crate::servers::list().iter().any(|s| s.url.trim_end_matches('/') == clean)
         {
             return;
@@ -302,11 +302,11 @@ impl SendFailedHost for App {
         self.kernel.slots.get_mut(&crate::quote::QUOTE).push(quote);
     }
 
-    fn composer_secrets(&self) -> Vec<opencode_kit::model::AttachedSecret> {
+    fn composer_secrets(&self) -> Vec<openplan_kit::model::AttachedSecret> {
         crate::session::composer::secrets::capture(self)
     }
 
-    fn restore_composer_secrets(&mut self, session: Option<&str>, secrets: Vec<opencode_kit::model::AttachedSecret>) {
+    fn restore_composer_secrets(&mut self, session: Option<&str>, secrets: Vec<openplan_kit::model::AttachedSecret>) {
         let key = match session {
             Some(sid) => crate::session::composer::secrets::session_scope_key(crate::servers::runtime::active(self), sid),
             None => crate::session::composer::secrets::scope_key(self),
@@ -367,7 +367,7 @@ impl SendFailedHost for App {
         };
         if let Some(ref owner_srv) = owner_server
             && !crate::servers::runtime::same_peer_key(
-                &opencode_kit::servers::ServerKey::new(owner_srv),
+                &openplan_kit::servers::ServerKey::new(owner_srv),
                 &active_server,
             )
         {

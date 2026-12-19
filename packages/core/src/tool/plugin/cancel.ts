@@ -1,6 +1,6 @@
 export * as CancelTool from "./cancel.js"
 
-import type { Context } from "@opencode/plugin/effect/plugin"
+import type { Context } from "@openplan/plugin/effect/plugin"
 import { Effect, Option, Schema } from "effect"
 import { Flag } from "../../flag.js"
 import { Job } from "../../job.js"
@@ -9,7 +9,7 @@ import { Session } from "../../session.js"
 import { SessionStopTree } from "../../session/stop-tree.js"
 import { SessionBackground } from "../../session/background.js"
 import { CodeModeAgents } from "../../codemode/agents.js"
-import { Automation } from "@opencode/schema/automation"
+import { Automation } from "@openplan/schema/automation"
 
 export const name = "cancel"
 
@@ -31,7 +31,7 @@ const lines = {
 }
 
 export const Plugin = {
-  id: "opencode.tool.cancel",
+  id: "openplan.tool.cancel",
   effect: Effect.fn("CancelTool.Plugin")(function* (ctx: Context) {
     const jobs = yield* Job.Service
     const sessions = yield* Session.Service

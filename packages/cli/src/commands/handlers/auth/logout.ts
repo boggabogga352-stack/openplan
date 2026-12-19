@@ -1,5 +1,5 @@
 import { intro, outro, spinner } from "@clack/prompts"
-import { Global } from "@opencode/util/global"
+import { Global } from "@openplan/util/global"
 import { Effect, Option } from "effect"
 import { Commands } from "../../commands"
 import { Runtime } from "../../../framework/runtime"

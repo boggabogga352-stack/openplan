@@ -198,7 +198,7 @@ impl Prefetch {
         match effect {
             Some(Effect::Spawn(_)) => {
                 let job = Job { ctl: self.clone() };
-                if std::thread::Builder::new().name("opencode-browser-install".into()).spawn(move || job.run(&root)).is_err() {
+                if std::thread::Builder::new().name("openplan-browser-install".into()).spawn(move || job.run(&root)).is_err() {
                     self.end(EngineStatus::Failed(Fault::Launch("no thread to download it on".to_owned()).into()));
                 }
             }

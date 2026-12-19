@@ -45,8 +45,8 @@ pub(super) fn pin_to_main(
 /// Untracked inputs shared across top-level shell panel cached regions.
 pub(super) fn shell_region_stamp(p: &Pal) -> impl std::hash::Hash {
     (
-        (p.theme, p.generation, p.dark, p.readable, opencode_ui::readability::stamp()),
-        opencode_i18n::locale().id(),
+        (p.theme, p.generation, p.dark, p.readable, openplan_ui::readability::stamp()),
+        openplan_i18n::locale().id(),
         chrome(),
         (
             session_view::scroller::device_scale().to_bits(),
@@ -64,7 +64,7 @@ pub(super) fn shell_region_stamp(p: &Pal) -> impl std::hash::Hash {
 }
 
 pub(super) fn project_servers_stamp() -> impl std::hash::Hash {
-    (crate::plugin_host::server_sources::version(), opencode_kit::model::project_sandboxes_version())
+    (crate::plugin_host::server_sources::version(), openplan_kit::model::project_sandboxes_version())
 }
 
 /// Top-level Home cached region (tracks all `Tracked` / `StateSlots` reads automatically).
@@ -85,7 +85,7 @@ pub(super) fn draft_region(s: &App, p: &Pal, panel_sz: (f32, f32)) -> El {
     let inputs = (
         draft::composer_stamp(s, p),
         [panel_sz.0.to_bits(), panel_sz.1.to_bits()],
-        crate::plugin_host::ui::slots::slot_surfaces_version(s, opencode_plugin_spec::SlotName::NewSessionComposerAfter),
+        crate::plugin_host::ui::slots::slot_surfaces_version(s, openplan_plugin_spec::SlotName::NewSessionComposerAfter),
     );
     let page = rune::region_with("draft", inputs, || draft_page(s, p, panel_sz));
     if *s.diag.debug {
@@ -152,7 +152,7 @@ pub(super) fn settings_region(s: &App, p: &Pal, settings_sz: (f32, f32)) -> El {
             "settings-theme-picker-scroll",
             "settings-results-scroll",
         ]
-        .map(|k| opencode_ui::scroller::gutter(k) > 0.0),
+        .map(|k| openplan_ui::scroller::gutter(k) > 0.0),
     );
     rune::region_with("settings-page", inputs, || crate::settings::render_page_lazy(s, p, settings_sz))
 }

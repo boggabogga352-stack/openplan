@@ -5,7 +5,7 @@ description: "Markdown이나 구성에서 재사용 가능한 에이전트를 �
 
 Markdown 파일을 만들어 재사용 가능한 에이전트를 추가하세요. 이 예제는 메인 에이전트가 코드 리뷰를 위해 실행할 수 있는 읽기 전용 리뷰어를 추가합니다.
 
-```md title=".opencode/agents/reviewer.md"
+```md title=".openplan/agents/reviewer.md"
 ---
 description: Reviews changes for correctness and regressions
 mode: subagent
@@ -35,14 +35,14 @@ Use the reviewer subagent to review my current changes.
 Markdown 에이전트를 모든 프로젝트에 적용되는 전역으로 저장하거나 프로젝트 안에 저장하세요.
 
 ```text
-~/.config/opencode/agents/<name>.md
-.opencode/agents/<name>.md
+~/.config/openplan/agents/<name>.md
+.openplan/agents/<name>.md
 ```
 
-OpenCode는 현재 디렉터리에서 파일 시스템 루트까지 올라가며 프로젝트의 `.opencode` 디렉터리를 찾습니다. 중첩 경로는 에이전트 ID의 일부가 됩니다.
+OpenPlan는 현재 디렉터리에서 파일 시스템 루트까지 올라가며 프로젝트의 `.openplan` 디렉터리를 찾습니다. 중첩 경로는 에이전트 ID의 일부가 됩니다.
 
 ```text
-.opencode/agents/team/reviewer.md  →  team/reviewer
+.openplan/agents/team/reviewer.md  →  team/reviewer
 ```
 
 ## 형식
@@ -51,7 +51,7 @@ OpenCode는 현재 디렉터리에서 파일 시스템 루트까지 올라가며
 
 프런트매터는 `agents` 구성 항목과 같은 필드를 받습니다. Markdown 본문이 에이전트의 `system` 프롬프트가 됩니다.
 
-```md title=".opencode/agents/explainer.md"
+```md title=".openplan/agents/explainer.md"
 ---
 description: Explains code without changing it
 mode: subagent
@@ -64,11 +64,11 @@ V1 프런트매터 필드는 더 이상 권장하지 않습니다. 여전히 이
 
 ### JSONC
 
-[OpenCode 구성 파일](/config) 중 원하는 곳의 `agents` 아래에 에이전트를 정의하세요.
+[OpenPlan 구성 파일](/config) 중 원하는 곳의 `agents` 아래에 에이전트를 정의하세요.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "reviewer": {
       "description": "Reviews current changes",
@@ -86,9 +86,9 @@ V1 프런트매터 필드는 더 이상 권장하지 않습니다. 여전히 이
 
 세션이 아직 선택하지 않았을 때 사용할 기본 에이전트를 설정하세요.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "default_agent": "writer",
   "agents": {
     "writer": { "mode": "primary" },
@@ -96,7 +96,7 @@ V1 프런트매터 필드는 더 이상 권장하지 않습니다. 여전히 이
 }
 ```
 
-등록되어 있고 목록에 표시되며 기본 에이전트로 실행할 수 있는 에이전트를 지정하세요. 이 조건을 충족하지 않으면 OpenCode는 `build`를 사용하고, 이마저 사용할 수 없으면 목록에 표시되는 에이전트 중 기본 모드를 지원하는 첫 항목을 사용합니다. 이 설정을 바꿔도 기존 세션에 저장된 에이전트는 교체되지 않습니다.
+등록되어 있고 목록에 표시되며 기본 에이전트로 실행할 수 있는 에이전트를 지정하세요. 이 조건을 충족하지 않으면 OpenPlan는 `build`를 사용하고, 이마저 사용할 수 없으면 목록에 표시되는 에이전트 중 기본 모드를 지원하는 첫 항목을 사용합니다. 이 설정을 바꿔도 기존 세션에 저장된 에이전트는 교체되지 않습니다.
 
 ## 모드
 
@@ -135,12 +135,12 @@ V1 프런트매터 필드는 더 이상 권장하지 않습니다. 여전히 이
 
 ## 내장 에이전트
 
-OpenCode에는 다음 표시 에이전트가 포함되어 있습니다.
+OpenPlan에는 다음 표시 에이전트가 포함되어 있습니다.
 
 | 에이전트 | 모드 | 용도 |
 | --- | --- | --- |
 | **Build** (`build`) | `primary` | 기본 코딩 에이전트. 도구와 워크스페이스 밖 접근이 기본으로 허용되며, 민감한 환경 파일 읽기는 승인을 요청합니다. |
-| **Plan** (`plan`) | `primary` | 일반 프로젝트 파일을 편집하지 않고 탐색하고 계획합니다. 요청 시 OpenCode 계획 파일을 쓸 수 있으며, 셸 명령은 계속 권한 제어를 받습니다. |
+| **Plan** (`plan`) | `primary` | 일반 프로젝트 파일을 편집하지 않고 탐색하고 계획합니다. 요청 시 OpenPlan 계획 파일을 쓸 수 있으며, 셸 명령은 계속 권한 제어를 받습니다. |
 | **General** (`general`) | `subagent` | 폭넓은 도구 접근으로 조사와 여러 단계 작업을 처리하지만 서브에이전트를 더 실행할 수는 없습니다. |
 | **Explore** (`explore`) | `subagent` | 파일을 편집하지 않고 코드나 웹 소스를 검색하고 읽습니다. |
 
@@ -185,7 +185,7 @@ OpenCode에는 다음 표시 에이전트가 포함되어 있습니다.
 
 ### Description
 
-`description`은 에이전트의 용도를 설명합니다. OpenCode가 어떤 에이전트를 실행할지 고르는 모델에 이를 보여 주므로 서브에이전트에 추가하세요.
+`description`은 에이전트의 용도를 설명합니다. OpenPlan가 어떤 에이전트를 실행할지 고르는 모델에 이를 보여 주므로 서브에이전트에 추가하세요.
 
 ```yaml
 description: Reviews database migrations for safety
@@ -274,7 +274,7 @@ JSON 구성은 확장 형식도 받습니다.
 | `webfetch`, `websearch` | 웹 도구 |
 | `skill` | 스킬 로드 |
 
-`read`, `edit`, `external_directory` 리소스에서는 OpenCode가 `~`와 `$HOME`을 확장합니다.
+`read`, `edit`, `external_directory` 리소스에서는 OpenPlan가 `~`와 `$HOME`을 확장합니다.
 
 ```jsonc
 { "action": "read", "resource": "~/notes/**", "effect": "allow" }
@@ -290,7 +290,7 @@ JSON 구성은 확장 형식도 받습니다.
 steps: 8
 ```
 
-마지막 단계에서 OpenCode는 도구를 제거하고 모델에 텍스트로 요약해 달라고 요청합니다. 새 사용자 입력이 허용량을 초기화합니다.
+마지막 단계에서 OpenPlan는 도구를 제거하고 모델에 텍스트로 요약해 달라고 요청합니다. 새 사용자 입력이 허용량을 초기화합니다.
 
 ### Hidden
 

@@ -7,7 +7,7 @@
 
 use std::cell::RefCell;
 
-use opencode_kit::model::ProseText;
+use openplan_kit::model::ProseText;
 use rune_kit::markdown::{Block, parse_cached_with};
 
 use super::{CHECK_DIALECT, DIALECT};
@@ -15,7 +15,7 @@ use crate::timeline::lru::{SessionLru, ensure_rest_hook};
 
 const USER_MD_SCAN_KEPT: usize = 512;
 
-// Matches `opencode_kit::model::prose::fnv1a64` bit-for-bit so `scan_prose` and `scan_str`
+// Matches `openplan_kit::model::prose::fnv1a64` bit-for-bit so `scan_prose` and `scan_str`
 // share cache entries with zero decompression for settled `ProseText`.
 const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
 const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;

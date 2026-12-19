@@ -6,7 +6,7 @@
 /// directly and placement/multi-window hooks stay no-ops on `wasm32`.
 #[cfg(target_arch = "wasm32")]
 pub fn quit_saved(_id: &str) {
-    super::host::storage_flush(opencode_storage::FlushReason::Quit, true);
+    super::host::storage_flush(openplan_storage::FlushReason::Quit, true);
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -105,9 +105,9 @@ mod native {
         });
         if effect == QuitEffect::Flush {
             let reason = if host::is_update_restart_quit() {
-                opencode_storage::FlushReason::UpdateRestart
+                openplan_storage::FlushReason::UpdateRestart
             } else {
-                opencode_storage::FlushReason::Quit
+                openplan_storage::FlushReason::Quit
             };
             host::storage_flush(reason, true);
         }
@@ -276,7 +276,7 @@ mod native {
         // An unpromoted torn-tab preview window (`Life::Torn`) was never a standalone host
         // window: skip `keep_closed_window` (no bogus Undo toast / `rune.closedWindows` entry)
         // and `on_host_window_closed`, and unconditionally forget its rows so closing before
-        // `on_created` never strands `opencode.window.<id>.dat` on disk.
+        // `on_created` never strands `openplan.window.<id>.dat` on disk.
         if registry::is_torn(&id, local_life) {
             registry::close_torn(&id, was_opening);
             run_placement_save(host, PlacementSaveEvent::Close, None);

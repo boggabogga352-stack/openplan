@@ -9,11 +9,11 @@ Neutral international Spanish for Spain and Latin America. Address the reader as
 - No gerund headings: English `Configuring X` becomes `Configurar X` or the noun form.
 - `e.g.` → `p. ej.`; `etc.` stays `etc.`.
 - Do not translate UI labels quoted from the product when they are bold (`**Settings › Billing**`, `**Add credits**`, `**Personal**`, `**Owner**`) or inside code. In plain prose, roles and pages read naturally in Spanish (`propietario`, `administrador`, `miembro`, `la página Policies`).
-- Never call OpenCode an AI coding agent: it is an `agente de programación de código abierto`. Do not add "IA" to that phrase.
+- Never call OpenPlan an AI coding agent: it is an `agente de programación de código abierto`. Do not add "IA" to that phrase.
 
 ## Keep in English
 
-- Product names: OpenCode, OpenCode Console, Console, OpenCode Models, OpenCode Go, Go, Go Plus, Go Teams, Zen, Desktop, Enterprise, Anomaly.
+- Product names: OpenPlan, OpenPlan Console, Console, OpenPlan Models, OpenPlan Go, Go, Go Plus, Go Teams, Zen, Desktop, Enterprise, Anomaly.
 - Provider, model, company, app and harness names: Anthropic, OpenAI, Claude Code, Codex, Pi, Hermes, DeepSeek Harness, MCP, LSP, SDK, CLI, API, TUI, JSON, YAML, OIDC, SAML, SCIM, SSO, ZDR, OAuth, MFA.
 - `harness` / `harnesses` stays English, as do `worktree`, `payload`, `endpoint`, `gateway`, `proxy`, `commit`, `issue`, `pull request`, `token`/`tokens`, `prompt`.
 - Commands, flags, config keys and values, env vars, paths, code, URLs and IDs.
@@ -26,7 +26,7 @@ Neutral international Spanish for Spain and Latin America. Address the reader as
 | primary agent | agente principal | Preserve `primary` in identifiers and config values |
 | workspace | espacio de trabajo | Console's simpler "team" is equipo; Go Teams stays English |
 | team | equipo | |
-| Console (product) | Console | Capitalized, no translation: `OpenCode Console`; generic UI sense may read `la consola` |
+| Console (product) | Console | Capitalized, no translation: `OpenPlan Console`; generic UI sense may read `la consola` |
 | account | cuenta | |
 | provider | proveedor | model provider → proveedor de modelos |
 | model | modelo | model ID → ID del modelo |
@@ -69,12 +69,12 @@ Neutral international Spanish for Spain and Latin America. Address the reader as
 | Docs / Changelog / Support | Docs / Novedades / Soporte | as the site's `es.ts` already does |
 | Terms of service / privacy policy | Términos del servicio / política de privacidad | |
 | composer | campo de entrada | |
-| GUI | GUI | `./gui-experimental` and `@opencode/plugin/gui` stay as written |
+| GUI | GUI | `./gui-experimental` and `@openplan/plugin/gui` stay as written |
 | harness | harness | |
 
 ## Notes
 
 - File/folder names in prose: `archivo`, `carpeta`, `directorio`, `ruta`.
 - Prices, percentages and dollar amounts keep the English literal (`$10`, `$0.31`, `4.6%`, `52.61`) so they match billing exactly.
-- "OpenCode owns/gestiona" reads `gestiona` or `se encarga de`, never `es dueño de`.
-- Console as a product is `Console` or `OpenCode Console`; the generic interface is `la consola`.
+- "OpenPlan owns/gestiona" reads `gestiona` or `se encarga de`, never `es dueño de`.
+- Console as a product is `Console` or `OpenPlan Console`; the generic interface is `la consola`.

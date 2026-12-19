@@ -3,22 +3,22 @@ title: "Hermes"
 description: "從 Hermes Agent 使用控制台與 Go 模型。"
 ---
 
-[Hermes Agent](https://hermes-agent.nousresearch.com) 內建按用量計費與 Go 的 OpenCode 供應商。它會為每個付費或 Go
-模型選擇正確的 API。免費方案聊天模型只能在 OpenCode 中使用；從 Hermes 使用會回傳 HTTP `403`。
+[Hermes Agent](https://hermes-agent.nousresearch.com) 內建按用量計費與 Go 的 OpenPlan 供應商。它會為每個付費或 Go
+模型選擇正確的 API。免費方案聊天模型只能在 OpenPlan 中使用；從 Hermes 使用會回傳 HTTP `403`。
 
 <Callout>
   [控制台 CLI](/console/harnesses#console-cli) 可用一個指令設定 Hermes，包括工作區的原則、
-  MCP 伺服器、技能與指示。請執行 `npx @opencode/console setup hermes`。下列步驟為手動設定。
+  MCP 伺服器、技能與指示。請執行 `npx @openplan/console setup hermes`。下列步驟為手動設定。
 </Callout>
 
 | 供應商 | 方案 | 金鑰變數 |
 | --- | --- | --- |
-| `opencode-zen` | 按用量計費 | `OPENCODE_ZEN_API_KEY` |
-| `opencode-go` | Go | `OPENCODE_GO_API_KEY` |
+| `openplan-zen` | 按用量計費 | `OPENPLAN_ZEN_API_KEY` |
+| `openplan-go` | Go | `OPENPLAN_GO_API_KEY` |
 
 ## 設定
 
-執行模型設定，並選擇 **OpenCode Zen**（按用量計費）或 **OpenCode Go**（Go）。
+執行模型設定，並選擇 **OpenPlan Zen**（按用量計費）或 **OpenPlan Go**（Go）。
 
 ```bash
 hermes model
@@ -29,7 +29,7 @@ hermes model
 
 ```yaml title="~/.hermes/config.yaml"
 model:
-  provider: opencode-go
+  provider: openplan-go
   default: kimi-k3
 ```
 
@@ -41,7 +41,7 @@ model:
 在工作階段中使用 `/model` 切換模型，或為單次執行選擇模型。
 
 ```bash
-hermes chat --provider opencode-zen --model claude-sonnet-5-5
+hermes chat --provider openplan-zen --model claude-sonnet-5-5
 ```
 
 ## 控制台 MCP
@@ -49,15 +49,15 @@ hermes chat --provider opencode-zen --model claude-sonnet-5-5
 以 OAuth 新增[控制台 MCP](/console/harnesses#console-mcp) 伺服器，然後從瀏覽器登入。
 
 ```bash
-hermes mcp add opencode-console --url https://opencode.ai/console/mcp --auth oauth
-hermes mcp login opencode-console
+hermes mcp add openplan-console --url https://openplan.ai/console/mcp --auth oauth
+hermes mcp login openplan-console
 ```
 
 或將其加入 `~/.hermes/config.yaml`，並在工作階段中執行 `/reload-mcp`。
 
 ```yaml title="~/.hermes/config.yaml"
 mcp_servers:
-  opencode-console:
-    url: https://opencode.ai/console/mcp
+  openplan-console:
+    url: https://openplan.ai/console/mcp
     auth: oauth
 ```

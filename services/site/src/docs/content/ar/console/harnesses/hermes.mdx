@@ -3,23 +3,23 @@ title: "Hermes"
 description: "استخدم نماذج Console وGo من Hermes Agent."
 ---
 
-يتضمّن [Hermes Agent](https://hermes-agent.nousresearch.com) مزوّدي OpenCode للدفع حسب الاستخدام ولاشتراك Go. ويختار
-API المناسبة لكل نموذج مدفوع أو نموذج Go. وتتطلّب نماذج المحادثة المجانية استخدام OpenCode، وتُرفض طلباتها من Hermes برمز HTTP `403`.
+يتضمّن [Hermes Agent](https://hermes-agent.nousresearch.com) مزوّدي OpenPlan للدفع حسب الاستخدام ولاشتراك Go. ويختار
+API المناسبة لكل نموذج مدفوع أو نموذج Go. وتتطلّب نماذج المحادثة المجانية استخدام OpenPlan، وتُرفض طلباتها من Hermes برمز HTTP `403`.
 
 <Callout>
 يتيح لك [Console CLI](/console/harnesses#console-cli) إعداد Hermes بأمر واحد، بما يشمل سياسات مساحة العمل
-  وخوادم MCP والمهارات والتعليمات. شغّل `npx @opencode/console setup hermes`. والخطوات أدناه تعدّه
+  وخوادم MCP والمهارات والتعليمات. شغّل `npx @openplan/console setup hermes`. والخطوات أدناه تعدّه
   يدويًا.
 </Callout>
 
 | المزوّد        | الخطة          | متغيّر المفتاح           |
 | -------------- | ------------- | ---------------------- |
-| `opencode-zen` | الدفع حسب الاستخدام | `OPENCODE_ZEN_API_KEY` |
-| `opencode-go`  | Go            | `OPENCODE_GO_API_KEY`  |
+| `openplan-zen` | الدفع حسب الاستخدام | `OPENPLAN_ZEN_API_KEY` |
+| `openplan-go`  | Go            | `OPENPLAN_GO_API_KEY`  |
 
 ## الإعداد
 
-شغّل إعداد النموذج واختر **OpenCode Zen** للدفع حسب الاستخدام أو **OpenCode Go** لـ Go.
+شغّل إعداد النموذج واختر **OpenPlan Zen** للدفع حسب الاستخدام أو **OpenPlan Go** لـ Go.
 
 ```bash
 hermes model
@@ -30,7 +30,7 @@ hermes model
 
 ```yaml title="~/.hermes/config.yaml"
 model:
-  provider: opencode-go
+  provider: openplan-go
   default: kimi-k3
 ```
 
@@ -42,7 +42,7 @@ model:
 وبدّل النماذج في جلسة بـ `/model`، أو اختر نموذجًا لتشغيل واحد.
 
 ```bash
-hermes chat --provider opencode-zen --model claude-sonnet-5-5
+hermes chat --provider openplan-zen --model claude-sonnet-5-5
 ```
 
 ## Console MCP
@@ -50,15 +50,15 @@ hermes chat --provider opencode-zen --model claude-sonnet-5-5
 أضف خادم [Console MCP](/console/harnesses#console-mcp) مع OAuth، ثم سجّل الدخول من المتصفح.
 
 ```bash
-hermes mcp add opencode-console --url https://opencode.ai/console/mcp --auth oauth
-hermes mcp login opencode-console
+hermes mcp add openplan-console --url https://openplan.ai/console/mcp --auth oauth
+hermes mcp login openplan-console
 ```
 
 أو أضفه إلى `~/.hermes/config.yaml` وشغّل `/reload-mcp` في جلسة.
 
 ```yaml title="~/.hermes/config.yaml"
 mcp_servers:
-  opencode-console:
-    url: https://opencode.ai/console/mcp
+  openplan-console:
+    url: https://openplan.ai/console/mcp
     auth: oauth
 ```

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import type { AnyRequest, CreateElicitationResponse, RequestPermissionResponse } from "@agentclientprotocol/sdk"
-import type { OpenCodeEventEncoded } from "@opencode/protocol/groups/event"
+import type { OpenPlanEventEncoded } from "@openplan/protocol/groups/event"
 import fs from "node:fs/promises"
 import path from "node:path"
 import { tmpdir } from "../fixture/tmpdir"
@@ -112,7 +112,7 @@ describe("acp permissions over the wire", () => {
     ])
   })
 
-  test.each<[string, string, string, (sessionID: string, id: string) => OpenCodeEventEncoded]>([
+  test.each<[string, string, string, (sessionID: string, id: string) => OpenPlanEventEncoded]>([
     ["session/request_permission", "perm", "reject", (sessionID, id) => permissionAsked(sessionID, id)],
     ["elicitation/create", "frm", "cancelled", (sessionID, id) => question(sessionID, id)],
   ])(

@@ -6,11 +6,11 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use opencode_kit::model::project_git;
-use opencode_kit::path;
+use openplan_kit::model::project_git;
+use openplan_kit::path;
 
 use super::*;
-use opencode_i18n::t;
+use openplan_i18n::t;
 
 /// The worktree onboarding's flag (Desktop's `workspace-onboarding`): once a worktree is
 /// picked, the dot after `Local` goes for good.
@@ -210,8 +210,8 @@ fn folder(p: &Pal, dir: &str) -> El {
 fn path_fit(dir: &str) -> Rc<PathFit> {
     let scale = session_view::scroller::device_scale();
     let key = PathFitKey {
-        locale: opencode_i18n::locale().id(),
-        readability: opencode_ui::readability::stamp(),
+        locale: openplan_i18n::locale().id(),
+        readability: openplan_ui::readability::stamp(),
         font_epoch: rune::text::font_epoch(),
         system_fonts: rune::text::system_fonts_enabled(),
         scale_bits: if scale.is_finite() && scale > 0.0 { scale.to_bits() } else { 0 },
@@ -278,7 +278,7 @@ fn build_path_fit(value: &str, key: PathFitKey) -> PathFit {
 /// Whether a worktree has been picked once, read the first time it's asked.
 fn used() -> bool {
     USED.get().unwrap_or_else(|| {
-        let used = crate::storage::json("opencode.global.dat", ONBOARDING).is_some_and(|v| v["used"].as_bool() == Some(true));
+        let used = crate::storage::json("openplan.global.dat", ONBOARDING).is_some_and(|v| v["used"].as_bool() == Some(true));
         USED.set(Some(used));
         used
     })
@@ -301,6 +301,6 @@ pub(crate) fn mark_used(s: &App) {
     }
     USED.set(Some(true));
     if s.persists() {
-        crate::storage::set("opencode.global.dat", ONBOARDING, r#"{"used":true}"#.into());
+        crate::storage::set("openplan.global.dat", ONBOARDING, r#"{"used":true}"#.into());
     }
 }

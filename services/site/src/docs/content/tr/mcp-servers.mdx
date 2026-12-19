@@ -1,26 +1,26 @@
 ---
 title: "MCP sunucuları"
-description: "OpenCode'u opencode mcp add veya yapılandırmayla yerel ve uzak Model Context Protocol sunucularına bağlayın; OAuth oturum açma dahil."
+description: "OpenPlan'u openplan mcp add veya yapılandırmayla yerel ve uzak Model Context Protocol sunucularına bağlayın; OAuth oturum açma dahil."
 ---
 
-OpenCode [Model Context Protocol](https://modelcontextprotocol.io/) sunucularına bağlanır ve araçlar, promptlar, kaynaklar ve talimatlar gibi yetenekleri kullanıma açar. MCP araçları model bağlamı tükettiği için yalnızca ihtiyaç duyduğunuz sunucuları ekleyin.
+OpenPlan [Model Context Protocol](https://modelcontextprotocol.io/) sunucularına bağlanır ve araçlar, promptlar, kaynaklar ve talimatlar gibi yetenekleri kullanıma açar. MCP araçları model bağlamı tükettiği için yalnızca ihtiyaç duyduğunuz sunucuları ekleyin.
 
 ## Kurulum
 
 Uzak bir sunucuyu onu kullanacak projeden ekleyin, ardından bağlantısını denetleyin:
 
 ```sh
-opencode mcp add context7 --url https://mcp.context7.com/mcp
-opencode mcp list
+openplan mcp add context7 --url https://mcp.context7.com/mcp
+openplan mcp list
 ```
 
 Komut sunucuyu proje [yapılandırmasına](/config) yazar. Her projede kullanılabilir kılmak için `--global` ekleyin:
 
 ```sh
-opencode mcp add context7 --global --url https://mcp.context7.com/mcp
+openplan mcp add context7 --global --url https://mcp.context7.com/mcp
 ```
 
-Uzak sunucular varsayılan olarak OAuth kullanır. Listede `needs authentication` görünüyorsa OpenCode'u açın, `/mcps` çalıştırın, sunucuyu seçin ve oturum açın. Bağlı bir sunucu agent'ın kullanması için hazırdır:
+Uzak sunucular varsayılan olarak OAuth kullanır. Listede `needs authentication` görünüyorsa OpenPlan'u açın, `/mcps` çalıştırın, sunucuyu seçin ve oturum açın. Bağlı bir sunucu agent'ın kullanması için hazırdır:
 
 ```text
 ✓ context7  connected
@@ -30,9 +30,9 @@ Uzak sunucular varsayılan olarak OAuth kullanır. Listede `needs authentication
 
 Bir sunucuyu elle yapılandırmak için ona `mcp.servers` altında benzersiz bir ad verin. V2 sunucu adlarını doğrudan `mcp` altına koymaz.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "my-server": {
@@ -62,7 +62,7 @@ Sunucular otomatik olarak bağlanır. Bir sunucuyu bağlamadan yapılandırılm�
 
 Daha yüksek öncelikli bir proje yapılandırması aynı ada sahip sunucu nesnesinin tamamının yerini alır. Ayrı bağlantılar veya hesaplar için farklı adlar kullanın; aksi halde geçersiz kılmada gerekli her alanı yineleyin:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "mcp": {
     "servers": {
@@ -77,23 +77,23 @@ Daha yüksek öncelikli bir proje yapılandırması aynı ada sahip sunucu nesne
 
 ## Yerel
 
-Yerel bir sunucu, OpenCode'un MCP stdio taşıması üzerinden başlattığı bir komuttur. `--` sonrasında bir komutla ekleyin:
+Yerel bir sunucu, OpenPlan'un MCP stdio taşıması üzerinden başlattığı bir komuttur. `--` sonrasında bir komutla ekleyin:
 
 ```sh
-opencode mcp add everything -- npx -y @modelcontextprotocol/server-everything
+openplan mcp add everything -- npx -y @modelcontextprotocol/server-everything
 ```
 
 Ortam değişkenlerini yinelenen `--env` bayraklarıyla iletin:
 
 ```sh
-opencode mcp add everything --env LOG_LEVEL=info -- npx -y @modelcontextprotocol/server-everything
+openplan mcp add everything --env LOG_LEVEL=info -- npx -y @modelcontextprotocol/server-everything
 ```
 
 Çalışma dizini gibi diğer süreç seçenekleri için yapılandırmayı kullanın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "everything": {
@@ -115,7 +115,7 @@ opencode mcp add everything --env LOG_LEVEL=info -- npx -y @modelcontextprotocol
 | `type` | Evet | `"local"` olmalıdır. |
 | `command` | Evet | Çalıştırılabilir dosya ve ardından argümanları. |
 | `cwd` | Hayır | Süreç dizini. Göreli yollar çalışma alanından çözümlenir; varsayılan da budur. |
-| `environment` | Hayır | OpenCode'un devraldığı süreç ortamına eklenen dize değişkenleri. |
+| `environment` | Hayır | OpenPlan'un devraldığı süreç ortamına eklenen dize değişkenleri. |
 | `disabled` | Hayır | `true` olduğunda bağlantıyı engeller. Varsayılan `false`dur. |
 | `codemode` | Hayır | Araçları Code Mode yerine doğrudan sunmak için `false` yapın. Varsayılan `true`dur. |
 | `timeout` | Hayır | Sunucu başına zaman aşımı geçersiz kılmaları. |
@@ -137,20 +137,20 @@ Ortam değişkeninin değerini yerleştirmek için `{env:NAME}` kullanın. `$NAM
 Uzak bir sunucu MCP Streamable HTTP taşımasını kullanır ve mutlak bir URL gerektirir:
 
 ```sh
-opencode mcp add context7 --url https://mcp.context7.com/mcp
+openplan mcp add context7 --url https://mcp.context7.com/mcp
 ```
 
 İstek başlıklarını yinelenen `--header` bayraklarıyla iletin. `{env:NAME}` referanslarını tırnak içine alın; böylece kabuk bunları olduğu gibi yazar:
 
 ```sh
-opencode mcp add context7 --url https://mcp.context7.com/mcp --header 'CONTEXT7_API_KEY={env:CONTEXT7_API_KEY}'
+openplan mcp add context7 --url https://mcp.context7.com/mcp --header 'CONTEXT7_API_KEY={env:CONTEXT7_API_KEY}'
 ```
 
 Diğer seçenekler için yapılandırmayı kullanın. Gizli değerleri dosyada değil ortam değişkenlerinde saklayın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "context7": {
@@ -191,13 +191,13 @@ Diğer seçenekler için yapılandırmayı kullanın. Gizli değerleri dosyada d
 
 ## OAuth
 
-`oauth` değeri `false` olmadığı sürece uzak sunucularda OAuth etkindir. OpenCode yetkilendirme sunucusunu keşfeder, PKCE ile oturum açar ve token'ları yeniler. Kimlik bilgileri proje yapılandırmasının dışında saklanır.
+`oauth` değeri `false` olmadığı sürece uzak sunucularda OAuth etkindir. OpenPlan yetkilendirme sunucusunu keşfeder, PKCE ile oturum açar ve token'ları yeniler. Kimlik bilgileri proje yapılandırmasının dışında saklanır.
 
 Çoğu sunucu yalnızca URL'ye ihtiyaç duyar:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "sentry": {
@@ -212,28 +212,28 @@ Diğer seçenekler için yapılandırmayı kullanın. Gizli değerleri dosyada d
 Sunucu kimlik doğrulama gerektiriyorsa `/mcps` çalıştırın, sunucuyu seçin ve tarayıcıda yetkilendirmeyi tamamlayın. CLI aynı akışı başlatabilir:
 
 ```sh
-opencode mcp auth sentry
+openplan mcp auth sentry
 ```
 
 ### Başka bir makinedeki tarayıcı
 
-OpenCode SSH, bir kapsayıcı veya uzak bir sunucu üzerinden çalıştığında tarayıcı oturum açtıktan sonra OpenCode'a ulaşamaz ve yüklenmeyen bir sayfa gösterir. O sayfanın URL'sini adres çubuğundan kopyalayıp oturum açma istemine yapıştırın:
+OpenPlan SSH, bir kapsayıcı veya uzak bir sunucu üzerinden çalıştığında tarayıcı oturum açtıktan sonra OpenPlan'a ulaşamaz ve yüklenmeyen bir sayfa gösterir. O sayfanın URL'sini adres çubuğundan kopyalayıp oturum açma istemine yapıştırın:
 
 ```text
 http://127.0.0.1:52817/callback?code=...&state=...
 ```
 
-İstem, OpenCode tarayıcıyı beklerken `/mcps` içinde, `opencode mcp auth` içinde ve masaüstü ve web uygulamasının oturum açma iletişim kutusunda görünür.
+İstem, OpenPlan tarayıcıyı beklerken `/mcps` içinde, `openplan mcp auth` içinde ve masaüstü ve web uygulamasının oturum açma iletişim kutusunda görünür.
 
 ### İstemci kaydı
 
-OpenCode kendisini yetkilendirme sunucusuna uygulanan ilk yöntemle tanıtır:
+OpenPlan kendisini yetkilendirme sunucusuna uygulanan ilk yöntemle tanıtır:
 
 | Yöntem | Kullanıldığı durum |
 | --- | --- |
 | Önceden kayıtlı istemci | `oauth.client_id` yapılandırılmıştır. |
 | [Client ID Metadata Document](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization#client-id-metadata-documents) (CIMD) | Yetkilendirme sunucusu CIMD ve genel istemcileri destekler ve `oauth.redirect_uri` ayarlanmamıştır. |
-| [Dinamik istemci kaydı](https://datatracker.ietf.org/doc/html/rfc7591) (DCR) | Yukarıdaki yöntemlerden hiçbiri geçerli değildir. OpenCode bir istemci kaydeder. Sonraki oturum açmalarda aynı istemciyi kullanır ve kaydettiği portu dinler. Port kullanımda ise yeniden kayıt yapar. |
+| [Dinamik istemci kaydı](https://datatracker.ietf.org/doc/html/rfc7591) (DCR) | Yukarıdaki yöntemlerden hiçbiri geçerli değildir. OpenPlan bir istemci kaydeder. Sonraki oturum açmalarda aynı istemciyi kullanır ve kaydettiği portu dinler. Port kullanımda ise yeniden kayıt yapar. |
 
 Bir yetkilendirme sunucusu CIMD'yi meta verileriyle etkinleştirir:
 
@@ -245,10 +245,10 @@ Bir yetkilendirme sunucusu CIMD'yi meta verileriyle etkinleştirir:
 }
 ```
 
-CIMD ile OpenCode meta veri belgesi URL'sini `client_id` olarak gönderir ve kaydı atlar:
+CIMD ile OpenPlan meta veri belgesi URL'sini `client_id` olarak gönderir ve kaydı atlar:
 
 ```text
-https://opencode.ai/oauth/opencode/client.json
+https://openplan.ai/oauth/openplan/client.json
 ```
 
 Belge, bu loopback yönlendirmelerine port belirtilmeden izin verir:
@@ -257,7 +257,7 @@ Belge, bu loopback yönlendirmelerine port belirtilmeden izin verir:
 - `http://localhost/callback`
 - Eski istemciler için `http://127.0.0.1/mcp/oauth/callback`
 
-Yetkilendirme sunucuları [RFC 8252](https://datatracker.ietf.org/doc/html/rfc8252#section-7.3) gereği bu yönlendirmelerde herhangi bir loopback portunu kabul eder. Bu nedenle `callback_port` CIMD ile çalışır. Özel bir `redirect_uri` ise çalışmaz; bu durumda OpenCode DCR'ye geçer.
+Yetkilendirme sunucuları [RFC 8252](https://datatracker.ietf.org/doc/html/rfc8252#section-7.3) gereği bu yönlendirmelerde herhangi bir loopback portunu kabul eder. Bu nedenle `callback_port` CIMD ile çalışır. Özel bir `redirect_uri` ise çalışmaz; bu durumda OpenPlan DCR'ye geçer.
 
 Yetkilendirme sunucusu ne CIMD ne de DCR destekliyorsa önceden kayıtlı bir istemci yapılandırın.
 
@@ -265,9 +265,9 @@ Yetkilendirme sunucusu ne CIMD ne de DCR destekliyorsa önceden kayıtlı bir is
 
 Bir sağlayıcı size istemci kimlik bilgileri verdiğinde V2'nin snake_case OAuth alanlarını kullanın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "company-tools": {
@@ -290,7 +290,7 @@ Bir sağlayıcı size istemci kimlik bilgileri verdiğinde V2'nin snake_case OAu
 | --- | --- |
 | `client_id` | Önceden kayıtlı istemci kimliği. CIMD ve DCR'nin önüne geçer. |
 | `client_secret` | Gizli istemci için sır; token isteği gövdesinde gönderilir. Genel istemcilerde bunu atlayın. |
-| `scope` | İstenecek kapsamlar, boşlukla ayrılır. Sunucunun kimliği doğrulanmamış bir isteği reddederken belirttiği kapsam varsayılandır. OpenCode, token'ı yenilerken izin verilen kapsamı tekrar gönderir. |
+| `scope` | İstenecek kapsamlar, boşlukla ayrılır. Sunucunun kimliği doğrulanmamış bir isteği reddederken belirttiği kapsam varsayılandır. OpenPlan, token'ı yenilerken izin verilen kapsamı tekrar gönderir. |
 | `callback_port` | `1` ile `65535` arasında yerel geri çağırma portu. Bu alan ayarlanmazsa `redirect_uri` portu, o da yoksa önceki bir oturum açmada kaydedilen istemcinin portu kullanılır. Bunların hiçbiri yoksa boşta olan geçici bir port seçilir. |
 | `redirect_uri` | Yolu ve portu yerel geri çağırma dinleyicisine ulaşan, önceden kayıtlı loopback URI'si. Ayarlanması CIMD'yi kapatır. |
 | `auth_server_metadata_url` | Yetkilendirme sunucusunun OAuth veya OpenID Connect meta veri belgesinin URL'si. MCP sunucusu, yetkilendirme sunucusunu belirten korumalı kaynak meta verilerini yayımlamadığında ayarlayın. |
@@ -298,16 +298,16 @@ Bir sağlayıcı size istemci kimlik bilgileri verdiğinde V2'nin snake_case OAu
 Yeniden oturum açmanız veya hesap değiştirmeniz gerektiğinde saklanan OAuth kimlik bilgilerini kaldırın:
 
 ```sh
-opencode mcp logout sentry
+openplan mcp logout sentry
 ```
 
 ## Zaman aşımları
 
 Zaman aşımları pozitif tam sayı milisaniyelerdir. Varsayılanları `mcp.timeout` altında ayarlayın; bir sunucunun `timeout` nesnesi eşleşen varsayılanları geçersiz kılar.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "timeout": {
       "startup": 45000,
@@ -335,11 +335,11 @@ Zaman aşımları pozitif tam sayı milisaniyelerdir. Varsayılanları `mcp.time
 
 ## Protokol sürümü
 
-OpenCode varsayılan olarak her sunucuyu 2026-07-28 revizyonu için yoklar ve sunucu desteklemiyorsa klasik MCP `initialize` el sıkışmasına geri döner. Yoklamayı atlamak için bir sunucunun `protocol` değerini `legacy` yapın:
+OpenPlan varsayılan olarak her sunucuyu 2026-07-28 revizyonu için yoklar ve sunucu desteklemiyorsa klasik MCP `initialize` el sıkışmasına geri döner. Yoklamayı atlamak için bir sunucunun `protocol` değerini `legacy` yapın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "older": {
@@ -362,11 +362,11 @@ Daha eski bir yerel sunucuyu yoklamak kısa ömürlü ek bir süreç ekler ve su
 
 ## Paylaşılan bağlantılar
 
-Bir OpenCode sunucusunda birçok dizin açık olabilir ve her biri kendi başına her MCP sunucusuna bağlanır. Aynı sunucu ayarlarına sahip dizinlerin tek bir bağlantıyı ve tek bir araç listesini paylaşması için `pool` değerini `true` yapın:
+Bir OpenPlan sunucusunda birçok dizin açık olabilir ve her biri kendi başına her MCP sunucusuna bağlanır. Aynı sunucu ayarlarına sahip dizinlerin tek bir bağlantıyı ve tek bir araç listesini paylaşması için `pool` değerini `true` yapın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "mcp": {
     "servers": {
       "cloudflare": {
@@ -381,13 +381,13 @@ Bir OpenCode sunucusunda birçok dizin açık olabilir ve her biri kendi başın
 
 - Yalnızca 2026-07-28 revizyonundaki bağlantılar paylaşılır. Daha eski bir revizyonla yanıt veren veya `legacy` olarak ayarlanmış bir sunucu dizin başına bir bağlantı tutar.
 - Dizinler bir bağlantıyı yalnızca onu değiştiren her şey eşleştiğinde paylaşır: uzak sunucu için URL, başlıklar, OAuth ayarları ve oturum açılmış hesap; yerel sunucu için komut, çalışma dizini ve ortam. Zaman aşımları ve `protocol` de eşleşmelidir. Sunucunun adının eşleşmesi gerekmez, ancak oturum açmalar ad başına saklandığı için bir OAuth sunucusu yalnızca aynı ad altında paylaşılır.
-- Yerel bir sunucu yalnızca bu makinedeki dizinler arasında paylaşılır, bir çalışma alanındakiler arasında değil. Projeler arasında paylaşmak `"~"` gibi sabit bir `cwd` gerektirir. Sabit bir çalışma dizini yoksa her projenin klasöründe çalışır; böylece her proje kendi sunucusunu alır ve OpenCode bir uyarı günlüğe yazar.
+- Yerel bir sunucu yalnızca bu makinedeki dizinler arasında paylaşılır, bir çalışma alanındakiler arasında değil. Projeler arasında paylaşmak `"~"` gibi sabit bir `cwd` gerektirir. Sabit bir çalışma dizini yoksa her projenin klasöründe çalışır; böylece her proje kendi sunucusunu alır ve OpenPlan bir uyarı günlüğe yazar.
 - Paylaşılan bir bağlantının kökleri yoktur. Bir araç girdi istediğinde istek onu çağıran dizinde görünür.
 - Bağlantı, onu kullanan son dizin kapandığında veya sunucunun bağlantısını kestiğinde kapanır.
 
 ## Adlar
 
-OpenCode bir aracı `<server>_<tool>` olarak adlandırır. Harf, sayı, `_` ve `-` dışındaki karakterleri `_` ile değiştirir:
+OpenPlan bir aracı `<server>_<tool>` olarak adlandırır. Harf, sayı, `_` ve `-` dışındaki karakterleri `_` ile değiştirir:
 
 ```text
 server: context 7
@@ -451,8 +451,8 @@ Agent'lar MCP kaynaklarını `list_mcp_resources` ve `read_mcp_resource` olmak �
 
 | Eylem | Kaynak |
 | --- | --- |
-| `opencode_list_mcp_resources` | Sunucu adı. |
-| `opencode_read_mcp_resource` | `<server>:<uri>` |
+| `openplan_list_mcp_resources` | Sunucu adı. |
+| `openplan_read_mcp_resource` | `<server>:<uri>` |
 
 Örneğin `docs` sunucusundan her okumaya izin verin:
 
@@ -460,7 +460,7 @@ Agent'lar MCP kaynaklarını `list_mcp_resources` ve `read_mcp_resource` olmak �
 {
   "permissions": [
     {
-      "action": "opencode_read_mcp_resource",
+      "action": "openplan_read_mcp_resource",
       "resource": "docs:*",
       "effect": "allow",
     },
@@ -470,7 +470,7 @@ Agent'lar MCP kaynaklarını `list_mcp_resources` ve `read_mcp_resource` olmak �
 
 ## Sunucu talimatları
 
-Bir sunucu başlatma sırasında talimat döndürdüğünde OpenCode bunları sistem promptuna ekler:
+Bir sunucu başlatma sırasında talimat döndürdüğünde OpenPlan bunları sistem promptuna ekler:
 
 ```text
 <mcp_instructions>
@@ -480,13 +480,13 @@ Bir sunucu başlatma sırasında talimat döndürdüğünde OpenCode bunları si
 </mcp_instructions>
 ```
 
-Code Mode kullanan sunucular için OpenCode agent'ın sunucunun araçlarını nerede bulabileceğini söyleyen bir satır ekler.
+Code Mode kullanan sunucular için OpenPlan agent'ın sunucunun araçlarını nerede bulabileceğini söyleyen bir satır ekler.
 
 Agent'ın izinleri bir sunucunun tüm araçlarını reddettiğinde o sunucunun talimatları atlanır. `execute` reddedildiğinde sunucunun araçları doğrudan listelenir ve talimatları Code Mode satırı olmadan korunur.
 
 ## Girdi istekleri
 
-Sunucular bir çağrı sırasında MCP elicitation ile girdi isteyebilir. OpenCode isteği bir form olarak veya URL istekleri için açılacak bir bağlantı olarak gösterir:
+Sunucular bir çağrı sırasında MCP elicitation ile girdi isteyebilir. OpenPlan isteği bir form olarak veya URL istekleri için açılacak bir bağlantı olarak gösterir:
 
 ```text
 sentry is requesting input
@@ -496,7 +496,7 @@ Formu kapatmak isteği iptal eder.
 
 ## Bağlam
 
-Bir oturum adına yapılan çağrılar için OpenCode oturum kimliğini `CallToolRequest.params._meta["ai.opencode/sessionID"]` içinde gönderir. Bu, doğrudan araçlar ve stdio ile Streamable HTTP üzerinden Code Mode için geçerlidir:
+Bir oturum adına yapılan çağrılar için OpenPlan oturum kimliğini `CallToolRequest.params._meta["ai.openplan/sessionID"]` içinde gönderir. Bu, doğrudan araçlar ve stdio ile Streamable HTTP üzerinden Code Mode için geçerlidir:
 
 ```json
 {
@@ -504,7 +504,7 @@ Bir oturum adına yapılan çağrılar için OpenCode oturum kimliğini `CallToo
   "params": {
     "name": "lookup",
     "arguments": { "query": "example" },
-    "_meta": { "ai.opencode/sessionID": "ses_..." }
+    "_meta": { "ai.openplan/sessionID": "ses_..." }
   }
 }
 ```
@@ -513,7 +513,7 @@ Kimlik bir araç argümanı değil istek üst verisidir; bu nedenle modelin gör
 
 | Kural | Davranış |
 | --- | --- |
-| Kimlik | MCP taşıma oturumunu değil çağrıyı yapan OpenCode oturumunu tanımlar. |
+| Kimlik | MCP taşıma oturumunu değil çağrıyı yapan OpenPlan oturumunu tanımlar. |
 | Varlık | Oturum bağlamı olmayan çağrılarda bulunmayabilir. |
 | Güvenlik | Kimlik doğrulama veya yetkilendirme için tek başına kullanmayın. |
 | Gizlilik | Uzak sunucular ham kimliği alır ve günlüğe yazabilir veya saklayabilir. |
@@ -523,21 +523,21 @@ Kimlik bir araç argümanı değil istek üst verisidir; bu nedenle modelin gör
 Sunucuları ve güncel bağlantı durumlarını herhangi bir projeden listeleyin:
 
 ```sh
-opencode mcp list
+openplan mcp list
 ```
 
-Sunucuları görüntülemek, bağlanmak, bağlantısını kesmek veya kimlik doğrulamak için OpenCode'da `/mcps` kullanın. Sunucu eklemek ve OAuth kimlik bilgilerini yönetmek için CLI'yı kullanın:
+Sunucuları görüntülemek, bağlanmak, bağlantısını kesmek veya kimlik doğrulamak için OpenPlan'da `/mcps` kullanın. Sunucu eklemek ve OAuth kimlik bilgilerini yönetmek için CLI'yı kullanın:
 
 ```sh
-opencode mcp add sentry --url https://mcp.sentry.dev/mcp
-opencode mcp auth sentry
-opencode mcp logout sentry
+openplan mcp add sentry --url https://mcp.sentry.dev/mcp
+openplan mcp auth sentry
+openplan mcp logout sentry
 ```
 
-OAuth destekli sunuculardan seçim yapmak için `opencode mcp auth` komutunu ad vermeden çalıştırın:
+OAuth destekli sunuculardan seçim yapmak için `openplan mcp auth` komutunu ad vermeden çalıştırın:
 
 ```sh
-opencode mcp auth
+openplan mcp auth
 ```
 
 Bir sunucuyu kaldırmak için onu eklediğiniz proje veya genel yapılandırmadan girdisini silin:

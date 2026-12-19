@@ -4,46 +4,46 @@ description: "Bir çalışma alanının kullanabileceği modelleri limitleri, fi
 ---
 
 İki tür model listesi vardır. [Console listesi](#console-model-list), bağladığı sağlayıcılar dahil bir çalışma alanının
-kullanabileceği her şeyi döndürür. [Inference listeleri](#inference-model-lists), genel OpenCode Models ve Go kataloglarını
+kullanabileceği her şeyi döndürür. [Inference listeleri](#inference-model-lists), genel OpenPlan Models ve Go kataloglarını
 OpenAI'nin liste biçiminde döndürür.
 
 | Liste                                               | Döndürdüğü                                                                                     | Anahtar  |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------- |
 | [`/console/api/v1/models`](#console-model-list)     | Çağıranın kullanabileceği her sağlayıcı ve model, çalışma alanının düzenlemeleri uygulanmış olarak. | Gerekli |
-| [`/inference/v1/models`](#inference-model-lists)    | OpenCode Models. Anahtarsız her genel model; anahtarla, çalışma alanının kullanabileceği modeller. | İsteğe bağlı |
+| [`/inference/v1/models`](#inference-model-lists)    | OpenPlan Models. Anahtarsız her genel model; anahtarla, çalışma alanının kullanabileceği modeller. | İsteğe bağlı |
 | [`/inference/go/v1/models`](#inference-model-lists) | [Go](/console/go) modelleri, aynı biçimlerde.                                                   | İsteğe bağlı |
 
-İstemcinizin OpenCode ile aynı modelleri, bağlı sağlayıcılar dahil sunması gerektiğinde Console listesini kullanın.
-Yalnızca OpenCode Models veya Go gerektiğinde ya da henüz anahtarınız yokken genel kataloğu istediğinizde bir inference
+İstemcinizin OpenPlan ile aynı modelleri, bağlı sağlayıcılar dahil sunması gerektiğinde Console listesini kullanın.
+Yalnızca OpenPlan Models veya Go gerektiğinde ya da henüz anahtarınız yokken genel kataloğu istediğinizde bir inference
 listesi kullanın.
 
 ## Console model listesi
 
-`GET https://opencode.ai/console/api/v1/models`, çağıranın kullanabileceği her sağlayıcıyı ve her birinin altında
+`GET https://openplan.ai/console/api/v1/models`, çağıranın kullanabileceği her sağlayıcıyı ve her birinin altında
 çağırabileceği modelleri döndürür.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
+curl --fail-with-body "https://openplan.ai/console/api/v1/models" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
-Herhangi bir çalışma alanı üyesi onu çağırabilir: bir tarayıcı oturumundan, bir OpenCode oturumundan, bir
+Herhangi bir çalışma alanı üyesi onu çağırabilir: bir tarayıcı oturumundan, bir OpenPlan oturumundan, bir
 [kişisel API anahtarından](/console/api#personal-api-keys) veya **Models › Read** izni olan bir
-[hizmet hesabı anahtarından](/console/api#service-accounts). OpenCode'un oluşturduğu Console yapılandırmasıyla aynı
-kuralları kullanır; bu nedenle liste OpenCode'daki `/models` ile eşleşir. Yanıt asla önbelleğe alınmaz
+[hizmet hesabı anahtarından](/console/api#service-accounts). OpenPlan'un oluşturduğu Console yapılandırmasıyla aynı
+kuralları kullanır; bu nedenle liste OpenPlan'daki `/models` ile eşleşir. Yanıt asla önbelleğe alınmaz
 (`Cache-Control: private, no-store`).
 
 ### Sağlayıcılar
 
-Yanıt, OpenCode'un kullandığı sağlayıcı kimliğine göre anahtarlanmış bir nesnedir.
+Yanıt, OpenPlan'un kullandığı sağlayıcı kimliğine göre anahtarlanmış bir nesnedir.
 
 | Sağlayıcı kimliği           | Sağlayıcı                                                                                                                       |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `opencode`                  | Çalışma alanı kredilerinden ödenen [OpenCode Models](/console/models).                                                           |
-| `opencode-go`               | [Go](/console/go) modelleri. Yalnızca Go aboneliğiyle bulunur.                                                                   |
+| `openplan`                  | Çalışma alanı kredilerinden ödenen [OpenPlan Models](/console/models).                                                           |
+| `openplan-go`               | [Go](/console/go) modelleri. Yalnızca Go aboneliğiyle bulunur.                                                                   |
 | `console-<connection slug>` | Çalışma alanının eklediği bir [bağlantı](/console/providers), örneğin `console-openai`, `console-anthropic` veya `console-aws-bedrock`. |
 
-Her sağlayıcının `id`, `name` ve `models` alanı vardır. `name`, OpenCode'un gösterdiği addır; genellikle çalışma alanı
+Her sağlayıcının `id`, `name` ve `models` alanı vardır. `name`, OpenPlan'un gösterdiği addır; genellikle çalışma alanı
 adının ardından sağlayıcı adı gelir. `models`, model kimliğine göre anahtarlanmış bir nesnedir.
 
 ### Örnek
@@ -52,9 +52,9 @@ Bir sağlayıcı ve bir modelle sınırlandırılmış:
 
 ```json
 {
-  "opencode": {
-    "id": "opencode",
-    "name": "Acme Inc. / OpenCode",
+  "openplan": {
+    "id": "openplan",
+    "name": "Acme Inc. / OpenPlan",
     "models": {
       "claude-sonnet-5-5": {
         "type": "chat",
@@ -93,10 +93,10 @@ Bir sağlayıcı ve bir modelle sınırlandırılmış:
         },
         "api": {
           "messages": {
-            "base_url": "https://opencode.ai/inference/anthropic/v1",
+            "base_url": "https://openplan.ai/inference/anthropic/v1",
             "sdk": {
               "aisdk": "@ai-sdk/anthropic",
-              "opencodeai": "@opencode/ai/providers/anthropic"
+              "openplanai": "@openplan/ai/providers/anthropic"
             }
           }
         }
@@ -132,9 +132,9 @@ URL'si Console'unkiyle değiştirilmiş ve diğer protokoller dışarıda bırak
 
 | Alan             | Anlamı                                                                                                                                                                                                                                              |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `base_url`       | Bu model için isteklerin gönderileceği yer. OpenCode Models `https://opencode.ai/inference/...`, Go `https://opencode.ai/inference/go/...` ve bir bağlantı kendi Console API URL'sini, `https://opencode.ai/inference/custom/<connection_id>`, kullanır. |
+| `base_url`       | Bu model için isteklerin gönderileceği yer. OpenPlan Models `https://openplan.ai/inference/...`, Go `https://openplan.ai/inference/go/...` ve bir bağlantı kendi Console API URL'sini, `https://openplan.ai/inference/custom/<connection_id>`, kullanır. |
 | `sdk.aisdk`      | Protokolün AI SDK paketi. [Model endpoint'leri](/console/models#endpoints) tablosundaki paketle aynıdır. |
-| `sdk.opencodeai` | OpenCode'un yüklediği eşleşen sağlayıcı modülü.                                                                                                                                                                                                     |
+| `sdk.openplanai` | OpenPlan'un yüklediği eşleşen sağlayıcı modülü.                                                                                                                                                                                                     |
 
 Eklediğiniz bir bağlantıdaki model şöyle görünür. [Providers API](/console/api/providers#endpoints) bölümünde açıklandığı
 gibi protokolün yolunu, örneğin `/chat/completions` veya `/responses`, sonuna ekleyin.
@@ -142,10 +142,10 @@ gibi protokolün yolunu, örneğin `/chat/completions` veya `/responses`, sonuna
 ```json
 "api": {
   "responses": {
-    "base_url": "https://opencode.ai/inference/custom/conn_...",
+    "base_url": "https://openplan.ai/inference/custom/conn_...",
     "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai/responses"
+      "openplanai": "@openplan/ai/providers/openai/responses"
     }
   }
 }
@@ -153,11 +153,11 @@ gibi protokolün yolunu, örneğin `/chat/completions` veya `/responses`, sonuna
 
 ## Inference model listeleri
 
-`GET https://opencode.ai/inference/v1/models` OpenCode Models modellerini, `GET https://opencode.ai/inference/go/v1/models`
+`GET https://openplan.ai/inference/v1/models` OpenPlan Models modellerini, `GET https://openplan.ai/inference/go/v1/models`
 Go modellerini listeler. İkisi de OpenAI'nin liste biçimini döndürür.
 
 ```bash
-curl https://opencode.ai/inference/v1/models
+curl https://openplan.ai/inference/v1/models
 ```
 
 Bir model ve yaygın alanlarıyla sınırlandırılmış:
@@ -170,7 +170,7 @@ Bir model ve yaygın alanlarıyla sınırlandırılmış:
       "id": "claude-sonnet-5-5",
       "object": "model",
       "created": 1795006281,
-      "owned_by": "opencode",
+      "owned_by": "openplan",
       "name": "Claude Sonnet 5.5",
       "type": "chat",
       "limit": { "context": 1000000, "output": 128000 },

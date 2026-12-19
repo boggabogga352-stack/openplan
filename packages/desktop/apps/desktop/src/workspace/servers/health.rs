@@ -1,7 +1,7 @@
 //! Every listed server's health, app-wide, as Desktop's health checks run
 //! (`runtime/server/health-machine.ts`, `health.ts`): one `/api/info` probe per server when it is
 //! listed or its endpoint changes, then every 10 s, and a `retry` that probes all of them now.
-//! The machine is MS-1's [`opencode_kit::servers::health`]; this runs its effects: each probe on a
+//! The machine is MS-1's [`openplan_kit::servers::health`]; this runs its effects: each probe on a
 //! worker thread, its answer back through a channel any window's poll drains, the poll's timer
 //! on the app's clock. A probe that answers 401 tells the server's controller, which stops its
 //! connection until a probe with the same credentials answers again (`machine.ts:203-242`).
@@ -14,9 +14,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use opencode_kit::servers::ServerKey;
-use opencode_servers::ServerConn;
-use opencode_servers::health::{self, Effect, Event, Health, Indicator, Input, ProbeResult};
+use openplan_kit::servers::ServerKey;
+use openplan_servers::ServerConn;
+use openplan_servers::health::{self, Effect, Event, Health, Indicator, Input, ProbeResult};
 use rune::Tx;
 use rune::machine::Attempt;
 use rustc_hash::{FxHashMap, FxHashSet};
@@ -45,7 +45,7 @@ pub(crate) enum HealthWake {
     Armed { due: f64 },
 }
 
-pub(crate) static HEALTH_WAKE: opencode_kernel::Slot<std::cell::Cell<HealthWake>> = opencode_kernel::Slot::new();
+pub(crate) static HEALTH_WAKE: openplan_kernel::Slot<std::cell::Cell<HealthWake>> = openplan_kernel::Slot::new();
 
 fn sync_wake(host: &dyn ServerRuntimeHost, want_due: Option<f64>, tx: &mut Tx) {
     let now = host.clock();
@@ -74,7 +74,7 @@ enum Answer {
         pid: Option<u32>,
         sidecar_gen: u64,
         notice_gen: u64,
-        discovered: Option<(opencode_kit::client::Server, bool)>,
+        discovered: Option<(openplan_kit::client::Server, bool)>,
     },
     /// Its home folder, asked for once it answers (`sync.data.path.home`), after the probe's
     /// answer: a server that just started takes seconds over it.
@@ -82,7 +82,7 @@ enum Answer {
 }
 
 /// 750 ms `/api/info` response deduplication TTL on native (`packages/app/src/runtime/server/health.ts:32-36,161-178`);
-/// on `wasm32`, deduplication and single-flight coalescing live in `opencode_kit::client::web::probe_info_cached`.
+/// on `wasm32`, deduplication and single-flight coalescing live in `openplan_kit::client::web::probe_info_cached`.
 #[cfg(not(target_arch = "wasm32"))]
 const INFO_CACHE_TTL: std::time::Duration = std::time::Duration::from_millis(750);
 
@@ -300,7 +300,7 @@ pub(super) fn poll_host(host: &mut dyn ServerRuntimeHost, tx: &mut Tx) -> bool {
         return host.poll_dialog(tx);
     }
     // On `wasm32`, defer initial health probes until launch probing exits so background `/api/info`
-    // requests never contend with `opencode-first` on the 4-fiber JSPI pool (`launch::first_reads`
+    // requests never contend with `openplan-first` on the 4-fiber JSPI pool (`launch::first_reads`
     // wakes the next turn as soon as `Phase::Probing` settles).
     #[cfg(target_arch = "wasm32")]
     if host.launch_waiting() {
@@ -455,13 +455,13 @@ fn run(host: &dyn ServerRuntimeHost, before: Shown, fx: rune::machine::Effects<E
                     HEALTH.with_borrow_mut(|h| h.hostnames.insert(probe.key.clone(), name.clone()));
                 }
                 #[cfg(target_arch = "wasm32")]
-                let mirrored: Vec<opencode_servers::health::Probe> = HEALTH.with_borrow(|h| {
+                let mirrored: Vec<openplan_servers::health::Probe> = HEALTH.with_borrow(|h| {
                     h.aliases
                         .iter()
                         .filter(|(_, target)| **target == probe.key)
                         .filter_map(|(alias_key, _)| {
                             let auth = h.conns.get(alias_key).and_then(|c| c.credentials().auth)?;
-                            Some(opencode_servers::health::Probe {
+                            Some(openplan_servers::health::Probe {
                                 key: alias_key.clone(),
                                 auth,
                                 result: probe.result.clone(),
@@ -526,7 +526,7 @@ fn shown(h: &Runtime) -> Shown {
 /// Health probe timeout: official 30 s on native, capped at 5 s on `wasm32` so unreachable
 /// background servers cannot pin the 4-fiber JSPI pool.
 #[cfg(not(target_arch = "wasm32"))]
-const HEALTH_PROBE_TIMEOUT: std::time::Duration = opencode_kit::servers::probe::PROBE_TIMEOUT;
+const HEALTH_PROBE_TIMEOUT: std::time::Duration = openplan_kit::servers::probe::PROBE_TIMEOUT;
 #[cfg(target_arch = "wasm32")]
 const HEALTH_PROBE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
 
@@ -542,20 +542,20 @@ fn deliver(send: &Sender<Answer>, has_answers: &AtomicBool, wake: Option<&rune::
 }
 
 fn infer_home_dir(dir: Option<&str>, project_dir: Option<&str>) -> String {
-    dir.map(opencode_kit::path::infer_home)
+    dir.map(openplan_kit::path::infer_home)
         .filter(|h| !h.is_empty())
-        .unwrap_or_else(|| opencode_kit::path::infer_home(project_dir.unwrap_or_default()))
+        .unwrap_or_else(|| openplan_kit::path::infer_home(project_dir.unwrap_or_default()))
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub(super) fn probe_http(server: &opencode_kit::client::Server, conn: &ServerConn) -> (ProbeResult, Option<u32>) {
+pub(super) fn probe_http(server: &openplan_kit::client::Server, conn: &ServerConn) -> (ProbeResult, Option<u32>) {
     if let Some(http) = conn.http().filter(|_| !conn.builtin()) {
         return (
-            opencode_kit::async_task::block_on_fast(opencode_kit::servers::probe::probe_with(
+            openplan_kit::async_task::block_on_fast(openplan_kit::servers::probe::probe_with(
                 http,
                 HEALTH_PROBE_TIMEOUT,
-                opencode_kit::servers::probe::PROBE_RETRIES,
-                opencode_kit::servers::probe::PROBE_RETRY_DELAY,
+                openplan_kit::servers::probe::PROBE_RETRIES,
+                openplan_kit::servers::probe::PROBE_RETRY_DELAY,
             )),
             None,
         );
@@ -569,8 +569,8 @@ pub(super) fn probe_http(server: &opencode_kit::client::Server, conn: &ServerCon
         if remaining.is_zero() {
             return (ProbeResult::Unreachable, None);
         }
-        match opencode_kit::async_task::block_on_fast(server.get_within("/api/info", remaining)) {
-            Ok(v) => match opencode_kit::servers::probe::ServerInfo::from_json(&v) {
+        match openplan_kit::async_task::block_on_fast(server.get_within("/api/info", remaining)) {
+            Ok(v) => match openplan_kit::servers::probe::ServerInfo::from_json(&v) {
                 Some(info) => {
                     let pid = info.pid.and_then(|p| u32::try_from(p).ok());
                     return (
@@ -584,11 +584,11 @@ pub(super) fn probe_http(server: &opencode_kit::client::Server, conn: &ServerCon
                 None => return (ProbeResult::Unreachable, None),
             },
             Err(e) if matches!(e.status(), Some(401 | 403)) => return (ProbeResult::Unauthorized, None),
-            Err(e) if count < opencode_kit::servers::probe::PROBE_RETRIES
-                && matches!(e.kind, opencode_kit::wire_error::WireKind::Unreachable(_) | opencode_kit::wire_error::WireKind::Dropped(_) | opencode_kit::wire_error::WireKind::Tls(_)) =>
+            Err(e) if count < openplan_kit::servers::probe::PROBE_RETRIES
+                && matches!(e.kind, openplan_kit::wire_error::WireKind::Unreachable(_) | openplan_kit::wire_error::WireKind::Dropped(_) | openplan_kit::wire_error::WireKind::Tls(_)) =>
             {
                 count += 1;
-                let wait = opencode_kit::servers::probe::PROBE_RETRY_DELAY * count;
+                let wait = openplan_kit::servers::probe::PROBE_RETRY_DELAY * count;
                 if rune::time::Instant::now() + wait >= deadline {
                     return (ProbeResult::Unreachable, None);
                 }
@@ -599,7 +599,7 @@ pub(super) fn probe_http(server: &opencode_kit::client::Server, conn: &ServerCon
     }
 }
 
-/// On `wasm32`, runs `/api/info` through `opencode_kit::client::web::probe_info_cached` (shared
+/// On `wasm32`, runs `/api/info` through `openplan_kit::client::web::probe_info_cached` (shared
 /// single-flight + 750 ms cache with `client::web::lifecycle` resume probes, using zero JSPI
 /// fibers) and fetches `/api/location` once on first healthy answer to infer the home folder.
 #[cfg(target_arch = "wasm32")]
@@ -614,10 +614,10 @@ fn probe(host: &dyn ServerRuntimeHost, key: &ServerKey, attempt: Attempt) -> Opt
     let (send, has_answers) = HEALTH.with_borrow(|h| (h.answers.0.clone(), h.has_answers.clone()));
     let key = key.clone();
     wasm_bindgen_futures::spawn_local(async move {
-        let (result, pid) = opencode_kit::client::web::probe_info_cached(
+        let (result, pid) = openplan_kit::client::web::probe_info_cached(
             &server,
             HEALTH_PROBE_TIMEOUT,
-            opencode_kit::client::web::ProbePolicy::Cached,
+            openplan_kit::client::web::ProbePolicy::Cached,
             None,
         )
         .await;
@@ -634,7 +634,7 @@ fn probe(host: &dyn ServerRuntimeHost, key: &ServerKey, attempt: Attempt) -> Opt
         if ask_home
             && healthy
             && let Ok((dir, project_dir)) = server
-                .get_json_with("/api/location", opencode_kit::project::parse_location_dirs_bytes)
+                .get_json_with("/api/location", openplan_kit::project::parse_location_dirs_bytes)
                 .await
         {
             let home = infer_home_dir(dir.as_deref(), project_dir.as_deref());
@@ -670,7 +670,7 @@ fn probe(host: &dyn ServerRuntimeHost, key: &ServerKey, attempt: Attempt) -> Opt
     let (send, has_answers) = HEALTH.with_borrow(|h| (h.answers.0.clone(), h.has_answers.clone()));
     let probe_sidecar = super::adapter::server_env().probe_sidecar;
     let key = key.clone();
-    opencode_plugin_runtime::tasks::run_health(move || {
+    openplan_plugin_runtime::tasks::run_health(move || {
         let outcome = if key.is_sidecar() {
             probe_sidecar(server, &conn, discover_sidecar)
         } else {
@@ -695,8 +695,8 @@ fn probe(host: &dyn ServerRuntimeHost, key: &ServerKey, attempt: Attempt) -> Opt
             // local home directly instead of `GET /api/location`, which resolves and unarchives it.
             crate::dirs::home()
         } else {
-            let Ok((dir, project_dir)) = opencode_kit::async_task::block_on_fast(
-                outcome.server.get_json_with("/api/location", opencode_kit::project::parse_location_dirs_bytes),
+            let Ok((dir, project_dir)) = openplan_kit::async_task::block_on_fast(
+                outcome.server.get_json_with("/api/location", openplan_kit::project::parse_location_dirs_bytes),
             ) else {
                 return;
             };

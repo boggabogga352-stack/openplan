@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import type { IntegrationInfo } from "@opencode/client"
+import type { IntegrationInfo } from "@openplan/client"
 import {
   connectChoices,
   connectionSummary,
@@ -25,14 +25,14 @@ describe("integrationOptions", () => {
         integration({ id: "custom-z", name: "Zebra" }),
         integration({ id: "claude-agent", name: "Claude Agent" }),
         integration({ id: "anthropic", name: "Anthropic" }),
-        integration({ id: "opencode", name: "OpenCode Zen" }),
+        integration({ id: "openplan", name: "OpenPlan Zen" }),
         integration({
-          id: "opencode-go",
-          name: "OpenCode Go",
+          id: "openplan-go",
+          name: "OpenPlan Go",
           connections: [{ type: "credential", id: "go", label: "Go", method: "key" }],
         }),
       ]).map((item) => item.id),
-    ).toEqual(["opencode", "opencode-go", "openai", "anthropic", "github-copilot", "mistral", "custom-z"])
+    ).toEqual(["openplan", "openplan-go", "openai", "anthropic", "github-copilot", "mistral", "custom-z"])
   })
 
   test("offers Claude Agent's sign-in from Anthropic's row, ahead of the API key", () => {
@@ -56,17 +56,17 @@ describe("integrationOptions", () => {
     expect(integrationOptions([claude]).map((item) => item.id)).toEqual(["claude-agent"])
   })
 
-  test("hides OpenCode Go until a Go key is saved", () => {
+  test("hides OpenPlan Go until a Go key is saved", () => {
     expect(
       integrationOptions([
-        integration({ id: "opencode", name: "OpenCode Zen" }),
+        integration({ id: "openplan", name: "OpenPlan Zen" }),
         integration({
-          id: "opencode-go",
-          name: "OpenCode Go",
-          connections: [{ type: "env", name: "OPENCODE_API_KEY" }],
+          id: "openplan-go",
+          name: "OpenPlan Go",
+          connections: [{ type: "env", name: "OPENPLAN_API_KEY" }],
         }),
       ]).map((item) => item.id),
-    ).toEqual(["opencode"])
+    ).toEqual(["openplan"])
   })
 })
 

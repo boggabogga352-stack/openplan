@@ -1,14 +1,14 @@
 ---
 title: "JavaScript"
-description: "用 @opencode/client 将应用连接到 OpenCode 服务器，这是 OpenCode HTTP API 的 TypeScript 客户端。"
+description: "用 @openplan/client 将应用连接到 OpenPlan 服务器，这是 OpenPlan HTTP API 的 TypeScript 客户端。"
 ---
 
-`@opencode/client` 是 OpenCode HTTP API 的 TypeScript 客户端。当你的应用通过网络连接到 OpenCode 服务器时，请使用它。它的原生类型和方法与 [API 参考](/build/api) 来自同一份契约。插件 RPC 类型来自导入的 RPC 定义。
+`@openplan/client` 是 OpenPlan HTTP API 的 TypeScript 客户端。当你的应用通过网络连接到 OpenPlan 服务器时，请使用它。它的原生类型和方法与 [API 参考](/build/api) 来自同一份契约。插件 RPC 类型来自导入的 RPC 定义。
 
 ## 安装
 
 ```sh
-bun add @opencode/client
+bun add @openplan/client
 ```
 
 ## 创建客户端
@@ -16,9 +16,9 @@ bun add @opencode/client
 使用服务器 URL 创建客户端，然后调用按 API 资源分组的方法：
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { OpenPlan } from "@openplan/client"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -34,13 +34,13 @@ await client.session.prompt({
 
 ## 请求头与请求选项
 
-通过 `headers` 向 `OpenCode.make` 传入默认的认证或应用请求头。你也可以提供自定义的 `fetch` 实现。每个操作都接受请求选项作为最后一个参数，用于 `AbortSignal` 或单次请求的请求头。事件订阅是例外：它们只接受订阅者本地的取消操作，并使用基础客户端的请求头。
+通过 `headers` 向 `OpenPlan.make` 传入默认的认证或应用请求头。你也可以提供自定义的 `fetch` 实现。每个操作都接受请求选项作为最后一个参数，用于 `AbortSignal` 或单次请求的请求头。事件订阅是例外：它们只接受订阅者本地的取消操作，并使用基础客户端的请求头。
 
 ```ts
-const client = OpenCode.make({
-  baseUrl: "https://opencode.example.com",
+const client = OpenPlan.make({
+  baseUrl: "https://openplan.example.com",
   headers: {
-    authorization: `Bearer ${process.env.OPENCODE_TOKEN}`,
+    authorization: `Bearer ${process.env.OPENPLAN_TOKEN}`,
   },
 })
 
@@ -76,8 +76,8 @@ for await (const event of client.event.subscribe({ types: ["config.updated"] }))
 导入插件的共享契约并将其传给 `client.rpc`：
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
 const result = await acme.search(
@@ -110,7 +110,7 @@ for await (const event of acme.events.subscribe("updated")) {
 
 ## 本地后台服务
 
-主要的客户端入口都兼容浏览器，不包含本地进程管理。在 Node 应用中，请从 `@opencode/client/service` 导入原生的 Promise 服务 API。
+主要的客户端入口都兼容浏览器，不包含本地进程管理。在 Node 应用中，请从 `@openplan/client/service` 导入原生的 Promise 服务 API。
 
 - `Service.discover()` 返回一个健康的已注册端点，而不启动进程。
 - `Service.ensure()` 返回兼容的服务，必要时启动一个。
@@ -118,11 +118,11 @@ for await (const event of acme.events.subscribe("updated")) {
 - `Service.headers(endpoint)` 为客户端创建认证请求头。
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Service } from "@opencode/client/service"
+import { OpenPlan } from "@openplan/client"
+import { Service } from "@openplan/client/service"
 
 const endpoint = await Service.ensure()
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: endpoint.url,
   headers: Service.headers(endpoint),
 })
@@ -134,13 +134,13 @@ const info = await client.server.info()
 
 ```ts
 const endpoint = await Service.ensure({
-  file: "/var/run/opencode/service.json",
+  file: "/var/run/openplan/service.json",
   version: (version) => version.startsWith("2."),
-  command: ["opencode", "serve", "--service"],
+  command: ["openplan", "serve", "--service"],
   onStart(reason, previousVersion) {
     console.log(reason, previousVersion)
   },
 })
 ```
 
-省略这些选项时，会使用标准注册路径和 `opencode serve --service` 命令。
+省略这些选项时，会使用标准注册路径和 `openplan serve --service` 命令。

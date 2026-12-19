@@ -1,22 +1,22 @@
 import { describe, expect } from "bun:test"
-import { AI, AIError, HttpContext } from "@opencode/ai/effect"
-import { AIHttpClient } from "@opencode/core/effect/app-node-platform"
-import { ChatCompletions } from "@opencode/ai/apis"
-import { assemblyai } from "@opencode/ai/providers/assemblyai"
-import { TestLLM } from "@opencode/ai/testing"
-import { AISDK } from "@opencode/core/aisdk"
-import { App } from "@opencode/core/app"
-import { Credential } from "@opencode/core/credential"
-import { Generate } from "@opencode/core/generate"
-import { Integration } from "@opencode/core/integration"
-import { IntegrationConnection } from "@opencode/core/integration/connection"
-import { ModelResolver } from "@opencode/core/model-resolver"
-import { ModelsDev } from "@opencode/core/models-dev"
-import { ID, Info, Model, Ref, VariantID } from "@opencode/core/model"
-import { Provider } from "@opencode/core/provider"
-import { Variant } from "@opencode/core/variant"
-import { Money } from "@opencode/schema/money"
-import { Npm } from "@opencode/util/npm"
+import { AI, AIError, HttpContext } from "@openplan/ai/effect"
+import { AIHttpClient } from "@openplan/core/effect/app-node-platform"
+import { ChatCompletions } from "@openplan/ai/apis"
+import { assemblyai } from "@openplan/ai/providers/assemblyai"
+import { TestLLM } from "@openplan/ai/testing"
+import { AISDK } from "@openplan/core/aisdk"
+import { App } from "@openplan/core/app"
+import { Credential } from "@openplan/core/credential"
+import { Generate } from "@openplan/core/generate"
+import { Integration } from "@openplan/core/integration"
+import { IntegrationConnection } from "@openplan/core/integration/connection"
+import { ModelResolver } from "@openplan/core/model-resolver"
+import { ModelsDev } from "@openplan/core/models-dev"
+import { ID, Info, Model, Ref, VariantID } from "@openplan/core/model"
+import { Provider } from "@openplan/core/provider"
+import { Variant } from "@openplan/core/variant"
+import { Money } from "@openplan/schema/money"
+import { Npm } from "@openplan/util/npm"
 import { Deferred, Effect, Exit, Fiber, Layer, Stream } from "effect"
 import { TestClock } from "effect/testing"
 import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http"
@@ -229,7 +229,7 @@ testEffect(Layer.empty).effect("attributes each stateless completion without cre
       HttpClient.HttpClient,
       HttpClient.make((request) =>
         Effect.sync(() => {
-          const session = request.headers["x-opencode-session"]
+          const session = request.headers["x-openplan-session"]
           if (!session)
             return HttpClientResponse.fromWeb(
               request,
@@ -284,97 +284,97 @@ describe("image and decision generation", () => {
     Info.make({
       ...Info.default(Provider.ID.openai, ID.make("gpt-image-1-mini")),
       type: "image",
-      package: "@opencode/ai/providers/openai/images",
+      package: "@openplan/ai/providers/openai/images",
     }),
     Info.make({
-      ...Info.default(Provider.ID.opencode, ID.make("gpt-image-2.5-sunburst")),
+      ...Info.default(Provider.ID.openplan, ID.make("gpt-image-2.5-sunburst")),
       type: "image",
-      package: "@opencode/ai/providers/openai/images",
+      package: "@openplan/ai/providers/openai/images",
     }),
     Info.make({
       ...Info.default(Provider.ID.make("zai"), ID.make("glm-image")),
       type: "image",
-      package: "@opencode/ai/providers/zai/images",
+      package: "@openplan/ai/providers/zai/images",
     }),
     Info.make({
       ...Info.default(Provider.ID.openai, ID.make("gpt-5")),
-      package: "@opencode/ai/providers/openai/responses",
+      package: "@openplan/ai/providers/openai/responses",
     }),
     Info.make({
       ...Info.default(Provider.ID.make("lalm"), ID.make("chat-audio")),
       type: "chat",
-      package: "@opencode/ai/providers/openai-compatible",
+      package: "@openplan/ai/providers/openai-compatible",
       settings: { baseURL: "https://lalm.test/v1", provider: "lalm" },
       capabilities: { tools: true, input: ["text", "audio"], output: ["text"] },
-      variants: [{ id: VariantID.make("high"), headers: { "x-opencode-variant": "high" } }],
+      variants: [{ id: VariantID.make("high"), headers: { "x-openplan-variant": "high" } }],
     }),
     Info.make({
       ...Info.default(Provider.ID.make("lalm"), ID.make("chat-audio-image")),
       type: "chat",
-      package: "@opencode/ai/providers/openai-compatible",
+      package: "@openplan/ai/providers/openai-compatible",
       settings: { baseURL: "https://lalm.test/v1", provider: "lalm" },
       capabilities: { tools: true, input: ["text", "audio", "image"], output: ["text"] },
     }),
     Info.make({
       ...Info.default(Provider.ID.make("lalm"), ID.make("chat-audio-blocked")),
       type: "chat",
-      package: "@opencode/ai/providers/openai-compatible",
+      package: "@openplan/ai/providers/openai-compatible",
       settings: { baseURL: "https://lalm-blocked.test/v1", provider: "lalm" },
       capabilities: { tools: true, input: ["text", "audio"], output: ["text"] },
     }),
     Info.make({
       ...Info.default(Provider.ID.make("google"), ID.make("gemini-audio")),
       type: "chat",
-      package: "@opencode/ai/providers/google",
+      package: "@openplan/ai/providers/google",
       settings: { baseURL: "https://gemini.test/v1beta" },
       capabilities: { tools: true, input: ["text", "audio"], output: ["text"] },
     }),
     Info.make({
       ...Info.default(Provider.ID.make("google"), ID.make("gemini-blocked")),
       type: "chat",
-      package: "@opencode/ai/providers/google",
+      package: "@openplan/ai/providers/google",
       settings: { baseURL: "https://gemini.test/v1beta" },
       capabilities: { tools: true, input: ["text", "audio"], output: ["text"] },
     }),
     Info.make({
       ...Info.default(Provider.ID.make("alibaba-cn"), ID.make("qwen3-asr-flash")),
       type: "transcription",
-      package: "@opencode/ai/providers/alibaba/chat",
+      package: "@openplan/ai/providers/alibaba/chat",
       settings: { baseURL: "https://dashscope.test/compatible-mode/v1" },
       capabilities: { tools: false, input: ["audio"], output: ["text"] },
     }),
     Info.make({
       ...Info.default(Provider.ID.make("openrouter"), ID.make("typesafe/jev-1.13")),
       type: "decision",
-      package: "@opencode/ai/providers/openrouter/decisions",
+      package: "@openplan/ai/providers/openrouter/decisions",
     }),
     Info.make({
-      ...Info.default(Provider.ID.opencode, ID.make("eleven-v4-turbo")),
+      ...Info.default(Provider.ID.openplan, ID.make("eleven-v4-turbo")),
       type: "speech",
-      package: "@opencode/ai/providers/opencode/speech",
+      package: "@openplan/ai/providers/openplan/speech",
     }),
     Info.make({
       ...Info.default(Provider.ID.make("lmstudio"), ID.make("openjev")),
       type: "decision",
-      package: "@opencode/ai/providers/openai-compatible/decisions",
+      package: "@openplan/ai/providers/openai-compatible/decisions",
     }),
     // Console names the transcription protocol and the host's URL rather than a provider package.
     Info.make({
-      ...Info.default(Provider.ID.opencode, ID.make("grok-voice-transcribe-2.0")),
+      ...Info.default(Provider.ID.openplan, ID.make("grok-voice-transcribe-2.0")),
       type: "transcription",
-      package: "@opencode/ai/protocols/openai-transcription",
-      settings: { baseURL: "https://opencode.ai/inference/openai/v1" },
+      package: "@openplan/ai/protocols/openai-transcription",
+      settings: { baseURL: "https://openplan.ai/inference/openai/v1" },
     }),
     Info.make({
-      ...Info.default(Provider.ID.opencode, ID.make("jeff-asr")),
+      ...Info.default(Provider.ID.openplan, ID.make("jeff-asr")),
       type: "transcription",
-      package: "@opencode/ai/protocols/openai-transcription",
-      settings: { baseURL: "https://opencode.ai/inference/openai/v1" },
+      package: "@openplan/ai/protocols/openai-transcription",
+      settings: { baseURL: "https://openplan.ai/inference/openai/v1" },
     }),
     Info.make({
       ...Info.default(Provider.ID.make("greenpt"), ID.make("green-s")),
       type: "transcription",
-      package: "@opencode/ai/protocols/deepgram-transcription",
+      package: "@openplan/ai/protocols/deepgram-transcription",
       settings: { baseURL: "https://api.greenpt.ai" },
     }),
   ].concat(
@@ -383,7 +383,7 @@ describe("image and decision generation", () => {
       const gemini = Info.make({
         ...Info.default(Provider.ID.make("google"), ID.make("gemini-3.1-flash-image")),
         type: "image",
-        package: "@opencode/ai/providers/google/images",
+        package: "@openplan/ai/providers/google/images",
       })
       return [{ ...gemini, variants: Variant.resolve(gemini, Variant.supports({ supported: true, effort: ["high"] })) }]
     })(),
@@ -411,13 +411,13 @@ describe("image and decision generation", () => {
       ),
     available: (types) => Effect.succeed(catalog.filter((model) => (types ?? ["chat"]).includes(model.type ?? "chat"))),
   })
-  // An OpenCode Console login keeps its server and organization as credential metadata.
+  // An OpenPlan Console login keeps its server and organization as credential metadata.
   const mediaIntegrations = Layer.mock(Integration.Service, {
     revision: () => 0,
     connection: {
       active: (id) =>
         Effect.succeed(
-          id === Integration.ID.make("opencode")
+          id === Integration.ID.make("openplan")
             ? IntegrationConnection.CredentialInfo.make({
                 type: "credential",
                 id: Credential.ID.make("console"),
@@ -469,7 +469,7 @@ describe("image and decision generation", () => {
         })
         // Answers with times even unasked, as some providers do.
         if (
-          request.url === "https://opencode.ai/inference/openai/v1/audio/transcriptions" &&
+          request.url === "https://openplan.ai/inference/openai/v1/audio/transcriptions" &&
           form?.get("model") === "jeff-asr"
         )
           return HttpClientResponse.fromWeb(
@@ -487,7 +487,7 @@ describe("image and decision generation", () => {
               segments: [{ id: 0, seek: 0, text: " Spin the wheel.", start: 0.1, end: 0.9 }],
             }),
           )
-        if (request.url === "https://opencode.ai/inference/openai/v1/audio/transcriptions")
+        if (request.url === "https://openplan.ai/inference/openai/v1/audio/transcriptions")
           return HttpClientResponse.fromWeb(
             request,
             Response.json({
@@ -572,7 +572,7 @@ describe("image and decision generation", () => {
             ),
           )
         if (request.url === "https://images.example/fox") return HttpClientResponse.fromWeb(request, new Response(PNG))
-        if (request.url === "https://opencode.ai/inference/openai/v1/audio/speech")
+        if (request.url === "https://openplan.ai/inference/openai/v1/audio/speech")
           return HttpClientResponse.fromWeb(
             request,
             JSON.parse(text).voice === "missing"
@@ -672,7 +672,7 @@ describe("image and decision generation", () => {
     Effect.gen(function* () {
       requests.length = 0
       const generate = yield* Generate.Service
-      yield* generate.image({ model: ref("opencode", "gpt-image-2.5-sunburst"), prompt: "A black circle" })
+      yield* generate.image({ model: ref("openplan", "gpt-image-2.5-sunburst"), prompt: "A black circle" })
       expect(requests[0]).toMatchObject({
         url: "https://api.openai.com/v1/images/generations",
         headers: { authorization: "Bearer console-token" },
@@ -681,12 +681,12 @@ describe("image and decision generation", () => {
     }),
   )
 
-  mediaIt.effect("streams speech from OpenCode's speech API as it's made", () =>
+  mediaIt.effect("streams speech from OpenPlan's speech API as it's made", () =>
     Effect.gen(function* () {
       requests.length = 0
       const generate = yield* Generate.Service
       const audio = yield* generate.speech({
-        model: ref("opencode", "eleven-v4-turbo"),
+        model: ref("openplan", "eleven-v4-turbo"),
         text: "Hola [laughs]",
         voice: "A3b5TePKEPlJ2JbL6n1c",
         speed: 1.1,
@@ -708,7 +708,7 @@ describe("image and decision generation", () => {
     Effect.gen(function* () {
       const generate = yield* Generate.Service
       const error = yield* generate
-        .speech({ model: ref("opencode", "eleven-v4-turbo"), text: "Hola", voice: "missing" })
+        .speech({ model: ref("openplan", "eleven-v4-turbo"), text: "Hola", voice: "missing" })
         .pipe(Effect.flip)
       expect(error).toMatchObject({ _tag: "Generate.ProviderRequestError", status: 404 })
     }),
@@ -902,15 +902,15 @@ describe("image and decision generation", () => {
       requests.length = 0
       const generate = yield* Generate.Service
       const result = yield* generate.transcription({
-        model: ref("opencode", "grok-voice-transcribe-2.0"),
+        model: ref("openplan", "grok-voice-transcribe-2.0"),
         audio: { data: Buffer.from(WAV).toString("base64"), mime: "audio/wav" },
         language: "en",
-        prompt: "OpenCode",
+        prompt: "OpenPlan",
       })
       expect(requests[0]).toMatchObject({
-        url: "https://opencode.ai/inference/openai/v1/audio/transcriptions",
+        url: "https://openplan.ai/inference/openai/v1/audio/transcriptions",
         headers: { authorization: "Bearer console-token" },
-        body: { model: "grok-voice-transcribe-2.0", file: expect.anything(), language: "en", prompt: "OpenCode" },
+        body: { model: "grok-voice-transcribe-2.0", file: expect.anything(), language: "en", prompt: "OpenPlan" },
       })
       expect(JSON.parse(JSON.stringify(result))).toStrictEqual(result)
       expect(result).toMatchObject({
@@ -927,10 +927,10 @@ describe("image and decision generation", () => {
       requests.length = 0
       const generate = yield* Generate.Service
       const audio = { data: Buffer.from(WAV).toString("base64"), mime: "audio/wav" }
-      const plain = yield* generate.transcription({ model: ref("opencode", "jeff-asr"), audio })
-      const words = yield* generate.transcription({ model: ref("opencode", "jeff-asr"), audio, timestamps: "word" })
+      const plain = yield* generate.transcription({ model: ref("openplan", "jeff-asr"), audio })
+      const words = yield* generate.transcription({ model: ref("openplan", "jeff-asr"), audio, timestamps: "word" })
       const segments = yield* generate.transcription({
-        model: ref("opencode", "jeff-asr"),
+        model: ref("openplan", "jeff-asr"),
         audio,
         timestamps: "segment",
       })
@@ -958,7 +958,7 @@ describe("image and decision generation", () => {
     }),
   )
 
-  mediaIt.effect("rejects a transcription protocol opencode has no entrypoint for", () =>
+  mediaIt.effect("rejects a transcription protocol openplan has no entrypoint for", () =>
     Effect.gen(function* () {
       requests.length = 0
       const generate = yield* Generate.Service
@@ -995,7 +995,7 @@ describe("image and decision generation", () => {
         .pipe(Effect.flip)
       expect(chatTranscription).toMatchObject({ _tag: "Generate.UnsupportedModelError", capability: "transcription" })
       const transcriber = yield* generate
-        .image({ model: ref("opencode", "grok-voice-transcribe-2.0"), prompt: "x" })
+        .image({ model: ref("openplan", "grok-voice-transcribe-2.0"), prompt: "x" })
         .pipe(Effect.flip)
       expect(transcriber._tag).toBe("Generate.UnsupportedModelError")
       const unknownTranscription = yield* generate
@@ -1014,7 +1014,7 @@ describe("image and decision generation", () => {
         model: ref("lalm", "chat-audio", "high"),
         audio,
         language: " en ",
-        prompt: " Names: OpenCode ",
+        prompt: " Names: OpenPlan ",
       })
       expect(JSON.parse(JSON.stringify(result))).toStrictEqual(result)
       expect(result).toStrictEqual({ text: "Spin the wheel.", tokens: { input: 11, output: 3 } })
@@ -1022,8 +1022,8 @@ describe("image and decision generation", () => {
       const request = requests[0]
       expect(request?.url).toBe("https://lalm.test/v1/chat/completions")
       expect(request?.headers.authorization).toBe("Bearer lalm-key")
-      expect(request?.headers["x-opencode-session"]).toStartWith("ses_")
-      expect(request?.headers["x-opencode-variant"]).toBe("high")
+      expect(request?.headers["x-openplan-session"]).toStartWith("ses_")
+      expect(request?.headers["x-openplan-variant"]).toBe("high")
       const body = request?.body as {
         model: string
         messages: ReadonlyArray<{ role: string; content: unknown }>
@@ -1039,7 +1039,7 @@ describe("image and decision generation", () => {
         {
           role: "user",
           content: [
-            { type: "text", text: "<transcription-context>\nNames: OpenCode\n</transcription-context>" },
+            { type: "text", text: "<transcription-context>\nNames: OpenPlan\n</transcription-context>" },
             { type: "text", text: "<audio-starts>" },
             { type: "input_audio", input_audio: { data: audio.data, format: "wav" } },
             { type: "text", text: "<audio-ends>" },
@@ -1061,7 +1061,7 @@ describe("image and decision generation", () => {
       const result = yield* generate.transcription({
         model: ref("lalm", "chat-audio-image"),
         audio,
-        prompt: " Names: OpenCode ",
+        prompt: " Names: OpenPlan ",
         images: [{ data: "iVBORw0KGgo=", mime: "image/png" }],
       })
       expect(result).toStrictEqual({ text: "Spin the wheel.", tokens: { input: 11, output: 3 } })
@@ -1078,7 +1078,7 @@ describe("image and decision generation", () => {
         {
           role: "user",
           content: [
-            { type: "text", text: "<transcription-context>\nNames: OpenCode\n</transcription-context>" },
+            { type: "text", text: "<transcription-context>\nNames: OpenPlan\n</transcription-context>" },
             { type: "image_url", image_url: { url: "data:image/png;base64,iVBORw0KGgo=" } },
             { type: "text", text: "<audio-starts>" },
             { type: "input_audio", input_audio: { data: audio.data, format: "wav" } },
@@ -1094,7 +1094,7 @@ describe("image and decision generation", () => {
       yield* generate.transcription({
         model: ref("lalm", "chat-audio-image"),
         audio,
-        prompt: " Names: OpenCode ",
+        prompt: " Names: OpenPlan ",
         images: [],
       })
       expect(requests).toHaveLength(1)
@@ -1125,14 +1125,14 @@ describe("image and decision generation", () => {
       for (const model of [
         ref("lalm", "chat-audio", "does-not-exist"),
         ref("alibaba-cn", "qwen3-asr-flash"),
-        ref("opencode", "grok-voice-transcribe-2.0"),
+        ref("openplan", "grok-voice-transcribe-2.0"),
       ]) {
         const error = yield* generate.transcription({ model, audio, images }).pipe(Effect.flip)
         expect(error).toMatchObject({ _tag: "Generate.InvalidRequestError", field: "images" })
       }
       const empty = yield* generate
         .transcription({
-          model: ref("opencode", "grok-voice-transcribe-2.0"),
+          model: ref("openplan", "grok-voice-transcribe-2.0"),
           audio,
           images: [{ data: "", mime: "image/png" }],
         })
@@ -1153,7 +1153,7 @@ describe("image and decision generation", () => {
       const request = requests[0]
       expect(request?.url).toBe("https://gemini.test/v1beta/models/gemini-audio:streamGenerateContent?alt=sse")
       expect(request?.headers["x-goog-api-key"]).toBe("google-key")
-      expect(request?.headers["x-opencode-session"]).toStartWith("ses_")
+      expect(request?.headers["x-openplan-session"]).toStartWith("ses_")
       const body = request?.body as {
         safetySettings?: unknown
         systemInstruction?: unknown
@@ -1199,7 +1199,7 @@ describe("image and decision generation", () => {
         model: ref("alibaba-cn", "qwen3-asr-flash"),
         audio,
         language: "zh",
-        prompt: "Product name: OpenCode",
+        prompt: "Product name: OpenPlan",
       })
       expect(result).toStrictEqual({ text: "你好", tokens: { input: 8, output: 2 } })
       expect(requests).toHaveLength(1)
@@ -1216,7 +1216,7 @@ describe("image and decision generation", () => {
       expect(body.messages[0]?.role).toBe("system")
       expect(JSON.stringify(body.messages[0])).toContain("The spoken language is zh.")
       expect(JSON.stringify(body.messages[0])).toContain("<transcription-context>")
-      expect(JSON.stringify(body.messages[0])).toContain("Product name: OpenCode")
+      expect(JSON.stringify(body.messages[0])).toContain("Product name: OpenPlan")
       const content = (body.messages[1] as { content: ReadonlyArray<{ readonly type: string } & Record<string, unknown>> })
         ?.content
       expect(content).toHaveLength(1)
@@ -1255,14 +1255,14 @@ describe("image and decision generation", () => {
       const generate = yield* Generate.Service
       const empty = yield* generate
         .transcription({
-          model: ref("opencode", "grok-voice-transcribe-2.0"),
+          model: ref("openplan", "grok-voice-transcribe-2.0"),
           audio: { data: "", mime: "audio/wav" },
         })
         .pipe(Effect.flip)
       expect(empty).toMatchObject({ _tag: "Generate.InvalidRequestError", field: "audio" })
       const mime = yield* generate
         .transcription({
-          model: ref("opencode", "grok-voice-transcribe-2.0"),
+          model: ref("openplan", "grok-voice-transcribe-2.0"),
           audio: { data: "AAAA", mime: "text/plain" },
         })
         .pipe(Effect.flip)
@@ -1322,12 +1322,12 @@ describe("queued image retry safety", () => {
     Info.make({
       ...Info.default(Provider.ID.make("google"), ID.make("gemini-nano-banana-3")),
       type: "image",
-      package: "@opencode/ai/providers/google/interactions-images",
+      package: "@openplan/ai/providers/google/interactions-images",
     }),
     Info.make({
       ...Info.default(Provider.ID.openai, ID.make("gpt-image-1-mini")),
       type: "image",
-      package: "@opencode/ai/providers/openai/images",
+      package: "@openplan/ai/providers/openai/images",
     }),
   ]
   const providers = Layer.mock(Provider.Service, {
@@ -1454,10 +1454,10 @@ describe("queued image retry safety", () => {
 describe("queued transcription retry safety", () => {
   const inlineCatalog = [
     Info.make({
-      ...Info.default(Provider.ID.opencode, ID.make("grok-voice-transcribe-2.0")),
+      ...Info.default(Provider.ID.openplan, ID.make("grok-voice-transcribe-2.0")),
       type: "transcription",
-      package: "@opencode/ai/protocols/openai-transcription",
-      settings: { baseURL: "https://opencode.ai/inference/openai/v1" },
+      package: "@openplan/ai/protocols/openai-transcription",
+      settings: { baseURL: "https://openplan.ai/inference/openai/v1" },
     }),
   ]
   const providers = Layer.mock(Provider.Service, {
@@ -1584,7 +1584,7 @@ describe("queued transcription retry safety", () => {
       const fiber = yield* Effect.gen(function* () {
         const generate = yield* Generate.Service
         return yield* generate.transcription({
-          model: Ref.make({ providerID: Provider.ID.opencode, id: ID.make("grok-voice-transcribe-2.0") }),
+          model: Ref.make({ providerID: Provider.ID.openplan, id: ID.make("grok-voice-transcribe-2.0") }),
           audio,
         })
       }).pipe(Effect.provide(layer), Effect.forkChild({ startImmediately: true }))
@@ -1610,7 +1610,7 @@ function decisionCatalog() {
     api: {
       systemone: {
         base_url: "https://api.typesafe.ai/v1",
-        sdk: { opencodeai: "@opencode/ai/providers/typesafe-ai/decisions" },
+        sdk: { openplanai: "@openplan/ai/providers/typesafe-ai/decisions" },
         ...(compatibility ? { compatibility } : {}),
       },
     },
@@ -1633,7 +1633,7 @@ function decisionCatalog() {
               api: {
                 "gemini-decisions": {
                   base_url: "https://gemini.test/v1beta",
-                  sdk: { opencodeai: "@opencode/ai/providers/google/decisions" },
+                  sdk: { openplanai: "@openplan/ai/providers/google/decisions" },
                 },
               },
             },

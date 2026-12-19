@@ -3,27 +3,27 @@ title: "TUI"
 description: "在终端界面中开启会话，了解常用操作。"
 ---
 
-在项目目录中运行 OpenCode，输入你的需求，然后按 **Enter**。
+在项目目录中运行 OpenPlan，输入你的需求，然后按 **Enter**。
 
 ```bash
 cd ~/code/my-project
-opencode
+openplan
 ```
 
 ```text
 Explain how authentication works in this project
 ```
 
-按 **Shift+Enter**、**Ctrl+Enter**、**Alt+Enter** 或 **Ctrl+J** 换行。OpenCode 正在处理任务时，按 **Enter** 发送提示词，介入当前会话；如果想让提示词排队、稍后处理，先按 **Ctrl+X** 再按 **Enter**。
+按 **Shift+Enter**、**Ctrl+Enter**、**Alt+Enter** 或 **Ctrl+J** 换行。OpenPlan 正在处理任务时，按 **Enter** 发送提示词，介入当前会话；如果想让提示词排队、稍后处理，先按 **Ctrl+X** 再按 **Enter**。
 
 ## 项目与目录
 
-OpenCode 会在启动时所在的目录中查找文件、执行 shell 命令。同一个 Git 仓库下的目录（含各工作树中的目录）都属于同一个项目。未纳入版本控制的目录自成一个项目。
+OpenPlan 会在启动时所在的目录中查找文件、执行 shell 命令。同一个 Git 仓库下的目录（含各工作树中的目录）都属于同一个项目。未纳入版本控制的目录自成一个项目。
 
 启动时传入目录，即可打开另一个项目：
 
 ```bash
-opencode ~/code/another-project
+openplan ~/code/another-project
 ```
 
 按 **Ctrl+O** 打开最近会话和项目列表。选中项目后按 **Right** 查看工作树列表，再按 **Ctrl+N** 新建工作树。
@@ -62,11 +62,11 @@ Shell 命令在会话的工作目录中运行，输出会保留在会话中。
 
 常用命令包括 `/new`、`/sessions`、`/models`、`/agents`、`/undo`、`/redo` 和 `/editor`。按 **Ctrl+P** 打开命令面板，查看当前视图中可用的所有操作。
 
-更新后，OpenCode 会在首页显示一次本版本的更新亮点。运行 `/highlights` 可以再次查看；如果不想让它自动打开，可以在 [`cli.json`](/cli/config#alerts) 中设置 `"highlights": false`。
+更新后，OpenPlan 会在首页显示一次本版本的更新亮点。运行 `/highlights` 可以再次查看；如果不想让它自动打开，可以在 [`cli.json`](/cli/config#alerts) 中设置 `"highlights": false`。
 
 ## 顺便提问
 
-运行 `/btw <question>` 可以针对目前的对话随手问个问题。OpenCode 会用当前模型和会话上下文回答，但不会把回答写进对话，因此不会影响后续提示词。等待回答时，输入框底部会显示 `/btw`；回答会单独显示在对话框里，按 **C** 即可复制。
+运行 `/btw <question>` 可以针对目前的对话随手问个问题。OpenPlan 会用当前模型和会话上下文回答，但不会把回答写进对话，因此不会影响后续提示词。等待回答时，输入框底部会显示 `/btw`；回答会单独显示在对话框里，按 **C** 即可复制。
 
 ```text
 /btw why did the test in step 2 fail?
@@ -80,7 +80,7 @@ Shell 命令在会话的工作目录中运行，输出会保留在会话中。
 
 ## 会话
 
-每个会话都是一次独立的对话，有自己的历史记录和目录。要处理一项新任务，可以运行 `/new`，或先按 **Ctrl+X** 再按 **N** 新建会话；之前的会话仍可继续使用。新会话默认使用启动 OpenCode 时所在的目录；如果将 [`session.new_location`](/cli/config#sessions) 设为 `inherit`，则会沿用当前会话的目录。
+每个会话都是一次独立的对话，有自己的历史记录和目录。要处理一项新任务，可以运行 `/new`，或先按 **Ctrl+X** 再按 **N** 新建会话；之前的会话仍可继续使用。新会话默认使用启动 OpenPlan 时所在的目录；如果将 [`session.new_location`](/cli/config#sessions) 设为 `inherit`，则会沿用当前会话的目录。
 
 要回到已有会话，先按 **Ctrl+X** 再按 **L**，或运行 `/sessions`。在会话列表中，按 **Ctrl+A** 可以在当前目录的会话与所有项目的会话之间切换。按 **Ctrl+O** 会同时列出最近的会话和项目。
 
@@ -98,7 +98,7 @@ Shell 命令在会话的工作目录中运行，输出会保留在会话中。
 
 ```bash
 export EDITOR="nvim"
-opencode
+openplan
 ```
 
 Leader 键默认为 **Ctrl+X**。如需修改这些快捷键，请参阅[快捷键](/cli/keybinds)。

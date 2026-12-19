@@ -29,7 +29,7 @@ pub(super) fn attach<H: FilesHost + 'static>(scroll: El, sid: &str, path: &str, 
             move |s: &H, ctx: &SelectionMenuContext, menu: PopupMenu| {
                 if ctx.text().trim().is_empty() || !selection_in_scope(ctx, &scope_b) { return menu; }
                 let enabled = s.can_quote_markdown_selection(&sid_b, &path_b, ctx.text());
-                menu.item(PopupItem::new(QUOTE_MENU_ID, opencode_i18n::t!("rune.message.quote")).enabled(enabled))
+                menu.item(PopupItem::new(QUOTE_MENU_ID, openplan_i18n::t!("rune.message.quote")).enabled(enabled))
             },
             move |s: &mut H, id: &str, ctx: &SelectionMenuContext, tx: &mut Tx| {
                 if id == QUOTE_MENU_ID && !ctx.text().trim().is_empty() && selection_in_scope(ctx, &scope_p) {

@@ -3,9 +3,9 @@ title: "コマンド"
 description: "プロンプトを再利用可能なスラッシュコマンドにします。Markdown または JSON で、引数、シェル出力、添付ファイルを扱えます。"
 ---
 
-`.opencode/commands/review.md` を作成すると、プロンプトを `/review` にできます。
+`.openplan/commands/review.md` を作成すると、プロンプトを `/review` にできます。
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 Review $ARGUMENTS for bugs and missing tests.
 ```
 
@@ -15,20 +15,20 @@ TUI から対象を指定して実行します。
 /review src/auth.ts
 ```
 
-OpenCode は `Review src/auth.ts for bugs and missing tests.` をユーザープロンプトとして送信します。
+OpenPlan は `Review src/auth.ts for bugs and missing tests.` をユーザープロンプトとして送信します。
 
 ## Markdown
 
-グローバルのコマンドは `~/.config/opencode/commands/` に、プロジェクトのコマンドは `.opencode/commands/` に置きます。
+グローバルのコマンドは `~/.config/openplan/commands/` に、プロジェクトのコマンドは `.openplan/commands/` に置きます。
 
 ```text
-~/.config/opencode/commands/review.md
-.opencode/commands/review.md
+~/.config/openplan/commands/review.md
+.openplan/commands/review.md
 ```
 
 検出されるのは `.md` ファイルだけです。ネストしたパスは `/` 区切りのコマンド名になります。
 
-```md title=".opencode/commands/team/review.md"
+```md title=".openplan/commands/team/review.md"
 Review $ARGUMENTS using the team's checklist.
 ```
 
@@ -36,7 +36,7 @@ Review $ARGUMENTS using the team's checklist.
 
 コマンドにメタデータが必要な場合は YAML フロントマターを追加します。プロンプトテンプレートには、Markdown 本文の前後の空白を除いた内容が常に使われます。
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 ---
 description: Review code for correctness
 agent: plan
@@ -48,11 +48,11 @@ Review $ARGUMENTS. Report bugs first.
 
 ## JSON
 
-任意の OpenCode JSON または JSONC の[設定ファイル](/config)の `commands` の下にコマンドを定義します。各コマンドには `template` が必要です。
+任意の OpenPlan JSON または JSONC の[設定ファイル](/config)の `commands` の下にコマンドを定義します。各コマンドには `template` が必要です。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "commands": {
     "review": {
       "description": "Review code for correctness",
@@ -77,7 +77,7 @@ Markdown の frontmatter と JSON のエントリは同じフィールドを受�
 
 たとえば、次の JSON コマンドは現在の任意フィールドをすべて設定しています。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "commands": {
     "audit": {
@@ -97,7 +97,7 @@ Markdown では本文がテンプレートになるため、frontmatter には `
 
 入力されたとおりの引数文字列全体には `$ARGUMENTS` を使用します。
 
-```md title=".opencode/commands/component.md"
+```md title=".openplan/commands/component.md"
 Create a typed React component named $ARGUMENTS.
 ```
 
@@ -107,7 +107,7 @@ Create a typed React component named $ARGUMENTS.
 
 入力を解析して得られた位置引数には `$1`、`$2` などの番号を使います。一重引用符か二重引用符で囲んだ語句は 1 つの引数にまとまり、引用符自体は取り除かれます。
 
-```md title=".opencode/commands/check.md"
+```md title=".openplan/commands/check.md"
 Check $1. Focus on $2.
 ```
 
@@ -115,17 +115,17 @@ Check $1. Focus on $2.
 
 最も大きい番号のプレースホルダーは、その引数とそれ以降のすべてを消費します。存在しない位置は空文字列になります。
 
-```md title=".opencode/commands/compare.md"
+```md title=".openplan/commands/compare.md"
 Compare $1 with $2.
 ```
 
-`/compare api stable branch` の場合、OpenCode は `Compare api with stable branch.` を送信します。
+`/compare api stable branch` の場合、OpenPlan は `Compare api with stable branch.` を送信します。
 
 ## フォールバック
 
-テンプレートに `$ARGUMENTS` も位置プレースホルダーもない場合、OpenCode は空行の後に空でない引数を追加します。
+テンプレートに `$ARGUMENTS` も位置プレースホルダーもない場合、OpenPlan は空行の後に空でない引数を追加します。
 
-```md title=".opencode/commands/explain.md"
+```md title=".openplan/commands/explain.md"
 Explain this code clearly.
 ```
 
@@ -141,15 +141,15 @@ src/cache.ts
 
 シェルコマンドをバッククォートで囲み、その直前に `!` を付けると、プロンプトの送信前にコマンドの出力が挿入されます。
 
-```md title=".opencode/commands/review-diff.md"
+```md title=".openplan/commands/review-diff.md"
 Review this diff:
 
 !`git diff --stat && git diff`
 ```
 
-OpenCode は各ブロックを、アクティブなプロジェクトの場所で設定済みのシェルを使って実行し、結合した出力を挿入します。引数のプレースホルダーは先に展開されます。
+OpenPlan は各ブロックを、アクティブなプロジェクトの場所で設定済みのシェルを使って実行し、結合した出力を挿入します。引数のプレースホルダーは先に展開されます。
 
-```md title=".opencode/commands/history.md"
+```md title=".openplan/commands/history.md"
 Summarize these commits:
 
 !`git log --oneline -$1`
@@ -158,24 +158,24 @@ Summarize these commits:
 `/history 5` の場合、シェルは `git log --oneline -5` を受け取ります。信頼できない引数をシェルブロック内に置かないでください。
 
 <Callout type="warning">
-  シェルブロックは、OpenCode がコマンドを評価するときに、エージェントのツール権限の流れの外で実行されます。信頼できるソースのコマンドだけを使用してください。
+  シェルブロックは、OpenPlan がコマンドを評価するときに、エージェントのツール権限の流れの外で実行されます。信頼できるソースのコマンドだけを使用してください。
 </Callout>
 
 ## 添付ファイル
 
 保存されたテンプレートは `@path` を展開しません。通常のプロンプトテキストのままです。
 
-```md title=".opencode/commands/readme.md"
+```md title=".openplan/commands/readme.md"
 Review @README.md.
 ```
 
-ファイルを添付するには、コマンドを実行するときに入力欄から追加します。OpenCode は、展開されたプロンプトを送信するときに、入力欄での添付ファイルを保持します。
+ファイルを添付するには、コマンドを実行するときに入力欄から追加します。OpenPlan は、展開されたプロンプトを送信するときに、入力欄での添付ファイルを保持します。
 
 ## 実行
 
 コマンドは、永続的なユーザープロンプトを送信する前に引数とシェルブロックを展開します。デフォルトでは現在のセッションで実行されます。
 
-```md title=".opencode/commands/plan.md"
+```md title=".openplan/commands/plan.md"
 ---
 agent: plan
 ---
@@ -193,7 +193,7 @@ Plan $ARGUMENTS.
 
 たとえば、次のコマンドはエージェントと明示的なモデルの両方を選択します。
 
-```md title=".opencode/commands/design.md"
+```md title=".openplan/commands/design.md"
 ---
 agent: plan
 model: openai/gpt-6.1-sol#high
@@ -206,7 +206,7 @@ Design $ARGUMENTS.
 
 `subagent: true` を設定すると、コマンドをバックグラウンドの子セッションで実行します。
 
-```md title=".opencode/commands/audit.md"
+```md title=".openplan/commands/audit.md"
 ---
 description: Audit changes
 agent: general
@@ -216,7 +216,7 @@ subagent: true
 Audit $ARGUMENTS for bugs and missing tests.
 ```
 
-親セッションは引き続き利用でき、エージェントとモデルも変わりません。子セッションが終了すると、OpenCode は結果または失敗を親セッションに通知します。
+親セッションは引き続き利用でき、エージェントとモデルも変わりません。子セッションが終了すると、OpenPlan は結果または失敗を親セッションに通知します。
 
 | 値       | 動作                                                                                     |
 | -------- | ---------------------------------------------------------------------------------------- |
@@ -238,14 +238,14 @@ subtask: true
 Markdown と JSON のコマンドは 1 つのレジストリを共有します。後のソースが、同じ名前の以前のコマンドを置き換えます。
 
 ```text
-~/.config/opencode/commands/review.md   # Lower priority
-.opencode/commands/review.md           # Replaces the global command
+~/.config/openplan/commands/review.md   # Lower priority
+.openplan/commands/review.md           # Replaces the global command
 ```
 
-プロジェクトのソースはグローバルのソースより優先されます。プロジェクト内では、カレントディレクトリに近いソースが上位ディレクトリのソースより優先されます。カスタム定義で、先に読み込まれた組み込みコマンドを上書きすることもできます。OpenCode はコマンドファイルや設定が変わると自動で読み込み直します。
+プロジェクトのソースはグローバルのソースより優先されます。プロジェクト内では、カレントディレクトリに近いソースが上位ディレクトリのソースより優先されます。カスタム定義で、先に読み込まれた組み込みコマンドを上書きすることもできます。OpenPlan はコマンドファイルや設定が変わると自動で読み込み直します。
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 Review only the staged changes: !`git diff --cached`
 ```
 
-このファイルを保存すると、OpenCode を再起動せずに `/review` が更新されます。
+このファイルを保存すると、OpenPlan を再起動せずに `/review` が更新されます。

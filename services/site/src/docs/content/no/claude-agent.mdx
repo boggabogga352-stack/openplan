@@ -1,6 +1,6 @@
 ---
 title: "Claude Agent"
-description: "Bruk et Claude-abonnement eller en Claude Code-pålogging i OpenCode gjennom Claude Agent, som kjører Claude Code på maskinen din."
+description: "Bruk et Claude-abonnement eller en Claude Code-pålogging i OpenPlan gjennom Claude Agent, som kjører Claude Code på maskinen din."
 noindex: true
 ---
 
@@ -22,20 +22,20 @@ eksempel `claude-agent/opus#high`.
 
 Du kan også koble til fra CLI-en med `auth login claude-agent`.
 
-OpenCode finner `claude` på `PATH`. Angi `OPENCODE_CLAUDE_PATH` på serveren hvis du vil bruke en annen installasjon.
+OpenPlan finner `claude` på `PATH`. Angi `OPENPLAN_CLAUDE_PATH` på serveren hvis du vil bruke en annen installasjon.
 
 ```bash
-opencode service set env OPENCODE_CLAUDE_PATH /opt/claude/bin/claude
+openplan service set env OPENPLAN_CLAUDE_PATH /opt/claude/bin/claude
 ```
 
 ## Slik fungerer det
 
-Claude Code kaller modellen, og OpenCode gjør alt annet.
+Claude Code kaller modellen, og OpenPlan gjør alt annet.
 
 - Claude får Claude Codes systemprompt, pluss agentens prompt, `AGENTS.md`-filer, skills og MCP-instruksjoner.
-- Claude bruker OpenCodes verktøy og tillatelser i stedet for Claude Codes innebygde verktøy.
+- Claude bruker OpenPlans verktøy og tillatelser i stedet for Claude Codes innebygde verktøy.
 - Claude Code-innstillingene dine, `CLAUDE.md`-filer, hooks, MCP-servere, skills og minne lastes ikke.
-- OpenCode kjører komprimering og subagenter.
+- OpenPlan kjører komprimering og subagenter.
 - Du kan bytte mellom Claude Agent og andre modeller i samme økt.
 
 ## Kostnad
@@ -56,9 +56,9 @@ Kostnaden avhenger av hvordan Claude Code er logget inn.
 Tilkoblingsinnstillingene for leverandøren `claude-agent` sendes til Claude Code. De overstyrer verdiene som er satt for de samme
 variablene i shell-miljøet ditt.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "settings": {
@@ -101,9 +101,9 @@ $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-2"; claude auth login
 
 Legg deretter til modeller som bruker den mappen:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "models": {
@@ -123,7 +123,7 @@ i stedet.
 
 ## Roter mellom kontoer
 
-Hvis du har flere kontoer du kan bytte mellom, kan OpenCode gå videre til den neste når en konto når bruksgrensen.
+Hvis du har flere kontoer du kan bytte mellom, kan OpenPlan gå videre til den neste når en konto når bruksgrensen.
 Logg inn på hver ekstra konto i sin egen mappe. Den eksisterende påloggingen i `~/.claude` kan forbli som den er:
 
 ```bash
@@ -132,9 +132,9 @@ CLAUDE_CONFIG_DIR="$HOME/.claude-1" claude auth login
 
 List deretter opp mappene:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "settings": { "configDir": ["~/.claude", "~/.claude-1"] },
@@ -148,12 +148,12 @@ bare ved innlogging med Claude-abonnement, ikke ved bruk av `apiKey` eller `auth
 
 ## Nettsøk
 
-Claude Agent kan også bruke Claude Codes WebSearch til nettsøk i OpenCode. Da går søkene av kvoten i Claude-abonnementet,
-og du trenger ingen egen API-nøkkel for søk. Alle modeller kan bruke dette. Velg det i `opencode.jsonc`:
+Claude Agent kan også bruke Claude Codes WebSearch til nettsøk i OpenPlan. Da går søkene av kvoten i Claude-abonnementet,
+og du trenger ingen egen API-nøkkel for søk. Alle modeller kan bruke dette. Velg det i `openplan.jsonc`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "claude-agent",
   },
@@ -164,9 +164,9 @@ Se [Nettsøk](/websearch#claude-agent) for detaljer.
 
 ## Begrensninger
 
-- Claude Code må være installert på samme maskin som OpenCode-serveren. Claude Agent er ikke tilgjengelig i eksterne
+- Claude Code må være installert på samme maskin som OpenPlan-serveren. Claude Agent er ikke tilgjengelig i eksterne
   arbeidsområder.
-- Claude Codes systemprompt erstatter OpenCodes innebygde prompt. Egendefinerte agentprompter gjelder fortsatt.
+- Claude Codes systemprompt erstatter OpenPlans innebygde prompt. Egendefinerte agentprompter gjelder fortsatt.
 - Temperatur, top-p, top-k, seed og stoppsekvenser støttes ikke.
 - Plugin-hooks for `http.request` og `http.response` kjøres ikke, fordi Claude Code gjør API-kallene.
 - Claude Code-funksjoner som `/usage`, `/loop`, automatisk modus og agentteam er ikke tilgjengelige.
@@ -175,6 +175,6 @@ Se [Nettsøk](/websearch#claude-agent) for detaljer.
 
 | Feil eller symptom | Sjekk |
 | --- | --- |
-| `Claude Code is not installed` | Installer Claude Code, eller angi `OPENCODE_CLAUDE_PATH` til banen. |
+| `Claude Code is not installed` | Installer Claude Code, eller angi `OPENPLAN_CLAUDE_PATH` til banen. |
 | `Claude Code is not logged in` | Kjør `claude auth login`, og koble deretter til Claude Agent igjen. Med `configDir` kjører du kommandoen feilen viser for den mappen. |
 | `Claude Code ... is too old` | Kjør `claude update`. |

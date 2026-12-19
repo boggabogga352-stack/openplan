@@ -1,6 +1,6 @@
 ---
 title: "Proveedores de Console"
-description: "Conecta tus propias cuentas de proveedor de modelos a un espacio de trabajo de OpenCode Console y elige qué modelos pueden usar los miembros."
+description: "Conecta tus propias cuentas de proveedor de modelos a un espacio de trabajo de OpenPlan Console y elige qué modelos pueden usar los miembros."
 ---
 
 Conecta las cuentas que ya pagas en proveedores como Anthropic, OpenAI o AWS Bedrock y comparte sus modelos
@@ -8,7 +8,7 @@ con todos los miembros del espacio de trabajo. Console guarda la credencial y da
 los miembros pueden usar los modelos sin ver nunca la clave del proveedor. El mismo gateway está disponible para tus herramientas mediante la
 [API de proveedores](/console/api/providers).
 
-Los propietarios y administradores gestionan los proveedores desde la pestaña **Providers**. Los miembros reciben los modelos habilitados en OpenCode después
+Los propietarios y administradores gestionan los proveedores desde la pestaña **Providers**. Los miembros reciben los modelos habilitados en OpenPlan después
 de ejecutar `/connect`.
 
 ## Conectar un proveedor
@@ -83,7 +83,7 @@ Agrega un nivel **Context** si el precio del modelo aumenta al superar un tamañ
 Haz clic en **Add Model** para agregar un modelo que el catálogo no incluye, con su **Display name** y su **Model ID**. Usa
 **⋯ › Duplicate...** en un modelo existente para partir de sus ajustes.
 
-## Modelos de OpenCode
+## Modelos de OpenPlan
 
 La pestaña **Models** gestiona los [modelos](/console/models) que ofrece Console, que se pagan con créditos del espacio de trabajo. Funciona
 como una página de proveedor:
@@ -94,7 +94,7 @@ como una página de proveedor:
 
 Deshabilita todo el proveedor desde **⋯ › Disable** para usar solo tus propios proveedores.
 
-## Usar en OpenCode
+## Usar en OpenPlan
 
 Los miembros ejecutan `/connect` y eligen el espacio de trabajo. Cada proveedor habilitado aparece como el nombre del espacio de trabajo seguido del
 nombre del proveedor, y `/models` enumera sus modelos habilitados.
@@ -103,21 +103,21 @@ nombre del proveedor, y `/models` enumera sus modelos habilitados.
 Acme Inc. / Anthropic
 ```
 
-Activa **Managed providers only** en **Settings › General** para que todos los miembros solo puedan usar los proveedores del espacio de trabajo en OpenCode.
+Activa **Managed providers only** en **Settings › General** para que todos los miembros solo puedan usar los proveedores del espacio de trabajo en OpenPlan.
 
 ## Enviar identidad
 
-Si el proveedor es un gateway que administras, activa **Send identity** en su página. Console agrega un encabezado `x-opencode-actor`
+Si el proveedor es un gateway que administras, activa **Send identity** en su página. Console agrega un encabezado `x-openplan-actor`
 a cada solicitud de modelo que envía a ese gateway. El encabezado identifica al miembro o la cuenta de servicio que hizo la solicitud para que
 tu gateway pueda registrar o restringir solicitudes por remitente.
 
 ```text
-x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
+x-openplan-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
 ```
 
 - Está desactivado de forma predeterminada, y cambiar la URL base lo desactiva.
 - El ajuste no aparece si la conexión usa la API del propio proveedor, como `https://api.openai.com/v1`, ya que esa API ignora el encabezado.
-- Console elimina cualquier encabezado `x-opencode-*` que envíe un cliente, así que el único `x-opencode-actor` que recibe tu gateway es el
+- Console elimina cualquier encabezado `x-openplan-*` que envíe un cliente, así que el único `x-openplan-actor` que recibe tu gateway es el
   que Console firmó.
 - **Test connection** y el listado de modelos llaman a `GET <base URL>/models` solo con la credencial, así que no exijas el
   encabezado en esa ruta.
@@ -129,8 +129,8 @@ El encabezado es un JWT que Console firma para cada solicitud.
 | Campo        | Valor                                            |
 | ------------ | ------------------------------------------------ |
 | `alg`        | `ES256`                                          |
-| `typ`        | `opencode-actor+jwt`                             |
-| `iss`        | `https://opencode.ai/inference`                  |
+| `typ`        | `openplan-actor+jwt`                             |
+| `iss`        | `https://openplan.ai/inference`                  |
 | `aud`        | La URL base del proveedor sin barras finales     |
 | `iat`, `exp` | `exp` es 120 segundos después de `iat`           |
 
@@ -141,13 +141,13 @@ El encabezado es un JWT que Console firma para cada solicitud.
 | `user_id`, `email`   | El miembro, cuando un miembro envió la solicitud                       |
 | `service_account_id` | La cuenta de servicio, cuando la envió una cuenta de servicio (agentes incluidos) |
 | `session_id`         | El ID de sesión del cliente, cuando lo envió                           |
-| `request_id`         | El ID que el cliente recibe en el encabezado de respuesta `x-opencode-log-id` |
+| `request_id`         | El ID que el cliente recibe en el encabezado de respuesta `x-openplan-log-id` |
 
 La solicitud de un miembro lleva un payload como este:
 
 ```json
 {
-  "iss": "https://opencode.ai/inference",
+  "iss": "https://openplan.ai/inference",
   "aud": "https://llm.example.com/v1",
   "sub": "user_...",
   "workspace_id": "org_...",
@@ -162,23 +162,23 @@ La solicitud de un miembro lleva un payload como este:
 
 ### Verificar el token
 
-Console publica sus claves públicas en `https://opencode.ai/inference/.well-known/jwks.json`, servidas con
+Console publica sus claves públicas en `https://openplan.ai/inference/.well-known/jwks.json`, servidas con
 `Cache-Control: public, max-age=300`. Comprueba la firma, el emisor, la audiencia, el tipo y la antigüedad, y luego el espacio de trabajo. Este
 ejemplo usa [jose](https://github.com/panva/jose).
 
 ```ts
 import { createRemoteJWKSet, jwtVerify } from "jose"
 
-const keys = createRemoteJWKSet(new URL("https://opencode.ai/inference/.well-known/jwks.json"))
+const keys = createRemoteJWKSet(new URL("https://openplan.ai/inference/.well-known/jwks.json"))
 
 export async function sender(request: Request) {
-  const token = request.headers.get("x-opencode-actor")
-  if (!token) throw new Error("Missing x-opencode-actor")
+  const token = request.headers.get("x-openplan-actor")
+  if (!token) throw new Error("Missing x-openplan-actor")
   const { payload } = await jwtVerify(token, keys, {
-    issuer: "https://opencode.ai/inference",
+    issuer: "https://openplan.ai/inference",
     audience: "https://llm.example.com/v1",
     algorithms: ["ES256"],
-    typ: "opencode-actor+jwt",
+    typ: "openplan-actor+jwt",
     maxTokenAge: "120s",
     clockTolerance: "5s",
   })
@@ -206,4 +206,4 @@ Para rotar una clave, haz clic en la credencial en la página del proveedor y es
 El proveedor te factura los tokens; Console no descuenta créditos por ellos. Console sigue registrando cada solicitud y
 su costo según los precios del modelo, por lo que ambos se reflejan en los informes de uso y los [presupuestos](/console/budgets).
 
-Para llamar a un proveedor desde tus propias herramientas en lugar de OpenCode, usa la [API de proveedores](/console/api/providers).
+Para llamar a un proveedor desde tus propias herramientas en lugar de OpenPlan, usa la [API de proveedores](/console/api/providers).

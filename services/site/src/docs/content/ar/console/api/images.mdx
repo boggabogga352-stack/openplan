@@ -9,8 +9,8 @@ description: "ولّد الصور وعدّلها عبر استدلال Console �
 بـ[API الفيديو](/console/api/videos) عندما يكون الناتج فيديو.
 
 ```bash
-curl https://opencode.ai/inference/openai/v1/images/generations \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/openai/v1/images/generations \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -22,7 +22,7 @@ curl https://opencode.ai/inference/openai/v1/images/generations \
 ## المصادقة
 
 أرسل [مفتاح API شخصي](/console/api#personal-api-keys) أو [مفتاح حساب خدمة](/console/api#service-accounts) كرمز
-bearer. ونماذج الصور جزء من OpenCode Models المدفوعة، وتُحتسب على رصيد مساحة العمل. ولا يغطيها اشتراك Go ولا الخطة
+bearer. ونماذج الصور جزء من OpenPlan Models المدفوعة، وتُحتسب على رصيد مساحة العمل. ولا يغطيها اشتراك Go ولا الخطة
 المجانية.
 
 ```text
@@ -43,7 +43,7 @@ Authorization: Bearer oc_sk_...
 | xAI Images    | `grok-imagine-image-2.0`                         | `POST /inference/xai/v1/images/generations` و`/edits`          |
 | OpenRouter    | `seedream-5.5`                                   | `POST /inference/openrouter/api/v1/images`                     |
 
-يبدأ كل مسار بـ`https://opencode.ai`. ويمكنك جلب [قائمة النماذج الحالية](/console/api/models#inference-model-lists).
+يبدأ كل مسار بـ`https://openplan.ai`. ويمكنك جلب [قائمة النماذج الحالية](/console/api/models#inference-model-lists).
 
 ## بثّ الاستجابة
 
@@ -54,8 +54,8 @@ Authorization: Bearer oc_sk_...
 الاكتمال بيانات الاستخدام.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -70,7 +70,7 @@ event: image_generation.partial_image
 data: {"type":"image_generation.partial_image","partial_image_index":0,"b64_json":"..."}
 
 event: image_generation.completed
-data: {"type":"image_generation.completed","b64_json":"...","output_format":"png","usage":{"input_tokens":20,"output_tokens":10,"total_tokens":30,"cost":1.00046,"opencode":{"billing_source":"balance","list_cost":1.00046,"tokens":{"input":20,"output":10,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"type":"image_generation.completed","b64_json":"...","output_format":"png","usage":{"input_tokens":20,"output_tokens":10,"total_tokens":30,"cost":1.00046,"openplan":{"billing_source":"balance","list_cost":1.00046,"tokens":{"input":20,"output":10,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 أما التعديل فيبثّ `image_edit.partial_image` و`image_edit.completed` بدلًا من ذلك.
@@ -79,8 +79,8 @@ data: {"type":"image_generation.completed","b64_json":"...","output_format":"png
 المرشّحين الأصلية. واقرأ البيانات المضمّنة و`usageMetadata` النهائي.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:streamGenerateContent" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:streamGenerateContent" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "contents": [{ "role": "user", "parts": [{ "text": "A paper-plane icon on a blue background" }] }],
@@ -91,7 +91,7 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-ban
 ```text
 data: {"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"..."}}]}}]}
 data: {"candidates":[{"finishReason":"STOP","content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"..."}}]}}]}
-data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalTokenCount":1674,"candidatesTokensDetails":[{"modality":"IMAGE","tokenCount":1667}],"cost":0.0500205,"opencode":{"billing_source":"balance","list_cost":0.0500205,"tokens":{"input":7,"output":1667,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalTokenCount":1674,"candidatesTokensDetails":[{"modality":"IMAGE","tokenCount":1667}],"cost":0.0500205,"openplan":{"billing_source":"balance","list_cost":0.0500205,"tokens":{"input":7,"output":1667,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 ويحمل حدث الاكتمال أو مقطع Google الأخير أيضًا حقول الفوترة الموضّحة في [الفوترة](#billing). و`inlineData.mimeType`
@@ -105,8 +105,8 @@ data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalT
 ### توليد صورة OpenAI
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -142,7 +142,7 @@ curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
     "output_tokens": 4160,
     "total_tokens": 4172,
     "cost": 1.124896,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 1.124896,
       "tokens": {
@@ -166,8 +166,8 @@ curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
 اختياري واحد على الأكثر في `mask`.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/edits" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/edits" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -F model=gpt-image-2.5-sunburst \
   -F "image[]=@living-room.png" \
   -F "mask=@window-mask.png" \
@@ -187,8 +187,8 @@ curl -X POST "https://opencode.ai/inference/openai/v1/images/edits" \
 ### توليد صورة Gemini
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "contents": [{ "role": "user", "parts": [{ "text": "A paper-plane icon on a blue background" }] }],
@@ -236,7 +236,7 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-ban
     "totalTokenCount": 1674,
     "candidatesTokensDetails": [{ "modality": "IMAGE", "tokenCount": 1667 }],
     "cost": 0.0500205,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.0500205,
       "tokens": {
@@ -258,7 +258,7 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-ban
 ### تعديل صورة Gemini
 
 أضف الصورة المصدر كجزء `inlineData` بجانب المطالبة. والبيانات بترميز base64 لا كعنوان data URL. أرسل هذا JSON
-بطلب POST إلى `https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent` مع ترويسة
+بطلب POST إلى `https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent` مع ترويسة
 bearer نفسها.
 
 ```json
@@ -286,8 +286,8 @@ bearer نفسها.
 ### توليد صورة xAI
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-image-2.0",
@@ -319,7 +319,7 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
   "usage": {
     "cost_in_usd_ticks": 800000000,
     "cost": 0.08,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.08,
       "tokens": { "input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cache_write_5m": 0, "cache_write_1h": 0 }
@@ -330,7 +330,7 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
 
 وقد تحجب xAI صورة بسبب الإشراف على المحتوى. ويحمل الصف المحجوب `respect_moderation: false` ولا بايتات فيه. ولا
 تُحتسب إلا الصفوف المسلّمة. و`cost_in_usd_ticks` بيانات وصفية عن المبلغ المحتسب تبلغ بها xAI نفسها، لا المبلغ الذي
-تحتسبه Console؛ وحقلا `cost` و`opencode` هما حقلَا الفوترة في Console.
+تحتسبه Console؛ وحقلا `cost` و`openplan` هما حقلَا الفوترة في Console.
 
 ### تعديل صورة xAI
 
@@ -338,8 +338,8 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
 عنوان URL عام بـHTTPS أو عنوان data URL بترميز base64.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/images/edits" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/images/edits" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-image-2.0",
@@ -360,8 +360,8 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/edits" \
 ### توليد صورة Seedream
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/images" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "seedream-5.5",
@@ -392,7 +392,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
     "completion_tokens": 4096,
     "total_tokens": 4108,
     "cost": 0.02,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.02,
       "tokens": {
@@ -409,7 +409,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
 ```
 
 الصورة المرجعية تعديل، لذا أرسلها في `input_references` على نقطة النهاية نفسها. أرسل هذا JSON بطلب POST إلى
-`https://opencode.ai/inference/openrouter/api/v1/images` مع ترويسة bearer نفسها.
+`https://openplan.ai/inference/openrouter/api/v1/images` مع ترويسة bearer نفسها.
 
 ```json
 {
@@ -423,7 +423,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
 
 يمكن أن يعيد Seedream تفكيكًا إلى طبقات. ويحتاج تفكيك الطبقات إلى مرجع إدخال واحد بالضبط، و`n` مضبوطًا على 1 أو
 محذوفًا، وعدد `max_images` مطلوبًا من 2 إلى 16. احذف `background`؛ فتفكيك الطبقات لا يقبله. أرسل هذا JSON بطلب POST إلى
-`https://opencode.ai/inference/openrouter/api/v1/images` مع ترويسة bearer نفسها.
+`https://openplan.ai/inference/openrouter/api/v1/images` مع ترويسة bearer نفسها.
 
 ```json
 {
@@ -463,7 +463,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
 ## الفوترة
 
 تُحتسب نماذج الصور لكل صورة مكتملة أو لكل رمز من رموز الصورة. وتوجد حقول الفوترة في `usage` مع OpenAI وxAI
-وOpenRouter، وفي `usageMetadata` مع Gemini. ويعكس `opencode.tokens` أعداد الرموز في الاستجابة نفسها. وتضيف OpenAI
+وOpenRouter، وفي `usageMetadata` مع Gemini. ويعكس `openplan.tokens` أعداد الرموز في الاستجابة نفسها. وتضيف OpenAI
 رسم الصورة إلى رسوم رموز الإدخال والإخراج؛ ولا يبلغ مثال xAI عن أي أعداد رموز، لذا عدّاداته صفر. وأعداد الرموز
 والمبالغ للتوضيح فقط. راجع [التكلفة](/console/api/inference#cost).
 
@@ -500,5 +500,5 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
 
 - [Batch API](/console/api/batches#generate-images) يولّد الصور من المطالبات على نماذج الصور التي تدعم المعالجة
   الدفعية بسعر الدفعة.
-- [`generate_image`](/tools#image-generate) يستخدم نموذج صور من جلسة OpenCode.
+- [`generate_image`](/tools#image-generate) يستخدم نموذج صور من جلسة OpenPlan.
 - [API الفيديو](/console/api/videos) ينشئ مهام فيديو غير متزامنة.

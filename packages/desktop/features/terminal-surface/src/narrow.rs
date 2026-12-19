@@ -2,14 +2,14 @@
 //! placement): a 49 pt bar of the session's terminals as panel tabs with `+` after them, over the
 //! selected terminal. Shown on a session with none, it starts the first.
 
-use opencode_i18n::t;
-use opencode_ui::keymap::TERMINAL_NEW;
+use openplan_i18n::t;
+use openplan_ui::keymap::TERMINAL_NEW;
 use rune::{Color, El, Tx, col, el, icon, row, text};
-use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{INSTANT, UI};
-use opencode_ui::tab::TabExt;
-use opencode_ui::virtual_key::with_prefixed_key;
+use rune_theme_openplan::icons as ic;
+use openplan_ui::palette::Pal;
+use openplan_ui::style::{INSTANT, UI};
+use openplan_ui::tab::TabExt;
+use openplan_ui::virtual_key::with_prefixed_key;
 
 use crate::{TerminalSurfaceHost, grid, ops, side_ops, touch_keys};
 
@@ -66,7 +66,7 @@ pub fn view<H: TerminalSurfaceHost + 'static>(s: &H, p: &Pal, sid: &str) -> El {
                 &wk,
                 Some(id),
                 size,
-                opencode_ui::scroller::device_scale(),
+                openplan_ui::scroller::device_scale(),
                 !s.is_composer_focused(),
                 true,
             );
@@ -83,14 +83,14 @@ pub fn view<H: TerminalSurfaceHost + 'static>(s: &H, p: &Pal, sid: &str) -> El {
             .center()
             .child(text(t!("plugin.terminal.loading")).font(UI).color(p.muted)),
     };
-    let touch_bar = (opencode_ui::style::touch_controls() && ws.is_none_or(|w| w.failure.is_none()))
+    let touch_bar = (openplan_ui::style::touch_controls() && ws.is_none_or(|w| w.failure.is_none()))
         .then(|| active.as_deref().map(|id| touch_keys::bar::<H>(s, p, &wk, id)))
         .flatten();
     frame_shell(p, bar_shell(p, tabs, add), body, touch_bar)
 }
 
 fn tab_shell(p: &Pal, id: &str, title: String, on: bool, close_btn: El) -> El {
-    let h = if opencode_ui::style::touch_controls() { 36.0 } else { 28.0 };
+    let h = if openplan_ui::style::touch_controls() { 36.0 } else { 28.0 };
     with_prefixed_key("narrow-terminal-tab-", id, |k| row().key(k))
         .role("tab")
         .label(title.clone())
@@ -109,7 +109,7 @@ fn tab_shell(p: &Pal, id: &str, title: String, on: bool, close_btn: El) -> El {
 }
 
 fn close_button_shell(p: &Pal) -> El {
-    let sz = if opencode_ui::style::touch_controls() { 32.0 } else { 20.0 };
+    let sz = if openplan_ui::style::touch_controls() { 32.0 } else { 20.0 };
     row()
         .key("close")
         .role("button")
@@ -122,7 +122,7 @@ fn close_button_shell(p: &Pal) -> El {
 }
 
 fn add_button_shell(p: &Pal) -> El {
-    let sz = if opencode_ui::style::touch_controls() { 40.0 } else { 28.0 };
+    let sz = if openplan_ui::style::touch_controls() { 40.0 } else { 28.0 };
     row()
         .key("narrow-terminal-new")
         .role("button")

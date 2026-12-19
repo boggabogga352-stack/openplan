@@ -1,14 +1,14 @@
 ---
 title: "Risoluzione dei problemi"
-description: "Diagnostica i problemi di OpenCode controllando il servizio in background, ispezionando l'API, leggendo i log e catturando profili."
+description: "Diagnostica i problemi di OpenPlan controllando il servizio in background, ispezionando l'API, leggendo i log e catturando profili."
 ---
 
 <Callout type="tip">
-  Puoi chiedere a OpenCode di fare debug da solo. Descrivi il problema e chiedigli di usare questa pagina di risoluzione dei problemi; può leggere
+  Puoi chiedere a OpenPlan di fare debug da solo. Descrivi il problema e chiedigli di usare questa pagina di risoluzione dei problemi; può leggere
   i passaggi seguenti, ispezionare il suo servizio e i log e aiutarti a identificare il problema.
 </Callout>
 
-OpenCode usa un'architettura client-server. Un server in background possiede sessioni, plugin, permessi e altro stato dell'applicazione.
+OpenPlan usa un'architettura client-server. Un server in background possiede sessioni, plugin, permessi e altro stato dell'applicazione.
 Inizia determinando se un problema è in un client, nel server condiviso o in un progetto specifico.
 
 ## Controllare il servizio in background
@@ -16,30 +16,30 @@ Inizia determinando se un problema è in un client, nel server condiviso o in un
 Mostra le informazioni correnti del server:
 
 ```bash
-opencode service status
+openplan service status
 ```
 
 Verifica che l'API del servizio funzioni:
 
 ```bash
-opencode api get /api/info
+openplan api get /api/info
 ```
 
 Se il servizio è bloccato o non funziona correttamente, riavvialo:
 
 ```bash
-opencode service restart
+openplan service restart
 ```
 
 Puoi anche fermarlo e avviarlo esplicitamente:
 
 ```bash
-opencode service stop
-opencode service start
+openplan service stop
+openplan service start
 ```
 
 <Callout type="note">
-  OpenCode normalmente scopre o avvia automaticamente il servizio in background condiviso. I comandi del servizio servono solo
+  OpenPlan normalmente scopre o avvia automaticamente il servizio in background condiviso. I comandi del servizio servono solo
   quando si diagnostica il suo ciclo di vita.
 </Callout>
 
@@ -48,30 +48,30 @@ opencode service start
 Se un client del browser su un'altra origine non riesce a connettersi a causa di CORS, aggiungi l'origine del client alla configurazione del servizio:
 
 ```bash
-opencode service set cors http://192.168.1.10:3001
-opencode service get cors
+openplan service set cors http://192.168.1.10:3001
+openplan service get cors
 ```
 
 Usa un'origine HTTP o HTTPS esatta, compresa la porta quando serve, senza percorso né barra finale. Per consentire più
 origini, passa un elenco separato da virgole come un unico argomento; gli spazi intorno a ogni origine vengono rimossi:
 
 ```bash
-opencode service set cors "http://192.168.1.10:3001, https://app.example.com"
+openplan service set cors "http://192.168.1.10:3001, https://app.example.com"
 ```
 
 `service get cors` stampa un array JSON. Rimuovi l'elenco configurato con:
 
 ```bash
-opencode service unset cors
+openplan service unset cors
 ```
 
 Impostare o annullare la configurazione del servizio ferma il servizio in background. La sua partenza successiva riprende la nuova configurazione;
-usa `opencode service start` per avviarlo esplicitamente.
+usa `openplan service start` per avviarlo esplicitamente.
 
 Per un server in primo piano, ripeti `--cors` per ogni origine aggiuntiva consentita:
 
 ```bash
-opencode serve --cors http://192.168.1.10:3001 --cors https://app.example.com
+openplan serve --cors http://192.168.1.10:3001 --cors https://app.example.com
 ```
 
 Con `serve --service`, i flag `--cors` forniti sovrascrivono l'elenco salvato per quel processo. Senza quei flag, la modalità servizio
@@ -86,7 +86,7 @@ Vedi il [riferimento API](/build/api) per tutti gli endpoint e gli ID di operazi
 Passa un corpo di richiesta JSON con `--data` o `-d`, e aggiungi header con `--header` o `-H`.
 
 <Callout type="warning">
-  Eseguire `opencode api` può avviare il servizio in background quando non è disponibile un servizio sano compatibile.
+  Eseguire `openplan api` può avviare il servizio in background quando non è disponibile un servizio sano compatibile.
 </Callout>
 
 ## Leggere i log
@@ -94,51 +94,51 @@ Passa un corpo di richiesta JSON con `--data` o `-d`, e aggiungi header con `--h
 Le build installate scrivono i log in:
 
 ```text
-~/.local/share/opencode/log/opencode.log
+~/.local/share/openplan/log/openplan.log
 ```
 
 Segui il log mentre riproduci il problema:
 
 ```bash
-tail -f ~/.local/share/opencode/log/opencode.log
+tail -f ~/.local/share/openplan/log/openplan.log
 ```
 
 Ogni riga include un ID `run` del processo e un campo `role`. Usa `role=server` per l'attività di sessioni, provider, plugin, permessi e
 strumenti.
 
 ```bash
-grep 'role=server' ~/.local/share/opencode/log/opencode.log
-grep 'run=8fc3b1d5' ~/.local/share/opencode/log/opencode.log
+grep 'role=server' ~/.local/share/openplan/log/openplan.log
+grep 'run=8fc3b1d5' ~/.local/share/openplan/log/openplan.log
 ```
 
 ## Esportare la telemetria
 
-OpenCode può inviare log e tracce a un collector OpenTelemetry o a un backend APM che accetta OTLP su HTTP.
+OpenPlan può inviare log e tracce a un collector OpenTelemetry o a un backend APM che accetta OTLP su HTTP.
 Imposta l'URL di base del collector, senza percorso:
 
 ```bash
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 export OTEL_EXPORTER_OTLP_HEADERS="authorization=Bearer example-token"
 export OTEL_RESOURCE_ATTRIBUTES="team=platform,host.name=dev-laptop"
-opencode
+openplan
 ```
 
 | Variabile | Comportamento |
 | --- | --- |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | URL di base. I log vanno a `<endpoint>/v1/logs` e le tracce a `<endpoint>/v1/traces`. Se non la imposti, OpenCode non esporta i dati. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | URL di base. I log vanno a `<endpoint>/v1/logs` e le tracce a `<endpoint>/v1/traces`. Se non la imposti, OpenPlan non esporta i dati. |
 | `OTEL_EXPORTER_OTLP_HEADERS` | Header `key=value` separati da virgole, inviati a ogni esportazione, ad esempio per passare una chiave API. |
 | `OTEL_RESOURCE_ATTRIBUTES` | Attributi `key=value` con codifica URL, separati da virgole e aggiunti a ogni record. Una sola voce non valida fa scartare tutti gli attributi. |
 
-Ogni record include anche `service.name` (`opencode`), `service.version`, `deployment.environment.name` (il canale di
-rilascio), `opencode.client` e `opencode.run`, che corrisponde all'ID di esecuzione nel file di log.
+Ogni record include anche `service.name` (`openplan`), `service.version`, `deployment.environment.name` (il canale di
+rilascio), `openplan.client` e `openplan.run`, che corrisponde all'ID di esecuzione nel file di log.
 
 Il servizio in background è un processo separato e non eredita l'ambiente della shell. Imposta le variabili anche sul servizio
 per tracciare le chiamate ai modelli e le esecuzioni degli strumenti:
 
 ```bash
-opencode service set env OTEL_EXPORTER_OTLP_ENDPOINT http://localhost:4318
-opencode service set env OTEL_EXPORTER_OTLP_HEADERS "authorization=Bearer example-token"
-opencode service start
+openplan service set env OTEL_EXPORTER_OTLP_ENDPOINT http://localhost:4318
+openplan service set env OTEL_EXPORTER_OTLP_HEADERS "authorization=Bearer example-token"
+openplan service start
 ```
 
 ## Catturare un heap snapshot
@@ -146,23 +146,23 @@ opencode service start
 Scrivi uno snapshot della memoria (heap) del server in background in esecuzione su qualsiasi piattaforma:
 
 ```bash
-opencode debug heap-dump
+openplan debug heap-dump
 ```
 
 Il comando aspetta che lo snapshot sia completo, poi stampa il suo percorso:
 
 ```text
-/home/me/.local/share/opencode/log/heap-48213-2026-10-23T013012345Z.heapsnapshot
+/home/me/.local/share/openplan/log/heap-48213-2026-10-23T013012345Z.heapsnapshot
 ```
 
 Scrivilo altrove con `--directory`. Il server crea la directory quando manca:
 
 ```bash
-opencode debug heap-dump --directory ./snapshots
+openplan debug heap-dump --directory ./snapshots
 ```
 
 - Usa solo un server già in esecuzione. Non ne avvia, sostituisce o riavvia mai uno.
-- Usa `--server <url>` per catturare un server che hai avviato con `opencode serve`. Imposta `OPENCODE_PASSWORD` se ne ha una.
+- Usa `--server <url>` per catturare un server che hai avviato con `openplan serve`. Imposta `OPENPLAN_PASSWORD` se ne ha una.
   `--directory` è allora un percorso sulla macchina del server.
 - Apri il file nel pannello Memory di Chrome DevTools.
 
@@ -177,7 +177,7 @@ Esegui **Capture heap snapshots** dalla palette dei comandi. Scrive una cartella
 ogni parte dell'app, più una ripartizione della memoria che uno snapshot non può mostrare:
 
 ```text
-opencode-heap-2026-10-23T013012345Z/
+openplan-heap-2026-10-23T013012345Z/
   memory.json                  where the memory is, per process, in MiB: start here
   memory-infra.json            Chromium's memory dump trace; open it in https://ui.perfetto.dev
   heap-48213-….heapsnapshot    the desktop's own server
@@ -189,17 +189,17 @@ opencode-heap-2026-10-23T013012345Z/
 
 - Un heap snapshot contiene solo oggetti JavaScript e la pagina. Immagini, layout, layer del compositor e memoria GPU sono invece in
   `memory.json` e `memory-infra.json`.
-- I server remoti non vengono catturati. Usa invece `opencode debug heap-dump` su quella macchina.
+- I server remoti non vengono catturati. Usa invece `openplan debug heap-dump` su quella macchina.
 - Il server scrive il suo snapshot direttamente nella cartella, quindi nulla di grande viene spostato o copiato.
 - Le schede del browser non sono incluse, perché i loro snapshot contengono il contenuto delle pagine che hai visitato.
 
 ## Catturare profili CPU e memoria
 
-Su macOS e Linux, puoi inviare un segnale a un processo OpenCode in esecuzione per catturare dati diagnostici. Ottieni il PID del server in background
+Su macOS e Linux, puoi inviare un segnale a un processo OpenPlan in esecuzione per catturare dati diagnostici. Ottieni il PID del server in background
 dall'endpoint di health:
 
 ```bash
-opencode api get /api/info
+openplan api get /api/info
 ```
 
 Usa il `pid` della risposta con uno di questi segnali:
@@ -220,11 +220,11 @@ Usa il `pid` della risposta con uno di questi segnali:
 
   Il risultato viene scritto nella directory dei log come `heap-<pid>-<timestamp>.heapsnapshot`.
 
-Aspetta `CPU profile written` o `heap snapshot written` in `opencode.log` prima di aprire il file. La voce di log corrispondente
+Aspetta `CPU profile written` o `heap snapshot written` in `openplan.log` prima di aprire il file. La voce di log corrispondente
 include il suo percorso completo. Puoi ispezionare entrambi i tipi di file in Chrome DevTools.
 
 <Callout type="note">
-  I profili attivati da segnale non sono disponibili su Windows. Usa invece `opencode debug heap-dump` per gli heap snapshot.
+  I profili attivati da segnale non sono disponibili su Windows. Usa invece `openplan debug heap-dump` per gli heap snapshot.
   Scrivere un heap snapshot può sospendere il processo e aumentare temporaneamente il suo uso di memoria.
 </Callout>
 
@@ -233,22 +233,22 @@ include il suo percorso completo. Puoi ispezionare entrambi i tipi di file in Ch
 Il server condiviso si registra in:
 
 ```text
-~/.local/state/opencode/service.json
+~/.local/state/openplan/service.json
 ```
 
 La sua configurazione privata del servizio è archiviata separatamente in:
 
 ```text
-~/.config/opencode/service.json
+~/.config/openplan/service.json
 ```
 
 Il database vive normalmente in:
 
 ```text
-~/.local/share/opencode/opencode.db
+~/.local/share/openplan/openplan.db
 ```
 
-`OPENCODE_DB` può sovrascrivere la posizione del database.
+`OPENPLAN_DB` può sovrascrivere la posizione del database.
 
 <Callout type="warning">
   Non eliminare o modificare i file del servizio o il database durante la risoluzione dei problemi. Usa i comandi del servizio per gestire il
@@ -259,12 +259,12 @@ Il database vive normalmente in:
 
 Includi quanto segue quando segnali un problema riproducibile:
 
-- L'output di `opencode --version`
-- L'output di `opencode service status`
+- L'output di `openplan --version`
+- L'output di `openplan service status`
 - La sequenza minima di passaggi che riproduce il problema
 - Se il problema riguarda il servizio condiviso, un client specifico o un progetto
 - Le righe di log rilevanti, compresi i campi `run` e `role`
 
 Rimuovi chiavi API, header di autorizzazione, prompt, contenuti dei file e altri dati sensibili prima di condividere i log.
 
-Segnala i problemi riproducibili nelle [GitHub Issues](https://github.com/anomalyco/opencode/issues).
+Segnala i problemi riproducibili nelle [GitHub Issues](https://github.com/boggabogga352-stack/openplan/issues).

@@ -4,11 +4,11 @@ description: "เรียกผู้ให้บริการที่เช
 ---
 
 ทุก[ผู้ให้บริการ](/console/providers)ที่เชื่อมต่อกับเวิร์กสเปซของคุณให้บริการผ่านเกตเวย์ของ Console ที่ URL ของตัวเอง
-OpenCode จะใช้ URL นี้โดยอัตโนมัติหลังจาก `/connect` หากต้องการใช้ผู้ให้บริการเดียวกันจากเครื่องมือของคุณ ให้ส่งคำขอมาที่ URL นี้โดยตรง
+OpenPlan จะใช้ URL นี้โดยอัตโนมัติหลังจาก `/connect` หากต้องการใช้ผู้ให้บริการเดียวกันจากเครื่องมือของคุณ ให้ส่งคำขอมาที่ URL นี้โดยตรง
 Console จะเพิ่มข้อมูลรับรองของผู้ให้บริการก่อนส่งต่อ ความลับของผู้ให้บริการจึงไม่ออกจากเวิร์กสเปซ
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -22,7 +22,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 คัดลอก **Console API URL** จากหน้าของผู้ให้บริการภายใต้ **Providers**
 
 ```text
-https://opencode.ai/inference/custom/<connection_id>
+https://openplan.ai/inference/custom/<connection_id>
 ```
 
 ## การตรวจสอบสิทธิ์
@@ -55,7 +55,7 @@ Console ยังอ่านคีย์จาก `x-api-key`, `api-key` หร
 ### Chat Completions
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -67,7 +67,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 ### Responses API
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../responses" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -81,7 +81,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
 `max_tokens` จำเป็น
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../messages" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -97,7 +97,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
 การตอบกลับ
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{

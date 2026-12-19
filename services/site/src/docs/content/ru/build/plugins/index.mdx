@@ -1,12 +1,12 @@
 ---
 title: "Создание плагинов"
-description: "Создайте плагин OpenCode: один пакет с серверной частью, частью TUI, частью GUI или любой их комбинацией."
+description: "Создайте плагин OpenPlan: один пакет с серверной частью, частью TUI, частью GUI или любой их комбинацией."
 ---
 
-Плагины изменяют поведение OpenCode и добавляют новые функции. Плагин — это один пакет с серверной частью, частью TUI, частью GUI или любой их комбинацией.
+Плагины изменяют поведение OpenPlan и добавляют новые функции. Плагин — это один пакет с серверной частью, частью TUI, частью GUI или любой их комбинацией.
 
-```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+```ts title=".openplan/plugins/example/index.ts"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -16,15 +16,15 @@ export default Plugin.define({
 })
 ```
 
-Переносите существующий плагин OpenCode 1? Следуйте [руководству по миграции плагинов V1](/build/plugins/migrate-v1).
+Переносите существующий плагин OpenPlan 1? Следуйте [руководству по миграции плагинов V1](/build/plugins/migrate-v1).
 
 ## Из чего состоит плагин
 
-Каждая часть экспортируется из пакета. Одна зависимость `@opencode/plugin` предоставляет SDK для всех частей.
+Каждая часть экспортируется из пакета. Одна зависимость `@openplan/plugin` предоставляет SDK для всех частей.
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-plugin",
+  "name": "openplan-acme-plugin",
   "version": "1.0.0",
   "type": "module",
   "exports": {
@@ -40,11 +40,11 @@ export default Plugin.define({
 }
 ```
 
-- **Сервер** (`.` или `./server`) работает в сервере OpenCode с `@opencode/plugin`. Добавляет инструменты, хуки,
+- **Сервер** (`.` или `./server`) работает в сервере OpenPlan с `@openplan/plugin`. Добавляет инструменты, хуки,
   интеграции, команды и агентов. См. [Сервер](/build/plugins/server) или [Effect-плагины](/build/plugins/effect)
   для Effect API.
-- **TUI** (`./tui`) работает в терминальном интерфейсе с `@opencode/plugin/tui`. См. [TUI](/build/plugins/cli).
-- **GUI** (`./gui-experimental`) — это манифест `plugin.toml` и исходный код CommonJS, которые загружает OpenCode Desktop. См. [GUI](/build/plugins/gui).
+- **TUI** (`./tui`) работает в терминальном интерфейсе с `@openplan/plugin/tui`. См. [TUI](/build/plugins/cli).
+- **GUI** (`./gui-experimental`) — это манифест `plugin.toml` и исходный код CommonJS, которые загружает OpenPlan Desktop. См. [GUI](/build/plugins/gui).
 - **RPC** (`./rpc`) — типизированный контракт, который реализует серверная часть, а вызывают другие части и клиенты. См.
   [RPC](/build/plugins/rpc).
 
@@ -52,21 +52,21 @@ export default Plugin.define({
 
 ## Загрузка
 
-Плагины в `.opencode/plugins/` загружаются автоматически, как локальный пример выше. Чтобы загрузить опубликованные пакеты или каталоги плагинов из других мест, добавьте их в `plugins` в `opencode.json(c)`:
+Плагины в `.openplan/plugins/` загружаются автоматически, как локальный пример выше. Чтобы загрузить опубликованные пакеты или каталоги плагинов из других мест, добавьте их в `plugins` в `openplan.json(c)`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "plugins": [
-    "opencode-acme-plugin",
-    "opencode-acme-plugin@1.2.0",
-    "@acme/opencode-plugin",
+    "openplan-acme-plugin",
+    "openplan-acme-plugin@1.2.0",
+    "@acme/openplan-plugin",
     "./plugins/local",
     "../shared/plugin",
     "/absolute/path/plugin",
     "file:///home/me/plugins/local",
     {
-      "package": "@acme/opencode-plugin",
+      "package": "@acme/openplan-plugin",
       "options": {
         "agent": "reviewer",
         "strict": true,
@@ -76,8 +76,8 @@ export default Plugin.define({
 }
 ```
 
-- Одна запись загружает каждую часть. TUI загружает части TUI плагинов, которые загружает его сервер, а OpenCode Desktop
-  загружает части GUI плагинов из вашего глобального `opencode.json(c)`.
+- Одна запись загружает каждую часть. TUI загружает части TUI плагинов, которые загружает его сервер, а OpenPlan Desktop
+  загружает части GUI плагинов из вашего глобального `openplan.json(c)`.
 - Пакет только с частью TUI указывается в [`cli.json`](/cli/plugins).
 - Если в `package.json` локального плагина заданы `name` и `exports`, его части загружаются через них, так же, как из опубликованного пакета. Без них используются имена файлов в корне: `server` (иначе `index`), `tui` и `rpc` с расширением `.ts`, `.tsx` или `.js`, а также `plugin.toml` для части GUI.
 - О других параметрах загрузки и настройки см. [Настройка плагинов](/plugins).
@@ -92,18 +92,18 @@ npm publish
 
 - Экспортируйте `./rpc`, когда другие плагины и клиенты должны импортировать ваш [контракт RPC](/build/plugins/rpc), не загружая реализацию.
 - Включите папку GUI через `files`. См. [Пакет](/build/plugins/gui#package).
-- Используйте версии, совместимые с релизом OpenCode, на который ориентируетесь, и тестируйте установленный пакет, а не только
+- Используйте версии, совместимые с релизом OpenPlan, на который ориентируетесь, и тестируйте установленный пакет, а не только
   копию, подключённую через рабочее пространство менеджера пакетов. Публикуйте совместимое обновление плагина при переходе на новый контракт API.
 
 <CardGroup cols={2}>
   <Card title="Server" href="/build/plugins/server">
-    Добавляйте инструменты, хуки, интеграции, команды и агентов в сервер OpenCode.
+    Добавляйте инструменты, хуки, интеграции, команды и агентов в сервер OpenPlan.
   </Card>
   <Card title="TUI" href="/build/plugins/cli">
     Добавляйте команды, маршруты, слоты и рендереры Markdown в терминальный интерфейс.
   </Card>
   <Card title="GUI" href="/build/plugins/gui">
-    Добавляйте панели, команды, страницы настроек и нативные интеграции в OpenCode Desktop.
+    Добавляйте панели, команды, страницы настроек и нативные интеграции в OpenPlan Desktop.
   </Card>
   <Card title="RPC" href="/build/plugins/rpc">
     Предоставляйте типизированные методы и события из серверной части другим частям и клиентам.

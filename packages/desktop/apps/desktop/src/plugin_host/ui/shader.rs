@@ -46,14 +46,14 @@ pub fn node(a: &mut NodeArgs) -> Result<El, String> {
                 .list
                 .iter()
                 .find(|p| p.manifest.id == *plugin)
-                .is_some_and(|p| p.half.allows(opencode_plugin_spec::Capability::Shaders))
+                .is_some_and(|p| p.half.allows(openplan_plugin_spec::Capability::Shaders))
         })
         .unwrap_or(false);
         if !allowed {
-            return Err(opencode_plugin_runtime::capabilities::denied_error(
+            return Err(openplan_plugin_runtime::capabilities::denied_error(
                 &plugin,
                 "ui.shader",
-                opencode_plugin_spec::Capability::Shaders,
+                openplan_plugin_spec::Capability::Shaders,
             ));
         }
         let static_uniforms = a.data("uniforms").as_ref().and_then(parse_uniform_vec);

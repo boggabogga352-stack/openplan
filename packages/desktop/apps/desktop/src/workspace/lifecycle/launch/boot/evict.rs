@@ -1,9 +1,9 @@
 //! Post-connect launch completion and RAM eviction of consumed `rune.launch.*` boot rows.
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::model::Transcript;
-use opencode_kit::servers::ServerKey;
-use opencode_search::case_fold::LowerQuery;
+use openplan_kit::model::Transcript;
+use openplan_kit::servers::ServerKey;
+use openplan_search::case_fold::LowerQuery;
 use rune::Tx;
 
 use super::deferred;
@@ -39,7 +39,7 @@ pub(super) fn on_live_connected(
     // Home's provider tip waits for the default location's integrations (`home::tip`), which
     // are otherwise read only when Connect or Settings opens: with only the free models, read
     // them now on synchronous launches (deferred launches hydrate Tier-1 catalogs below).
-    if !deferred() && !s.composer_ext.pickers.catalog.models.iter().any(|m| m.provider() != "opencode") {
+    if !deferred() && !s.composer_ext.pickers.catalog.models.iter().any(|m| m.provider() != "openplan") {
         s.sync_catalogs(None);
     }
     super::super::onboarding::first_launch(s, tx);
@@ -55,10 +55,10 @@ pub(super) fn on_live_connected(
     crate::shell::navigation::subagents::resume(s, active_srv);
     if let Source::Live { requests: Some(r), .. } = &*s.source {
         for id in missing_tabs {
-            r.send(opencode_kit::client::Request::Lookup(id)).ok();
+            r.send(openplan_kit::client::Request::Lookup(id)).ok();
         }
         for id in missing {
-            r.send(opencode_kit::client::Request::Info(id)).ok();
+            r.send(openplan_kit::client::Request::Info(id)).ok();
         }
     }
 }
@@ -81,7 +81,7 @@ pub(super) fn finish_connect(s: &mut App, active_srv: &ServerKey, tx: &mut Tx) {
         if let Some(id) = found {
             if !already(&id) { s.open(&id, tx); }
         } else if let Some(id) = crate::switcher::parse_session_id(&raw).map(str::to_owned) && !already(&id) {
-            if let Source::Live { requests: Some(r), .. } = &*s.source { r.send(opencode_kit::client::Request::Lookup(id.clone())).ok(); }
+            if let Source::Live { requests: Some(r), .. } = &*s.source { r.send(openplan_kit::client::Request::Lookup(id.clone())).ok(); }
             s.open(&id, tx);
         }
     }
@@ -134,7 +134,7 @@ pub(super) fn finish_connect(s: &mut App, active_srv: &ServerKey, tx: &mut Tx) {
         {
             let (id, server) = (id.clone(), server.clone());
             if !s.transcripts.contains_key(&id)
-                && let Ok((page, _)) = opencode_kit::async_task::block_on_fast(server.read_message_page(&newest_page(&id), true, false))
+                && let Ok((page, _)) = openplan_kit::async_task::block_on_fast(server.read_message_page(&newest_page(&id), true, false))
             {
                 s.transcripts.insert(id.clone(), Transcript::new(id.clone(), page.messages));
             }
@@ -143,7 +143,7 @@ pub(super) fn finish_connect(s: &mut App, active_srv: &ServerKey, tx: &mut Tx) {
                 Some(ib) => ib.list_since(),
                 None => s.inboxes.entry(id.clone()).or_default().list_since(),
             };
-            if let Ok(v) = opencode_kit::async_task::block_on_fast(server.read(&format!("/api/session/{id}/inbox"))) {
+            if let Ok(v) = openplan_kit::async_task::block_on_fast(server.read(&format!("/api/session/{id}/inbox"))) {
                 let items = v["data"].as_array().or_else(|| v.as_array()).cloned().unwrap_or_default();
                 s.inbox_listed(&id, &items, since);
                 if let Some(dir) = s.session(&id).map(|i| i.directory.clone()) { crate::subagents::shells::list(s, &dir); }

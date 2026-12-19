@@ -8,7 +8,7 @@ Rust:
 - The transcript keeps its bounded window (`MS1-bounded-transcript-window.md`). For ordinary prose, tables, code
   blocks, and built-in client fences, unmounted rows stay unmounted and are counted through OpenTUI's widget-free
   `MarkdownParser`.
-- **Built-in Mermaid and LaTeX stay static:** Mermaid (`opencode.merman`) and LaTeX (`opencode.latex`, `latex` /
+- **Built-in Mermaid and LaTeX stay static:** Mermaid (`openplan.merman`) and LaTeX (`openplan.latex`, `latex` /
   `math`) are drawn by the client and register pure draw predicates (`Setup::code_block_draws` /
   `CodeBlockKind::Drawn`), so Find classifies their completed blocks statically without mounting off-window rows or
   calling any renderer.

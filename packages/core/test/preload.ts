@@ -3,27 +3,27 @@ import os from "os"
 import path from "path"
 import { leaksCredentials } from "./fixture/credentials"
 
-process.env.OPENCODE_DB = ":memory:"
+process.env.OPENPLAN_DB = ":memory:"
 // Git Bash exports SHELL=/usr/bin/bash. Windows tests expect the platform default shell, PowerShell.
 if (process.platform === "win32") delete process.env.SHELL
 
 // Direct `bun test` invocations bypass `packages/core/script/test.ts`.
 // Isolate home and XDG roots before any module reads them.
-if (!process.env.OPENCODE_TEST_HOME) {
+if (!process.env.OPENPLAN_TEST_HOME) {
   const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "oc-")))
   const temporary = path.join(home, "tmp")
   fs.mkdirSync(temporary)
 
   process.env.HOME = home
-  process.env.OPENCODE_TEST_HOME = home
+  process.env.OPENPLAN_TEST_HOME = home
   process.env.XDG_CONFIG_HOME = path.join(home, ".config")
   process.env.XDG_DATA_HOME = path.join(home, ".local", "share")
   process.env.XDG_CACHE_HOME = path.join(home, ".cache")
   process.env.XDG_STATE_HOME = path.join(home, ".local", "state")
-  process.env.OPENCODE_CONFIG_DIR = path.join(home, ".config", "opencode")
+  process.env.OPENPLAN_CONFIG_DIR = path.join(home, ".config", "openplan")
   for (const name of Object.keys(process.env).filter(leaksCredentials)) delete process.env[name]
-  delete process.env.OPENCODE_CONFIG
-  delete process.env.OPENCODE_CONFIG_CONTENT
+  delete process.env.OPENPLAN_CONFIG
+  delete process.env.OPENPLAN_CONFIG_CONTENT
   process.env.TMPDIR = temporary
   // Bun reads HOME once at startup, so os.homedir() would still return the real home.
   os.homedir = () => home

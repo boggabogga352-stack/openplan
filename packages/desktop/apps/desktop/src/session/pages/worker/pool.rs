@@ -118,7 +118,7 @@ fn launch_workers(spawns: Vec<(u64, bool)>) {
             .stack_size(WORKER_STACK_BYTES)
             .spawn(move || worker_loop(foreground))
         {
-            eprintln!("opencode-rune: couldn't spawn {name} thread: {e}");
+            eprintln!("openplan-rune: couldn't spawn {name} thread: {e}");
             let pool = global();
             let mut state = pool.state.lock().unwrap_or_else(PoisonError::into_inner);
             let (lane, max_workers) = state.lane_mut(foreground);
@@ -137,7 +137,7 @@ fn launch_workers(spawns: Vec<(u64, bool)>) {
             notify,
         )
     {
-        eprintln!("opencode-rune: couldn't schedule session-pages worker retry: {err}");
+        eprintln!("openplan-rune: couldn't schedule session-pages worker retry: {err}");
     }
 }
 
@@ -345,7 +345,7 @@ fn worker_loop(foreground: bool) {
                     drop(state);
                     drop(dead);
                     if phase == WorkerPhase::NeedsCollect {
-                        opencode_kit::model::release_tls_zstd_contexts();
+                        openplan_kit::model::release_tls_zstd_contexts();
                         crate::collect_thread_heap();
                         phase.step(WorkerEvent::Collected(now()));
                     }
@@ -387,10 +387,10 @@ fn worker_loop(foreground: bool) {
         let active_key = job.active_key();
         // Catch panics per job so a fault in one server fetch never kills a shared pool thread.
         let run = catch_unwind(AssertUnwindSafe(|| {
-            let _ = opencode_kit::async_task::block_on_fast(read(&shared, &fetch, &out, &wake, &images, foreground, job));
+            let _ = openplan_kit::async_task::block_on_fast(read(&shared, &fetch, &out, &wake, &images, foreground, job));
         }));
         if run.is_err() {
-            eprintln!("opencode-rune: session-pages worker caught panic in page fetch");
+            eprintln!("openplan-rune: session-pages worker caught panic in page fetch");
             let mut guard = shared.lock_mut();
             if let QueueState::Running(inner) = &mut *guard { inner.active.remove(&active_key); }
         }

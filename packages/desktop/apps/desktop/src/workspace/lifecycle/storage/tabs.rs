@@ -3,9 +3,9 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use opencode_storage::Lookup;
+use openplan_storage::Lookup;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_storage::WindowFrame;
+use openplan_storage::WindowFrame;
 use serde_json::Value;
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -19,7 +19,7 @@ use super::text_fresh;
 /// without deep-cloning the tree and hands it directly to [`set_json_owned`] (off-UI `json_writer`
 /// serializes and `Storage::state` skips unchanged text, with zero false-negative suppression).
 /// On `wasm32`, reads `before` via [`text_fresh`] so concurrent browser tabs merge rather than
-/// clobber each other's `opencode.global.dat` keys.
+/// clobber each other's `openplan.global.dat` keys.
 pub fn update(name: &str, key: &str, f: impl FnOnce(&mut serde_json::Map<String, Value>)) {
     #[cfg(target_arch = "wasm32")]
     {
@@ -65,15 +65,15 @@ pub fn doc(key: &str) -> Lookup {
 /// Sets or removes a document (unchanged writes nothing). Drafts use the mmap journal first and
 /// only `commit_soon` when unjournaled; non-draft docs coalesce under `DOCS_MS` write-behind.
 pub fn set_doc(key: &str, value: Option<String>) {
-    let (rev, journaled) = opencode_storage::journal::record_journaled(key, value.as_deref());
-    put_doc(key, value, rev, opencode_storage::journal::is_draft_key(key) && !journaled);
+    let (rev, journaled) = openplan_storage::journal::record_journaled(key, value.as_deref());
+    put_doc(key, value, rev, openplan_storage::journal::is_draft_key(key) && !journaled);
 }
 
 /// A draft whose words a prompt takes (`send_failed`): removed without a journal record, since
 /// until the prompt's row is committed the words are only there. Returns the revision the row
-/// settles ([`opencode_storage::OutboxPut::clear_documents`]).
+/// settles ([`openplan_storage::OutboxPut::clear_documents`]).
 pub fn hand_off_doc(key: &str) -> u64 {
-    let rev = opencode_storage::journal::latest(key);
+    let rev = openplan_storage::journal::latest(key);
     put_doc(key, None, 0, true);
     rev
 }
@@ -97,12 +97,12 @@ pub fn load_docs(keys: &[&str], done: Box<dyn FnOnce() + Send>) { with(|s| s.doc
 
 /// The window ids saved at the last quit, in order; none when no list was ever saved.
 pub fn window_ids() -> Option<Vec<String>> {
-    let ids: Vec<String> = serde_json::from_str(&text("opencode.settings", "windowIds")?).ok()?;
+    let ids: Vec<String> = serde_json::from_str(&text("openplan.settings", "windowIds")?).ok()?;
     Some(ids.into_iter().filter(|id| !id.is_empty()).collect())
 }
 
 pub fn save_window_ids(ids: &[String]) {
-    set_json_owned("opencode.settings", "windowIds", serde_json::json!(ids));
+    set_json_owned("openplan.settings", "windowIds", serde_json::json!(ids));
 }
 
 /// Window `id`'s frame as last saved.
@@ -131,7 +131,7 @@ pub fn forget_window(id: &str) {
 /// obsolete IndexedDB draft documents.
 #[cfg(target_arch = "wasm32")]
 pub fn forget_web_window(id: &str) {
-    let name = opencode_storage::window_namespace(id);
+    let name = openplan_storage::window_namespace(id);
     let prefix = format!("{name}:");
     with(
         |s| {
@@ -146,11 +146,11 @@ pub fn forget_web_window(id: &str) {
 }
 
 /// Records the most recently written browser tab window ID (both primary `browser.<hash>` and
-/// sibling `browser.<hash>.<sub8>`) under `opencode.settings` using fresh `localStorage` reads
+/// sibling `browser.<hash>.<sub8>`) under `openplan.settings` using fresh `localStorage` reads
 /// so switching focus back from Tab 2 to Tab 1 always updates `browserLastWindow.<hash>`.
 #[cfg(target_arch = "wasm32")]
 pub(super) fn note_web_window_write(namespace: &str) {
-    let Some(rest) = namespace.strip_prefix("opencode.window.") else { return };
+    let Some(rest) = namespace.strip_prefix("openplan.window.") else { return };
     let Some(id) = rest.strip_suffix(".dat") else { return };
     let Some(after_browser) = id.strip_prefix("browser.") else { return };
     let hash = match after_browser.split_once('.') {
@@ -168,20 +168,20 @@ pub(super) fn note_web_window_write(namespace: &str) {
     }
     with(
         |s| {
-            if s.state().text_fresh("opencode.settings", &last_key).as_deref() != Some(encoded.as_str()) {
-                s.state().set("opencode.settings", &last_key, encoded);
+            if s.state().text_fresh("openplan.settings", &last_key).as_deref() != Some(encoded.as_str()) {
+                s.state().set("openplan.settings", &last_key, encoded);
             }
         },
         |_, _| {},
     );
 }
 
-/// Window `id`'s own namespace (`opencode.window.<id>.dat`), every row of it: what the packet
+/// Window `id`'s own namespace (`openplan.window.<id>.dat`), every row of it: what the packet
 /// holds before stage B, everything after.
 pub fn window_rows(id: &str) -> BTreeMap<String, Arc<str>> {
     #[cfg(not(target_arch = "wasm32"))]
     let _ = json_writer::drain();
-    let name = opencode_storage::window_namespace(id);
+    let name = openplan_storage::window_namespace(id);
     with(
         |s| s.state().items(&name).unwrap_or_default().into_iter().collect(),
         |boot, queued| {

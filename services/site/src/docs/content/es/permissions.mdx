@@ -1,6 +1,6 @@
 ---
 title: "Permisos"
-description: "Controla qué pueden hacer los agentes de OpenCode con reglas que se evalúan en orden para permitir, denegar o pedir confirmación según la acción y el recurso, como una ruta o un comando."
+description: "Controla qué pueden hacer los agentes de OpenPlan con reglas que se evalúan en orden para permitir, denegar o pedir confirmación según la acción y el recurso, como una ruta o un comando."
 ---
 
 Los permisos controlan si un agente puede realizar una acción sobre un recurso.
@@ -8,11 +8,11 @@ Los permisos controlan si un agente puede realizar una acción sobre un recurso.
 ## Configurar
 
 Una configuración habitual es preguntar antes de ejecutar comandos de shell, permitir la inspección rutinaria de Git
-y bloquear siempre los push. Agrega estas reglas ordenadas a `opencode.jsonc`:
+y bloquear siempre los push. Agrega estas reglas ordenadas a `openplan.jsonc`:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
@@ -54,7 +54,7 @@ Cada regla requiere tres campos de cadena:
 | `deny`  | Bloquea la operación                |
 | `ask`   | Espera una decisión del cliente     |
 
-Si ninguna regla coincide, OpenCode usa `ask`.
+Si ninguna regla coincide, OpenPlan usa `ask`.
 
 ## Coincidencia
 
@@ -85,7 +85,7 @@ Un patrón de shell que termina en ` *` también coincide con el comando sin arg
 
 Esto coincide con `git status` y con `git status --short`.
 
-OpenCode combina las reglas en orden y usa la última coincidencia. La configuración de menor prioridad
+OpenPlan combina las reglas en orden y usa la última coincidencia. La configuración de menor prioridad
 se carga primero, luego se agregan las reglas globales y por último las reglas del agente.
 
 ```jsonc
@@ -119,8 +119,8 @@ Los nombres de acción de V2 son cadenas, así que los plugins pueden definir m�
 | `generate_image` | Modelo de imagen seleccionado como `providerID/modelID`, más `#variant` cuando está definido |
 | `external_directory` | Límite canónico del directorio externo, normalmente termina en `/*`         |
 | `<server>_<tool>`    | `*` para una herramienta MCP; ambos nombres conservan las letras, los dígitos, `_` y `-`. Cualquier otro carácter se sustituye por `_` |
-| `opencode_list_mcp_resources` | Nombre del servidor MCP                                           |
-| `opencode_read_mcp_resource`  | `<server>:<uri>`                                                  |
+| `openplan_list_mcp_resources` | Nombre del servidor MCP                                           |
+| `openplan_read_mcp_resource`  | `<server>:<uri>`                                                  |
 | `execute`            | `*`; un deny elimina Code Mode y lista sus herramientas directamente, mientras las herramientas anidadas aplican sus reglas |
 
 Las acciones de MCP conservan los guiones. Por eso, las herramientas de un servidor llamado `mcp-atlassian` coinciden con `mcp-atlassian_*`, no con
@@ -141,11 +141,11 @@ Por ejemplo, permite una skill y deniega todas las demás:
 
 ## Directorios
 
-Si una ruta está fuera tanto de la Location activa como del worktree no raíz de su proyecto, OpenCode evalúa primero `external_directory` y luego las reglas `read` o `edit`. La política predeterminada permite `external_directory`, así que OpenCode no pide confirmación para rutas externas a menos que agregues una regla. Para pedir confirmación antes de cualquier acceso fuera del proyecto:
+Si una ruta está fuera tanto de la Location activa como del worktree no raíz de su proyecto, OpenPlan evalúa primero `external_directory` y luego las reglas `read` o `edit`. La política predeterminada permite `external_directory`, así que OpenPlan no pide confirmación para rutas externas a menos que agregues una regla. Para pedir confirmación antes de cualquier acceso fuera del proyecto:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "external_directory", "resource": "*", "effect": "ask" },
   ],
@@ -156,7 +156,7 @@ Las reglas más concretas posteriores pueden permitir o denegar directorios espe
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "external_directory", "resource": "~/projects/reference/*", "effect": "allow" },
     { "action": "read", "resource": "~/projects/reference/*", "effect": "allow" },
@@ -186,11 +186,11 @@ así que autoriza solo límites de directorio de confianza.
 
 ## Escáner
 
-Las comprobaciones de permisos de shell usan el escáner de shell integrado de OpenCode para Bash, Zsh, `sh` POSIX y PowerShell. Algunos comandos no se pueden analizar de forma segura, como la sintaxis mal formada o la evaluación dinámica como `eval`. Si se aplica alguna regla `shell` de denegación, ese comando falla con un error del escáner, porque sus subcomandos no se pueden comprobar contra la regla de denegación. De lo contrario, necesita aprobación para el comando completo como un único recurso `shell` y para `external_directory` `*`. Solo una regla que permita todos los directorios, o el usuario, puede conceder la segunda aprobación, y ninguna de las dos aprobaciones se guarda como patrón.
+Las comprobaciones de permisos de shell usan el escáner de shell integrado de OpenPlan para Bash, Zsh, `sh` POSIX y PowerShell. Algunos comandos no se pueden analizar de forma segura, como la sintaxis mal formada o la evaluación dinámica como `eval`. Si se aplica alguna regla `shell` de denegación, ese comando falla con un error del escáner, porque sus subcomandos no se pueden comprobar contra la regla de denegación. De lo contrario, necesita aprobación para el comando completo como un único recurso `shell` y para `external_directory` `*`. Solo una regla que permita todos los directorios, o el usuario, puede conceder la segunda aprobación, y ninguna de las dos aprobaciones se guarda como patrón.
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [
     {
       "permissions": [
@@ -222,7 +222,7 @@ Los agentes incluidos agregan estas políticas:
 | Agente       | Política adicional                                                             |
 | ------------ | ------------------------------------------------------------------------------ |
 | `build`      | Permite preguntas                                                              |
-| `plan`       | Permite preguntas; deniega las ediciones excepto los archivos bajo `~/.opencode/plan` |
+| `plan`       | Permite preguntas; deniega las ediciones excepto los archivos bajo `~/.openplan/plan` |
 | `general`    | Deniega preguntas y lanzar subagentes                                          |
 | `explore`    | Deniega todo excepto shell, lecturas, globs, grep, consultas a páginas web, búsquedas web y directorios externos; pide confirmación para leer `.env` |
 | `title`      | Deniega todas las acciones                                                     |
@@ -241,7 +241,7 @@ Pon las reglas compartidas en el nivel superior y las más concretas en
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
@@ -282,7 +282,7 @@ shell: git status * → allow
 Las aprobaciones guardadas son reglas `allow` persistentes que solo se aplican al proyecto. Nunca prevalecen sobre
 un `deny` configurado. Cada herramienta propone el patrón que se guardará: algunas proponen `*`,
 la herramienta de shell propone prefijos de comandos, la de consulta de páginas web propone el sitio de la URL (como
-`https://opencode.ai/*`) y las skills y los subagentes proponen sus ID.
+`https://openplan.ai/*`) y las skills y los subagentes proponen sus ID.
 Revisa las aprobaciones amplias y elimina las que ya no necesites.
 
 Los clientes pueden adjuntar comentarios al rechazar. Los clientes no interactivos deben decidir

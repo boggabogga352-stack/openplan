@@ -1,4 +1,4 @@
-//! A video file open in the Files panel: Desktop's `ArtifactVideo` (`@opencode/plugin` file
+//! A video file open in the Files panel: Desktop's `ArtifactVideo` (`@openplan/plugin` file
 //! `artifact-view.tsx:508-690`). The clip sits in the stage's frame (`p-6`), as wide as the frame,
 //! on black with 4 pt corners and the artifact shadow, under the controls Chromium draws for a
 //! `<video controls>`: play, the time, the mute button with its slider, the overflow menu and the
@@ -20,18 +20,18 @@ mod locate;
 mod scrub;
 
 use rune::{Drag, Key, KeyEvent, Phase, Player, PlayerState, Tx};
-pub use opencode_ui::video_overlay::{Effect, Event, Overlay, step};
+pub use openplan_ui::video_overlay::{Effect, Event, Overlay, step};
 pub use controls::{fullscreen_overlay, stage};
 pub use locate::{is_open_web_video, remote_read_request, source};
 pub use scrub::{PreviewSeek, Scrub};
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) use auth::AuthVideoDownloads;
 
-use opencode_ui::video_overlay::speed;
+use openplan_ui::video_overlay::speed;
 use self::scrub::{ScrubEvent, step_scrub};
 use crate::{FilesHost, FilesPane};
 
-pub use opencode_kit::path::is_video;
+pub use openplan_kit::path::is_video;
 
 /// How often a playing clip's time and timeline move: Chromium's `timeupdate`.
 const TICK: f64 = 0.25;
@@ -105,13 +105,13 @@ pub struct FileVideo {
     scrub: Cell<Scrub>,
     /// Monotonic deadline when a signed read URL becomes stale (1 minute before expiry, anchored
     /// to the server `Date` header when exposed to avoid clock skew), so the next plain load
-    /// fetches a fresh URL while keeping an already-open player visible (`opencode#68279`,
-    /// `opencode#68381`).
+    /// fetches a fresh URL while keeping an already-open player visible (`openplan#68279`,
+    /// `openplan#68381`).
     #[cfg(not(target_arch = "wasm32"))]
     ticket_expires_at: Option<rune::time::Instant>,
     /// Keeps an authenticated remote download alive on disk until this player drops.
     #[cfg(not(target_arch = "wasm32"))]
-    _temp_file: Option<opencode_kit::client::TempMediaFile>,
+    _temp_file: Option<openplan_kit::client::TempMediaFile>,
 }
 
 impl FileVideo {
@@ -148,7 +148,7 @@ impl FileVideo {
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    pub fn with_temp(temp: opencode_kit::client::TempMediaFile, waker: Option<rune::Waker>) -> Option<FileVideo> {
+    pub fn with_temp(temp: openplan_kit::client::TempMediaFile, waker: Option<rune::Waker>) -> Option<FileVideo> {
         let path = temp.path_str()?.to_owned();
         let mut clip = Self::new(&path, waker);
         clip._temp_file = Some(temp);
@@ -170,7 +170,7 @@ impl FileVideo {
     }
 
     /// Whether this clip's signed read URL has reached its refresh margin and should be re-issued
-    /// on the next plain load (`content.expired`, `opencode#68279`, `opencode#68381`).
+    /// on the next plain load (`content.expired`, `openplan#68279`, `openplan#68381`).
     pub fn ticket_expired(&self) -> bool {
         #[cfg(not(target_arch = "wasm32"))]
         {
@@ -518,8 +518,8 @@ pub fn fullscreen_key(host: &mut dyn FilesHost, ev: &KeyEvent, tx: &mut Tx) -> b
         return false;
     };
     if matches!(ev.key, Key::Modifier { .. })
-        || opencode_ui::keymap::Bind::WindowFullScreen.matches_tx(ev, tx)
-        || opencode_ui::keymap::Bind::WindowClose.matches_tx(ev, tx)
+        || openplan_ui::keymap::Bind::WindowFullScreen.matches_tx(ev, tx)
+        || openplan_ui::keymap::Bind::WindowClose.matches_tx(ev, tx)
     {
         return false;
     }

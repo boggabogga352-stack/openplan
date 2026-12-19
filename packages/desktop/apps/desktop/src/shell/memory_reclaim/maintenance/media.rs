@@ -33,10 +33,10 @@ pub(in super::super) fn trim_media_after_tab_close(s: &mut App, was_shown: bool,
 }
 
 fn strip_shared_tool_files(
-    parts: &mut opencode_kit::model::Parts,
-    bg_files: &mut Vec<opencode_kit::model::Attachment>,
+    parts: &mut openplan_kit::model::Parts,
+    bg_files: &mut Vec<openplan_kit::model::Attachment>,
 ) {
-    use opencode_kit::model::Part;
+    use openplan_kit::model::Part;
     parts.update_each(|_, part| {
         let Part::Tool(tool) = part else { return false };
         if tool.files().is_empty() { return false; }
@@ -54,15 +54,15 @@ fn strip_shared_tool_files(
 }
 
 fn prepare_transcripts_for_drop(
-    transcripts: &mut Vec<opencode_kit::model::Transcript>,
-) -> Vec<opencode_kit::model::Attachment> {
+    transcripts: &mut Vec<openplan_kit::model::Transcript>,
+) -> Vec<openplan_kit::model::Attachment> {
     let mut bg_files = Vec::new();
     for t in &mut *transcripts {
         t.clear_cold();
         for msg in &mut t.messages {
             match msg {
-                opencode_kit::model::Message::Assistant(a) => strip_shared_tool_files(&mut a.parts, &mut bg_files),
-                opencode_kit::model::Message::Note { step, .. } => strip_shared_tool_files(&mut step.parts, &mut bg_files),
+                openplan_kit::model::Message::Assistant(a) => strip_shared_tool_files(&mut a.parts, &mut bg_files),
+                openplan_kit::model::Message::Note { step, .. } => strip_shared_tool_files(&mut step.parts, &mut bg_files),
                 _ => {}
             }
         }
@@ -75,23 +75,23 @@ fn prepare_transcripts_for_drop(
 /// `retain_global_user_messages` runs), drops shared tool-part `Arc` clones so `prune_orphan_inline`
 /// immediately reclaims closed-tab inline pixels, and offloads heavy `Transcript` + sole-owner
 /// attachment buffers onto the shared `bg-drop` worker.
-pub(in super::super) fn drop_transcripts_off_ui(mut transcripts: Vec<opencode_kit::model::Transcript>) {
+pub(in super::super) fn drop_transcripts_off_ui(mut transcripts: Vec<openplan_kit::model::Transcript>) {
     let bg_files = prepare_transcripts_for_drop(&mut transcripts);
     if !transcripts.is_empty() || !bg_files.is_empty() {
-        opencode_ui::drop_off_ui((transcripts, bg_files));
+        openplan_ui::drop_off_ui((transcripts, bg_files));
     }
 }
 
 /// Synchronous drop variant used on `wasm32` tab hide so hibernated transcripts and attachment
 /// buffers free Wasm linear memory immediately before iOS Safari suspends the event loop.
 #[cfg(target_arch = "wasm32")]
-pub(in super::super) fn drop_transcripts_now(mut transcripts: Vec<opencode_kit::model::Transcript>) {
+pub(in super::super) fn drop_transcripts_now(mut transcripts: Vec<openplan_kit::model::Transcript>) {
     let bg_files = prepare_transcripts_for_drop(&mut transcripts);
     drop((transcripts, bg_files));
 }
 
 fn record_attachments(
-    files: &[opencode_kit::model::Attachment],
+    files: &[openplan_kit::model::Attachment],
     ref_hashes: &mut FxHashSet<String>,
     inline_keys: &mut Option<&mut FxHashSet<(usize, usize)>>,
 ) {
@@ -107,23 +107,23 @@ fn record_attachments(
 }
 
 fn collect_parts_media(
-    parts: &opencode_kit::model::Parts,
+    parts: &openplan_kit::model::Parts,
     ref_hashes: &mut FxHashSet<String>,
     inline_keys: &mut Option<&mut FxHashSet<(usize, usize)>>,
 ) {
     for p in parts {
-        if let opencode_kit::model::Part::Tool(tool) = p {
+        if let openplan_kit::model::Part::Tool(tool) = p {
             record_attachments(tool.files(), ref_hashes, inline_keys);
         }
     }
 }
 
 fn collect_messages_media(
-    messages: &[opencode_kit::model::Message],
+    messages: &[openplan_kit::model::Message],
     ref_hashes: &mut FxHashSet<String>,
     mut inline_keys: Option<&mut FxHashSet<(usize, usize)>>,
 ) {
-    use opencode_kit::model::{Message, has_user_files, user_files};
+    use openplan_kit::model::{Message, has_user_files, user_files};
     let check_user_files = has_user_files();
     for msg in messages {
         match msg {
@@ -136,22 +136,22 @@ fn collect_messages_media(
 }
 
 fn collect_transcript_media(
-    t: &opencode_kit::model::Transcript,
+    t: &openplan_kit::model::Transcript,
     ref_hashes: &mut FxHashSet<String>,
     mut inline_keys: Option<&mut FxHashSet<(usize, usize)>>,
 ) {
     collect_messages_media(&t.messages, ref_hashes, inline_keys.as_deref_mut());
-    if opencode_kit::model::has_user_files() {
+    if openplan_kit::model::has_user_files() {
         for chunk in t.cold.chunks() {
             for uid in chunk.user_ids() {
-                record_attachments(&opencode_kit::model::user_files(uid.as_ref()), ref_hashes, &mut inline_keys);
+                record_attachments(&openplan_kit::model::user_files(uid.as_ref()), ref_hashes, &mut inline_keys);
             }
         }
     }
 }
 
 fn collect_inbox_media(
-    inbox: &opencode_kit::model::Inbox,
+    inbox: &openplan_kit::model::Inbox,
     ref_hashes: &mut FxHashSet<String>,
     mut inline_keys: Option<&mut FxHashSet<(usize, usize)>>,
 ) {

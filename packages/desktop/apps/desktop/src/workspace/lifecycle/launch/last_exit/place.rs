@@ -17,7 +17,7 @@
 //! The unhandled-exception filter is the last frame handler on a thread's stack, so Windows calls
 //! it only when it can walk that stack down to the thread's start. A fault that leaves the stack
 //! unwalkable (a jump through a bad pointer into the middle of code, a smashed stack) ends the
-//! process with its code and no call. `OPENCODE_RUNE_FAULT_FIRST_CHANCE=1` is a diagnostic arm for
+//! process with its code and no call. `OPENPLAN_RUNE_FAULT_FIRST_CHANCE=1` is a diagnostic arm for
 //! that: a vectored handler, which Windows calls before it walks anything, writes the same fields
 //! marked `first chance` for the codes that are fatal when unhandled, at most eight a process. It
 //! is off unless set, because a first-chance exception may be one that some frame then handles.
@@ -114,7 +114,7 @@ static BUSY: AtomicBool = AtomicBool::new(false);
 static FILE_BUSY: AtomicBool = AtomicBool::new(false);
 /// The unhandled exception's record is written: the process ends on it and nothing follows.
 static DONE: AtomicBool = AtomicBool::new(false);
-/// First-chance records so far (`OPENCODE_RUNE_FAULT_FIRST_CHANCE=1`), of at most `FIRST_CHANCE_MOST`.
+/// First-chance records so far (`OPENPLAN_RUNE_FAULT_FIRST_CHANCE=1`), of at most `FIRST_CHANCE_MOST`.
 static FIRST_CHANCE: AtomicU32 = AtomicU32::new(0);
 const FIRST_CHANCE_MOST: u32 = 8;
 /// This process has written the file once: what it writes later is added to it.
@@ -150,7 +150,7 @@ static PATHS: OnceLock<(Vec<u16>, Vec<Vec<u16>>)> = OnceLock::new();
 /// Names the file a fault is written to. No file I/O: the folder is made, if it must be, by the fault.
 pub(super) fn arm(logs: Option<PathBuf>) {
     use std::os::windows::ffi::OsStrExt as _;
-    if std::env::var_os("OPENCODE_RUNE_FAULT_FIRST_CHANCE").is_some_and(|v| v == "1") {
+    if std::env::var_os("OPENPLAN_RUNE_FAULT_FIRST_CHANCE").is_some_and(|v| v == "1") {
         // SAFETY: `first_chance` has the vectored handler's ABI and lives as long as the process.
         unsafe { AddVectoredExceptionHandler(1, Some(first_chance)) };
     }
@@ -277,7 +277,7 @@ pub(super) unsafe fn write(record: *const c_void) {
     unsafe { describe(record, false) };
 }
 
-/// The vectored handler of `OPENCODE_RUNE_FAULT_FIRST_CHANCE=1`: called for every exception
+/// The vectored handler of `OPENPLAN_RUNE_FAULT_FIRST_CHANCE=1`: called for every exception
 /// before any frame's handler. It writes and lets the search for a handler go on.
 unsafe extern "system" fn first_chance(info: *const Pointers) -> i32 {
     const CONTINUE_SEARCH: i32 = 0;
@@ -314,7 +314,7 @@ unsafe fn describe(record: *const c_void, first_chance: bool) {
     // SAFETY: the caller's contract: a valid `EXCEPTION_RECORD`.
     let record = unsafe { &*record.cast::<Record>() };
     let mut out = Out { buf: &mut text[..], len: 0 };
-    out.str("opencode-rune ");
+    out.str("openplan-rune ");
     out.str(crate::updater::build_version());
     out.str(": ");
     let mut iso = [0u8; 20];
@@ -355,7 +355,7 @@ unsafe fn describe(record: *const c_void, first_chance: bool) {
     // From the faulting instruction on; all of it when the walk did not pass through that frame.
     let first = frames.iter().position(|&frame| frame.cast_const() == record.address).unwrap_or(0);
     for (i, &frame) in frames.iter().skip(first).take(SHOWN).enumerate() {
-        out.str(if i < 10 { "opencode-rune:   #0" } else { "opencode-rune:   #" });
+        out.str(if i < 10 { "openplan-rune:   #0" } else { "openplan-rune:   #" });
         out.dec(i as u64);
         out.str(" ");
         place(&mut out, name, frame);
@@ -399,7 +399,7 @@ pub(super) fn write_stack_record(header: &[u8]) {
         )
     });
     for (i, &frame) in frames.iter().take(captured.min(FRAMES - 1).min(SHOWN)).enumerate() {
-        out.str(if i < 10 { "opencode-rune:   #0" } else { "opencode-rune:   #" });
+        out.str(if i < 10 { "openplan-rune:   #0" } else { "openplan-rune:   #" });
         out.dec(i as u64);
         out.str(" ");
         place(&mut out, name, frame);

@@ -19,7 +19,7 @@ use crate::palette::Pal;
 pub(crate) const THOUGHT: TextStyle = TextStyle::new(13.0, 440.0).lh(20.0);
 
 pub(crate) fn thought_font() -> TextStyle {
-    if opencode_ui::readability::active() {
+    if openplan_ui::readability::active() {
         TextStyle::new(13.5, 430.0)
             .lh(21.5)
             .tracking(0.05)
@@ -37,7 +37,7 @@ pub(crate) const TRIGGER_INSET: f32 = 6.0;
 /// One thought of a row of thoughts ([`reasoning`]): its words, and whether the model is still
 /// writing it.
 pub struct ThoughtPart<'a> {
-    pub body: &'a opencode_kit::model::ReasoningText,
+    pub body: &'a openplan_kit::model::ReasoningText,
     pub streaming: bool,
 }
 
@@ -68,7 +68,7 @@ pub(crate) struct ThoughtStreamMeta {
 /// `Thought 4s`), while opening hides the duplicate heading and shows `Thought` plus exact
 /// duration above the thought hung from the nested rail ([`nested`]).
 ///
-/// Thoughts one after another are one such row (anomalyco/opencode#66349): `parts` in order,
+/// Thoughts one after another are one such row (anomalyco/openplan#66349): `parts` in order,
 /// `secs` what they took together, and opening shows each in turn, a paragraph (12) apart
 /// (`timeline-next.css:40-45`, `reasoning-part-run`). `thinking`: the row reads Thinking.
 #[allow(clippy::too_many_arguments)]
@@ -164,7 +164,7 @@ pub(super) fn thought_height_hint_streaming(parts: &[ThoughtPart]) -> f32 {
 }
 
 /// Like [`reasoning`], pinning an open header `sticky` points below the scroll viewport's top
-/// (`opencode#65246`, matching open tool groups in `turns::group` and `compaction::quiet_view`).
+/// (`openplan#65246`, matching open tool groups in `turns::group` and `compaction::quiet_view`).
 #[allow(clippy::too_many_arguments)]
 pub fn reasoning_at<S: TimelineHost>(
     s: &S,
@@ -218,7 +218,7 @@ pub(crate) fn reasoning_in_row<S: TimelineHost>(
     let closing = closing && meta.has_details;
     let quiet = s.reduced_motion() || s.software_decorative_reduced();
     // Roll only the status word. The neighboring heading retains its face and baseline.
-    let title = opencode_ui::drum::Drum::new(format!("thought/{key}"), meta.word, UI, p.muted)
+    let title = openplan_ui::drum::Drum::new(format!("thought/{key}"), meta.word, UI, p.muted)
         .pad_y(TRIGGER_INSET)
         .edge_x(6.0)
         .reduced(quiet)
@@ -452,9 +452,9 @@ fn try_render_reasoning_split<S: TimelineHost>(
                 p.dark,
                 p.forced,
                 p.readable,
-                opencode_ui::readability::stamp(),
+                openplan_ui::readability::stamp(),
             ),
-            opencode_i18n::locale().id(),
+            openplan_i18n::locale().id(),
             crate::scroller::device_scale().to_bits(),
             rune::text::font_epoch(),
             (hover_none(), animate),
@@ -485,7 +485,7 @@ fn try_render_reasoning_split<S: TimelineHost>(
 
     let prefix_sk =
         crate::timeline::stream_prefix::prefix_stream_key(stream_key, src.len(), settled.len());
-    let prefix_el = opencode_ui::virtual_key::with_prefixed_key(part_scope, "-md-prefix", |prefix_key| {
+    let prefix_el = openplan_ui::virtual_key::with_prefixed_key(part_scope, "-md-prefix", |prefix_key| {
         rune::memo(prefix_key, prefix_ver, || {
             markdown_styled_wrap_split::<S>(
                 p,

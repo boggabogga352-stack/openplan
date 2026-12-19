@@ -2,13 +2,13 @@ import { describe, expect, test } from "bun:test"
 import { Effect, Layer } from "effect"
 import { SqlClient } from "effect/sql"
 import { SqlError } from "effect/sql/SqlError"
-import { EffectDrizzleSqlite } from "@opencode/core/database/drizzle"
-import { DatabaseMigration } from "@opencode/core/database/migration"
-import workspaceNameMigration from "@opencode/core/database/migration/20260410174513_workspace-name"
-import eventSourcedSessionInputMigration from "@opencode/core/database/migration/20260604172448_event_sourced_session_input"
-import projectDirStrategyMigration from "@opencode/core/database/migration/20260612174303_project_dir_strategy"
-import { sqliteLayer } from "@opencode/core/database/sqlite.workerd"
-import type { DurableObjectStorage } from "@opencode/core/database/sqlite.workerd"
+import { EffectDrizzleSqlite } from "@openplan/core/database/drizzle"
+import { DatabaseMigration } from "@openplan/core/database/migration"
+import workspaceNameMigration from "@openplan/core/database/migration/20260410174513_workspace-name"
+import eventSourcedSessionInputMigration from "@openplan/core/database/migration/20260604172448_event_sourced_session_input"
+import projectDirStrategyMigration from "@openplan/core/database/migration/20260612174303_project_dir_strategy"
+import { sqliteLayer } from "@openplan/core/database/sqlite.workerd"
+import type { DurableObjectStorage } from "@openplan/core/database/sqlite.workerd"
 import { makeDurableObjectStorage } from "./fixture/durable-object-storage"
 import { tempGlobalLayer } from "./fixture/global"
 
@@ -141,7 +141,7 @@ describe("sqlite.workerd", () => {
 
   test("boots the full database layer with migrations over injected storage", async () => {
     const storage = makeDurableObjectStorage()
-    const core = await import("@opencode/core/database/database")
+    const core = await import("@openplan/core/database/database")
     await Effect.runPromise(
       Effect.scoped(
         Layer.build(

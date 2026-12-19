@@ -17,8 +17,8 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::servers::{ServerKey, TabKey};
-use opencode_storage::Lookup;
+use openplan_kit::servers::{ServerKey, TabKey};
+use openplan_storage::Lookup;
 use rune::Tx;
 
 use crate::RestoreHost;
@@ -669,5 +669,5 @@ pub(crate) fn forget_undo(host: &mut dyn RestoreHost, tab: &TabKey) {
 
 /// The document window `window`'s draft for `tab` keeps its undo history in.
 pub fn undo_document(window: &str, tab: &TabKey) -> String {
-    format!("{}:undo:{}", opencode_storage::window_namespace(window), tab.encode())
+    format!("{}:undo:{}", openplan_storage::window_namespace(window), tab.encode())
 }

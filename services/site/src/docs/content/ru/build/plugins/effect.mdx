@@ -3,21 +3,21 @@ title: "Effect-плагины"
 description: "Пишите серверные плагины с помощью API плагинов, нативного для Effect."
 ---
 
-`@opencode/plugin/effect` — версия API плагинов OpenCode, нативная для Effect. Его операции контекста возвращают
+`@openplan/plugin/effect` — версия API плагинов OpenPlan, нативная для Effect. Его операции контекста возвращают
 Effect или Stream, обратные вызовы возвращают Effect, а время жизни плагина представлено `Scope`.
 
-OpenCode предоставляет `effect` (включая экспортируемые подпути `effect/*`) и `@opencode/plugin` во время работы при загрузке
+OpenPlan предоставляет `effect` (включая экспортируемые подпути `effect/*`) и `@openplan/plugin` во время работы при загрузке
 плагинов и их зависимостей из `node_modules`. Устанавливайте их как peer/dev-зависимости для локальной проверки типов и тестирования,
 а не включайте в бандл плагина.
 
 ```sh
-bun add --peer @opencode/plugin effect@4.0.1
+bun add --peer @openplan/plugin effect@4.0.1
 ```
 
-Экспортируйте Effect-плагин из `.opencode/plugins/`, чтобы он загружался автоматически.
+Экспортируйте Effect-плагин из `.openplan/plugins/`, чтобы он загружался автоматически.
 
-```ts title=".opencode/plugins/concise/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+```ts title=".openplan/plugins/concise/index.ts"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -30,19 +30,19 @@ export default Plugin.define({
 })
 ```
 
-Опубликованные пакеты и каталоги плагинов вне `.opencode/plugins/` используют ту же конфигурацию `plugins`, что и другие серверные
+Опубликованные пакеты и каталоги плагинов вне `.openplan/plugins/` используют ту же конфигурацию `plugins`, что и другие серверные
 плагины.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "plugins": [
-    "opencode-acme-effect-plugin",
-    "opencode-acme-effect-plugin@1.2.0",
-    "@acme/opencode-effect-plugin",
+    "openplan-acme-effect-plugin",
+    "openplan-acme-effect-plugin@1.2.0",
+    "@acme/openplan-effect-plugin",
     "./plugins/local-effect",
     {
-      "package": "@acme/opencode-effect-plugin",
+      "package": "@acme/openplan-effect-plugin",
       "options": { "agent": "reviewer", "strict": true },
     },
   ],
@@ -52,7 +52,7 @@ export default Plugin.define({
 О включении, разрешении пакетов и приоритете конфигурации см. [Настройка плагинов](/plugins).
 
 ```ts title="plugins/local-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -69,7 +69,7 @@ export default Plugin.define({
 `effect` выполняется при загрузке плагина. При перезагрузке или выгрузке область видимости Effect закрывается: регистрации отменяются, файберы завершаются, а финализаторы выполняются.
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -97,8 +97,8 @@ effect: (ctx) =>
 
 ### Контекст
 
-Контекст предоставляет Effect-клиент подключённого сервера OpenCode, а также преобразования, хуки, хранилище,
-перезагрузки и параметры только для плагинов. Он не предоставляет приватные сервисы Core OpenCode.
+Контекст предоставляет Effect-клиент подключённого сервера OpenPlan, а также преобразования, хуки, хранилище,
+перезагрузки и параметры только для плагинов. Он не предоставляет приватные сервисы Core OpenPlan.
 
 ```ts
 effect: (ctx) =>
@@ -152,9 +152,9 @@ interface Plugin<R = Scope.Scope> {
 
 ### Параметры
 
-Передавайте параметры объектной формой в `opencode.json(c)`.
+Передавайте параметры объектной формой в `openplan.json(c)`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": [
     {
@@ -168,7 +168,7 @@ interface Plugin<R = Scope.Scope> {
 Читайте параметры из `ctx.options`. Сужайте неизвестные значения перед использованием.
 
 ```ts title="plugins/company-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -183,12 +183,12 @@ export default Plugin.define({
 
 ## Преобразования
 
-Преобразования синхронно редактируют состояние через редактор. OpenCode применяет преобразования в порядке регистрации внутри каждого
+Преобразования синхронно редактируют состояние через редактор. OpenPlan применяет преобразования в порядке регистрации внутри каждого
 домена. Сначала источники добавляют провайдеров и неизменяемые определения моделей; затем преобразования моделей редактируют кандидатов
 активных провайдеров. Возврат регистрации через yield оставляет её в scope плагина.
 
 ```ts title="plugins/models-effect/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin/effect"
+import { Model, Plugin, Provider } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -203,7 +203,7 @@ export default Plugin.define({
             ...Provider.Info.empty(providerID),
             name: "Acme",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@openplan/ai/providers/openai-compatible",
             settings: { baseURL: "http://127.0.0.1:8000/v1" },
           },
           models,
@@ -347,7 +347,7 @@ effect: (ctx) =>
   }),
 ```
 
-Для обнаружения, зависящего от аккаунта, передайте подключение, использованное для загрузки инвентаря, как `sourceConnection`. OpenCode исключает
+Для обнаружения, зависящего от аккаунта, передайте подключение, использованное для загрузки инвентаря, как `sourceConnection`. OpenPlan исключает
 этого провайдера, пока выбрано другое подключение, до тех пор пока ваш плагин не опубликует обновлённый инвентарь.
 
 {/* prettier-ignore */}
@@ -420,7 +420,7 @@ effect: (ctx) =>
   }),
 ```
 
-Обратные вызовы редактируют сырые переопределения модели. Значения провайдера по умолчанию сливаются один раз, когда OpenCode фиксирует результат; неизменённые чтения
+Обратные вызовы редактируют сырые переопределения модели. Значения провайдера по умолчанию сливаются один раз, когда OpenPlan фиксирует результат; неизменённые чтения
 переиспользуют этот результат. `editor.provider` читает неизменяемые определения источников, включая неактивные шаблоны, а не
 вывод преобразования моделей.
 
@@ -672,7 +672,7 @@ effect: (ctx) =>
 ```
 
 Установите `disabled: true` в преобразовании, чтобы отключить сервер и разорвать подключение, или `disabled: false`, чтобы включить его и разрешить
-OpenCode подключиться. OpenCode согласует жизненный цикл сервера по преобразованной конфигурации.
+OpenPlan подключиться. OpenPlan согласует жизненный цикл сервера по преобразованной конфигурации.
 
 Вызывайте `reload()` после изменения внешнего состояния, используемого преобразованием, чтобы повторно применить преобразования и согласовать серверы.
 
@@ -926,7 +926,7 @@ effect: (ctx) =>
         id: Skill.ID.make("review"),
         name: Skill.Name.make("Review"),
         description: "Review the current changes",
-        path: Skill.Info.fields.path.make("/workspace/.opencode/skills/review/SKILL.md"),
+        path: Skill.Info.fields.path.make("/workspace/.openplan/skills/review/SKILL.md"),
         content: "Review the current changes for correctness and missing tests.",
       }))
       const review = editor.get("review")
@@ -1000,7 +1000,7 @@ interface StorageDomain {
 выводом, отображаемым содержимым или метаданными.
 
 Редактор поддерживает `add`, `update` и `remove`. Обратный вызов преобразования синхронный: он не должен возвращать Effect или Promise. Загружайте
-внешние данные до регистрации или перезагрузки. OpenCode воспроизводит активные преобразования в порядке регистрации на новом
+внешние данные до регистрации или перезагрузки. OpenPlan воспроизводит активные преобразования в порядке регистрации на новом
 редакторе; для одного действующего имени инструмента более поздняя допустимая регистрация переопределяет более раннюю.
 
 ```ts
@@ -1120,11 +1120,11 @@ effect: (ctx) =>
 
 Обратные вызовы провайдера получают текущую локацию, корень рабочей копии, канонический корень проекта и необязательное хранилище
 репозитория. Обратные вызовы diff также получают выбранный режим, запрошенный контекст и бюджет байтов вывода. Обнаружение репозитория
-по-прежнему использует встроенные детекторы Git и Mercurial OpenCode.
+по-прежнему использует встроенные детекторы Git и Mercurial OpenPlan.
 
 Провайдеры могут реализовать `init(scope)`, чтобы создать репозиторий в `scope.worktree`. Инициализация выбирает
 провайдера по ID (по умолчанию Git), а не по обнаруженному типу репозитория. Зарегистрируйте провайдера с `init`, даже
-когда в локации ещё нет репозитория; OpenCode проверяет, что каталог существует и не имеет репозитория, перед вызовом,
+когда в локации ещё нет репозитория; OpenPlan проверяет, что каталог существует и не имеет репозитория, перед вызовом,
 затем заново обнаруживает проект. Новым форматам репозиториев всё ещё нужна поддержка обнаружения помимо этого обратного вызова.
 
 Schemas: [`Vcs.Info`](/build/api#schema-Vcs.Info), [`Vcs.FileStatus`](/build/api#schema-Vcs.FileStatus),
@@ -1160,7 +1160,7 @@ effect: (ctx) =>
     const websearch = ctx.websearch
     const providers = yield* websearch.providers().pipe(Effect.orDie)
     const results = yield* websearch
-      .query({ query: "OpenCode plugins", providerID: WebSearch.ID.make("internal") })
+      .query({ query: "OpenPlan plugins", providerID: WebSearch.ID.make("internal") })
       .pipe(Effect.orDie)
     yield* Effect.logInfo("websearch", { providers: providers.data.length, results: results.data.results.length })
   }),
@@ -1217,7 +1217,7 @@ effect: (ctx) =>
   Effect.gen(function* () {
     const event = ctx.event
     yield* event.subscribe().pipe(
-      Stream.tap((item) => Effect.logDebug("OpenCode event", { type: item.type })),
+      Stream.tap((item) => Effect.logDebug("OpenPlan event", { type: item.type })),
       Stream.runDrain,
       Effect.forkScoped,
     )
@@ -1240,18 +1240,18 @@ effect: (ctx) =>
 Schema: [`V2EventEncoded`](/build/api#schema-V2EventEncoded).
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<OpenPlanEvent["type"], "server.connected">
 
 interface EventDomain {
   readonly subscribe: <Type extends EventType = EventType>(input?: {
     readonly types?: ReadonlyArray<Type>
-  }) => Stream.Stream<Extract<OpenCodeEvent, { type: Type }>, unknown>
+  }) => Stream.Stream<Extract<OpenPlanEvent, { type: Type }>, unknown>
 }
 ```
 
 ## Хуки
 
-Хуки перехватывают операции во время выполнения. Несколько плагинов могут зарегистрировать один и тот же хук. OpenCode запускает хуки в порядке подключения плагинов, поэтому каждый следующий хук видит изменения предыдущих. Регистрации действуют в пределах области видимости плагина.
+Хуки перехватывают операции во время выполнения. Несколько плагинов могут зарегистрировать один и тот же хук. OpenPlan запускает хуки в порядке подключения плагинов, поэтому каждый следующий хук видит изменения предыдущих. Регистрации действуют в пределах области видимости плагина.
 
 ```ts
 effect: (ctx) =>
@@ -1287,7 +1287,7 @@ effect: (ctx) =>
 
 В хуках `context`, `compaction` и `generate` поле `metadata` соответствующего сохранённого сообщения доступно только для чтения. Например, эти метаданные мог задать хук `prompt`. Модели они не передаются.
 
-Часть `system`, содержащая инструкции OpenCode, также перечисляет каждый источник в `metadata.experimental.instructions` как
+Часть `system`, содержащая инструкции OpenPlan, также перечисляет каждый источник в `metadata.experimental.instructions` как
 `{ key, text }`, например `core/date` или `core/environment`, чтобы хук мог различать источники. Список — копия:
 правка `text` части не обновляет его. Это экспериментально и может измениться.
 
@@ -1353,7 +1353,7 @@ effect: (ctx) =>
 
 `experimental.ws.send` и `experimental.ws.receive` предоставляют сами кадры: `send` выполняется после того, как драйвер провайдера
 построил исходящий кадр, `receive` — для каждого входящего кадра до того, как драйвер его увидит. То, что содержит `frame` к моменту возврата хука, и уходит по сети или доходит до драйвера;
-OpenCode это не проверяет.
+OpenPlan это не проверяет.
 
 ```ts
 effect: (ctx) =>
@@ -1371,8 +1371,8 @@ effect: (ctx) =>
   }),
 ```
 
-Переопределите решение о повторе для сбоя провайдера или замените его задержку в миллисекундах. Хук выполняется после того, как OpenCode
-классифицирует сбой и предлагает политику, но до планирования любого повтора. Он не раскрывает, как OpenCode
+Переопределите решение о повторе для сбоя провайдера или замените его задержку в миллисекундах. Хук выполняется после того, как OpenPlan
+классифицирует сбой и предлагает политику, но до планирования любого повтора. Он не раскрывает, как OpenPlan
 внутренне выполняет следующую попытку.
 
 ```ts
@@ -1394,7 +1394,7 @@ effect: (ctx) =>
   }),
 ```
 
-Начальное значение `decision` определяется политикой OpenCode. Хук может разрешить повтор после сбоя провайдера, который обычно завершает запрос, или отменить предложенную повторную попытку. Хуки выполняются в порядке регистрации; каждый следующий видит текущее решение. Встроенный предел числа попыток нельзя превысить. `attempt` — номер предлагаемой фактической попытки: исходный запрос — это попытка `1`, первый повтор — попытка `2`. Если указана недопустимая задержка (`NaN`, бесконечность или отрицательное значение), используется рассчитанная задержка.
+Начальное значение `decision` определяется политикой OpenPlan. Хук может разрешить повтор после сбоя провайдера, который обычно завершает запрос, или отменить предложенную повторную попытку. Хуки выполняются в порядке регистрации; каждый следующий видит текущее решение. Встроенный предел числа попыток нельзя превысить. `attempt` — номер предлагаемой фактической попытки: исходный запрос — это попытка `1`, первый повтор — попытка `2`. Если указана недопустимая задержка (`NaN`, бесконечность или отрицательное значение), используется рассчитанная задержка.
 Восстановление после переполнения контекста работает отдельно: оно сжимает историю диалога, а не отправляет тот же запрос повторно.
 
 #### Справочник
@@ -1535,12 +1535,12 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 ## Публикация
 
 Пакетный плагин использует тот же экспорт по умолчанию, что и локальный Effect-плагин. Экспортируйте реализацию Effect из главной
-точки входа и объявите `effect` как `peerDependency`. В `devDependencies` закрепите версию, которую использует `@opencode/plugin`,
+точки входа и объявите `effect` как `peerDependency`. В `devDependencies` закрепите версию, которую использует `@openplan/plugin`,
 чтобы при разработке устанавливалась только одна копия.
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-effect-plugin",
+  "name": "openplan-acme-effect-plugin",
   "version": "1.0.0",
   "type": "module",
   "exports": {
@@ -1558,24 +1558,24 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 }
 ```
 
-OpenCode перенаправляет импорты `effect`, экспортируемых подпутей `effect/*` и `@opencode/plugin` (включая импорты из
+OpenPlan перенаправляет импорты `effect`, экспортируемых подпутей `effect/*` и `@openplan/plugin` (включая импорты из
 зависимостей в `node_modules` плагина) на экземпляры времени выполнения хоста, чтобы файберы, журналы и парсеры `Schema`
 использовали одну копию среды выполнения.
 
 - Не включайте `effect` в опубликованный артефакт плагина. Если собираете бандлером, пометьте `effect` и `effect/*`
   external.
-- Плагины и их зависимости из `node_modules` всегда выполняются на экземпляре `effect` релиза OpenCode-хоста.
-  Используйте API и пути модулей `effect`, совместимые с релизом OpenCode, на который ориентируетесь; зависимости, собранные на другой
+- Плагины и их зависимости из `node_modules` всегда выполняются на экземпляре `effect` релиза OpenPlan-хоста.
+  Используйте API и пути модулей `effect`, совместимые с релизом OpenPlan, на который ориентируетесь; зависимости, собранные на другой
   мажорной версии `effect` (например, Effect 3), тоже получают `effect` хоста и не поддерживаются.
 - Предоставляются только публичные подпути `effect`. Плагин, импортирующий один из приватных модулей `internal` Effect, не
   загружается с ошибкой, называющей путь.
-- Скомпилированный бинарник OpenCode не включает ресурсы Scalar и Swagger UI, используемые страницами документации HTTP API Effect;
+- Скомпилированный бинарник OpenPlan не включает ресурсы Scalar и Swagger UI, используемые страницами документации HTTP API Effect;
   при обслуживании этих страниц из плагина вместо них показывается уведомление.
 
 Точка входа пакета экспортирует `Plugin.define` с функцией `effect`.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -1588,10 +1588,10 @@ export default Plugin.define({
 })
 ```
 
-Используйте версии, совместимые с релизом OpenCode, на который ориентируетесь, и тестируйте установленный пакет, а не только
+Используйте версии, совместимые с релизом OpenPlan, на который ориентируетесь, и тестируйте установленный пакет, а не только
 копию, подключённую через рабочее пространство менеджера пакетов.
 
 ```sh
 bun pm pack
-bun add ./opencode-acme-effect-plugin-1.0.0.tgz
+bun add ./openplan-acme-effect-plugin-1.0.0.tgz
 ```

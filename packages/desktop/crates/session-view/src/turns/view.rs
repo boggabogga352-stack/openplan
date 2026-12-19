@@ -25,7 +25,7 @@ use crate::palette::Pal;
 /// Between an open group's label and its first step, and between items inside an open group:
 /// 16 from text to text (`--tool-content-gap: var(--timeline-gap-s)`,
 /// `context-tool-group-list { gap: var(--timeline-gap-s) }`, `timeline-next.css:416,426-427,475-486`,
-/// `opencode#67760`).
+/// `openplan#67760`).
 const GROUP_GAP: f32 = crate::timeline::rhythm::S;
 const STEP_INSET: f32 = 14.0;
 /// A 28 pt trigger's empty vertical overhang on each side of its 16 pt line
@@ -158,7 +158,7 @@ pub(crate) fn planned_group<S: TimelineHost>(
     session: &str,
     key: &str,
     plan: &Rc<GroupPlan>,
-    messages: &[opencode_kit::model::Message],
+    messages: &[openplan_kit::model::Message],
     turn: std::ops::Range<usize>,
     live: bool,
     fade: f32,

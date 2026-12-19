@@ -1,5 +1,5 @@
 //! The changes a script made to files (`session-ui/src/tools/tool-renderer.tsx`'s
-//! `ScriptChanges`, `ScriptChangeGroup`, `opencode#66751`):
+//! `ScriptChanges`, `ScriptChangeGroup`, `openplan#66751`):
 //! consecutive file changes (both diff-bearing accordions via [`super::files::stacked_script_changes`]
 //! and non-diff 32 pt rows via [`super::files::counts_row_summary`]) share one stacked bordered
 //! card with shared outer corners and 1 pt overlapped dividers. Repeated diff-bearing changes to
@@ -10,8 +10,8 @@ mod heights;
 use std::fmt::Write as _;
 use std::hash::{Hash, Hasher};
 
-use opencode_kit::model::{ToolFileSummary, ToolPayload, ToolStatus};
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_kit::model::{ToolFileSummary, ToolPayload, ToolStatus};
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{El, col};
 
 use self::heights::block_has_open_fallback_in;
@@ -108,7 +108,7 @@ fn blocks<Id>(
 }
 
 /// A script's changes, `(msg, script, index, file_summary, script_payload)` in order
-/// (`ScriptChanges`, `tool-renderer.tsx:1178-1292`, `opencode#66751`). Consecutive changes share
+/// (`ScriptChanges`, `tool-renderer.tsx:1178-1292`, `openplan#66751`). Consecutive changes share
 /// one stacked card, with diff-bearing accordions first (merging repeated edits to the same path
 /// and extracting `script_payload.file_patch(raw_index)` only when a file row opens or chains) and non-diff
 /// counts rows sorted to the bottom directly from [`ToolFileSummary`]; a non-empty script `Output`
@@ -124,7 +124,7 @@ pub fn changes<S: TimelineHost, Id: AsRef<str>>(
     // across the script, including changes after an Output row, for the file menu.
     let mut deleted = std::collections::BTreeSet::new();
     for (_, _, _, file, _) in list {
-        if file.status == Some(opencode_kit::model::FileChangeStatus::Deleted) {
+        if file.status == Some(openplan_kit::model::FileChangeStatus::Deleted) {
             deleted.insert(file.file.as_ref());
         } else {
             deleted.remove(file.file.as_ref());
@@ -216,7 +216,7 @@ pub fn changes<S: TimelineHost, Id: AsRef<str>>(
                 let call = Call::from_payload(script_id, "execute", &meta.status, last_payload);
                 super::execute::output_row_for_call(s, p, cx.session, &call, true)
             };
-            // `margin-top: calc(var(--timeline-gap-m) - var(--execute-line-trim))` (20 - 2 = 18 pt, `timeline-next.css:80`, `opencode#67434`).
+            // `margin-top: calc(var(--timeline-gap-m) - var(--execute-line-trim))` (20 - 2 = 18 pt, `timeline-next.css:80`, `openplan#67434`).
             out = out.child(output_el.mt(crate::timeline::rhythm::M - 2.0));
         }
     }

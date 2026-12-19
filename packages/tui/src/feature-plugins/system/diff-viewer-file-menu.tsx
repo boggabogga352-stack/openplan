@@ -1,5 +1,5 @@
 /** @jsxImportSource @opentui/solid */
-import type { Plugin } from "@opencode/plugin/tui"
+import type { Plugin } from "@openplan/plugin/tui"
 import { BoxRenderable, MouseButton } from "@opentui/core"
 import { Portal } from "@opentui/solid"
 import { useTerminalDimensions } from "../../util/terminal-dimensions"

@@ -86,7 +86,7 @@ dependencies = [
  "libc",
  "memchr",
  "net-trust",
- "opencode-i18n",
+ "openplan-i18n",
  "ring",
  "rune",
  "rune-dbus",
@@ -977,21 +977,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
-name = "opencode-code-view"
+name = "openplan-code-view"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kit",
+ "openplan-search",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "serde_json",
 ]
 
 [[package]]
-name = "opencode-desktop"
+name = "openplan-desktop"
 version = "0.0.1"
 dependencies = [
  "base64",
@@ -1006,58 +1006,58 @@ dependencies = [
  "libc",
  "mimalloc",
  "net-trust",
- "opencode-code-view",
- "opencode-feature-annotations",
- "opencode-feature-automations",
- "opencode-feature-browser",
- "opencode-feature-cold-pack",
- "opencode-feature-composer-input",
- "opencode-feature-connect",
- "opencode-feature-diag",
- "opencode-feature-dictation",
- "opencode-feature-egg",
- "opencode-feature-export-logs",
- "opencode-feature-files",
- "opencode-feature-find",
- "opencode-feature-history",
- "opencode-feature-inbox",
- "opencode-feature-mcp",
- "opencode-feature-mcp-apps",
- "opencode-feature-mentions",
- "opencode-feature-narrow",
- "opencode-feature-notifications",
- "opencode-feature-office",
- "opencode-feature-open-in",
- "opencode-feature-panels",
- "opencode-feature-plugin-boot",
- "opencode-feature-plugin-dormancy",
- "opencode-feature-projects",
- "opencode-feature-restore",
- "opencode-feature-review",
- "opencode-feature-session-menu",
- "opencode-feature-settings",
- "opencode-feature-subagents",
- "opencode-feature-switcher",
- "opencode-feature-tab-preview",
- "opencode-feature-terminal-surface",
- "opencode-feature-tick-cadence",
- "opencode-feature-timeline-extras",
- "opencode-feature-tips",
- "opencode-feature-updater",
- "opencode-feature-windows",
- "opencode-feature-workspace-tools",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-pickers",
- "opencode-platform",
- "opencode-plugin-runtime",
- "opencode-plugin-spec",
- "opencode-runtime",
- "opencode-search",
- "opencode-servers",
- "opencode-storage",
- "opencode-ui",
+ "openplan-code-view",
+ "openplan-feature-annotations",
+ "openplan-feature-automations",
+ "openplan-feature-browser",
+ "openplan-feature-cold-pack",
+ "openplan-feature-composer-input",
+ "openplan-feature-connect",
+ "openplan-feature-diag",
+ "openplan-feature-dictation",
+ "openplan-feature-egg",
+ "openplan-feature-export-logs",
+ "openplan-feature-files",
+ "openplan-feature-find",
+ "openplan-feature-history",
+ "openplan-feature-inbox",
+ "openplan-feature-mcp",
+ "openplan-feature-mcp-apps",
+ "openplan-feature-mentions",
+ "openplan-feature-narrow",
+ "openplan-feature-notifications",
+ "openplan-feature-office",
+ "openplan-feature-open-in",
+ "openplan-feature-panels",
+ "openplan-feature-plugin-boot",
+ "openplan-feature-plugin-dormancy",
+ "openplan-feature-projects",
+ "openplan-feature-restore",
+ "openplan-feature-review",
+ "openplan-feature-session-menu",
+ "openplan-feature-settings",
+ "openplan-feature-subagents",
+ "openplan-feature-switcher",
+ "openplan-feature-tab-preview",
+ "openplan-feature-terminal-surface",
+ "openplan-feature-tick-cadence",
+ "openplan-feature-timeline-extras",
+ "openplan-feature-tips",
+ "openplan-feature-updater",
+ "openplan-feature-windows",
+ "openplan-feature-workspace-tools",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-pickers",
+ "openplan-platform",
+ "openplan-plugin-runtime",
+ "openplan-plugin-spec",
+ "openplan-runtime",
+ "openplan-search",
+ "openplan-servers",
+ "openplan-storage",
+ "openplan-ui",
  "procwatch",
  "project-icon",
  "rqrr",
@@ -1075,7 +1075,7 @@ dependencies = [
  "rune-psychoscript",
  "rune-register",
  "rune-sha",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "rune-toml",
  "rustc-hash",
  "serde",
@@ -1093,52 +1093,52 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-desktop-library"
+name = "openplan-desktop-library"
 version = "0.0.1"
 dependencies = [
- "opencode-desktop",
+ "openplan-desktop",
  "procwatch",
  "win-install",
 ]
 
 [[package]]
-name = "opencode-desktop-thin"
+name = "openplan-desktop-thin"
 version = "0.0.1"
 dependencies = [
  "win-install",
 ]
 
 [[package]]
-name = "opencode-feature-annotations"
+name = "openplan-feature-annotations"
 version = "0.0.1"
 dependencies = [
- "opencode-code-view",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-runtime",
- "opencode-ui",
+ "openplan-code-view",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-runtime",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
  "rune-knobs",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "serde_json",
  "session-view",
 ]
 
 [[package]]
-name = "opencode-feature-automations"
+name = "openplan-feature-automations"
 version = "0.0.1"
 dependencies = [
  "js-sys",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-runtime",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-runtime",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "rustc-hash",
  "serde_json",
  "session-view",
@@ -1146,7 +1146,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-feature-browser"
+name = "openplan-feature-browser"
 version = "0.0.1"
 dependencies = [
  "base64",
@@ -1155,13 +1155,13 @@ dependencies = [
  "browser-policy",
  "getrandom 0.4.3",
  "jpeg-encoder",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-platform",
- "opencode-servers",
- "opencode-storage",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-platform",
+ "openplan-servers",
+ "openplan-storage",
+ "openplan-ui",
  "procwatch",
  "rune",
  "rune-codecs",
@@ -1169,7 +1169,7 @@ dependencies = [
  "rune-jpeg",
  "rune-kit-core",
  "rune-psychoscript",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "rustc-hash",
  "serde",
  "serde_json",
@@ -1177,86 +1177,86 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-feature-cold-pack"
+name = "openplan-feature-cold-pack"
 version = "0.0.1"
 dependencies = [
- "opencode-kit",
+ "openplan-kit",
  "rune",
  "rustc-hash",
  "session-view",
 ]
 
 [[package]]
-name = "opencode-feature-composer-input"
+name = "openplan-feature-composer-input"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-platform",
- "opencode-runtime",
- "opencode-search",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-platform",
+ "openplan-runtime",
+ "openplan-search",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "serde_json",
  "session-view",
 ]
 
 [[package]]
-name = "opencode-feature-connect"
+name = "openplan-feature-connect"
 version = "0.0.1"
 dependencies = [
  "harness-log",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "rustc-hash",
  "serde_json",
 ]
 
 [[package]]
-name = "opencode-feature-diag"
+name = "openplan-feature-diag"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-platform",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-platform",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "rustc-hash",
  "serde_json",
  "session-view",
 ]
 
 [[package]]
-name = "opencode-feature-dictation"
+name = "openplan-feature-dictation"
 version = "0.0.1"
 dependencies = [
  "harness-log",
  "hex-client",
  "notify",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-ui",
  "rune",
 ]
 
 [[package]]
-name = "opencode-feature-egg"
+name = "openplan-feature-egg"
 version = "0.0.1"
 dependencies = [
  "js-sys",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-ui",
  "procwatch",
  "rune",
  "wasm-bindgen",
@@ -1265,17 +1265,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-feature-export-logs"
+name = "openplan-feature-export-logs"
 version = "0.0.1"
 dependencies = [
  "browser-pane",
  "harness-log",
  "libc",
  "net-trust",
- "opencode-i18n",
- "opencode-plugin-spec",
- "opencode-servers",
- "opencode-storage",
+ "openplan-i18n",
+ "openplan-plugin-spec",
+ "openplan-servers",
+ "openplan-storage",
  "procwatch",
  "rune",
  "rune-deflate",
@@ -1284,101 +1284,101 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-feature-files"
+name = "openplan-feature-files"
 version = "0.0.1"
 dependencies = [
  "browser-policy",
  "harness-log",
- "opencode-code-view",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
+ "openplan-code-view",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-search",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "rustc-hash",
  "serde_json",
 ]
 
 [[package]]
-name = "opencode-feature-find"
+name = "openplan-feature-find"
 version = "0.0.1"
 dependencies = [
  "memchr",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-search",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
  "session-view",
 ]
 
 [[package]]
-name = "opencode-feature-history"
+name = "openplan-feature-history"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-runtime",
- "opencode-search",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-runtime",
+ "openplan-search",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "serde_json",
  "session-view",
 ]
 
 [[package]]
-name = "opencode-feature-inbox"
+name = "openplan-feature-inbox"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-platform",
- "opencode-runtime",
- "opencode-storage",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-platform",
+ "openplan-runtime",
+ "openplan-storage",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "serde_json",
 ]
 
 [[package]]
-name = "opencode-feature-mcp"
+name = "openplan-feature-mcp"
 version = "0.0.1"
 dependencies = [
  "harness-log",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
- "rune-theme-opencode",
+ "rune-theme-openplan",
 ]
 
 [[package]]
-name = "opencode-feature-mcp-apps"
+name = "openplan-feature-mcp-apps"
 version = "0.0.1"
 dependencies = [
  "base64",
  "browser-pane",
  "getrandom 0.4.3",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "rustc-hash",
  "serde_json",
  "session-view",
@@ -1386,42 +1386,42 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-feature-mentions"
+name = "openplan-feature-mentions"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-search",
+ "openplan-ui",
  "rune",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "serde_json",
 ]
 
 [[package]]
-name = "opencode-feature-narrow"
+name = "openplan-feature-narrow"
 version = "0.0.1"
 dependencies = [
  "harness-log",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-runtime",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-runtime",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "serde_json",
 ]
 
 [[package]]
-name = "opencode-feature-notifications"
+name = "openplan-feature-notifications"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-runtime",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-runtime",
  "rune",
  "rune-notify",
  "serde_json",
@@ -1429,7 +1429,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-feature-office"
+name = "openplan-feature-office"
 version = "0.0.1"
 dependencies = [
  "authenticode",
@@ -1438,12 +1438,12 @@ dependencies = [
  "harness-log",
  "net-trust",
  "office-protocol",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-ui",
  "rune",
  "rune-sha",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "rustc-hash",
  "serde_json",
  "tar-zst",
@@ -1453,14 +1453,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-feature-open-in"
+name = "openplan-feature-open-in"
 version = "0.0.1"
 dependencies = [
  "browser-policy",
  "harness-log",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
  "rune",
  "serde",
  "serde_json",
@@ -1468,71 +1468,71 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-feature-panels"
+name = "openplan-feature-panels"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-runtime",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-runtime",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
  "rune-knobs",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "rustc-hash",
  "serde_json",
 ]
 
 [[package]]
-name = "opencode-feature-plugin-boot"
+name = "openplan-feature-plugin-boot"
 version = "0.0.1"
 dependencies = [
- "opencode-plugin-runtime",
- "opencode-plugin-spec",
+ "openplan-plugin-runtime",
+ "openplan-plugin-spec",
  "rune",
  "rune-psychoscript",
 ]
 
 [[package]]
-name = "opencode-feature-plugin-dormancy"
+name = "openplan-feature-plugin-dormancy"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-plugin-runtime",
- "opencode-plugin-spec",
- "opencode-runtime",
+ "openplan-i18n",
+ "openplan-plugin-runtime",
+ "openplan-plugin-spec",
+ "openplan-runtime",
  "rune",
  "serde_json",
 ]
 
 [[package]]
-name = "opencode-feature-projects"
+name = "openplan-feature-projects"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-platform",
- "opencode-runtime",
- "opencode-servers",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-platform",
+ "openplan-runtime",
+ "openplan-servers",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "serde_json",
 ]
 
 [[package]]
-name = "opencode-feature-restore"
+name = "openplan-feature-restore"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-runtime",
- "opencode-servers",
- "opencode-storage",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-runtime",
+ "openplan-servers",
+ "openplan-storage",
+ "openplan-ui",
  "rune",
  "rustc-hash",
  "serde",
@@ -1540,114 +1540,114 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-feature-review"
+name = "openplan-feature-review"
 version = "0.0.1"
 dependencies = [
- "opencode-code-view",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
+ "openplan-code-view",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-search",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "serde_json",
 ]
 
 [[package]]
-name = "opencode-feature-session-menu"
+name = "openplan-feature-session-menu"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-runtime",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-runtime",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
  "serde_json",
 ]
 
 [[package]]
-name = "opencode-feature-settings"
+name = "openplan-feature-settings"
 version = "0.0.1"
 dependencies = [
  "harness-log",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-platform",
- "opencode-runtime",
- "opencode-search",
- "opencode-servers",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-platform",
+ "openplan-runtime",
+ "openplan-search",
+ "openplan-servers",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "serde_json",
 ]
 
 [[package]]
-name = "opencode-feature-subagents"
+name = "openplan-feature-subagents"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
  "rune",
  "rune-kit-core",
  "rune-knobs",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "rustc-hash",
  "serde_json",
  "session-view",
 ]
 
 [[package]]
-name = "opencode-feature-switcher"
+name = "openplan-feature-switcher"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-search",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "rustc-hash",
 ]
 
 [[package]]
-name = "opencode-feature-tab-preview"
+name = "openplan-feature-tab-preview"
 version = "0.0.1"
 dependencies = [
- "opencode-ui",
+ "openplan-ui",
  "rune",
  "rune-knobs",
 ]
 
 [[package]]
-name = "opencode-feature-terminal-surface"
+name = "openplan-feature-terminal-surface"
 version = "0.0.1"
 dependencies = [
  "browser-policy",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
  "rune-knobs",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "rustc-hash",
  "serde_json",
  "terminal",
 ]
 
 [[package]]
-name = "opencode-feature-tick-cadence"
+name = "openplan-feature-tick-cadence"
 version = "0.0.1"
 dependencies = [
  "rune",
@@ -1655,12 +1655,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-feature-timeline-extras"
+name = "openplan-feature-timeline-extras"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
  "rune",
  "rune-knobs",
  "serde_json",
@@ -1668,31 +1668,31 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-feature-tips"
+name = "openplan-feature-tips"
 version = "0.0.1"
 dependencies = [
  "harness-log",
  "hex-client",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-platform",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-platform",
  "rune",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "opencode-feature-updater"
+name = "openplan-feature-updater"
 version = "0.0.1"
 dependencies = [
  "authenticode",
  "browser-policy",
  "harness-log",
  "net-trust",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-platform",
- "opencode-storage",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-platform",
+ "openplan-storage",
  "rune",
  "rune-json",
  "rune-update",
@@ -1703,16 +1703,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-feature-windows"
+name = "openplan-feature-windows"
 version = "0.0.1"
 dependencies = [
  "js-sys",
- "opencode-i18n",
- "opencode-kit",
- "opencode-platform",
- "opencode-runtime",
- "opencode-servers",
- "opencode-storage",
+ "openplan-i18n",
+ "openplan-kit",
+ "openplan-platform",
+ "openplan-runtime",
+ "openplan-servers",
+ "openplan-storage",
  "rune",
  "rune-notify",
  "serde",
@@ -1724,22 +1724,22 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-feature-workspace-tools"
+name = "openplan-feature-workspace-tools"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-storage",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kernel",
+ "openplan-kit",
+ "openplan-search",
+ "openplan-storage",
+ "openplan-ui",
  "rune",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "rustc-hash",
 ]
 
 [[package]]
-name = "opencode-i18n"
+name = "openplan-i18n"
 version = "0.0.1"
 dependencies = [
  "rune-i18n",
@@ -1749,15 +1749,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-kernel"
+name = "openplan-kernel"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
+ "openplan-i18n",
  "rune",
 ]
 
 [[package]]
-name = "opencode-kit"
+name = "openplan-kit"
 version = "0.0.1"
 dependencies = [
  "base64",
@@ -1785,29 +1785,29 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-pickers"
+name = "openplan-pickers"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kit",
+ "openplan-search",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
  "rune-knobs",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "rustc-hash",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "opencode-platform"
+name = "openplan-platform"
 version = "0.0.1"
 dependencies = [
  "browser-policy",
  "net-trust",
- "opencode-kit",
+ "openplan-kit",
  "otlp-lite",
  "rune",
  "serde",
@@ -1817,7 +1817,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-plugin-runtime"
+name = "openplan-plugin-runtime"
 version = "0.0.1"
 dependencies = [
  "base64",
@@ -1827,17 +1827,17 @@ dependencies = [
  "libc",
  "net-trust",
  "notify",
- "opencode-i18n",
- "opencode-kit",
- "opencode-platform",
- "opencode-plugin-spec",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kit",
+ "openplan-platform",
+ "openplan-plugin-spec",
+ "openplan-ui",
  "qrcode",
  "rune",
  "rune-kit-core",
  "rune-psychoscript",
  "rune-sha",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "rune-toml",
  "serde",
  "serde_json",
@@ -1846,7 +1846,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-plugin-spec"
+name = "openplan-plugin-spec"
 version = "1.0.0"
 dependencies = [
  "serde",
@@ -1854,7 +1854,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-rune-setup"
+name = "openplan-rune-setup"
 version = "0.0.1"
 dependencies = [
  "tar-zst",
@@ -1863,12 +1863,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-runtime"
+name = "openplan-runtime"
 version = "0.0.1"
 dependencies = [
  "http",
- "opencode-i18n",
- "opencode-kit",
+ "openplan-i18n",
+ "openplan-kit",
  "rune",
  "rustc-hash",
  "serde",
@@ -1876,7 +1876,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-search"
+name = "openplan-search"
 version = "0.0.1"
 dependencies = [
  "icu_normalizer",
@@ -1886,16 +1886,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-servers"
+name = "openplan-servers"
 version = "0.0.1"
 dependencies = [
- "opencode-kit",
+ "openplan-kit",
  "rune-core",
  "serde_json",
 ]
 
 [[package]]
-name = "opencode-storage"
+name = "openplan-storage"
 version = "0.0.1"
 dependencies = [
  "base64",
@@ -1904,9 +1904,9 @@ dependencies = [
  "leveldb-ro",
  "libc",
  "memmap2",
- "opencode-kit",
- "opencode-search",
- "opencode-servers",
+ "openplan-kit",
+ "openplan-search",
+ "openplan-servers",
  "rune-core",
  "rune-sha",
  "rusqlite",
@@ -1921,33 +1921,33 @@ dependencies = [
 ]
 
 [[package]]
-name = "opencode-ui"
+name = "openplan-ui"
 version = "0.0.1"
 dependencies = [
- "opencode-i18n",
- "opencode-kit",
+ "openplan-i18n",
+ "openplan-kit",
  "rune",
  "rune-kit-core",
  "rune-knobs",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "opencode-web"
+name = "openplan-web"
 version = "0.0.1"
 dependencies = [
  "js-sys",
- "opencode-desktop",
- "opencode-i18n",
- "opencode-kit",
- "opencode-storage",
- "opencode-ui",
+ "openplan-desktop",
+ "openplan-i18n",
+ "openplan-kit",
+ "openplan-storage",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
  "rune-text-raster",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "wasm-bindgen",
  "web-sys",
 ]
@@ -2305,7 +2305,7 @@ dependencies = [
 name = "project-icon"
 version = "0.0.1"
 dependencies = [
- "opencode-kit",
+ "openplan-kit",
  "rune",
  "rune-jpeg",
  "serde_json",
@@ -3292,7 +3292,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "rune-theme-opencode"
+name = "rune-theme-openplan"
 version = "0.0.1"
 source = "git+https://github.com/anomalyco/rune?rev=156e2f70d7d6ab9a03ea4e553a6d4de38375d8d8#156e2f70d7d6ab9a03ea4e553a6d4de38375d8d8"
 dependencies = [
@@ -3673,17 +3673,17 @@ dependencies = [
  "browser-policy",
  "harness-log",
  "memchr",
- "opencode-i18n",
- "opencode-kit",
- "opencode-runtime",
- "opencode-ui",
+ "openplan-i18n",
+ "openplan-kit",
+ "openplan-runtime",
+ "openplan-ui",
  "rune",
  "rune-kit-core",
  "rune-knobs",
  "rune-markdown",
  "rune-parts",
  "rune-sha",
- "rune-theme-opencode",
+ "rune-theme-openplan",
  "rustc-hash",
  "serde",
  "serde_json",
@@ -3835,7 +3835,7 @@ dependencies = [
  "js-sys",
  "memchr",
  "net-trust",
- "opencode-kit",
+ "openplan-kit",
  "polling",
  "rune-core",
  "rune-sha",

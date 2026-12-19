@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test"
 import { mkdir, writeFile } from "node:fs/promises"
 import path from "node:path"
-import { Host } from "@opencode/plugin/host"
+import { Host } from "@openplan/plugin/host"
 import { configurationTarget, legacyGuiWarning, writePluginConfig } from "../src/commands/handlers/plugin/add"
 import { tmpdir } from "./fixture/tmpdir"
 
@@ -9,7 +9,7 @@ const name = "@fixture/plugin"
 
 test("adding a new version replaces the configured package in place", async () => {
   await using root = await tmpdir()
-  const file = path.join(root.path, "opencode.json")
+  const file = path.join(root.path, "openplan.json")
   const other = ["@fixture/plugin-extra@1", "github:fixture/plugin#main"]
   await Bun.write(file, JSON.stringify({ plugins: [name + "@1.0.0", ...other] }))
 
@@ -20,7 +20,7 @@ test("adding a new version replaces the configured package in place", async () =
 
 test("changing a plugin version preserves its options and JSONC comments", async () => {
   await using root = await tmpdir()
-  const file = path.join(root.path, "opencode.jsonc")
+  const file = path.join(root.path, "openplan.jsonc")
   const text = '{ "plugins": [ /* configured */ { "package": "example@1", "options": { "enabled": false } } ] }'
   await Bun.write(file, text)
 

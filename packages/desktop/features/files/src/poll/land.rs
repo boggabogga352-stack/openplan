@@ -18,7 +18,7 @@ pub(super) fn land_read(host: &mut dyn FilesHost, landed: content::Landed, tx: &
             content::ReadEffect::Show => None,
             content::ReadEffect::ShowThenStart { attempt } => Some(attempt),
             _ => {
-                opencode_code_view::drop_off_ui(landed);
+                openplan_code_view::drop_off_ui(landed);
                 return false;
             }
         };
@@ -39,7 +39,7 @@ pub(super) fn land_read(host: &mut dyn FilesHost, landed: content::Landed, tx: &
         }
     }
     if !same_server {
-        opencode_code_view::drop_off_ui(landed.body);
+        openplan_code_view::drop_off_ui(landed.body);
         let clear_link = host
             .files_untracked()
             .sessions
@@ -123,7 +123,7 @@ pub(super) fn land_read(host: &mut dyn FilesHost, landed: content::Landed, tx: &
     let swap = rune::time::Instant::now();
     let failed_msg = match &body {
         content::Body::Failed(wire) => {
-            let what = opencode_i18n::t!("rune.file.readFailed", path = opencode_kit::path::basename(&path)).to_owned();
+            let what = openplan_i18n::t!("rune.file.readFailed", path = openplan_kit::path::basename(&path)).to_owned();
             let words = host.format_wire_error(&what, wire);
             Some((what, words))
         }
@@ -166,7 +166,7 @@ pub(super) fn land_read(host: &mut dyn FilesHost, landed: content::Landed, tx: &
         ws.clear_derived_previews(&path);
         ws.evicted_previews.remove(&path);
         ws.evicted_docs.remove(&path);
-        if matches!(&body, content::Body::Failed(w) if matches!(w.kind, opencode_kit::wire_error::WireKind::TooLarge { .. })) {
+        if matches!(&body, content::Body::Failed(w) if matches!(w.kind, openplan_kit::wire_error::WireKind::TooLarge { .. })) {
             ws.too_large.insert(path.clone());
         } else {
             ws.too_large.remove(&path);

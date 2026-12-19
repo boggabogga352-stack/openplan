@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { estimateUsersSinceLaunch } from "../src/lib/estimate-users"
 
-// Hy4 flash on opencode.ai/data at 2026-11-26T04:11Z: Nov 26 is about four hours in.
+// Hy4 flash on openplan.ai/data at 2026-11-26T04:11Z: Nov 26 is about four hours in.
 const hy4 = {
   daily: [13604, 32502, 35265, 40074, 41138, 38409, 39135, 47596, 50547, 51027, 16864].map((users, index) => ({
     date: `2026-11-${16 + index}`,
@@ -46,7 +46,7 @@ describe("estimateUsersSinceLaunch", () => {
     expect(users).toBeLessThanOrEqual(185_512)
   })
 
-  // LongCat-2.5 on opencode.ai/data at 2026-11-26: two users the week before real usage began.
+  // LongCat-2.5 on openplan.ai/data at 2026-11-26: two users the week before real usage began.
   test("keeps a near-empty early week from deciding the fit", () => {
     const daily = [
       1, 0, 0, 0, 1, 0, 0, 3000, 6500, 6500, 5900, 6100, 5500, 5300, 5700, 5800, 5800, 5800, 6200, 5600, 4400,

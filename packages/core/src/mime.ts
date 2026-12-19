@@ -1,6 +1,6 @@
 export * as Mime from "./mime.js"
 
-import { Media } from "@opencode/ai/effect"
+import { Media } from "@openplan/ai/effect"
 
 export function detect(bytes: Uint8Array) {
   return detectMedia(bytes) ?? (isText(bytes) ? "text/plain" : "application/octet-stream")

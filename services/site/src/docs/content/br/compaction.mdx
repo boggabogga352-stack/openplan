@@ -1,6 +1,6 @@
 ---
 title: "Compactação"
-description: "A compactação resume a conversa mais antiga, automaticamente ou sob demanda, para que uma sessão do OpenCode continue além do limite de contexto do modelo."
+description: "A compactação resume a conversa mais antiga, automaticamente ou sob demanda, para que uma sessão do OpenPlan continue além do limite de contexto do modelo."
 ---
 
 A compactação substitui os trechos mais antigos da conversa por um resumo. Isso libera espaço para a sessão longa continuar além
@@ -8,7 +8,7 @@ do limite de contexto do modelo.
 
 ## Como funciona
 
-Quando uma sessão se aproxima do limite de contexto do modelo, o OpenCode resume toda a conversa. Junto ao resumo,
+Quando uma sessão se aproxima do limite de contexto do modelo, o OpenPlan resume toda a conversa. Junto ao resumo,
 mantém o trecho mais recente — cerca de 15.000 tokens por padrão — para preservar os detalhes exatos.
 
 ```text
@@ -25,9 +25,9 @@ existente usando a conversa desde aquele checkpoint.
 
 A compactação automática vem ativada por padrão:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": true,
     "keep": { "tokens": 15000 },
@@ -43,7 +43,7 @@ ou solicite a compactação antes que ela ocorra automaticamente.
 Peça a compactação a qualquer momento, mesmo para um histórico curto:
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{}'
+openplan api post /api/session/ses_example/compact --data '{}'
 ```
 
 O comando `api` descobre e se autentica com o serviço em segundo plano. A
@@ -60,16 +60,16 @@ Acompanhe os eventos `session.compaction.*` para saber quando termina. Consulte 
 Passe um `id` para que repetir a mesma requisição seja idempotente. Reutilizar esse ID em uma requisição diferente gera um conflito.
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
+openplan api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
 ```
 
 ## Configurações
 
-Adicione `compaction` a qualquer [arquivo de configuração do OpenCode](/config):
+Adicione `compaction` a qualquer [arquivo de configuração do OpenPlan](/config):
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": false,
     "keep": { "tokens": 24000 },
@@ -105,12 +105,12 @@ Adicione `compaction` a qualquer [arquivo de configuração do OpenCode](/config
 
 A janela corresponde ao limite de entrada do modelo (`limit.input`), sem ultrapassar o limite de contexto (`limit.context`).
 Se o modelo tiver só um desses limites, vale o que estiver definido. Se não tiver nenhum, não há compactação automática.
-O OpenCode compacta uma vez se o provedor rejeitar uma requisição longa demais.
+O OpenPlan compacta uma vez se o provedor rejeitar uma requisição longa demais.
 
 Os limites na configuração substituem os do catálogo campo a campo. Se o catálogo definir os dois limites, aumentar só
 `limit.context` mantém a janela no limite de entrada do catálogo. Nesse caso, defina também `limit.input`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -126,23 +126,23 @@ Os limites na configuração substituem os do catálogo campo a campo. Se o cat�
 
 ## Modelo
 
-Por padrão, o OpenCode escreve o resumo usando o modelo da sessão. Defina
+Por padrão, o OpenPlan escreve o resumo usando o modelo da sessão. Defina
 `agents.compaction.model` para usar outro modelo nos resumos:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "compaction": { "model": "anthropic/claude-sonnet-5-5" },
   },
 }
 ```
 
-Se esse modelo não puder ser resolvido, o OpenCode recorre ao modelo da sessão.
+Se esse modelo não puder ser resolvido, o OpenPlan recorre ao modelo da sessão.
 
 ## Compactação em segundo plano
 
-O OpenCode prepara um resumo sem interromper a sessão e o aplica na hora de compactar. Assim, a compactação automática
+O OpenPlan prepara um resumo sem interromper a sessão e o aplica na hora de compactar. Assim, a compactação automática
 não precisa pausar a sessão para escrever o resumo:
 
 ```text
@@ -164,9 +164,9 @@ e o limite.
 
 Desative para escrever o resumo apenas quando a compactação chegar:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "background": false,
   },
@@ -178,9 +178,9 @@ Desative para escrever o resumo apenas quando a compactação chegar:
 Alguns provedores podem compactar a conversa do lado deles. Ative por
 provedor ou modelo com `settings.compaction`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "compaction": { "type": "native" } },
@@ -193,9 +193,9 @@ provedor ou modelo com `settings.compaction`:
 ```
 
 Uma configuração de modelo substitui a do provedor. `native` usa a compactação do provedor;
-`summary` usa a do próprio OpenCode.
+`summary` usa a do próprio OpenPlan.
 
-Com a compactação nativa, o OpenCode envia a conversa ao endpoint de
+Com a compactação nativa, o OpenPlan envia a conversa ao endpoint de
 compactação do provedor. O provedor retorna um item opaco e criptografado que substitui a conversa mais antiga. Suas mensagens e anexos recentes, até
 `keep.tokens`, são mantidos ao lado dele:
 
@@ -209,7 +209,7 @@ after    [ encrypted checkpoint + recent user messages ]
 | Suporte | Modelos OpenAI Responses. O suporte varia por implantação e modelo. |
 | Limite | As mesmas configurações `auto` e `buffer` da compactação por resumo. Requisições manuais também funcionam. |
 | Portabilidade | Um checkpoint criptografado só funciona com o mesmo provedor e modelo. Se você trocar de modelo, a sessão continua a partir da conversa original. |
-| Longo demais | Se o provedor rejeitar uma compactação por ser longa demais, o OpenCode tenta de novo com uma requisição menor. Ele não muda para um resumo. |
+| Longo demais | Se o provedor rejeitar uma compactação por ser longa demais, o OpenPlan tenta de novo com uma requisição menor. Ele não muda para um resumo. |
 
 ## Resumos
 
@@ -238,7 +238,7 @@ sessão; consulte [Instruções](/instructions).
 | --- | --- |
 | Modelo | A compactação por resumo respeita `agents.compaction.model`; caso contrário, usa o modelo da sessão. A compactação nativa sempre usa o modelo da sessão. |
 | Histórico | A compactação precisa de conversa antiga para substituir. Ela não consegue abrir espaço quando uma requisição é quase toda instruções fixas e esquemas de ferramentas. |
-| Tamanho | Se a conversa a compactar for longa demais por si só, o OpenCode envia uma versão de texto encurtada e pode deixar de fora as trocas mais antigas. |
+| Tamanho | Se a conversa a compactar for longa demais por si só, o OpenPlan envia uma versão de texto encurtada e pode deixar de fora as trocas mais antigas. |
 | Recuperação | Uma requisição rejeitada por ser longa demais é compactada e repetida uma vez. Uma segunda rejeição é retornada como erro. |
 | Armazenamento | Mensagens anteriores continuam armazenadas mesmo quando já não são enviadas ao modelo. |
 

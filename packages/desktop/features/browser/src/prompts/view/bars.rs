@@ -1,16 +1,16 @@
 //! In-pane notices for blocked actions, pop-ups, and site permission requests.
 
 use browser_pane::{PermissionDecision, PermissionKind};
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
+use openplan_i18n::t;
+use openplan_ui::focus::FocusExt;
 use rune::{Anim, El, Tx, col, el, icon, row, text};
 use rune_kit::ButtonVariant;
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::super::pane_modal_key;
 use super::{short_host, starts_with_ascii_icase, waiting_badge};
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{UI, UI_MED, UI_SMALL};
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::style::{UI, UI_MED, UI_SMALL};
 use super::super::super::host::BrowserSurfaceHost;
 use super::super::super::openers::browser_tab_owner;
 
@@ -73,7 +73,7 @@ pub fn view_bars<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_id: u64) -
         let mut actions = row().gap(4.0).center_y();
         if import_signin {
             #[allow(deprecated)]
-            let import_btn = opencode_ui::widgets::button(t!("rune.browser.prompt.passkey.import"), ButtonVariant::Neutral)
+            let import_btn = openplan_ui::widgets::button(t!("rune.browser.prompt.passkey.import"), ButtonVariant::Neutral)
                 .size(rune_kit::ButtonSize::Small)
                 // The import opens on the page's site, chosen already only in a tab of the person's;
                 // the notice stays until an import brings cookies (`panel.tsx:603-618`).
@@ -91,7 +91,7 @@ pub fn view_bars<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_id: u64) -
         }
         if can_reopen {
             #[allow(deprecated)]
-            let reopen_btn = opencode_ui::widgets::button(
+            let reopen_btn = openplan_ui::widgets::button(
                 t!("rune.browser.prompt.controlled.openNewTab"),
                 ButtonVariant::Neutral,
             )
@@ -158,7 +158,7 @@ pub fn view_bars<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_id: u64) -
         };
         let target = popup_target(p, url, isolated);
         #[allow(deprecated)]
-        let open_btn = opencode_ui::widgets::button(t!("rune.browser.prompt.popup.open"), ButtonVariant::Neutral)
+        let open_btn = openplan_ui::widgets::button(t!("rune.browser.prompt.popup.open"), ButtonVariant::Neutral)
             .size(rune_kit::ButtonSize::Small)
             .on_press(move |app: &mut H| {
                 // `take_blocked_popup_url` enforces the 500 ms activation delay.
@@ -203,7 +203,7 @@ pub fn view_bars<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_id: u64) -
             && !starts_with_ascii_icase(&queued.request.origin, "oc-preview:");
         // Official `site-permissions.ts:116-120` & `prompts.tsx:522-555`:
         // - `Default` profile (non-agent, non-preview, trustworthy): persistent "Never allow" / "Always allow"
-        // - `RemoteServer` (non-agent, non-preview, trustworthy): RAM-only "Block" / "Allow until you quit OpenCode"
+        // - `RemoteServer` (non-agent, non-preview, trustworthy): RAM-only "Block" / "Allow until you quit OpenPlan"
         // - Agent, Preview, Artifact, Private, untrustworthy: visit-only "Block" / "Allow this time"
         let keep_profile = !agent && tab.preview.is_none() && tab.context.is_default() && trustworthy;
         let keep_session = !agent
@@ -286,7 +286,7 @@ fn perm_btn<H: BrowserSurfaceHost + 'static>(
     req_id: u64,
     decision: PermissionDecision,
 ) -> El {
-    opencode_ui::widgets::button(label, variant)
+    openplan_ui::widgets::button(label, variant)
         .size(rune_kit::ButtonSize::Small)
         .on_press(move |app: &mut H| {
             if app.browser().host.tab(tab_id).is_some_and(|t| t.prompts.permission.armed()) {

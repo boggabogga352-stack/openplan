@@ -1,14 +1,14 @@
 ---
 title: "Referanslar"
-description: "OpenCode'a geçerli projenin dışındaki yerel dizinlere ve Git depolarına adlandırılmış erişim verin, ardından bunları promptlara ekleyin."
+description: "OpenPlan'a geçerli projenin dışındaki yerel dizinlere ve Git depolarına adlandırılmış erişim verin, ardından bunları promptlara ekleyin."
 ---
 
-Referanslar, OpenCode'un geçerli projenin dışındaki dizinlere bir takma adla erişmesini sağlar. `opencode.json` veya
-`opencode.jsonc` dosyasına bir referans tanımlayın, ardından gerektiğinde istemcide takma adıyla prompta ekleyin.
+Referanslar, OpenPlan'un geçerli projenin dışındaki dizinlere bir takma adla erişmesini sağlar. `openplan.json` veya
+`openplan.jsonc` dosyasına bir referans tanımlayın, ardından gerektiğinde istemcide takma adıyla prompta ekleyin.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
@@ -102,7 +102,7 @@ Uzak deponun varsayılan dalını izlemek için dize kısa yazımını kullanın
 }
 ```
 
-`branch` olmadan OpenCode uzak deponun varsayılan dalını checkout eder ve yeniler. Dal adları harf, sayı, `/`, `_`, `.` ve
+`branch` olmadan OpenPlan uzak deponun varsayılan dalını checkout eder ve yeniler. Dal adları harf, sayı, `/`, `_`, `.` ve
 `-` içerebilir; ancak `-` ile başlayamaz veya `..` içeremez.
 
 ```jsonc
@@ -118,23 +118,23 @@ Uzak deponun varsayılan dalını izlemek için dize kısa yazımını kullanın
 
 ## Depolama
 
-OpenCode her uzak depoyu normalleştirir ve uzak depo ile dal başına bir checkout'u genel veri dizini altında saklar.
+OpenPlan her uzak depoyu normalleştirir ve uzak depo ile dal başına bir checkout'u genel veri dizini altında saklar.
 Açık bir dal verilmediğinde yol bu biçimi kullanır:
 
 ```text
-opencode/repos/<host>/<repository-path>
+openplan/repos/<host>/<repository-path>
 ```
 
 Tipik bir Linux kurulumunda `Effect-TS/effect` şurada saklanır:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
+~/.local/share/openplan/repos/github.com/Effect-TS/effect
 ```
 
 Açık bir dal, kodlanmış bir `@<branch>` soneki ekler:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect@main
+~/.local/share/openplan/repos/github.com/Effect-TS/effect@main
 ```
 
 ## Yenileme

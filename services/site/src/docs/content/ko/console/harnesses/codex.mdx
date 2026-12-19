@@ -8,7 +8,7 @@ Go 모델을 사용할 수 있습니다. 모델이 Responses를 지원하지 않
 
 <Callout>
   [Console CLI](/console/harnesses#console-cli)를 쓰면 워크스페이스의 정책, MCP 서버, 스킬, 지침까지 포함해 명령
-  하나로 Codex를 설정할 수 있습니다. `npx @opencode/console setup codex`를 실행하세요. 아래 단계는 직접 설정하는
+  하나로 Codex를 설정할 수 있습니다. `npx @openplan/console setup codex`를 실행하세요. 아래 단계는 직접 설정하는
   방법입니다.
 </Callout>
 
@@ -18,12 +18,12 @@ Go 모델을 사용할 수 있습니다. 모델이 Responses를 지원하지 않
 
 ```toml title="~/.codex/config.toml"
 model = "gpt-6.1-sol"
-model_provider = "opencode"
+model_provider = "openplan"
 
-[model_providers.opencode]
-name = "OpenCode Console"
-base_url = "https://opencode.ai/inference/openai/v1"
-env_key = "OPENCODE_API_KEY"
+[model_providers.openplan]
+name = "OpenPlan Console"
+base_url = "https://openplan.ai/inference/openai/v1"
+env_key = "OPENPLAN_API_KEY"
 wire_api = "responses"
 ```
 
@@ -31,7 +31,7 @@ Codex는 기본 URL 뒤에 `/responses`를 붙이고 `env_key`에서 키를 읽�
 키](/console/harnesses#get-an-api-key)를 만든 뒤 환경 변수로 내보내세요.
 
 ```bash
-export OPENCODE_API_KEY="oc_sk_..."
+export OPENPLAN_API_KEY="oc_sk_..."
 codex
 ```
 
@@ -46,12 +46,12 @@ Go 기본 URL과 [Go](/console/go)를 구독한 워크스페이스의 키를 사
 
 ```toml title="~/.codex/config.toml"
 model = "kimi-k3"
-model_provider = "opencode-go"
+model_provider = "openplan-go"
 
-[model_providers.opencode-go]
-name = "OpenCode Go"
-base_url = "https://opencode.ai/inference/go/openai/v1"
-env_key = "OPENCODE_API_KEY"
+[model_providers.openplan-go]
+name = "OpenPlan Go"
+base_url = "https://openplan.ai/inference/go/openai/v1"
+env_key = "OPENPLAN_API_KEY"
 wire_api = "responses"
 ```
 
@@ -74,7 +74,7 @@ Codex는 자체 카탈로그에 없는 모델의 컨텍스트 윈도나 추론 �
 
 ```toml title="~/.codex/go.config.toml"
 model = "kimi-k3"
-model_provider = "opencode-go"
+model_provider = "openplan-go"
 ```
 
 ```bash
@@ -86,12 +86,12 @@ codex --profile go
 [Console MCP](/console/harnesses#console-mcp) 서버를 추가하고 브라우저에서 로그인하세요.
 
 ```bash
-codex mcp add opencode-console --url https://opencode.ai/console/mcp
+codex mcp add openplan-console --url https://openplan.ai/console/mcp
 ```
 
 로그인이 자동으로 시작되지 않으면 직접 실행하세요.
 
 
 ```bash
-codex mcp login opencode-console
+codex mcp login openplan-console
 ```

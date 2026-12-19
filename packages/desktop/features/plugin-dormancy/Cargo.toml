@@ -1,16 +1,16 @@
 [package]
-name = "opencode-feature-plugin-dormancy"
+name = "openplan-feature-plugin-dormancy"
 version = "0.0.1"
-description = "Plugin dormancy lifecycle, periodic active-window sleep sweeps, page-scoped Settings wakes, and quiescent poll gating for OpenCode (Rune)"
+description = "Plugin dormancy lifecycle, periodic active-window sleep sweeps, page-scoped Settings wakes, and quiescent poll gating for OpenPlan (Rune)"
 edition.workspace = true
 license.workspace = true
 publish = false
 
 [dependencies]
-opencode-i18n = { path = "../../crates/opencode-i18n" }
-opencode-plugin-runtime = { path = "../../crates/opencode-plugin-runtime" }
-opencode-plugin-spec = { path = "../../crates/opencode-plugin-spec" }
-opencode-runtime = { path = "../../crates/opencode-runtime" }
+openplan-i18n = { path = "../../crates/openplan-i18n" }
+openplan-plugin-runtime = { path = "../../crates/openplan-plugin-runtime" }
+openplan-plugin-spec = { path = "../../crates/openplan-plugin-spec" }
+openplan-runtime = { path = "../../crates/openplan-runtime" }
 rune.workspace = true
 serde_json.workspace = true
 

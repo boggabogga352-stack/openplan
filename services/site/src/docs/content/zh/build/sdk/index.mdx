@@ -1,39 +1,39 @@
 ---
 title: "SDK 概览"
-description: "用 @opencode/sdk 在应用内部托管 OpenCode，它在内存中提供 API，不开启 HTTP 监听。"
+description: "用 @openplan/sdk 在应用内部托管 OpenPlan，它在内存中提供 API，不开启 HTTP 监听。"
 ---
 
-`@opencode/sdk` 可以将 OpenCode 直接托管在你的应用内部。与[网络客户端](/build/client)不同，它会组装出 OpenCode 服务器，并在内存中通过其 HTTP 路由器转发 API 调用。它不会开启 HTTP 监听，客户端与服务器之间也没有额外的网络跳转。
+`@openplan/sdk` 可以将 OpenPlan 直接托管在你的应用内部。与[网络客户端](/build/client)不同，它会组装出 OpenPlan 服务器，并在内存中通过其 HTTP 路由器转发 API 调用。它不会开启 HTTP 监听，客户端与服务器之间也没有额外的网络跳转。
 
 Cloudflare Durable Objects 请参阅 [Cloudflare 指南](/build/sdk/cloudflare)。
 
 安装 SDK：
 
 ```sh
-bun add @opencode/sdk
+bun add @openplan/sdk
 ```
 
 ## 创建宿主
 
-`OpenCode.create()` 返回一个由你显式持有所有权的宿主。使用 `await using` 释放其路由器、Location 服务、fiber 和作用域内的插件注册：
+`OpenPlan.create()` 返回一个由你显式持有所有权的宿主。使用 `await using` 释放其路由器、Location 服务、fiber 和作用域内的插件注册：
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenPlan } from "@openplan/sdk"
 
-await using opencode = await OpenCode.create()
-const session = await opencode.sessions.create({
+await using openplan = await OpenPlan.create()
+const session = await openplan.sessions.create({
   location: { directory: "/workspace" },
 })
 
-await opencode.sessions.prompt({
+await openplan.sessions.prompt({
   sessionID: session.id,
   text: "Review the current changes",
 })
 ```
 
-当无法使用显式资源管理时，请显式调用 `await opencode.close()`。
+当无法使用显式资源管理时，请显式调用 `await openplan.close()`。
 
-嵌入式宿主使用与 `@opencode/client` 相同的 Promise 值、声明的错误、请求选项和 `AsyncIterable` 流。它对外提供完整的生成客户端，并为会话和事件分组添加便捷别名 `sessions` 和 `events`。
+嵌入式宿主使用与 `@openplan/client` 相同的 Promise 值、声明的错误、请求选项和 `AsyncIterable` 流。它对外提供完整的生成客户端，并为会话和事件分组添加便捷别名 `sessions` 和 `events`。
 
 ## Worktree
 
@@ -41,9 +41,9 @@ Worktree 操作需要 `projectID`。创建和刷新会从项目保存的规范�
 
 ```ts
 const projectID = session.projectID
-const worktree = await opencode.worktree.create({ projectID, name: "task" })
-await opencode.worktree.refresh({ projectID })
-await opencode.worktree.remove({ projectID, directory: worktree.directory, force: false })
+const worktree = await openplan.worktree.create({ projectID, name: "task" })
+await openplan.worktree.refresh({ projectID })
+await openplan.worktree.remove({ projectID, directory: worktree.directory, force: false })
 ```
 
 刷新会使用所有可用策略在已知检出根目录中发现 worktree。你可以通过[插件的 worktree 转换](/build/plugins/server#worktrees)注册自定义策略。
@@ -51,7 +51,7 @@ await opencode.worktree.remove({ projectID, directory: worktree.directory, force
 ## 流式事件
 
 ```ts
-for await (const event of opencode.events.subscribe()) {
+for await (const event of openplan.events.subscribe()) {
   console.log(event.type)
 }
 ```
@@ -60,11 +60,11 @@ for await (const event of opencode.events.subscribe()) {
 
 ## 自定义
 
-通过注册插件来自定义你的 OpenCode 实例。将插件传给 `OpenCode.create()`，即可在嵌入式宿主启动时自定义 agent、模型、工具及其他行为：
+通过注册插件来自定义你的 OpenPlan 实例。将插件传给 `OpenPlan.create()`，即可在嵌入式宿主启动时自定义 agent、模型、工具及其他行为：
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@openplan/plugin"
+import { OpenPlan } from "@openplan/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",
@@ -77,9 +77,9 @@ const plugin = Plugin.define({
   },
 })
 
-await using opencode = await OpenCode.create({ plugins: [plugin] })
+await using openplan = await OpenPlan.create({ plugins: [plugin] })
 ```
 
-调用 `await opencode.plugin(plugin)` 可以在启动后注册另一个插件。
+调用 `await openplan.plugin(plugin)` 可以在启动后注册另一个插件。
 
 插件钩子、转换、工具以及完整的插件上下文，请参阅[插件的完整文档](/build/plugins/server)。

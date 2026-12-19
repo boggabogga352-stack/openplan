@@ -1,5 +1,5 @@
 //! Plugin dormancy lifecycle, periodic active-window sleep sweeps, page-scoped Settings wakes,
-//! and quiescent poll gating for OpenCode (Rune), decoupled behind
+//! and quiescent poll gating for OpenPlan (Rune), decoupled behind
 //! [`dormant::host::PluginDormancyHost`].
 //!
 //! - [`dormant::host`]: object-safe [`dormant::host::PluginDormancyHost`] boundary and pure-data

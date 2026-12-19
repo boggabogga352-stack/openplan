@@ -128,7 +128,7 @@ impl BrowserHost {
         let profile = profile::for_spawn(self.profile_dir.as_deref());
         let tabs = opened.load(Ordering::Relaxed);
         std::thread::Builder::new()
-            .name("opencode-browser-hold".into())
+            .name("openplan-browser-hold".into())
             .spawn(move || {
                 std::thread::sleep(hold);
                 if prepared.load(Ordering::Relaxed) == call && opened.load(Ordering::Relaxed) == tabs {
@@ -259,7 +259,7 @@ impl BrowserHost {
             cpu_slots: self.cpu_slots.clone(),
         };
         let prefetch = self.prefetch.clone();
-        let spawned = std::thread::Builder::new().name("opencode-browser-connect".into()).spawn(move || {
+        let spawned = std::thread::Builder::new().name("openplan-browser-connect".into()).spawn(move || {
             if !link.current() {
                 return;
             }

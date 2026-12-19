@@ -1,6 +1,6 @@
-//! Desktop host adapter for `opencode-feature-settings` (`features/settings`).
+//! Desktop host adapter for `openplan-feature-settings` (`features/settings`).
 
-pub use opencode_feature_settings::*;
+pub use openplan_feature_settings::*;
 
 mod feature;
 pub(crate) mod split;
@@ -17,13 +17,13 @@ pub(crate) use split::{
 
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use opencode_kit::integration::{Integration, McpServer};
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_servers::ServerConn;
-use opencode_servers::plugin_server::{PluginStage, PluginStatus};
-use opencode_kit::wire_error::WireError;
-use opencode_pickers::Model;
+use openplan_kit::integration::{Integration, McpServer};
+use openplan_kit::model::Project;
+use openplan_kit::servers::ServerKey;
+use openplan_servers::ServerConn;
+use openplan_servers::plugin_server::{PluginStage, PluginStatus};
+use openplan_kit::wire_error::WireError;
+use openplan_pickers::Model;
 use rune::{El, Tx};
 use session_view::palette::Pal;
 
@@ -32,13 +32,13 @@ use crate::pickers::PickerHost as _;
 
 /// Configures the extracted settings crate with desktop's build metadata.
 pub fn init() {
-    opencode_feature_settings::configure(SettingsConfig {
+    openplan_feature_settings::configure(SettingsConfig {
         build_channel: crate::updater::build_channel(),
         build_version: crate::updater::build_version(),
     });
 }
 
-fn plugin_state_name(state: opencode_plugin_spec::ServerState) -> &'static str {
+fn plugin_state_name(state: openplan_plugin_spec::ServerState) -> &'static str {
     ["stopped", "starting", "auth", "ready", "failed", "incompatible"]
         .get(state as usize)
         .copied()
@@ -53,7 +53,7 @@ fn make_server_entry(
     source: Option<Option<PluginStage>>,
 ) -> ServerEntry {
     let health = crate::servers::health::get(&key);
-    let availability = opencode_servers::settings::availability(opencode_servers::settings::Input {
+    let availability = openplan_servers::settings::availability(openplan_servers::settings::Input {
         connection: connection.as_ref(),
         source,
         health: health.as_ref(),
@@ -78,10 +78,10 @@ pub(super) fn about_other_contributors(s: &App) -> u32 {
     if !crate::headless() {
         ABOUT_ASKED.call_once(|| {
             let waker = (*s.waker).clone();
-            opencode_kit::async_task::spawn_async("about-contributors", async move {
+            openplan_kit::async_task::spawn_async("about-contributors", async move {
                 let agent = net_trust::build_agent(net_trust::agent_config().build());
                 let req = agent
-                    .get("https://api.github.com/repos/anomalyco/opencode/contributors?anon=1&per_page=1")
+                    .get("https://api.github.com/repos/anomalyco/openplan/contributors?anon=1&per_page=1")
                     .header("Accept", "application/vnd.github+json")
                     .header("X-GitHub-Api-Version", "2022-11-28");
                 #[cfg(target_arch = "wasm32")]
@@ -131,8 +131,8 @@ pub(super) fn trace_about_wordmark(now: f64, letters: &str) {
     });
 }
 
-pub(crate) static SETTINGS_SCREEN: opencode_kernel::Slot<SettingsScreen> = opencode_kernel::Slot::new();
-pub(crate) static SETTINGS_PAGES: opencode_kernel::Slot<pages::State> = opencode_kernel::Slot::new();
+pub(crate) static SETTINGS_SCREEN: openplan_kernel::Slot<SettingsScreen> = openplan_kernel::Slot::new();
+pub(crate) static SETTINGS_PAGES: openplan_kernel::Slot<pages::State> = openplan_kernel::Slot::new();
 
 impl SettingsHost for App {
     crate::kernel::impl_app_field_methods!(settings => get: settings, mut: settings_mut -> Settings);
@@ -277,12 +277,12 @@ impl SettingsHost for App {
             if !self.persists() {
                 crate::status_toast::say(
                     self,
-                    opencode_i18n::t!("rune.renderer.restartUnavailable.title"),
-                    opencode_i18n::t!("rune.renderer.restartUnavailable.description"),
+                    openplan_i18n::t!("rune.renderer.restartUnavailable.title"),
+                    openplan_i18n::t!("rune.renderer.restartUnavailable.description"),
                 );
                 return;
             }
-            crate::storage::flush(opencode_storage::FlushReason::Close, true);
+            crate::storage::flush(openplan_storage::FlushReason::Close, true);
             crate::appearance::sync_renderer_boot_marker_on_save(self.settings.renderer, self.persists());
             crate::background_notice::relaunch(tx);
         }
@@ -345,7 +345,7 @@ impl SettingsHost for App {
             .into_iter()
             .map(|(id, in_about_group)| {
                 let title = crate::plugin_host::settings_page_title(self, &id).unwrap_or_else(|| id.clone());
-                let icon = crate::plugin_host::settings_page_icon(self, &id).unwrap_or_else(|| (&rune_theme_opencode::icons::EXTENSIONS).into());
+                let icon = crate::plugin_host::settings_page_icon(self, &id).unwrap_or_else(|| (&rune_theme_openplan::icons::EXTENSIONS).into());
                 let in_server_group = !in_about_group && id == pairing;
                 PluginPageMeta { id, title, icon, in_about_group, in_server_group }
             })
@@ -425,7 +425,7 @@ impl SettingsHost for App {
         crate::view::location_card::reveal_target(self, dir).and_then(|t| crate::view::location_card::reveal(&t))
     }
 
-    /// Settings > Worktrees lists the worktrees OpenCode made, not every checkout Git knows
+    /// Settings > Worktrees lists the worktrees OpenPlan made, not every checkout Git knows
     /// (`managedWorkspaceDirectories`, `app/src/workspaces/paths.ts:26-31`).
     fn project_worktrees(&self, project_id: &str, _directory: &str) -> Vec<String> {
         App::managed_worktrees(self, project_id)
@@ -480,12 +480,12 @@ impl SettingsHost for App {
                 0,
                 ServerEntry {
                     key: ServerKey::sidecar(),
-                    name: opencode_i18n::t!("server.thisComputer").to_owned(),
+                    name: openplan_i18n::t!("server.thisComputer").to_owned(),
                     kind: ServerKind::Own { address: String::new() },
                     connection: None,
                     health: None,
-                    availability: opencode_servers::settings::Availability::Unreachable {
-                        reason: opencode_servers::settings::Reason::Stopped,
+                    availability: openplan_servers::settings::Availability::Unreachable {
+                        reason: openplan_servers::settings::Reason::Stopped,
                         connection: None,
                     },
                 },
@@ -493,7 +493,7 @@ impl SettingsHost for App {
         }
         for c in contributed.iter().filter(|c| !c.by_address() && !c.rec.listed) {
             let key = ServerKey::new(&c.key);
-            let stage = (c.rec.state != opencode_plugin_spec::ServerState::Ready).then(|| crate::plugin_host::servers_stage(c.rec.state));
+            let stage = (c.rec.state != openplan_plugin_spec::ServerState::Ready).then(|| crate::plugin_host::servers_stage(c.rec.state));
             let info = PluginServerInfo {
                 key: c.key.clone(),
                 name: c.rec.name.clone(),

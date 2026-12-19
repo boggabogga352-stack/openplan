@@ -3,7 +3,7 @@ title: "Go"
 description: "개인부터 팀까지, 세 가지 요금제로 오픈 코딩 모델을 안정적으로 이용하세요."
 ---
 
-OpenCode Go를 구독하면 인기 오픈 코딩 모델을 안정적으로 이용할 수 있습니다. 월간 요금제는 세 가지입니다.
+OpenPlan Go를 구독하면 인기 오픈 코딩 모델을 안정적으로 이용할 수 있습니다. 월간 요금제는 세 가지입니다.
 
 | 요금제       | 가격              | 요금제에 포함된 사용량                                                |
 | ------------ | ----------------- | --------------------------------------------------------------------- |
@@ -14,14 +14,14 @@ OpenCode Go를 구독하면 인기 오픈 코딩 모델을 안정적으로 이�
 Go와 Go Plus는 3개월, 6개월, 12개월 약정으로도 이용할 수 있으며, 월 요금이 최대 10% 저렴합니다. 자세한 내용은
 [결제 주기](#billing-cycles)를 참고하세요.
 
-Go는 OpenCode의 다른 제공자와 같은 방식으로 동작합니다. OpenCode를 사용하기 위해 Go를 **꼭 구독할 필요는 없습니다**.
+Go는 OpenPlan의 다른 제공자와 같은 방식으로 동작합니다. OpenPlan를 사용하기 위해 Go를 **꼭 구독할 필요는 없습니다**.
 
 이 서비스는 주로 해외 사용자를 위해 설계되었으며 전 세계에서 안정적으로 이용할 수 있습니다.
 
 ## 작동 방식
 
-1. [OpenCode Console](https://opencode.ai/console)에 로그인해 Go, Go Plus, Go Teams 중 하나를 구독하고 결제 정보를 등록하세요.
-2. TUI에서 `/connect`를 실행하고 **OpenCode**를 선택한 다음 OpenCode 계정으로 로그인하세요.
+1. [OpenPlan Console](https://openplan.ai/console)에 로그인해 Go, Go Plus, Go Teams 중 하나를 구독하고 결제 정보를 등록하세요.
+2. TUI에서 `/connect`를 실행하고 **OpenPlan**를 선택한 다음 OpenPlan 계정으로 로그인하세요.
 
    ```text
    /connect
@@ -41,7 +41,7 @@ Go는 OpenCode의 다른 제공자와 같은 방식으로 동작합니다. OpenC
   제공됩니다. 서비스 계정에는 Go Teams가 적용되지 않습니다.
 </Callout>
 
-[현재 모델 목록](https://opencode.ai/console/go#models)을 확인하세요. 새 모델을 테스트하고 추가하는 과정에서 목록이 바뀔 수 있습니다.
+[현재 모델 목록](https://openplan.ai/console/go#models)을 확인하세요. 새 모델을 테스트하고 추가하는 과정에서 목록이 바뀔 수 있습니다.
 
 ### 제한된 모델 활성화
 
@@ -92,36 +92,36 @@ Go Teams는 월간 결제만 지원합니다. Go와 Go Plus는 3개월, 6개월,
 
 ## 어디에서 사용할 수 있나요?
 
-OpenCode Go는 [OpenCode](https://opencode.ai)는 물론, 비슷한 유형의 요청을 보내는 다른 코딩 에이전트에서도
+OpenPlan Go는 [OpenPlan](https://openplan.ai)는 물론, 비슷한 유형의 요청을 보내는 다른 코딩 에이전트에서도
 사용할 수 있도록 설계되었습니다. 다른 사용자의 이용에 지장을 주는 남용을 탐지하기 위해 트래픽을 모니터링합니다.
 
 클라이언트는 다음을 따라야 합니다.
 
 1. 코딩 에이전트의 일반적인 요청을 보내세요.
 2. 일반적인 SDK나 HTTP 라이브러리 이름 대신 `my-coding-agent/1.0`처럼 클라이언트를 식별할 수 있는 고유한 User-Agent 값을 보내세요.
-3. 라우팅과 프롬프트 캐싱을 최적화할 수 있도록 대화마다 고정된 세션 ID를 `x-opencode-session`에 담아 보내세요.
+3. 라우팅과 프롬프트 캐싱을 최적화할 수 있도록 대화마다 고정된 세션 ID를 `x-openplan-session`에 담아 보내세요.
 
-[결정](#decision-models) 및 [임베딩](#embedding-models) 요청에는 `x-opencode-session`이 필요 없으므로 RAG 라이브러리,
+[결정](#decision-models) 및 [임베딩](#embedding-models) 요청에는 `x-openplan-session`이 필요 없으므로 RAG 라이브러리,
 메모리 제공자, 스크립트 같은 어떤 클라이언트든 Go 키로 호출할 수 있습니다.
 
 Claude Code, Codex, Hermes, OpenClaw, Pi, Raycast에서 Go를 설정하려면 [Harnesses](/console/harnesses)를 참고하세요.
 
 ### 검증된 클라이언트
 
-OpenCode 외에 다음 클라이언트가 OpenCode Go와 정상적으로 동작하는 것으로 검증되었습니다. 다만 앞으로도 계속
+OpenPlan 외에 다음 클라이언트가 OpenPlan Go와 정상적으로 동작하는 것으로 검증되었습니다. 다만 앞으로도 계속
 동작한다고 보장하지는 않습니다.
 
 | 클라이언트        | 세션 지원                                                                                                                                                                                                                                                              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Hermes**        | **v0.21.6 이상**으로 업데이트하세요. 이 버전은 OpenCode 주 요청과 보조 요청에 헤더를 보냅니다([PR #101864](https://github.com/NousResearch/hermes-agent/pull/101864)).                                                                                                 |
+| **Hermes**        | **v0.21.6 이상**으로 업데이트하세요. 이 버전은 OpenPlan 주 요청과 보조 요청에 헤더를 보냅니다([PR #101864](https://github.com/NousResearch/hermes-agent/pull/101864)).                                                                                                 |
 | **Claude Code**   | Go는 자체 세션 헤더를 인식합니다. 별도의 사용자 헤더 래퍼가 필요 없습니다.                                                                                                                                                                                             |
 | **Codex**         | Go는 자체 세션 헤더를 인식합니다. 일부 버전과 프록시 설정에서는 여전히 누락되므로, 요청을 전달할 때 세션 헤더를 보존하세요.                                                                                                                                            |
-| **ZCode**         | Go는 자체 세션 헤더를 인식합니다. [`x-opencode-session` 요청](https://github.com/zai-org/feedback/issues/492)은 아직 열려 있지만, 이제 그 특정 헤더를 보낼 필요는 없습니다.                                                                                            |
-| **Pi**            | 최신 빌드는 OpenCode용 세션 정보를 보냅니다. 오래된 설치를 업데이트하세요.                                                                                                                                                                                             |
+| **ZCode**         | Go는 자체 세션 헤더를 인식합니다. [`x-openplan-session` 요청](https://github.com/zai-org/feedback/issues/492)은 아직 열려 있지만, 이제 그 특정 헤더를 보낼 필요는 없습니다.                                                                                            |
+| **Pi**            | 최신 빌드는 OpenPlan용 세션 정보를 보냅니다. 오래된 설치를 업데이트하세요.                                                                                                                                                                                             |
 | **jcode**         | **v0.81.6 이상**으로 업데이트하세요. [세션 헤더 수정](https://github.com/1jehuang/jcode/issues/1167)이 포함되어 있습니다.                                                                                                                                              |
-| **OpenClaw**      | 최신 빌드는 Go 요청에 `x-opencode-session`을 보냅니다. 브라우저 로그인은 **2026.11.7 이상**이 필요합니다.                                                                                                                                                              |
-| **Kilo Code CLI** | [PR #13752](https://github.com/Kilo-Org/kilocode/pull/13752)가 포함된 빌드에서 OpenCode 세션 헤더가 복원됩니다. 이 수정은 CLI에만 적용되며 VS Code 확장 프로그램에는 적용되지 않습니다. [이슈 #13723](https://github.com/Kilo-Org/kilocode/issues/13723)을 참고하세요. |
-| **MiMo Code**     | **v0.1.16 이상**으로 업데이트하세요. 이 버전부터 Go 요청에 `x-opencode-session` 헤더를 보냅니다([PR #2655](https://github.com/XiaomiMiMo/MiMo-Code/pull/2655)).                                                                                                        |
+| **OpenClaw**      | 최신 빌드는 Go 요청에 `x-openplan-session`을 보냅니다. 브라우저 로그인은 **2026.11.7 이상**이 필요합니다.                                                                                                                                                              |
+| **Kilo Code CLI** | [PR #13752](https://github.com/Kilo-Org/kilocode/pull/13752)가 포함된 빌드에서 OpenPlan 세션 헤더가 복원됩니다. 이 수정은 CLI에만 적용되며 VS Code 확장 프로그램에는 적용되지 않습니다. [이슈 #13723](https://github.com/Kilo-Org/kilocode/issues/13723)을 참고하세요. |
+| **MiMo Code**     | **v0.1.16 이상**으로 업데이트하세요. 이 버전부터 Go 요청에 `x-openplan-session` 헤더를 보냅니다([PR #2655](https://github.com/XiaomiMiMo/MiMo-Code/pull/2655)).                                                                                                        |
 
 ### 알려진 문제가 있는 클라이언트
 
@@ -146,12 +146,12 @@ Go의 모든 유료 모델에 하나의 사용 한도가 적용됩니다. Go Tea
 모델을 바꿔도 같은 한도에서 차감됩니다. 한도에 도달하면 무료 모델을 사용하거나
 [Extra Usage](#usage-beyond-limits)를 켜서 한도를 다시 사용할 수 있을 때까지 Console 크레딧으로 결제할 수 있습니다.
 
-각 모델의 [월 한도](https://opencode.ai/console/go#limits)는 한 달 동안 해당 모델만 쓸 경우 요금제에 포함된
+각 모델의 [월 한도](https://openplan.ai/console/go#limits)는 한 달 동안 해당 모델만 쓸 경우 요금제에 포함된
 사용량을 보여 줍니다. 예를 들어 한도가 $15인 모델에서 $1.50을 사용하면 월 사용 한도의 10%가 차감됩니다.
 한도가 $60인 모델에서 $6을 사용한 경우도 마찬가지입니다. Go 응답의
-[`opencode.allowance`](/console/api/inference#cost)에서 각 요청으로 차감된 금액을 확인할 수 있습니다.
+[`openplan.allowance`](/console/api/inference#cost)에서 각 요청으로 차감된 금액을 확인할 수 있습니다.
 
-[토큰 가격](https://opencode.ai/console/go#pricing)은 1M 토큰당이며 Go, Go Plus, Go Teams가 모두 같습니다.
+[토큰 가격](https://openplan.ai/console/go#pricing)은 1M 토큰당이며 Go, Go Plus, Go Teams가 모두 같습니다.
 
 [결정](#decision-models) 및 [임베딩](#embedding-models) 모델에는 Go 할인이 적용되지 않아 정가로 제공됩니다. 월 한도는
 Go에서 $10, Go Plus에서 $40으로 각 요금제의 결제 금액과 같습니다. Go Teams의 월 한도는 다른 모델과 마찬가지로
@@ -164,9 +164,9 @@ Go보다 $5 높은 $15입니다.
 ### 예상 요청 수
 
 Console의 Go 페이지는 일반적인 Go 사용 패턴을 기준으로 각 모델의 [5시간당 요청 수를
-추정](https://opencode.ai/console/go#limits)합니다. 실제 사용량은 다를 수 있습니다.
+추정](https://openplan.ai/console/go#limits)합니다. 실제 사용량은 다를 수 있습니다.
 
-현재 사용량은 [Console](https://opencode.ai/console)이나 [사용량 엔드포인트](#usage)에서 확인할 수 있습니다.
+현재 사용량은 [Console](https://openplan.ai/console)이나 [사용량 엔드포인트](#usage)에서 확인할 수 있습니다.
 
 <Callout type="tip">사용 한도에 도달해도 무료 모델은 계속 사용할 수 있습니다.</Callout>
 
@@ -196,18 +196,18 @@ Go에서는 포함되는 월 사용량이 모델마다 다릅니다.
 
 ## 엔드포인트
 
-`https://opencode.ai/inference/go`의 API로 Go 모델에 접근할 수도 있습니다. 각 모델의 [ID, 경로, AI SDK
-패키지](https://opencode.ai/console/go#api)를 확인하세요. 목록에는 각 모델이 기본으로 사용하는 API가 표시되지만,
+`https://openplan.ai/inference/go`의 API로 Go 모델에 접근할 수도 있습니다. 각 모델의 [ID, 경로, AI SDK
+패키지](https://openplan.ai/console/go#api)를 확인하세요. 목록에는 각 모델이 기본으로 사용하는 API가 표시되지만,
 Console이 요청을 변환하므로 모든 텍스트 모델을 다른 API로도 호출할 수 있습니다. 전체 목록은 [기본 URL](/console/harnesses#base-urls)을
 참고하세요.
 
-이 AI SDK 패키지는 Go를 직접 호출하는 애플리케이션을 위한 것입니다. OpenCode에서 Go를 사용하려면 `/connect`로
-연결하고 `opencode-go/<model-id>` 형식으로 [모델](/models)을 설정하세요.
+이 AI SDK 패키지는 Go를 직접 호출하는 애플리케이션을 위한 것입니다. OpenPlan에서 Go를 사용하려면 `/connect`로
+연결하고 `openplan-go/<model-id>` 형식으로 [모델](/models)을 설정하세요.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "model": "opencode-go/kimi-k3",
+  "$schema": "https://openplan.ai/config.json",
+  "model": "openplan-go/kimi-k3",
 }
 ```
 
@@ -216,7 +216,7 @@ Console이 요청을 변환하므로 모든 텍스트 모델을 다른 API로도
 모델 엔드포인트에서 사용 가능한 모델의 전체 목록과 메타데이터를 가져오세요.
 
 ```bash
-curl https://opencode.ai/inference/go/v1/models
+curl https://openplan.ai/inference/go/v1/models
 ```
 
 Go의 월 사용 한도를 포함해 응답의 모든 필드는 [모델 목록 API](/console/api/models)를 참고하세요.
@@ -225,11 +225,11 @@ Go의 월 사용 한도를 포함해 응답의 모든 필드는 [모델 목록 A
 
 결정 모델은 텍스트를 생성하는 대신 `state`에 관해 정해진 유형의 질문에 답합니다. [Console
 모델](/console/models#jev)과 같은 System One 요청을 Go 키로
-`https://opencode.ai/inference/go/systemone/v1/systemone`에 보내세요.
+`https://openplan.ai/inference/go/systemone/v1/systemone`에 보내세요.
 
 ```bash
-curl https://opencode.ai/inference/go/systemone/v1/systemone \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/go/systemone/v1/systemone \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "jev-1.14",
@@ -251,18 +251,18 @@ curl https://opencode.ai/inference/go/systemone/v1/systemone \
 | GPT 6 Luna Decision (> 272K 토큰) | gpt-6-luna-decision | $0.20  | 무료 | $0.02     | $0.25     |
 
 - 가격은 1M 토큰당입니다.
-- OpenAI의 Decisions 형식 요청은 `https://opencode.ai/inference/go/openai/v1/decisions`에서 동작합니다.
+- OpenAI의 Decisions 형식 요청은 `https://openplan.ai/inference/go/openai/v1/decisions`에서 동작합니다.
 - 질문 유형은 [Jev](/console/models#jev)를, `state`의 이미지, 오디오, 비디오, PDF는
   [GPT 6 Luna Decision 및 Gemini Decision 1](/console/models#gpt-6-luna-decision-and-gemini-decision-1)을 참고하세요.
 
 ### 임베딩 모델
 
 임베딩 모델은 텍스트를 벡터로 바꿉니다. Go 키로 OpenAI의 Embeddings API인
-`https://opencode.ai/inference/go/openai/v1/embeddings`에서 호출하세요.
+`https://openplan.ai/inference/go/openai/v1/embeddings`에서 호출하세요.
 
 ```bash
-curl https://opencode.ai/inference/go/openai/v1/embeddings \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/go/openai/v1/embeddings \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "text-embedding-3-small",
@@ -284,7 +284,7 @@ curl https://opencode.ai/inference/go/openai/v1/embeddings \
 [사용 한도](#usage-limits)를 얼마나 사용했는지 확인하세요. 예를 들어 자체 클라이언트에 표시할 수 있습니다.
 
 ```bash
-curl https://opencode.ai/inference/go/v1/usage \
+curl https://openplan.ai/inference/go/v1/usage \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -314,12 +314,12 @@ Teams에서는 각 멤버의 개인 API 키를 사용할 수 있습니다.
 HTTP `403`을 반환합니다. 예를 들어 워크스페이스에 활성 Go 구독이 없으면 이 오류가 발생합니다.
 
 ```json
-{ "type": "error", "error": { "type": "EntitlementError", "message": "OpenCode Go subscription required." } }
+{ "type": "error", "error": { "type": "EntitlementError", "message": "OpenPlan Go subscription required." } }
 ```
 
 ## 개인정보
 
-각 모델이 [내 데이터로 학습하는지](https://opencode.ai/console/go#privacy) 확인하세요.
+각 모델이 [내 데이터로 학습하는지](https://openplan.ai/console/go#privacy) 확인하세요.
 
 | 모델                       | 데이터 보존 |
 | -------------------------- | ----------- |
@@ -368,7 +368,7 @@ HTTP `403`을 반환합니다. 예를 들어 워크스페이스에 활성 Go 구
 
 하지만 응답이 빠르면서도 안정적인 서비스를 찾기는 쉽지 않습니다. 제공자마다 품질과 가용성이 다르기 때문입니다.
 
-<Callout type="tip">OpenCode와 잘 동작하는 엄선된 모델과 제공자를 테스트했습니다.</Callout>
+<Callout type="tip">OpenPlan와 잘 동작하는 엄선된 모델과 제공자를 테스트했습니다.</Callout>
 
 이 문제를 해결하기 위해 다음과 같이 진행했습니다.
 
@@ -381,9 +381,9 @@ Go Teams를 선택하세요.
 
 ## 목표
 
-OpenCode Go는 다음을 위해 만들었습니다.
+OpenPlan Go는 다음을 위해 만들었습니다.
 
 1. 저렴한 구독으로 더 많은 사람이 AI 코딩을 **이용**할 수 있게 합니다.
 2. 최고의 오픈 코딩 모델을 **안정적으로** 이용할 수 있게 합니다.
 3. 코딩 에이전트 사용을 위해 **테스트와 벤치마크**를 거친 모델을 엄선합니다.
-4. OpenCode에서 다른 제공자도 함께 쓸 수 있게 해 **특정 제공자에 종속되지 않도록 합니다**.
+4. OpenPlan에서 다른 제공자도 함께 쓸 수 있게 해 **특정 제공자에 종속되지 않도록 합니다**.

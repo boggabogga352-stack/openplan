@@ -4,11 +4,11 @@ description: "Console 게이트웨이에서 Console 키로 워크스페이스에
 ---
 
 워크스페이스에 연결된 각 [제공자](/console/providers)는 Console 게이트웨이에 고유한 URL이 있습니다.
-OpenCode는 `/connect` 후 해당 URL을 자동으로 사용합니다. 자체 도구에서도 이 URL로 같은 제공자를 호출할 수 있습니다.
+OpenPlan는 `/connect` 후 해당 URL을 자동으로 사용합니다. 자체 도구에서도 이 URL로 같은 제공자를 호출할 수 있습니다.
 Console이 요청을 전달하기 전에 제공자 자격 증명을 추가하므로 이 비밀 정보는 워크스페이스 밖에 공개되지 않습니다.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -22,7 +22,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 **Providers**의 제공자 페이지에서 **Console API URL**을 복사하세요.
 
 ```text
-https://opencode.ai/inference/custom/<connection_id>
+https://openplan.ai/inference/custom/<connection_id>
 ```
 
 ## 인증
@@ -56,7 +56,7 @@ Console API URL 뒤에 제공자의 API 경로를 붙이세요. Console은 요�
 ### Chat Completions
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -68,7 +68,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 ### Responses API
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../responses" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -82,7 +82,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
 `max_tokens`는 필수입니다.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../messages" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -98,7 +98,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
 바꾸세요.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{

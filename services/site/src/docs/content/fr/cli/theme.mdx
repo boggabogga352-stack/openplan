@@ -1,19 +1,19 @@
 ---
 title: Thème du CLI
-description: Choisissez un thème intégré pour l’interface terminal d’OpenCode, utilisez les couleurs de votre propre terminal ou ajoutez votre thème.
+description: Choisissez un thème intégré pour l’interface terminal d’OpenPlan, utilisez les couleurs de votre propre terminal ou ajoutez votre thème.
 ---
 
-OpenCode est fourni avec de nombreux thèmes intégrés pour les modes clair et sombre. Choisissez-en un dans les réglages, ou composez vos propres couleurs.
+OpenPlan est fourni avec de nombreux thèmes intégrés pour les modes clair et sombre. Choisissez-en un dans les réglages, ou composez vos propres couleurs.
 
 ## Choisir un thème
 
-Appuyez sur `Ctrl+P`, sélectionnez **Open settings**, puis ouvrez **Theme**. Le thème par défaut est `opencode`. Le précédent par défaut reste disponible sous `opencode-classic`.
+Appuyez sur `Ctrl+P`, sélectionnez **Open settings**, puis ouvrez **Theme**. Le thème par défaut est `openplan`. Le précédent par défaut reste disponible sous `openplan-classic`.
 
 Vous pouvez aussi définir le thème et le mode dans vos [réglages CLI](/cli/config) globaux :
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
-  "$schema": "https://opencode.ai/v2/cli.json",
+  "$schema": "https://openplan.ai/v2/cli.json",
   "theme": {
     "name": "tokyonight",
     "mode": "dark"
@@ -25,7 +25,7 @@ Lancez `/themes` pour changer de thème sans ouvrir les réglages.
 
 ## Couleurs du système
 
-Lorsqu’OpenCode peut lire la palette de votre terminal, le sélecteur de thèmes inclut le thème `system`. Il dérive les couleurs du premier plan, de l’arrière-plan et de la palette ANSI de votre terminal.
+Lorsqu’OpenPlan peut lire la palette de votre terminal, le sélecteur de thèmes inclut le thème `system`. Il dérive les couleurs du premier plan, de l’arrière-plan et de la palette ANSI de votre terminal.
 
 Le nom de thème `system` sélectionne les couleurs dérivées du terminal. Le mode `system` suit l’apparence claire ou sombre du terminal.
 
@@ -39,28 +39,28 @@ Utilisez `system` pour suivre l’apparence de votre terminal, ou verrouillez le
 | `dark` | Utilise toujours les couleurs sombres du thème. |
 | `light` | Utilise toujours les couleurs claires du thème. |
 
-Cela correspond au champ `mode` dans `theme` de votre configuration CLI. Si un thème personnalisé ne fournit qu’un mode, OpenCode utilise ce mode lorsque l’autre est demandé.
+Cela correspond au champ `mode` dans `theme` de votre configuration CLI. Si un thème personnalisé ne fournit qu’un mode, OpenPlan utilise ce mode lorsque l’autre est demandé.
 
 ## Ajouter un thème
 
 Pour ajouter un thème téléchargé ou reçu de quelqu’un, copiez son fichier JSON dans le répertoire global des thèmes :
 
 ```bash
-cp theme.json ~/.config/opencode/themes/
+cp theme.json ~/.config/openplan/themes/
 ```
 
-Vous pouvez aussi placer le thème dans le répertoire `.opencode/themes` d’un projet pour ne le rendre disponible que dans ce projet.
+Vous pouvez aussi placer le thème dans le répertoire `.openplan/themes` d’un projet pour ne le rendre disponible que dans ce projet.
 
-Le nom du fichier devient le nom du thème. Par exemple, `my-theme.json` apparaît comme `my-theme`. Redémarrez OpenCode après avoir ajouté le fichier, puis lancez `/themes` pour le sélectionner.
+Le nom du fichier devient le nom du thème. Par exemple, `my-theme.json` apparaît comme `my-theme`. Redémarrez OpenPlan après avoir ajouté le fichier, puis lancez `/themes` pour le sélectionner.
 
-OpenCode ne lit que les fichiers `.json`. Un thème plus proche du répertoire courant remplace un thème global ou parent du même nom.
+OpenPlan ne lit que les fichiers `.json`. Un thème plus proche du répertoire courant remplace un thème global ou parent du même nom.
 
 ## Utiliser les thèmes dans les plugins
 
 Les [plugins TUI](/build/plugins/cli) accèdent aux couleurs résolues via `context.theme` et au mode actif via `context.themeMode`. Utilisez les tokens sémantiques pour que votre plugin suive le thème sélectionné :
 
 ```tsx title="Inside a TUI plugin component"
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -72,7 +72,7 @@ L’API publique des plugins TUI n’enregistre pas de thèmes. Ajoutez des déf
 
 ## Créer un thème
 
-Utilisez notre [outil de thème](https://opencode.ai/theme/) pour créer ou modifier des thèmes. Cet outil facilite la compréhension de la structure, sa modification et la définition de couleurs personnalisées. L’explication ci-dessous est donnée à titre de référence.
+Utilisez notre [outil de thème](https://openplan.ai/theme/) pour créer ou modifier des thèmes. Cet outil facilite la compréhension de la structure, sa modification et la définition de couleurs personnalisées. L’explication ci-dessous est donnée à titre de référence.
 
 Un thème sépare les tokens sémantiques partagés des palettes propres à chaque mode :
 
@@ -81,7 +81,7 @@ Un thème sépare les tokens sémantiques partagés des palettes propres à chaq
 | `base` | L’arborescence de tokens complète partagée par tous les modes. |
 | `light`, `dark` | Une palette de teintes complète et des remplacements de tokens facultatifs pour ce mode. |
 
-Chaque thème fournit une `base` complète et définit au moins l’un de `light` ou `dark`. Les modes héritent de la `base` du fichier ; ils n’héritent ni du thème intégré d’OpenCode ni les uns des autres.
+Chaque thème fournit une `base` complète et définit au moins l’un de `light` ou `dark`. Les modes héritent de la `base` du fichier ; ils n’héritent ni du thème intégré d’OpenPlan ni les uns des autres.
 
 Les exemples ci-dessous ne montrent que les sections utiles à chaque concept. Utilisez l’éditeur de thème pour générer un fichier complet avant de le personnaliser.
 
@@ -91,7 +91,7 @@ Placez dans `base` les couleurs utilisées par les deux modes, puis remplacez-le
 
 ```json title="theme.json (excerpt)"
 {
-  "$schema": "https://opencode.ai/theme.json",
+  "$schema": "https://openplan.ai/theme.json",
   "base": {
     "text": {
       "base": "$hue.neutral.200",

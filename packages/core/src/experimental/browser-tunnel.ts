@@ -1,14 +1,14 @@
 export * as BrowserTunnelGateway from "./browser-tunnel.js"
 
 import { randomBytes } from "node:crypto"
-import { EgressPolicy, StreamWire } from "@opencode/plugin-browser/experimental/stream"
-import { BrowserTunnelHost } from "@opencode/plugin-browser/experimental/tunnel-host"
+import { EgressPolicy, StreamWire } from "@openplan/plugin-browser/experimental/stream"
+import { BrowserTunnelHost } from "@openplan/plugin-browser/experimental/tunnel-host"
 
 export type BinarySocket = BrowserTunnelHost.BinarySocket
 export const MAX_WS_FRAME_BYTES = StreamWire.MAX_WS_FRAME_BYTES
-import type { Location } from "@opencode/schema/location"
-import type { Session } from "@opencode/schema/session"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
+import type { Location } from "@openplan/schema/location"
+import type { Session } from "@openplan/schema/session"
+import { makeGlobalNode } from "@openplan/util/effect/app-node"
 import { Clock, Context, Duration, Effect, Layer } from "effect"
 
 const DEFAULT_TTL = Duration.seconds(30)
@@ -40,7 +40,7 @@ export interface Interface {
   readonly hostForLocation: (enabled: Effect.Effect<boolean>) => BrowserTunnelHost.Interface
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/BrowserTunnelGateway") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/BrowserTunnelGateway") {}
 
 function attachmentKey(sessionID: Session.ID, connectionID: string, generation: number) {
   return `${sessionID}\0${connectionID}\0${generation}`

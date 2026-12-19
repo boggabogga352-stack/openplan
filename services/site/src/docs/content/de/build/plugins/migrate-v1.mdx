@@ -19,7 +19,7 @@ Benenne `plugin` in `plugins` um. Ersetze ein Tupel aus Paket und Optionen durch
 // V1
 {
   "plugin": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     ["./plugin/local.ts", { "enabled": true }]
   ]
 }
@@ -27,7 +27,7 @@ Benenne `plugin` in `plugins` um. Ersetze ein Tupel aus Paket und Optionen durch
 // V2
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugin/local",
       "options": { "enabled": true }
@@ -36,7 +36,7 @@ Benenne `plugin` in `plugins` um. Ersetze ein Tupel aus Paket und Optionen durch
 }
 ```
 
-V2 entdeckt lokale Plugins sowohl aus `.opencode/plugin/` als auch aus `.opencode/plugins/`; nutze `.opencode/plugins/` für V2-Dateien.
+V2 entdeckt lokale Plugins sowohl aus `.openplan/plugin/` als auch aus `.openplan/plugins/`; nutze `.openplan/plugins/` für V2-Dateien.
 Konfigurierte lokale Pfade müssen Verzeichnisse benennen. Verschiebe die portierte Implementierung für das obige Beispiel nach
 `./plugin/local/index.ts`; eine konfigurierte Datei `./plugin/local.ts` wird mit einer Warnung im Log übersprungen.
 Behalte unterstützende Module beim Verschieben neben dem Plugin. Lokale Plugins und Paket-Plugins nutzen dieselbe Implementierungs-
@@ -48,7 +48,7 @@ API.
 `setup`.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
   await client.app.log({
@@ -62,7 +62,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -74,12 +74,12 @@ export default Plugin.define({
 ```
 
 Jedes V2-Plugin braucht eine stabile `id`. Der Plugin-Speicher ist auf diese ID beschränkt, und die ID identifiziert das Plugin auch in Status
-und Diagnosen. Veröffentlichte Plugins sollten von einer Version von `@opencode/plugin` abhängen, die mit dem OpenCode-Release kompatibel ist,
+und Diagnosen. Veröffentlichte Plugins sollten von einer Version von `@openplan/plugin` abhängen, die mit dem OpenPlan-Release kompatibel ist,
 auf das sie abzielen.
 
 ## Kontext migrieren
 
-Der V2-Kontext ist sowohl ein OpenCode-Client als auch die Plugin-API. Die meisten Operationen sind nach Domain gruppiert, statt
+Der V2-Kontext ist sowohl ein OpenPlan-Client als auch die Plugin-API. Die meisten Operationen sind nach Domain gruppiert, statt
 auf einer eigenen `client`-Eigenschaft zu liegen.
 
 | V1                                      | V2                                                                  |
@@ -101,7 +101,7 @@ Speicher, VCS, Worktrees und Websuche. Siehe den [vollständigen Plugin-Kontext]
 
 ### Katalog-Domain migrieren
 
-Frühere Plugin-Builds stellten Anbieter und Modelle über `ctx.catalog` bereit. OpenCode stellt jetzt `ctx.provider`
+Frühere Plugin-Builds stellten Anbieter und Modelle über `ctx.catalog` bereit. OpenPlan stellt jetzt `ctx.provider`
 und `ctx.model` als getrennte Domains bereit. Ein Plugin, das `ctx.catalog.transform` aufruft, lässt sich daher nicht
 laden.
 
@@ -132,7 +132,7 @@ V1 gibt Hooks über String-Schlüssel zurück. V2 registriert jeden Hook an der 
 veränderbares Event statt getrennter `input`- und `output`-Objekte.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const GuardPlugin: Plugin = async () => ({
   "tool.execute.before": async (input, output) => {
@@ -147,7 +147,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -211,7 +211,7 @@ V2 trennt die Annahme von Prompts, den für das Modell sichtbaren Kontext, seman
 native HTTP-Ebene. Wähle die Ebene, die genau das abdeckt, was dein Plugin braucht.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const RequestPlugin: Plugin = async () => ({
   "chat.params": async (_input, output) => {
@@ -228,7 +228,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -256,7 +256,7 @@ V1 gibt eine `tool`-Map zurück, die mit dem alten `tool()`-Helfer gebaut wurde.
 `ctx.tool.transform`-Editor. Tool-Schemas nutzen JSON Schema, und die Ausführung gibt strukturierten Inhalt zurück.
 
 ```ts title="V1"
-import { tool } from "@opencode-ai/plugin"
+import { tool } from "@openplan-ai/plugin"
 
 export const ToolsPlugin = async () => ({
   tool: {
@@ -272,7 +272,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -326,7 +326,7 @@ Der V1-`event`-Callback wird zu einem asynchronen Abonnement des öffentlichen S
 die `setup` zurückgibt.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -364,7 +364,7 @@ Ein Paket kann vorübergehend beide Implementierungen aus einem Default-Export b
 `setup()` auf. Die APIs bleiben getrennt; diese Form übersetzt Hooks nicht automatisch.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -385,7 +385,7 @@ export default {
 }
 ```
 
-V1-Objekt-Einstiegspunkte werden in OpenCode `1.18.29` und neuer unterstützt. Wenn du ältere V1-Releases unterstützt, nutze getrennte
+V1-Objekt-Einstiegspunkte werden in OpenPlan `1.18.29` und neuer unterstützt. Wenn du ältere V1-Releases unterstützt, nutze getrennte
 Paketversionen oder Einstiegspunkte und teste das älteste Release, das du zu unterstützen angibst. Entferne die V1-Implementierung nach Ende deines
 Support-Zeitraums.
 

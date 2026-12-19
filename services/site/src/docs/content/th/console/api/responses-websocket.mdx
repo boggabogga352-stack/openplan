@@ -1,18 +1,18 @@
 ---
 title: "Responses WebSocket"
-description: "รันเทิร์นของ OpenAI Responses ผ่าน WebSocket หนึ่งรายการบน OpenCode Models หรือ Go ต่อด้วย previous_response_id และขัดจังหวะการตอบกลับที่กำลังทำงาน"
+description: "รันเทิร์นของ OpenAI Responses ผ่าน WebSocket หนึ่งรายการบน OpenPlan Models หรือ Go ต่อด้วย previous_response_id และขัดจังหวะการตอบกลับที่กำลังทำงาน"
 ---
 
 Responses WebSocket เปิดการเชื่อมต่อเดียวไว้สำหรับการสนทนา แทนการส่งคำขอ HTTP ใหม่ทุกเทิร์น แต่ละเทิร์นเป็นคำขอ Responses ธรรมดา การกำหนดเส้นทางโมเดล การแปลโปรโตคอล การเรียกเก็บเงิน และการใช้จึงทำงานเหมือนบนเอนด์พอยต์ [OpenAI Responses](/console/api/inference#openai-responses) บริบทของการสนทนาจะไม่ถูกเก็บไว้หลังการเชื่อมต่อปิด
 
-ใช้กับโมเดลแบบเสียเงินจาก [OpenCode Models](/console/models) หรือการสมัครสมาชิก [Go](/console/go) จากไคลเอนต์ของคุณเอง โมเดลแชตฟรีใช้ได้เฉพาะภายใน OpenCode
+ใช้กับโมเดลแบบเสียเงินจาก [OpenPlan Models](/console/models) หรือการสมัครสมาชิก [Go](/console/go) จากไคลเอนต์ของคุณเอง โมเดลแชตฟรีใช้ได้เฉพาะภายใน OpenPlan
 
 ## เอนด์พอยต์
 
 | โมเดล           | URL                                                  |
 | --------------- | ---------------------------------------------------- |
-| OpenCode Models | `wss://opencode.ai/inference/openai/v1/responses`    |
-| Go              | `wss://opencode.ai/inference/go/openai/v1/responses` |
+| OpenPlan Models | `wss://openplan.ai/inference/openai/v1/responses`    |
+| Go              | `wss://openplan.ai/inference/go/openai/v1/responses` |
 
 ทั้งสองเอนด์พอยต์รับเฟรมและเฮดเดอร์เดียวกัน ใช้โมเดล Go บน URL ของ Go ดู[เอนด์พอยต์ของ Go](/console/go#endpoints) สำหรับ ID โมเดลของ Go
 
@@ -24,7 +24,7 @@ Responses WebSocket เปิดการเชื่อมต่อเดีย
 
 ```text
 Authorization: Bearer oc_sk_...
-x-opencode-session: conversation-1
+x-openplan-session: conversation-1
 ```
 
 เกตเวย์ใช้ ID เซสชันเพื่อให้การกำหนดเส้นทางและ affinity ของพรอมต์แคชคงที่สำหรับการสนทนา ID นี้ไม่ใช่บริบทของการสนทนา การเชื่อมต่อใหม่จะเริ่มโดยไม่มีเช็กพอยต์ แม้คุณจะใช้ ID เซสชันซ้ำ หากต้องการเก็บการสนทนาไว้ ให้เชื่อมต่อใหม่และส่งเฟรมแบบเต็มที่มีอินพุตก่อนหน้า
@@ -42,13 +42,13 @@ npm install ws
 ```js
 import WebSocket from "ws"
 
-const apiKey = process.env.OPENCODE_API_KEY
-if (!apiKey) throw new Error("Set OPENCODE_API_KEY before running this example.")
+const apiKey = process.env.OPENPLAN_API_KEY
+if (!apiKey) throw new Error("Set OPENPLAN_API_KEY before running this example.")
 
-const socket = new WebSocket("wss://opencode.ai/inference/openai/v1/responses", {
+const socket = new WebSocket("wss://openplan.ai/inference/openai/v1/responses", {
   headers: {
     Authorization: `Bearer ${apiKey}`,
-    "x-opencode-session": "conversation-1",
+    "x-openplan-session": "conversation-1",
   },
 })
 
@@ -87,13 +87,13 @@ socket.on("error", (error) => console.error(error))
 ```
 
 ```bash
-OPENCODE_API_KEY=oc_sk_... node example.mjs
+OPENPLAN_API_KEY=oc_sk_... node example.mjs
 ```
 
 หากต้องการทำต่อบนการเชื่อมต่อเดิม ให้ใช้ส่วนถัดไป
 
 <Callout>
-  `WebSocket` ของเบราว์เซอร์ตั้ง `Authorization` หรือ `x-opencode-session` ไม่ได้ ให้ใช้ Node กับ `ws`, Bun
+  `WebSocket` ของเบราว์เซอร์ตั้ง `Authorization` หรือ `x-openplan-session` ไม่ได้ ให้ใช้ Node กับ `ws`, Bun
   หรือไคลเอนต์อื่นที่ตั้งเฮดเดอร์แฮนด์เชกได้
 </Callout>
 

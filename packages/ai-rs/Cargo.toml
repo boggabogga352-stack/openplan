@@ -8,7 +8,7 @@ version = "0.1.1"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
-repository = "https://github.com/anomalyco/opencode"
+repository = "https://github.com/boggabogga352-stack/openplan"
 
 [workspace.lints.rust]
 unsafe_code = "deny"
@@ -24,7 +24,7 @@ todo = "warn"
 undocumented_unsafe_blocks = "deny"
 
 [workspace.dependencies]
-opencode-ai = { path = "crates/opencode-ai" }
+openplan-ai = { path = "crates/openplan-ai" }
 
 base64 = "0.23"
 bytes = "1"

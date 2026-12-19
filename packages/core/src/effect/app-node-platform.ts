@@ -1,9 +1,9 @@
-import { AI } from "@opencode/ai/effect"
+import { AI } from "@openplan/ai/effect"
 import { Context, Effect, Layer, Option } from "effect"
 import { FetchHttpClient, HttpClient, HttpClientError, HttpClientRequest } from "effect/http"
 import { Socket } from "effect/socket"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
-import { httpClient } from "@opencode/util/effect/app-node-platform"
+import { makeGlobalNode } from "@openplan/util/effect/app-node"
+import { httpClient } from "@openplan/util/effect/app-node-platform"
 import { ClientTls } from "#client-tls"
 import { App } from "../app.js"
 import { WebSocketConstructor } from "./websocket-constructor.js"
@@ -56,7 +56,7 @@ const withClientCertificate = Layer.effect(
 )
 
 /** The HTTP client behind `AI`: model requests, media downloads and Realtime. */
-export class AIHttpClient extends Context.Service<AIHttpClient, HttpClient.HttpClient>()("@opencode/AIHttpClient") {}
+export class AIHttpClient extends Context.Service<AIHttpClient, HttpClient.HttpClient>()("@openplan/AIHttpClient") {}
 
 export const aiHttpClient = makeGlobalNode({
   service: AIHttpClient,

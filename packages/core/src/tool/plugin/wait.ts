@@ -1,7 +1,7 @@
 export * as WaitTool from "./wait.js"
 
-import type { Context } from "@opencode/plugin/effect/plugin"
-import { SessionEvent } from "@opencode/schema/session-event"
+import type { Context } from "@openplan/plugin/effect/plugin"
+import { SessionEvent } from "@openplan/schema/session-event"
 import { Clock, Context as EffectContext, Deferred, Duration, Effect, Schema, Stream } from "effect"
 import { Bus } from "../../bus.js"
 import { Flag } from "../../flag.js"
@@ -20,12 +20,12 @@ const INLINE_MAX_CHARS = 8_000
 const INLINE_MAX_LINES = 150
 
 /** Test hook to shorten the cap without real-time 4.5-minute sleeps. */
-export const MaxWaitMs = EffectContext.Reference<number>("@opencode/WaitTool/MaxWaitMs", {
+export const MaxWaitMs = EffectContext.Reference<number>("@openplan/WaitTool/MaxWaitMs", {
   defaultValue: () => MAX_WAIT_MS,
 })
 
 /** Test hook that runs once the wait holds the jobs it watches, before it blocks on them. */
-export const OnHolding = EffectContext.Reference<Effect.Effect<void>>("@opencode/WaitTool/OnHolding", {
+export const OnHolding = EffectContext.Reference<Effect.Effect<void>>("@openplan/WaitTool/OnHolding", {
   defaultValue: () => Effect.void,
 })
 
@@ -119,7 +119,7 @@ type FinishedEntry = {
 }
 
 export const Plugin = {
-  id: "opencode.tool.wait",
+  id: "openplan.tool.wait",
   effect: Effect.fn("WaitTool.Plugin")(function* (ctx: Context) {
     const jobs = yield* Job.Service
     const sessions = yield* Session.Service

@@ -1,15 +1,15 @@
 ---
 title: "Посилання"
-description: "Дайте OpenCode іменований доступ до локальних каталогів і Git-репозиторіїв поза поточним проєктом, а потім прикріплюйте їх до промптів."
+description: "Дайте OpenPlan іменований доступ до локальних каталогів і Git-репозиторіїв поза поточним проєктом, а потім прикріплюйте їх до промптів."
 ---
 
-Посилання дають OpenCode іменований доступ до каталогів поза поточним
-проєктом. Додайте одне в `opencode.json` або `opencode.jsonc`, а потім прикріпіть його псевдонім у
+Посилання дають OpenPlan іменований доступ до каталогів поза поточним
+проєктом. Додайте одне в `openplan.json` або `openplan.jsonc`, а потім прикріпіть його псевдонім у
 своєму клієнті, коли воно потрібне.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
@@ -104,7 +104,7 @@ Read the attached docs reference and summarize api/authentication.md.
 }
 ```
 
-Без `branch` OpenCode виконує чекаут і оновлює типову гілку віддаленого репозиторію.
+Без `branch` OpenPlan виконує чекаут і оновлює типову гілку віддаленого репозиторію.
 Назви гілок можуть містити літери, цифри, `/`, `_`, `.` і `-`, але не можуть
 починатися з `-` або містити `..`.
 
@@ -121,24 +121,24 @@ Read the attached docs reference and summarize api/authentication.md.
 
 ## Зберігання
 
-OpenCode нормалізує кожен віддалений репозиторій і зберігає один чекаут на репозиторій і гілку
+OpenPlan нормалізує кожен віддалений репозиторій і зберігає один чекаут на репозиторій і гілку
 у своєму глобальному каталозі даних. Без явної гілки шлях має такий
 вигляд:
 
 ```text
-opencode/repos/<host>/<repository-path>
+openplan/repos/<host>/<repository-path>
 ```
 
 У типовій інсталяції Linux `Effect-TS/effect` зберігається за шляхом:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
+~/.local/share/openplan/repos/github.com/Effect-TS/effect
 ```
 
 Явна гілка додає закодований суфікс `@<branch>`:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect@main
+~/.local/share/openplan/repos/github.com/Effect-TS/effect@main
 ```
 
 ## Оновлення

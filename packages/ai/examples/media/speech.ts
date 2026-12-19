@@ -1,8 +1,8 @@
 // #region docs
-import { ai } from "@opencode/ai"
-import { openai } from "@opencode/ai/providers"
+import { ai } from "@openplan/ai"
+import { openai } from "@openplan/ai/providers"
 // #endregion
-import { AI } from "@opencode/ai"
+import { AI } from "@openplan/ai"
 
 export async function main(fetch?: typeof globalThis.fetch) {
   const client = fetch ? AI.make({ fetch }) : ai
@@ -13,7 +13,7 @@ export async function main(fetch?: typeof globalThis.fetch) {
     // The whole file.
     const response = await ai.speech.generate({
       model,
-      text: "Hello from OpenCode.",
+      text: "Hello from OpenPlan.",
       voice: "coral",
       format: "mp3",
       instructions: "Warm and unhurried.",
@@ -22,7 +22,7 @@ export async function main(fetch?: typeof globalThis.fetch) {
 
     // Chunks as they arrive, then one finish with the assembled clip.
     let received = 0
-    for await (const event of ai.speech.stream({ model, text: "Hello from OpenCode.", voice: "coral", format: "pcm" }))
+    for await (const event of ai.speech.stream({ model, text: "Hello from OpenPlan.", voice: "coral", format: "pcm" }))
       if (event.type === "audio-delta") received += event.chunk.byteLength
     // #endregion
     return { mediaType: response.audio.mediaType, received }
@@ -33,7 +33,7 @@ export async function docsExample() {
   // #region docs
   const { audio } = await ai.speech.generate({
     model: openai().speech("gpt-4o-mini-tts"),
-    text: "Hello from OpenCode.",
+    text: "Hello from OpenPlan.",
     voice: "coral",
     format: "mp3",
   })

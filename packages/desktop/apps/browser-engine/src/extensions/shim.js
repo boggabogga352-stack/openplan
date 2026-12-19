@@ -1,4 +1,4 @@
-// Injected by opencode-browser-engine via private in-process CDP pipe into chrome-extension://
+// Injected by openplan-browser-engine via private in-process CDP pipe into chrome-extension://
 // service workers and extension pages BEFORE line 1 of extension code executes.
 //
 // Bridges shimmed chrome.* / browser.* APIs to Rust via Runtime.addBinding("__ocExtCall") and

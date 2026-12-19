@@ -9,17 +9,17 @@ use std::collections::VecDeque;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use opencode_code_view::notes::LineNotes;
-use opencode_code_view::prepared::drop_off_ui;
-use opencode_code_view::{DiffDocState, ExpandMode, PreparedDiffDoc, scroll_bar, scroll_gutter};
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::style::{HOVER_FADE, INSTANT, UI, UI_MED, UI_SMALL};
+use openplan_code_view::notes::LineNotes;
+use openplan_code_view::prepared::drop_off_ui;
+use openplan_code_view::{DiffDocState, ExpandMode, PreparedDiffDoc, scroll_bar, scroll_gutter};
+use openplan_i18n::t;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::{Elevate as _, Pal};
+use openplan_ui::style::{HOVER_FADE, INSTANT, UI, UI_MED, UI_SMALL};
 use rune::{Direction, El, Icon, ScrollSpec, Span, TextStyle, Tx, col, el, icon, rich, row, text};
 use rune_kit::ScrollBar;
 use rune_kit::diff::{FileDiff, FileStatus};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use crate::data::ReviewFileMeta;
 use crate::{ReviewHost, SessionReview};
@@ -120,7 +120,7 @@ impl NarrowReview {
         for (path, doc) in &self.open {
             (
                 path.as_str(),
-                opencode_code_view::diff::view::row_count(doc),
+                openplan_code_view::diff::view::row_count(doc),
                 doc.keys_rev(),
             )
                 .hash(&mut h);
@@ -462,7 +462,7 @@ pub fn view<H: ReviewHost + 'static>(
     let sr = s.review().session_for(id, live_base).unwrap_or_else(|| empty.insert(SessionReview::default()));
     let (adds, dels) = sr.totals();
     let has = !sr.meta.is_empty();
-    let touch = opencode_ui::style::touch_controls();
+    let touch = openplan_ui::style::touch_controls();
     let toggle = has.then(|| {
         let sid = id.to_owned();
         toggle_all_button_shell(p, sr.narrow.open.is_empty(), touch)
@@ -498,7 +498,7 @@ fn toggle_all_button_shell(p: &Pal, empty_open: bool, touch: bool) -> El {
         .min_w(0.0)
         .radius(4.0)
         .fill(p.q.neutral)
-        .elevate(opencode_ui::toast::neutral_lift(p))
+        .elevate(openplan_ui::toast::neutral_lift(p))
         .focus_default(p)
         .hover(p.hover)
         .press(p.pressed)
@@ -561,11 +561,11 @@ pub(super) fn list_container(p: &Pal, scroll_key: String, items: El) -> El {
 }
 
 fn trigger_shell(p: &Pal, m: &ReviewFileMeta, open: bool, last: bool, prev_open: bool, touch: bool) -> El {
-    let trimmed = opencode_kit::path::trim(&m.path);
-    let (dir, name) = opencode_kit::path::split(&m.path);
-    let shown = opencode_ui::one_line::one_line(trimmed).into_owned();
+    let trimmed = openplan_kit::path::trim(&m.path);
+    let (dir, name) = openplan_kit::path::split(&m.path);
+    let shown = openplan_ui::one_line::one_line(trimmed).into_owned();
     let path_label = if !dir.is_empty() && !name.is_empty() {
-        let dir_len = opencode_ui::one_line::one_line(dir).len();
+        let dir_len = openplan_ui::one_line::one_line(dir).len();
         rich(shown.clone(), vec![Span::new(dir_len, shown.len()).color(p.standard.text)])
             .font(ROW)
             .color(p.v1_text_base)
@@ -606,7 +606,7 @@ fn trigger_shell(p: &Pal, m: &ReviewFileMeta, open: bool, last: bool, prev_open:
                 .min_w(0.0)
                 .gap(12.0)
                 .center_y()
-                .child(icon(rune_theme_opencode::file_icons::file(&m.path), 16.0))
+                .child(icon(rune_theme_openplan::file_icons::file(&m.path), 16.0))
                 .child(path_label),
         );
     if !can {
@@ -712,7 +712,7 @@ pub(crate) fn poll_syntax(host: &mut dyn ReviewHost, tx: &mut Tx) -> bool {
         return false;
     }
     #[cfg(target_arch = "wasm32")]
-    if opencode_code_view::step_wasm_slice() {
+    if openplan_code_view::step_wasm_slice() {
         tx.wake_after(std::time::Duration::from_millis(4));
     }
     let mut changed_sids = Vec::new();

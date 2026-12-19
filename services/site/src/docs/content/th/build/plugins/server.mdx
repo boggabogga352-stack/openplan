@@ -1,13 +1,13 @@
 ---
 title: "เซิร์ฟเวอร์"
-description: "สร้างส่วนเซิร์ฟเวอร์ของปลั๊กอิน OpenCode: เครื่องมือ ฮุก การเชื่อมต่อ คำสั่ง และเอเจนต์"
+description: "สร้างส่วนเซิร์ฟเวอร์ของปลั๊กอิน OpenPlan: เครื่องมือ ฮุก การเชื่อมต่อ คำสั่ง และเอเจนต์"
 ---
 
-ส่วนเซิร์ฟเวอร์ของปลั๊กอินทำงานในเซิร์ฟเวอร์ OpenCode เพื่อปรับพฤติกรรมของ OpenCode และเพิ่มฟีเจอร์ เช่น เครื่องมือ
+ส่วนเซิร์ฟเวอร์ของปลั๊กอินทำงานในเซิร์ฟเวอร์ OpenPlan เพื่อปรับพฤติกรรมของ OpenPlan และเพิ่มฟีเจอร์ เช่น เครื่องมือ
 ฮุก การเชื่อมต่อ คำสั่ง และเอเจนต์ ดูวิธีจัดโครงสร้าง โหลด และเผยแพร่แพ็กเกจปลั๊กอินในหน้า [ภาพรวม](/build/plugins)
 
-```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+```ts title=".openplan/plugins/example/index.ts"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -22,12 +22,12 @@ export default Plugin.define({
 `setup` ทำงานเมื่อโหลดปลั๊กอิน และอาจคืนฟังก์ชันสำหรับคืนทรัพยากรที่จะทำงานเมื่อเลิกโหลดปลั๊กอิน
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
   setup(ctx) {
-    console.log(`loaded in OpenCode ${ctx.app.version}`)
+    console.log(`loaded in OpenPlan ${ctx.app.version}`)
     return () => console.log("unloaded")
   },
 })
@@ -35,7 +35,7 @@ export default Plugin.define({
 
 ### บริบท
 
-บริบทของปลั๊กอินทำงานเหมือน [ไคลเอนต์เซิร์ฟเวอร์ OpenCode](/build/client)
+บริบทของปลั๊กอินทำงานเหมือน [ไคลเอนต์เซิร์ฟเวอร์ OpenPlan](/build/client)
 เมธอดสำหรับอ่านข้อมูลและสั่งงานรับพารามิเตอร์และคืนผลแบบเดียวกับไคลเอนต์ นอกจากนี้ยังมีเมธอดเฉพาะปลั๊กอินสำหรับการแปลง
 ฮุกขณะรัน การโหลดใหม่ การลงทะเบียน และตัวเลือกของปลั๊กอิน
 
@@ -58,9 +58,9 @@ setup(ctx) {
 
 ### ตัวเลือก
 
-ส่งตัวเลือกปลั๊กอินด้วยรูปแบบออบเจกต์ใน `opencode.json(c)`
+ส่งตัวเลือกปลั๊กอินด้วยรูปแบบออบเจกต์ใน `openplan.json(c)`
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": [
     {
@@ -76,7 +76,7 @@ setup(ctx) {
 อ่านค่าเหล่านั้นจาก `ctx.options` ระหว่าง `setup`
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -88,7 +88,7 @@ export default Plugin.define({
 
 ## การแปลง
 
-การแปลงคือการแก้ไขสถานะโดเมนของ OpenCode แบบซิงโครนัส และแต่ละรายการต่อยอดจากการลงทะเบียนก่อนหน้าในโดเมน
+การแปลงคือการแก้ไขสถานะโดเมนของ OpenPlan แบบซิงโครนัส และแต่ละรายการต่อยอดจากการลงทะเบียนก่อนหน้าในโดเมน
 การอ่าน registry เช่น `ctx.model.list()` จะเห็นข้อมูลทั้งหมดที่ลงทะเบียนไว้จนถึงขณะนั้น แม้ระหว่างตั้งค่าปลั๊กอิน
 ตอนเริ่มทำงาน ระบบจะรวมเฉพาะการแจ้งเตือนการอัปเดต โดยไม่ชะลอผลจากการอ่าน API สถานะทรัพยากรยังรายงานสถานะจริง
 ของทรัพยากรที่ทำงานอยู่ การลงทะเบียนคำจำกัดความไม่ได้หมายความว่าการเชื่อมต่อหรือการเตรียมทรัพยากรอื่นเสร็จแล้ว
@@ -96,7 +96,7 @@ export default Plugin.define({
 แหล่งข้อมูลเพิ่มผู้ให้บริการและคำจำกัดความโมเดลที่แก้ไขไม่ได้ผ่าน `ctx.provider.transform`
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -109,7 +109,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@openplan/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -124,11 +124,11 @@ export default Plugin.define({
 การลงทะเบียน การยกเลิกการลงทะเบียน หรือการเรียก `reload()` จะทำเครื่องหมายว่า registry มีการเปลี่ยนแปลง เมื่ออ่านครั้งถัดไป ระบบจะสร้าง registry ใหม่โดยนำการแปลงที่เปิดใช้งานทั้งหมดมาใช้กับค่าใหม่ตามลำดับการลงทะเบียน
 เขียนการแปลงให้ใช้ทรัพยากรน้อยและทำซ้ำได้ การสร้างใหม่ภายหลังจะไม่แก้ไขค่าที่คุณอ่านไปแล้ว
 
-หลังจากใช้การแปลงและระบุว่าผู้ให้บริการรายใดพร้อมใช้งานแล้ว OpenCode จะสร้างรายการโมเดลของผู้ให้บริการที่ใช้งานและใช้
+หลังจากใช้การแปลงและระบุว่าผู้ให้บริการรายใดพร้อมใช้งานแล้ว OpenPlan จะสร้างรายการโมเดลของผู้ให้บริการที่ใช้งานและใช้
 การแปลงโมเดลทุกตัวตามลำดับ นโยบายโมเดลตรวจคอลเลกชันตัวเลือกทั้งหมดได้ รวมถึงแหล่งที่รีเฟรชใหม่
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -150,7 +150,7 @@ export default Plugin.define({
 รายการ `{ info: Provider.Info, models: readonly Model.Info[] }`
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -282,7 +282,7 @@ source.models = await loadModels()
 await ctx.provider.reload()
 ```
 
-สำหรับการค้นพบเฉพาะบัญชี ให้ส่งการเชื่อมต่อที่ใช้โหลดรายการเป็น `sourceConnection` OpenCode จะตัด
+สำหรับการค้นพบเฉพาะบัญชี ให้ส่งการเชื่อมต่อที่ใช้โหลดรายการเป็น `sourceConnection` OpenPlan จะตัด
 ผู้ให้บริการนั้นออกขณะเลือกการเชื่อมต่ออื่น จนกว่าปลั๊กอินของคุณจะเผยแพร่รายการที่รีเฟรชแล้ว
 
 ```ts
@@ -348,7 +348,7 @@ await ctx.model.transform((editor) => {
 })
 ```
 
-คอลแบ็กแก้ไขการแทนที่โมเดลดิบ ค่าเริ่มต้นของผู้ให้บริการถูกรวมครั้งเดียวเมื่อ OpenCode ยืนยันผล การอ่านที่ไม่เปลี่ยน
+คอลแบ็กแก้ไขการแทนที่โมเดลดิบ ค่าเริ่มต้นของผู้ให้บริการถูกรวมครั้งเดียวเมื่อ OpenPlan ยืนยันผล การอ่านที่ไม่เปลี่ยน
 ใช้ผลนั้นซ้ำ `editor.provider` เปิดคำจำกัดความแหล่งที่ไม่เปลี่ยนรูป รวมถึงเทมเพลตที่ไม่ใช้งาน แทน
 ผลของการแปลงโมเดล
 
@@ -610,7 +610,7 @@ await ctx.mcp.transform((editor) => {
 ```
 
 ตั้ง `disabled: true` ในการแปลงเพื่อปิดเซิร์ฟเวอร์และยกเลิกการเชื่อมต่อ หรือ `disabled: false` เพื่อเปิดและให้
-OpenCode เชื่อมต่อ OpenCode ปรับวงจรชีวิตเซิร์ฟเวอร์จากการกำหนดค่าที่แปลงแล้ว
+OpenPlan เชื่อมต่อ OpenPlan ปรับวงจรชีวิตเซิร์ฟเวอร์จากการกำหนดค่าที่แปลงแล้ว
 
 เรียก `reload()` หลังสถานะภายนอกที่การแปลงใช้เปลี่ยน เพื่อใช้การแปลงซ้ำและปรับเซิร์ฟเวอร์
 
@@ -722,7 +722,7 @@ const { images } = await ctx.experimental.generate.image({
 })
 
 const { answers } = await ctx.experimental.generate.decisions({
-  model: { providerID: "opencode", id: "jev-1.13" },
+  model: { providerID: "openplan", id: "jev-1.13" },
   input: [{ type: "text", text: "I was charged twice, please refund one." }],
   questions: [{ type: "predicate", name: "refund", instructions: "Is this a refund request?" }],
 })
@@ -887,7 +887,7 @@ const skills = await ctx.skill.list()
 เมื่อไม่มีสกิลนั้น
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@openplan/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -895,7 +895,7 @@ await ctx.skill.transform((editor) => {
     id: Skill.ID.make("review"),
     name: Skill.Name.make("Review"),
     description: "Review the current changes",
-    path: Skill.Info.fields.path.make("/workspace/.opencode/skills/review/SKILL.md"),
+    path: Skill.Info.fields.path.make("/workspace/.openplan/skills/review/SKILL.md"),
     content: "Review the current changes for correctness and missing tests.",
   })
   const review = editor.get("review")
@@ -1126,11 +1126,11 @@ await ctx.vcs.transform((editor) => {
 
 คอลแบ็กผู้ให้บริการได้รับ location ปัจจุบัน รากสำเนาทำงาน รากโปรเจกต์มาตรฐาน และที่เก็บรีโพ
 ที่ไม่บังคับ คอลแบ็ก diff ยังได้รับโหมดที่เลือก บริบทที่ขอ และงบไบต์เอาต์พุต การค้นพบรีโพ
-ยังใช้ตัวตรวจ Git และ Mercurial ในตัวของ OpenCode
+ยังใช้ตัวตรวจ Git และ Mercurial ในตัวของ OpenPlan
 
 ผู้ให้บริการเลือกใช้ `init(scope, { signal })` เพื่อสร้างรีโพใน `scope.worktree` ได้ การเริ่มต้น
 เลือกผู้ให้บริการตาม ID (Git โดยค่าเริ่มต้น) ไม่ใช่ตามชนิดรีโพที่ตรวจพบ ลงทะเบียนผู้ให้บริการที่มี `init` แม้
-location ยังไม่มีรีโพ OpenCode จะตรวจว่าไดเรกทอรีมีอยู่และไม่มีรีโพก่อนเรียก
+location ยังไม่มีรีโพ OpenPlan จะตรวจว่าไดเรกทอรีมีอยู่และไม่มีรีโพก่อนเรียก
 แล้วจึงค้นพบโปรเจกต์ใหม่ รูปแบบรีโพใหม่ยังต้องมีการรองรับการค้นพบนอกเหนือจากคอลแบ็กนี้
 
 #### Reference
@@ -1170,7 +1170,7 @@ interface VcsDefinition {
 การตรวจสอบตัวเลือกและการดำเนินการ `create`, `remove` และ `list` ของแบ็กเอนด์
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1186,7 +1186,7 @@ export default Plugin.define({
 
 โหลดปลั๊กอินผ่าน `plugins` และกำหนดปลายทางทั่วไปแยก
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "worktree": { "directory": "../worktrees" },
   "plugins": [{ "package": "./plugins/worktrees", "options": {} }],
@@ -1236,7 +1236,7 @@ await ctx.worktree.remove({
 ```
 
 หากไม่พบเจ้าของเดิมของเวิร์กทรี การลบจะไม่สำเร็จและระบบจะไม่สลับไปใช้ Git กลยุทธ์สามารถโยน `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })` โดยนำเข้า `Worktree` จาก `@opencode/plugin` เพื่อขอให้ผู้ใช้ยืนยันการบังคับลบโดยไม่ต้องพึ่งข้อผิดพลาดจาก Core หรือ Git
+message: "Uncommitted changes", forceRequired: true })` โดยนำเข้า `Worktree` จาก `@openplan/plugin` เพื่อขอให้ผู้ใช้ยืนยันการบังคับลบโดยไม่ต้องพึ่งข้อผิดพลาดจาก Core หรือ Git
 
 การรีเฟรชโหลดการกำหนดค่าหลักและขอให้กลยุทธ์ทั้งหมดที่ใช้ได้ค้นหาเวิร์กทรีในรากเช็กเอาต์ที่รู้จัก
 รวมผลลัพธ์ รักษาความเป็นเจ้าของที่บันทึกไว้ และตัดไดเรกทอรีที่ขาด แหล่งค้นพบที่ล้มเหลวจะถูกบันทึก
@@ -1250,10 +1250,10 @@ await ctx.worktree.refresh({ projectID })
 #### Reference
 
 การใช้งานได้รับปลายทางที่แนะนำหลังการตั้งชื่อและจัดการการชนกัน คืนไดเรกทอรีจริงจาก
-`create` ซึ่งอาจต่างเมื่อแบ็กเอนด์ต้องใช้เลย์เอาต์ของตัวเอง OpenCode จะหาตำแหน่งจากพาธที่คืนมาแล้วใช้สำหรับ
+`create` ซึ่งอาจต่างเมื่อแบ็กเอนด์ต้องใช้เลย์เอาต์ของตัวเอง OpenPlan จะหาตำแหน่งจากพาธที่คืนมาแล้วใช้สำหรับ
 รายการ คำสั่งเริ่มต้น และผล API ไดเรกทอรีที่คืนต้องมีอยู่
 
-กลยุทธ์ที่เลือกปลายทางอื่นจัดการการชนของชื่อที่นั่น OpenCode ยังสร้างไดเรกทอรีแม่ที่แนะนำ
+กลยุทธ์ที่เลือกปลายทางอื่นจัดการการชนของชื่อที่นั่น OpenPlan ยังสร้างไดเรกทอรีแม่ที่แนะนำ
 ก่อนเรียกกลยุทธ์ `list` ต้องรายงานเฉพาะไดเรกทอรีที่กลยุทธ์เป็นเจ้าของ บวกกับรากรีโพใดๆ
 
 ```ts
@@ -1290,7 +1290,7 @@ interface WorktreeDomain extends WorktreeApi {
 
 ```ts
 const providers = await ctx.websearch.providers()
-const results = await ctx.websearch.query({ query: "OpenCode plugins", providerID: "internal" })
+const results = await ctx.websearch.query({ query: "OpenPlan plugins", providerID: "internal" })
 ```
 
 ลงทะเบียนผู้ให้บริการและเลือกผู้ให้บริการเริ่มต้นด้วยการแปลง
@@ -1357,13 +1357,13 @@ return () => controller.abort()
 Schema: [`V2EventEncoded`](/build/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<OpenPlanEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<OpenPlanEvent, { type: Type }>>
 }
 ```
 
@@ -1377,7 +1377,7 @@ const registration = await ctx.session.hook("context", () => {})
 await registration.dispose()
 ```
 
-ปลั๊กอินหลายตัวลงทะเบียนฮุกเดียวกันได้ OpenCode รันตามลำดับปลั๊กอิน
+ปลั๊กอินหลายตัวลงทะเบียนฮุกเดียวกันได้ OpenPlan รันตามลำดับปลั๊กอิน
 ฮุกภายหลังจึงเห็นการเปลี่ยนแปลงที่ฮุกก่อนหน้าทำ
 
 ### Sessions
@@ -1386,7 +1386,7 @@ await registration.dispose()
 
 #### Forks
 
-ฮุก `fork` ทำงานหลัง OpenCode คัดลอกประวัติและก่อนการเรียก fork คืน `sessionID` ระบุเซสชันใหม่
+ฮุก `fork` ทำงานหลัง OpenPlan คัดลอกประวัติและก่อนการเรียก fork คืน `sessionID` ระบุเซสชันใหม่
 
 ```ts
 await ctx.session.hook("fork", ({ sessionID }) => console.log(sessionID))
@@ -1426,7 +1426,7 @@ await ctx.session.hook("prompt", (event) => {
 - จำกัดฮุกตามผู้ให้บริการไม่ได้ เพราะระบบระบุโมเดลที่จะใช้หลังจากรับพรอมต์เข้าอินบ็อกซ์แล้ว
 
 การแก้ไขกลายเป็นอินพุตผู้ใช้ที่บันทึกไว้ตามมาตรฐาน หากการเตรียมล้มเหลวหรือถูก
-ขัดจังหวะ OpenCode จะไม่รับพรอมต์
+ขัดจังหวะ OpenPlan จะไม่รับพรอมต์
 
 ให้ฮุกพรอมต์ปลอดภัยต่อการลองใหม่ ไม่ใช่ขอบเขตผลข้างเคียงแบบครั้งเดียว
 
@@ -1440,7 +1440,7 @@ await ctx.session.hook("prompt", (event) => {
 ชนิดคำขอที่เซสชันส่งมีฮุกของตัวเอง ปลั๊กอินจึงจัดการลูปเอเจนต์และคำขอเสริมต่างกันได้
 
 - `context` ทำงานสำหรับลูปเอเจนต์ รวมถึงการทำงานต่อที่เกิดจากเครื่องมือ
-- `compaction` ทำงานสำหรับสรุปเช็กพอยต์ `messages` คือบทสนทนาที่สรุป OpenCode ต่อท้ายพรอมต์
+- `compaction` ทำงานสำหรับสรุปเช็กพอยต์ `messages` คือบทสนทนาที่สรุป OpenPlan ต่อท้ายพรอมต์
   สรุปหลังฮุกทำงาน ตั้ง `result` เพื่อบันทึกการบีบอัดเองและข้ามการเรียกโมเดล รับ
   ฟิลด์เดียวกับข้อความการบีบอัดที่เสร็จ
 - `generate` ทำงานสำหรับการเรียก `ctx.session.generate` ชั่วคราว
@@ -1465,7 +1465,7 @@ await ctx.session.hook("compaction", async (event) => {
 ข้อความในฮุก `context`, `compaction` และ `generate` มี `metadata` ของข้อความที่จัดเก็บไว้อ่านอย่างเดียว
 (เช่นสิ่งที่ฮุก `prompt` ตั้งไว้) ไม่ได้ส่งถึงโมเดล
 
-ส่วน `system` ที่เก็บคำแนะนำของ OpenCode ยังแสดงแต่ละแหล่งใน `metadata.experimental.instructions` เป็น
+ส่วน `system` ที่เก็บคำแนะนำของ OpenPlan ยังแสดงแต่ละแหล่งใน `metadata.experimental.instructions` เป็น
 `{ key, text }` เช่น `core/date` หรือ `core/environment` ฮุกจึงแยกแหล่งได้ รายการเป็นสำเนา:
 การแก้ `text` ของส่วนนั้นไม่อัปเดตรายการ นี่เป็นฟีเจอร์ทดลองและอาจเปลี่ยน
 
@@ -1578,7 +1578,7 @@ await ctx.session.hook(
 ส่วน `receive` จะทำงานกับทุกเฟรมขาเข้าก่อนส่งถึงไดรเวอร์ ทั้งสองฮุกรับเฟรมเป็นสตริง และระบบจะส่งต่อค่าที่อยู่ใน `frame`
 เมื่อฮุกทำงานเสร็จ
 
-OpenCode ไม่ตรวจสอบเฟรมที่เขียนใหม่ ไดรเวอร์ติดตามสถานะจากการตอบกลับของผู้ให้บริการ การเขียนใหม่ที่
+OpenPlan ไม่ตรวจสอบเฟรมที่เขียนใหม่ ไดรเวอร์ติดตามสถานะจากการตอบกลับของผู้ให้บริการ การเขียนใหม่ที่
 เปลี่ยนความหมายโปรโตคอลจึงเป็นความรับผิดชอบของปลั๊กอิน เช่นเดียวกับบอดี HTTP ที่เขียนใหม่
 
 ```ts
@@ -1601,8 +1601,8 @@ await ctx.session.hook("experimental.ws.receive", (event) => {
 
 #### นโยบายการลองใหม่
 
-แทนที่การตัดสินใจลองใหม่สำหรับความล้มเหลวของผู้ให้บริการหรือแทนที่เวลาหน่วงเป็นมิลลิวินาที ฮุกทำงานหลัง OpenCode
-จำแนกความล้มเหลวและเสนอ นโยบาย แต่ก่อนกำหนดเวลาลองใหม่ ไม่เปิดเผยว่า OpenCode
+แทนที่การตัดสินใจลองใหม่สำหรับความล้มเหลวของผู้ให้บริการหรือแทนที่เวลาหน่วงเป็นมิลลิวินาที ฮุกทำงานหลัง OpenPlan
+จำแนกความล้มเหลวและเสนอ นโยบาย แต่ก่อนกำหนดเวลาลองใหม่ ไม่เปิดเผยว่า OpenPlan
 ดำเนินการพยายามครั้งถัดไปภายในอย่างไร
 
 ```ts
@@ -1619,7 +1619,7 @@ await ctx.session.hook("retry", (event) => {
 })
 ```
 
-ฮุกการลองใหม่เปลี่ยน `decision` เริ่มต้นของ OpenCode ได้ โดยสั่งให้ลองใหม่แม้เดิมจะหยุดเมื่อพบข้อผิดพลาดนั้น
+ฮุกการลองใหม่เปลี่ยน `decision` เริ่มต้นของ OpenPlan ได้ โดยสั่งให้ลองใหม่แม้เดิมจะหยุดเมื่อพบข้อผิดพลาดนั้น
 หรือสั่งไม่ให้ลองใหม่แม้ระบบจะเสนอให้ลอง
 
 การตัดสินใจลองใหม่เป็นไปตามกฎเหล่านี้
@@ -1633,7 +1633,7 @@ await ctx.session.hook("retry", (event) => {
 #### Session reference
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@openplan/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1843,7 +1843,7 @@ interface ToolHookContext {
 ออบเจกต์เดียวที่มีฟังก์ชัน `server()` ของ V1 และฟังก์ชัน `setup()` ของ V2
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -1869,5 +1869,5 @@ export default {
 - เก็บแต่ละการใช้งานบน API ของตัวเอง การแชร์ export ไม่ได้แปลงฮุก V1 เป็นฮุก V2
 - spread `Plugin.define(...)` เข้าไปในออบเจกต์ที่ส่งออก เพื่อให้ตรวจชนิดคำจำกัดความ V2 แยกจาก `server()`
 
-รูปแบบออบเจกต์ V1 รองรับใน OpenCode `1.18.29` V1 รุ่นเก่ากว่าอาจ
+รูปแบบออบเจกต์ V1 รองรับใน OpenPlan `1.18.29` V1 รุ่นเก่ากว่าอาจ
 คาดหวังการส่งออกฟังก์ชันแทน ให้ทดสอบแพ็กเกจที่ติดตั้งกับ V1 รุ่นเก่าสุดที่ตั้งใจรองรับและกับ V2

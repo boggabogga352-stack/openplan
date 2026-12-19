@@ -4,10 +4,10 @@
 //! Covers:
 //! - Back/forward commit settling (BFCache + CDP main-frame events + same-document).
 //! - `navigationProgressDeadline` (`packages/gui-plugins/src/browser/navigation-deadline.ts`,
-//!   opencode#66217): distinguishes a committed document still streaming subresources at the 15 s
+//!   openplan#66217): distinguishes a committed document still streaming subresources at the 15 s
 //!   deadline (`DeadlineOutcome::StillLoading`) from a true no-progress stall (`TimedOut`).
 //! - `replacementNavigation` (`packages/gui-plugins/src/browser/navigation-turn.ts`,
-//!   opencode#66217): distinguishes a client redirect / superseding navigation (`ERR_ABORTED`)
+//!   openplan#66217): distinguishes a client redirect / superseding navigation (`ERR_ABORTED`)
 //!   that commits a replacement document from a genuine no-commit abort (stop/download/204).
 
 use std::time::Duration;

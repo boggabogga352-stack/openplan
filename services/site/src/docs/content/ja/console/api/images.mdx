@@ -6,8 +6,8 @@ description: "OpenAI、Google、xAI、OpenRouter のモデルを使い、Console
 Console は、各プロバイダーのネイティブな画像 API で画像モデルを提供します。画像生成はジョブではありません。既定では、画像リクエストは base64 の画像バイトを含む 1 つの JSON レスポンスを返します。OpenAI は `stream: true` で、Google は `:streamGenerateContent` でストリーミングでき、どちらも同じレスポンス内で完了します。動画生成は代わりにジョブになるため、出力が動画の場合は [動画 API](/console/api/videos) から始めてください。
 
 ```bash
-curl https://opencode.ai/inference/openai/v1/images/generations \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/openai/v1/images/generations \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -18,7 +18,7 @@ curl https://opencode.ai/inference/openai/v1/images/generations \
 
 ## 認証
 
-[パーソナル API キー](/console/api#personal-api-keys)または[サービスアカウントキー](/console/api#service-accounts)をベアラートークンとして送信します。画像モデルは有料の OpenCode Models であり、ワークスペースの残高に請求されます。Go のサブスクリプションや無料枠では利用できません。
+[パーソナル API キー](/console/api#personal-api-keys)または[サービスアカウントキー](/console/api#service-accounts)をベアラートークンとして送信します。画像モデルは有料の OpenPlan Models であり、ワークスペースの残高に請求されます。Go のサブスクリプションや無料枠では利用できません。
 
 ```text
 Authorization: Bearer oc_sk_...
@@ -37,7 +37,7 @@ Google は代替として独自の `x-goog-api-key` ヘッダーも受け付け�
 | xAI 画像      | `grok-imagine-image-2.0`                         | `POST /inference/xai/v1/images/generations` と `/edits`        |
 | OpenRouter    | `seedream-5.5`                                   | `POST /inference/openrouter/api/v1/images`                     |
 
-すべてのパスは `https://opencode.ai` で始まります。[最新のモデル一覧](/console/api/models#inference-model-lists)を取得してください。
+すべてのパスは `https://openplan.ai` で始まります。[最新のモデル一覧](/console/api/models#inference-model-lists)を取得してください。
 
 ## レスポンスのストリーミング
 
@@ -46,8 +46,8 @@ OpenAI と Google は、画像レスポンスを Server-Sent Events としてス
 OpenAI では `stream: true` を設定し、必要に応じて `partial_images` を 0〜3 の範囲で指定します。各イベントには base64 バイトが含まれ、完了イベントには使用量が含まれます。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -62,7 +62,7 @@ event: image_generation.partial_image
 data: {"type":"image_generation.partial_image","partial_image_index":0,"b64_json":"..."}
 
 event: image_generation.completed
-data: {"type":"image_generation.completed","b64_json":"...","output_format":"png","usage":{"input_tokens":20,"output_tokens":10,"total_tokens":30,"cost":1.00046,"opencode":{"billing_source":"balance","list_cost":1.00046,"tokens":{"input":20,"output":10,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"type":"image_generation.completed","b64_json":"...","output_format":"png","usage":{"input_tokens":20,"output_tokens":10,"total_tokens":30,"cost":1.00046,"openplan":{"billing_source":"balance","list_cost":1.00046,"tokens":{"input":20,"output":10,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 編集の場合は代わりに `image_edit.partial_image` と `image_edit.completed` がストリーミングされます。
@@ -70,8 +70,8 @@ data: {"type":"image_generation.completed","b64_json":"...","output_format":"png
 Google では、モデルのパスに `:streamGenerateContent` を付けて呼び出します。Console は SSE の `data:` 行にネイティブな候補チャンクで応答します。インラインデータと最後の `usageMetadata` を読み取ります。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:streamGenerateContent" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:streamGenerateContent" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "contents": [{ "role": "user", "parts": [{ "text": "A paper-plane icon on a blue background" }] }],
@@ -82,7 +82,7 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-ban
 ```text
 data: {"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"..."}}]}}]}
 data: {"candidates":[{"finishReason":"STOP","content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"..."}}]}}]}
-data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalTokenCount":1674,"candidatesTokensDetails":[{"modality":"IMAGE","tokenCount":1667}],"cost":0.0500205,"opencode":{"billing_source":"balance","list_cost":0.0500205,"tokens":{"input":7,"output":1667,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalTokenCount":1674,"candidatesTokensDetails":[{"modality":"IMAGE","tokenCount":1667}],"cost":0.0500205,"openplan":{"billing_source":"balance","list_cost":0.0500205,"tokens":{"input":7,"output":1667,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 完了イベントまたは Google の最後のチャンクには、[請求](#billing)で説明する課金フィールドも含まれます。画像チャンクの `inlineData.mimeType` が出力形式です。
@@ -94,8 +94,8 @@ OpenAI の画像モデルは `b64_json` のバイトを返します。Console �
 ### OpenAI 画像の生成
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -131,7 +131,7 @@ curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
     "output_tokens": 4160,
     "total_tokens": 4172,
     "cost": 1.124896,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 1.124896,
       "tokens": {
@@ -154,8 +154,8 @@ curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
 編集では、元の画像を multipart フォームデータとしてアップロードします。`image[]` に 1〜16 個の参照画像を、`mask` には任意の PNG マスクを最大 1 つ送信します。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/edits" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/edits" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -F model=gpt-image-2.5-sunburst \
   -F "image[]=@living-room.png" \
   -F "mask=@window-mask.png" \
@@ -172,8 +172,8 @@ Google の画像モデルは、Gemini ネイティブの `generateContent` リ�
 ### Gemini 画像の生成
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "contents": [{ "role": "user", "parts": [{ "text": "A paper-plane icon on a blue background" }] }],
@@ -220,7 +220,7 @@ Gemini の画像モデルは通常、リクエストごとに 1 枚の画像を�
     "totalTokenCount": 1674,
     "candidatesTokensDetails": [{ "modality": "IMAGE", "tokenCount": 1667 }],
     "cost": 0.0500205,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.0500205,
       "tokens": {
@@ -240,7 +240,7 @@ Gemini の画像モデルは通常、リクエストごとに 1 枚の画像を�
 
 ### Gemini 画像の編集
 
-元の画像を、プロンプトの隣に `inlineData` パートとして追加します。データは data URL ではなく base64 です。この JSON を `https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent` に POST し、同じベアラーヘッダーを送信します。
+元の画像を、プロンプトの隣に `inlineData` パートとして追加します。データは data URL ではなく base64 です。この JSON を `https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent` に POST し、同じベアラーヘッダーを送信します。
 
 ```json
 {
@@ -266,8 +266,8 @@ xAI のモデルは、要求した出力形式にかかわらず、base64 の行
 ### xAI 画像の生成
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-image-2.0",
@@ -299,7 +299,7 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
   "usage": {
     "cost_in_usd_ticks": 800000000,
     "cost": 0.08,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.08,
       "tokens": { "input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cache_write_5m": 0, "cache_write_1h": 0 }
@@ -308,15 +308,15 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
 }
 ```
 
-xAI はモデレーションのために画像を保留することがあります。保留された行は `respect_moderation: false` で、バイトが含まれません。請求されるのは実際に配信された行だけです。`cost_in_usd_ticks` は xAI が報告する独自の課金メタデータであり、Console が請求する金額ではありません。`cost` と `opencode` フィールドが Console の課金フィールドです。
+xAI はモデレーションのために画像を保留することがあります。保留された行は `respect_moderation: false` で、バイトが含まれません。請求されるのは実際に配信された行だけです。`cost_in_usd_ticks` は xAI が報告する独自の課金メタデータであり、Console が請求する金額ではありません。`cost` と `openplan` フィールドが Console の課金フィールドです。
 
 ### xAI 画像の編集
 
 xAI の編集では JSON ボディを使用します。参照画像が 1 つの場合は `image` に、複数の場合は `images` に送信します。参照は公開 HTTPS URL または base64 の data URL です。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/images/edits" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/images/edits" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-image-2.0",
@@ -335,8 +335,8 @@ OpenRouter の画像 API は Seedream の画像を生成し、base64 の行を�
 ### Seedream 画像の生成
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/images" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "seedream-5.5",
@@ -367,7 +367,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
     "completion_tokens": 4096,
     "total_tokens": 4108,
     "cost": 0.02,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.02,
       "tokens": {
@@ -383,7 +383,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
 }
 ```
 
-参照画像を送ると編集になるため、同じエンドポイントに `input_references` として送信します。この JSON を `https://opencode.ai/inference/openrouter/api/v1/images` に POST し、同じベアラーヘッダーを送信します。
+参照画像を送ると編集になるため、同じエンドポイントに `input_references` として送信します。この JSON を `https://openplan.ai/inference/openrouter/api/v1/images` に POST し、同じベアラーヘッダーを送信します。
 
 ```json
 {
@@ -395,7 +395,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
 
 ### Seedream 画像をレイヤーに分解する
 
-Seedream はレイヤー分解の結果を返すことができます。レイヤー分解には入力参照がちょうど 1 つ必要で、`n` は 1 を指定するか省略し、`max_images` は 2〜16 の範囲で必須です。`background` は省略してください。レイヤー分解では受け付けられません。この JSON を `https://opencode.ai/inference/openrouter/api/v1/images` に POST し、同じベアラーヘッダーを送信します。
+Seedream はレイヤー分解の結果を返すことができます。レイヤー分解には入力参照がちょうど 1 つ必要で、`n` は 1 を指定するか省略し、`max_images` は 2〜16 の範囲で必須です。`background` は省略してください。レイヤー分解では受け付けられません。この JSON を `https://openplan.ai/inference/openrouter/api/v1/images` に POST し、同じベアラーヘッダーを送信します。
 
 ```json
 {
@@ -432,7 +432,7 @@ Seedream はレイヤー分解の結果を返すことができます。レイ�
 
 ## 請求
 
-画像モデルは、完了した画像または画像トークン単位で請求されます。課金フィールドは、OpenAI、xAI、OpenRouter では `usage` に、Gemini では `usageMetadata` にあります。`opencode.tokens` は同じレスポンスのトークン数をそのまま反映します。OpenAI は画像ごとの料金を入力トークンと出力トークンの料金に加算します。xAI の例はトークン数を報告しないため、カウンターは 0 です。トークン数と金額は例示です。[コスト](/console/api/inference#cost)を参照してください。
+画像モデルは、完了した画像または画像トークン単位で請求されます。課金フィールドは、OpenAI、xAI、OpenRouter では `usage` に、Gemini では `usageMetadata` にあります。`openplan.tokens` は同じレスポンスのトークン数をそのまま反映します。OpenAI は画像ごとの料金を入力トークンと出力トークンの料金に加算します。xAI の例はトークン数を報告しないため、カウンターは 0 です。トークン数と金額は例示です。[コスト](/console/api/inference#cost)を参照してください。
 
 ## エラー
 
@@ -466,5 +466,5 @@ Google は独自のエンベロープを使用します。
 ## 関連情報
 
 - [Batch API](/console/api/batches#generate-images) は、バッチ対応の画像モデルでプロンプトから画像をバッチ料金で生成します。
-- [`generate_image`](/tools#image-generate) は、OpenCode のセッションから画像モデルを使用します。
+- [`generate_image`](/tools#image-generate) は、OpenPlan のセッションから画像モデルを使用します。
 - [動画 API](/console/api/videos) は非同期の動画ジョブを作成します。

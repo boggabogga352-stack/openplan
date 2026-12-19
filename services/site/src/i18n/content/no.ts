@@ -17,7 +17,7 @@ export const content = {
       body: "Et raskt terminalgrensesnitt for alle shell, editorer og eksterne servere.",
       action: "Installer",
     },
-    sdk: { body: "Styr OpenCode fra egne skript, CI-jobber og verktøy.", action: "Les dokumentasjonen" },
+    sdk: { body: "Styr OpenPlan fra egne skript, CI-jobber og verktøy.", action: "Les dokumentasjonen" },
     mini: {
       body: "Et enkelt terminalgrensesnitt. Svarene vises i rullehistorikken, med én prompt nederst.",
       action: "Installer",
@@ -25,9 +25,9 @@ export const content = {
   },
   productDetails: {
     desktop: {
-      title: "OpenCode | Desktop-app for macOS, Windows og Linux",
+      title: "OpenPlan | Desktop-app for macOS, Windows og Linux",
       description:
-        "Kjør så mange OpenCode-agenter du vil parallelt. Følg hver endring i nettleseren ved siden av, og fortsett på hvilken som helst enhet. For macOS, Windows og Linux.",
+        "Kjør så mange OpenPlan-agenter du vil parallelt. Følg hver endring i nettleseren ved siden av, og fortsett på hvilken som helst enhet. For macOS, Windows og Linux.",
       intro:
         "Kjør flere agenter samtidig, med én fane per økt. Se hver endring som en diff, kommenter direkte på kodelinjene og sjekk resultatet i den innebygde nettleseren. For macOS, Windows og Linux.",
       showcase: {
@@ -44,17 +44,17 @@ export const content = {
           body: "Start agenter på alle enhetene dine, og fortsett i desktop-appen, terminalen eller på telefonen.",
         },
         "extend-it": {
-          title: "Utvid OpenCode",
-          body: "Koble til verktøyene og tjenestene dine, så agenten kan jobbe med hva som helst. Eller la OpenCode lage egne plugins med grensesnitt i sidepanelet.",
+          title: "Utvid OpenPlan",
+          body: "Koble til verktøyene og tjenestene dine, så agenten kan jobbe med hva som helst. Eller la OpenPlan lage egne plugins med grensesnitt i sidepanelet.",
         },
       },
     },
     mobile: {
-      title: "OpenCode | Mobile – kodeøktene dine på telefonen",
+      title: "OpenPlan | Mobile – kodeøktene dine på telefonen",
       description:
-        "Start og styr OpenCode-økter fra telefonen. Snakk med agenten mens den jobber på datamaskinen din.",
+        "Start og styr OpenPlan-økter fra telefonen. Snakk med agenten mens den jobber på datamaskinen din.",
       intro:
-        "Start og styr økter fra telefonen, uansett hvor du er. Ring agenten i en økt, eller åpne en økt og fortsett der du slapp. OpenCode kjører på din egen maskin.",
+        "Start og styr økter fra telefonen, uansett hvor du er. Ring agenten i en økt, eller åpne en økt og fortsett der du slapp. OpenPlan kjører på din egen maskin.",
       showcase: {
         voice: { title: "Stemme", body: "Ring agenten i en økt og si hva du trenger. Agenten svarer med stemmen." },
         sessions: { title: "Økter", body: "Åpne en økt, se hvor langt agenten har kommet, og fortsett der du slapp." },
@@ -62,9 +62,9 @@ export const content = {
       },
     },
     terminal: {
-      title: "OpenCode | Terminalgrensesnitt for kodingsagenten med åpen kildekode",
+      title: "OpenPlan | Terminalgrensesnitt for kodingsagenten med åpen kildekode",
       description:
-        "Et raskt terminalgrensesnitt for OpenCode som fungerer i alle shell, editorer og eksterne servere. Beskriv hva du vil, se hver endring som en diff og godkjenn terminalkommandoer.",
+        "Et raskt terminalgrensesnitt for OpenPlan som fungerer i alle shell, editorer og eksterne servere. Beskriv hva du vil, se hver endring som en diff og godkjenn terminalkommandoer.",
       intro:
         "Et raskt terminalgrensesnitt for alle shell, editorer og eksterne servere. Beskriv hva du vil med egne ord, følg endringene som differ, og velg hvilke terminalkommandoer som skal kjøre automatisk.",
       features: {
@@ -80,7 +80,7 @@ export const content = {
           title: "Fortsett senere",
           body: "Fortsett den siste økten med -c, eller velg en annen økt med -s.",
         },
-        "one-off-runs": { title: "Enkeltkjøringer", body: "opencode run sender én melding og skriver ut svaret." },
+        "one-off-runs": { title: "Enkeltkjøringer", body: "openplan run sender én melding og skriver ut svaret." },
         "agents-and-commands": {
           title: "Agenter og kommandoer",
           body: "Bytt agent med shift+tab og finn alle kommandoene med ctrl+p.",
@@ -89,8 +89,8 @@ export const content = {
           title: "Autogodkjenn",
           body: "Kjør med --auto for å tillate alle handlinger du ikke har avvist.",
         },
-        "any-server": { title: "Alle servere", body: "Koble til en OpenCode-server via URL med --server." },
-        "usage-stats": { title: "Bruksstatistikk", body: "opencode stats viser bruksstatistikk du kan dele." },
+        "any-server": { title: "Alle servere", body: "Koble til en OpenPlan-server via URL med --server." },
+        "usage-stats": { title: "Bruksstatistikk", body: "openplan stats viser bruksstatistikk du kan dele." },
       },
       showcase: {
         "ask-in-plain-words": {
@@ -105,30 +105,30 @@ export const content = {
           title: "Gjør det til ditt",
           body: "Bytt tema med ett tastetrykk. Velg standardtemaet, tokyonight eller et annet.",
         },
-        mini: { title: "Mini", body: "Kjør opencode mini, så vises svarene i rullehistorikken din." },
+        mini: { title: "Mini", body: "Kjør openplan mini, så vises svarene i rullehistorikken din." },
       },
     },
     sdk: {
-      title: "OpenCode | TypeScript-SDK for skript, CI-jobber og verktøy",
+      title: "OpenPlan | TypeScript-SDK for skript, CI-jobber og verktøy",
       description:
-        "Styr OpenCode fra egne skript, CI-jobber og verktøy. Den typesikre TypeScript-klienten oppretter økter, sender prompter og strømmer alle hendelser idet de skjer.",
+        "Styr OpenPlan fra egne skript, CI-jobber og verktøy. Den typesikre TypeScript-klienten oppretter økter, sender prompter og strømmer alle hendelser idet de skjer.",
       intro:
-        "Styr OpenCode fra egne skript, CI-jobber og verktøy. SDK-et kjører OpenCode i din egen prosess, med konfigurasjonen og modellene dine. Den typesikre klienten oppretter økter, sender prompter og strømmer alle hendelser.",
+        "Styr OpenPlan fra egne skript, CI-jobber og verktøy. SDK-et kjører OpenPlan i din egen prosess, med konfigurasjonen og modellene dine. Den typesikre klienten oppretter økter, sender prompter og strømmer alle hendelser.",
       features: {
         "typescript-client": {
           title: "TypeScript-klient",
-          body: "Typede forespørsler og hendelser, med de samme verdiene som @opencode/client.",
+          body: "Typede forespørsler og hendelser, med de samme verdiene som @openplan/client.",
         },
         "sessions-from-code": {
           title: "Økter fra kode",
           body: "Opprett økter og send prompter fra et hvilket som helst skript.",
         },
-        "any-model": { title: "Alle modeller", body: "Bruker modellene du har satt opp i OpenCode." },
+        "any-model": { title: "Alle modeller", body: "Bruker modellene du har satt opp i OpenPlan." },
         "npm-or-bun": {
           title: "npm eller bun",
-          body: "Installer med npm i @opencode/sdk eller bun add @opencode/sdk.",
+          body: "Installer med npm i @openplan/sdk eller bun add @openplan/sdk.",
         },
-        "in-process-host": { title: "Vert i egen prosess", body: "Kjører OpenCode i minnet, uten et ekstra nettverkshopp." },
+        "in-process-host": { title: "Vert i egen prosess", body: "Kjører OpenPlan i minnet, uten et ekstra nettverkshopp." },
         "your-plugins": { title: "Egne plugins", body: "Legg til egne plugins når du oppretter verten i prosessen din." },
         "promise-or-effect": {
           title: "Promise eller Effect",
@@ -136,13 +136,13 @@ export const content = {
         },
         "cloudflare-workers": {
           title: "Cloudflare Workers",
-          body: "Kjør OpenCode i et Cloudflare Durable Object på Workers.",
+          body: "Kjør OpenPlan i et Cloudflare Durable Object på Workers.",
         },
       },
       showcase: {
         "fix-ci-from-code": {
           title: "Fiks CI fra kode",
-          body: "Et kort skript ber OpenCode fikse tester som feiler, og kjører dem så på nytt.",
+          body: "Et kort skript ber OpenPlan fikse tester som feiler, og kjører dem så på nytt.",
         },
         "follow-every-step": {
           title: "Følg hvert steg",
@@ -150,20 +150,20 @@ export const content = {
         },
         "build-your-own-tools": {
           title: "Lag egne verktøy",
-          body: "Koble OpenCode til boter, dashbord og arbeidsflyter med noen få linjer kode.",
+          body: "Koble OpenPlan til boter, dashbord og arbeidsflyter med noen få linjer kode.",
         },
         "in-your-process": {
           title: "I prosessen din",
-          body: "Kjører OpenCode i prosessen din, med konfigurasjonen og modellene dine.",
+          body: "Kjører OpenPlan i prosessen din, med konfigurasjonen og modellene dine.",
         },
       },
     },
     mini: {
-      title: "OpenCode | Mini, et minimalt terminalgrensesnitt for agenten",
+      title: "OpenPlan | Mini, et minimalt terminalgrensesnitt for agenten",
       description:
-        "Mini kjører OpenCode i et enkelt terminalgrensesnitt. Svarene vises i terminalens rullehistorikk. Nederst ligger bare en prompt og en statuslinje.",
+        "Mini kjører OpenPlan i et enkelt terminalgrensesnitt. Svarene vises i terminalens rullehistorikk. Nederst ligger bare en prompt og en statuslinje.",
       intro:
-        "Et enkelt terminalgrensesnitt for OpenCode. Kjør opencode mini, så vises svarene rett i terminalens rullehistorikk. Bla, søk og kopier som i resten av terminalen. Nederst ligger bare prompten og en statuslinje.",
+        "Et enkelt terminalgrensesnitt for OpenPlan. Kjør openplan mini, så vises svarene rett i terminalens rullehistorikk. Bla, søk og kopier som i resten av terminalen. Nederst ligger bare prompten og en statuslinje.",
       features: {
         "your-scrollback": { title: "Din rullehistorikk", body: "Svarene blir vanlig terminalhistorikk." },
         "one-prompt": { title: "Én prompt", body: "Agent, modell, kontekst og kostnad på én statuslinje." },
@@ -176,7 +176,7 @@ export const content = {
           title: "Fortsett senere",
           body: "Fortsett den siste økten med -c, eller velg en annen økt med -s.",
         },
-        "same-opencode": { title: "Samme OpenCode", body: "Samme server, agenter og modeller som de andre appene." },
+        "same-openplan": { title: "Samme OpenPlan", body: "Samme server, agenter og modeller som de andre appene." },
         agents: { title: "Agenter", body: "Bytt agent rett fra prompten." },
         compact: { title: "Komprimer", body: "Komprimer en lang økt med /compact." },
       },
@@ -184,15 +184,15 @@ export const content = {
   },
   extensionCard: {
     name: "Utvidelser",
-    body: "Bruk OpenCode i VS Code eller via ACP i Zed og andre editorer.",
+    body: "Bruk OpenPlan i VS Code eller via ACP i Zed og andre editorer.",
     action: "Installer",
   },
   extensions: {
     browse: {
       body: "La agentene bruke nettleseren din.",
-      title: "OpenCode | Browse – nettleseren din for kodingsagenter",
+      title: "OpenPlan | Browse – nettleseren din for kodingsagenter",
       description:
-        "Med Browse kan OpenCode og andre MCP-klienter bruke nettleseren din. Agentene kan lese, klikke, skrive og ta skjermbilder og opptak av faner. Du tar over ved innlogging og 2FA.",
+        "Med Browse kan OpenPlan og andre MCP-klienter bruke nettleseren din. Agentene kan lese, klikke, skrive og ta skjermbilder og opptak av faner. Du tar over ved innlogging og 2FA.",
       intro:
         "Browse består av en MCP-server og en Chromium-utvidelse. Agentene bruker nettleseren din med fanene, innloggingene og utvidelsene dine. De grupperer fanene de åpner i bakgrunnen, leser sider, klikker, skriver og tar skjermbilder og opptak av faner. Ved innlogging, 2FA eller betaling får du kontroll over fanen. Agenten fortsetter når du klikker på Continue.",
       features: {
@@ -215,7 +215,7 @@ export const content = {
         },
         "any-mcp-client": {
           title: "Alle MCP-klienter",
-          body: "OpenCode, Claude Code, Cursor, Codex, Zed og mange flere.",
+          body: "OpenPlan, Claude Code, Cursor, Codex, Zed og mange flere.",
         },
         "all-your-logins": {
           title: "Alle innloggingene dine",
@@ -238,9 +238,9 @@ export const content = {
   },
   getStarted: {
     title: "Kom i gang",
-    lead: "Den enkleste måten å komme i gang på er å laste ned OpenCode og bruke gratis modeller. Du trenger ingen konto. For flere modeller kan du bruke ditt eget abonnement eller OpenCode Go.",
+    lead: "Den enkleste måten å komme i gang på er å laste ned OpenPlan og bruke gratis modeller. Du trenger ingen konto. For flere modeller kan du bruke ditt eget abonnement eller OpenPlan Go.",
     phrases: {
-      "download-opencode": { text: "laste ned OpenCode" },
+      "download-openplan": { text: "laste ned OpenPlan" },
       "free-models": { text: "gratis modeller" },
       "your-own-subscription": { text: "ditt eget abonnement" },
       "a-subscription-you-already-have": { text: "et abonnement du allerede har" },
@@ -250,30 +250,30 @@ export const content = {
       download: { title: "Last ned", line: "Desktop, Terminal eller Mobile." },
       "use-free-models": {
         title: "Bruk gratis modeller",
-        line: "OpenCode har flere gratis modeller. Du trenger ingen konto.",
+        line: "OpenPlan har flere gratis modeller. Du trenger ingen konto.",
       },
       "add-more-models": {
         title: "Legg til modeller",
-        line: "Bruk ditt eget abonnement eller få utvalgte modeller med OpenCode Go fra $10/måned.",
+        line: "Bruk ditt eget abonnement eller få utvalgte modeller med OpenPlan Go fra $10/måned.",
       },
     },
     sentence:
-      "Last ned OpenCode og start med gratis modeller. Bruk ditt eget abonnement eller OpenCode Go når du vil ha flere.",
+      "Last ned OpenPlan og start med gratis modeller. Bruk ditt eget abonnement eller OpenPlan Go når du vil ha flere.",
   },
   byos: {
     title: "Bruk eget abonnement",
     headline: "Bruk abonnementene du allerede har.",
-    line: "Logg inn med ChatGPT Plus/Pro eller GitHub Copilot, eller bruk et OpenCode-abonnement.",
+    line: "Logg inn med ChatGPT Plus/Pro eller GitHub Copilot, eller bruk et OpenPlan-abonnement.",
     yours: { label: "Ditt abonnement", items: { "chatgpt-plus-pro": { name: "ChatGPT Plus/Pro" } } },
-    planLinks: ["OpenCode-abonnement"],
-    ours: { label: "OpenCode-abonnementer" },
+    planLinks: ["OpenPlan-abonnement"],
+    ours: { label: "OpenPlan-abonnementer" },
   },
   brand: {
     hero: { copy: { text: "Regler for agent", copied: "Regler kopiert" } },
     naming: {
       title: "Navn",
-      body: "Skriv OpenCode som ett ord, med stor O og stor C. Ikke skriv Opencode, Open Code, OpenCode AI eller Open-Code.",
-      code: "Bruk `opencode` med små bokstaver bare i kode og pakkenavn, som `opencode-figma` eller `@acme/opencode-plugin`.",
+      body: "Skriv OpenPlan som ett ord, med stor O og stor C. Ikke skriv Openplan, Open Code, OpenPlan AI eller Open-Code.",
+      code: "Bruk `openplan` med små bokstaver bare i kode og pakkenavn, som `openplan-figma` eller `@acme/openplan-plugin`.",
     },
     families: {
       logo: {
@@ -288,7 +288,7 @@ export const content = {
       },
       wordmark: {
         title: "Ordmerke",
-        body: "Hele navnet i OpenCodes egen skrift. Bruk ordmerket der det er plass til hele navnet.",
+        body: "Hele navnet i OpenPlans egen skrift. Bruk ordmerket der det er plass til hele navnet.",
         assets: { light: { name: "Lys" }, dark: { name: "Mørk" } },
       },
       "simple-wordmark": {
@@ -388,52 +388,52 @@ export const content = {
     },
     integrations: {
       title: "Integrasjoner",
-      body: "Vis at en plugin, leverandør eller et verktøy fungerer med OpenCode, eller at prosjektet ditt er bygget med det. Bruk et merke eller vis partnerlogoene sammen. Velg et prosjektnavn som gjør det tydelig hvem som står bak.",
+      body: "Vis at en plugin, leverandør eller et verktøy fungerer med OpenPlan, eller at prosjektet ditt er bygget med det. Bruk et merke eller vis partnerlogoene sammen. Velg et prosjektnavn som gjør det tydelig hvem som står bak.",
       badges: {
-        body: "Legg merket i README-filen, i dokumentasjonen eller på nettstedet ditt, og lenk det til opencode.ai. Velg den lyse eller mørke varianten som passer til bakgrunnen. HTML bytter automatisk. Ikke endre fargene eller teksten.",
+        body: "Legg merket i README-filen, i dokumentasjonen eller på nettstedet ditt, og lenk det til openplan.ai. Velg den lyse eller mørke varianten som passer til bakgrunnen. HTML bytter automatisk. Ikke endre fargene eller teksten.",
         sizes: "Alle stiler finnes i 20, 32 og 44 px (Shields bare i 20 px), som SVG og PNG i 2× oppløsning.",
-        mono: "Alle filene finnes også med tekst i OpenMono. Legg til -mono før filendelsen, som i opencode-works-with-a-light-20-mono.svg. Bruk -mono-caps for store bokstaver i OpenMono.",
+        mono: "Alle filene finnes også med tekst i OpenMono. Legg til -mono før filendelsen, som i openplan-works-with-a-light-20-mono.svg. Bruk -mono-caps for store bokstaver i OpenMono.",
         groups: {
           "works-with": {
             title: "Fungerer med",
-            alt: "Fungerer med OpenCode",
-            body: "For plugins, leverandører og verktøy som fungerer med OpenCode.",
+            alt: "Fungerer med OpenPlan",
+            body: "For plugins, leverandører og verktøy som fungerer med OpenPlan.",
           },
-          "built-with": { title: "Bygget med", alt: "Bygget med OpenCode", body: "For prosjekter laget med OpenCode." },
+          "built-with": { title: "Bygget med", alt: "Bygget med OpenPlan", body: "For prosjekter laget med OpenPlan." },
         },
         styles: { a: { name: "Ramme" }, c: { name: "Celler" }, f: { name: "Helfarge" }, g: { name: "Shields" } },
       },
       lockup: {
         title: "Partnerlogoer",
-        body: "Sett OpenCode-logoen og partnerlogoen side om side med et × imellom. La det være 3 streker på hver side av ×. Skaler partnerlogoen så den ser like høy ut som OpenCode-logoen, og hold frirom rundt begge logoene.",
+        body: "Sett OpenPlan-logoen og partnerlogoen side om side med et × imellom. La det være 3 streker på hver side av ×. Skaler partnerlogoen så den ser like høy ut som OpenPlan-logoen, og hold frirom rundt begge logoene.",
       },
       naming: {
         title: "Navngi prosjektet",
         body: "Start med ditt eget navn, så det er tydelig at prosjektet er ditt.",
-        rule: "Skriv `Linear for OpenCode`, eller gi pakken navnet `opencode-linear`. Ikke skriv `OpenCode Linear` eller `Linear by OpenCode`.",
+        rule: "Skriv `Linear for OpenPlan`, eller gi pakken navnet `openplan-linear`. Ikke skriv `OpenPlan Linear` eller `Linear by OpenPlan`.",
       },
     },
     trademarks: {
       title: "Varemerker",
-      body: "OpenCode og OpenCode-logoen er varemerker som tilhører Anomaly. Uten tillatelse kan du ikke bruke dem til å antyde at Anomaly støtter eller sponser deg, i produkt- eller firmanavnet ditt eller på profilartikler.",
+      body: "OpenPlan og OpenPlan-logoen er varemerker som tilhører Anomaly. Uten tillatelse kan du ikke bruke dem til å antyde at Anomaly støtter eller sponser deg, i produkt- eller firmanavnet ditt eller på profilartikler.",
       contact: { before: "Send spørsmål til " },
     },
   },
   press: {
-    title: "OpenCode | Pressepakke med selskapsfakta og merkefiler",
+    title: "OpenPlan | Pressepakke med selskapsfakta og merkefiler",
     description:
-      "Pressepakken inneholder fakta om OpenCode og selskapet bak, Anomaly. Her kan du laste ned logoer og ordmerker og finne kontaktinformasjon for pressen.",
+      "Pressepakken inneholder fakta om OpenPlan og selskapet bak, Anomaly. Her kan du laste ned logoer og ordmerker og finne kontaktinformasjon for pressen.",
     hero: {
       title: "Presse",
-      body: "Fakta, merkefiler og kontaktinformasjon for deg som skriver om OpenCode og Anomaly.",
+      body: "Fakta, merkefiler og kontaktinformasjon for deg som skriver om OpenPlan og Anomaly.",
     },
     company: {
       title: "Om Anomaly",
-      lead: "Anomaly er selskapet bak OpenCode. Det lager verktøy med åpen kildekode for utviklere.",
+      lead: "Anomaly er selskapet bak OpenPlan. Det lager verktøy med åpen kildekode for utviklere.",
       more: "Andre prosjekter er blant annet SST og OpenTUI, alle med åpen kildekode på [GitHub](github).",
       learnMore: "Les mer på [anoma.ly](site).",
       projects: {
-        opencode: {
+        openplan: {
           body: "Kodingsagenten med åpen kildekode. Tilgjengelig som desktop-app, terminalgrensesnitt, mobilapp og SDK. MIT-lisensiert, over 220 000 GitHub-stjerner.",
         },
         sst: {
@@ -441,7 +441,7 @@ export const content = {
         },
         opentui: {
           name: "OpenTUI",
-          body: "Et bibliotek for terminalgrensesnitt i TypeScript, React eller Solid, med en kjerne i Zig. OpenCode bruker det i produksjon. Over 13 000 GitHub-stjerner.",
+          body: "Et bibliotek for terminalgrensesnitt i TypeScript, React eller Solid, med en kjerne i Zig. OpenPlan bruker det i produksjon. Over 13 000 GitHub-stjerner.",
         },
         "models-dev": {
           body: "En database med åpen kildekode over spesifikasjoner, priser og egenskaper for AI-modeller, med et offentlig API. Den har over 8 900 modeller fra over 200 leverandører.",
@@ -455,30 +455,30 @@ export const content = {
       },
     },
     about: {
-      title: "Om OpenCode",
-      body: "Beskrivelser av OpenCode og produktene i lang og kort versjon, klare til å kopieres.",
+      title: "Om OpenPlan",
+      body: "Beskrivelser av OpenPlan og produktene i lang og kort versjon, klare til å kopieres.",
       boilerplate: {
-        long: "OpenCode er en kodingsagent med åpen kildekode. Den finnes som desktop-app, terminalgrensesnitt, mobilapp og SDK, og fungerer med modeller fra alle leverandører, blant annet Claude, GPT og Gemini. OpenCode er MIT-lisensiert og laget av Anomaly. Prosjektet har over 220 000 GitHub-stjerner og mer enn 1 000 bidragsytere. Over 22 millioner utviklere bruker OpenCode hver måned.",
+        long: "OpenPlan er en kodingsagent med åpen kildekode. Den finnes som desktop-app, terminalgrensesnitt, mobilapp og SDK, og fungerer med modeller fra alle leverandører, blant annet Claude, GPT og Gemini. OpenPlan er MIT-lisensiert og laget av Anomaly. Prosjektet har over 220 000 GitHub-stjerner og mer enn 1 000 bidragsytere. Over 22 millioner utviklere bruker OpenPlan hver måned.",
         short:
-          "OpenCode er en kodingsagent med åpen kildekode fra Anomaly. Den finnes som desktop-app, terminalgrensesnitt, mobilapp og SDK.",
+          "OpenPlan er en kodingsagent med åpen kildekode fra Anomaly. Den finnes som desktop-app, terminalgrensesnitt, mobilapp og SDK.",
       },
       products: {
-        "opencode-console": {
-          name: "OpenCode Console",
-          long: "OpenCode Console er nettappen der utviklere og team kjøper og administrerer tilgang til AI-modeller for OpenCode og andre kodingsagenter. Du kan betale for inferens per forespørsel med forhåndsbetalt kreditt, både for de fremste modellene og modeller med åpne vekter. Du kan også abonnere på OpenCode Go. Team får arbeidsområder med rollene Member, Admin og Owner, forbruksgrenser for hele arbeidsområdet og per bruker, felles pålogging med Okta, Microsoft Entra ID eller Google Workspace og støtte for SCIM. Console støtter mer enn 30 leverandører, så du kan koble til kontoer teamet allerede har. Du velger selv om du vil bruke inferens fra OpenCode. Du finner Console på opencode.ai/console.",
+        "openplan-console": {
+          name: "OpenPlan Console",
+          long: "OpenPlan Console er nettappen der utviklere og team kjøper og administrerer tilgang til AI-modeller for OpenPlan og andre kodingsagenter. Du kan betale for inferens per forespørsel med forhåndsbetalt kreditt, både for de fremste modellene og modeller med åpne vekter. Du kan også abonnere på OpenPlan Go. Team får arbeidsområder med rollene Member, Admin og Owner, forbruksgrenser for hele arbeidsområdet og per bruker, felles pålogging med Okta, Microsoft Entra ID eller Google Workspace og støtte for SCIM. Console støtter mer enn 30 leverandører, så du kan koble til kontoer teamet allerede har. Du velger selv om du vil bruke inferens fra OpenPlan. Du finner Console på openplan.ai/console.",
           short:
-            "OpenCode Console er nettappen fra Anomaly der du kan betale for AI-modeller etter bruk, abonnere på OpenCode Go og styre teamet med blant annet budsjetter og felles pålogging.",
+            "OpenPlan Console er nettappen fra Anomaly der du kan betale for AI-modeller etter bruk, abonnere på OpenPlan Go og styre teamet med blant annet budsjetter og felles pålogging.",
         },
-        "opencode-go": {
-          long: "OpenCode Go er et abonnement for utviklere som vil ha en fast månedspris for kodemodeller. Go koster $10/måned, Go Plus koster $40/måned og gir høyere grenser, og Go Teams koster $20/måned per medlem. Hvert abonnement gir tilgang til utvalgte modeller testet for agentbasert koding. Hver modell har en månedlig bruksgrense i dollar, med rullerende kvoter på 20 % av månedsgrensen per 5 timer og 50 % per uke. Du kan fylle på kreditt, betale fra saldoen når kvoten er brukt opp og si opp når som helst. Go fungerer med OpenCode og andre agenter. Du finner det på opencode.ai/console/go.",
+        "openplan-go": {
+          long: "OpenPlan Go er et abonnement for utviklere som vil ha en fast månedspris for kodemodeller. Go koster $10/måned, Go Plus koster $40/måned og gir høyere grenser, og Go Teams koster $20/måned per medlem. Hvert abonnement gir tilgang til utvalgte modeller testet for agentbasert koding. Hver modell har en månedlig bruksgrense i dollar, med rullerende kvoter på 20 % av månedsgrensen per 5 timer og 50 % per uke. Du kan fylle på kreditt, betale fra saldoen når kvoten er brukt opp og si opp når som helst. Go fungerer med OpenPlan og andre agenter. Du finner det på openplan.ai/console/go.",
           short:
-            "OpenCode Go er et abonnement fra Anomaly med månedlige brukskvoter for utvalgte kodemodeller, fra $10/måned.",
+            "OpenPlan Go er et abonnement fra Anomaly med månedlige brukskvoter for utvalgte kodemodeller, fra $10/måned.",
         },
-        "opencode-data": {
-          name: "OpenCode Data",
-          long: "OpenCode Data er et offentlig dashbord som viser hvilke AI-modeller utviklere bruker i OpenCode, og hvordan fordelingen endrer seg over tid. Det viser en toppliste over modeller, tokenbruk, kostnader per økt og token, forholdstall for promptcachen, markedsandeler og fordeling etter land. Tallene summeres hver time, og døgn og uker følger UTC. Antall brukere og økter er omtrentlige, og kostnadene beregnes ut fra listeprisene i modellkatalogen til OpenCode. Journalister kan sitere OpenCode Data (opencode.ai/data) og oppgi oppdateringstidspunktet som står på siden.",
+        "openplan-data": {
+          name: "OpenPlan Data",
+          long: "OpenPlan Data er et offentlig dashbord som viser hvilke AI-modeller utviklere bruker i OpenPlan, og hvordan fordelingen endrer seg over tid. Det viser en toppliste over modeller, tokenbruk, kostnader per økt og token, forholdstall for promptcachen, markedsandeler og fordeling etter land. Tallene summeres hver time, og døgn og uker følger UTC. Antall brukere og økter er omtrentlige, og kostnadene beregnes ut fra listeprisene i modellkatalogen til OpenPlan. Journalister kan sitere OpenPlan Data (openplan.ai/data) og oppgi oppdateringstidspunktet som står på siden.",
           short:
-            "OpenCode Data er et offentlig dashbord på opencode.ai/data som rangerer AI-modeller etter faktisk bruk i OpenCode, med tokens, kostnader og markedsandeler, oppdatert hver time.",
+            "OpenPlan Data er et offentlig dashbord på openplan.ai/data som rangerer AI-modeller etter faktisk bruk i OpenPlan, med tokens, kostnader og markedsandeler, oppdatert hver time.",
         },
       },
     },
@@ -495,23 +495,23 @@ export const content = {
       items: {
         "first-release-v0-0-1": { date: "apr. 2025", text: "Første utgivelse, v0.0.1" },
         "1-million-downloads": { date: "okt. 2025", text: "Over 1 million nedlastinger" },
-        "opencode-1-0": { date: "okt. 2025", text: "OpenCode 1.0" },
+        "openplan-1-0": { date: "okt. 2025", text: "OpenPlan 1.0" },
         "desktop-app-ships": { date: "des. 2025", text: "Desktop-appen lanseres" },
         "10-million-downloads": { date: "jan. 2026", text: "Over 10 mill. nedlastinger" },
-        "opencode-2-0": { date: "sep. 2026", text: "OpenCode 2.0" },
+        "openplan-2-0": { date: "sep. 2026", text: "OpenPlan 2.0" },
         "220-000-github-stars": { date: "nov. 2026", text: "Over 220 000 GitHub-stjerner" },
       },
     },
     news: {
       title: "Siste utgivelser",
-      intro: "OpenCode kommer ofte med nye versjoner. Dette er de nyeste utgivelsene med nye funksjoner.",
+      intro: "OpenPlan kommer ofte med nye versjoner. Dette er de nyeste utgivelsene med nye funksjoner.",
       changelog: { text: "Hele endringsloggen" },
       feed: { text: "RSS-feed" },
     },
     media: {
       title: "Medier",
       intro:
-        "Stillbilder og korte opptak fra hver app. Bruk dem gjerne når du skriver om OpenCode.",
+        "Stillbilder og korte opptak fra hver app. Bruk dem gjerne når du skriver om OpenPlan.",
       note: "Alle opptak er gjort i mørkt tema. Stillbilder og forhåndsvisningsbilder er JPG-filer opptil 1920 × 1080, eller 1080 × 1350 i stående format. Videoene er lydløse MP4-klipp.",
       products: {
         desktop: {
@@ -593,10 +593,10 @@ export const content = {
     brand: {
       title: "Merkevare",
       before:
-        "Last ned OpenCode-logoene og -ordmerkene i én ZIP-fil. Enkeltfiler, varianter og regler for bruk finner du på ",
+        "Last ned OpenPlan-logoene og -ordmerkene i én ZIP-fil. Enkeltfiler, varianter og regler for bruk finner du på ",
       link: { text: "merkevaresiden" },
       usage:
-        "Du kan bruke disse filene når du skriver om OpenCode. Ikke endre dem, og ikke antyd at OpenCode støtter arbeidet ditt.",
+        "Du kan bruke disse filene når du skriver om OpenPlan. Ikke endre dem, og ikke antyd at OpenPlan støtter arbeidet ditt.",
     },
     product: {
       title: "Produkt",
@@ -607,7 +607,7 @@ export const content = {
         },
         mobile: {
           name: "Mobile",
-          body: "Den nyeste OpenCode-appen. Ring agenten i en økt, gå gjennom endringene og godkjenn dem fra telefonen, uansett hvor du er.",
+          body: "Den nyeste OpenPlan-appen. Ring agenten i en økt, gå gjennom endringene og godkjenn dem fra telefonen, uansett hvor du er.",
         },
         terminal: {
           name: "Terminal",
@@ -627,7 +627,7 @@ export const content = {
         },
         support: {
           title: "Hjelp",
-          body: "Trenger du hjelp med OpenCode, kan du opprette en sak eller spørre fellesskapet. Send oss en e-post hvis det gjelder konto eller fakturering.",
+          body: "Trenger du hjelp med OpenPlan, kan du opprette en sak eller spørre fellesskapet. Send oss en e-post hvis det gjelder konto eller fakturering.",
           links: { "github-issues": { text: "GitHub-issues" }, "help-anoma-ly": { text: "help@anoma.ly" } },
         },
         security: {
@@ -660,18 +660,18 @@ export const content = {
     sdk: { more: { label: "Les SDK-dokumentasjonen" } },
     mini: {
       commands: { curl: { name: "Skript" } },
-      lead: "Mini følger med OpenCode CLI. Installer den på en av disse måtene, og kjør så opencode mini.",
+      lead: "Mini følger med OpenPlan CLI. Installer den på en av disse måtene, og kjør så openplan mini.",
     },
   },
   pair: {
     title: "Koble til telefonen",
     cardTitle: "Koble til telefonen med én kommando",
     intro:
-      "OpenCode Mobile er fjernkontrollen til OpenCode på datamaskinen din. Øktene kjører videre der, mens du følger og styrer dem i appen.",
+      "OpenPlan Mobile er fjernkontrollen til OpenPlan på datamaskinen din. Øktene kjører videre der, mens du følger og styrer dem i appen.",
     steps: {
       "get-the-app": {
         title: "Installer appen",
-        body: "Installer OpenCode fra App Store på iPhone, eller fra Google Play på Android.",
+        body: "Installer OpenPlan fra App Store på iPhone, eller fra Google Play på Android.",
       },
       "run-this-on-your-computer": {
         title: "Kjør dette på datamaskinen",
@@ -682,12 +682,12 @@ export const content = {
         body: "Skann QR-koden i appen eller lim inn lenken. Da vises de siste øktene fra datamaskinen på telefonen.",
       },
     },
-    note: "--remote kobler til via en OpenTunnel-adresse, så det fungerer fra hvilket som helst nettverk. På samme Wi-Fi kjører du opencode service set hostname 0.0.0.0 én gang og deretter opencode pair.",
+    note: "--remote kobler til via en OpenTunnel-adresse, så det fungerer fra hvilket som helst nettverk. På samme Wi-Fi kjører du openplan service set hostname 0.0.0.0 én gang og deretter openplan pair.",
     facts: [
       "Tilkoblingen fungerer fra alle nettverk fordi --remote bruker en OpenTunnel-adresse.",
       "Lenken og koden virker én gang og utløper etter 5 minutter.",
       "La datamaskinen være på, for agenten kjører der og ikke på telefonen.",
-      "På samme Wi-Fi kjører du opencode service set hostname 0.0.0.0 én gang og deretter opencode pair.",
+      "På samme Wi-Fi kjører du openplan service set hostname 0.0.0.0 én gang og deretter openplan pair.",
     ],
   },
   announcements: {
@@ -697,7 +697,7 @@ export const content = {
     },
     "desktop-terminals-now-survive-restarts": { text: "Terminaler i Desktop fortsetter nå etter omstart.", link: "Se v2.2.4" },
     "agents-can-now-generate-images": { text: "Agenter kan nå lage bilder.", link: "Se v2.2.1" },
-    "steer-your-sessions-from-your-phone": { text: "Styr øktene dine fra telefonen.", link: "Se OpenCode Mobile" },
+    "steer-your-sessions-from-your-phone": { text: "Styr øktene dine fra telefonen.", link: "Se OpenPlan Mobile" },
     "a-refreshed-desktop-app": { text: "Desktop-appen i ny drakt.", link: "Se nytt i 2.2" },
   },
 } satisfies ContentOverlay

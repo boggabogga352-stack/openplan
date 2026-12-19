@@ -1,7 +1,7 @@
 //! Panel provider dispatch combining Psychoscript plugin panels with native Rust panel providers
 //! (currently `"mcp-app"` on desktop).
 
-use opencode_feature_panels::{
+use openplan_feature_panels::{
     ClosedTabInfo, PanelLauncherDesc, PanelRegistration, PanelSessionCtx, PanelTabDesc,
     PanelViewCtx, SessionPane,
 };

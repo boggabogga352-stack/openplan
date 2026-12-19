@@ -6,16 +6,16 @@ description: "Promptlar arasında duraklarken bir oturumun sağlayıcı prompt �
 Oturum ısıtma, promptlar arasında duraklarken sağlayıcı tarafındaki prompt önbelleklerini veya diğer kısa ömürlü durumu
 korumak için düzenli model istekleri gönderir. Varsayılan olarak kapalıdır.
 
-Isıtmayı herhangi bir [OpenCode yapılandırma dosyasında](/config) etkinleştirin:
+Isıtmayı herhangi bir [OpenPlan yapılandırma dosyasında](/config) etkinleştirin:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": true,
 }
 ```
 
-Bu yapılandırmayla OpenCode, son etkin oturumu prompt önbelleğinin süresi dolmadan hemen önce ısıtır: modelin
+Bu yapılandırmayla OpenPlan, son etkin oturumu prompt önbelleğinin süresi dolmadan hemen önce ısıtır: modelin
 [`cache.ttl`](/models#cache-lifetime) değerinin %90'ında veya modelde bu ayar yoksa her dört dakikada bir. Son ısıtma
 dışı istekten bu yana 30 dakika geçene kadar devam eder.
 
@@ -23,9 +23,9 @@ dışı istekten bu yana 30 dakika geçene kadar devam eder.
 
 Isıtma promptunu, boşta kalma aralığını veya etkin pencereyi değiştirmek için nesne biçimini kullanın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": {
     "prompt": "Do not perform any work. Reply with exactly: OK",
     "interval": "5 minutes",
@@ -42,7 +42,7 @@ Isıtma promptunu, boşta kalma aralığını veya etkin pencereyi değiştirmek
 
 Belirtilmeyen nesne alanları varsayılanlarını korur. Örneğin bu yalnızca aralığı değiştirir:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "2 minutes",
@@ -53,10 +53,10 @@ Belirtilmeyen nesne alanları varsayılanlarını korur. Örneğin bu yalnızca 
 ## Otomatik aralık
 
 Varsayılan olarak `interval` değeri `"auto"`dur; bu, her modelin prompt önbelleğinin süresi dolmadan hemen önce ısıtır.
-OpenCode modelin [`cache.ttl`](/models#cache-lifetime) ayarının %90'ını kullanır; bu nedenle `"5m"` bir önbellek her 4,5
+OpenPlan modelin [`cache.ttl`](/models#cache-lifetime) ayarının %90'ını kullanır; bu nedenle `"5m"` bir önbellek her 4,5
 dakikada bir ısıtılır. `cache.ttl` değeri olmayan modeller her dört dakikada bir ısıtılır.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": { "duration": "2 hours" },
   "providers": {
@@ -66,7 +66,7 @@ dakikada bir ısıtılır. `cache.ttl` değeri olmayan modeller her dört dakika
 ```
 
 `duration` değerinden uzun süren bir önbellek, örneğin 30 dakikalık varsayılanla `"1h"`, ısıtılmaz; çünkü zaten ısıtma
-penceresinden daha uzun yaşar. OpenCode bunu oturum başına bir kez günlüğe yazar. Isıtmak için `duration` değerini artırın.
+penceresinden daha uzun yaşar. OpenPlan bunu oturum başına bir kez günlüğe yazar. Isıtmak için `duration` değerini artırın.
 
 ## Sağlayıcı ve model başına
 
@@ -75,7 +75,7 @@ vermek için o sağlayıcıda veya modelde `settings.cache.warming` ayarlayın. 
 ile aynı değerleri kabul eder ve onun önüne geçer.
 Model ayarı sağlayıcı ayarını geçersiz kılar.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "anthropic": {
@@ -95,9 +95,9 @@ günlüğe yazar ve üst düzey `warming` değerine geri döner.
 ## Süreler
 
 `interval` ve `duration` süre dizeleri kabul eder. İkisi de sıfırdan büyük sonlu değerlere çözümlenmelidir ve `interval`
-`duration` değerinden kısa olmalıdır. Aksi hâlde OpenCode ısıtmayı atlar ve günlüğe bir uyarı yazar.
+`duration` değerinden kısa olmalıdır. Aksi hâlde OpenPlan ısıtmayı atlar ve günlüğe bir uyarı yazar.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "30 seconds",
@@ -130,7 +130,7 @@ aralık uyarıyla reddedilir ve o kadar uzun bir `"auto"` aralık, önbellek pen
 00:50  warming stops
 ```
 
-OpenCode, sıkıştırma dahil bir model isteği çalışırken asla ısıtma isteği göndermez. Aralık geldiğinde hâlâ biri çalışıyorsa
+OpenPlan, sıkıştırma dahil bir model isteği çalışırken asla ısıtma isteği göndermez. Aralık geldiğinde hâlâ biri çalışıyorsa
 ısıtma onun bitmesini bekler ve ardından, o istekten kalan önbellek süresi dolmadığı sürece hemen gönderir. Dolmuşsa
 ısıtma sonraki normal isteğe kadar durur.
 
@@ -143,7 +143,7 @@ OpenCode, sıkıştırma dahil bir model isteği çalışırken asla ısıtma is
 
 ## İstekler
 
-Bir ısıtma isteği oturumun geçerli modelini, agent'ını, talimatlarını ve konuşma bağlamını kullanır. OpenCode yapılandırılmış
+Bir ısıtma isteği oturumun geçerli modelini, agent'ını, talimatlarını ve konuşma bağlamını kullanır. OpenPlan yapılandırılmış
 promptu geçici olarak ekler, bir model çağrısı yapar ve yanıtı atar.
 
 ```text
@@ -152,12 +152,12 @@ promptu geçici olarak ekler, bir model çağrısı yapar ve yanıtı atar.
 → one model response, discarded
 ```
 
-İstek girdi kabul etmez, geçmişe mesaj eklemez veya kalıcı oturum durumunu değiştirmez. OpenCode yerel araç çağrılarını
+İstek girdi kabul etmez, geçmişe mesaj eklemez veya kalıcı oturum durumunu değiştirmez. OpenPlan yerel araç çağrılarını
 göndermez ve bir araç döngüsünü sürdürmez; varsayılan prompt da modele araç kullanmamasını söyler.
 
 ## Hatalar
 
-Isıtma hataları oturumu başarısız kılmadan veya değiştirmeden günlüğe yazılır. OpenCode yeniden denemeden önce sonraki
+Isıtma hataları oturumu başarısız kılmadan veya değiştirmeden günlüğe yazılır. OpenPlan yeniden denemeden önce sonraki
 aralığı bekler; özgün etkin pencere geri saymaya devam eder.
 
 ```text
@@ -190,7 +190,7 @@ model istekleri gibi başarısız olabilir.
 
 Açıkça kapatmak için `warming` değerini `false` yapın. Alanı belirtmemek de ısıtmayı kapalı bırakır.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": false,
 }

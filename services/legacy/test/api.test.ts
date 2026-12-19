@@ -11,7 +11,7 @@ const token = () =>
   new SignJWT({ repository: "octocat/my-repo", repository_id: "456789" })
     .setProtectedHeader({ alg: "RS256", kid: "test" })
     .setIssuer("https://token.actions.githubusercontent.com")
-    .setAudience("opencode-github-action")
+    .setAudience("openplan-github-action")
     .setIssuedAt()
     .setExpirationTime("5m")
     .sign(oidc.privateKey)
@@ -29,7 +29,7 @@ const mockGitHub = (installation: Response) => {
 
 const exchange = async () =>
   api.request(
-    "https://api.opencode.ai/exchange_github_app_token",
+    "https://api.openplan.ai/exchange_github_app_token",
     { method: "POST", headers: { Authorization: `Bearer ${await token()}` } },
     env,
   )
@@ -45,7 +45,7 @@ describe("exchange_github_app_token", () => {
     expect(response.status).toBe(404)
     expect(await response.json()).toEqual({
       error:
-        "The OpenCode GitHub App is not installed on octocat/my-repo. Install it at https://github.com/apps/opencode-agent",
+        "The OpenPlan GitHub App is not installed on octocat/my-repo. Install it at https://github.com/apps/opencode-agent",
     })
   })
 

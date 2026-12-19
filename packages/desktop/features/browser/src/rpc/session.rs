@@ -6,11 +6,11 @@ use std::collections::{BTreeMap, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use browser_pane::tools::diagnostics::TabDiagnostics;
-use opencode_kit::browser_rpc::{
+use openplan_kit::browser_rpc::{
     AbortHandle, AttachMachine, BrowserState, LocationRef, Outcome, new_file_id,
 };
-use opencode_kit::client::Server;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::client::Server;
+use openplan_kit::servers::ServerKey;
 use rune::time::Instant;
 use rustc_hash::{FxHashMap, FxHashSet};
 use serde_json::Value;

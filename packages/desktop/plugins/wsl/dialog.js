@@ -57,8 +57,8 @@ dialog.transition = function transition(s, e) {
             return run(s, { kind: "refresh-distros" }, ACTION_TIMEOUT, [{ type: "probes.reset" }]);
         }
         if (e.type === "primary.requested" && !e.disabled && e.distro && e.action) {
-            if (e.action === "install-opencode") {
-                return run(s, { kind: "install-opencode", distro: e.distro }, INSTALL_TIMEOUT, []);
+            if (e.action === "install-openplan") {
+                return run(s, { kind: "install-openplan", distro: e.distro }, INSTALL_TIMEOUT, []);
             }
             return run(s, { kind: "add-server", distro: e.distro }, ACTION_TIMEOUT, []);
         }
@@ -228,7 +228,7 @@ dialog.controller = function controller(env) {
             installed: [],
             online: [],
             distroProbes: {},
-            opencodeChecks: {},
+            openplanChecks: {},
             pendingRestart: false,
             servers: [],
             hostJob: "idle",
@@ -331,8 +331,8 @@ dialog.controller = function controller(env) {
                     ? "installWsl"
                     : a.kind === "refresh-distros"
                       ? "refreshDistros"
-                      : a.kind === "install-opencode"
-                        ? "installOpencode"
+                      : a.kind === "install-openplan"
+                        ? "installOpenplan"
                         : a.kind === "add-server"
                           ? "addServer"
                           : "installDistro";

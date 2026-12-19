@@ -4,11 +4,11 @@
 
 use std::cmp::Ordering;
 
-use opencode_api::generated::{
+use openplan_api::generated::{
     AutomationAction, AutomationInfo, AutomationOutcome, AutomationStatus, AutomationTarget, AutomationTrigger,
 };
-use opencode_api::js::locale_compare;
-use opencode_util::time::{self, DateTime, Zone};
+use openplan_api::js::locale_compare;
+use openplan_util::time::{self, DateTime, Zone};
 
 const MINUTE: f64 = 60_000.0;
 const HOUR: f64 = 60.0 * MINUTE;
@@ -448,12 +448,12 @@ fn days(field: &str) -> Option<String> {
 #[cfg(test)]
 pub(super) mod tests {
     use super::*;
-    use opencode_api::generated::{
+    use openplan_api::generated::{
         AgentID, AutomationActionCode, AutomationActionPrompt, AutomationActionShell, AutomationDuration, AutomationID,
         AutomationTargetObject, AutomationTargetObject2, AutomationTriggerAt, AutomationTriggerCron,
         AutomationTriggerEvent, AutomationTriggerEvery, BlobImageTime, ProjectID, SessionID,
     };
-    use opencode_util::rng::SplitMix64;
+    use openplan_util::rng::SplitMix64;
     use std::collections::BTreeSet;
 
     pub(in crate::dialogs::automations) const NOW: f64 = 1_764_669_600_000.0;

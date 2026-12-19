@@ -441,7 +441,7 @@ pub(super) fn trim_caches_post_sweep(s: &mut App, mode: SweepMode) {
     trim_home_project_sessions(s, mode);
 }
 
-fn is_server_live(s: &App, server: &opencode_kit::servers::ServerKey) -> bool {
+fn is_server_live(s: &App, server: &openplan_kit::servers::ServerKey) -> bool {
     let connected = if server == s.checkout.active_untracked() {
         matches!(Tracked::untracked(&s.source), Source::Live { requests: Some(_), .. })
     } else {
@@ -449,7 +449,7 @@ fn is_server_live(s: &App, server: &opencode_kit::servers::ServerKey) -> bool {
     };
     connected
         && Tracked::untracked(&s.services.server_links).state(server.as_str())
-            == opencode_kit::servers::link::Link::Online
+            == openplan_kit::servers::link::Link::Online
 }
 
 fn trim_restore(s: &mut App, mode: SweepMode) {
@@ -457,9 +457,9 @@ fn trim_restore(s: &mut App, mode: SweepMode) {
     let force_deferred = mode.is_full_rest();
     let allow_boot_trim = mode.is_rest_or_maintenance();
     let has_work = {
-        let can_drop_boot = |srv: &opencode_kit::servers::ServerKey| is_server_live(s, srv);
+        let can_drop_boot = |srv: &openplan_kit::servers::ServerKey| is_server_live(s, srv);
         let boot_gate =
-            allow_boot_trim.then_some(&can_drop_boot as &dyn Fn(&opencode_kit::servers::ServerKey) -> bool);
+            allow_boot_trim.then_some(&can_drop_boot as &dyn Fn(&openplan_kit::servers::ServerKey) -> bool);
         s.kernel.slots.try_untracked(&crate::restore::RESTORE).is_some_and(|r| {
             let current = match Tracked::untracked(&s.route) {
                 Route::Session { server, id } => Some((server, id.as_str())),
@@ -470,13 +470,13 @@ fn trim_restore(s: &mut App, mode: SweepMode) {
     };
     if has_work {
         // Snapshot online servers so the closure does not borrow `s` across `&mut App`.
-        let online_boot_servers: Vec<opencode_kit::servers::ServerKey> = if allow_boot_trim {
+        let online_boot_servers: Vec<openplan_kit::servers::ServerKey> = if allow_boot_trim {
             s.checkout.keys_untracked_ref().filter(|k| is_server_live(s, k)).cloned().collect()
         } else {
             Vec::new()
         };
-        let can_drop = |srv: &opencode_kit::servers::ServerKey| online_boot_servers.contains(srv);
-        let gate = allow_boot_trim.then_some(&can_drop as &dyn Fn(&opencode_kit::servers::ServerKey) -> bool);
+        let can_drop = |srv: &openplan_kit::servers::ServerKey| online_boot_servers.contains(srv);
+        let gate = allow_boot_trim.then_some(&can_drop as &dyn Fn(&openplan_kit::servers::ServerKey) -> bool);
         crate::restore::trim_restore(s, force_deferred, gate);
     }
 }

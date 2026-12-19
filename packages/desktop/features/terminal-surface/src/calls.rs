@@ -10,13 +10,13 @@ use std::path::Path;
 #[cfg(not(target_arch = "wasm32"))]
 use std::path::PathBuf;
 
-use opencode_kit::client::Server;
-use opencode_kit::json::__serde::de::{Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
-use opencode_kit::json::lenient::{
+use openplan_kit::client::Server;
+use openplan_kit::json::__serde::de::{Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
+use openplan_kit::json::lenient::{
     KeyStr, StrictIgnored, StrictLenientStr, lenient_arms, strict_drain_map, strict_drain_seq,
 };
-use opencode_kit::persistent_pty::{PersistentPtyInfo, TerminalCreate};
-use opencode_kit::pty::PtyStatus;
+use openplan_kit::persistent_pty::{PersistentPtyInfo, TerminalCreate};
+use openplan_kit::pty::PtyStatus;
 use rune::Tx;
 
 use crate::{PaneTarget, TerminalJob, TerminalReply, TerminalSurfaceHost, integration, ops, panel_key, persist};
@@ -278,7 +278,7 @@ impl<'de> Deserialize<'de> for ConfiguredShellEnvelope {
 }
 
 fn parse_configured_shell_bytes(bytes: &[u8]) -> Result<Option<String>, String> {
-    opencode_kit::json::from_slice::<ConfiguredShellEnvelope>(bytes)
+    openplan_kit::json::from_slice::<ConfiguredShellEnvelope>(bytes)
         .map(|v| v.0)
         .map_err(|e| e.to_string())
 }
@@ -377,7 +377,7 @@ impl<'de> Deserialize<'de> for ListedShellsEnvelope {
 }
 
 fn parse_listed_shells_bytes(bytes: &[u8]) -> Result<Vec<(String, String)>, String> {
-    opencode_kit::json::from_slice::<ListedShellsEnvelope>(bytes)
+    openplan_kit::json::from_slice::<ListedShellsEnvelope>(bytes)
         .map(|v| v.0)
         .map_err(|e| e.to_string())
 }
@@ -568,7 +568,7 @@ pub fn created(host: &mut dyn TerminalSurfaceHost, ws_key: &str, plain: bool, sh
             {
                 ws.failure = Some(e.clone());
             }
-            host.toast_fail(opencode_i18n::t!("plugin.terminal.create.failed").to_owned(), e);
+            host.toast_fail(openplan_i18n::t!("plugin.terminal.create.failed").to_owned(), e);
             tx.instant();
             return;
         }

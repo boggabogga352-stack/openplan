@@ -1,7 +1,7 @@
 export * as MachineTools from "./machine.js"
 
-import type { Context } from "@opencode/plugin/effect/plugin"
-import { ToolFailure } from "@opencode/ai/effect"
+import type { Context } from "@openplan/plugin/effect/plugin"
+import { ToolFailure } from "@openplan/ai/effect"
 import { randomUUID } from "node:crypto"
 import { Effect, Exit, Schema, Stream } from "effect"
 import { Environment } from "../../environment/index.js"
@@ -41,7 +41,7 @@ const UnforwardInput = Schema.Struct({
 const UnforwardOutput = Schema.Struct({ removed: Schema.Boolean })
 
 export const Plugin = {
-  id: "opencode.tool.machine",
+  id: "openplan.tool.machine",
   effect: Effect.fn("MachineTools.Plugin")(function* (ctx: Context) {
     const environment = yield* Environment.Service
     const machines = yield* Machines.Service
@@ -147,7 +147,7 @@ export const Plugin = {
           if (move) yield* source.environment.files.remove(source.absolute)
           return
         }
-        const temporary = target.environment.path.join(directory, `.opencode-copy-${randomUUID()}.tmp`)
+        const temporary = target.environment.path.join(directory, `.openplan-copy-${randomUUID()}.tmp`)
         let created = false
         let moved = false
         const writeChunk = (bytes: Uint8Array) =>

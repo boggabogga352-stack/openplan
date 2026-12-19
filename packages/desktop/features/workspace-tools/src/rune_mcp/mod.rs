@@ -1,6 +1,6 @@
 //! Per-folder `rune` client MCP lifecycle, multi-window connection sharing, and session routing.
 //!
-//! OpenCode (Rune) attaches one WebSocket per folder that has the active routed session/draft or
+//! OpenPlan (Rune) attaches one WebSocket per folder that has the active routed session/draft or
 //! an actively busy open tab on the connected server (`name=rune`). Unopened sidebar projects and
 //! idle background tabs are intentionally excluded because holding a client MCP WebSocket for a
 //! directory boots its server location (plugins, file watchers, and configured stdio MCP servers)
@@ -8,7 +8,7 @@
 //! `RECENT_LEAVE_GRACE` (10 s, capped at `MAX_IDLE_GRACE_CONNECTIONS` = 2) while their server
 //! stays connected so quick tab switches reuse the live socket. Multiple windows open on the same
 //! folder share one [`ClientMcp`] connection through [`RuneMcpHub`], and every incoming
-//! `tools/call` is routed by `_meta["ai.opencode/sessionID"]` (and its parent chain) to the
+//! `tools/call` is routed by `_meta["ai.openplan/sessionID"]` (and its parent chain) to the
 //! window and session tab showing it.
 
 mod parents;
@@ -23,14 +23,14 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
-use opencode_kit::client::Server;
-use opencode_kit::client_mcp::{
+use openplan_kit::client::Server;
+use openplan_kit::client_mcp::{
     ClientMcp, ClientMcpOptions, McpCall, McpResult, RECONNECT_MAX, RECONNECT_MIN, UNSUPPORTED_RETRY,
 };
 use router::{RouterState, close_later};
-use opencode_kit::model::SessionInfo;
-use opencode_kit::path;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::model::SessionInfo;
+use openplan_kit::path;
+use openplan_kit::servers::ServerKey;
 use rune::time::Instant;
 use rune::{Tx, Waker};
 use rustc_hash::{FxHashMap, FxHashSet};
@@ -39,7 +39,7 @@ pub use self::sync::sync_window;
 use self::sync::Registration;
 
 pub const MCP_NAME: &str = "rune";
-pub const SESSION_NOT_OPEN_ERROR: &str = "This session isn't open in OpenCode (Rune)";
+pub const SESSION_NOT_OPEN_ERROR: &str = "This session isn't open in OpenPlan (Rune)";
 pub const REMOTE_BROWSER_MCP_ERROR: &str =
     "Local browser MCP tools are refused on remote servers to prevent access to the local machine network.";
 pub const REMOTE_HOST_CONTROL_MCP_ERROR: &str =
@@ -47,7 +47,7 @@ pub const REMOTE_HOST_CONTROL_MCP_ERROR: &str =
 pub const RPC_ATTACHED_BROWSER_MCP_ERROR: &str =
     "This session is attached to the built-in experimental.browser tools; local browser_* MCP tools are refused.";
 /// Sent in `initialize.result.instructions` for the attached `rune` client MCP server.
-pub const MCP_INSTRUCTIONS: &str = "OpenCode (Rune) UI tools for sessions open in OpenCode (Rune).";
+pub const MCP_INSTRUCTIONS: &str = "OpenPlan (Rune) UI tools for sessions open in OpenPlan (Rune).";
 
 /// Whether an MCP tool name belongs to the legacy local `browser_*` / `browser_cdp` tool family.
 pub fn is_browser_tool(name: &str) -> bool {
@@ -137,7 +137,7 @@ pub struct McpTab<'a> {
 }
 
 /// Object-safe host boundary for per-window `rune` client MCP registration, polling, and tool dispatch.
-pub trait RuneMcpHost: opencode_kernel::AppEnv {
+pub trait RuneMcpHost: openplan_kernel::AppEnv {
     fn rune_mcp(&self) -> &WindowMcp;
     fn rune_mcp_mut(&mut self) -> &mut WindowMcp;
 
@@ -335,7 +335,7 @@ impl RuneMcpHub {
     /// The window shows `entry`'s server now. Entries for parked servers still in `keep` clear
     /// `routed_*` and `open_roots` (preventing cross-server dispatch into the active server's host)
     /// and retain `folders` only for actively busy tabs (clearing `folders` on idle parked servers
-    /// so dead `opencode-mcp-rune` connections close); entries outside `keep` are removed along
+    /// so dead `openplan-mcp-rune` connections close); entries outside `keep` are removed along
     /// with their connections.
     fn update_window(
         self: &Arc<Self>,
@@ -524,7 +524,7 @@ impl RuneMcpHub {
         // while attached sessions are refused per session at call time.
         let suppress_for = |ep: &EndpointKey| -> bool { remote_endpoints.contains(ep) };
 
-        // OpenCode's attached MCP client refreshes on `notifications/tools/list_changed`
+        // OpenPlan's attached MCP client refreshes on `notifications/tools/list_changed`
         // (`packages/core/src/mcp/index.ts` `attach`), so open connections announce the new list
         // in place and keep calls in flight; reconnect only when a client lacks `list_changed`.
         let mut stale: Vec<FolderKey> = Vec::new();

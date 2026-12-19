@@ -1,5 +1,5 @@
 import { NodeWS } from "@effect/platform-node"
-import { HttpRecorder } from "@opencode/http-recorder"
+import { HttpRecorder } from "@openplan/http-recorder"
 import { Effect, Layer, ManagedRuntime } from "effect"
 import { HttpBody, HttpClient, HttpClientRequest } from "effect/http"
 import { Socket } from "effect/socket"

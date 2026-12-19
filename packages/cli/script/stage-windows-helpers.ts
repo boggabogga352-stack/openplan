@@ -4,11 +4,11 @@ import { $ } from "bun"
 import { copyFile, mkdir, rm } from "node:fs/promises"
 import path from "node:path"
 import pkg from "../package.json"
-import { resolveOpencodePty } from "./opencode-pty"
+import { resolveOpenplanPty } from "./openplan-pty"
 import { resolveRipgrep } from "./ripgrep"
 
-if (process.env.OPENCODE_SIGNED_HELPERS_DIR) {
-  throw new Error("OPENCODE_SIGNED_HELPERS_DIR must not be set when staging unsigned helpers")
+if (process.env.OPENPLAN_SIGNED_HELPERS_DIR) {
+  throw new Error("OPENPLAN_SIGNED_HELPERS_DIR must not be set when staging unsigned helpers")
 }
 
 const dir = path.resolve(import.meta.dirname, "..")
@@ -20,7 +20,7 @@ if (outdir === dir) throw new Error("--outdir must not be the package directory"
 process.chdir(dir)
 
 if (!process.argv.includes("--skip-install")) {
-  await $`bun install --no-save --os="win32" --cpu="*" @opencode/pty@${pkg.dependencies["@opencode/pty"]}`
+  await $`bun install --no-save --os="win32" --cpu="*" @openplan/pty@${pkg.dependencies["@openplan/pty"]}`
 }
 
 await rm(outdir, { recursive: true, force: true })
@@ -32,9 +32,9 @@ for (const arch of ["x64", "arm64"] as const) {
   await mkdir(path.dirname(rgDest), { recursive: true })
   await copyFile(ripgrep.path, rgDest)
 
-  const pty = await resolveOpencodePty({ platform: "win32", arch })
-  if (!pty) throw new Error(`Missing opencode-pty target for win32-${arch}`)
-  const ptyDest = path.join(outdir, "opencode-pty", `win32-${arch}`, "opencode-pty.exe")
+  const pty = await resolveOpenplanPty({ platform: "win32", arch })
+  if (!pty) throw new Error(`Missing openplan-pty target for win32-${arch}`)
+  const ptyDest = path.join(outdir, "openplan-pty", `win32-${arch}`, "openplan-pty.exe")
   await mkdir(path.dirname(ptyDest), { recursive: true })
   await copyFile(pty.source, ptyDest)
 }

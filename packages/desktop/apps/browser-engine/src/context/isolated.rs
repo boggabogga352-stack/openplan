@@ -278,7 +278,7 @@ pub(super) fn create_isolated_context(
         pump,
     );
     // Empty `cache_path` + `persist_session_cookies: 0` creates a strictly ephemeral in-memory
-    // storage/cookie/cache/SW partition isolated from `OPENCODE_BROWSER_PROFILE` and extensions.
+    // storage/cookie/cache/SW partition isolated from `OPENPLAN_BROWSER_PROFILE` and extensions.
     let settings = RequestContextSettings {
         size: std::mem::size_of::<sys::_cef_request_context_settings_t>(),
         cache_path: CefString::default(),

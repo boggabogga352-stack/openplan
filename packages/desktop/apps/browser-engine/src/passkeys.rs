@@ -33,7 +33,7 @@ use crate::wire::{EngineMsg, TabSnapshot};
 pub const PASSKEY_ID_BASE: i32 = 1_500_000_000;
 
 /// Native CEF renderer-to-browser process message for macOS/Linux passkey refusal notices.
-pub(crate) const MSG_PASSKEY_REFUSED: &str = "opencode.passkey_refused";
+pub(crate) const MSG_PASSKEY_REFUSED: &str = "openplan.passkey_refused";
 pub(crate) const PASSKEY_KIND_GET: i32 = 0;
 pub(crate) const PASSKEY_KIND_CREATE: i32 = 1;
 
@@ -401,7 +401,7 @@ impl TabPasskeyGate {
             return Vec::new();
         }
         let method = if cfg!(debug_assertions)
-            && std::env::var_os("OPENCODE_BROWSER_FAULT_WEBAUTHN_ENABLE").as_deref() == Some(std::ffi::OsStr::new("1"))
+            && std::env::var_os("OPENPLAN_BROWSER_FAULT_WEBAUTHN_ENABLE").as_deref() == Some(std::ffi::OsStr::new("1"))
         {
             "WebAuthn.enableFault"
         } else {

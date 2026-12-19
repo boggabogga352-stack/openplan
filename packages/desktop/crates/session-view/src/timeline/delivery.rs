@@ -1,7 +1,7 @@
 //! Between assistant steps the server promotes steers and background job reports together.
 //! A prompt does not own a report just because it was admitted one slot earlier.
 
-use opencode_kit::model::InboxItem;
+use openplan_kit::model::InboxItem;
 
 use super::*;
 use crate::compaction::Run;

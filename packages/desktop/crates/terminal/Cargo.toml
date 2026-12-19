@@ -1,14 +1,14 @@
 [package]
 name = "terminal"
 version = "0.0.1"
-description = "Embeddable Ghostty-VT terminal pane for Rune apps over OpenCode PTY WebSockets"
+description = "Embeddable Ghostty-VT terminal pane for Rune apps over OpenPlan PTY WebSockets"
 edition.workspace = true
 license.workspace = true
 build = "build_support/entry.rs"
 
 [dependencies]
 memchr = "2"
-opencode-kit = { path = "../opencode-kit" }
+openplan-kit = { path = "../openplan-kit" }
 rune-core.workspace = true
 serde_json.workspace = true
 

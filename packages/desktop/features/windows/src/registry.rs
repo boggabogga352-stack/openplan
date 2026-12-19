@@ -12,7 +12,7 @@
 use std::cell::{Cell, RefCell};
 use std::sync::mpsc::Receiver;
 
-use opencode_kit::client::{Incoming, Request, Write};
+use openplan_kit::client::{Incoming, Request, Write};
 use rune::WindowHandle;
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -23,11 +23,11 @@ use super::life;
 use super::store_impl;
 
 /// Persistent frame key and window id for the singleton popped-out Settings window
-/// (`packages/desktop/src/main/windows/index.ts`, `opencode#67759`).
+/// (`packages/desktop/src/main/windows/index.ts`, `openplan#67759`).
 #[cfg(not(target_arch = "wasm32"))]
 pub const SETTINGS_WINDOW_ID: &str = "settings";
 
-/// What kind of top-level window runs in a host slot (`WindowKind`, `opencode#67759`).
+/// What kind of top-level window runs in a host slot (`WindowKind`, `openplan#67759`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Kind {
     #[default]
@@ -91,13 +91,13 @@ pub(super) struct Open {
     /// Stamp revision when `shown` was last refreshed (`0` while freshly registered).
     pub(super) shown_stamp: u64,
     /// Currently routed `(server, session_id)`, when this window routes a session.
-    pub(super) active_session: Option<(opencode_kit::servers::ServerKey, String)>,
+    pub(super) active_session: Option<(openplan_kit::servers::ServerKey, String)>,
     /// Every `(server, session_id)` this window holds in its tabs or active route, so another
     /// window resting never evicts a session still open here.
-    pub(super) shown: Vec<(opencode_kit::servers::ServerKey, String)>,
+    pub(super) shown: Vec<(openplan_kit::servers::ServerKey, String)>,
     /// Every server referenced by this window's tabs (including drafts), active route, Home/Settings
     /// foreground server, or checked-out server so sibling windows never truncate a shared server.
-    pub(super) servers: Vec<opencode_kit::servers::ServerKey>,
+    pub(super) servers: Vec<openplan_kit::servers::ServerKey>,
 }
 
 /// Maximum number of closed torn-preview tombstones retained in `PRE_REG` to reject late
@@ -709,7 +709,7 @@ pub fn host_window_count() -> usize {
 }
 
 /// Closes the popped-out Settings window when the last main window closes
-/// (`packages/desktop/src/main/windows/index.ts`, `opencode#67759`).
+/// (`packages/desktop/src/main/windows/index.ts`, `openplan#67759`).
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn close_settings_window() {
     let ids: Vec<String> = OPEN.with(|o| o.borrow().iter().filter(|w| w.life.is_settings()).map(|w| w.id.clone()).collect());
@@ -758,12 +758,12 @@ pub fn view_scale(host: &dyn WindowsHost) -> f32 {
 /// A window's own reads and writes on `server`. The event stream is its server's, which every
 /// window on it shares (`peer`).
 pub fn connect(
-    server: &opencode_kit::client::Server,
+    server: &openplan_kit::client::Server,
     wake: rune::Waker,
 ) -> (
-    opencode_kit::async_task::AsyncQueue<Request>,
-    opencode_kit::async_task::AsyncQueue<Write>,
+    openplan_kit::async_task::AsyncQueue<Request>,
+    openplan_kit::async_task::AsyncQueue<Write>,
     Receiver<Incoming>,
 ) {
-    opencode_kit::client::connect_workers(server.clone(), wake)
+    openplan_kit::client::connect_workers(server.clone(), wake)
 }

@@ -138,38 +138,38 @@ describe("promise-surface guard", () => {
     const result = scan([[".", "./src/index.ts"]])
     expect(result.leaks).toEqual([
       {
-        entry: "@opencode/ai",
+        entry: "@openplan/ai",
         path: "leaky › (options) › timeout",
         target: "DurationInput",
         source: "effect/Effect.d.ts",
       },
       {
-        entry: "@opencode/ai",
+        entry: "@openplan/ai",
         path: "leaky › (options) › optionalTimeout",
         target: "Duration",
         source: "effect/Effect.d.ts",
       },
       {
-        entry: "@opencode/ai",
+        entry: "@openplan/ai",
         path: "leaky › ()",
         target: "Effect<string, Error, never>",
         source: "effect/Effect.d.ts",
       },
       {
-        entry: "@opencode/ai",
+        entry: "@openplan/ai",
         path: "type BadOptions › timeout",
         target: "DurationInput",
         source: "effect/Effect.d.ts",
       },
       {
-        entry: "@opencode/ai",
+        entry: "@openplan/ai",
         path: "type BadOptions › optionalTimeout",
         target: "Duration",
         source: "effect/Effect.d.ts",
       },
     ])
     expect(formatLeaks(result.entryCount, result.leaks)).toContain(
-      "@opencode/ai › leaky › () › Effect<string, Error, never> [effect/Effect.d.ts]",
+      "@openplan/ai › leaky › () › Effect<string, Error, never> [effect/Effect.d.ts]",
     )
   })
 
@@ -191,19 +191,19 @@ describe("promise-surface guard", () => {
     const result = scan([["./apis", "./src/apis.ts"]])
     expect(result.leaks).toEqual([
       {
-        entry: "@opencode/ai/apis",
+        entry: "@openplan/ai/apis",
         path: "type LeakedInternals › runtime",
         target: "InternalRuntime",
         source: "internal:effect.ts",
       },
       {
-        entry: "@opencode/ai/apis",
+        entry: "@openplan/ai/apis",
         path: "type LeakedInternals › http",
         target: "Http",
         source: "internal:api.ts#Http",
       },
       {
-        entry: "@opencode/ai/apis",
+        entry: "@openplan/ai/apis",
         path: "type LeakedInternals › channel",
         target: "Channel",
         source: "internal:route/transport/websocket.ts#Channel",

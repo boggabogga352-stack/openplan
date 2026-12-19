@@ -1,6 +1,6 @@
 //! Export-time Rust-heap byte accounting for [`Shells`].
 
-use opencode_kit::model::JobTracker;
+use openplan_kit::model::JobTracker;
 
 use super::{CachedStamp, Due, FollowableEntry, Shell, Shells};
 use crate::activity::Panel;

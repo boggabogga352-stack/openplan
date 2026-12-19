@@ -1,9 +1,9 @@
 //! Draws the active host prompt dialog: its buttons, the select list and the filter field.
 
-use opencode_ui::dialog::DialogSize;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
-use opencode_ui::virtual_key::with_u64_key;
-use opencode_ui::widgets::{BODY, Fit, button, dialog_window, sized_modal};
+use openplan_ui::dialog::DialogSize;
+use openplan_ui::palette::{Elevate as _, Pal, kit};
+use openplan_ui::virtual_key::with_u64_key;
+use openplan_ui::widgets::{BODY, Fit, button, dialog_window, sized_modal};
 use rune::{Cx, El, TextStyle, Tx, col, el, row, spacer, text};
 use rune_kit::{ButtonVariant, Kit, TextInput};
 
@@ -137,8 +137,8 @@ pub fn view(s: &App, p: &Pal, cx: &Cx<App>) -> Vec<El> {
             }
             let scroll = session_view::scroller::scroller("plugin-prompt-select-scroll")
                 .build::<App>(p, col().w_full().max_h(220.0).px(12.0), list);
-            let cancel = cancel_btn(opencode_i18n::t!("common.cancel").to_owned(), k);
-            let ok = opencode_i18n::t!("common.ok").to_owned();
+            let cancel = cancel_btn(openplan_i18n::t!("common.cancel").to_owned(), k);
+            let ok = openplan_i18n::t!("common.ok").to_owned();
             let confirm = accept_btn(ok, ButtonVariant::Contrast, visible.is_empty(), false, "plugin-prompt-confirm", k);
             let mut content = Vec::new();
             if let (Some(ph), Some(ed)) = (spec.placeholder.as_ref(), filter.as_deref()) {

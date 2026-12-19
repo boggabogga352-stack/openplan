@@ -1,16 +1,16 @@
 ---
 title: "JavaScript"
-description: "Uygulamanızı OpenCode HTTP API'si için TypeScript istemcisi olan @opencode/client ile bir OpenCode sunucusuna bağlayın."
+description: "Uygulamanızı OpenPlan HTTP API'si için TypeScript istemcisi olan @openplan/client ile bir OpenPlan sunucusuna bağlayın."
 ---
 
-`@opencode/client`, OpenCode HTTP API'si için TypeScript istemcisidir. Uygulamanız bir OpenCode sunucusuna ağ üzerinden
+`@openplan/client`, OpenPlan HTTP API'si için TypeScript istemcisidir. Uygulamanız bir OpenPlan sunucusuna ağ üzerinden
 bağlandığında bunu kullanın. Yerel türleri ve yöntemleri [API referansıyla](/build/api) aynı sözleşmeden oluşturulur. Eklenti
 RPC türleri içe aktarılan RPC tanımlarından gelir.
 
 ## Kurulum
 
 ```sh
-bun add @opencode/client
+bun add @openplan/client
 ```
 
 ## İstemci oluşturma
@@ -18,9 +18,9 @@ bun add @opencode/client
 Sunucu URL'siyle bir istemci oluşturun, ardından API kaynaklarına göre gruplanmış yöntemleri çağırın:
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { OpenPlan } from "@openplan/client"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -36,13 +36,13 @@ await client.session.prompt({
 
 ## Başlıklar ve istekler
 
-Varsayılan kimlik doğrulama veya uygulama başlıklarını `OpenCode.make` çağrısına `headers` ile iletin. Özel bir `fetch` uygulaması da sağlayabilirsiniz. Her işlem, son argümanında istek seçeneklerini kabul eder. Burada bir `AbortSignal` veya yalnızca o isteğe özgü başlıklar belirtebilirsiniz. Olay abonelikleri istisnadır: yalnızca ilgili aboneyi iptal edebilirsiniz ve abonelikler temel istemcinin başlıklarını kullanır.
+Varsayılan kimlik doğrulama veya uygulama başlıklarını `OpenPlan.make` çağrısına `headers` ile iletin. Özel bir `fetch` uygulaması da sağlayabilirsiniz. Her işlem, son argümanında istek seçeneklerini kabul eder. Burada bir `AbortSignal` veya yalnızca o isteğe özgü başlıklar belirtebilirsiniz. Olay abonelikleri istisnadır: yalnızca ilgili aboneyi iptal edebilirsiniz ve abonelikler temel istemcinin başlıklarını kullanır.
 
 ```ts
-const client = OpenCode.make({
-  baseUrl: "https://opencode.example.com",
+const client = OpenPlan.make({
+  baseUrl: "https://openplan.example.com",
   headers: {
-    authorization: `Bearer ${process.env.OPENCODE_TOKEN}`,
+    authorization: `Bearer ${process.env.OPENPLAN_TOKEN}`,
   },
 })
 
@@ -80,8 +80,8 @@ for await (const event of client.event.subscribe({ types: ["config.updated"] }))
 Bir eklentinin paylaşılan sözleşmesini içe aktarın ve `client.rpc` istemcisine iletin:
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
 const result = await acme.search(
@@ -127,7 +127,7 @@ girdi/çıktı alanları değer yok anlamına gelir.
 ## Yerel arka plan hizmeti
 
 Ana istemci giriş noktaları tarayıcıyla uyumludur ve yerel süreç yönetimi içermez. Bir Node uygulamasında yerel Promise
-hizmet API'sini `@opencode/client/service` içinden içe aktarın.
+hizmet API'sini `@openplan/client/service` içinden içe aktarın.
 
 - `Service.discover()`, yeni bir süreç başlatmadan sağlıklı ve kayıtlı bir endpoint döndürür.
 - `Service.ensure()` uyumlu bir hizmet döndürür, gerektiğinde bir tane başlatır.
@@ -135,11 +135,11 @@ hizmet API'sini `@opencode/client/service` içinden içe aktarın.
 - `Service.headers(endpoint)` bir istemci için kimlik doğrulama başlıkları oluşturur.
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Service } from "@opencode/client/service"
+import { OpenPlan } from "@openplan/client"
+import { Service } from "@openplan/client/service"
 
 const endpoint = await Service.ensure()
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: endpoint.url,
   headers: Service.headers(endpoint),
 })
@@ -152,13 +152,13 @@ tam bir değer veya bir uyumluluk yüklemi kabul eder:
 
 ```ts
 const endpoint = await Service.ensure({
-  file: "/var/run/opencode/service.json",
+  file: "/var/run/openplan/service.json",
   version: (version) => version.startsWith("2."),
-  command: ["opencode", "serve", "--service"],
+  command: ["openplan", "serve", "--service"],
   onStart(reason, previousVersion) {
     console.log(reason, previousVersion)
   },
 })
 ```
 
-Standart kayıt yolunu ve `opencode serve --service` komutunu kullanmak için bu seçenekleri atlayın.
+Standart kayıt yolunu ve `openplan serve --service` komutunu kullanmak için bu seçenekleri atlayın.

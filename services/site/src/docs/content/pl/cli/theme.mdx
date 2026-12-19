@@ -1,21 +1,21 @@
 ---
 title: "Motyw CLI"
-description: "Wybierz wbudowany motyw interfejsu terminalowego OpenCode, użyj kolorów własnego terminala lub dodaj własny motyw."
+description: "Wybierz wbudowany motyw interfejsu terminalowego OpenPlan, użyj kolorów własnego terminala lub dodaj własny motyw."
 ---
 
-OpenCode zawiera wiele wbudowanych motywów dla trybu jasnego i ciemnego. Wybierz jeden w ustawieniach lub skomponuj
+OpenPlan zawiera wiele wbudowanych motywów dla trybu jasnego i ciemnego. Wybierz jeden w ustawieniach lub skomponuj
 własne kolory.
 
 ## Wybór motywu
 
-Naciśnij `Ctrl+P`, wybierz **Open settings**, a następnie otwórz **Theme**. Domyślny motyw to `opencode`. Poprzedni
-domyślny motyw jest nadal dostępny jako `opencode-classic`.
+Naciśnij `Ctrl+P`, wybierz **Open settings**, a następnie otwórz **Theme**. Domyślny motyw to `openplan`. Poprzedni
+domyślny motyw jest nadal dostępny jako `openplan-classic`.
 
 Motyw i tryb możesz też ustawić w globalnych [ustawieniach CLI](/cli/config):
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
-  "$schema": "https://opencode.ai/v2/cli.json",
+  "$schema": "https://openplan.ai/v2/cli.json",
   "theme": {
     "name": "tokyonight",
     "mode": "dark"
@@ -27,7 +27,7 @@ Uruchom `/themes`, aby zmienić motyw bez otwierania ustawień.
 
 ## Kolory systemowe
 
-Gdy OpenCode może odczytać paletę terminala, wybór motywów obejmuje motyw `system`. Wyprowadza on kolory z koloru tekstu,
+Gdy OpenPlan może odczytać paletę terminala, wybór motywów obejmuje motyw `system`. Wyprowadza on kolory z koloru tekstu,
 tła i palety ANSI terminala.
 
 Nazwa motywu `system` wybiera kolory wyprowadzone z terminala. Tryb `system` podąża za jasnym lub ciemnym wyglądem
@@ -43,7 +43,7 @@ Użyj `system`, aby podążać za wyglądem terminala, albo zablokuj motyw w try
 | `dark` | Zawsze używa ciemnych kolorów motywu. |
 | `light` | Zawsze używa jasnych kolorów motywu. |
 
-Odpowiada to polu `mode` w obrębie `theme` w konfiguracji CLI. Jeśli własny motyw udostępnia tylko jeden tryb, OpenCode
+Odpowiada to polu `mode` w obrębie `theme` w konfiguracji CLI. Jeśli własny motyw udostępnia tylko jeden tryb, OpenPlan
 używa go, gdy żądany jest drugi.
 
 ## Dodawanie motywu
@@ -51,15 +51,15 @@ używa go, gdy żądany jest drugi.
 Aby dodać motyw pobrany lub otrzymany od kogoś, skopiuj jego plik JSON do globalnego katalogu motywów:
 
 ```bash
-cp theme.json ~/.config/opencode/themes/
+cp theme.json ~/.config/openplan/themes/
 ```
 
-Możesz też umieścić motyw w katalogu `.opencode/themes` projektu, aby był dostępny tylko w nim.
+Możesz też umieścić motyw w katalogu `.openplan/themes` projektu, aby był dostępny tylko w nim.
 
 Nazwa pliku staje się nazwą motywu. Na przykład `my-theme.json` pojawia się jako `my-theme`. Po dodaniu pliku uruchom
-OpenCode ponownie, a następnie użyj `/themes`, aby go wybrać.
+OpenPlan ponownie, a następnie użyj `/themes`, aby go wybrać.
 
-OpenCode odczytuje tylko pliki `.json`. Motyw bliżej bieżącego katalogu zastępuje globalny lub nadrzędny motyw o tej
+OpenPlan odczytuje tylko pliki `.json`. Motyw bliżej bieżącego katalogu zastępuje globalny lub nadrzędny motyw o tej
 samej nazwie.
 
 ## Używanie motywów w pluginach
@@ -68,7 +68,7 @@ samej nazwie.
 Używaj tokenów semantycznych, aby plugin korzystał z wybranego motywu:
 
 ```tsx title="Inside a TUI plugin component"
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -81,7 +81,7 @@ katalogach.
 
 ## Tworzenie motywu
 
-Użyj naszego [narzędzia motywów](https://opencode.ai/theme/), aby tworzyć i edytować motywy. Ułatwia ono zrozumienie
+Użyj naszego [narzędzia motywów](https://openplan.ai/theme/), aby tworzyć i edytować motywy. Ułatwia ono zrozumienie
 struktury, jej zmianę i definiowanie własnych kolorów. Poniższe wyjaśnienie ma charakter referencyjny.
 
 Motyw oddziela wspólne tokeny semantyczne od palet właściwych dla trybu:
@@ -92,7 +92,7 @@ Motyw oddziela wspólne tokeny semantyczne od palet właściwych dla trybu:
 | `light`, `dark` | Kompletna paleta odcieni i opcjonalne nadpisania tokenów dla tego trybu. |
 
 Każdy motyw zawiera kompletne `base` i definiuje co najmniej jedno z `light` lub `dark`. Tryby dziedziczą z `base`
-pliku; nie dziedziczą z wbudowanego motywu OpenCode ani z siebie nawzajem.
+pliku; nie dziedziczą z wbudowanego motywu OpenPlan ani z siebie nawzajem.
 
 Poniższe przykłady pokazują tylko sekcje istotne dla danego pojęcia. Przed dostosowaniem wygeneruj kompletny plik
 w edytorze motywów.
@@ -103,7 +103,7 @@ Umieść kolory używane w obu trybach w `base`, a następnie w razie potrzeby n
 
 ```json title="theme.json (excerpt)"
 {
-  "$schema": "https://opencode.ai/theme.json",
+  "$schema": "https://openplan.ai/theme.json",
   "base": {
     "text": {
       "base": "$hue.neutral.200",

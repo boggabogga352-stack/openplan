@@ -1,8 +1,8 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use opencode_acp::capabilities::Capabilities;
-use opencode_acp::elicitation::requested_schema;
+use openplan_acp::capabilities::Capabilities;
+use openplan_acp::elicitation::requested_schema;
 use serde_json::{Value, json};
 
 use crate::wire::{

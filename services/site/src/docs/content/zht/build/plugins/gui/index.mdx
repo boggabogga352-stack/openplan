@@ -1,9 +1,9 @@
 ---
 title: "GUI"
-description: "使用 @opencode/plugin/gui 為 OpenCode Desktop 建置 OpenCode 外掛的 GUI 部分。"
+description: "使用 @openplan/plugin/gui 為 OpenPlan Desktop 建置 OpenPlan 外掛的 GUI 部分。"
 ---
 
-GUI 外掛會透過 GUI 外掛 SDK `@opencode/plugin/gui`，為 OpenCode Desktop 新增面板、指令、設定頁面與原生整合。
+GUI 外掛會透過 GUI 外掛 SDK `@openplan/plugin/gui`，為 OpenPlan Desktop 新增面板、指令、設定頁面與原生整合。
 它是[外掛套件](/build/plugins)的 `./gui-experimental` 部分，可單獨存在，或與
 [伺服器部分](/build/plugins/server)及 [TUI 部分](/build/plugins/cli)並存。
 
@@ -14,7 +14,7 @@ GUI 外掛會透過 GUI 外掛 SDK `@opencode/plugin/gui`，為 OpenCode Desktop
 `./gui-experimental` 檔案會預設匯出 `Plugin.define`，與伺服器及 TUI 部分相同：
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@openplan/plugin/gui"
 import { Acme } from "./rpc"
 
 export default Plugin.define({
@@ -42,11 +42,11 @@ GUI 外掛可以在兩個處理程序中執行：
 ## 套件
 
 外掛套件可以從同一個 npm 套件提供伺服器、TUI 與 GUI 程式碼。在
-`./tui` 旁新增一個 `./gui-experimental` 匯出，OpenCode Desktop 就會為其自有背景伺服器上的每個外掛載入它。
+`./tui` 旁新增一個 `./gui-experimental` 匯出，OpenPlan Desktop 就會為其自有背景伺服器上的每個外掛載入它。
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-plugin",
+  "name": "openplan-acme-plugin",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -66,9 +66,9 @@ GUI 外掛可以在兩個處理程序中執行：
 
 使用者會像安裝其他外掛一樣安裝它；沒有獨立的 GUI 安裝步驟。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "plugins": ["opencode-acme-plugin"],
+  "plugins": ["openplan-acme-plugin"],
 }
 ```
 
@@ -82,7 +82,7 @@ GUI 不宣告 id：它會採用外掛的 id、伺服器部分的 `id`，或對�
 
 ```tsx title="src/gui.tsx"
 import { shell } from "electron"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@openplan/plugin/gui"
 
 export default Plugin.define({
   setup(ctx) {
@@ -105,18 +105,18 @@ export default Plugin.define({
 會取得替代品，而不是可運作的值。
 
 `Plugin.define` 與契約輔助函式在兩個處理程序中來自同一個 SDK。在主處理程序中，
-`@opencode/plugin/gui` 會解析到主 SDK，它匯出相同的 `Plugin`、`Store`、`Ipc`、`Contract` 與
+`@openplan/plugin/gui` 會解析到主 SDK，它匯出相同的 `Plugin`、`Store`、`Ipc`、`Contract` 與
 `Registry`。一個定義可服務兩個處理程序。其僅限視窗的匯出（例如 `Command`、`bindPlugin` 與
 `createKeyed`）在主處理程序中是 `undefined`，因此請只在 `setup` 內使用它們。
 
 ## 建置 bundle
 
 `./gui-experimental` 必須是單一預先建置的 CommonJS 檔案。請使用
-`@opencode/plugin/gui/vite` 的 Vite 預設集建置它：
+`@openplan/plugin/gui/vite` 的 Vite 預設集建置它：
 
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite"
-import { gui } from "@opencode/plugin/gui/vite"
+import { gui } from "@openplan/plugin/gui/vite"
 
 export default defineConfig({ plugins: [gui()] })
 ```
@@ -131,11 +131,11 @@ vite build
 - 輸出單一 CommonJS 檔案，並行內化每個動態 `import()`，因為應用程式無法載入第二個區塊。
 - 將應用程式的[共用模組](#shared-modules)、Electron 與 Node 內建模組保持為外部，並打包其他每個
   相依性。
-- 若用到其他 `effect/*`、`solid-js/*` 或 `@opencode/*` 模組，建置就會失敗。應用程式不提供這些模組，
+- 若用到其他 `effect/*`、`solid-js/*` 或 `@openplan/*` 模組，建置就會失敗。應用程式不提供這些模組，
   自行打包也無法與應用程式共用同一個執行個體。
 
 ```text
-effect/Schema is not a module the OpenCode app provides to plugin GUIs: effect, @opencode/plugin/gui, …
+effect/Schema is not a module the OpenPlan app provides to plugin GUIs: effect, @openplan/plugin/gui, …
 ```
 
 請改從共用進入點匯入，例如 `import { Schema } from "effect"`。
@@ -164,8 +164,8 @@ interface GuiOptions {
 
 ### 相依性
 
-將建置工具加入 devDependencies。應用程式會在執行階段提供 `@opencode/plugin/gui`，因此 bundle 只需要從
-`@opencode/plugin` 相依性取得其型別。
+將建置工具加入 devDependencies。應用程式會在執行階段提供 `@openplan/plugin/gui`，因此 bundle 只需要從
+`@openplan/plugin` 相依性取得其型別。
 
 ```bash
 bun add -d vite vite-plugin-solid solid-js
@@ -188,22 +188,22 @@ import { createSignal } from "solid-js" // Windows; an inert placeholder in the 
 import { readFile } from "node:fs/promises" // The main process; an inert placeholder in windows
 ```
 
-- **兩個處理程序：** `effect`、`@opencode/plugin/gui`、`@opencode/plugin/gui/main`、`@opencode/plugin/rpc`、
-  `@opencode/schema/rpc`、`@opencode/client` 與 `@opencode/client/effect`。
-- **僅限視窗：** `solid-js`、`solid-js/web`、`solid-js/store`、`@opencode/client/solid` 與
-  `@opencode/plugin/gui/{file,review,browser}`。主處理程序會取得無作用的替代品。
+- **兩個處理程序：** `effect`、`@openplan/plugin/gui`、`@openplan/plugin/gui/main`、`@openplan/plugin/rpc`、
+  `@openplan/schema/rpc`、`@openplan/client` 與 `@openplan/client/effect`。
+- **僅限視窗：** `solid-js`、`solid-js/web`、`solid-js/store`、`@openplan/client/solid` 與
+  `@openplan/plugin/gui/{file,review,browser}`。主處理程序會取得無作用的替代品。
 - **僅限主處理程序：** `electron` 與 `node:fs` 等 Node 內建模組。視窗會取得無作用的替代品。
 
 ## GUI 進入點的載入位置
 
-OpenCode Desktop 會從其自有背景伺服器載入 GUI 進入點，該伺服器已從你的設定載入外掛，
-因此它們永遠不會新增程式碼來源。請在全域 `opencode.json(c)` 中設定外掛，讓其 GUI 在
+OpenPlan Desktop 會從其自有背景伺服器載入 GUI 進入點，該伺服器已從你的設定載入外掛，
+因此它們永遠不會新增程式碼來源。請在全域 `openplan.json(c)` 中設定外掛，讓其 GUI 在
 每個視窗中可用。
 
 <Callout type="note">
-  TUI 會從 `cli.json` 讀取外掛，但桌面應用程式只會讀取 `opencode.json(c)`。若套件只提供
+  TUI 會從 `cli.json` 讀取外掛，但桌面應用程式只會讀取 `openplan.json(c)`。若套件只提供
   TUI 部分，且使用者在 `cli.json` 中列出它，則在它新增
-  `./gui-experimental` 後，也必須列在 `opencode.json(c)` 中。
+  `./gui-experimental` 後，也必須列在 `openplan.json(c)` 中。
 </Callout>
 
 桌面應用程式的主處理程序會列出外掛，並以其獨有的憑證從自有伺服器讀取其 bundle，
@@ -224,14 +224,14 @@ vite build --watch
   被忽略。
 - 每次重新建置都會在每個視窗與主處理程序中重新載入外掛的 GUI。伺服器進入點不會重新啟動。
 - 已安裝套件的 GUI 只會隨其版本變更。
-- 在 `opencode.json(c)` 中變更外掛的 `options` 會重新載入外掛。
-- 更新完成後，`opencode plugin update` 會取代套件的 GUI。
+- 在 `openplan.json(c)` 中變更外掛的 `options` 會重新載入外掛。
+- 更新完成後，`openplan plugin update` 會取代套件的 GUI。
 - [**Settings > Extensions > Plugins**](/plugins#desktop) 會列出外掛，並有一個可關閉其 GUI 的開關。若要
-  移除它，請從 `opencode.json(c)` 移除，或執行 `opencode plugin remove <package>`。
+  移除它，請從 `openplan.json(c)` 移除，或執行 `openplan plugin remove <package>`。
 
 <Callout type="note">
   應用程式會保留內建外掛的 ID。若你的外掛 ID 與其中一個 ID 相同，或兩者以 `.` 形成上層或下層關係，
-  或位於 `opencode` 命名空間中，其 GUI 就不會載入，且 **Settings > Extensions > Plugins**
+  或位於 `openplan` 命名空間中，其 GUI 就不會載入，且 **Settings > Extensions > Plugins**
   會將其列為未載入。
 </Callout>
 
@@ -242,7 +242,7 @@ vite build --watch
 
 ```ts title="src/gui/definition.ts"
 import { Schema } from "effect"
-import { Plugin, Store } from "@opencode/plugin/gui"
+import { Plugin, Store } from "@openplan/plugin/gui"
 
 export const definition = Plugin.define({
   os: ["macos", "linux"],
@@ -299,7 +299,7 @@ type Cleanup = () => void | Promise<void>
 
 ```text
 src/
-├── index.ts            Server part: Plugin.define from @opencode/plugin
+├── index.ts            Server part: Plugin.define from @openplan/plugin
 ├── rpc.ts              RPC contract between the server part and its clients
 ├── gui.tsx             ./gui-experimental entry: export default Plugin.define({ ...definition, setup, main })
 └── gui/
@@ -319,7 +319,7 @@ src/
 
 ```ts title="src/gui/definition.ts"
 import { Schema } from "effect"
-import { Plugin, Store } from "@opencode/plugin/gui"
+import { Plugin, Store } from "@openplan/plugin/gui"
 
 export const definition = Plugin.define({
   stores: { notes: Store.global(Schema.Struct({ count: Schema.Number }), { count: 0 }) },
@@ -327,7 +327,7 @@ export const definition = Plugin.define({
 ```
 
 ```tsx title="src/gui/window.tsx"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@openplan/plugin/gui"
 import { Notes } from "./contract"
 import type { definition } from "./definition"
 
@@ -337,7 +337,7 @@ export const setup: Plugin.Setup<typeof definition> = (ctx) => {
 ```
 
 ```ts title="src/gui/main.ts"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@openplan/plugin/gui"
 
 export const main: Plugin.MainSetup = (ctx) => {
   ctx.log.write("info", "acme started")
@@ -345,7 +345,7 @@ export const main: Plugin.MainSetup = (ctx) => {
 ```
 
 ```tsx title="src/gui.tsx"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@openplan/plugin/gui"
 import { definition } from "./gui/definition"
 import { main } from "./gui/main"
 import { setup } from "./gui/window"
@@ -357,23 +357,23 @@ export default Plugin.define({ ...definition, setup, main })
   和圖示推斷。
 - `Plugin.MainSetup` 是主 setup 的型別，`Plugin.Cleanup` 則是任一 setup 可傳回之清理函式的
   型別。
-- 從 `@opencode/plugin/gui` 匯入登錄、權杖與輔助函式，例如 `Command`、`SettingsPage`、`Panel`、`Slot`、`Contract`、`Ipc`、
+- 從 `@openplan/plugin/gui` 匯入登錄、權杖與輔助函式，例如 `Command`、`SettingsPage`、`Panel`、`Slot`、`Contract`、`Ipc`、
   `Registry`、`Store`、`createKeyed`、`usePlugin` 與 `bindPlugin`。
-- 從 `@opencode/plugin/gui/main` 匯入僅限主處理程序的登錄，例如 `MenubarItem`。
+- 從 `@openplan/plugin/gui/main` 匯入僅限主處理程序的登錄，例如 `MenubarItem`。
 
 ## 共用上下文
 
-兩個 setup 都會收到外掛的選項、OpenCode 伺服器的用戶端與應用程式中繼資料，與伺服器及 TUI
+兩個 setup 都會收到外掛的選項、OpenPlan 伺服器的用戶端與應用程式中繼資料，與伺服器及 TUI
 部分相同。
 
 ### 選項
 
-`ctx.options` 保有外掛 `opencode.json(c)` 項目中的 `options`：與伺服器部分取得的
+`ctx.options` 保有外掛 `openplan.json(c)` 項目中的 `options`：與伺服器部分取得的
 值相同。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "plugins": [{ "package": "opencode-acme-plugin", "options": { "team": "core" } }],
+  "plugins": [{ "package": "openplan-acme-plugin", "options": { "team": "core" } }],
 }
 ```
 
@@ -387,11 +387,11 @@ setup(ctx) {
 
 ### 伺服器用戶端
 
-`ctx.client` 是執行外掛之伺服器的 OpenCode 用戶端：桌面應用程式自己的伺服器。用它透過
+`ctx.client` 是執行外掛之伺服器的 OpenPlan 用戶端：桌面應用程式自己的伺服器。用它透過
 [外掛 RPC](/build/plugins/rpc)呼叫你的伺服器部分。
 
 ```ts
-import { Command } from "@opencode/plugin/gui"
+import { Command } from "@openplan/plugin/gui"
 import { Acme } from "./rpc"
 
 ctx.add(Command, () => ({
@@ -415,7 +415,7 @@ ctx.add(Command, () => ({
 if (!ctx.app.packaged) console.log(`Acme on ${ctx.app.name} ${ctx.app.version} (${ctx.app.channel})`)
 ```
 
-- `name` 是 `"opencode"`，與伺服器外掛的 `ctx.app.name` 相同。
+- `name` 是 `"openplan"`，與伺服器外掛的 `ctx.app.name` 相同。
 - `platform` 在 Electron 應用程式與 `main` 中是 `"desktop"`，在瀏覽器分頁中則是 `"web"`。
 - 桌面應用程式以封裝形式執行時，`packaged` 為 `true`。在 Web 上一律為 `false`。
 - 伺服器外掛會取得 `name`、`version` 與 `channel`；TUI 外掛會取得 `version` 與 `channel`。
@@ -460,7 +460,7 @@ Contract.define<AcmeBadge, "badge">("badge") // ctx.provide throws in plugin acm
 
 ```ts title="src/gui/contract.ts"
 import type { JSX } from "solid-js"
-import { Contract } from "@opencode/plugin/gui"
+import { Contract } from "@openplan/plugin/gui"
 
 export interface AcmeBadge {
   Badge(props: { readonly label: string }): JSX.Element
@@ -474,7 +474,7 @@ export const AcmeBadge = Contract.define<AcmeBadge, "acme.badge">("acme.badge")
 包裝它。如此一來，其中的 `usePlugin()` 會讀取提供者的上下文，而不是取用者的。
 
 ```tsx title="src/gui.tsx"
-import { bindPlugin, Plugin } from "@opencode/plugin/gui"
+import { bindPlugin, Plugin } from "@openplan/plugin/gui"
 import { AcmeBadge } from "./gui/contract"
 
 export default Plugin.define({
@@ -505,8 +505,8 @@ export default Plugin.define({
 重新啟動而變更，因此請在使用它的位置讀取。
 
 ```tsx title="src/gui.tsx"
-import { Plugin, Slot } from "@opencode/plugin/gui"
-import { AcmeBadge } from "opencode-acme-plugin/contract"
+import { Plugin, Slot } from "@openplan/plugin/gui"
+import { AcmeBadge } from "openplan-acme-plugin/contract"
 
 export default Plugin.define({
   setup(ctx) {
@@ -534,7 +534,7 @@ export default Plugin.define({
 
 ```ts title="src/gui/contract.ts"
 import { Schema } from "effect"
-import { Ipc } from "@opencode/plugin/gui"
+import { Ipc } from "@openplan/plugin/gui"
 
 export const KeepAwake = Ipc.define({
   id: "acme.awake",
@@ -560,7 +560,7 @@ await awake.setScreenActive(true)
 `ctx.list` 讀取清單。
 
 ```ts title="src/gui/contract.ts"
-import { Registry } from "@opencode/plugin/gui"
+import { Registry } from "@openplan/plugin/gui"
 
 export interface Exporter {
   readonly id: string
@@ -582,11 +582,11 @@ const exporters = () => ctx.list(Exporter)
 ## 視窗
 
 外掛的 `setup` 會在每個桌面應用程式視窗中執行。請在外掛的 [`./gui-experimental` 檔案](#define-the-gui-plugin)中，
-將它傳給 `@opencode/plugin/gui` 提供的 `Plugin.define`。`setup` 是同步的，可以回傳
+將它傳給 `@openplan/plugin/gui` 提供的 `Plugin.define`。`setup` 是同步的，可以回傳
 清理函式；請參閱[生命週期與清理](#lifetimes-and-cleanup)。
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@openplan/plugin/gui"
 
 export default Plugin.define({
   i18n: { en: { open: "Open Acme" } },
@@ -606,7 +606,7 @@ export default Plugin.define({
 指定它的型別（見[拆分成多個檔案](#split-across-files)），避免元件與定義彼此匯入。
 
 ```tsx title="src/gui/window.tsx"
-import { Slot, usePlugin, type Plugin } from "@opencode/plugin/gui"
+import { Slot, usePlugin, type Plugin } from "@openplan/plugin/gui"
 import type { definition } from "./definition"
 
 function StatusLabel() {
@@ -638,7 +638,7 @@ ctx.add(TitlebarItem, () => ({ id: "sync", label: ctx.t("sync"), icon: "server",
 `icons` 中宣告它。使用 `?raw` 匯入檔案，`gui()` 預設集會將其打包為文字。
 
 ```ts title="src/gui/definition.ts"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@openplan/plugin/gui"
 import logo from "./icons/logo.svg?raw"
 
 export const definition = Plugin.define({
@@ -649,7 +649,7 @@ export const definition = Plugin.define({
 接著在需要 `IconName` 的地方傳入 `ctx.icons` 的圖示名稱。
 
 ```tsx title="src/gui/window.tsx"
-import { ComposerPill, Slot, type Plugin } from "@opencode/plugin/gui"
+import { ComposerPill, Slot, type Plugin } from "@openplan/plugin/gui"
 import type { definition } from "./definition"
 
 export const setup: Plugin.Setup<typeof definition> = (ctx) => {
@@ -770,7 +770,7 @@ ctx.add(Command, () => ({ id: "open", title: ctx.t("command.open"), run: () => o
 主機會將指令發布為 `<plugin id>.<command id>`。
 
 ```ts
-import { Command } from "@opencode/plugin/gui"
+import { Command } from "@openplan/plugin/gui"
 
 ctx.add(
   Command,
@@ -859,7 +859,7 @@ interface Command {
 底部窗格。
 
 ```tsx
-import { Panel, type PanelTab } from "@opencode/plugin/gui"
+import { Panel, type PanelTab } from "@openplan/plugin/gui"
 
 const mainTab: PanelTab = {
   id: "main",
@@ -1053,7 +1053,7 @@ interface ClosedPanelTab {
 主機的 General 區段新增設定項目（`page: "general", section: "general"`）。
 
 ```tsx
-import { SettingsPage } from "@opencode/plugin/gui"
+import { SettingsPage } from "@openplan/plugin/gui"
 import { AcmeSettings } from "./settings"
 
 ctx.add(SettingsPage, {
@@ -1124,7 +1124,7 @@ interface SettingEntry {
 `Slot` 可在四個視窗插槽中的任一個呈現 UI。
 
 ```tsx
-import { Slot } from "@opencode/plugin/gui"
+import { Slot } from "@openplan/plugin/gui"
 
 ctx.add(Slot, {
   at: "session.header",
@@ -1180,7 +1180,7 @@ interface SlotMap {
 或設定中每個伺服器的資料列選單（`"server.row"`）。
 
 ```ts
-import { MenuItem } from "@opencode/plugin/gui"
+import { MenuItem } from "@openplan/plugin/gui"
 
 ctx.add(MenuItem, (): MenuItem => {
   const session = ctx.sessions.current()
@@ -1258,7 +1258,7 @@ interface ServerRowMenuItem {
 `TitlebarItem` 會在視窗標題列或分頁頁尾顯示膠囊按鈕。滑鼠指標停在按鈕上方時，就會顯示標籤。
 
 ```ts
-import { TitlebarItem } from "@opencode/plugin/gui"
+import { TitlebarItem } from "@openplan/plugin/gui"
 
 ctx.add(TitlebarItem, (): TitlebarItem | undefined =>
   syncing() ? { id: "sync", label: ctx.t("syncing"), icon: "server", busy: true, run: () => sync() } : undefined,
@@ -1296,7 +1296,7 @@ interface TitlebarItem {
 
 ```tsx
 import { createStore } from "solid-js/store"
-import { ComposerPill, createKeyed } from "@opencode/plugin/gui"
+import { ComposerPill, createKeyed } from "@openplan/plugin/gui"
 import { GitHub, type Pull } from "./rpc"
 
 const [pulls, setPulls] = createStore<Record<string, readonly Pull[]>>({})
@@ -1389,7 +1389,7 @@ type ComposerPillTone = "success" | "warning" | "danger"
 
 ```tsx
 import { For } from "solid-js"
-import { CodeBlock } from "@opencode/plugin/gui"
+import { CodeBlock } from "@openplan/plugin/gui"
 
 ctx.add(CodeBlock, {
   languages: ["csv"],
@@ -1451,7 +1451,7 @@ ctx.add(CodeBlock, {
 `CodeBlock` 算繪函式相同的區塊：
 
 ```ts
-import { CodeBlockAction } from "@opencode/plugin/gui"
+import { CodeBlockAction } from "@openplan/plugin/gui"
 
 ctx.add(CodeBlockAction, {
   id: "run",
@@ -1499,7 +1499,7 @@ interface CodeBlockProps {
 `priority` 最高的處理常式會開啟該連結。
 
 ```ts
-import { LinkHandler } from "@opencode/plugin/gui"
+import { LinkHandler } from "@openplan/plugin/gui"
 
 ctx.add(LinkHandler, {
   priority: 10,
@@ -1541,7 +1541,7 @@ interface Link {
 `Server` 可提供一份伺服器連線清單，例如你的外掛在其他機器上啟動的伺服器。
 
 ```ts
-import { Server } from "@opencode/plugin/gui"
+import { Server } from "@openplan/plugin/gui"
 
 ctx.add(
   Server,
@@ -1615,7 +1615,7 @@ interface ServerHealth {
 外掛提供的這項樣式生效時，`Style` 會將 CSS 字串注入文件。
 
 ```ts
-import { Style } from "@opencode/plugin/gui"
+import { Style } from "@openplan/plugin/gui"
 import css from "./panel.css?inline"
 
 ctx.add(Style, css)
@@ -1627,7 +1627,7 @@ ctx.add(Style, css)
 主題檔案可以原樣匯入。
 
 ```ts
-import { Theme } from "@opencode/plugin/gui"
+import { Theme } from "@openplan/plugin/gui"
 import midnight from "./midnight.json"
 
 ctx.add(Theme, midnight)
@@ -1638,7 +1638,7 @@ ctx.add(Theme, midnight)
 
 ```json
 {
-  "$schema": "https://opencode.ai/desktop-theme.json",
+  "$schema": "https://openplan.ai/desktop-theme.json",
   "name": "Midnight",
   "id": "midnight",
   "light": {
@@ -1707,7 +1707,7 @@ interface SetupContext<D> extends Context {
 interface Context {
   id: string
   options: PluginOptions
-  client: OpenCodeClient
+  client: OpenPlanClient
   app: App
   signal: AbortSignal
   add<T>(registry: Registry<T>, item: () => T | undefined): Cleanup
@@ -2107,7 +2107,7 @@ interface ComposerModel {
 
 ```ts
 import { onCleanup } from "solid-js"
-import { createKeyed } from "@opencode/plugin/gui"
+import { createKeyed } from "@openplan/plugin/gui"
 
 createKeyed(
   () => ctx.servers.get("sidecar")?.data,
@@ -2137,7 +2137,7 @@ interface ServerRef {
   name: string
   url: string
   password?: string
-  client: OpenCodeClient
+  client: OpenPlanClient
   data: Data
   local: boolean
   builtin: boolean
@@ -2252,12 +2252,12 @@ interface SelectOptions<T> {
 
 ### 應用程式元件
 
-外掛 bundle 無法匯入 `@opencode/ui`，因此 `ctx.ui` 會提供應用程式自己的元件。它們會以
+外掛 bundle 無法匯入 `@openplan/ui`，因此 `ctx.ui` 會提供應用程式自己的元件。它們會以
 使用者選擇的主題、字型與語言呈現，讓外掛 UI 的外觀與操作方式都和應用程式一致。
 
 ```tsx
 import { Show } from "solid-js"
-import { createLatest, Panel } from "@opencode/plugin/gui"
+import { createLatest, Panel } from "@openplan/plugin/gui"
 
 const ui = ctx.ui
 const summary = createLatest(
@@ -2719,10 +2719,10 @@ interface NotifyResult {
 ### 用量資料
 
 工作階段的 token、成本與方案數字位於其伺服器的資料中，也就是應用程式為標頭的
-「28k · $0.28」讀取的相同反應式 store。請從該處讀取，而不是從 opencode 的資料庫。
+「28k · $0.28」讀取的相同反應式 store。請從該處讀取，而不是從 openplan 的資料庫。
 
 ```ts
-import { lastAssistantWithUsage } from "@opencode/client/solid"
+import { lastAssistantWithUsage } from "@openplan/client/solid"
 
 const data = session.server.data
 const info = () => data.session.get(session.id)
@@ -2735,7 +2735,7 @@ const limits = () => (session.location ? data.location.usage.limits(session.loca
 
 - `step()` 是目前其 token 計入上下文視窗的助理步驟，也是應用程式上下文圓環所使用的步驟。
   請將其 `tokens` 與 `data.location.model.list` 中模型的 `limit.context` 比較。
-- `data.location.usage.sync(location)` 載入後，`limits()` 會保有 OpenCode 控制台預算與 Go 方案額度。
+- `data.location.usage.sync(location)` 載入後，`limits()` 會保有 OpenPlan 控制台預算與 Go 方案額度。
   伺服器未回報時，它是 `null`。
 
 ### 分頁
@@ -2745,7 +2745,7 @@ const limits = () => (session.location ? data.location.usage.limits(session.loca
 
 ```ts
 import { onCleanup } from "solid-js"
-import { createKeyed } from "@opencode/plugin/gui"
+import { createKeyed } from "@openplan/plugin/gui"
 
 createKeyed(
   () => ctx.servers.get("sidecar")?.data,
@@ -2989,7 +2989,7 @@ interface Persisted<T, V = T | undefined> {
 
 ```tsx
 import { Schema } from "effect"
-import { usePlugin, type MountedSession } from "@opencode/plugin/gui"
+import { usePlugin, type MountedSession } from "@openplan/plugin/gui"
 import type { definition } from "./definition"
 
 function DraftView(props: { readonly session: MountedSession }) {
@@ -3043,8 +3043,8 @@ type StorageScope = "global" | { server: string; directory?: string } | { sessio
 
 ```tsx
 import { onCleanup } from "solid-js"
-import { createKeyed, usePlugin, type SessionScreen } from "@opencode/plugin/gui"
-import { Changes } from "@opencode/plugin/gui/review"
+import { createKeyed, usePlugin, type SessionScreen } from "@openplan/plugin/gui"
+import { Changes } from "@openplan/plugin/gui/review"
 
 function ChangedFiles(props: { readonly screen: SessionScreen }) {
   const ctx = usePlugin()
@@ -3167,11 +3167,11 @@ interface DrawerView {
 
 ### 檔案
 
-`@opencode/plugin/gui/file` 會匯出應用程式的檔案樹與 **Open in** 按鈕，以及 `FileViewer` 登錄。
+`@openplan/plugin/gui/file` 會匯出應用程式的檔案樹與 **Open in** 按鈕，以及 `FileViewer` 登錄。
 
 ```tsx
-import { bindPlugin } from "@opencode/plugin/gui"
-import { FileViewer, type FileViewerProps } from "@opencode/plugin/gui/file"
+import { bindPlugin } from "@openplan/plugin/gui"
+import { FileViewer, type FileViewerProps } from "@openplan/plugin/gui/file"
 
 // A viewer for a kind of file the file view does not render itself.
 ctx.add(FileViewer, {
@@ -3234,11 +3234,11 @@ interface FileViewerProps {
 
 ### 審查變更
 
-`@opencode/plugin/gui/review` 會匯出 `Changes`（應用程式對工作階段變更的檢視）與 `ChangeKind`
+`@openplan/plugin/gui/review` 會匯出 `Changes`（應用程式對工作階段變更的檢視）與 `ChangeKind`
 （`"add"`、`"del"` 或 `"mix"`）。
 
 ```ts
-import { Changes } from "@opencode/plugin/gui/review"
+import { Changes } from "@openplan/plugin/gui/review"
 
 const changes = ctx.use(Changes)
 
@@ -3281,10 +3281,10 @@ type ChangeKind = "add" | "del" | "mix"
 
 ### 瀏覽器
 
-`@opencode/plugin/gui/browser` 會匯出 `Browser`，即工作階段的桌面瀏覽器窗格。
+`@openplan/plugin/gui/browser` 會匯出 `Browser`，即工作階段的桌面瀏覽器窗格。
 
 ```ts
-import { Browser } from "@opencode/plugin/gui/browser"
+import { Browser } from "@openplan/plugin/gui/browser"
 
 const session = ctx.sessions.current()
 const live = ctx.use(Browser)()
@@ -3311,14 +3311,14 @@ interface Browser {
 
 ## 主處理程序
 
-在 OpenCode Desktop 上，外掛的 `main` setup 會在 Electron 主處理程序中以應用程式範圍的單例執行一次。它擁有
+在 OpenPlan Desktop 上，外掛的 `main` setup 會在 Electron 主處理程序中以應用程式範圍的單例執行一次。它擁有
 對 Node.js 內建模組、`electron` 與主機 API 的完整存取權。請在外掛的
 [`./gui-experimental` 檔案](#define-the-gui-plugin)中將它傳遞給 `Plugin.define`，可放在視窗 `setup` 旁或獨立存在。
 
 ```tsx title="src/gui.tsx"
 import { Schema } from "effect"
 import { powerSaveBlocker } from "electron"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@openplan/plugin/gui"
 import { KeepAwake } from "./gui/contract"
 
 export default Plugin.define({
@@ -3376,18 +3376,18 @@ main(ctx) {
 - `ctx.windows` 會列出應用程式的視窗，並回報視窗開啟或關閉。
 - `ctx.embeds` 會將 `WebContentsView` 放入視窗版面；請參閱[嵌入式 Web 檢視](#embedded-web-views)。
 - `ctx.serverEndpoints.get(id)` 會回傳伺服器的 URL 與憑證。桌面應用程式自己的伺服器是 `"sidecar"`。
-- `ctx.cli` 描述桌面應用程式執行的 OpenCode CLI。
+- `ctx.cli` 描述桌面應用程式執行的 OpenPlan CLI。
 - `ctx.log.write` 會寫入桌面日誌檔。
 
 #### 參考
 
-`@opencode/plugin/gui/main` 會將下列 `MainStorage` 與 `MainEmbeds` 匯出為 `Storage` 與 `Embeds`。
+`@openplan/plugin/gui/main` 會將下列 `MainStorage` 與 `MainEmbeds` 匯出為 `Storage` 與 `Embeds`。
 
 ```ts
 interface MainContext {
   id: string
   options: PluginOptions
-  client: OpenCodeClient
+  client: OpenPlanClient
   app: App
   signal: AbortSignal
   onCleanup(fn: Cleanup): void
@@ -3433,7 +3433,7 @@ interface ServerEndpoint {
 
 ```ts title="src/gui/contract.ts"
 import { Schema } from "effect"
-import { Ipc } from "@opencode/plugin/gui"
+import { Ipc } from "@openplan/plugin/gui"
 
 export const Counter = Ipc.define({
   id: "acme.counter",
@@ -3473,7 +3473,7 @@ interface IpcSpec {
 事件。
 
 ```ts title="src/gui/main.ts"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@openplan/plugin/gui"
 import { Counter } from "./contract"
 
 export const main: Plugin.MainSetup = (ctx) => {
@@ -3530,7 +3530,7 @@ interface IpcProvider<S extends IpcSpec> {
 schema 的方法只接受選用的 `{ signal }` 呼叫選項。請勿將 `undefined` 作為其第一個引數。
 
 ```tsx title="src/gui/window.tsx"
-import { Command, type Plugin } from "@opencode/plugin/gui"
+import { Command, type Plugin } from "@openplan/plugin/gui"
 import { Counter } from "./contract"
 import type { definition } from "./definition"
 
@@ -3598,11 +3598,11 @@ const count = () => {
 
 ## 原生應用程式選單
 
-`main` 會使用 `@opencode/plugin/gui/main` 的 `MenubarItem`，將項目加入原生選單（macOS 應用程式選單、File、Edit、View、Go、Window 與 Help），
+`main` 會使用 `@openplan/plugin/gui/main` 的 `MenubarItem`，將項目加入原生選單（macOS 應用程式選單、File、Edit、View、Go、Window 與 Help），
 以及 Windows 與 Linux 上的應用程式內選單：
 
 ```ts
-import { MenubarItem } from "@opencode/plugin/gui/main"
+import { MenubarItem } from "@openplan/plugin/gui/main"
 
 ctx.add(
   MenubarItem,
@@ -3645,7 +3645,7 @@ interface MenubarItem {
 
 ```ts title="src/gui/main.ts"
 import { type BrowserWindow, WebContentsView } from "electron"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@openplan/plugin/gui"
 
 export const main: Plugin.MainSetup = (ctx) => {
   const attach = (window: BrowserWindow) => {
@@ -3719,7 +3719,7 @@ interface EmbedProps {
 也不應有任何載入動畫永遠執行。
 
 ```ts
-import { Browser } from "@opencode/plugin/gui/browser"
+import { Browser } from "@openplan/plugin/gui/browser"
 
 const browser = ctx.use(Browser)
 
@@ -3779,8 +3779,8 @@ type Live<T> =
 視窗 `setup` 必須是同步的。請在 `createKeyed` 或 `createLatest` 內啟動非同步工作。
 
 ```tsx title="src/gui.tsx"
-import { Command, createKeyed, Plugin } from "@opencode/plugin/gui"
-import { Changes } from "@opencode/plugin/gui/review"
+import { Command, createKeyed, Plugin } from "@openplan/plugin/gui"
+import { Changes } from "@openplan/plugin/gui/review"
 
 export default Plugin.define({
   i18n: { en: { changes: "Show changes" } },

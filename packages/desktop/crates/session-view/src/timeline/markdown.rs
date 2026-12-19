@@ -29,7 +29,7 @@ fn table_bleed_style_inner(
     diag_w: &dyn Fn() -> f32,
     md_width: &dyn Fn(&str) -> (f32, bool),
 ) -> (rune_kit::MarkdownStyle, bool, f32, f32) {
-    use opencode_ui::readability::{TableWidth, table_width};
+    use openplan_ui::readability::{TableWidth, table_width};
     use row_height::{FLAG_DISPLAY_MATH, FLAG_FENCE, FLAG_INDENT_FENCE, FLAG_MERMAID, FLAG_PIPE};
     let col_w = crate::style::content_w().max(0.0);
     let tw = table_width();

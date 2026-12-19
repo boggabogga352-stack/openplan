@@ -283,7 +283,7 @@ pub(super) fn install(
     let (mut retval, mut exception) = (None, None);
     let ok = ctx.eval(
         Some(&CefString::from(NOTIFICATION_BRIDGE_JS)),
-        Some(&CefString::from("opencode-notification-bridge.js")),
+        Some(&CefString::from("openplan-notification-bridge.js")),
         1,
         Some(&mut retval),
         Some(&mut exception),

@@ -1,15 +1,15 @@
 ---
 title: السياسات
-description: تحكّم في الموارد المُعدّة التي يُسمح لـ OpenCode باستخدامها.
+description: تحكّم في الموارد المُعدّة التي يُسمح لـ OpenPlan باستخدامها.
 ---
 
-:::caution[يتطلب OpenCode 2]
-لا تُطبَّق السياسات في OpenCode 1. تتطلب الأمثلة في هذه الصفحة OpenCode 2. في OpenCode 1، استخدم [`disabled_providers`](/docs/config#disabled-providers) أو [`enabled_providers`](/docs/config#enabled-providers) للتحكم في إتاحة المزوّدين. راجع [توثيق السياسات في OpenCode 2](https://opencode.ai/docs/policies/) لمعرفة طريقة الاستخدام الحالية.
+:::caution[يتطلب OpenPlan 2]
+لا تُطبَّق السياسات في OpenPlan 1. تتطلب الأمثلة في هذه الصفحة OpenPlan 2. في OpenPlan 1، استخدم [`disabled_providers`](/docs/config#disabled-providers) أو [`enabled_providers`](/docs/config#enabled-providers) للتحكم في إتاحة المزوّدين. راجع [توثيق السياسات في OpenPlan 2](https://openplan.ai/docs/policies/) لمعرفة طريقة الاستخدام الحالية.
 :::
 
-تحدد السياسات ما إذا كان يُسمح لـ OpenCode بتنفيذ إجراء على مورد مُسمّى. هذه الميزة في OpenCode 2 تجريبية، وتُضبط عبر المصفوفة `experimental.policies` في `opencode.json`.
+تحدد السياسات ما إذا كان يُسمح لـ OpenPlan بتنفيذ إجراء على مورد مُسمّى. هذه الميزة في OpenPlan 2 تجريبية، وتُضبط عبر المصفوفة `experimental.policies` في `openplan.json`.
 
-السياسات منفصلة عن [الأذونات](/docs/permissions). تتحكم الأذونات فيما يمكن للأدوات فعله أثناء الجلسة، بينما تتحكم السياسات في ما إذا كان يُسمح لـ OpenCode باستخدام مورد مثل مزوّد LLM.
+السياسات منفصلة عن [الأذونات](/docs/permissions). تتحكم الأذونات فيما يمكن للأدوات فعله أثناء الجلسة، بينما تتحكم السياسات في ما إذا كان يُسمح لـ OpenPlan باستخدام مورد مثل مزوّد LLM.
 
 ---
 
@@ -23,9 +23,9 @@ description: تحكّم في الموارد المُعدّة التي يُسمح
 
 على سبيل المثال، لحظر استخدام المزوّد `openai`:
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "policies": [
       {
@@ -44,7 +44,7 @@ description: تحكّم في الموارد المُعدّة التي يُسمح
 
 ## السياسات المتاحة
 
-يدعم OpenCode حاليًا إجراء سياسة واحدًا:
+يدعم OpenPlan حاليًا إجراء سياسة واحدًا:
 
 | الإجراء        | المورد                      | الوصف                              |
 | -------------- | --------------------------- | ---------------------------------- |
@@ -58,9 +58,9 @@ description: تحكّم في الموارد المُعدّة التي يُسمح
 
 يدعم الحقل `resource` المطابقة بأحرف البدل. استخدم `*` لمطابقة صفر أو أكثر من الأحرف، و`?` لمطابقة حرف واحد.
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "policies": [
       {
@@ -83,9 +83,9 @@ description: تحكّم في الموارد المُعدّة التي يُسمح
 
 على سبيل المثال، للسماح بـ Anthropic فقط:
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "policies": [
       {
@@ -111,11 +111,11 @@ description: تحكّم في الموارد المُعدّة التي يُسمح
 
 ## قوائم المزوّدين
 
-في OpenCode 2، استخدم السياسات بدلًا من الإعدادين الأقدم `disabled_providers` و`enabled_providers` عند التحكم في الوصول إلى المزوّدين. واصل استخدام قوائم المزوّدين هذه في OpenCode 1.
+في OpenPlan 2، استخدم السياسات بدلًا من الإعدادين الأقدم `disabled_providers` و`enabled_providers` عند التحكم في الوصول إلى المزوّدين. واصل استخدام قوائم المزوّدين هذه في OpenPlan 1.
 
 لاستبدال `disabled_providers`:
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
   "experimental": {
     "policies": [
@@ -128,7 +128,7 @@ description: تحكّم في الموارد المُعدّة التي يُسمح
 
 لاستبدال `enabled_providers`، احظر جميع المزوّدين أولًا ثم اسمح بالمزوّدين المختارين بعد ذلك:
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
   "experimental": {
     "policies": [

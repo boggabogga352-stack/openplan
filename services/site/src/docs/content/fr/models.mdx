@@ -9,7 +9,7 @@ Choisissez un modèle pour la session actuelle avec `/models` :
 /models
 ```
 
-OpenCode liste les modèles de [models.dev](https://models.dev), des intégrations de fournisseurs et de votre configuration. Le sélecteur n’affiche que les modèles activés dont le fournisseur est disponible dans le projet actuel. Connectez des fournisseurs dans [Fournisseurs](/providers).
+OpenPlan liste les modèles de [models.dev](https://models.dev), des intégrations de fournisseurs et de votre configuration. Le sélecteur n’affiche que les modèles activés dont le fournisseur est disponible dans le projet actuel. Connectez des fournisseurs dans [Fournisseurs](/providers).
 
 ## Sélection
 
@@ -30,23 +30,23 @@ La disponibilité dépend du projet :
 Utilisez `--model` pour choisir un modèle pour une exécution en ligne de commande sans modifier la valeur par défaut configurée :
 
 ```bash
-opencode run --model anthropic/claude-sonnet-5-5 "Refactor parseToken"
+openplan run --model anthropic/claude-sonnet-5-5 "Refactor parseToken"
 ```
 
 Les agents et les commandes peuvent aussi choisir leur propre modèle. Consultez [Agents](/agents) et [Commandes](/commands).
 
 ## Valeurs par défaut
 
-Définissez `model` dans `opencode.json` ou `opencode.jsonc` pour choisir la valeur par défaut des nouveaux travaux :
+Définissez `model` dans `openplan.json` ou `openplan.jsonc` pour choisir la valeur par défaut des nouveaux travaux :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "anthropic/claude-sonnet-5-5",
 }
 ```
 
-Le modèle configuré devient la valeur par défaut du catalogue lorsqu’il est activé et que son fournisseur est disponible. Sinon, OpenCode retombe sur le modèle pris en charge le plus récent disponible.
+Le modèle configuré devient la valeur par défaut du catalogue lorsqu’il est activé et que son fournisseur est disponible. Sinon, OpenPlan retombe sur le modèle pris en charge le plus récent disponible.
 
 - Un modèle déjà sélectionné pour une session prime sur la valeur par défaut configurée.
 - Changer le modèle d’une session ne réécrit pas le fichier de configuration.
@@ -56,19 +56,19 @@ Consultez [Configuration](/config) pour connaître les emplacements et l’ordre
 
 ## Modèles gratuits
 
-Définissez `OPENCODE_DISABLE_FREE_MODELS=1` (ou `true`) sur le processus serveur pour masquer les [modèles OpenCode gratuits](/console/models#free-models) :
+Définissez `OPENPLAN_DISABLE_FREE_MODELS=1` (ou `true`) sur le processus serveur pour masquer les [modèles OpenPlan gratuits](/console/models#free-models) :
 
 ```bash
-OPENCODE_DISABLE_FREE_MODELS=1 opencode serve
+OPENPLAN_DISABLE_FREE_MODELS=1 openplan serve
 ```
 
 Pour le serveur d’arrière-plan partagé :
 
 ```bash
-opencode service set env OPENCODE_DISABLE_FREE_MODELS 1
+openplan service set env OPENPLAN_DISABLE_FREE_MODELS 1
 ```
 
-Gratuit désigne un modèle `opencode` ou `opencode-go` sans prix d’entrée. Ces modèles disparaissent du catalogue et des valeurs par défaut ; les sélectionner explicitement échoue avec `Model unavailable`. Sans compte, le fournisseur `opencode` est absent tant que vous ne connectez pas de compte OpenCode Console ou ne définissez pas `OPENCODE_API_KEY`, ce qui rétablit ses modèles payants.
+Gratuit désigne un modèle `openplan` ou `openplan-go` sans prix d’entrée. Ces modèles disparaissent du catalogue et des valeurs par défaut ; les sélectionner explicitement échoue avec `Model unavailable`. Sans compte, le fournisseur `openplan` est absent tant que vous ne connectez pas de compte OpenPlan Console ou ne définissez pas `OPENPLAN_API_KEY`, ce qui rétablit ses modèles payants.
 
 Pour bloquer les modèles gratuits pour tout le monde dans une organisation, utilisez plutôt une politique. Consultez [Enterprise](/enterprise#block-free-models).
 
@@ -77,16 +77,16 @@ Pour bloquer les modèles gratuits pour tout le monde dans une organisation, uti
 Les variantes sont des options nommées d’un modèle, souvent utilisées pour régler l’intensité du raisonnement ou le budget de tokens. Ajoutez `#variant` pour choisir une variante pour une exécution, une session, un agent ou une commande :
 
 ```bash
-opencode run --model openai/gpt-6.1-sol#high "Review this migration plan"
+openplan run --model openai/gpt-6.1-sol#high "Review this migration plan"
 ```
 
 Les noms de variantes proviennent des métadonnées de catalogue actuelles du modèle sélectionné. Des noms comme `low`, `high` et `max` ne sont pas disponibles pour tous les modèles, et une variante inconnue produit une erreur de résolution de modèle.
 
 Définissez de nouvelles variantes, ou remplacez les variantes de catalogue de même ID, dans le tableau `variants` du modèle :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "models": {
@@ -118,9 +118,9 @@ Définissez de nouvelles variantes, ou remplacez les variantes de catalogue de m
 
 Chaque variante peut contenir `settings`, `headers` et `body`. Ses valeurs sont appliquées après celles du fournisseur et du modèle.
 
-Pour remplacer les variantes de raisonnement d’un modèle, décrivez ses contrôles de raisonnement dans `capabilities.reasoning`, avec la forme v2 de [models.dev](https://models.dev). OpenCode construit les variantes du paquet du modèle à partir de ces contrôles :
+Pour remplacer les variantes de raisonnement d’un modèle, décrivez ses contrôles de raisonnement dans `capabilities.reasoning`, avec la forme v2 de [models.dev](https://models.dev). OpenPlan construit les variantes du paquet du modèle à partir de ces contrôles :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -152,7 +152,7 @@ Les variantes listées dans `variants` sont appliquées par-dessus celles constr
 
 Les entrées de fournisseur et de modèle peuvent personnaliser les requêtes avec `settings`, `headers` et `body` :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -183,7 +183,7 @@ Les entrées de fournisseur et de modèle peuvent personnaliser les requêtes av
 | `headers` | En-têtes HTTP de requête supplémentaires. |
 | `body` | Champs de corps de requête propres au fournisseur. |
 
-OpenCode applique d’abord les valeurs du fournisseur, puis celles du modèle, et enfin celles de la variante sélectionnée.
+OpenPlan applique d’abord les valeurs du fournisseur, puis celles du modèle, et enfin celles de la variante sélectionnée.
 
 - Les objets `settings` et `body` imbriqués sont fusionnés.
 - Les tableaux et valeurs scalaires ultérieurs remplacent les valeurs précédentes.
@@ -194,9 +194,9 @@ OpenCode applique d’abord les valeurs du fournisseur, puis celles du modèle, 
 
 Utilisez `modelID` pour donner à un modèle d’API un ID de catalogue plus convivial :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "openai/coding-default",
   "providers": {
     "openai": {
@@ -221,17 +221,17 @@ Utilisez `modelID` pour donner à un modèle d’API un ID de catalogue plus con
 }
 ```
 
-Ici, `openai/coding-default` est la référence sélectionnable et `gpt-6.1-sol` est envoyé au fournisseur. Pour un modèle qui n’est pas déjà dans le catalogue, OpenCode suppose :
+Ici, `openai/coding-default` est la référence sélectionnable et `gpt-6.1-sol` est envoyé au fournisseur. Pour un modèle qui n’est pas déjà dans le catalogue, OpenPlan suppose :
 
 - La prise en charge des outils JSON, l’entrée texte et image, et la sortie texte. Aucune entrée d’outil libre, sauf si `capabilities.freeform` liste le format.
 - Une limite de contexte de 200 000 tokens et une limite de sortie de 32 000 tokens.
 - Une limite d’entrée non spécifiée.
 
-OpenCode reconnaît `text`, `regex` et `lark`. Les autres noms de format de models.dev sont ignorés sans retirer le modèle ni ses outils. Si un proxy devant un modèle de catalogue rejette les outils libres, définissez `capabilities.freeform` sur `[]` pour ce modèle.
+OpenPlan reconnaît `text`, `regex` et `lark`. Les autres noms de format de models.dev sont ignorés sans retirer le modèle ni ses outils. Si un proxy devant un modèle de catalogue rejette les outils libres, définissez `capabilities.freeform` sur `[]` pour ce modèle.
 
 Ces valeurs servent de repli et ne reflètent pas des capacités détectées. Indiquez les valeurs exactes de `capabilities` et de `limit` si vous les connaissez : elles remplacent les valeurs de repli. Le compactage automatique utilise `limit.input`, sans dépasser `limit.context` (voir [Fenêtre de contexte](/compaction#window)). Ajoutez `disabled: true` pour masquer un modèle dans le catalogue des modèles disponibles :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -249,7 +249,7 @@ Ces valeurs servent de repli et ne reflètent pas des capacités détectées. In
 
 Pour un modèle compatible OpenAI qui diffuse le raisonnement dans un champ personnalisé du message assistant, définissez `compatibility.reasoningField` :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "local": {
@@ -265,17 +265,17 @@ Pour un modèle compatible OpenAI qui diffuse le raisonnement dans un champ pers
 }
 ```
 
-OpenCode reconnaît `reasoning`, `reasoning_content` et `reasoning_text`, et accepte aussi une autre chaîne propre au fournisseur. Il lit le raisonnement diffusé dans ce champ et rétablit le champ lorsqu’il renvoie des messages assistant antérieurs au modèle. Consultez [Compatibilité](#compatibility) pour le champ `requireReasoning` associé.
+OpenPlan reconnaît `reasoning`, `reasoning_content` et `reasoning_text`, et accepte aussi une autre chaîne propre au fournisseur. Il lit le raisonnement diffusé dans ce champ et rétablit le champ lorsqu’il renvoie des messages assistant antérieurs au modèle. Consultez [Compatibilité](#compatibility) pour le champ `requireReasoning` associé.
 
 ## Cache de prompt
 
-OpenCode place automatiquement des points de rupture de cache de prompt sur les routes connues pour en avoir besoin, comme Anthropic. Lorsque des modèles Claude sont servis via un proxy compatible OpenAI comme LiteLLM, OpenCode ne peut pas savoir qu’ils ont besoin de points de rupture `cache_control` de style Anthropic. Définissez `compatibility.cacheFormat` sur ces modèles Claude :
+OpenPlan place automatiquement des points de rupture de cache de prompt sur les routes connues pour en avoir besoin, comme Anthropic. Lorsque des modèles Claude sont servis via un proxy compatible OpenAI comme LiteLLM, OpenPlan ne peut pas savoir qu’ils ont besoin de points de rupture `cache_control` de style Anthropic. Définissez `compatibility.cacheFormat` sur ces modèles Claude :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "litellm": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://litellm.example.com/v1" },
       "models": {
         "claude-sonnet-5-5": {
@@ -292,13 +292,13 @@ OpenCode place automatiquement des points de rupture de cache de prompt sur les 
 }
 ```
 
-OpenCode marque alors la dernière définition d’outil, le prompt système et le dernier message avec `cache_control: { "type": "ephemeral" }`, ce qui utilise la durée de vie de cache par défaut de l’endpoint, de cinq minutes. Utilisez `"alibaba"` pour les modèles Alibaba Model Studio, qui acceptent les mêmes marqueurs mais les ignorent sur les définitions d’outils. Définissez plutôt `compatibility.cacheFormat` sur le fournisseur lorsque tous les modèles qu’il sert acceptent le même format. Consultez [Compatibilité](#compatibility) pour les autres champs.
+OpenPlan marque alors la dernière définition d’outil, le prompt système et le dernier message avec `cache_control: { "type": "ephemeral" }`, ce qui utilise la durée de vie de cache par défaut de l’endpoint, de cinq minutes. Utilisez `"alibaba"` pour les modèles Alibaba Model Studio, qui acceptent les mêmes marqueurs mais les ignorent sur les définitions d’outils. Définissez plutôt `compatibility.cacheFormat` sur le fournisseur lorsque tous les modèles qu’il sert acceptent le même format. Consultez [Compatibilité](#compatibility) pour les autres champs.
 
 ### Durée de vie du cache
 
-OpenCode n’envoie pas de durée de vie de cache par défaut : chaque fournisseur utilise donc sa propre valeur, par exemple cinq minutes chez Anthropic. Définissez `settings.cache.ttl` sur un fournisseur ou un modèle pour en demander une autre. Un réglage de modèle remplace celui du fournisseur.
+OpenPlan n’envoie pas de durée de vie de cache par défaut : chaque fournisseur utilise donc sa propre valeur, par exemple cinq minutes chez Anthropic. Définissez `settings.cache.ttl` sur un fournisseur ou un modèle pour en demander une autre. Un réglage de modèle remplace celui du fournisseur.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "anthropic": {
@@ -311,7 +311,7 @@ OpenCode n’envoie pas de durée de vie de cache par défaut : chaque fourniss
 }
 ```
 
-`ttl` prend un nombre et une unité : `ms`, `s`, `m`, `h` ou `d`, par exemple `"5m"`, `"1h"` ou `"24h"`. OpenCode l’envoie tel quel : utilisez donc une valeur que le fournisseur accepte :
+`ttl` prend un nombre et une unité : `ms`, `s`, `m`, `h` ou `d`, par exemple `"5m"`, `"1h"` ou `"24h"`. OpenPlan l’envoie tel quel : utilisez donc une valeur que le fournisseur accepte :
 
 | API | Où va la durée de vie |
 | --- | --- |
@@ -327,7 +327,7 @@ Les fournisseurs qui mettent en cache automatiquement sans marqueurs, comme Gemi
 
 `compatibility` décrit les particularités de requête et de réponse de l’API à travers laquelle un modèle est servi, comme le champ qui porte le raisonnement ou si l’endpoint accepte `prompt_cache_key`. Chaque modèle est servi via une seule API, et un champ ne prend effet que lorsque cette API le lit. Les autres champs sont ignorés.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "local": {
@@ -342,7 +342,7 @@ Les fournisseurs qui mettent en cache automatiquement sans marqueurs, comme Gemi
 }
 ```
 
-La `compatibility` du fournisseur s’applique à tous les modèles de ce fournisseur. La `compatibility` propre à un modèle la remplace champ par champ : OpenCode part des valeurs que [models.dev](https://models.dev) publie pour l’API du modèle (`reasoningField`, `maxTokensField` et `mediaInput`, ainsi que `supportsEffortUpdates` et `supportsSystemUpdates` lorsque models.dev indique que l’API les prend en charge), puis applique la configuration du modèle. Les champs non définis conservent la valeur par défaut ou la détection intégrée du paquet fournisseur. `supportsThinkingBlockBinding`, `supportsEffortUpdates` et `supportsSystemUpdates` sont réservés au modèle.
+La `compatibility` du fournisseur s’applique à tous les modèles de ce fournisseur. La `compatibility` propre à un modèle la remplace champ par champ : OpenPlan part des valeurs que [models.dev](https://models.dev) publie pour l’API du modèle (`reasoningField`, `maxTokensField` et `mediaInput`, ainsi que `supportsEffortUpdates` et `supportsSystemUpdates` lorsque models.dev indique que l’API les prend en charge), puis applique la configuration du modèle. Les champs non définis conservent la valeur par défaut ou la détection intégrée du paquet fournisseur. `supportsThinkingBlockBinding`, `supportsEffortUpdates` et `supportsSystemUpdates` sont réservés au modèle.
 
 | Champ | Effet | Lu par | Valeurs et valeur par défaut |
 | --- | --- | --- | --- |
@@ -361,7 +361,7 @@ La `compatibility` du fournisseur s’applique à tous les modèles de ce fourni
 
 ## Modèles locaux
 
-OpenCode découvre automatiquement les modèles d’Ollama, LM Studio et vLLM à leurs adresses locales par défaut. Vous pouvez aussi configurer manuellement tout serveur compatible OpenAI.
+OpenPlan découvre automatiquement les modèles d’Ollama, LM Studio et vLLM à leurs adresses locales par défaut. Vous pouvez aussi configurer manuellement tout serveur compatible OpenAI.
 
 ```text
 ollama/gemma3:4b
@@ -373,18 +373,18 @@ vllm/Qwen/Qwen3-Coder-30B-A3B-Instruct
 
 Avec Ollama à l’écoute sur `http://127.0.0.1:11434`, sélectionnez un modèle découvert avec l’ID de fournisseur `ollama` :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "ollama/gemma3:4b",
 }
 ```
 
-OpenCode rafraîchit l’inventaire en arrière-plan et lit les capacités de contexte, de vision et d’utilisation d’outils depuis Ollama. Les modèles uniquement d’embedding sont exclus.
+OpenPlan rafraîchit l’inventaire en arrière-plan et lit les capacités de contexte, de vision et d’utilisation d’outils depuis Ollama. Les modèles uniquement d’embedding sont exclus.
 
 Pour un autre hôte ou port, définissez l’URL compatible OpenAI d’Ollama. La découverte utilise toujours l’API native d’Ollama au même préfixe de chemin :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "ollama": {
@@ -398,24 +398,24 @@ Pour un autre hôte ou port, définissez l’URL compatible OpenAI d’Ollama. L
 ```
 
 - Omettez `apiKey` lorsque l’endpoint n’exige pas d’authentification bearer.
-- Désactivez la découverte avec `"plugins": ["-opencode.provider.ollama"]`.
+- Désactivez la découverte avec `"plugins": ["-openplan.provider.ollama"]`.
 
 ### LM Studio
 
 Avec un serveur LM Studio non authentifié sur `http://127.0.0.1:1234`, sélectionnez un modèle découvert avec l’ID de fournisseur `lmstudio` :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "lmstudio/google/gemma-4-26b-a4b",
 }
 ```
 
-OpenCode rafraîchit l’inventaire en arrière-plan et lit les capacités de contexte, de vision et d’utilisation d’outils depuis LM Studio. Les modèles d’embedding sont exclus.
+OpenPlan rafraîchit l’inventaire en arrière-plan et lit les capacités de contexte, de vision et d’utilisation d’outils depuis LM Studio. Les modèles d’embedding sont exclus.
 
 Pour un autre hôte ou port, définissez l’URL compatible OpenAI. Les modèles restent découverts automatiquement :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "lmstudio": {
@@ -429,26 +429,26 @@ Pour un autre hôte ou port, définissez l’URL compatible OpenAI. Les modèles
 ```
 
 - Omettez `apiKey` lorsque l’authentification LM Studio est désactivée.
-- Désactivez la découverte avec `"plugins": ["-opencode.provider.lmstudio"]`.
+- Désactivez la découverte avec `"plugins": ["-openplan.provider.lmstudio"]`.
 
 ### vLLM
 
 Avec vLLM à l’écoute sur `http://127.0.0.1:8000`, sélectionnez un modèle découvert avec l’ID de fournisseur `vllm` :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "vllm/Qwen/Qwen3-Coder-30B-A3B-Instruct",
 }
 ```
 
-OpenCode vérifie `/health`, rafraîchit `/v1/models` en arrière-plan, utilise le `max_model_len` signalé comme limite de contexte et n’inclut que les fiches de modèle détenues par `vllm`.
+OpenPlan vérifie `/health`, rafraîchit `/v1/models` en arrière-plan, utilise le `max_model_len` signalé comme limite de contexte et n’inclut que les fiches de modèle détenues par `vllm`.
 
 Les modèles découverts annoncent l’entrée et la sortie texte, mais pas la vision ni les outils. vLLM active l’appel d’outils avec des options serveur comme `--enable-auto-tool-choice` et `--tool-call-parser`, que la découverte ne signale pas.
 
 Pour un autre endpoint ou un serveur authentifié, définissez son URL compatible OpenAI :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "vllm": {
@@ -462,21 +462,21 @@ Pour un autre endpoint ou un serveur authentifié, définissez son URL compatibl
 ```
 
 - Omettez `apiKey` lorsque l’authentification est désactivée.
-- Désactivez la découverte avec `"plugins": ["-opencode.provider.vllm"]`.
+- Désactivez la découverte avec `"plugins": ["-openplan.provider.vllm"]`.
 - Les proxys avec préfixe de chemin sont pris en charge. Par exemple, `https://example.com/vllm/v1` vérifie `/vllm/health` et découvre `/vllm/v1/models`.
 
 ### Compatible
 
 Pour un autre serveur compatible OpenAI, définissez son paquet fournisseur, son endpoint et au moins un modèle :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "local/coder",
   "providers": {
     "local": {
       "name": "Local server",
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "http://127.0.0.1:1234/v1",
       },
@@ -499,7 +499,7 @@ Pour un autre serveur compatible OpenAI, définissez son paquet fournisseur, son
 }
 ```
 
-Utilisez le vrai nom de modèle du serveur, ses limites, ses types d’entrée et de sortie et sa prise en charge des outils. OpenCode ne peut pas détecter si les valeurs de repli pour modèles personnalisés sont exactes. Si l’endpoint exige une clé, ajoutez `apiKey` à `settings` avec une substitution d’environnement comme `"apiKey": "{env:LOCAL_API_KEY}"` ; ne commitez pas de secrets.
+Utilisez le vrai nom de modèle du serveur, ses limites, ses types d’entrée et de sortie et sa prise en charge des outils. OpenPlan ne peut pas détecter si les valeurs de repli pour modèles personnalisés sont exactes. Si l’endpoint exige une clé, ajoutez `apiKey` à `settings` avec une substitution d’environnement comme `"apiKey": "{env:LOCAL_API_KEY}"` ; ne commitez pas de secrets.
 
 ## Références
 

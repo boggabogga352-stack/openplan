@@ -329,7 +329,7 @@ mod imp {
                     .set(EncodedPaths::new(
                         dir.join("last-exit.bin"),
                         dir.join("skip-restore.bin"),
-                        dir.join("opencode.sqlite-boot"),
+                        dir.join("openplan.sqlite-boot"),
                     ))
                     .ok();
                 #[cfg(unix)]
@@ -376,7 +376,7 @@ mod imp {
         if SKIPPED_HASH.load(Ordering::Acquire) == want {
             return true;
         }
-        let holds = opencode_storage::holds_profile();
+        let holds = openplan_storage::holds_profile();
         if is_blocked_by_peer(holds) {
             return false;
         }
@@ -388,7 +388,7 @@ mod imp {
             match try_lock_profile_lease() {
                 LeaseProbe::Held(guard) => Some(guard),
                 LeaseProbe::Busy | LeaseProbe::Unchecked
-                    if opencode_storage::holds_profile() != Some(true) =>
+                    if openplan_storage::holds_profile() != Some(true) =>
                 {
                     return false;
                 }
@@ -397,7 +397,7 @@ mod imp {
         } else {
             None
         };
-        if is_blocked_by_peer(opencode_storage::holds_profile()) {
+        if is_blocked_by_peer(openplan_storage::holds_profile()) {
             drop(lease);
             return false;
         }
@@ -421,7 +421,7 @@ mod imp {
     fn holds_profile_wait() -> bool {
         let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
         loop {
-            match opencode_storage::holds_profile() {
+            match openplan_storage::holds_profile() {
                 Some(holds) => return holds,
                 None if std::time::Instant::now() >= until => return true,
                 None => std::thread::sleep(std::time::Duration::from_millis(20)),
@@ -538,7 +538,7 @@ mod imp {
     }
 
     fn is_blocked_by_peer(holds: Option<bool>) -> bool {
-        holds == Some(false) || (holds.is_none() && opencode_storage::held_by_another_copy())
+        holds == Some(false) || (holds.is_none() && openplan_storage::held_by_another_copy())
     }
 
     /// Strictly async-signal-safe entry point for Unix `sigaction` fault handlers: verifies
@@ -546,7 +546,7 @@ mod imp {
     /// `holds_profile`) and never calls `flock` or any non-async-signal-safe syscall.
     #[cfg(unix)]
     pub(super) fn record_fault_signal(tag: u8, flags: u8, code: u32, requested: u64, avail: u64) {
-        let holds = opencode_storage::holds_profile();
+        let holds = openplan_storage::holds_profile();
         if is_blocked_by_peer(holds) {
             return;
         }
@@ -565,7 +565,7 @@ mod imp {
         avail: u64,
         terminal: bool,
     ) {
-        let mut holds = opencode_storage::holds_profile();
+        let mut holds = openplan_storage::holds_profile();
         if is_blocked_by_peer(holds) {
             return;
         }
@@ -573,7 +573,7 @@ mod imp {
             match try_lock_profile_lease() {
                 LeaseProbe::Held(guard) => Some(guard),
                 LeaseProbe::Busy | LeaseProbe::Unchecked
-                    if opencode_storage::holds_profile() != Some(true) =>
+                    if openplan_storage::holds_profile() != Some(true) =>
                 {
                     return;
                 }
@@ -582,7 +582,7 @@ mod imp {
         } else {
             None
         };
-        holds = opencode_storage::holds_profile();
+        holds = openplan_storage::holds_profile();
         if is_blocked_by_peer(holds) {
             drop(lease);
             return;
@@ -718,7 +718,7 @@ mod imp {
             // exited cleanly so it cannot overwrite an unexported fault log left by an interrupted
             // (`TAG_RUNNING`) or fatal prior session; once this process has already written
             // `last-fault.txt`, worker panics may still append.
-            let allow_fault_log = !is_blocked_by_peer(opencode_storage::holds_profile())
+            let allow_fault_log = !is_blocked_by_peer(openplan_storage::holds_profile())
                 && (on_main
                     || super::os::fault_log_written_this_process()
                     || (PREV_LOADED.load(Ordering::Acquire)

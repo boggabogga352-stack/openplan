@@ -215,7 +215,7 @@ impl Inspected {
                 Value::Object(node)
             })
             .collect();
-        json!({ "format": "opencode-ui-snapshot-v1", "nodes": nodes })
+        json!({ "format": "openplan-ui-snapshot-v1", "nodes": nodes })
     }
 
     /// `ui.matches`: some visible text or label contains `text`.

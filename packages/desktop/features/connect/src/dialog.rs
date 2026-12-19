@@ -17,8 +17,8 @@ use crate::machine::{self as conn, Effect as ConnEffect, Event as ConnEvent, Sta
 pub use self::claude::claude_checking;
 pub use self::view::{Body, Frame, body, frame};
 
-/// The OpenCode Console account is the `opencode` integration.
-pub const CONSOLE: &str = "opencode";
+/// The OpenPlan Console account is the `openplan` integration.
+pub const CONSOLE: &str = "openplan";
 pub const CLAUDE: &str = "claude-agent";
 /// `claude` gets 30 s to start and 30 more to read each model's context size.
 pub const CLAUDE_CHECK_TIMEOUT_S: f64 = 65.0;
@@ -116,7 +116,7 @@ pub struct Dialog {
     /// OpenAI connected through ChatGPT token sharing, so the plan's welcome follows the close.
     pub chatgpt_welcome: bool,
     /// The list narrowed to this provider's own sign-in and the providers listed under it; a
-    /// provider picked from it goes back to it (`dialog-machine.ts` `group`, `opencode#70138`).
+    /// provider picked from it goes back to it (`dialog-machine.ts` `group`, `openplan#70138`).
     pub group: Option<String>,
     pub provider: Option<Provider>,
 }
@@ -148,7 +148,7 @@ pub enum Event {
     Disposed,
 }
 
-/// Model (and optional effort/reasoning variant) applied right after sign-in (`ModelChoice`, `opencode#67447`).
+/// Model (and optional effort/reasoning variant) applied right after sign-in (`ModelChoice`, `openplan#67447`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ModelChoice {
     pub key: String,

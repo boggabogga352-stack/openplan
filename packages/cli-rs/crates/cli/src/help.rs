@@ -1,29 +1,29 @@
 //! Help, version, completions and usage-error output.
 
-use opencode_util::error;
+use openplan_util::error;
 use std::io::IsTerminal;
 
 use crate::args::{Flag, Shell, Spec};
 use crate::prompt::wrap;
 use crate::{completions, output, parse};
 
-// Like the TypeScript CLI, a build without OPENCODE_VERSION reports "local".
-pub const VERSION: &str = match option_env!("OPENCODE_VERSION") {
+// Like the TypeScript CLI, a build without OPENPLAN_VERSION reports "local".
+pub const VERSION: &str = match option_env!("OPENPLAN_VERSION") {
     Some(version) => version,
     None => "local",
 };
 
 /// The source commit CI stamps into a release build; only the log shows it, so `--version` matches TypeScript.
-pub const COMMIT: &str = match option_env!("OPENCODE_NATIVE_COMMIT") {
+pub const COMMIT: &str = match option_env!("OPENPLAN_NATIVE_COMMIT") {
     Some(commit) => commit,
     None => "unknown",
 };
 
 pub fn name() -> String {
-    std::env::var("OPENCODE_CLI_NAME")
+    std::env::var("OPENPLAN_CLI_NAME")
         .ok()
         .filter(|name| !name.is_empty())
-        .map_or_else(|| "opencode-native".into(), |name| opencode_tui_ui::terminal_text(&name).into_owned())
+        .map_or_else(|| "openplan-native".into(), |name| openplan_tui_ui::terminal_text(&name).into_owned())
 }
 
 /// `TerminalCapabilities.canColor`: never for `TERM=dumb` or with `NO_COLOR`, always with `FORCE_COLOR`, else when

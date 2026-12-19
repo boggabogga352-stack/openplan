@@ -3,28 +3,28 @@ title: "TUI"
 description: "Avvia una sessione e scopri come svolgere le operazioni più comuni nell'interfaccia da terminale."
 ---
 
-Avvia OpenCode dalla directory del progetto, digita una richiesta e premi **Enter**.
+Avvia OpenPlan dalla directory del progetto, digita una richiesta e premi **Enter**.
 
 ```bash
 cd ~/code/my-project
-opencode
+openplan
 ```
 
 ```text
 Explain how authentication works in this project
 ```
 
-Premi **Shift+Enter**, **Ctrl+Enter**, **Alt+Enter** o **Ctrl+J** per andare a capo. Mentre OpenCode lavora, premi **Enter** per orientare la sessione in corso, oppure **Ctrl+X** seguito da **Enter** per mettere il prompt in coda.
+Premi **Shift+Enter**, **Ctrl+Enter**, **Alt+Enter** o **Ctrl+J** per andare a capo. Mentre OpenPlan lavora, premi **Enter** per orientare la sessione in corso, oppure **Ctrl+X** seguito da **Enter** per mettere il prompt in coda.
 
 ## Progetti e directory
 
-OpenCode cerca i file ed esegue i comandi della shell nella directory da cui lo avvii. Le directory dello stesso repository Git,
+OpenPlan cerca i file ed esegue i comandi della shell nella directory da cui lo avvii. Le directory dello stesso repository Git,
 compresi i suoi worktree, appartengono a un unico progetto. Una directory senza controllo di versione costituisce un progetto a sé.
 
-Passa una directory per avviare OpenCode in un altro progetto:
+Passa una directory per avviare OpenPlan in un altro progetto:
 
 ```bash
-opencode ~/code/another-project
+openplan ~/code/another-project
 ```
 
 Premi **Ctrl+O** per aprire l'elenco delle sessioni e dei progetti recenti. Seleziona un progetto e premi **Right** per vederne i worktree.
@@ -52,7 +52,7 @@ Digita `!` all'inizio di un prompt vuoto per entrare in modalità shell. Inseris
 !git status
 ```
 
-OpenCode esegue i comandi shell nella directory di lavoro della sessione e ne conserva l'output nella stessa sessione.
+OpenPlan esegue i comandi shell nella directory di lavoro della sessione e ne conserva l'output nella stessa sessione.
 
 ## Comandi
 
@@ -64,11 +64,11 @@ Digita `/` per elencare i comandi slash. Continua a digitare per filtrare l'elen
 
 Tra i comandi più comuni ci sono `/new`, `/sessions`, `/models`, `/agents`, `/undo`, `/redo` e `/editor`. Premi **Ctrl+P** per aprire la palette dei comandi con tutte le azioni disponibili nella vista corrente.
 
-Dopo un aggiornamento, OpenCode mostra nella schermata iniziale le novità della versione una sola volta. Esegui `/highlights` per rivederle oppure imposta `"highlights": false` in [`cli.json`](/cli/config#alerts) per non mostrarle automaticamente.
+Dopo un aggiornamento, OpenPlan mostra nella schermata iniziale le novità della versione una sola volta. Esegui `/highlights` per rivederle oppure imposta `"highlights": false` in [`cli.json`](/cli/config#alerts) per non mostrarle automaticamente.
 
 ## Domande a margine
 
-Esegui `/btw <question>` per fare una domanda veloce su quanto emerso nella conversazione. OpenCode risponde usando il contesto della sessione e il modello corrente, ma non aggiunge la risposta alla conversazione. La risposta quindi non influisce sui prompt successivi. Mentre OpenCode la elabora, sotto il prompt compare l'indicatore `/btw`. La risposta si apre in una finestra di dialogo. Premi **C** per copiarla.
+Esegui `/btw <question>` per fare una domanda veloce su quanto emerso nella conversazione. OpenPlan risponde usando il contesto della sessione e il modello corrente, ma non aggiunge la risposta alla conversazione. La risposta quindi non influisce sui prompt successivi. Mentre OpenPlan la elabora, sotto il prompt compare l'indicatore `/btw`. La risposta si apre in una finestra di dialogo. Premi **C** per copiarla.
 
 ```text
 /btw why did the test in step 2 fail?
@@ -84,7 +84,7 @@ Premi **Ctrl+X**, poi **A** per scegliere un agente, oppure esegui `/agents`. Pr
 
 Ogni sessione è una conversazione separata, con una propria cronologia e una propria directory. Per passare a un'altra attività,
 esegui `/new` o premi **Ctrl+X**, poi **N**: le sessioni precedenti restano disponibili. Le nuove sessioni partono dalla
-directory da cui hai avviato OpenCode o, se imposti [`session.new_location`](/cli/config#sessions) su `inherit`,
+directory da cui hai avviato OpenPlan o, se imposti [`session.new_location`](/cli/config#sessions) su `inherit`,
 dalla directory della sessione corrente.
 
 Premi **Ctrl+X**, poi **L**, o esegui `/sessions` per tornare a una sessione esistente. Nell'elenco, **Ctrl+A** alterna la vista
@@ -104,7 +104,7 @@ Imposta `VISUAL` o `EDITOR`, poi premi **Ctrl+X**, poi **E**, o esegui `/editor`
 
 ```bash
 export EDITOR="nvim"
-opencode
+openplan
 ```
 
 Il tasto leader è **Ctrl+X** per impostazione predefinita. Vedi [Scorciatoie da tastiera](/cli/keybinds) per cambiarle.

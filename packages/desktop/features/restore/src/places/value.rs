@@ -4,7 +4,7 @@
 use std::cell::Cell;
 use std::collections::HashMap;
 
-use opencode_ui::scroller::Place;
+use openplan_ui::scroller::Place;
 use rune::Tx;
 use serde_json::{Map, Value, json};
 

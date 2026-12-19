@@ -5,7 +5,7 @@ description: Définissez des agents réutilisables en Markdown ou dans la config
 
 Créez un fichier Markdown pour ajouter un agent réutilisable. Cet exemple ajoute un relecteur en lecture seule que l’agent principal peut lancer pour les revues de code :
 
-```md title=".opencode/agents/reviewer.md"
+```md title=".openplan/agents/reviewer.md"
 ---
 description: Reviews changes for correctness and regressions
 mode: subagent
@@ -35,14 +35,14 @@ Un agent combine un prompt système, une préférence de modèle, des autorisati
 Enregistrez les agents Markdown globalement pour tous les projets ou dans un projet :
 
 ```text
-~/.config/opencode/agents/<name>.md
-.opencode/agents/<name>.md
+~/.config/openplan/agents/<name>.md
+.openplan/agents/<name>.md
 ```
 
-OpenCode recherche les répertoires `.opencode` du projet en remontant du répertoire courant jusqu’à la racine du système de fichiers. Un chemin imbriqué fait partie de l’ID de l’agent :
+OpenPlan recherche les répertoires `.openplan` du projet en remontant du répertoire courant jusqu’à la racine du système de fichiers. Un chemin imbriqué fait partie de l’ID de l’agent :
 
 ```text
-.opencode/agents/team/reviewer.md  →  team/reviewer
+.openplan/agents/team/reviewer.md  →  team/reviewer
 ```
 
 ## Formats
@@ -51,7 +51,7 @@ OpenCode recherche les répertoires `.opencode` du projet en remontant du réper
 
 Le frontmatter accepte les mêmes champs qu’une entrée de configuration `agents`. Le corps Markdown devient le prompt `system` de l’agent :
 
-```md title=".opencode/agents/explainer.md"
+```md title=".openplan/agents/explainer.md"
 ---
 description: Explains code without changing it
 mode: subagent
@@ -64,11 +64,11 @@ Les champs de frontmatter V1 sont dépréciés. Consultez [Fichiers d’agents](
 
 ### JSONC
 
-Définissez des agents sous `agents` dans n’importe quel [fichier de configuration OpenCode](/config) :
+Définissez des agents sous `agents` dans n’importe quel [fichier de configuration OpenPlan](/config) :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "reviewer": {
       "description": "Reviews current changes",
@@ -86,9 +86,9 @@ Définissez des agents sous `agents` dans n’importe quel [fichier de configura
 
 Définissez l’agent principal utilisé lorsqu’une session n’en a pas sélectionné :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "default_agent": "writer",
   "agents": {
     "writer": { "mode": "primary" },
@@ -96,7 +96,7 @@ Définissez l’agent principal utilisé lorsqu’une session n’en a pas séle
 }
 ```
 
-L’agent choisi par défaut doit exister, être visible et pouvoir servir d’agent principal. Sinon, OpenCode utilise `build` ou, à défaut, le premier agent visible compatible avec le mode principal. Modifier ce réglage ne remplace pas l’agent enregistré dans une session existante.
+L’agent choisi par défaut doit exister, être visible et pouvoir servir d’agent principal. Sinon, OpenPlan utilise `build` ou, à défaut, le premier agent visible compatible avec le mode principal. Modifier ce réglage ne remplace pas l’agent enregistré dans une session existante.
 
 ## Modes
 
@@ -133,12 +133,12 @@ Les subagents s’exécutent avec un contexte neuf dans leurs propres sessions e
 
 ## Agents intégrés
 
-OpenCode inclut ces agents visibles :
+OpenPlan inclut ces agents visibles :
 
 | Agent | Mode | Rôle |
 | --- | --- | --- |
 | **Build** (`build`) | `primary` | Agent de code par défaut. Les outils et l’accès hors de l’espace de travail sont autorisés par défaut ; la lecture de fichiers d’environnement sensibles demande une approbation. |
-| **Plan** (`plan`) | `primary` | Explore et planifie sans modifier les fichiers normaux du projet. Il peut écrire des fichiers de plan OpenCode lorsqu’on le lui demande, et les commandes shell restent soumises aux autorisations. |
+| **Plan** (`plan`) | `primary` | Explore et planifie sans modifier les fichiers normaux du projet. Il peut écrire des fichiers de plan OpenPlan lorsqu’on le lui demande, et les commandes shell restent soumises aux autorisations. |
 | **General** (`general`) | `subagent` | Gère la recherche et les tâches en plusieurs étapes avec un large accès aux outils, mais ne peut pas lancer d’autres subagents. |
 | **Explore** (`explore`) | `subagent` | Cherche et lit du code ou des sources web sans modifier de fichiers. |
 
@@ -160,7 +160,7 @@ Les agents masqués `compaction`, `title` et `summary` effectuent la maintenance
 
 ## Fusion
 
-OpenCode fusionne les définitions d’agents dans l’ordre de chargement de la configuration. Les dernières valeurs scalaires remplacent les précédentes, les paramètres de requête sont fusionnés clé par clé et les nouvelles règles d’autorisation sont ajoutées à la suite :
+OpenPlan fusionne les définitions d’agents dans l’ordre de chargement de la configuration. Les dernières valeurs scalaires remplacent les précédentes, les paramètres de requête sont fusionnés clé par clé et les nouvelles règles d’autorisation sont ajoutées à la suite :
 
 ```jsonc
 {
@@ -183,7 +183,7 @@ Les `permissions` globales s’appliquent avant les règles propres à l’agent
 
 ### Description
 
-`description` explique le rôle de l’agent. Ajoutez-la aux subagents, car OpenCode la montre au modèle qui choisit l’agent à lancer :
+`description` explique le rôle de l’agent. Ajoutez-la aux subagents, car OpenPlan la montre au modèle qui choisit l’agent à lancer :
 
 ```yaml
 description: Reviews database migrations for safety
@@ -272,7 +272,7 @@ La dernière règle correspondante l’emporte : placez donc les règles larges
 | `webfetch`, `websearch` | Outils web |
 | `skill` | Chargement de skills |
 
-Pour les ressources `read`, `edit` et `external_directory`, OpenCode développe `~` et `$HOME` :
+Pour les ressources `read`, `edit` et `external_directory`, OpenPlan développe `~` et `$HOME` :
 
 ```jsonc
 { "action": "read", "resource": "~/notes/**", "effect": "allow" }
@@ -288,7 +288,7 @@ Les ressources shell restent du texte de commande brut et ne développent pas ce
 steps: 8
 ```
 
-À la dernière étape, OpenCode retire les outils et demande au modèle de rédiger un résumé. Un nouveau message de l’utilisateur réinitialise le quota d’étapes.
+À la dernière étape, OpenPlan retire les outils et demande au modèle de rédiger un résumé. Un nouveau message de l’utilisateur réinitialise le quota d’étapes.
 
 ### Visibilité
 

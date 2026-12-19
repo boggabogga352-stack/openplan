@@ -2,18 +2,18 @@ import { describe, expect, test } from "bun:test"
 import fs from "node:fs/promises"
 import path from "node:path"
 import FastCheck from "fast-check"
-import { ConfigMCP } from "@opencode/schema/config/mcp"
-import { EnvironmentHost } from "@opencode/core/environment/host"
-import { Environment } from "@opencode/core/environment/index"
-import { McpClient } from "@opencode/core/mcp/client"
-import { McpTarget } from "@opencode/core/mcp/target"
+import { ConfigMCP } from "@openplan/schema/config/mcp"
+import { EnvironmentHost } from "@openplan/core/environment/host"
+import { Environment } from "@openplan/core/environment/index"
+import { McpClient } from "@openplan/core/mcp/client"
+import { McpTarget } from "@openplan/core/mcp/target"
 import { Effect, Fiber, Layer, Schema, type Scope } from "effect"
 import { TestClock } from "effect/testing"
 import { tmpdirScoped } from "../fixture/tmpdir"
 import { testEffect } from "../lib/effect"
 import { serve, type Era, type Fixture } from "./fixture/http"
 import { README, type Spec } from "./fixture/server"
-import { isRecord } from "@opencode/util/record"
+import { isRecord } from "@openplan/util/record"
 import { first, remote, stdio, world, type Place } from "./harness"
 
 const it = testEffect(Layer.empty)
@@ -295,7 +295,7 @@ const quirks: ReadonlyArray<{
                   _tag: "Failure",
                   failure: {
                     message:
-                      'MCP tool "echo" on server "fixture" lost its reply before it finished. It may already have run, and OpenCode did not repeat it. Check before calling it again.',
+                      'MCP tool "echo" on server "fixture" lost its reply before it finished. It may already have run, and OpenPlan did not repeat it. Check before calling it again.',
                   },
                 },
           )
@@ -489,8 +489,8 @@ describe("MCP config boundary", () => {
         command: FastCheck.constantFrom(
           [],
           [""],
-          ["opencode-missing-mcp-server"],
-          ["opencode-missing-mcp-server", "--x"],
+          ["openplan-missing-mcp-server"],
+          ["openplan-missing-mcp-server", "--x"],
         ),
         cwd: FastCheck.constantFrom("", "~", "../..", "missing"),
         environment: FastCheck.constantFrom({}, { "": "" }),

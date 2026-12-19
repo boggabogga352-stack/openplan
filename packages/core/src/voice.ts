@@ -1,6 +1,6 @@
 export * as Voice from "./voice.js"
 
-import { Secret, type AIError } from "@opencode/ai/effect"
+import { Secret, type AIError } from "@openplan/ai/effect"
 import {
   Realtime,
   type RealtimeAuth,
@@ -9,8 +9,8 @@ import {
   type RealtimeTransport,
   type RealtimeTransportInput,
   type RealtimeTransportType,
-} from "@opencode/ai/experimental"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+} from "@openplan/ai/experimental"
+import { makeLocationNode } from "@openplan/util/effect/app-node"
 import { Context, Effect, Layer, Schema } from "effect"
 import { HttpClient } from "effect/http"
 import { Credential } from "./credential.js"
@@ -55,7 +55,7 @@ export interface Interface {
   readonly session: (input: SessionInput) => Effect.Effect<RealtimeTransport, Error>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/Voice") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/Voice") {}
 
 export const layer = Layer.effect(
   Service,
@@ -74,7 +74,7 @@ export const layer = Layer.effect(
         )
 
     // Where an engine's sessions start: its provider with the server's key or, for GPT-Live without an OpenAI key,
-    // OpenCode's hosted GPT-Live with the server's OpenCode Console connection, whose sign-in works as well as a key.
+    // OpenPlan's hosted GPT-Live with the server's OpenPlan Console connection, whose sign-in works as well as a key.
     const source = Effect.fnUntraced(function* (engine: RealtimeEngine) {
       const connection = yield* findConnection(engine.provider)
       if (connection) return { provider: engine.provider, connection }
@@ -84,9 +84,9 @@ export const layer = Layer.effect(
     })
 
     // Each engine's voice models from the provider that would start them, newest first, along with custom or local
-    // realtime models configured with a `realtime` protocol. A local OpenAI key never shadows OpenCode Console's
+    // realtime models configured with a `realtime` protocol. A local OpenAI key never shadows OpenPlan Console's
     // realtime models: Console's explicitly configured realtime models stay available (with Console OAuth or key) and
-    // Console's hosted models.dev voices remain listed under `opencode/<id>` alongside OpenAI's.
+    // Console's hosted models.dev voices remain listed under `openplan/<id>` alongside OpenAI's.
     const offered = Effect.fnUntraced(function* () {
       const catalog = yield* modelsDev.get()
       const realtime = yield* modelService.available(["realtime"])
@@ -267,8 +267,8 @@ export const node = makeLocationNode({
   deps: [Integration.node, Model.node, ModelsDev.node, aiHttpClient],
 })
 
-/** OpenCode hosts GPT-Live on its OpenAI account, billed to the workspace whose credential starts a session. */
-const openCodeLive = { provider: "opencode" } as const
+/** OpenPlan hosts GPT-Live on its OpenAI account, billed to the workspace whose credential starts a session. */
+const openCodeLive = { provider: "openplan" } as const
 
 const configuredBaseURL = (model: Model.Info | undefined) => {
   const value = model?.settings?.baseURL
@@ -306,8 +306,8 @@ const resolveAccess = Effect.fnUntraced(function* (
 })
 
 /**
- * What a credential starts a session with: a provider's API key on its own or configured API, or an OpenCode Console
- * API key or account sign-in on OpenCode's hosted GPT-Live, at the model's URL, for the workspace the sign-in chose.
+ * What a credential starts a session with: a provider's API key on its own or configured API, or an OpenPlan Console
+ * API key or account sign-in on OpenPlan's hosted GPT-Live, at the model's URL, for the workspace the sign-in chose.
  */
 const sessionAccess = (
   provider: string,
@@ -329,7 +329,7 @@ const sessionAccess = (
   if (credential.type === "external" || baseURL === undefined) return undefined
   if (auth === "direct" && credential.type !== "key") return undefined
   const orgID = credential.metadata?.orgID
-  const mergedHeaders = typeof orgID === "string" ? { ...headers, "x-opencode-org-id": orgID } : headers
+  const mergedHeaders = typeof orgID === "string" ? { ...headers, "x-openplan-org-id": orgID } : headers
   return {
     apiKey: Secret.make(credential.type === "oauth" ? credential.access : credential.key),
     baseURL,
@@ -339,7 +339,7 @@ const sessionAccess = (
 }
 
 const missingLiveKeyMessage =
-  "GPT-Live needs an OpenAI API key (a stored key or OPENAI_API_KEY) or an OpenCode Console connection on the server. ChatGPT sign-in can't start voice sessions."
+  "GPT-Live needs an OpenAI API key (a stored key or OPENAI_API_KEY) or an OpenPlan Console connection on the server. ChatGPT sign-in can't start voice sessions."
 
 const missingKeyMessage = {
   openai:

@@ -1,4 +1,4 @@
-//! Project icons beside a project's name, for any Rune app on OpenCode: the server's image for
+//! Project icons beside a project's name, for any Rune app on OpenPlan: the server's image for
 //! the project (Desktop's `icon.override` or `icon.url`, PNG, JPEG or SVG), else (unless
 //! `set_repo_icons(false)`) the app's own icon found in its directory, else a quiet procedural
 //! mark seeded by the project's name.
@@ -86,8 +86,8 @@ impl<'a> Project<'a> {
     }
 }
 
-impl<'a> From<&'a opencode_kit::model::Project> for Project<'a> {
-    fn from(p: &'a opencode_kit::model::Project) -> Project<'a> {
+impl<'a> From<&'a openplan_kit::model::Project> for Project<'a> {
+    fn from(p: &'a openplan_kit::model::Project) -> Project<'a> {
         Project { id: &p.id, name: &p.name, directory: &p.directory, image: p.icon.source(&p.id), color: &p.icon.color }
     }
 }
@@ -339,7 +339,7 @@ impl Icons {
     /// Resolve and decode in the view, so a headless snapshot's first frame shows icons.
     pub fn set_sync(&mut self, sync: bool) { self.sync = sync; }
     /// Whether to look for an icon file in the project's directory when the server has none
-    /// (default on). OpenCode Desktop never does: it shows the server's image or the letter.
+    /// (default on). OpenPlan Desktop never does: it shows the server's image or the letter.
     pub fn set_repo_icons(&mut self, on: bool) { self.no_repo = !on; }
     /// Device pixels per point that marks and SVGs rasterize for (default 2).
     pub fn set_scale(&self, scale: f32) { self.scale.set(scale); }
@@ -674,7 +674,7 @@ fn swap(pal: &Palette, tile: El, content: Vec<El>, held: Option<&str>, label_bg:
 fn initial_letter(first: Option<char>) -> keycap::InitialLetter { keycap::InitialLetter::from_opt(first) }
 
 fn desktop_first_char(project: &Project, seed: &str) -> Option<char> {
-    let source = if project.name.is_empty() { opencode_kit::path::basename(project.directory) } else { project.name };
+    let source = if project.name.is_empty() { openplan_kit::path::basename(project.directory) } else { project.name };
     source.chars().next().or_else(|| seed.chars().next())
 }
 

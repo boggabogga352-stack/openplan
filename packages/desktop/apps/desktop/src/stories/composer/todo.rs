@@ -3,7 +3,7 @@
 //! closes the list, N moves the plan on a step (its tick grows in), T runs two at once, S starts thirty subagents
 //! beside it, F finishes the plan (the pill goes), R replays.
 
-use opencode_kit::model::{Assistant, Message, Part, ToolStatus};
+use openplan_kit::model::{Assistant, Message, Part, ToolStatus};
 use rune::Play;
 use serde_json::json;
 
@@ -77,7 +77,7 @@ fn two_at_once(s: &mut App) {
 pub fn set_plan(s: &mut App, input: serde_json::Value) {
     let id = sid(s);
     let Some(t) = s.transcripts.get_mut(&id) else { return };
-    let call = Part::tool(PART, "todowrite", ToolStatus::Completed, Vec::new(), opencode_kit::model::ToolPayload::new("todowrite", input, json!({})));
+    let call = Part::tool(PART, "todowrite", ToolStatus::Completed, Vec::new(), openplan_kit::model::ToolPayload::new("todowrite", input, json!({})));
     for m in &mut t.messages {
         if let Message::Assistant(a) = m {
             a.parts.retain(|p| !matches!(p, Part::Tool(t) if &*t.id == PART));

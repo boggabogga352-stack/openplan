@@ -6,10 +6,10 @@
 use std::any::Any;
 use std::rc::Rc;
 
-use opencode_kit::client::Server as ClientServer;
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
-use opencode_kit::servers::link::Link;
+use openplan_kit::client::Server as ClientServer;
+use openplan_kit::model::SessionInfo;
+use openplan_kit::servers::ServerKey;
+use openplan_kit::servers::link::Link;
 use rune::{Tracked, Tx};
 
 use super::super::half::{Half, InboxRx};
@@ -313,7 +313,7 @@ impl super::super::half::Checkout {
         &self,
         seen_bytes: &mut std::collections::HashSet<usize>,
     ) -> usize {
-        use opencode_kit::model::Project;
+        use openplan_kit::model::Project;
         use rustc_hash::FxHashMap;
 
         use super::super::snap::Snap;

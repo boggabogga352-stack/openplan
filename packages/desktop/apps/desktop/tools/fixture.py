@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerates assets/fixture.json: a synthetic OpenCode server state in the API's own shapes.
+"""Regenerates assets/fixture.json: a synthetic OpenPlan server state in the API's own shapes.
 
 usage: tools/fixture.py > assets/fixture.json
 

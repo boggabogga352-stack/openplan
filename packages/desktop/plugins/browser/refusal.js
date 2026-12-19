@@ -1,7 +1,7 @@
 // Refused-navigation notices and 500 ms input activation guard matching upstream
 // `packages/gui-plugins/src/browser/activation-delay.ts`, `refusal-notice.ts`, and `refusal-bar.tsx`.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 const hostDisplay = require("./host_display");
 
 const refusal = {};
@@ -288,7 +288,7 @@ refusal.externalTarget = function (value, source) {
     }
     const rawScheme = schemeMatch[1];
     const scheme = rawScheme.toLowerCase();
-    if (DENIED.has(scheme) || scheme.startsWith("opencode")) {
+    if (DENIED.has(scheme) || scheme.startsWith("openplan")) {
         return null;
     }
     if (hasCredentials(value, rawScheme.length)) {

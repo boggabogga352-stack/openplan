@@ -1,9 +1,9 @@
 ---
 title: "Переход с V1"
-description: "Обновитесь с OpenCode 1 до OpenCode 2, в котором есть несовместимые изменения плагинов, API сервера и конфигурации терминального клиента."
+description: "Обновитесь с OpenPlan 1 до OpenPlan 2, в котором есть несовместимые изменения плагинов, API сервера и конфигурации терминального клиента."
 ---
 
-OpenCode 1 и OpenCode 2 используют команду `opencode` и по умолчанию больше не устанавливаются рядом. Удалите V1, установленную менеджером пакетов, перед установкой V2; установщик V2 через curl заменяет бинарник V1.
+OpenPlan 1 и OpenPlan 2 используют команду `openplan` и по умолчанию больше не устанавливаются рядом. Удалите V1, установленную менеджером пакетов, перед установкой V2; установщик V2 через curl заменяет бинарник V1.
 
 ## Несовместимые изменения
 
@@ -18,7 +18,7 @@ OpenCode 1 и OpenCode 2 используют команду `opencode` и по 
 [Принимаемые, но неподдерживаемые поля](#accepted-but-unsupported-fields).
 
 Существующие поддерживаемые поля конфигурации сервера, определения агентов, определения команд, навыки и другие файлы
-в `.opencode/` должны продолжать работать без изменений. Если поддерживаемое поведение, описанное в этом руководстве,
+в `.openplan/` должны продолжать работать без изменений. Если поддерживаемое поведение, описанное в этом руководстве,
 перестаёт работать в V2, считайте это ошибкой совместимости, а не ожидаемым требованием миграции.
 
 <Callout type="tip">
@@ -43,21 +43,21 @@ OpenCode 1 и OpenCode 2 используют команду `opencode` и по 
 
 ## Конфигурация
 
-Этот раздел охватывает и конфигурацию JSON/JSONC, и файловые определения в `.opencode/`.
+Этот раздел охватывает и конфигурацию JSON/JSONC, и файловые определения в `.openplan/`.
 
 ### Используйте существующую конфигурацию
 
 V2 читает существующую системную, глобальную и проектную конфигурацию из тех же мест, что и V1:
 
 ```text
-/Library/Application Support/opencode/opencode.json(c)
-/etc/opencode/opencode.json(c)
-%ProgramData%\opencode\opencode.json(c)
-/Library/Managed Preferences/<user>/ai.opencode.managed.plist
-/Library/Managed Preferences/ai.opencode.managed.plist
-~/.config/opencode/opencode.json(c)
-<project>/opencode.json(c)
-<project>/.opencode/opencode.json(c)
+/Library/Application Support/openplan/openplan.json(c)
+/etc/openplan/openplan.json(c)
+%ProgramData%\openplan\openplan.json(c)
+/Library/Managed Preferences/<user>/ai.openplan.managed.plist
+/Library/Managed Preferences/ai.openplan.managed.plist
+~/.config/openplan/openplan.json(c)
+<project>/openplan.json(c)
+<project>/.openplan/openplan.json(c)
 ```
 
 V2 нормализует поддерживаемые поля V1 и нативные поля V2 в памяти, не переписывая исходный файл. Существующая
@@ -70,24 +70,24 @@ V2, не нужно.
 не мешает пользователям добавлять провайдеров, MCP-серверы, агентов или плагины, поэтому выражайте ограничения
 администратора через `policies`, а не через обычные настройки вроде `permissions`.
 
-### Попросите OpenCode мигрировать
+### Попросите OpenPlan мигрировать
 
 Формат конфигурации V1 остаётся поддерживаемым. Нативный формат V2 необязателен и делает некоторые настройки более
 явными и удобными.
 
-Рекомендуемый путь миграции — попросить OpenCode обновить конфигурацию за вас:
+Рекомендуемый путь миграции — попросить OpenPlan обновить конфигурацию за вас:
 
 ```text
-Migrate my OpenCode configuration, including file-based definitions, from the V1 format to the native V2 format.
+Migrate my OpenPlan configuration, including file-based definitions, from the V1 format to the native V2 format.
 Preserve its behavior and all unrelated settings.
 ```
 
-OpenCode может просмотреть весь файл, применить описанные ниже изменения и не переписывать настройки, которым не нужны
+OpenPlan может просмотреть весь файл, применить описанные ниже изменения и не переписывать настройки, которым не нужны
 изменения. Преобразование не обязано происходить сразу: поддерживаемые поля V1 и нативные поля V2 могут соседствовать
 на верхнем уровне. Когда обе формы задают одно каноническое значение, допустимое нативное значение V2 имеет приоритет
 независимо от порядка ключей JSON.
 
-Смешивание на вложенных уровнях намеренно ограничено. OpenCode распознаёт смешанные элементы V1 и V2 внутри `mcp`,
+Смешивание на вложенных уровнях намеренно ограничено. OpenPlan распознаёт смешанные элементы V1 и V2 внутри `mcp`,
 `compaction` и `experimental`, но не выводит рекурсивно форматы внутри отдельных агентов, провайдеров, команд или
 моделей. Держите каждую такую вложенную запись целиком в одном формате. Поддерживаемый синтаксис V1 сам по себе не
 выдаёт предупреждений; некорректные значения, неподдерживаемые устаревшие поля и конфликтующие значения V1/V2 вызывают
@@ -185,10 +185,10 @@ V1 группирует эффекты разрешений по инструм�
 `options` из V1 там не действуют. Задайте их на варианте модели. DeepSeek применяет `temperature` только с выключенным
 размышлением, поэтому этот вариант также выключает размышление:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
-    "opencode": {
+    "openplan": {
       "models": {
         "deepseek-v4.1-flash": {
           "variants": [{ "id": "review", "body": { "thinking": { "type": "disabled" }, "temperature": 0.2 } }],
@@ -197,7 +197,7 @@ V1 группирует эффекты разрешений по инструм�
     },
   },
   "agents": {
-    "reviewer": { "model": "opencode/deepseek-v4.1-flash#review" },
+    "reviewer": { "model": "openplan/deepseek-v4.1-flash#review" },
   },
 }
 ```
@@ -316,7 +316,7 @@ V1 разделяет дополнительные пути и URL навыко�
 }
 ```
 
-Существующие файлы навыков и автоматическое обнаружение в `.opencode/skills/` не меняются. См. [Навыки](/skills).
+Существующие файлы навыков и автоматическое обнаружение в `.openplan/skills/` не меняются. См. [Навыки](/skills).
 
 ### Команды
 
@@ -470,14 +470,14 @@ V2 принимает и сохраняет конфигурацию `lsp`, но
 - `small_model` становится выбором `model` для встроенного агента `title`. Нативная конфигурация V2 должна использовать
   `agents.title.model`.
 
-Эти поля можно оставить в синтаксисе V1. OpenCode нормализует их без предупреждения.
+Эти поля можно оставить в синтаксисе V1. OpenPlan нормализует их без предупреждения.
 
 ### Принимаемые, но неподдерживаемые поля
 
 Схема V1 также принимала поля, у которых нет поддерживаемого поведения в V2. V2 игнорирует эти значения и выдаёт
 предупреждение, чтобы их не приняли за активную конфигурацию:
 
-- `logLevel`: используйте `OPENCODE_LOG_LEVEL` при запуске OpenCode.
+- `logLevel`: используйте `OPENPLAN_LOG_LEVEL` при запуске OpenPlan.
 - `server`: используйте сервис V2 и явные параметры сервера; API сервера намеренно несовместимо изменён.
 - `subagent_depth` верхнего уровня: используйте `experimental.subagent_depth`.
 - `compaction.tail_turns` и `compaction.prune`: в V2 используется `compaction.keep.tokens` и сжатие контекста на основе чекпоинтов.
@@ -498,7 +498,7 @@ V2 принимает и сохраняет конфигурацию `lsp`, но
 каталога. Предпочтительное расположение в V2:
 
 ```text
-.opencode/agents/<name>.md
+.openplan/agents/<name>.md
 ```
 
 Файлы в каталоге `mode/` или `modes/` из V1 представляют основных агентов. При переносе в `agents/` добавьте
@@ -522,7 +522,7 @@ Frontmatter агентов V1 устарел, но всё ещё перевод�
 Файлы команд V1 могут использовать `command/` или `commands/`. V2 обнаруживает оба. Предпочтительное расположение:
 
 ```text
-.opencode/commands/<name>.md
+.openplan/commands/<name>.md
 ```
 
 Переносите файлы из `command/` в тот же относительный путь в `commands/`, чтобы сохранить имена команд. Тело Markdown
@@ -545,10 +545,10 @@ subagent: true
 
 ### Файлы навыков
 
-V2 обнаруживает навыки и в `.opencode/skill/`, и в `.opencode/skills/`. Предпочтительная структура:
+V2 обнаруживает навыки и в `.openplan/skill/`, и в `.openplan/skills/`. Предпочтительная структура:
 
 ```text
-.opencode/skills/<skill-id>/SKILL.md
+.openplan/skills/<skill-id>/SKILL.md
 ```
 
 Перемещайте весь каталог навыка, а не только `SKILL.md`, чтобы относительные скрипты, референсы и другие вспомогательные
@@ -557,13 +557,13 @@ V2 обнаруживает навыки и в `.opencode/skill/`, и в `.openc
 
 ### Файлы инструкций
 
-Существующие файлы `AGENTS.md` остаются на месте. V2 обнаруживает глобальный `~/.config/opencode/AGENTS.md` и
+Существующие файлы `AGENTS.md` остаются на месте. V2 обнаруживает глобальный `~/.config/openplan/AGENTS.md` и
 окружающие файлы `AGENTS.md` от текущего каталога до домашнего. Для проектов за пределами домашнего каталога поиск
 останавливается на корне проекта.
 
 V2 сохраняет запасной вариант `CLAUDE.md` из V1: каталог без `AGENTS.md` использует свой `CLAUDE.md`, а
-`~/.claude/CLAUDE.md` заменяет отсутствующий глобальный `AGENTS.md`. `OPENCODE_DISABLE_CLAUDE_CODE` пропускает все
-`CLAUDE.md`, как и `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT`, который в V1 пропускал только `~/.claude/CLAUDE.md`. В
+`~/.claude/CLAUDE.md` заменяет отсутствующий глобальный `AGENTS.md`. `OPENPLAN_DISABLE_CLAUDE_CODE` пропускает все
+`CLAUDE.md`, как и `OPENPLAN_DISABLE_CLAUDE_CODE_PROMPT`, который в V1 пропускал только `~/.claude/CLAUDE.md`. В
 отличие от V1, останавливавшегося на первом найденном имени файла в дереве, V2 выбирает для каждого каталога, поэтому
 `AGENTS.md` в корне больше не скрывает вложенный `CLAUDE.md`. См. [Инструкции](/instructions).
 
@@ -572,7 +572,7 @@ V2 сохраняет запасной вариант `CLAUDE.md` из V1: ка�
 Вместо нескольких уровней файлов `tui.json(c)`, как в V1, в V2 используется один глобальный файл конфигурации терминального клиента:
 
 ```text
-~/.config/opencode/cli.json
+~/.config/openplan/cli.json
 ```
 
 Этим файлом владеет терминальный клиент; фоновый сервис его не загружает. Когда `cli.json` отсутствует, первый запуск
@@ -589,13 +589,13 @@ V2 сохраняет запасной вариант `CLAUDE.md` из V1: ка�
 ```jsonc
 // V1
 {
-  "plugin": ["opencode-example-plugin", ["./plugin/local.ts", { "enabled": true }]]
+  "plugin": ["openplan-example-plugin", ["./plugin/local.ts", { "enabled": true }]]
 }
 
 // V2
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugin/local",
       "options": { "enabled": true }
@@ -604,8 +604,8 @@ V2 сохраняет запасной вариант `CLAUDE.md` из V1: ка�
 }
 ```
 
-V2 обнаруживает локальные плагины и в `.opencode/plugin/`, и в `.opencode/plugins/`; для файлов V2 используйте
-`.opencode/plugins/`. Настроенные локальные пути должны быть каталогами, поэтому перенесите портированный плагин в
+V2 обнаруживает локальные плагины и в `.openplan/plugin/`, и в `.openplan/plugins/`; для файлов V2 используйте
+`.openplan/plugins/`. Настроенные локальные пути должны быть каталогами, поэтому перенесите портированный плагин в
 `./plugin/local/index.ts`.
 
 <Callout type="warning">
@@ -617,25 +617,25 @@ V2 обнаруживает локальные плагины и в `.opencode/p
 
 ## API сервера и клиенты
 
-В OpenCode 2 переработанный, более удобный API сервера и новый набор клиентов. Интеграции, вызывающие API сервера V1,
+В OpenPlan 2 переработанный, более удобный API сервера и новый набор клиентов. Интеграции, вызывающие API сервера V1,
 должны перейти на API V2.
 
-Используйте пакет `@opencode/client` для доступа к выпущенному API V2. О его эндпоинтах, типах запросов и ответах см.
+Используйте пакет `@openplan/client` для доступа к выпущенному API V2. О его эндпоинтах, типах запросов и ответах см.
 сгенерированный [справочник API](/build/api).
 
 ### Аутентификация сервера
 
 Серверы V2 по-прежнему используют HTTP-аутентификацию по схеме Basic, но есть два изменения:
 
-- `OPENCODE_PASSWORD` задаёт пароль. `OPENCODE_SERVER_PASSWORD` всё ещё работает.
-- `OPENCODE_SERVER_USERNAME` больше не поддерживается. Имя пользователя всегда `opencode`.
+- `OPENPLAN_PASSWORD` задаёт пароль. `OPENPLAN_SERVER_PASSWORD` всё ещё работает.
+- `OPENPLAN_SERVER_USERNAME` больше не поддерживается. Имя пользователя всегда `openplan`.
 
 ```bash
 # V1
-OPENCODE_SERVER_USERNAME=alice OPENCODE_SERVER_PASSWORD=secret opencode serve
+OPENPLAN_SERVER_USERNAME=alice OPENPLAN_SERVER_PASSWORD=secret openplan serve
 
 # V2
-OPENCODE_PASSWORD=secret opencode serve
+OPENPLAN_PASSWORD=secret openplan serve
 ```
 
 См. [Веб-интерфейс](/cli/web#authentication).

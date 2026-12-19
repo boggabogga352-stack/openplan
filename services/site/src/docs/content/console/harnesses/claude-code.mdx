@@ -9,12 +9,12 @@ Messages.
 
 <Callout>
   The [Console CLI](/console/harnesses#console-cli) sets up Claude Code with one command, including the workspace's
-  policies, MCP servers, skills and instructions. Run `npx @opencode/console setup claude-code`, adding `--go` on a Go
+  policies, MCP servers, skills and instructions. Run `npx @openplan/console setup claude-code`, adding `--go` on a Go
   workspace so every alias stays in Go. The steps below set it up by hand.
 </Callout>
 
 ```bash
-export ANTHROPIC_BASE_URL="https://opencode.ai/inference/anthropic"
+export ANTHROPIC_BASE_URL="https://openplan.ai/inference/anthropic"
 export ANTHROPIC_AUTH_TOKEN="oc_sk_..."
 claude --model claude-sonnet-5-5
 ```
@@ -29,7 +29,7 @@ aliases to Console models so `/model` and background tasks use them.
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
@@ -56,7 +56,7 @@ large allowance. Once a model's monthly Go allowance is spent, its requests are 
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/go/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/go/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_MODEL": "glm-5.3",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "glm-5.3",
@@ -67,7 +67,7 @@ large allowance. Once a model's monthly Go allowance is spent, its requests are 
 ```
 
 The [Console CLI](/console/harnesses#console-cli) sets the same aliases with
-`npx @opencode/console setup claude-code --go`.
+`npx @openplan/console setup claude-code --go`.
 
 ## Models
 
@@ -83,7 +83,7 @@ claude --model kimi-k3
 Add the [Console MCP](/console/harnesses#console-mcp) server for all your projects.
 
 ```bash
-claude mcp add --transport http --scope user opencode-console https://opencode.ai/console/mcp
+claude mcp add --transport http --scope user openplan-console https://openplan.ai/console/mcp
 ```
 
-Run `/mcp` in Claude Code, select `opencode-console`, and sign in from the browser.
+Run `/mcp` in Claude Code, select `openplan-console`, and sign in from the browser.

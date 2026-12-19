@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-use opencode_kit::model::{self, Message, NoticeKind, Part, Transcript};
+use openplan_kit::model::{self, Message, NoticeKind, Part, Transcript};
 
 use super::super::{
     GroupLocs, RowContent, RowSpec, TurnRow, TurnRowKind, attachments, interrupted, part_gap,
@@ -458,7 +458,7 @@ pub(super) fn phase_rows(
                     key,
                 });
                 // A group shows all of its calls' images once in a single gallery below the group,
-                // open or closed (`context-group.tsx:370-373`, opencode#66430).
+                // open or closed (`context-group.tsx:370-373`, openplan#66430).
                 let tools = attachments::group_tool_image_ids(&steps);
                 if let Some(first) = tools.first() {
                     let key = format!("ti-{first}");

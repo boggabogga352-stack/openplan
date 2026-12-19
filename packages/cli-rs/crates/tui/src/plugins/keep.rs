@@ -1,6 +1,6 @@
 //! Shared retained and hidden nodes for built-in slot surfaces.
 
-use opencode_plugin::abi::v2::Node;
+use openplan_plugin::abi::v2::Node;
 
 /// What a built-in's slot surface answers when nothing it shows changed: its last tree, kept whole by the host with no
 /// work, as a 1.x render's `Render::Keep`. The surface's root carries the id `root`.

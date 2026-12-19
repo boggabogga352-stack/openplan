@@ -4,7 +4,7 @@ type ModelRef = { providerID: string; modelID: string }
  * Go models Console serves only to workspaces whose privacy settings allow Global regions ("Allow models hosted in
  * China"), which a new workspace has off: inference refuses one with `Account.RegionUnavailable`. Onboarding skips
  * them because the client is told neither a workspace's regions nor a model's. This mirrors Console's
- * `globalRegionDefaults` (`anomalyco/opencode-console`, `packages/schema/src/model-compliance.ts`), which a live
+ * `globalRegionDefaults` (`anomalyco/openplan-console`, `packages/schema/src/model-compliance.ts`), which a live
  * registry entry can override, so keep it in sync when a Go model starts or stops needing Global regions.
  */
 const GLOBAL_REGION_MODELS: ReadonlySet<string> = new Set(["deepseek-v4-pro", "deepseek-v4-flash", "deepseek-flash"])
@@ -19,7 +19,7 @@ export function firstAllowedGoModel<T>(models: readonly T[], ref: (model: T) => 
     const value = ref(model)
 
     return (
-      value.providerID === "opencode-go" &&
+      value.providerID === "openplan-go" &&
       value.status !== "deprecated" &&
       !GLOBAL_REGION_MODELS.has(value.modelID)
     )

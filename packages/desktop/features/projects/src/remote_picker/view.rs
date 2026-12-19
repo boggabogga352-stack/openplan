@@ -5,16 +5,16 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::popover::MENU;
-use opencode_ui::virtual_key::{format_index_key, with_prefixed_key};
-use opencode_ui::widgets::{DialogSize, Fit, button, dialog_window, sized_modal};
+use openplan_i18n::t;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::popover::MENU;
+use openplan_ui::virtual_key::{format_index_key, with_prefixed_key};
+use openplan_ui::widgets::{DialogSize, Fit, button, dialog_window, sized_modal};
 use rune::{Align, Color, Cx, Direction, El, EscapeBand, Side, TextStyle, Tx, col, icon, row, text};
 use rune_kit::{ButtonVariant, TextInput};
-use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
-use opencode_ui::style::{UI, UI_MED};
+use rune_theme_openplan::icons as ic;
+use openplan_ui::palette::{Elevate as _, Pal, kit};
+use openplan_ui::style::{UI, UI_MED};
 
 use super::{BrowsingTree, Dir, Node, Open, Suggest, Tree};
 use crate::host::ProjectsHost;
@@ -61,7 +61,7 @@ pub fn view<H: ProjectsHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Vec<El> {
             let lit = Some(i) == *active;
             list = list.child(suggestion_row_shell(p, i, item, &o.home, lit).on_press(move |s: &mut H, tx: &mut Tx| super::choose_input(s, to.clone(), tx)));
         }
-        input = input.portal(opencode_ui::portal::POPOVERS, list);
+        input = input.portal(openplan_ui::portal::POPOVERS, list);
     }
     let path = row().key("directory-picker-path").w_full().gap(8.0).center_y().child(input);
 
@@ -127,7 +127,7 @@ pub fn view<H: ProjectsHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Vec<El> {
     let cancel = cancel.build(k).key("directory-picker-cancel").focus_default(p);
     let select = button(t!("dialog.directory.action.selectFolder"), ButtonVariant::Contrast).disabled(!picked);
     let select = select.on_press(|s: &mut H, tx: &mut Tx| super::resolve_pick(s, tx)).build(k).key("directory-picker-select").focus_default(p);
-    let select = opencode_ui::widgets::not_allowed(select, !picked);
+    let select = openplan_ui::widgets::not_allowed(select, !picked);
     let footer = row().key("directory-picker-footer").w_full().padding(16.0).gap(8.0).center_y().child(selection_label(o, p)).child(cancel).child(select);
 
     // `<Dialog size="large" fit>` (`workspaces/selection/dialog.tsx`): large, on bg-base with
@@ -203,7 +203,7 @@ fn breadcrumbs(root: &str, home: &str) -> Vec<(String, String)> {
         } else if parent == path {
             &path
         } else {
-            opencode_kit::path::basename(&path)
+            openplan_kit::path::basename(&path)
         };
         crumbs.push((label.to_owned(), path.clone()));
         if parent == path {
@@ -265,8 +265,8 @@ fn browser<H: ProjectsHost + 'static>(o: &Open, p: &Pal) -> El {
         .collect();
     // Desktop's Pierre tree scrolls itself with its own bar (`workspaces/selection/dialog.tsx:533`),
     // its `--trees-fg` left at the tree's default, text-base on bg-base.
-    let bar = opencode_ui::scroller::Bar::Tree { fg: p.text, bg: p.bg_base };
-    frame.child(opencode_ui::scroller::scroller("directory-picker-tree").bar(bar).build::<H>(
+    let bar = openplan_ui::scroller::Bar::Tree { fg: p.text, bg: p.bg_base };
+    frame.child(openplan_ui::scroller::scroller("directory-picker-tree").bar(bar).build::<H>(
         p,
         col().role("tree").label_static(t!("rune.composer.directories")).w_full().grow(1.0).min_h(0.0),
         col().w_full().children(rows),
@@ -288,7 +288,7 @@ fn tree_row_shell(p: &Pal, d: &Dir, depth: usize, open: bool, lit: bool, failed:
         .focus_inset(p)
         .hover(p.hover)
         .child(
-            opencode_ui::style::turn_icon(
+            openplan_ui::style::turn_icon(
                 icon(&ic::CHEVRON_DOWN, 14.0).color(p.icon_muted),
                 if open { 0.0 } else { -std::f32::consts::FRAC_PI_2 },
             )

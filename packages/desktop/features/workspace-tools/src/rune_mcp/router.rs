@@ -5,8 +5,8 @@ use std::ops::ControlFlow;
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, Weak};
 
-use opencode_kit::client::Server;
-use opencode_kit::client_mcp::{ClientMcp, McpCall, McpResult};
+use openplan_kit::client::Server;
+use openplan_kit::client_mcp::{ClientMcp, McpCall, McpResult};
 use rune::Waker;
 use rune::task::Queue;
 use rustc_hash::FxHashMap;
@@ -101,7 +101,7 @@ fn route(
         let weak_hub = Weak::clone(weak_hub);
         let lookup_srv = server.clone();
         let cache = Arc::clone(parent_cache);
-        drop(opencode_kit::async_task::spawn_async("desktop-rune-mcp-lookup", async move {
+        drop(openplan_kit::async_task::spawn_async("desktop-rune-mcp-lookup", async move {
             parents::fetch_chain(&lookup_srv, &sid, &cache).await;
             let Some(hub) = weak_hub.upgrade() else {
                 call.respond(McpResult::error(SESSION_NOT_OPEN_ERROR));
@@ -234,7 +234,7 @@ fn should_probe_ancestors(
 }
 
 /// Closes connections and frees retired large parent maps off the UI thread via the shared
-/// `opencode_ui::drop_off_ui` background drop queue so cross-folder swaps do not block
+/// `openplan_ui::drop_off_ui` background drop queue so cross-folder swaps do not block
 /// interactive frames or spawn a fresh task per switch.
 pub(super) fn close_later(
     conns: Vec<ClientMcp>,
@@ -248,7 +248,7 @@ pub(super) fn close_later(
         return;
     }
     #[cfg(not(target_arch = "wasm32"))]
-    opencode_ui::drop_off_ui((conns, retired));
+    openplan_ui::drop_off_ui((conns, retired));
     #[cfg(target_arch = "wasm32")]
     drop((conns, retired));
 }

@@ -1,6 +1,6 @@
 import { describe, expect } from "bun:test"
 import { InMemoryTransport, type JSONRPCMessage } from "@modelcontextprotocol/client"
-import { McpClient } from "@opencode/core/mcp/client"
+import { McpClient } from "@openplan/core/mcp/client"
 import { Effect } from "effect"
 import { TestClock } from "effect/testing"
 import { hostEnvironmentLayer } from "../fixture/environment"

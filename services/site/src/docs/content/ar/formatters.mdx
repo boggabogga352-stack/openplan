@@ -1,26 +1,26 @@
 ---
 title: "المنسّقات"
-description: "نسّق الملفات بعد أن يحرّرها OpenCode، بمنسّقات مدمجة مثل Prettier وBiome وgofmt وRuff، أو بأوامرك الخاصة."
+description: "نسّق الملفات بعد أن يحرّرها OpenPlan، بمنسّقات مدمجة مثل Prettier وBiome وgofmt وRuff، أو بأوامرك الخاصة."
 ---
 
-يمكن لـ OpenCode تنسيق الملفات بعد أن تغيّرها أدوات `write` أو `edit` أو `patch`.
+يمكن لـ OpenPlan تنسيق الملفات بعد أن تغيّرها أدوات `write` أو `edit` أو `patch`.
 والمنسّقات متوقفة افتراضيًا، ففعّلها في إعدادك:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
 
 ## التفعيل
 
-اضبط `formatter` على `true` لتفعيل جميع المنسّقات المدمجة. ولا يشغّل OpenCode أي منسّق مدمج
+اضبط `formatter` على `true` لتفعيل جميع المنسّقات المدمجة. ولا يشغّل OpenPlan أي منسّق مدمج
 إلا إذا كان ملفه التنفيذي متاحًا وتوفّرت أي متطلبات خاصة بالمشروع.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
@@ -29,16 +29,16 @@ description: "نسّق الملفات بعد أن يحرّرها OpenCode، بم
 مخصّصة. والكائن الفارغ يحفظ إعدادات المنسّقات الموروثة، بينما تعيد `true`
 ضبطها على المدمجات.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {},
 }
 ```
 
 ## المدمجة
 
-يتضمن OpenCode تعريفات المنسّقات هذه. ومعظمها يشترط توفر الأمر
+يتضمن OpenPlan تعريفات المنسّقات هذه. ومعظمها يشترط توفر الأمر
 المسمّى؛ والتعريفات ذات قواعد الكشف الإضافية مذكورة أدناه.
 
 | المنسّق | الامتدادات | الشرط |
@@ -70,10 +70,10 @@ description: "نسّق الملفات بعد أن يحرّرها OpenCode، بم
 | `cljfmt` | `.clj` و`.cljs` و`.cljc` و`.edn` | الأمر `cljfmt` |
 | `dfmt` | `.d` | الأمر `dfmt` |
 
-مثلًا، تفعيل المدمجات يتيح لـ OpenCode اكتشاف تبعية Prettier محلية في المشروع
+مثلًا، تفعيل المدمجات يتيح لـ OpenPlan اكتشاف تبعية Prettier محلية في المشروع
 وتشغيلها للملفات المطابقة:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": true,
 }
@@ -84,9 +84,9 @@ description: "نسّق الملفات بعد أن يحرّرها OpenCode، بم
 أضف إدخالًا مسمّى لتغيير منسّق مدمج أو تعريف منسّق مخصّص. ويحتاج المنسّق المخصّص
 إلى `command` و`extensions` معًا ليعمل.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {
     "prettier": {
       "environment": {
@@ -112,7 +112,7 @@ description: "نسّق الملفات بعد أن يحرّرها OpenCode، بم
 كل الحقول اختيارية. فالإدخال المدمج يرث القيم المُغفلة، بينما الإدخال الجديد
 الذي بلا أمر أو امتدادات لا يستطيع العمل.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {
@@ -124,11 +124,11 @@ description: "نسّق الملفات بعد أن يحرّرها OpenCode، بم
 
 ## الأوامر
 
-`command` مصفوفة وسائط، لا سلسلة أمر shell. فيستبدل OpenCode
+`command` مصفوفة وسائط، لا سلسلة أمر shell. فيستبدل OpenPlan
 `$FILE` بالمسار المطلق للملف ويشغّل الأمر من مجلد
 المشروع النشط.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "custom": {
@@ -141,11 +141,11 @@ description: "نسّق الملفات بعد أن يحرّرها OpenCode، بم
 
 ## المطابقة
 
-يقارن OpenCode امتداد الملف الأخير بـ`extensions`. والمطابقة
+يقارن OpenPlan امتداد الملف الأخير بـ`extensions`. والمطابقة
 حساسة لحالة الأحرف، والإدخالات المركبة مثل `.part.md` لا تطابق
 `notes.part.md` لأن امتداده الأخير `.md`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "markdown": {
@@ -156,12 +156,12 @@ description: "نسّق الملفات بعد أن يحرّرها OpenCode، بم
 }
 ```
 
-وعندما تطابق عدة منسّقات، يجرّبها OpenCode بترتيب التسجيل
+وعندما تطابق عدة منسّقات، يجرّبها OpenPlan بترتيب التسجيل
 ويتوقف بعد أول أمر ناجح. وتحتفظ المدمجات بترتيبها
 المدمج؛ وتتبع الإدخالات المخصّصة بترتيب الكائن. وإذا فشل أحدها،
-يسجّل OpenCode الفشل ويجرّب المطابقة التالية.
+يسجّل OpenPlan الفشل ويجرّب المطابقة التالية.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "preferred": {
@@ -181,9 +181,9 @@ description: "نسّق الملفات بعد أن يحرّرها OpenCode، بم
 يكون التنسيق متوقفًا عندما لا يضبط أي ملف الإعداد `formatter`. ولتعطيل
 تنسيق فعّله ملف أقل أولوية، اضبطه على `false`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": false,
 }
 ```
@@ -191,7 +191,7 @@ description: "نسّق الملفات بعد أن يحرّرها OpenCode، بم
 ولتعطيل منسّق مدمج واحد مع إبقاء الآخرين مفعّلين، علّم إدخاله المسمّى
 معطّلًا.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {

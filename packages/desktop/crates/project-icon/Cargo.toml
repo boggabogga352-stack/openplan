@@ -6,7 +6,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
-opencode-kit = { path = "../opencode-kit" }
+openplan-kit = { path = "../openplan-kit" }
 rune.workspace = true
 serde_json.workspace = true
 

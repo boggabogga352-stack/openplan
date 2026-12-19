@@ -40,9 +40,9 @@ const CODE_REPLY: &str = concat!(
     "When scrolled more than a screen above the tail, `Jump to latest` floats over the lower reading band.\n\n",
     "### Inline-code legibility band\n\n",
     "Inspecting `crates/session-view/src/jump.rs` across `TimelineHost::timeline_frame`, `Ends::try_set_far_detached`, ",
-    "`Follow::Detached { far: true }`, `crates/opencode-ui/src/palette.rs`, `clip_fade_linear(0.0, 0.0, 0.0, edge)`, ",
+    "`Follow::Detached { far: true }`, `crates/openplan-ui/src/palette.rs`, `clip_fade_linear(0.0, 0.0, 0.0, edge)`, ",
     "`tx.scroll_to_bottom(target)`, `Live::smooth_with(enter)`, `crates/session-view/src/composer/mod.rs`, ",
-    "and `opencode_ui::style::align_baseline(label, UI, UI_SMALL)` packs dense inline code spans right down to the composer bezel.\n\n",
+    "and `openplan_ui::style::align_baseline(label, UI, UI_SMALL)` packs dense inline code spans right down to the composer bezel.\n\n",
     "```rust\n",
     "pub fn step_frame(pos: f32, dt: f32, rate: f32, reduced_motion: bool) -> f32 {\n",
     "    if reduced_motion {\n",
@@ -84,7 +84,7 @@ fn set_subagents(s: &mut App, active: bool) {
     s.sessions.retain(|info| !info.id.starts_with("ses_jump_sub_"));
     s.running.retain(|rid| !rid.starts_with("ses_jump_sub_"));
     let now = *s.now_ms;
-    if let Some(opencode_kit::model::Message::Assistant(a)) =
+    if let Some(openplan_kit::model::Message::Assistant(a)) =
         s.transcripts.get_mut(&id).and_then(|t| t.messages.last_mut())
     {
         a.completed = (!active).then_some(now).into();

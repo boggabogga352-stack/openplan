@@ -1,6 +1,6 @@
 ---
 title: "建置 TUI 外掛"
-description: "使用 @opencode/plugin/tui 為終端機介面建置 OpenCode 外掛的 TUI 部分。"
+description: "使用 @openplan/plugin/tui 為終端機介面建置 OpenPlan 外掛的 TUI 部分。"
 ---
 
 TUI 外掛會以指令、路由、插槽、Markdown 算繪器、通知與本機狀態擴充終端機介面。
@@ -8,7 +8,7 @@ TUI 外掛是[外掛套件](/build/plugins)的 `./tui` 部分，通常位於[伺
 部分](/build/plugins/server)旁。
 
 ```ts title="src/tui.tsx"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@openplan/plugin/tui"
 
 export default Plugin.define({
   id: "acme.cli",
@@ -18,12 +18,12 @@ export default Plugin.define({
 })
 ```
 
-請直接匯入 `@opencode/plugin/tui`。OpenCode 會在執行階段解析此匯入，因此本機 TUI 外掛不需要
-指向 OpenCode checkout 的絕對路徑。
+請直接匯入 `@openplan/plugin/tui`。OpenPlan 會在執行階段解析此匯入，因此本機 TUI 外掛不需要
+指向 OpenPlan checkout 的絕對路徑。
 
 ## 上下文
 
-`setup` 會接收設定、應用程式中繼資料、目前位置、OpenCode 用戶端、快取資料、主題 token、
+`setup` 會接收設定、應用程式中繼資料、目前位置、OpenPlan 用戶端、快取資料、主題 token、
 OpenTUI 算繪器，以及下列 UI API。
 
 ```ts
@@ -49,7 +49,7 @@ setup(context) {
 
 ## 用戶端
 
-`context.client` 是產生的 OpenCode 用戶端，可以呼叫已連接的伺服器，包括遠端伺服器。
+`context.client` 是產生的 OpenPlan 用戶端，可以呼叫已連接的伺服器，包括遠端伺服器。
 
 ```ts
 const response = await context.client.plugin.list({
@@ -113,7 +113,7 @@ context.data.session.permission.invalidate(sessionID)
 表單可以在某個位置列出、重新整理、回覆或取消。
 
 ```ts
-import type { SessionFormCancelInput, SessionFormReplyInput } from "@opencode/client"
+import type { SessionFormCancelInput, SessionFormReplyInput } from "@openplan/client"
 
 async function handleForm(reply: SessionFormReplyInput, cancel: SessionFormCancelInput) {
   const location = context.location
@@ -204,7 +204,7 @@ context.data.location.model.invalidate(location)
 
 ```ts
 const result = await context.attention.notify({
-  title: "OpenCode",
+  title: "OpenPlan",
   message: "Session done",
   notification: { when: "blurred" },
   sound: { name: "done", volume: 0.5, when: "always" },
@@ -238,14 +238,14 @@ return () => context.renderer.idle().then(() => style.destroy())
 
 ### 為 OpenTUI 0.5 建置的外掛
 
-OpenCode 會以其自己的 OpenTUI 執行外掛。自 OpenTUI 0.6 起：
+OpenPlan 會以其自己的 OpenTUI 執行外掛。自 OpenTUI 0.6 起：
 
 - `SyntaxStyle.create()`、`SyntaxStyle.fromStyles()`、`SyntaxStyle.fromTheme()`、`TextBuffer.create()` 與
   `EditBuffer.create()` 會將擁有者作為最後一個引數。`OptimizedBuffer.create()` 則在 `owner` 選項中接收。
   請傳入 `context.renderer.nativeScene`。OpenTUI 0.5 會忽略額外的引數，因此外掛仍可在較舊的
-  OpenCode 版本上執行。
-- `@opencode/theme/tui` 的 `generateSyntax()` 會將擁有者作為第二個引數：
-  `generateSyntax(context.theme, context.renderer.nativeScene)`。較舊的 `@opencode/theme` 版本會在建構樣式時
+  OpenPlan 版本上執行。
+- `@openplan/theme/tui` 的 `generateSyntax()` 會將擁有者作為第二個引數：
+  `generateSyntax(context.theme, context.renderer.nativeScene)`。較舊的 `@openplan/theme` 版本會在建構樣式時
   不帶擁有者，因此也請更新該套件。
 - `getLayoutNode()` 已移除。請在 OpenTUI 0.6.5 或更新版本上，將 `getLayoutNode().getMaxWidth()` 與其他樣式 getter 替換為
   可算繪物件的同名方法。將 `getComputedLayout()` 與其他計算位置與尺寸 getter 替換為
@@ -261,7 +261,7 @@ OpenCode 會以其自己的 OpenTUI 執行外掛。自 OpenTUI 0.6 起：
 在路由、對話框或插槽算繪的 JSX 中，使用 `usePlugin` 存取目前的上下文。
 
 ```tsx
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -308,7 +308,7 @@ context.keymap.layer(() => ({
 - 外掛被停用、重新載入或設定失敗。
 - 建立它的元件或反應式計算（例如插槽、路由或對話框）被處置。
 
-建立按鍵對應層的函式必須是純函式。OpenCode 會先在不追蹤相依性的情況下執行一次，以驗證初始指令結構，之後再以反應式方式執行。若初始指令結構有誤（例如指令面板的指令缺少 ID），`layer()` 會擲出錯誤。按鍵繫結的解析錯誤由 OpenTUI 處理，後續反應式更新的錯誤則依 Solid 的機制處理。
+建立按鍵對應層的函式必須是純函式。OpenPlan 會先在不追蹤相依性的情況下執行一次，以驗證初始指令結構，之後再以反應式方式執行。若初始指令結構有誤（例如指令面板的指令缺少 ID），`layer()` 會擲出錯誤。按鍵繫結的解析錯誤由 OpenTUI 處理，後續反應式更新的錯誤則依 Solid 的機制處理。
 
 ```ts
 async setup(context) {
@@ -536,7 +536,7 @@ context.ui.slot({ replace: "home.footer", render: () => <text>New footer</text> 
 ```
 
 使用 `home.footer.status` 將內容加入內建頁尾列，而不必取代它。外掛新增的狀態資訊會出現在
-OpenCode 的健康狀態指示之後、版本之前。
+OpenPlan 的健康狀態指示之後、版本之前。
 
 ```tsx
 context.ui.slot({ append: "home.footer.status", render: () => <text>SYNCED</text> })
@@ -593,8 +593,8 @@ context.ui.slot({
 `toggleFullscreen` 沒有作用。
 
 ```tsx
-import type { PanelInput } from "@opencode/plugin/tui/context"
-import { usePlugin } from "@opencode/plugin/tui"
+import type { PanelInput } from "@openplan/plugin/tui/context"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function ReviewPanel(props: { panel: PanelInput }) {
   const context = usePlugin()
@@ -634,7 +634,7 @@ const displayPath = context.ui.format.path(context.location?.directory ?? "/home
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-plugin",
+  "name": "openplan-acme-plugin",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -654,7 +654,7 @@ const displayPath = context.ui.format.path(context.location?.directory ?? "/home
 將 `./tui` 與[伺服器部分](/build/plugins/server)或 [GUI 部分](/build/plugins/gui)一起匯出，即可自動載入。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "acme.server",
@@ -666,6 +666,6 @@ export default Plugin.define({
 
 ```json title="cli.json"
 {
-  "plugins": ["opencode-acme-plugin"]
+  "plugins": ["openplan-acme-plugin"]
 }
 ```

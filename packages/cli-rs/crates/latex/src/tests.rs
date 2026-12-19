@@ -1,21 +1,21 @@
 use std::rc::Rc;
 
-use opencode_plugin::node::Fences;
-use opencode_tui_ui::markdown::CodeBlockRenderers;
-use opencode_tui_ui::theme::{Catalog, Theme, ThemeMode};
+use openplan_plugin::node::Fences;
+use openplan_tui_ui::markdown::CodeBlockRenderers;
+use openplan_tui_ui::theme::{Catalog, Theme, ThemeMode};
 use opentui::prelude::*;
 use opentui::testing::TestApp;
 use serde_json::Value;
 
 use crate::layout::Options;
 
-/// `OPENCODE_RS_LATEX_ORACLE=write` records only layouts that differ from the TypeScript renderer.
+/// `OPENPLAN_RS_LATEX_ORACLE=write` records only layouts that differ from the TypeScript renderer.
 #[test]
 fn layouts_match_typescript() {
     let cases: Vec<Value> = serde_json::from_str(include_str!("../../../parity/fixtures/P.2/layouts.json")).unwrap();
     let rust: Vec<Value> = serde_json::from_str(include_str!("oracle_rust.json")).unwrap();
     let key = |case: &Value| (case["source"].clone(), case["options"].clone());
-    if std::env::var("OPENCODE_RS_LATEX_ORACLE").is_ok_and(|value| value == "write") {
+    if std::env::var("OPENPLAN_RS_LATEX_ORACLE").is_ok_and(|value| value == "write") {
         let differ: Vec<String> = cases
             .iter()
             .filter_map(|case| {
@@ -92,7 +92,7 @@ fn styled(layout: &crate::Layout) -> Vec<String> {
 
 /// Match the oracle's screen background.
 fn app(width: u16, height: u16) -> (TestApp, Theme) {
-    let theme = Catalog::default().load("opencode", ThemeMode::Dark).unwrap().theme;
+    let theme = Catalog::default().load("openplan", ThemeMode::Dark).unwrap().theme;
     let options = AppOptions {
         theme: opentui::theme::Theme {
             background: theme.background.base,
@@ -107,18 +107,18 @@ fn app(width: u16, height: u16) -> (TestApp, Theme) {
 
 struct Dark;
 
-impl opencode_plugin_abi::Read for Dark {
-    fn theme_mode(&self) -> opencode_plugin_abi::ThemeMode {
-        opencode_plugin_abi::ThemeMode::Dark
+impl openplan_plugin_abi::Read for Dark {
+    fn theme_mode(&self) -> openplan_plugin_abi::ThemeMode {
+        openplan_plugin_abi::ThemeMode::Dark
     }
 
-    fn color(&self, _: &str) -> Option<opencode_plugin_abi::Rgba> {
+    fn color(&self, _: &str) -> Option<openplan_plugin_abi::Rgba> {
         None
     }
 }
 
 fn markdown(app: &TestApp, theme: &Theme, streaming: bool) -> Markdown {
-    let mut setup = opencode_plugin_abi::Registered::new("opencode.latex", None);
+    let mut setup = openplan_plugin_abi::Registered::new("openplan.latex", None);
     (crate::plugin().setup)(&mut setup.setup()).unwrap();
     let mut renderers = CodeBlockRenderers::default();
     for (language, render) in setup.fences() {
@@ -134,11 +134,11 @@ fn markdown(app: &TestApp, theme: &Theme, streaming: bool) -> Markdown {
     for render in setup.inline_math() {
         let (render, theme) = (render.clone(), theme.clone());
         renderers.register_math(Rc::new(move |tex| {
-            Some(render(&Dark, tex)?.iter().map(|span| opencode_plugin::node::styled(&theme, span, None)).collect())
+            Some(render(&Dark, tex)?.iter().map(|span| openplan_plugin::node::styled(&theme, span, None)).collect())
         }));
     }
-    let syntax = opencode_tui_ui::code::syntax_theme(theme);
-    opencode_tui_ui::markdown::view(app, theme, &syntax, &renderers, true, streaming)
+    let syntax = openplan_tui_ui::code::syntax_theme(theme);
+    openplan_tui_ui::markdown::view(app, theme, &syntax, &renderers, true, streaming)
 }
 
 /// The radical and matrix layouts have known differences, and TS draws two blank rows above a formula after a block
@@ -154,12 +154,12 @@ fn transcript_fences_match_typescript() {
         app.root().add(&View::new(&app).padding_edge(Edge::Left, 3).shrink(0.0).child(&text));
         let capture = app.render();
         if differ == 0 {
-            opencode_parity::assert_fixture(&capture, &format!("P.2/{name}"));
+            openplan_parity::assert_fixture(&capture, &format!("P.2/{name}"));
             continue;
         }
-        let path = opencode_parity::fixtures_dir().join(format!("P.2/{name}.json"));
-        let expected = opencode_parity::Fixture::load(path).unwrap();
-        let comparison = opencode_parity::compare(&expected, &opencode_parity::Fixture::from_capture(&capture));
+        let path = openplan_parity::fixtures_dir().join(format!("P.2/{name}.json"));
+        let expected = openplan_parity::Fixture::load(path).unwrap();
+        let comparison = openplan_parity::compare(&expected, &openplan_parity::Fixture::from_capture(&capture));
         assert_eq!(comparison.differences.len(), differ, "P-COMP P.2/{name}: {comparison}");
     }
 }
@@ -301,10 +301,10 @@ fn wide_formulas_scroll_sideways() {
 fn removed_streaming_fences_leave_nothing_kept() {
     let (app, theme) = app(40, 10);
     let shown: crate::Shown = Rc::default();
-    let mut registered = opencode_plugin_abi::Registered::new("opencode.latex", None);
+    let mut registered = openplan_plugin_abi::Registered::new("openplan.latex", None);
     crate::register(&mut registered.setup(), shown.clone());
     let registered = Rc::new(registered);
-    let gone: opencode_plugin::node::Gone = {
+    let gone: openplan_plugin::node::Gone = {
         let registered = registered.clone();
         Rc::new(move |key| registered.fence_gone().iter().for_each(|run| run(key)))
     };
@@ -319,9 +319,9 @@ fn removed_streaming_fences_leave_nothing_kept() {
             }),
         );
     }
-    let syntax = opencode_tui_ui::code::syntax_theme(&theme);
+    let syntax = openplan_tui_ui::code::syntax_theme(&theme);
     for _ in 0..5 {
-        let view = opencode_tui_ui::markdown::view(&app, &theme, &syntax, &renderers, true, true);
+        let view = openplan_tui_ui::markdown::view(&app, &theme, &syntax, &renderers, true, true);
         app.root().add(&view);
         view.append("```latex\nx^2");
         app.render();

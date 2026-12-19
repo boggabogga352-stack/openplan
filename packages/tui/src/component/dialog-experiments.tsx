@@ -1,5 +1,5 @@
 import { createMemo, createSignal } from "solid-js"
-import type { ConfigFlag } from "@opencode/schema/config/flag"
+import type { ConfigFlag } from "@openplan/schema/config/flag"
 import { useConfig, useNewDesigns } from "../config"
 import { flagEnabled, flagState } from "../config/flag"
 import { useTuiApp } from "../context/runtime"
@@ -88,7 +88,7 @@ export function DialogExperiments() {
     if (!experiment) return
     if (experiment.flag && flagState(experiment.flag, config.data.experimental, app.channel).source === "env")
       return toast.show({
-        message: `OPENCODE_FLAGS sets ${experiment.title}, so this setting cannot change it`,
+        message: `OPENPLAN_FLAGS sets ${experiment.title}, so this setting cannot change it`,
         variant: "warning",
       })
     const next = !enabled(experiment)

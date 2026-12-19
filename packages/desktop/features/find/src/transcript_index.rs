@@ -10,7 +10,7 @@ use std::num::NonZeroU32;
 use std::ops::Range;
 use std::sync::Arc;
 
-use opencode_kit::model::{Message, Part};
+use openplan_kit::model::{Message, Part};
 use rune_kit::markdown::{Case, Rendered};
 use rune_kit::search::Fold;
 
@@ -18,11 +18,11 @@ use rune_kit::search::Fold;
 /// inline without boxing or touching the shared off-UI drop queue.
 const RETIRE_MIN_BYTES: usize = 64 * 1024;
 
-/// Frees `x` on the shared off-UI drop queue (`opencode_ui::drop_off_ui`): a dense query's matches
+/// Frees `x` on the shared off-UI drop queue (`openplan_ui::drop_off_ui`): a dense query's matches
 /// or a large index take tens of milliseconds to free, which a key's frame mustn't spend.
 pub fn retire<T: Send + 'static>(x: T) {
     if std::mem::needs_drop::<T>() {
-        opencode_ui::drop_off_ui(x);
+        openplan_ui::drop_off_ui(x);
     }
 }
 
@@ -275,7 +275,7 @@ fn push_u32(out: &mut String, mut n: u32) {
     out.extend(buf[i..].iter().copied().map(char::from));
 }
 
-fn push_letters(fold: opencode_search::SearchFold, s: &str, out: &mut String) {
+fn push_letters(fold: openplan_search::SearchFold, s: &str, out: &mut String) {
     if s.is_ascii() {
         out.extend(s.bytes().filter(u8::is_ascii_alphanumeric).map(|b| char::from(b.to_ascii_lowercase())));
     } else {
@@ -337,7 +337,7 @@ impl Source {
                 // Matches `App::bubble_text` (`features/mentions/src/badge.rs:110-114`): `set_user_mentions`
                 // does not advance `prompt_extras_generation`, so check `@` / recorded mentions too.
                 let needs_bubble = text.may_have_session_id()
-                    || live.map_or_else(|| !opencode_kit::mention::user_mentions(id).is_empty(), |raw| raw.contains('@'));
+                    || live.map_or_else(|| !openplan_kit::mention::user_mentions(id).is_empty(), |raw| raw.contains('@'));
                 needs_bubble.hash(h);
                 if needs_bubble {
                     if let Some(raw) = live { hash_bubble(id, raw, h); } else { hash_bubble(id, &text.as_cow(), h); }
@@ -525,7 +525,7 @@ impl Iterator for CandidateRows<'_> {
 impl Index {
     /// The index of `source`, taking each unchanged row's letters, rendered text, and key from `prev`.
     pub fn build(source: Arc<Source>, prev: Option<&Index>) -> Index {
-        let fold = opencode_search::SearchFold::default();
+        let fold = openplan_search::SearchFold::default();
         let mut old: Option<HashMap<(&str, u32, Kind), usize>> = None;
         let mut prefix_matched = prev.is_some();
         let letters_cap = if source.is_empty() { 0 } else {
@@ -612,7 +612,7 @@ impl Index {
     /// [`Self::candidates`] in order, found as they're asked for: one letters scan from the
     /// start, a hit a row however many it holds, outlines always.
     fn candidate_rows(&self, query: &str) -> CandidateRows<'_> {
-        let needle = opencode_search::SearchFold::default().letters(query);
+        let needle = openplan_search::SearchFold::default().letters(query);
         let finder = (!needle.is_empty()).then(|| memchr::memmem::Finder::new(needle.as_bytes()).into_owned());
         CandidateRows { index: self, finder, row: 0, hit: None }
     }

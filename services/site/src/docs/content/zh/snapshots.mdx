@@ -7,7 +7,7 @@ description: "使用 /undo 和 /redo 一起撤销、重做最近的对话和文�
 
 ## 工作流程
 
-在得到想要修改的回答后，运行 `/undo`。OpenCode 会暂存这次回滚，恢复受影响的文件，并把被移除的提示词放回输入框，方便你编辑。
+在得到想要修改的回答后，运行 `/undo`。OpenPlan 会暂存这次回滚，恢复受影响的文件，并把被移除的提示词放回输入框，方便你编辑。
 
 ```text
 /undo
@@ -33,7 +33,7 @@ Add validation without changing the public API.
 
 ## 捕获
 
-对于每个模型步骤，OpenCode 会在调用模型之前尝试拍一次快照，并在该步骤被记录为成功或失败时再拍一次。助手消息会记录两次快照之间发生变化的路径。
+对于每个模型步骤，OpenPlan 会在调用模型之前尝试拍一次快照，并在该步骤被记录为成功或失败时再拍一次。助手消息会记录两次快照之间发生变化的路径。
 
 ```text
 before model step ── snapshot A
@@ -77,22 +77,22 @@ git diff
 
 ## 存储
 
-OpenCode 将快照存储在本地，位于其数据目录下一个独立的内部 Git 对象数据库中。捕获快照不会创建提交、移动分支，也不会有意修改你仓库的索引。
+OpenPlan 将快照存储在本地，位于其数据目录下一个独立的内部 Git 对象数据库中。捕获快照不会创建提交、移动分支，也不会有意修改你仓库的索引。
 
 ```sh
 # Your repository remains an ordinary dirty worktree after capture.
 git status --short
 ```
 
-快照对象可能包含已跟踪文件和符合条件的未跟踪文件的完整内容。请将 OpenCode 数据目录视为敏感的本地数据。
+快照对象可能包含已跟踪文件和符合条件的未跟踪文件的完整内容。请将 OpenPlan 数据目录视为敏感的本地数据。
 
 ## 设置
 
 快照默认启用。在[配置](/config#snapshots)中将 `snapshots` 设为 `false`，即可停止后续的文件系统捕获。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "snapshots": false,
 }
 ```
@@ -106,7 +106,7 @@ git status --short
 - Shell 命令可能会更改服务、进程、网络资源、数据库、Git 状态、被忽略的输出，或当前目录之外的文件。恢复快照无法撤销这些影响。
 - 当捕获失败或没有可用的快照对时，中断或失败的工作可能会留下改动。
 - 恢复受影响的路径会覆盖其当前内容。取消暂存的回滚也可能覆盖之后的编辑。
-- 会话运行期间，OpenCode 会拒绝回滚操作，但外部编辑器和命令仍可能在捕获和恢复之间修改工作树。
+- 会话运行期间，OpenPlan 会拒绝回滚操作，但外部编辑器和命令仍可能在捕获和恢复之间修改工作树。
 - 提交回滚只会从当前的对话视图中移除消息，而不会从持久化的会话历史或已有的快照存储中删除。这不是安全擦除。
 
 如果工作树中还有未提交的改动，请先提交或备份重要改动，再使用 `/undo`。

@@ -1,14 +1,14 @@
-import { createData } from "@opencode/client/solid"
-import { withMediaRefs, type LocationRef } from "@opencode/client"
-import type { Plugin } from "@opencode/plugin/tui"
+import { createData } from "@openplan/client/solid"
+import { withMediaRefs, type LocationRef } from "@openplan/client"
+import type { Plugin } from "@openplan/plugin/tui"
 import { createEffect, on } from "solid-js"
 import { createStore } from "solid-js/store"
 import { createSimpleContext } from "./helper"
 import { useClient } from "./client"
 import { useTranscriptMedia } from "../config/flag"
 
-export { locationKey } from "@opencode/client/solid"
-export type { FormWithLocation } from "@opencode/client/solid"
+export { locationKey } from "@openplan/client/solid"
+export type { FormWithLocation } from "@openplan/client/solid"
 
 export const { use: useData, provider: DataProvider, context: DataContext } = createSimpleContext({
   name: "Data",

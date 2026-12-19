@@ -6,11 +6,11 @@ description: "Claude Code から Console と Go のモデルを使用します�
 Claude Code は Anthropic Messages API に対応しています。2 つの環境変数を設定して Console に接続すると、GPT、Gemini、オープンモデルを含む、すべての有料モデルと Go のモデルを利用できます。Anthropic Messages に対応していないモデル向けには、Console がリクエストを変換します。
 
 <Callout>
-  [Console CLI](/console/harnesses#console-cli) を使えば、1 つのコマンドで Claude Code を設定できます。ワークスペースのポリシー、MCP サーバー、スキル、指示も含まれます。`npx @opencode/console setup claude-code` を実行してください。以下の手順は手動で設定する方法です。
+  [Console CLI](/console/harnesses#console-cli) を使えば、1 つのコマンドで Claude Code を設定できます。ワークスペースのポリシー、MCP サーバー、スキル、指示も含まれます。`npx @openplan/console setup claude-code` を実行してください。以下の手順は手動で設定する方法です。
 </Callout>
 
 ```bash
-export ANTHROPIC_BASE_URL="https://opencode.ai/inference/anthropic"
+export ANTHROPIC_BASE_URL="https://openplan.ai/inference/anthropic"
 export ANTHROPIC_AUTH_TOKEN="oc_sk_..."
 claude --model claude-sonnet-5-5
 ```
@@ -24,7 +24,7 @@ claude --model claude-sonnet-5-5
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
@@ -46,7 +46,7 @@ Go のベース URL と、[Go](/console/go) のサブスクリプションがあ
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/go/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/go/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "minimax-m3",
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-5-5"
@@ -67,7 +67,7 @@ claude --model gpt-6.1-sol
 すべてのプロジェクトで使うには、[Console MCP](/console/harnesses#console-mcp) サーバーを追加します。
 
 ```bash
-claude mcp add --transport http --scope user opencode-console https://opencode.ai/console/mcp
+claude mcp add --transport http --scope user openplan-console https://openplan.ai/console/mcp
 ```
 
-Claude Code で `/mcp` を実行し、`opencode-console` を選択して、ブラウザからサインインします。
+Claude Code で `/mcp` を実行し、`openplan-console` を選択して、ブラウザからサインインします。

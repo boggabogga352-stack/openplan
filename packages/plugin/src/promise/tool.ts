@@ -1,10 +1,10 @@
-export { CallID, Error } from "@opencode/schema/tool"
-export type { Metadata, Options, Result } from "@opencode/schema/tool"
+export { CallID, Error } from "@openplan/schema/tool"
+export type { Metadata, Options, Result } from "@openplan/schema/tool"
 
-import { Tool } from "@opencode/schema/tool"
-import type { Agent } from "@opencode/schema/agent"
-import type { Session } from "@opencode/schema/session"
-import type { SessionMessage } from "@opencode/schema/session-message"
+import { Tool } from "@openplan/schema/tool"
+import type { Agent } from "@openplan/schema/agent"
+import type { Session } from "@openplan/schema/session"
+import type { SessionMessage } from "@openplan/schema/session-message"
 import type { Types } from "effect"
 import type { Hooks, Transform } from "./registration.js"
 

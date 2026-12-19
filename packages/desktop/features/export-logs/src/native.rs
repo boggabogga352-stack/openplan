@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, TryRecvError};
 
-use opencode_i18n::t;
+use openplan_i18n::t;
 
 use super::archive::{ExportInputs, write_archive};
 use super::diagnostics;

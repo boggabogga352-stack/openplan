@@ -53,7 +53,7 @@ pub(super) fn build_perf_json_with(
     let has_process_metrics = p.revision > 0 || !p.samples.is_empty();
 
     json!({
-        "schema": "opencode.export.perf.v1",
+        "schema": "openplan.export.perf.v1",
         "capturedAt": iso,
         "process": {
             "uptimeSecs": uptime_secs,

@@ -1,5 +1,5 @@
 //! Tuning knobs for the experimental timeline media galleries
-//! (`packages/session-ui/src/media/experiment.ts`, `opencode#68464`).
+//! (`packages/session-ui/src/media/experiment.ts`, `openplan#68464`).
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 

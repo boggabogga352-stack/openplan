@@ -1,26 +1,26 @@
 ---
 title: "格式化工具"
-description: "在 OpenCode 編輯檔案後格式化檔案，可使用 Prettier、Biome、gofmt 與 Ruff 等內建格式化工具，或你自己的指令。"
+description: "在 OpenPlan 編輯檔案後格式化檔案，可使用 Prettier、Biome、gofmt 與 Ruff 等內建格式化工具，或你自己的指令。"
 ---
 
-OpenCode 可以在 `write`、`edit` 或 `patch` 工具變更檔案後格式化
+OpenPlan 可以在 `write`、`edit` 或 `patch` 工具變更檔案後格式化
 檔案。格式化工具預設為停用，因此請在設定中啟用：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
 
 ## 啟用
 
-將 `formatter` 設為 `true` 可啟用所有內建格式化工具。OpenCode 只會在
+將 `formatter` 設為 `true` 可啟用所有內建格式化工具。OpenPlan 只會在
 可執行檔與任何專案專屬需求都可用時執行內建工具。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
@@ -29,16 +29,16 @@ OpenCode 可以在 `write`、`edit` 或 `patch` 工具變更檔案後格式化
 格式化工具。空物件會保留繼承的格式化設定，而 `true`
 會將它們重設為內建工具。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {},
 }
 ```
 
 ## 內建工具
 
-OpenCode 內建下列格式化工具的定義。大多數工具都需要對應的指令；有額外偵測條件的工具會在下表註明。
+OpenPlan 內建下列格式化工具的定義。大多數工具都需要對應的指令；有額外偵測條件的工具會在下表註明。
 
 | 格式化工具 | 副檔名 | 需求 |
 | --- | --- | --- |
@@ -69,9 +69,9 @@ OpenCode 內建下列格式化工具的定義。大多數工具都需要對應�
 | `cljfmt` | `.clj`、`.cljs`、`.cljc`、`.edn` | `cljfmt` 指令 |
 | `dfmt` | `.d` | `dfmt` 指令 |
 
-例如，啟用內建工具後，OpenCode 就能找到專案內安裝的 Prettier，並用它格式化符合條件的檔案：
+例如，啟用內建工具後，OpenPlan 就能找到專案內安裝的 Prettier，並用它格式化符合條件的檔案：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": true,
 }
@@ -82,9 +82,9 @@ OpenCode 內建下列格式化工具的定義。大多數工具都需要對應�
 新增具名項目即可變更內建工具或定義自訂格式化工具。自訂
 格式化工具需要同時具備 `command` 與 `extensions` 才能執行。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {
     "prettier": {
       "environment": {
@@ -110,7 +110,7 @@ OpenCode 內建下列格式化工具的定義。大多數工具都需要對應�
 所有欄位都是選用的。內建項目會繼承省略的值，而缺少 command 或 extensions 的新項目
 無法執行。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {
@@ -122,10 +122,10 @@ OpenCode 內建下列格式化工具的定義。大多數工具都需要對應�
 
 ## 指令
 
-`command` 是引數陣列，不是 shell 指令字串。OpenCode 會將
+`command` 是引數陣列，不是 shell 指令字串。OpenPlan 會將
 `$FILE` 替換為檔案的絕對路徑，並從作用中的專案目錄執行指令。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "custom": {
@@ -138,10 +138,10 @@ OpenCode 內建下列格式化工具的定義。大多數工具都需要對應�
 
 ## 比對
 
-OpenCode 會將檔案的最終副檔名與 `extensions` 比對。比對區分
+OpenPlan 會將檔案的最終副檔名與 `extensions` 比對。比對區分
 大小寫，而 `.part.md` 等複合項目不會比對 `notes.part.md`，因為其最終副檔名是 `.md`。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "markdown": {
@@ -152,11 +152,11 @@ OpenCode 會將檔案的最終副檔名與 `extensions` 比對。比對區分
 }
 ```
 
-有多個格式化工具相符時，OpenCode 會依註冊順序嘗試，並在第一個成功的指令後
+有多個格式化工具相符時，OpenPlan 會依註冊順序嘗試，並在第一個成功的指令後
 停止。內建工具會保留其內建順序；自訂項目則依物件順序接續。若某個指令以失敗結束，
-OpenCode 會記錄失敗並嘗試下一個相符項目。
+OpenPlan 會記錄失敗並嘗試下一個相符項目。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "preferred": {
@@ -176,9 +176,9 @@ OpenCode 會記錄失敗並嘗試下一個相符項目。
 若沒有設定檔設定 `formatter`，格式化就會停用。若要停用優先順序較低的檔案
 所啟用的格式化，請將它設為 `false`。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": false,
 }
 ```
@@ -186,7 +186,7 @@ OpenCode 會記錄失敗並嘗試下一個相符項目。
 若要在保留其他工具的情況下停用某個內建工具，請將其具名項目
 標記為已停用。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {

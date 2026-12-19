@@ -10,8 +10,8 @@ Console обслуговує моделі зображень через рідн
 [API відео](/console/api/videos), коли на виході має бути відео.
 
 ```bash
-curl https://opencode.ai/inference/openai/v1/images/generations \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/openai/v1/images/generations \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -24,7 +24,7 @@ curl https://opencode.ai/inference/openai/v1/images/generations \
 
 Надсилайте [особистий API-ключ](/console/api#personal-api-keys) або
 [ключ сервісного облікового запису](/console/api#service-accounts) як bearer-токен. Моделі зображень належать до
-платних OpenCode Models і оплачуються з балансу робочого простору. Підписка Go або тариф Free їх не покривають.
+платних OpenPlan Models і оплачуються з балансу робочого простору. Підписка Go або тариф Free їх не покривають.
 
 ```text
 Authorization: Bearer oc_sk_...
@@ -45,7 +45,7 @@ Google також приймає власний заголовок `x-goog-api-k
 | xAI Images    | `grok-imagine-image-2.0`                         | `POST /inference/xai/v1/images/generations` і `/edits`         |
 | OpenRouter    | `seedream-5.5`                                   | `POST /inference/openrouter/api/v1/images`                     |
 
-Кожен шлях починається з `https://opencode.ai`. Отримайте
+Кожен шлях починається з `https://openplan.ai`. Отримайте
 [актуальний список моделей](/console/api/models#inference-model-lists).
 
 ## Потокова відповідь
@@ -57,8 +57,8 @@ OpenAI і Google можуть передавати відповідь із зо�
 подія завершення містить дані про використання.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -73,7 +73,7 @@ event: image_generation.partial_image
 data: {"type":"image_generation.partial_image","partial_image_index":0,"b64_json":"..."}
 
 event: image_generation.completed
-data: {"type":"image_generation.completed","b64_json":"...","output_format":"png","usage":{"input_tokens":20,"output_tokens":10,"total_tokens":30,"cost":1.00046,"opencode":{"billing_source":"balance","list_cost":1.00046,"tokens":{"input":20,"output":10,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"type":"image_generation.completed","b64_json":"...","output_format":"png","usage":{"input_tokens":20,"output_tokens":10,"total_tokens":30,"cost":1.00046,"openplan":{"billing_source":"balance","list_cost":1.00046,"tokens":{"input":20,"output":10,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 Редагування натомість передає потоком `image_edit.partial_image` і `image_edit.completed`.
@@ -82,8 +82,8 @@ data: {"type":"image_generation.completed","b64_json":"...","output_format":"png
 фрагментами кандидатів. Читайте вбудовані дані та фінальний `usageMetadata`.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:streamGenerateContent" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:streamGenerateContent" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "contents": [{ "role": "user", "parts": [{ "text": "A paper-plane icon on a blue background" }] }],
@@ -94,7 +94,7 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-ban
 ```text
 data: {"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"..."}}]}}]}
 data: {"candidates":[{"finishReason":"STOP","content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"..."}}]}}]}
-data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalTokenCount":1674,"candidatesTokensDetails":[{"modality":"IMAGE","tokenCount":1667}],"cost":0.0500205,"opencode":{"billing_source":"balance","list_cost":0.0500205,"tokens":{"input":7,"output":1667,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalTokenCount":1674,"candidatesTokensDetails":[{"modality":"IMAGE","tokenCount":1667}],"cost":0.0500205,"openplan":{"billing_source":"balance","list_cost":0.0500205,"tokens":{"input":7,"output":1667,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 Подія завершення або фінальний фрагмент Google також містить поля оплати, описані в розділі [Оплата](#billing).
@@ -108,8 +108,8 @@ data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalT
 ### Згенерувати зображення OpenAI
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -145,7 +145,7 @@ curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
     "output_tokens": 4160,
     "total_tokens": 4172,
     "cost": 1.124896,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 1.124896,
       "tokens": {
@@ -170,8 +170,8 @@ curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
 щонайбільше одну необов'язкову маску PNG у `mask`.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/edits" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/edits" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -F model=gpt-image-2.5-sunburst \
   -F "image[]=@living-room.png" \
   -F "mask=@window-mask.png" \
@@ -191,8 +191,8 @@ curl -X POST "https://opencode.ai/inference/openai/v1/images/edits" \
 ### Згенерувати зображення Gemini
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "contents": [{ "role": "user", "parts": [{ "text": "A paper-plane icon on a blue background" }] }],
@@ -241,7 +241,7 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-ban
     "totalTokenCount": 1674,
     "candidatesTokensDetails": [{ "modality": "IMAGE", "tokenCount": 1667 }],
     "cost": 0.0500205,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.0500205,
       "tokens": {
@@ -265,7 +265,7 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-ban
 
 Додайте вихідне зображення як частину `inlineData` поруч із промптом. Дані мають формат base64, а не data URL.
 Надішліть цей JSON методом POST на
-`https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent` із тим самим
+`https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent` із тим самим
 bearer-заголовком.
 
 ```json
@@ -293,8 +293,8 @@ bearer-заголовком.
 ### Згенерувати зображення xAI
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-image-2.0",
@@ -326,7 +326,7 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
   "usage": {
     "cost_in_usd_ticks": 800000000,
     "cost": 0.08,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.08,
       "tokens": { "input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cache_write_5m": 0, "cache_write_1h": 0 }
@@ -337,7 +337,7 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
 
 xAI може утримати зображення через модерацію. Утриманий рядок має `respect_moderation: false` і не містить байтів.
 Оплачуються лише доставлені рядки. `cost_in_usd_ticks` — це власні метадані xAI про нараховану суму, а не сума, яку
-нараховує Console; поля `cost` і `opencode` — це поля оплати Console.
+нараховує Console; поля `cost` і `openplan` — це поля оплати Console.
 
 ### Редагувати зображення xAI
 
@@ -345,8 +345,8 @@ xAI може утримати зображення через модерацію
 публічна URL-адреса HTTPS або data URL із base64.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/images/edits" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/images/edits" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-image-2.0",
@@ -368,8 +368,8 @@ API зображень OpenRouter генерує зображення Seedream �
 ### Згенерувати зображення Seedream
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/images" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "seedream-5.5",
@@ -400,7 +400,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
     "completion_tokens": 4096,
     "total_tokens": 4108,
     "cost": 0.02,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.02,
       "tokens": {
@@ -417,7 +417,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
 ```
 
 Референсне зображення — це редагування, тож надсилайте його як `input_references` на той самий ендпоінт. Надішліть
-цей JSON методом POST на `https://opencode.ai/inference/openrouter/api/v1/images` із тим самим bearer-заголовком.
+цей JSON методом POST на `https://openplan.ai/inference/openrouter/api/v1/images` із тим самим bearer-заголовком.
 
 ```json
 {
@@ -431,7 +431,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
 
 Seedream може повернути розкладання на шари. Розкладання на шари потребує рівно одного вхідного референсу,
 `n` зі значенням 1 або без нього та обов'язкової кількості `max_images` від 2 до 16. Не вказуйте `background`;
-розкладання на шари його не приймає. Надішліть цей JSON методом POST на `https://opencode.ai/inference/openrouter/api/v1/images` із тим
+розкладання на шари його не приймає. Надішліть цей JSON методом POST на `https://openplan.ai/inference/openrouter/api/v1/images` із тим
 самим bearer-заголовком.
 
 ```json
@@ -472,7 +472,7 @@ Seedream може повернути розкладання на шари. Ро�
 ## Оплата
 
 Моделі зображень оплачуються за кожне завершене зображення або токен зображення. Поля оплати містяться в `usage` для
-OpenAI, xAI й OpenRouter та в `usageMetadata` для Gemini. `opencode.tokens` відображає кількість токенів у тій самій
+OpenAI, xAI й OpenRouter та в `usageMetadata` для Gemini. `openplan.tokens` відображає кількість токенів у тій самій
 відповіді. OpenAI додає плату за зображення до плати за вхідні й вихідні токени; у прикладі для xAI кількість токенів
 не вказано, тож лічильники нульові. Кількості токенів і суми наведено для прикладу. Дивіться
 [Вартість](/console/api/inference#cost).
@@ -511,5 +511,5 @@ Google використовує власний конверт.
 
 - [Batch API](/console/api/batches#generate-images) генерує зображення з промптів на моделях зображень, що
   підтримують пакетну обробку, за пакетною ціною.
-- [`generate_image`](/tools#image-generate) використовує модель зображень із сесії OpenCode.
+- [`generate_image`](/tools#image-generate) використовує модель зображень із сесії OpenPlan.
 - [API відео](/console/api/videos) створює асинхронні завдання відео.

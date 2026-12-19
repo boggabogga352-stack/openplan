@@ -7,7 +7,7 @@
 //!   `servers::runtime::is_local_sidecar(&ServerKey::sidecar())`, `app.live()`,
 //!   `!flag("--no-plugins")`, and a valid absolute user home directory is available so an adopted
 //!   `service.json` daemon started inside an untrusted repo never leaks project
-//!   `.opencode/opencode.json` plugins into global GUI discovery.
+//!   `.openplan/openplan.json` plugins into global GUI discovery.
 //! - Per-window package adoption waits until higher-priority folder scans (`Dev`, `Override`,
 //!   `Bundled`, `User`) and deferred boot entries have finished so a package plugin never races
 //!   ahead of a higher-priority owner.
@@ -22,7 +22,7 @@ mod reconcile;
 
 #[cfg(target_arch = "wasm32")]
 mod imp {
-    use opencode_kit::servers::ServerKey;
+    use openplan_kit::servers::ServerKey;
     use rune::Tx;
 
     use super::super::sources_host::PluginSourcesHost;
@@ -56,9 +56,9 @@ mod imp {
     use std::sync::{Arc, OnceLock};
     use std::time::Duration;
 
-    use opencode_kit::servers::ServerKey;
-    use opencode_plugin_runtime::hot::DirResyncWatcher;
-    use opencode_plugin_runtime::sidecar_gui::{
+    use openplan_kit::servers::ServerKey;
+    use openplan_plugin_runtime::hot::DirResyncWatcher;
+    use openplan_plugin_runtime::sidecar_gui::{
         PackageReloadRequest, SidecarGuiEffect, SidecarGuiEvent, SidecarGuiMachine,
         SidecarGuiState, UnavailableReason,
     };
@@ -112,7 +112,7 @@ mod imp {
 
     enum SidecarTarget {
         Eligible {
-            server: opencode_kit::client::Server,
+            server: openplan_kit::client::Server,
             home_dir: String,
             stamp: u64,
         },
@@ -316,11 +316,11 @@ mod imp {
         if first {
             let msg = format!(
                 "{} (server: {})",
-                opencode_i18n::t!("rune.plugins.refused.remoteUnsupported"),
+                openplan_i18n::t!("rune.plugins.refused.remoteUnsupported"),
                 server.as_str()
             );
             eprintln!("plugins: {msg}");
-            (env.console_push)("opencode", LogLevel::Warn, &msg);
+            (env.console_push)("openplan", LogLevel::Warn, &msg);
         }
     }
 
@@ -746,7 +746,7 @@ pub(crate) fn request_package_reload(
 /// Called on SSE `"plugin.updated"` from `session/events/react.rs` and reconnects.
 #[cfg(not(target_arch = "wasm32"))]
 #[inline]
-pub(crate) fn on_plugins_updated(app: &mut crate::App, server: &opencode_kit::servers::ServerKey) {
+pub(crate) fn on_plugins_updated(app: &mut crate::App, server: &openplan_kit::servers::ServerKey) {
     imp::on_plugins_updated(app, server);
 }
 
@@ -755,7 +755,7 @@ pub(crate) fn on_plugins_updated(app: &mut crate::App, server: &opencode_kit::se
 /// HTTP resyncs on healthy tab switches while keeping failed-discovery recovery intact.
 #[cfg(not(target_arch = "wasm32"))]
 #[inline]
-pub(crate) fn retry_if_failed(app: &mut crate::App, server: &opencode_kit::servers::ServerKey) {
+pub(crate) fn retry_if_failed(app: &mut crate::App, server: &openplan_kit::servers::ServerKey) {
     imp::retry_if_failed(app, server);
 }
 

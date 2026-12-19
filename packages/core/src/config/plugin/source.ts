@@ -1,11 +1,11 @@
 export * as ConfigPluginSource from "./source.js"
 
-import { Directory, Document, type Entry } from "@opencode/schema/config"
-import { ConfigPlugin } from "@opencode/schema/config/plugin"
-import { FSUtil } from "@opencode/util/fs-util"
-import { containsDirectory, sameDirectory } from "@opencode/util/path"
-import { Host } from "@opencode/plugin/host"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { Directory, Document, type Entry } from "@openplan/schema/config"
+import { ConfigPlugin } from "@openplan/schema/config/plugin"
+import { FSUtil } from "@openplan/util/fs-util"
+import { containsDirectory, sameDirectory } from "@openplan/util/path"
+import { Host } from "@openplan/plugin/host"
+import { makeLocationNode } from "@openplan/util/effect/app-node"
 import { Context, Effect, Layer, Option, PubSub, Scope, Stream } from "effect"
 import path from "path"
 import { fileURLToPath, pathToFileURL } from "url"
@@ -32,7 +32,7 @@ export interface Interface {
   readonly changes: () => Stream.Stream<void>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/ConfigPluginSource") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/ConfigPluginSource") {}
 
 export const layer = Layer.effect(
   Service,
@@ -221,12 +221,12 @@ const shadowNestedWorktree = Effect.fnUntraced(function* (
   }
   const roots = new Map(
     yield* Effect.forEach(
-      [...new Set(items.map((item) => item.root).filter((root) => path.basename(root) === ".opencode"))],
+      [...new Set(items.map((item) => item.root).filter((root) => path.basename(root) === ".openplan"))],
       (root) => fs.resolve(path.dirname(root)).pipe(Effect.map((parent) => [root, parent] as const)),
     ),
   )
   // A git worktree nested inside its canonical checkout inherits the canonical
-  // `.opencode` root as an ancestor. Drop canonical copies shadowed at the same
+  // `.openplan` root as an ancestor. Drop canonical copies shadowed at the same
   // relative plugin path by an eligible plugin in the active worktree.
   const shadowed = new Set(
     items

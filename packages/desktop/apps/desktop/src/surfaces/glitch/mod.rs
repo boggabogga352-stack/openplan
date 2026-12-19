@@ -14,9 +14,9 @@ use std::any::Any;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use opencode_kernel::KernelBuilder;
+use openplan_kernel::KernelBuilder;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::prompt::{PathAttachment, Prompt};
+use openplan_kit::prompt::{PathAttachment, Prompt};
 use rune::rewind::{Clip, Rewind};
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
 use rune::rewind::Scrub;
@@ -329,7 +329,7 @@ pub fn prompt(bundle: &rune::rewind::Bundle) -> Prompt {
     ];
     let summary = bundle.summary().trim_end().to_owned();
     Prompt {
-        id: Some(opencode_kit::client::message_id()),
+        id: Some(openplan_kit::client::message_id()),
         text: crate::attachments::path_lines(&summary, &attachments),
         display_text: Some(summary),
         attachments,

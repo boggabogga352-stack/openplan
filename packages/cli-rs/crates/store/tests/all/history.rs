@@ -5,8 +5,8 @@ use crate::common;
 use std::sync::{Arc, Mutex};
 
 use common::*;
-use opencode_api::generated::{LocationPublicRef, SessionID};
-use opencode_store::{CreateSession, Data, LoadMore, Options};
+use openplan_api::generated::{LocationPublicRef, SessionID};
+use openplan_store::{CreateSession, Data, LoadMore, Options};
 use serde_json::{Value, json};
 
 const SESSION: &str = "ses_refresh";

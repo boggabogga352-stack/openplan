@@ -1,5 +1,5 @@
-use opencode_api_types::{SessionMessageAssistantTool, ToolContent};
-use opencode_tui_ui::tool_info::{
+use openplan_api_types::{SessionMessageAssistantTool, ToolContent};
+use openplan_tui_ui::tool_info::{
     ExecuteCall, ExecuteStatus, ToolInline, execute_call_summary, execute_calls, fit_execute_call_summary,
     primitive_input_summary, read_display_text, tool_inline_info, tool_output_text, tool_path,
     web_search_provider_label,
@@ -39,10 +39,10 @@ fn tool_inline_info_matches_typescript() {
     compare(parts);
 }
 
-/// Opt-in: `OPENCODE_TOOL_PARTS=<file>` compares parts recorded the same way from real sessions.
+/// Opt-in: `OPENPLAN_TOOL_PARTS=<file>` compares parts recorded the same way from real sessions.
 #[test]
 fn recorded_tool_parts_match_typescript() {
-    let Some(path) = std::env::var_os("OPENCODE_TOOL_PARTS") else { return };
+    let Some(path) = std::env::var_os("OPENPLAN_TOOL_PARTS") else { return };
     let recorded: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
     let parts = recorded["parts"].as_array().unwrap();
     compare(parts);

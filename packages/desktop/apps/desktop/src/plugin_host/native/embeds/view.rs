@@ -1,13 +1,13 @@
 //! `ui.embed` host node rendering: live isolated browser surface (main window or auxiliary
 //! window forwarding) with clean fallback status frame on unsupported / `wasm32` / error states.
 
-use opencode_ui::palette::{self, Pal};
-use opencode_ui::style::{UI_MED, UI_SMALL};
+use openplan_ui::palette::{self, Pal};
+use openplan_ui::style::{UI_MED, UI_SMALL};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::el;
 use rune::{Align, El, col, icon, text};
 use rune_psychoscript::NodeArgs;
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::{EmbedPhase, UNAVAILABLE_MSG};
 #[cfg(not(target_arch = "wasm32"))]

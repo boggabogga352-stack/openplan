@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 
-use opencode_i18n::{plural, t};
+use openplan_i18n::{plural, t};
 use rune::rewind::capture::{
     CaptureOptions, DEFAULT_CAPTURE_MAX_BYTES, PrivacyPolicy, Runecap, encode_runecap,
     prepare_from_runtime,
@@ -350,16 +350,16 @@ fn build_id(identity: BuildIdentity) -> String {
     match identity.commit {
         Some(sha) => {
             let short = sha.get(..sha.len().min(9)).unwrap_or(sha);
-            format!("opencode-rune/{ver} ({ch}+{short})")
+            format!("openplan-rune/{ver} ({ch}+{short})")
         }
-        None => format!("opencode-rune/{ver} ({ch})"),
+        None => format!("openplan-rune/{ver} ({ch})"),
     }
 }
 
 pub(super) fn default_file_name(now_ms: i64) -> String {
     let iso = super::super::motion_log::iso(now_ms as f64);
     let stamp = iso.get(..19).unwrap_or(&iso).replace(['-', ':'], "");
-    format!("opencode-capture-{stamp}.runecap")
+    format!("openplan-capture-{stamp}.runecap")
 }
 
 pub(super) fn live_source_label(now_ms: i64) -> String {
@@ -487,7 +487,7 @@ pub(super) fn format_write_failure(failure: &WriteFailure) -> String {
                 file = display_file_name(path)
             )
         }
-        WriteFailureKind::Io(why) => opencode_ui::toast::plain(why),
+        WriteFailureKind::Io(why) => openplan_ui::toast::plain(why),
         WriteFailureKind::WorkerStopped => t!("rune.diagCapture.workerStopped").to_owned(),
     }
 }

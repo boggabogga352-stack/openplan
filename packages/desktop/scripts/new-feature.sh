@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zero-thought feature scaffolder for anomalyco/opencode-rune (Lane A JS plugin or Lane B Rust feature).
+# Zero-thought feature scaffolder for anomalyco/openplan-rune (Lane A JS plugin or Lane B Rust feature).
 #
 # Usage:
 #   scripts/new-feature.sh plugin <id> [Title]   # Lane A (default): Psychoscript JS plugin under plugins/<id>/
@@ -120,8 +120,8 @@ EOF
   cat <<EOF > "$TARGET/init.js"
 // ${TITLE} plugin (\`plugins/${ID}\`): Lane A UI feature hot-reloaded under \`--plugin-hot\`.
 
-const plugin = require("@opencode/plugin");
-const ui = require("@opencode/ui");
+const plugin = require("@openplan/plugin");
+const ui = require("@openplan/ui");
 
 const PANEL = "main";
 
@@ -217,8 +217,8 @@ if [ -f "$ROOT_TOML" ] && grep -Fq "\"features/${ID}\"" "$ROOT_TOML"; then
   echo "error: 'features/${ID}' is already listed in Cargo.toml" >&2
   exit 1
 fi
-if [ -f "$DESKTOP_TOML" ] && grep -Eq "^opencode-feature-${ID}[[:space:]]*=" "$DESKTOP_TOML"; then
-  echo "error: 'opencode-feature-${ID}' is already listed in apps/desktop/Cargo.toml" >&2
+if [ -f "$DESKTOP_TOML" ] && grep -Eq "^openplan-feature-${ID}[[:space:]]*=" "$DESKTOP_TOML"; then
+  echo "error: 'openplan-feature-${ID}' is already listed in apps/desktop/Cargo.toml" >&2
   exit 1
 fi
 
@@ -226,15 +226,15 @@ mkdir -p "$TARGET/src"
 
 cat <<EOF > "$TARGET/Cargo.toml"
 [package]
-name = "opencode-feature-${ID}"
+name = "openplan-feature-${ID}"
 version = "0.0.1"
-description = "${TITLE_ESC} feature crate for OpenCode (Rune)"
+description = "${TITLE_ESC} feature crate for OpenPlan (Rune)"
 edition.workspace = true
 license.workspace = true
 publish = false
 
 [dependencies]
-opencode-kernel = { path = "../../crates/opencode-kernel" }
+openplan-kernel = { path = "../../crates/openplan-kernel" }
 rune.workspace = true
 
 [lints]
@@ -246,7 +246,7 @@ cat <<EOF > "$TARGET/src/lib.rs"
 //!
 //! Keep the host boundary object-safe (\`dyn ${PASCAL}Host\`) so \`apps/desktop\` does not
 //! re-monomorphize this crate's codegen, and keep per-window state in
-//! \`opencode_kernel::StateSlots\` instead of adding fields to \`struct App\`.
+//! \`openplan_kernel::StateSlots\` instead of adding fields to \`struct App\`.
 //! Desktop wires \`${PASCAL}Host\` and \`Feature<App>\` in \`apps/desktop/src/surfaces/${SNAKE}.rs\`.
 
 #![forbid(unsafe_code)]
@@ -287,19 +287,19 @@ pub fn step(phase: &mut ${PASCAL}Phase, event: ${PASCAL}Event) -> Option<${PASCA
     }
 }
 
-/// Per-window tracked state stored in \`opencode_kernel::StateSlots\`.
+/// Per-window tracked state stored in \`openplan_kernel::StateSlots\`.
 #[derive(Debug, Default)]
 pub struct ${PASCAL}State {
     pub phase: ${PASCAL}Phase,
 }
 
 /// Object-safe host boundary implemented by the desktop adapter (\`apps/desktop/src/surfaces/${SNAKE}.rs\`).
-pub trait ${PASCAL}Host: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + opencode_kernel::AppOverlays {
+pub trait ${PASCAL}Host: openplan_kernel::AppEnv + openplan_kernel::AppFeedback + openplan_kernel::AppOverlays {
     fn state(&self) -> &${PASCAL}State;
     fn state_mut(&mut self) -> &mut ${PASCAL}State;
 }
 
-/// Non-generic per-frame poll wired into \`opencode_kernel::Phase::Ingest\`.
+/// Non-generic per-frame poll wired into \`openplan_kernel::Phase::Ingest\`.
 ///
 /// Returns \`true\` when state changed and the window should redraw.
 pub fn poll(host: &mut dyn ${PASCAL}Host, tx: &mut rune::Tx) -> bool {
@@ -314,11 +314,11 @@ pub fn poll(host: &mut dyn ${PASCAL}Host, tx: &mut rune::Tx) -> bool {
 EOF
 
 cat <<EOF > "$ADAPTER"
-//! Desktop host adapter for \`opencode-feature-${ID}\` (\`features/${ID}\`).
+//! Desktop host adapter for \`openplan-feature-${ID}\` (\`features/${ID}\`).
 
-pub use opencode_feature_${SNAKE}::*;
+pub use openplan_feature_${SNAKE}::*;
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
+use openplan_kernel::{Feature, KernelBuilder, Slot};
 
 use crate::App;
 
@@ -348,9 +348,9 @@ impl Feature<App> for ${PASCAL}Feature {
         // shares state with another system in the same stage.
         builder.schedule(crate::tick::stage::INGEST_LOCAL, "${ID}.poll", |s, _, tx| poll(s, tx));
         // Register commands, modal overlays, or Escape layers here without editing central switchboards:
-        // builder.add_command(opencode_kernel::CommandEntry::<App>::from_key(...));
-        // builder.register_overlay(opencode_kernel::OverlayRegistration::<App>::dialog("dialog.${ID}", crate::overlays::layer::DIALOG, ...));
-        // builder.register_escape_layer(opencode_kernel::EscapeLayer::new("escape.${ID}", crate::overlays::escape_band::PAGE_POPOVER, ...));
+        // builder.add_command(openplan_kernel::CommandEntry::<App>::from_key(...));
+        // builder.register_overlay(openplan_kernel::OverlayRegistration::<App>::dialog("dialog.${ID}", crate::overlays::layer::DIALOG, ...));
+        // builder.register_escape_layer(openplan_kernel::EscapeLayer::new("escape.${ID}", crate::overlays::escape_band::PAGE_POPOVER, ...));
     }
 }
 EOF
@@ -393,10 +393,10 @@ fi
 # 2. apps/desktop/Cargo.toml ([dependencies])
 tmp="$(mktemp)"
 if [ -f "$DESKTOP_TOML" ] && LC_ALL=C awk -v id="$ID" '
-  BEGIN { seen_feat = 0; inserted = 0; entry = "opencode-feature-" id " = { path = \"../../features/" id "\" }" }
-  /^opencode-feature-[a-z0-9-]+[ \t]*=[ \t]*\{[ \t]*path[ \t]*=[ \t]*"\.\.\/\.\.\/features\// {
+  BEGIN { seen_feat = 0; inserted = 0; entry = "openplan-feature-" id " = { path = \"../../features/" id "\" }" }
+  /^openplan-feature-[a-z0-9-]+[ \t]*=[ \t]*\{[ \t]*path[ \t]*=[ \t]*"\.\.\/\.\.\/features\// {
     cur = $0
-    sub(/^opencode-feature-/, "", cur)
+    sub(/^openplan-feature-/, "", cur)
     sub(/[ \t]*=.*/, "", cur)
     if (!inserted && cur > id) {
       print entry
@@ -417,7 +417,7 @@ if [ -f "$DESKTOP_TOML" ] && LC_ALL=C awk -v id="$ID" '
   UPDATED+=("apps/desktop/Cargo.toml")
 else
   rm -f "$tmp"
-  MANUAL+=("apps/desktop/Cargo.toml ([dependencies]): add \`opencode-feature-${ID} = { path = \"../../features/${ID}\" }\`")
+  MANUAL+=("apps/desktop/Cargo.toml ([dependencies]): add \`openplan-feature-${ID} = { path = \"../../features/${ID}\" }\`")
 fi
 
 # 3. apps/desktop/src/surfaces/mod.rs

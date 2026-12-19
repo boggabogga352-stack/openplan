@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-tab-preview` (`features/tab-preview`).
+//! Desktop host adapter for `openplan-feature-tab-preview` (`features/tab-preview`).
 //!
 //! Keeps existing `crate::view::tab_preview::*` paths, kernel slot ownership, `Feature<App>`
 //! registration, and `App` forwarding methods in `apps/desktop` over the decoupled feature crate.
@@ -9,8 +9,8 @@ mod adapter;
 
 use std::sync::Arc;
 
-use opencode_feature_tab_preview::preview;
-use opencode_ui::palette::Pal;
+use openplan_feature_tab_preview::preview;
+use openplan_ui::palette::Pal;
 use rune::{Cx, El, Tx};
 
 use crate::App;
@@ -21,8 +21,8 @@ pub(crate) use adapter::{TabPreviewFeature, on_visibility, trim_idle, wake_epoch
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) use adapter::{install, on_frame_drawn, on_window_focus};
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) use opencode_feature_tab_preview::floating::PopupBridge;
-pub(crate) use opencode_feature_tab_preview::preview::{
+pub(crate) use openplan_feature_tab_preview::floating::PopupBridge;
+pub(crate) use openplan_feature_tab_preview::preview::{
     Preview, TAB_PREVIEW_KNOBS, TAB_PREVIEW_SURFACE,
 };
 

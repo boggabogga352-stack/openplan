@@ -1,6 +1,6 @@
 ---
 title: "SSO"
-description: "Entre em um espaço de trabalho do OpenCode Console pelo seu provedor de identidade com OIDC ou SAML."
+description: "Entre em um espaço de trabalho do OpenPlan Console pelo seu provedor de identidade com OIDC ou SAML."
 ---
 
 Com o login único (SSO), os membros do espaço de trabalho entram pelo provedor de identidade da empresa. O recurso
@@ -22,7 +22,7 @@ Cada espaço de trabalho tem uma conexão SSO.
 4. Copie a **Callback URL** da conexão para as URIs de redirecionamento permitidas do seu provedor.
 
 ```text
-https://opencode.ai/console/auth/sso/ssoconn_.../callback
+https://openplan.ai/console/auth/sso/ssoconn_.../callback
 ```
 
 O Console verifica se o emissor está acessível ao salvar. O SSO fica ativo assim que a conexão é salva.
@@ -37,8 +37,8 @@ O Console verifica se o emissor está acessível ao salvar. O SSO fica ativo ass
 4. Revise os detalhes e clique em **Activate SSO**.
 
 ```text
-ACS URL:       https://opencode.ai/console/auth/sso/ssoconn_.../callback
-SP Entity ID:  https://opencode.ai/console/auth/sso/ssoconn_.../metadata
+ACS URL:       https://openplan.ai/console/auth/sso/ssoconn_.../callback
+SP Entity ID:  https://openplan.ai/console/auth/sso/ssoconn_.../metadata
 ```
 
 Seu provedor precisa assinar a resposta ou a asserção e enviar o email do usuário como um atributo `email` ou como o
@@ -46,12 +46,12 @@ NameID.
 
 ## Verificar domínios de email
 
-As pessoas que entram no [Console](https://opencode.ai/console) com um email de um domínio verificado são encaminhadas ao seu
+As pessoas que entram no [Console](https://openplan.ai/console) com um email de um domínio verificado são encaminhadas ao seu
 provedor de identidade. Com o SSO ativo, clique em **Add domain** em **Email domains**, informe o seu domínio e publique
 o registro TXT exibido.
 
 ```text
-Name:   _opencode-console-challenge.example.com
+Name:   _openplan-console-challenge.example.com
 Type:   TXT
 Value:  oc-verify=...
 ```
@@ -62,7 +62,7 @@ pertencer a apenas um espaço de trabalho.
 ## Exigência de SSO
 
 Quando um espaço de trabalho tem SSO, admins e membros precisam entrar por ele para abrir o espaço de trabalho, e o Console os redireciona
-automaticamente. Conectar o OpenCode com `/connect` segue a mesma regra.
+automaticamente. Conectar o OpenPlan com `/connect` segue a mesma regra.
 
 Os proprietários também podem entrar sem SSO. Assim, mesmo que haja um erro na configuração do provedor, eles ainda conseguem acessar as configurações do espaço de trabalho.
 

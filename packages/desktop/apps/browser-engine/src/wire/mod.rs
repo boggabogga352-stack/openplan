@@ -420,7 +420,7 @@ pub enum HostMsg {
         #[serde(default)]
         frame_id: Option<String>,
     },
-    /// Sets files on a `<input type="file">` strictly from `<profile>/opencode-page-uploads/<tab_id>/`.
+    /// Sets files on a `<input type="file">` strictly from `<profile>/openplan-page-uploads/<tab_id>/`.
     UploadFiles {
         tab_id: u64,
         request_id: u64,
@@ -431,7 +431,7 @@ pub enum HostMsg {
         #[serde(default)]
         frame_id: Option<String>,
     },
-    /// Drops staged files onto `(x, y)` strictly from `<profile>/opencode-page-uploads/<tab_id>/`.
+    /// Drops staged files onto `(x, y)` strictly from `<profile>/openplan-page-uploads/<tab_id>/`.
     DropFiles { tab_id: u64, request_id: u64, x: f64, y: f64, files: Vec<String> },
     /// App-proxied response headers for a remote workspace or artifact `EngineMsg::PreviewFetch`.
     PreviewResponseHead {
@@ -679,7 +679,7 @@ pub enum EngineMsg {
     /// A download started, moved on or ended (agent-driven tabs only). An app from before it skips the message.
     Download { tab_id: u64, file: DownloadFile },
     /// A human-initiated download (or right-click "Save image as…") awaiting an OS Save dialog path
-    /// outside the engine profile and `opencode-page-downloads`.
+    /// outside the engine profile and `openplan-page-downloads`.
     DownloadSaveRequest {
         tab_id: u64,
         id: u64,

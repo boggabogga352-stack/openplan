@@ -1,7 +1,7 @@
 //! A group's label, named by what the agent did (`context-group.tsx`'s `activityLabel` and
 //! `workEvents`): its main mode, then what its other calls did. "Edited 2 files · 3 reads,
 //! 1 command", "Explored 4 files, 2 searches", "Started 1 shell · finished 1 shell". Subagents
-//! never count: each is a row of its own (anomalyco/opencode#64017). Every count comes from the
+//! never count: each is a row of its own (anomalyco/openplan#64017). Every count comes from the
 //! steps' parts, never from the rows drawn (`timeline/facts.ts`' `summarize`, #65012).
 
 use rustc_hash::{FxHashMap, FxHashSet};
@@ -11,7 +11,7 @@ use super::rules::{self, Layout, Mode};
 use crate::turns::Step;
 
 /// The label's words: the verb in muted ink, optional namespace chips, what it touched in base
-/// ink, and the rest (plus optional `used <chips>`) after a dot (`activity-label.ts`, `opencode#67341`).
+/// ink, and the rest (plus optional `used <chips>`) after a dot (`activity-label.ts`, `openplan#67341`).
 /// One semantically stable clause in an activity label (e.g. `read`, `search`, `command`,
 /// `edit`), keeping its node identity across mode promotions (`Explored -> Ran -> Edited`) so
 /// surviving clauses glide horizontally instead of tearing down and remounting the whole row.
@@ -200,7 +200,7 @@ impl<'s> Counts<'s> {
         }
     }
 
-    fn record_summary(&mut self, raw_name: &'s str, summary: &'s opencode_kit::model::ToolSummary, rule: rules::Rule, script_steps: bool) {
+    fn record_summary(&mut self, raw_name: &'s str, summary: &'s openplan_kit::model::ToolSummary, rule: rules::Rule, script_steps: bool) {
         match rule.mode {
             Mode::Edit => {
                 self.set_flag(Self::FLAG_EDIT);
@@ -248,8 +248,8 @@ impl<'s> Counts<'s> {
     }
 
     /// Expands an `execute` script's pre-extracted `metadata.toolCalls` facts directly into `self`
-    /// (`stepFacts`, `packages/session-ui/src/timeline/facts.ts:307-350`, `opencode#66650`).
-    fn record_script_summary(&mut self, summary: &'s opencode_kit::model::ToolSummary) -> bool {
+    /// (`stepFacts`, `packages/session-ui/src/timeline/facts.ts:307-350`, `openplan#66650`).
+    fn record_script_summary(&mut self, summary: &'s openplan_kit::model::ToolSummary) -> bool {
         let Some(exec) = summary.execute() else { return false };
         let g = &exec.group;
         if !g.any {
@@ -306,17 +306,17 @@ fn shell_clause(b: &events::Bucket, text: String) -> Clause {
 
 /// A shell bucket's own self-verbed car (`Started 1 shell`).
 fn shell_car(b: &events::Bucket) -> Car {
-    let text = opencode_i18n::plural!("ui.timeline.event.shells", b.count);
+    let text = openplan_i18n::plural!("ui.timeline.event.shells", b.count);
     car(format!("shell-{:?}", b.verb), events::verb_word(b.verb), Vec::new(), vec![shell_clause(b, text)])
 }
 
 /// The verb a mode names a group with.
 fn mode_verb(mode: Mode) -> &'static str {
     match mode {
-        Mode::Explore => opencode_i18n::t!("ui.timeline.activity.explored"),
-        Mode::Edit => opencode_i18n::t!("ui.timeline.activity.edited"),
-        Mode::Run => opencode_i18n::t!("ui.timeline.activity.ran"),
-        Mode::Tool => opencode_i18n::t!("ui.timeline.activity.used"),
+        Mode::Explore => openplan_i18n::t!("ui.timeline.activity.explored"),
+        Mode::Edit => openplan_i18n::t!("ui.timeline.activity.edited"),
+        Mode::Run => openplan_i18n::t!("ui.timeline.activity.ran"),
+        Mode::Tool => openplan_i18n::t!("ui.timeline.activity.used"),
     }
 }
 
@@ -325,7 +325,7 @@ pub fn activity<'s>(steps: &[Step<'s>]) -> Option<Activity> {
     activity_with(steps, false)
 }
 
-/// Like [`activity`]; with `script_steps` (`full_codemode`, `opencode#66650`), a script counts
+/// Like [`activity`]; with `script_steps` (`full_codemode`, `openplan#66650`), a script counts
 /// as the calls it made rather than as itself, and an edit step leads only once its files have
 /// landed (`activity-label.ts:53-59`).
 pub fn activity_with<'s>(steps: &[Step<'s>], script_steps: bool) -> Option<Activity> {
@@ -335,7 +335,7 @@ pub fn activity_with<'s>(steps: &[Step<'s>], script_steps: bool) -> Option<Activ
 
 /// Like [`activity_with`], reusing precomputed `work_events(steps)`.
 pub fn activity_with_work<'s>(steps: &[Step<'s>], work: &[Event], script_steps: bool) -> Option<Activity> {
-    use opencode_i18n::{plural, t};
+    use openplan_i18n::{plural, t};
     let mut counts = Counts::default();
     let mut fallback_scripts: Vec<&str> = Vec::new();
     let mut non_fallback_calls = false;
@@ -356,7 +356,7 @@ pub fn activity_with_work<'s>(steps: &[Step<'s>], work: &[Event], script_steps: 
             } else {
                 // A stepless script counts as itself only when nothing else in its group counts,
                 // other than its own script file changes (`withoutFallbacks`,
-                // `packages/session-ui/src/timeline/facts.ts:313-323`, `opencode#67428`).
+                // `packages/session-ui/src/timeline/facts.ts:313-323`, `openplan#67428`).
                 fallback_scripts.push(t.id);
             }
             continue;

@@ -13,8 +13,8 @@ use std::borrow::Cow;
 use std::cell::Cell;
 use std::hash::{Hash, Hasher};
 
-use opencode_kernel::Slot;
-use opencode_plugin_spec::SlotName;
+use openplan_kernel::Slot;
+use openplan_plugin_spec::SlotName;
 use rune::{Cx, El, RetainedRegion, Tx, col, row};
 use rune_psychoscript::Data;
 
@@ -84,7 +84,7 @@ fn apply_edge(cell: &Cell<EdgeState>, event: EdgeEvent) {
 }
 
 /// Per-window [`RetainedRegion`] owners and explicit [`EdgeState`] machines for `window.bottom`
-/// and `window.right`, stored in [`opencode_kernel::StateSlots`] so `struct App` gains zero fields.
+/// and `window.right`, stored in [`openplan_kernel::StateSlots`] so `struct App` gains zero fields.
 #[derive(Default)]
 pub(crate) struct WindowSlotRegions {
     bottom: RetainedRegion,
@@ -247,7 +247,7 @@ fn scan_window_slot(app: &App, at: SlotName) -> SlotScan {
         };
         (
             window_slots_epoch(),
-            opencode_i18n::locale().id(),
+            openplan_i18n::locale().id(),
             *app.appearance_state.reduced_motion,
             super::tooltip::slot_version(app, tip_prefix),
         )
@@ -270,8 +270,8 @@ fn slot_inputs_hash(
     vh: u64,
 ) -> u64 {
     hash_of(&(
-        (p.theme, p.generation, p.dark, p.readable, opencode_ui::readability::stamp()),
-        opencode_i18n::locale().id(),
+        (p.theme, p.generation, p.dark, p.readable, openplan_ui::readability::stamp()),
+        openplan_i18n::locale().id(),
         ctx_refs,
         dims_key,
         vh,

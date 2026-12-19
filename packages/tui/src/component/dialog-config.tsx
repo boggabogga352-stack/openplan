@@ -33,7 +33,7 @@ export const settings: Setting[] = [
     category: "Appearance",
     path: ["theme", "name"],
     description: "Color theme used across the interface",
-    default: "opencode",
+    default: "openplan",
     keywords: ["color scheme", "colors"],
     open: (dialog) =>
       dialog.replace(() => (

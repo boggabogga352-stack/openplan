@@ -1,14 +1,14 @@
 ---
 title: JavaScript
-description: Connectez votre application à un serveur OpenCode avec @opencode/client, le client TypeScript de l’API HTTP d’OpenCode.
+description: Connectez votre application à un serveur OpenPlan avec @openplan/client, le client TypeScript de l’API HTTP d’OpenPlan.
 ---
 
-`@opencode/client` est le client TypeScript de l’API HTTP d’OpenCode. Utilisez-le lorsque votre application se connecte à un serveur OpenCode via le réseau. Ses types et méthodes natifs sont générés à partir du même contrat que la [référence de l’API](/build/api). Les types RPC des plugins proviennent des définitions RPC importées.
+`@openplan/client` est le client TypeScript de l’API HTTP d’OpenPlan. Utilisez-le lorsque votre application se connecte à un serveur OpenPlan via le réseau. Ses types et méthodes natifs sont générés à partir du même contrat que la [référence de l’API](/build/api). Les types RPC des plugins proviennent des définitions RPC importées.
 
 ## Installation
 
 ```sh
-bun add @opencode/client
+bun add @openplan/client
 ```
 
 ## Créer un client
@@ -16,9 +16,9 @@ bun add @opencode/client
 Créez un client avec l’URL du serveur, puis appelez les méthodes groupées par ressource d’API :
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { OpenPlan } from "@openplan/client"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -34,13 +34,13 @@ await client.session.prompt({
 
 ## En-têtes et requêtes
 
-Passez des en-têtes d’authentification ou d’application par défaut à `OpenCode.make` avec `headers`. Vous pouvez aussi fournir une implémentation `fetch` personnalisée. Chaque opération accepte des options de requête comme dernier argument pour un `AbortSignal` ou des en-têtes par requête. Les abonnements aux événements font exception : seule l’annulation de chaque abonnement est configurable et utilisent les en-têtes du client de base.
+Passez des en-têtes d’authentification ou d’application par défaut à `OpenPlan.make` avec `headers`. Vous pouvez aussi fournir une implémentation `fetch` personnalisée. Chaque opération accepte des options de requête comme dernier argument pour un `AbortSignal` ou des en-têtes par requête. Les abonnements aux événements font exception : seule l’annulation de chaque abonnement est configurable et utilisent les en-têtes du client de base.
 
 ```ts
-const client = OpenCode.make({
-  baseUrl: "https://opencode.example.com",
+const client = OpenPlan.make({
+  baseUrl: "https://openplan.example.com",
   headers: {
-    authorization: `Bearer ${process.env.OPENCODE_TOKEN}`,
+    authorization: `Bearer ${process.env.OPENPLAN_TOKEN}`,
   },
 })
 
@@ -76,8 +76,8 @@ for await (const event of client.event.subscribe({ types: ["config.updated"] }))
 Importez le contrat partagé d’un plugin et passez-le à `client.rpc` :
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
 const result = await acme.search(
@@ -110,7 +110,7 @@ Le plugin serveur doit être configuré et implémenter le RPC ; importer une d
 
 ## Service d’arrière-plan local
 
-Les points d’entrée principaux du client sont compatibles avec les navigateurs et n’incluent pas la gestion de processus locaux. Dans une application Node, importez l’API de service Promise native depuis `@opencode/client/service`.
+Les points d’entrée principaux du client sont compatibles avec les navigateurs et n’incluent pas la gestion de processus locaux. Dans une application Node, importez l’API de service Promise native depuis `@openplan/client/service`.
 
 - `Service.discover()` renvoie un endpoint enregistré qui répond correctement sans démarrer de processus.
 - `Service.ensure()` renvoie un service compatible, en en démarrant un si nécessaire.
@@ -118,11 +118,11 @@ Les points d’entrée principaux du client sont compatibles avec les navigateur
 - `Service.headers(endpoint)` crée les en-têtes d’authentification d’un client.
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Service } from "@opencode/client/service"
+import { OpenPlan } from "@openplan/client"
+import { Service } from "@openplan/client/service"
 
 const endpoint = await Service.ensure()
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: endpoint.url,
   headers: Service.headers(endpoint),
 })
@@ -134,13 +134,13 @@ const info = await client.server.info()
 
 ```ts
 const endpoint = await Service.ensure({
-  file: "/var/run/opencode/service.json",
+  file: "/var/run/openplan/service.json",
   version: (version) => version.startsWith("2."),
-  command: ["opencode", "serve", "--service"],
+  command: ["openplan", "serve", "--service"],
   onStart(reason, previousVersion) {
     console.log(reason, previousVersion)
   },
 })
 ```
 
-Omettez ces options pour utiliser le chemin d’enregistrement standard et la commande `opencode serve --service`.
+Omettez ces options pour utiliser le chemin d’enregistrement standard et la commande `openplan serve --service`.

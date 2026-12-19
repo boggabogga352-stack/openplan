@@ -1,5 +1,5 @@
 {
-  "name": "opencode-data-sync-dev",
+  "name": "openplan-data-sync-dev",
   "compatibilityDate": "2026-07-25",
   "compatibilityFlags": ["nodejs_compat"],
   "triggers": [
@@ -13,8 +13,8 @@
   "env": {
     "DataSyncWorkflow": {
       "type": "workflow",
-      "name": "opencode-data-sync-dev",
-      "worker": "opencode-data-sync-dev",
+      "name": "openplan-data-sync-dev",
+      "worker": "openplan-data-sync-dev",
       "exportName": "DataSyncWorkflow"
     },
     "STAGE": { "type": "text", "value": "dev" },
@@ -26,7 +26,7 @@
     "DATA_HIDDEN_MODELS": { "type": "secret" }
   },
   "exports": {
-    "DataSyncWorkflow": { "type": "workflow", "name": "opencode-data-sync-dev" }
+    "DataSyncWorkflow": { "type": "workflow", "name": "openplan-data-sync-dev" }
   },
   "manifest": { "type": "partial", "mainModule": "index.mjs", "modules": {} }
 }

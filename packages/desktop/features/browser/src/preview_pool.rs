@@ -14,7 +14,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
-use opencode_kit::client::PreviewAbort;
+use openplan_kit::client::PreviewAbort;
 use rune::time::Instant;
 use rustc_hash::FxHashMap;
 

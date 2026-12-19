@@ -1,6 +1,6 @@
 ---
 title: "SSO"
-description: "Inicia sesión en un espacio de trabajo de OpenCode Console a través de tu proveedor de identidad con OIDC o SAML."
+description: "Inicia sesión en un espacio de trabajo de OpenPlan Console a través de tu proveedor de identidad con OIDC o SAML."
 ---
 
 Con el inicio de sesión único (SSO), los miembros del espacio de trabajo inician sesión mediante el proveedor de identidad de tu empresa.
@@ -22,7 +22,7 @@ Cada espacio de trabajo tiene una conexión SSO.
 4. Copia la **Callback URL** de la conexión en las URI de redirección permitidas de tu proveedor.
 
 ```text
-https://opencode.ai/console/auth/sso/ssoconn_.../callback
+https://openplan.ai/console/auth/sso/ssoconn_.../callback
 ```
 
 Console comprueba que se pueda acceder al emisor al guardar. SSO se activa en cuanto se guarda la conexión.
@@ -37,8 +37,8 @@ Console comprueba que se pueda acceder al emisor al guardar. SSO se activa en cu
 4. Revisa los detalles y haz clic en **Activate SSO**.
 
 ```text
-ACS URL:       https://opencode.ai/console/auth/sso/ssoconn_.../callback
-SP Entity ID:  https://opencode.ai/console/auth/sso/ssoconn_.../metadata
+ACS URL:       https://openplan.ai/console/auth/sso/ssoconn_.../callback
+SP Entity ID:  https://openplan.ai/console/auth/sso/ssoconn_.../metadata
 ```
 
 Tu proveedor debe firmar la respuesta o la aserción, y enviar el correo del usuario como atributo `email` o como
@@ -46,11 +46,11 @@ NameID.
 
 ## Verificar dominios de correo
 
-[Console](https://opencode.ai/console) redirige a tu proveedor de identidad a quienes inician sesión con una dirección de correo de un dominio verificado. Cuando SSO esté activo, haz clic en **Add domain** en **Email domains**, escribe tu dominio y publica
+[Console](https://openplan.ai/console) redirige a tu proveedor de identidad a quienes inician sesión con una dirección de correo de un dominio verificado. Cuando SSO esté activo, haz clic en **Add domain** en **Email domains**, escribe tu dominio y publica
 el registro TXT que se muestra.
 
 ```text
-Name:   _opencode-console-challenge.example.com
+Name:   _openplan-console-challenge.example.com
 Type:   TXT
 Value:  oc-verify=...
 ```
@@ -61,7 +61,7 @@ solo puede pertenecer a un espacio de trabajo.
 ## Inicio de sesión obligatorio mediante SSO
 
 Cuando un espacio de trabajo tiene SSO, los administradores y miembros deben iniciar sesión a través de él para abrir el espacio de trabajo, y Console los redirige
-automáticamente. Conectar OpenCode con `/connect` sigue la misma regla.
+automáticamente. Conectar OpenPlan con `/connect` sigue la misma regla.
 
 Los propietarios también pueden iniciar sesión sin SSO. Así, aunque el proveedor esté mal configurado, pueden acceder a los ajustes del espacio de trabajo.
 

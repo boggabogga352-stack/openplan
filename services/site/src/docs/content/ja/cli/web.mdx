@@ -1,14 +1,14 @@
 ---
 title: "Web"
-description: "OpenCode をブラウザで実行します。"
+description: "OpenPlan をブラウザで実行します。"
 ---
 
-OpenCode の Web UI は、TUI と同じサーバーで動作します。デフォルトで利用でき、パスワードで保護されています。
+OpenPlan の Web UI は、TUI と同じサーバーで動作します。デフォルトで利用でき、パスワードで保護されています。
 
 ## アクセス
 
 ```bash
-$ opencode pair
+$ openplan pair
 
   Open a link to connect. Links work once and expire in 5 minutes.
 
@@ -17,7 +17,7 @@ $ opencode pair
   █▀▀▀▀▀█ ...
 ```
 
-ブラウザでリンクを開くと、セッション Cookie でサインインして Web UI が読み込まれます。OpenCode アプリで QR コードをスキャンするか、サーバーアドレスの欄にリンクを貼り付けると、同じようにアプリが接続されます。セッションは 30 日間続きます。サーバーのパスワードを変更すると、すべてのセッションがサインアウトされます。
+ブラウザでリンクを開くと、セッション Cookie でサインインして Web UI が読み込まれます。OpenPlan アプリで QR コードをスキャンするか、サーバーアドレスの欄にリンクを貼り付けると、同じようにアプリが接続されます。セッションは 30 日間続きます。サーバーのパスワードを変更すると、すべてのセッションがサインアウトされます。
 
 ### SSH 経由
 
@@ -34,76 +34,76 @@ $ ssh -L 49374:127.0.0.1:49374 my-server
 | macOS、Linux、WSL     | 49374              |
 | Windows               | 28894              |
 
-Windows は 49152 以降のポートを予約しており、WSL のミラーネットワーキングはさらにその下の範囲を予約します。現在のアドレスは `opencode service status` で出力できます。
+Windows は 49152 以降のポートを予約しており、WSL のミラーネットワーキングはさらにその下の範囲を予約します。現在のアドレスは `openplan service status` で出力できます。
 
 ```bash
-$ opencode service status
+$ openplan service status
 http://127.0.0.1:49374
 ```
 
-この設定は `opencode service` コマンドで変更できます。
+この設定は `openplan service` コマンドで変更できます。
 
 ### リモートアクセス
 
 どこからでも接続するには、[OpenTunnel](https://github.com/anomalyco/opentunnel) のリモートアドレス経由でペアリングします。
 
 ```bash
-$ opencode pair --remote
+$ openplan pair --remote
 ```
 
 初めてリモートアクセスを有効にするときは、実行前に確認を求めます。
 
 ```text
-▲  This will expose your OpenCode server to the internet.
+▲  This will expose your OpenPlan server to the internet.
 │  Traffic is end-to-end encrypted, and access requires your server password.
-│  To pair locally instead, run `opencode pair` without the --remote flag.
+│  To pair locally instead, run `openplan pair` without the --remote flag.
 │
 ◆  Expose your server to the internet?
 │  ● Yes / ○ No
 ```
 
-対話的なターミナルがない場合、`--yes` を渡して承諾しない限りコマンドは失敗します。一度承諾すると、以降の実行ではプロンプトがスキップされます。`opencode service set remote false` でリモートアクセスをオフにした後でも同様です。
+対話的なターミナルがない場合、`--yes` を渡して承諾しない限りコマンドは失敗します。一度承諾すると、以降の実行ではプロンプトがスキップされます。`openplan service set remote false` でリモートアクセスをオフにした後でも同様です。
 
 ## 設定
 
-任意のオプションは `opencode service set` で設定します。
+任意のオプションは `openplan service set` で設定します。
 
 ```bash
 # Listen on every network interface
-$ opencode service set hostname 0.0.0.0
+$ openplan service set hostname 0.0.0.0
 
 # Use a fixed port instead of the channel default
-$ opencode service set port 49374
+$ openplan service set port 49374
 
 # Replace the generated password
-$ opencode service set password "a-long-secret"
+$ openplan service set password "a-long-secret"
 
 # Allow a web client served from another origin
-$ opencode service set cors https://app.example.com,https://other.example.com
+$ openplan service set cors https://app.example.com,https://other.example.com
 
 # Pass an environment variable to the server process
-$ opencode service set env OPENCODE_LOG_LEVEL DEBUG
+$ openplan service set env OPENPLAN_LOG_LEVEL DEBUG
 ```
 
 設定を変更するとバックグラウンドサーバーが停止します。新しい設定を適用するには再度起動します。
 
 ```bash
-$ opencode service start
+$ openplan service start
 ```
 
 ## スタンドアロン
 
-`opencode serve` は、共有のバックグラウンドサービスではなく、同じサーバーをフォアグラウンドで実行します。
+`openplan serve` は、共有のバックグラウンドサービスではなく、同じサーバーをフォアグラウンドで実行します。
 
 ```bash
-$ opencode serve --hostname 0.0.0.0 --port 4096
+$ openplan serve --hostname 0.0.0.0 --port 4096
 server listening on http://0.0.0.0:4096
 server password <password>
 ```
 
 次のような場合に使用します。
 
-- 共有ホスト、常時稼働するホスト、またはリモートホストで OpenCode を実行し、`opencode --server <url>` でクライアントを接続する。
+- 共有ホスト、常時稼働するホスト、またはリモートホストで OpenPlan を実行し、`openplan --server <url>` でクライアントを接続する。
 - 単一のプロセスでホスト名、ポート、CORS のオリジンを制御する。
 - systemd や Docker の管理下など、フォアグラウンドプロセスを前提とする環境で実行する。
 - 共有のバックグラウンドサービスの代わりに専用のサーバーを維持する。
@@ -111,40 +111,40 @@ server password <password>
 `--server` でクライアントを接続します。
 
 ```bash
-$ opencode --server http://127.0.0.1:4096
+$ openplan --server http://127.0.0.1:4096
 ```
 
 ### 認証
 
-生成されたパスワードの代わりに固定のパスワードを使うには、`OPENCODE_PASSWORD` を設定します。同じ変数で `opencode --server` にパスワードを渡せます。
+生成されたパスワードの代わりに固定のパスワードを使うには、`OPENPLAN_PASSWORD` を設定します。同じ変数で `openplan --server` にパスワードを渡せます。
 
 ```bash
-$ OPENCODE_PASSWORD="a-long-secret" opencode serve --port 4096
-$ OPENCODE_PASSWORD="a-long-secret" opencode --server http://127.0.0.1:4096
+$ OPENPLAN_PASSWORD="a-long-secret" openplan serve --port 4096
+$ OPENPLAN_PASSWORD="a-long-secret" openplan --server http://127.0.0.1:4096
 ```
 
-他の HTTP クライアントは Basic 認証を使用します。ユーザー名は常に `opencode` で、変更できるのはパスワードだけです。
+他の HTTP クライアントは Basic 認証を使用します。ユーザー名は常に `openplan` で、変更できるのはパスワードだけです。
 
 ```bash
-$ curl -u opencode:a-long-secret http://127.0.0.1:4096/api/info
+$ curl -u openplan:a-long-secret http://127.0.0.1:4096/api/info
 ```
 
-`opencode service set password` が適用されるのは、マネージドのバックグラウンドサービスだけです。`opencode serve` は `OPENCODE_PASSWORD` を読み取り、未設定の場合は起動のたびに新しいパスワードを生成します。
+`openplan service set password` が適用されるのは、マネージドのバックグラウンドサービスだけです。`openplan serve` は `OPENPLAN_PASSWORD` を読み取り、未設定の場合は起動のたびに新しいパスワードを生成します。
 
 ### Docker
 
-リリースごとに、バージョンをタグに付けたイメージが `ghcr.io/anomalyco/opencode` に公開されます。イメージのエントリーポイントは `opencode` です。そのままでは TUI が起動するため、`serve` を渡します。デフォルトの `127.0.0.1` ではコンテナ内からしか接続できないので、`0.0.0.0` で待ち受けるようにします。
+リリースごとに、バージョンをタグに付けたイメージが `ghcr.io/anomalyco/openplan` に公開されます。イメージのエントリーポイントは `openplan` です。そのままでは TUI が起動するため、`serve` を渡します。デフォルトの `127.0.0.1` ではコンテナ内からしか接続できないので、`0.0.0.0` で待ち受けるようにします。
 
 ```bash
-$ docker run -d --name opencode -p 4096:4096 \
-    -e OPENCODE_PASSWORD="a-long-secret" \
+$ docker run -d --name openplan -p 4096:4096 \
+    -e OPENPLAN_PASSWORD="a-long-secret" \
     -e ANTHROPIC_API_KEY \
-    -v opencode-data:/root/.local/share/opencode \
-    -v opencode-config:/root/.config/opencode \
+    -v openplan-data:/root/.local/share/openplan \
+    -v openplan-config:/root/.config/openplan \
     -v "$PWD":/workspace -w /workspace \
-    ghcr.io/anomalyco/opencode:<version> serve --hostname 0.0.0.0 --port 4096
+    ghcr.io/anomalyco/openplan:<version> serve --hostname 0.0.0.0 --port 4096
 ```
 
-- 再起動後も同じパスワードを使えるよう、`OPENCODE_PASSWORD` を設定します。
-- データディレクトリ `/root/.local/share/opencode` をマウントします。セッションを保存するデータベースがここにあり、マウントしないとコンテナの削除時にセッションも失われます。グローバル設定を保持するには、設定ディレクトリ `/root/.config/opencode` もマウントします。
-- `curl -u opencode:a-long-secret http://127.0.0.1:4096/api/info` で、サーバーがリクエストに応答できる状態か確認します。
+- 再起動後も同じパスワードを使えるよう、`OPENPLAN_PASSWORD` を設定します。
+- データディレクトリ `/root/.local/share/openplan` をマウントします。セッションを保存するデータベースがここにあり、マウントしないとコンテナの削除時にセッションも失われます。グローバル設定を保持するには、設定ディレクトリ `/root/.config/openplan` もマウントします。
+- `curl -u openplan:a-long-secret http://127.0.0.1:4096/api/info` で、サーバーがリクエストに応答できる状態か確認します。

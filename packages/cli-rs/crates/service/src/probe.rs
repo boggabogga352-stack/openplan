@@ -3,10 +3,10 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_api::client::{Auth, Client};
-use opencode_api::error::Error;
-use opencode_api::transport::{Request, Transport};
-use opencode_local::registration::Registration;
+use openplan_api::client::{Auth, Client};
+use openplan_api::error::Error;
+use openplan_api::transport::{Request, Transport};
+use openplan_local::registration::Registration;
 
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(2);
 
@@ -18,7 +18,7 @@ pub struct Endpoint {
 }
 
 impl Endpoint {
-    /// An endpoint with Basic credentials for user `opencode`, or none.
+    /// An endpoint with Basic credentials for user `openplan`, or none.
     pub fn new(url: impl Into<String>, password: Option<String>) -> Self {
         Self { url: url.into(), auth: password.map(Auth::password) }
     }
@@ -119,7 +119,7 @@ struct Answer {
 
 async fn answer(transport: &dyn Transport, endpoint: &Endpoint) -> Option<Answer> {
     // `new URL("/api/info", url)`: the absolute path replaces any path on the registered URL.
-    let url = opencode_api::js::join_url(&opencode_api::js::parse_url(&endpoint.url).ok()?, "/api/info").ok()?;
+    let url = openplan_api::js::join_url(&openplan_api::js::parse_url(&endpoint.url).ok()?, "/api/info").ok()?;
     let headers =
         endpoint.auth.iter().map(|auth| ("authorization".to_owned(), format!("Basic {}", auth.token()))).collect();
     let response = transport.send(Request { method: "GET", url, headers, body: None }).await.ok()?;

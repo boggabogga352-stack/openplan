@@ -10,10 +10,10 @@ use super::ADD_MENU;
 /// or refuses (`SendFailed`), so submitted inline attachments never leak into subsequent prompts
 /// and auth/network failures restore draft text, shell mode, and attachments cleanly.
 pub(super) struct PendingExec {
-    pub(super) server: opencode_kit::servers::ServerKey,
+    pub(super) server: openplan_kit::servers::ServerKey,
     pub(super) target: String,
     pub(super) draft: crate::prompt_history::Entry,
-    pub(super) files: Vec<opencode_kit::model::Attachment>,
+    pub(super) files: Vec<openplan_kit::model::Attachment>,
     pub(super) shell: bool,
 }
 
@@ -144,7 +144,7 @@ impl App {
         &mut self,
         session: &str,
         id: &str,
-        error: &opencode_kit::wire_error::WireError,
+        error: &openplan_kit::wire_error::WireError,
     ) -> bool {
         let Some(mut exec) = self.take_pending_exec(id) else {
             return false;
@@ -153,7 +153,7 @@ impl App {
         if exec.target.is_empty() {
             return true;
         }
-        let same_srv = |other: &opencode_kit::servers::ServerKey| {
+        let same_srv = |other: &openplan_kit::servers::ServerKey| {
             crate::servers::runtime::same_peer_key(other, &exec.server)
         };
         // If a command started from a draft tab whose `create_session` succeeded (`session` is

@@ -5,7 +5,7 @@
 //! size) adds it again on R; O opens it, Z pinches in, P pans, 0 fits it, C closes, and A plays
 //! the lot.
 
-use opencode_kit::model::Message;
+use openplan_kit::model::Message;
 use rune::{Key, KeyEvent, Mods, Play};
 
 use crate::App;

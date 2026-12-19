@@ -1,29 +1,29 @@
 ---
 title: "API 개요"
-description: "개인 API 키 또는 서비스 계정 키로 OpenCode Console API를 인증하고 각 키가 할 수 있는 작업 범위를 지정하세요."
+description: "개인 API 키 또는 서비스 계정 키로 OpenPlan Console API를 인증하고 각 키가 할 수 있는 작업 범위를 지정하세요."
 ---
 
 Console API를 사용하면 스크립트와 통합에서 모델을 호출하고 사용량을 내보내며, 워크스페이스 멤버, 태그, 역할, 초대를 관리할 수 있습니다. 모든 요청은 API 키로 인증합니다.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/inference/v1/models" \
+curl --fail-with-body "https://openplan.ai/inference/v1/models" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
 | API                                                     | 엔드포인트                                                                                                                     |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [모델](/console/api/models)                             | `https://opencode.ai/console/api/v1/models`                                                                                    |
-| [추론](/console/api/inference)                          | `https://opencode.ai/inference/...`                                                                                            |
-| [Responses WebSocket](/console/api/responses-websocket) | OpenCode Models `wss://opencode.ai/inference/openai/v1/responses`<br />Go `wss://opencode.ai/inference/go/openai/v1/responses` |
+| [모델](/console/api/models)                             | `https://openplan.ai/console/api/v1/models`                                                                                    |
+| [추론](/console/api/inference)                          | `https://openplan.ai/inference/...`                                                                                            |
+| [Responses WebSocket](/console/api/responses-websocket) | OpenPlan Models `wss://openplan.ai/inference/openai/v1/responses`<br />Go `wss://openplan.ai/inference/go/openai/v1/responses` |
 | [이미지](/console/api/images)                           | 제공자별 네이티브 API                                                                                                          |
 | [동영상](/console/api/videos)                           | 제공자별 네이티브 API                                                                                                          |
-| [배치](/console/api/batches)                            | `https://opencode.ai/inference/v1/batches`                                                                                     |
-| [AI SDK](/console/api/ai-sdk)                           | `@opencode/ai-sdk-provider`                                                                                                    |
-| [Providers](/console/api/providers)                     | `https://opencode.ai/inference/custom/...`                                                                                     |
-| [웹 검색](/console/websearch#http-api)                  | `https://opencode.ai/console/api/websearch`                                                                                    |
-| [사용량 내보내기](/console/api/usage-export)            | `https://opencode.ai/console/api/v2/usage/export`                                                                              |
-| [예산 정책](/console/api/budget-policies)               | `https://opencode.ai/console/api/v2/budget-policies`                                                                           |
-| [관리](/console/api/management)                         | `https://opencode.ai/console/api/v2/...`                                                                                       |
+| [배치](/console/api/batches)                            | `https://openplan.ai/inference/v1/batches`                                                                                     |
+| [AI SDK](/console/api/ai-sdk)                           | `@openplan/ai-sdk-provider`                                                                                                    |
+| [Providers](/console/api/providers)                     | `https://openplan.ai/inference/custom/...`                                                                                     |
+| [웹 검색](/console/websearch#http-api)                  | `https://openplan.ai/console/api/websearch`                                                                                    |
+| [사용량 내보내기](/console/api/usage-export)            | `https://openplan.ai/console/api/v2/usage/export`                                                                              |
+| [예산 정책](/console/api/budget-policies)               | `https://openplan.ai/console/api/v2/budget-policies`                                                                           |
+| [관리](/console/api/management)                         | `https://openplan.ai/console/api/v2/...`                                                                                       |
 
 ## 디스커버리
 
@@ -31,9 +31,9 @@ API를 설명하는 공개 URL이 세 개 있으며, 어느 것도 키가 필요
 
 | URL                                               | 반환 내용                                                                                                                              |
 | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `https://opencode.ai/console/api/v2`              | 키가 접근할 수 있는 모든 엔드포인트의 JSON 인덱스입니다. 각 엔드포인트의 `access`와 `conditional_access`, 배포의 `links`를 포함합니다. |
-| `https://opencode.ai/console/api/v2/llms.txt`     | Markdown 형식의 에이전트 레퍼런스이며 `https://opencode.ai/console/llms.txt`에서도 제공됩니다.                                         |
-| `https://opencode.ai/console/api/v2/openapi.json` | OpenAPI 3.1 문서입니다.                                                                                                                |
+| `https://openplan.ai/console/api/v2`              | 키가 접근할 수 있는 모든 엔드포인트의 JSON 인덱스입니다. 각 엔드포인트의 `access`와 `conditional_access`, 배포의 `links`를 포함합니다. |
+| `https://openplan.ai/console/api/v2/llms.txt`     | Markdown 형식의 에이전트 레퍼런스이며 `https://openplan.ai/console/llms.txt`에서도 제공됩니다.                                         |
+| `https://openplan.ai/console/api/v2/openapi.json` | OpenAPI 3.1 문서입니다.                                                                                                                |
 
 인덱스와 OpenAPI 문서에는 각 작업에 키가 무엇을 보유해야 하는지 나와 있습니다. 인덱스에서는 `access`, 문서에서는 `x-required-access`입니다. 일부 요청에서만 작업에 필요한 범위는 인덱스의 `conditional_access`와 문서의 `x-conditional-access`로 표시되며, 둘 다 `{ when, requires }` 규칙의 목록입니다. 오류의 `code`처럼 값 집합이 늘어날 수 있는 응답 값은 열린 문자열이며, 이번 릴리스의 값은 `x-known-values`에 있습니다.
 
@@ -63,7 +63,7 @@ Authorization: Bearer oc_sk_...
 
 개인 키는 사용자 본인으로 동작합니다. 본인의 역할, [예산](/console/budgets#member-budgets), 모델 규칙이 적용됩니다.
 
-1. [Console](https://opencode.ai/console)에서 워크스페이스를 선택하고 계정 메뉴에서 **API keys**를 선택합니다. 소유자와 관리자는 사이드바에서 **API › API keys**를 열 수도 있습니다.
+1. [Console](https://openplan.ai/console)에서 워크스페이스를 선택하고 계정 메뉴에서 **API keys**를 선택합니다. 소유자와 관리자는 사이드바에서 **API › API keys**를 열 수도 있습니다.
 2. **Create API key**를 클릭하고 이름을 입력합니다. **For**가 보이면 **Me**를 선택한 상태로 둡니다.
 3. 필요하면 **Change**를 클릭해 만료 기간이나 권한을 조정합니다.
 4. **Create**를 클릭하고 키를 복사합니다.

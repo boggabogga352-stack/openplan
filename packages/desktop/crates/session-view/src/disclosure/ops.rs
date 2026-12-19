@@ -3,7 +3,7 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::machine::Effects;
 use rune::{Spring, Tx};
 use rune_knobs::Knobs;

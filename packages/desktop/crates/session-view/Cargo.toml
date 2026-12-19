@@ -1,7 +1,7 @@
 [package]
 name = "session-view"
 version = "0.0.1"
-description = "Embeddable OpenCode session timeline view for Rune apps"
+description = "Embeddable OpenPlan session timeline view for Rune apps"
 edition.workspace = true
 license.workspace = true
 publish = false
@@ -10,17 +10,17 @@ publish = false
 browser-policy = { path = "../browser-policy" }
 harness-log = { path = "../harness-log" }
 memchr = "2"
-opencode-i18n = { path = "../opencode-i18n" }
-opencode-kit = { path = "../opencode-kit" }
-opencode-runtime = { path = "../opencode-runtime" }
-opencode-ui = { path = "../opencode-ui" }
+openplan-i18n = { path = "../openplan-i18n" }
+openplan-kit = { path = "../openplan-kit" }
+openplan-runtime = { path = "../openplan-runtime" }
+openplan-ui = { path = "../openplan-ui" }
 rune.workspace = true
 rune-kit = { workspace = true, features = ["markdown", "mermaid", "math"] }
 rune-knobs.workspace = true
 rune-markdown.workspace = true
 rune-parts = { path = "../rune-parts", features = ["view"] }
 rune-sha.workspace = true
-rune-theme-opencode.workspace = true
+rune-theme-openplan.workspace = true
 serde_json.workspace = true
 serde = { version = "1", features = ["derive"] }
 rustc-hash = "2"

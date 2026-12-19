@@ -40,13 +40,13 @@ fn open(s: &mut App, tx: &mut Play<App>) {
 /// A Code Mode script that can move to the background, so the status line says Working.
 fn script(s: &mut App, tx: &mut Play<App>) {
     let call = format!("call_story_script_{}", *s.clock as u64);
-    emit(s, "session.tool.called", json!({ "assistantMessageID": REPLY, "id": call, "name": "execute", "input": { "code": "await tools.shell({ command: \"cargo test -p opencode-desktop\" })" } }), tx);
+    emit(s, "session.tool.called", json!({ "assistantMessageID": REPLY, "id": call, "name": "execute", "input": { "code": "await tools.shell({ command: \"cargo test -p openplan-desktop\" })" } }), tx);
     emit(s, "session.tool.progress", json!({ "assistantMessageID": REPLY, "id": call, "metadata": { "background": true } }), tx);
 }
 
 fn shell(s: &mut App, tx: &mut Play<App>) {
     let call = format!("call_story_shell_{}", *s.clock as u64);
-    emit(s, "session.tool.called", json!({ "assistantMessageID": REPLY, "id": call, "name": "shell", "input": { "command": "cargo test -p opencode-desktop" } }), tx);
+    emit(s, "session.tool.called", json!({ "assistantMessageID": REPLY, "id": call, "name": "shell", "input": { "command": "cargo test -p openplan-desktop" } }), tx);
 }
 
 fn steer(s: &mut App, tx: &mut Play<App>) {

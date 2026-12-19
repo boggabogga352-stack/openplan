@@ -6,15 +6,15 @@
 
 use std::collections::VecDeque;
 
-use opencode_platform::storage;
+use openplan_platform::storage;
 use rune::{TextEdit, Waker};
 
-pub use opencode_platform::storage::DocLookup;
+pub use openplan_platform::storage::DocLookup;
 pub use session_view::composer::history::Entry;
 use session_view::composer::history::PromptHistory as Inner;
 
-/// Document key matching `opencode_storage::PROMPT_HISTORY_DOCUMENT`.
-pub const PROMPT_HISTORY_DOCUMENT: &str = "opencode.global.dat:prompt-history.v1";
+/// Document key matching `openplan_storage::PROMPT_HISTORY_DOCUMENT`.
+pub const PROMPT_HISTORY_DOCUMENT: &str = "openplan.global.dat:prompt-history.v1";
 
 #[derive(Default)]
 pub struct PromptHistory {

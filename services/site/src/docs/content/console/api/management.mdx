@@ -4,7 +4,7 @@ description: "Manage a workspace's members, tags, roles, and invitations from sc
 ---
 
 The Management API lets scripts and agents manage a workspace: its members, tags, roles, and invitations. Every request
-is JSON over HTTPS at `https://opencode.ai/console/api/v2/...` and authenticated with an API key.
+is JSON over HTTPS at `https://openplan.ai/console/api/v2/...` and authenticated with an API key.
 
 The other Console API endpoints in `openapi.json` have their own pages:
 [Budget policies](/console/api/budget-policies) for spend limits, [Usage export](/console/api/usage-export) for daily
@@ -13,7 +13,7 @@ usage, and [Models](/console/api/models) for the model catalog.
 Call `GET /api/v2/me` first. It works with any valid key, and it reports who the key acts as and what it may do.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v2/me" \
+curl --fail-with-body "https://openplan.ai/console/api/v2/me" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
@@ -40,9 +40,9 @@ Three public URLs describe the API, and none needs a key:
 
 | URL                                               | What it returns                                                                                                                                       |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `https://opencode.ai/console/api/v2`              | A JSON index of every endpoint a key can reach, with its `access` and `conditional_access`, and the deployment's `links`.                             |
-| `https://opencode.ai/console/api/v2/llms.txt`     | The agent reference: every endpoint, its scopes, and the error codes, in Markdown. The same file is served at `https://opencode.ai/console/llms.txt`. |
-| `https://opencode.ai/console/api/v2/openapi.json` | The OpenAPI 3.1 document: the same operations as a machine-readable spec.                                                                             |
+| `https://openplan.ai/console/api/v2`              | A JSON index of every endpoint a key can reach, with its `access` and `conditional_access`, and the deployment's `links`.                             |
+| `https://openplan.ai/console/api/v2/llms.txt`     | The agent reference: every endpoint, its scopes, and the error codes, in Markdown. The same file is served at `https://openplan.ai/console/llms.txt`. |
+| `https://openplan.ai/console/api/v2/openapi.json` | The OpenAPI 3.1 document: the same operations as a machine-readable spec.                                                                             |
 
 The index lists each endpoint's `group`, `method`, `path` and `summary`, and what a key must hold in `access`:
 `any_key`, `all_access_key`, or `{ "any_of": ["members:read"] }`. An operation that needs a scope only in some
@@ -56,7 +56,7 @@ parameters keep closed enums.
 Every response under `/console/api/v2` also carries a `Link` header naming both documents:
 
 ```text
-Link: <https://opencode.ai/console/api/v2/openapi.json>; rel="service-desc", <https://opencode.ai/console/api/v2/llms.txt>; rel="describedby"
+Link: <https://openplan.ai/console/api/v2/openapi.json>; rel="service-desc", <https://openplan.ai/console/api/v2/llms.txt>; rel="describedby"
 ```
 
 A path that matches no endpoint returns `404 not_found`, and its `hint` names those URLs.
@@ -90,12 +90,12 @@ A key created before its member was demoted keeps its scopes but returns `403 in
 
 ## Inspect the credential
 
-`GET https://opencode.ai/console/api/v2/me` returns the workspace, the credential, its `effective_role`, its
+`GET https://openplan.ai/console/api/v2/me` returns the workspace, the credential, its `effective_role`, its
 `permissions`, the exact `scopes` it holds, and where this deployment serves the API's documents. Any valid key can
 call it, whatever its scopes.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v2/me" \
+curl --fail-with-body "https://openplan.ai/console/api/v2/me" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
@@ -113,9 +113,9 @@ curl --fail-with-body "https://opencode.ai/console/api/v2/me" \
   "permissions": "restricted",
   "scopes": ["members:read", "members:write"],
   "links": {
-    "index": "https://opencode.ai/console/api/v2",
-    "llms": "https://opencode.ai/console/api/v2/llms.txt",
-    "openapi": "https://opencode.ai/console/api/v2/openapi.json"
+    "index": "https://openplan.ai/console/api/v2",
+    "llms": "https://openplan.ai/console/api/v2/llms.txt",
+    "openapi": "https://openplan.ai/console/api/v2/openapi.json"
   }
 }
 ```
@@ -142,10 +142,10 @@ stays in `tags`.
 
 ### List members
 
-`GET https://opencode.ai/console/api/v2/members` returns one page of members, ordered by ID. It needs `members:read`.
+`GET https://openplan.ai/console/api/v2/members` returns one page of members, ordered by ID. It needs `members:read`.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v2/members?role=member&tag=design&limit=50" \
+curl --fail-with-body "https://openplan.ai/console/api/v2/members?role=member&tag=design&limit=50" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
@@ -184,11 +184,11 @@ unchanged; it is opaque, and a cursor this endpoint didn't issue returns `400 in
 
 ### Read one member
 
-`GET https://opencode.ai/console/api/v2/members/{id}` returns one member with the fields the list leaves out. It needs
+`GET https://openplan.ai/console/api/v2/members/{id}` returns one member with the fields the list leaves out. It needs
 `members:read`.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v2/members/user_01JC2X7Y8Z9A0B1C2D3E4F5G6H" \
+curl --fail-with-body "https://openplan.ai/console/api/v2/members/user_01JC2X7Y8Z9A0B1C2D3E4F5G6H" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
@@ -220,11 +220,11 @@ An ID that isn't in the workspace returns `404 member_not_found`.
 
 ### Replace a member's tags
 
-`PUT https://opencode.ai/console/api/v2/members/{id}/tags` replaces a member's manual tags with the list you send and
+`PUT https://openplan.ai/console/api/v2/members/{id}/tags` replaces a member's manual tags with the list you send and
 returns the updated member. It needs `members:tags:write`.
 
 ```bash
-curl --fail-with-body --request PUT "https://opencode.ai/console/api/v2/members/user_01JC2X7Y8Z9A0B1C2D3E4F5G6H/tags" \
+curl --fail-with-body --request PUT "https://openplan.ai/console/api/v2/members/user_01JC2X7Y8Z9A0B1C2D3E4F5G6H/tags" \
   --header "Authorization: Bearer oc_sk_..." \
   --header "Content-Type: application/json" \
   --data '{"tags":["design","platform","okta-design"],"expected_tags":["design","platform-team","okta-design"]}'
@@ -241,11 +241,11 @@ curl --fail-with-body --request PUT "https://opencode.ai/console/api/v2/members/
 
 ### Change a member's role
 
-`PUT https://opencode.ai/console/api/v2/members/{id}/role` sets `admin` or `member` and returns the updated member.
+`PUT https://openplan.ai/console/api/v2/members/{id}/role` sets `admin` or `member` and returns the updated member.
 It needs `members:roles:write`.
 
 ```bash
-curl --fail-with-body --request PUT "https://opencode.ai/console/api/v2/members/user_01JC2X7Y8Z9A0B1C2D3E4F5G6H/role" \
+curl --fail-with-body --request PUT "https://openplan.ai/console/api/v2/members/user_01JC2X7Y8Z9A0B1C2D3E4F5G6H/role" \
   --header "Authorization: Bearer oc_sk_..." \
   --header "Content-Type: application/json" \
   --data '{"role":"admin"}'
@@ -257,11 +257,11 @@ an owner's role, which returns `403 owner_role_protected`. The workspace's last-
 
 ### Remove a member
 
-`DELETE https://opencode.ai/console/api/v2/members/{id}` removes the member and returns `204 No Content`. It needs
+`DELETE https://openplan.ai/console/api/v2/members/{id}` removes the member and returns `204 No Content`. It needs
 `members:write`, and removing an `admin` also needs `members:roles:write`.
 
 ```bash
-curl --fail-with-body --request DELETE "https://opencode.ai/console/api/v2/members/user_01JC2X7Y8Z9A0B1C2D3E4F5G6H?revoke_team_keys=true" \
+curl --fail-with-body --request DELETE "https://openplan.ai/console/api/v2/members/user_01JC2X7Y8Z9A0B1C2D3E4F5G6H?revoke_team_keys=true" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
@@ -282,11 +282,11 @@ In Console, open **Team › Groups** to see the groups these tags represent. In 
 
 ### List tags
 
-`GET https://opencode.ai/console/api/v2/tags` returns every tag the workspace has, sorted by slug, with its display
+`GET https://openplan.ai/console/api/v2/tags` returns every tag the workspace has, sorted by slug, with its display
 name, its source, and how many members carry it. It needs `members:read`.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v2/tags" \
+curl --fail-with-body "https://openplan.ai/console/api/v2/tags" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
@@ -306,11 +306,11 @@ or through this API, or `directory` for one a directory group grants.
 
 ### Rename a tag
 
-`PUT https://opencode.ai/console/api/v2/tags/{slug}` sets the display name members see for a manual tag and returns it
+`PUT https://openplan.ai/console/api/v2/tags/{slug}` sets the display name members see for a manual tag and returns it
 with its member count. It needs `members:tags:write`.
 
 ```bash
-curl --fail-with-body --request PUT "https://opencode.ai/console/api/v2/tags/design" \
+curl --fail-with-body --request PUT "https://openplan.ai/console/api/v2/tags/design" \
   --header "Authorization: Bearer oc_sk_..." \
   --header "Content-Type: application/json" \
   --data '{"name":"Design Ops"}'
@@ -326,11 +326,11 @@ days after it is sent. Owners and admins manage invitations.
 
 ### List invitations
 
-`GET https://opencode.ai/console/api/v2/invitations` returns one page of invitations, ordered by ID descending. It
+`GET https://openplan.ai/console/api/v2/invitations` returns one page of invitations, ordered by ID descending. It
 needs `members:read`.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v2/invitations?status=pending&limit=50" \
+curl --fail-with-body "https://openplan.ai/console/api/v2/invitations?status=pending&limit=50" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
@@ -368,12 +368,12 @@ returns `403 owner_role_protected`. Items leave out `email_delivery`, because th
 
 ### Invite someone
 
-`POST https://opencode.ai/console/api/v2/invitations` creates an invitation and returns `201 Created` with it. It
+`POST https://openplan.ai/console/api/v2/invitations` creates an invitation and returns `201 Created` with it. It
 needs `members:write`. Inviting an `admin` also needs `members:roles:write`, and sending `tags` also needs
 `members:tags:write`.
 
 ```bash
-curl --fail-with-body --request POST "https://opencode.ai/console/api/v2/invitations" \
+curl --fail-with-body --request POST "https://openplan.ai/console/api/v2/invitations" \
   --header "Authorization: Bearer oc_sk_..." \
   --header "Content-Type: application/json" \
   --data '{"email":"grace@example.com","role":"member","tags":["design"]}'
@@ -415,11 +415,11 @@ of inviting a second identity. A workspace at its member and pending-invitation 
 
 ### Resend an invitation
 
-`POST https://opencode.ai/console/api/v2/invitations/{id}/resend` sends the invitation's email again and returns
+`POST https://openplan.ai/console/api/v2/invitations/{id}/resend` sends the invitation's email again and returns
 `200 OK` with the invitation. It needs `members:write`.
 
 ```bash
-curl --fail-with-body --request POST "https://opencode.ai/console/api/v2/invitations/inv_01JEH3N8Q4R5S6T7V8W9X0Y1Z2/resend" \
+curl --fail-with-body --request POST "https://openplan.ai/console/api/v2/invitations/inv_01JEH3N8Q4R5S6T7V8W9X0Y1Z2/resend" \
   --header "Authorization: Bearer oc_sk_..." \
   --header "Idempotency-Key: 4f6c1d2e-8a3b-4c5d-9e0f-1a2b3c4d5e6f"
 ```
@@ -459,11 +459,11 @@ An invitation that grants `owner`, which no key can create, returns `403 owner_r
 
 ### Revoke an invitation
 
-`DELETE https://opencode.ai/console/api/v2/invitations/{id}` revokes a pending or expired invitation and returns
+`DELETE https://openplan.ai/console/api/v2/invitations/{id}` revokes a pending or expired invitation and returns
 `204 No Content`. It needs `members:write`.
 
 ```bash
-curl --fail-with-body --request DELETE "https://opencode.ai/console/api/v2/invitations/inv_01JEH3N8Q4R5S6T7V8W9X0Y1Z2" \
+curl --fail-with-body --request DELETE "https://openplan.ai/console/api/v2/invitations/inv_01JEH3N8Q4R5S6T7V8W9X0Y1Z2" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 

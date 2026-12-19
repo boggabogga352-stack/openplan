@@ -3,7 +3,7 @@
 //! CEF lets one engine use a profile at a time, and the engine falls back to a throwaway profile
 //! when its profile is locked. So each app (by executable path, like its socket) keeps its own
 //! lasting profile. An app can choose another dir with `BrowserHost::set_profile_dir`, and
-//! `OPENCODE_BROWSER_PROFILE` in the app's environment wins over both.
+//! `OPENPLAN_BROWSER_PROFILE` in the app's environment wins over both.
 
 use std::ffi::OsString;
 use std::fs::File;
@@ -13,7 +13,7 @@ use rune::time::Instant;
 
 use crate::installer::exe_tag;
 
-pub const PROFILE_ENV: &str = "OPENCODE_BROWSER_PROFILE";
+pub const PROFILE_ENV: &str = "OPENPLAN_BROWSER_PROFILE";
 
 /// How long a spawn waits for a held profile to free up: the engine from before per-app
 /// engines stays up 15 s after its last app disconnects, holding the shared profile.

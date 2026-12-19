@@ -10,7 +10,7 @@
 
 use std::cell::{Cell, RefCell};
 
-use opencode_ui::readability::table_look;
+use openplan_ui::readability::table_look;
 
 use super::{
     Edit, EnhancedView, FenceState, ScanStep, StreamEditState, append_edited_slice, extra_bytes,

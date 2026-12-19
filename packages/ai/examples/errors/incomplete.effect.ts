@@ -1,6 +1,6 @@
 import { Effect } from "effect"
-import { AI, ai } from "@opencode/ai/effect"
-import { openai } from "@opencode/ai/providers"
+import { AI, ai } from "@openplan/ai/effect"
+import { openai } from "@openplan/ai/providers"
 
 // #region incomplete
 export const program = ai

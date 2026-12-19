@@ -11,7 +11,7 @@ use crate::stories::{Story, Trigger, replay, sid};
 use super::{Ev, on, play, push_tool, push_turn_done, think};
 
 /// Tracks incremental interactive clicks (`1` read, `2` search, `3` command, `4` edit, `W`, `H`).
-pub static LAB: opencode_kernel::Slot<LabState> = opencode_kernel::Slot::new();
+pub static LAB: openplan_kernel::Slot<LabState> = openplan_kernel::Slot::new();
 
 #[derive(Default)]
 enum LabPhase {

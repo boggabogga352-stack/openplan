@@ -10,7 +10,7 @@
 //! A host takes [`Seen::of`] before it applies what the stream brought and hands it to
 //! [`Arrivals::landed`] after, or names each arrival itself ([`Event::Arrived`]).
 
-use opencode_kit::model::{Message, Transcript};
+use openplan_kit::model::{Message, Transcript};
 use rune::Tx;
 use rune::machine::Effects;
 use rune_knobs::Knobs;

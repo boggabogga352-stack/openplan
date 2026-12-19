@@ -1,17 +1,17 @@
-//! Desktop host adapter for `opencode-feature-timeline-extras::agent_rows`
+//! Desktop host adapter for `openplan-feature-timeline-extras::agent_rows`
 //! (`features/timeline-extras`).
 
-pub use opencode_feature_timeline_extras::agent_rows::*;
+pub use openplan_feature_timeline_extras::agent_rows::*;
 
 use std::collections::HashSet;
 
-use opencode_kit::model::{SessionInfo, ToolStatus, Transcript};
+use openplan_kit::model::{SessionInfo, ToolStatus, Transcript};
 use rune::Tx;
 use serde_json::Value;
 
 use crate::App;
 
-pub(crate) static AGENT_ROWS: opencode_kernel::Slot<Live> = opencode_kernel::Slot::new();
+pub(crate) static AGENT_ROWS: openplan_kernel::Slot<Live> = openplan_kernel::Slot::new();
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn active_server_scope(s: &App) -> &str {
@@ -20,7 +20,7 @@ pub(crate) fn active_server_scope(s: &App) -> &str {
 
 #[cfg(target_arch = "wasm32")]
 pub(crate) fn active_server_scope(s: &App) -> &str {
-    use opencode_kit::servers::ServerKey;
+    use openplan_kit::servers::ServerKey;
     let key = crate::servers::runtime::active(s);
     if key.is_sidecar() {
         return ServerKey::SIDECAR;
@@ -75,13 +75,13 @@ impl AgentRowsHost for App {
 
     fn child_job_running(&self, child: &str) -> bool {
         self.running_jobs_untracked().any(|j| {
-            matches!(&j.kind, opencode_kit::model::JobKind::Subagent { child_session_id, .. } if child_session_id == child)
+            matches!(&j.kind, openplan_kit::model::JobKind::Subagent { child_session_id, .. } if child_session_id == child)
         })
     }
 
     fn child_job_of(&self, parent: &str) -> Option<&str> {
         self.running_jobs_untracked().find_map(|j| match &j.kind {
-            opencode_kit::model::JobKind::Subagent { child_session_id, .. } if j.session_id == parent => Some(child_session_id.as_str()),
+            openplan_kit::model::JobKind::Subagent { child_session_id, .. } if j.session_id == parent => Some(child_session_id.as_str()),
             _ => None,
         })
     }
@@ -124,28 +124,28 @@ impl AgentRowsHost for App {
 
 impl App {
     pub fn note_agent(&mut self, ty: &str, data: &Value, sid: &str) -> bool {
-        opencode_feature_timeline_extras::agent_rows::note_agent(self, ty, data, sid)
+        openplan_feature_timeline_extras::agent_rows::note_agent(self, ty, data, sid)
     }
 
     pub(crate) fn forget_agent_steps(&mut self, child: &str) {
-        opencode_feature_timeline_extras::agent_rows::forget_agent_steps(self, child);
+        openplan_feature_timeline_extras::agent_rows::forget_agent_steps(self, child);
     }
 
     pub fn agent_run(&self, parent: &str, call: &str, child: Option<&str>, status: &ToolStatus) -> Run {
-        opencode_feature_timeline_extras::agent_rows::agent_run(self, parent, call, child, status)
+        openplan_feature_timeline_extras::agent_rows::agent_run(self, parent, call, child, status)
     }
 
     pub fn run_started(&self, child: &str, call: Option<i64>) -> i64 {
-        opencode_feature_timeline_extras::agent_rows::run_started(self, child, call)
+        openplan_feature_timeline_extras::agent_rows::run_started(self, child, call)
     }
 
     pub fn run_clock(&self) -> i64 {
-        opencode_feature_timeline_extras::agent_rows::run_clock(self)
+        openplan_feature_timeline_extras::agent_rows::run_clock(self)
     }
 }
 
 pub fn poll(s: &mut App, tx: &mut Tx) -> bool {
-    opencode_feature_timeline_extras::agent_rows::poll(s, tx)
+    openplan_feature_timeline_extras::agent_rows::poll(s, tx)
 }
 
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]

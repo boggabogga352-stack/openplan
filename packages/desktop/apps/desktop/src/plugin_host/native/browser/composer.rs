@@ -2,9 +2,9 @@
 
 use std::rc::Rc;
 
-use opencode_plugin_runtime::bindings::{Encoded, services::composer as binding};
-use opencode_plugin_runtime::js::{HostCtx, JsResult, Val};
-use opencode_plugin_spec as spec;
+use openplan_plugin_runtime::bindings::{Encoded, services::composer as binding};
+use openplan_plugin_runtime::js::{HostCtx, JsResult, Val};
+use openplan_plugin_spec as spec;
 use rune::Tx;
 use session_view::composer::ComposerHost as _;
 
@@ -213,7 +213,7 @@ impl binding::Service for ComposerServiceHost {
                 Some(_) => (String::new(), Effort::Chosen),
                 None => (String::new(), Effort::Inherited),
             };
-            selection.model = opencode_kit::model::ModelRef {
+            selection.model = openplan_kit::model::ModelRef {
                 provider: provider_id.clone(),
                 id: model_id.clone(),
                 variant: var,
@@ -258,7 +258,7 @@ impl binding::Service for ComposerServiceHost {
             s.kernel
                 .slots
                 .get_mut(&crate::quote::QUOTE)
-                .push(opencode_kit::model::Quote { text, comment: None, source });
+                .push(openplan_kit::model::Quote { text, comment: None, source });
             if q.focus.unwrap_or(true) {
                 focus_composer(s, tx);
             }
@@ -365,7 +365,7 @@ impl binding::Service for ComposerServiceHost {
                             crate::settings::FollowUp::Steer => spec::ComposerDelivery::Steer,
                             crate::settings::FollowUp::Queue => spec::ComposerDelivery::Queue,
                         }))
-                    } else if !app.session(id).is_some_and(opencode_kit::model::SessionInfo::has_revert)
+                    } else if !app.session(id).is_some_and(openplan_kit::model::SessionInfo::has_revert)
                         && app.inbox_for(id).is_some_and(|i| i.steering().next().is_some())
                     {
                         Ok(Some(spec::ComposerDelivery::Steer))

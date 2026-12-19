@@ -2,8 +2,8 @@
 //! moves at once and its write goes; `moves` puts it back if the server refuses, and
 //! `crate::undo` offers an archive back (its toast, ⌘Z).
 
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::model::SessionInfo;
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::{App, Route};
@@ -28,7 +28,7 @@ impl App {
             || matches!(&*self.route, Route::Session { server, id: rid }
                 if !self.settings_open() && *server == here && self.ancestors(rid).any(|a| a == id));
         let Some(info) = self.sessions.iter_mut().find(|s| s.id == id) else { return };
-        let at = opencode_kit::model::OptTimestamp::some(info.archived().unwrap_or(now));
+        let at = openplan_kit::model::OptTimestamp::some(info.archived().unwrap_or(now));
         info.set_archived(at);
         let info = info.clone();
         self.inbox_file(info);
@@ -56,7 +56,7 @@ impl App {
             }
         }
         let sent = crate::servers::runtime::with_server(self, &here, |s| {
-            let sent = s.write(opencode_kit::client::Write::Archive(id.to_owned()));
+            let sent = s.write(openplan_kit::client::Write::Archive(id.to_owned()));
             s.archive_move_sent(id, super::moves::Was::Listed { tab: was }, sent, tx);
             sent
         })
@@ -94,7 +94,7 @@ impl App {
         (moved, true)
     }
 
-    /// Moves an archived root session to the front of the archived list (`inbox-archive.ts`, `opencode#67546`).
+    /// Moves an archived root session to the front of the archived list (`inbox-archive.ts`, `openplan#67546`).
     pub(crate) fn inbox_file(&mut self, info: SessionInfo) {
         if info.parent.is_some() { return; }
         let here = crate::servers::runtime::active(self).clone();
@@ -125,7 +125,7 @@ impl App {
     pub(crate) fn unarchive_session_sent(&mut self, id: &str) -> bool {
         let was = self.session(id).or_else(|| self.inbox_archived().iter().find(|a| a.id == id)).and_then(|i| i.archived().get());
         self.unarchive_session_locally(id);
-        let sent = self.write(opencode_kit::client::Write::Unarchive(id.to_owned()));
+        let sent = self.write(openplan_kit::client::Write::Unarchive(id.to_owned()));
         if let Some(at) = was {
             // Putting an archived session back opens no tab: nothing here acts on the window.
             self.archive_move_sent(id, super::moves::Was::Archived(at), sent, &mut Tx::default());
@@ -139,9 +139,9 @@ impl App {
         let here = crate::servers::runtime::active(self).clone();
         let filed = self.sidebar_inbox.archives.get_mut(&here).and_then(|a| a.list.iter().position(|a| a.id == id).map(|at| a.list.remove(at)));
         match self.sessions.iter_mut().find(|s| s.id == id) {
-            Some(info) => info.set_archived(opencode_kit::model::OptTimestamp::NONE),
+            Some(info) => info.set_archived(openplan_kit::model::OptTimestamp::NONE),
             None => if let Some(mut info) = filed {
-                info.set_archived(opencode_kit::model::OptTimestamp::NONE);
+                info.set_archived(openplan_kit::model::OptTimestamp::NONE);
                 self.sessions.insert(0, info);
             },
         }

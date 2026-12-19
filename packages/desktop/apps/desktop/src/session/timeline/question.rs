@@ -1,7 +1,7 @@
-//! Desktop host adapter for `opencode-feature-timeline-extras::question`
+//! Desktop host adapter for `openplan-feature-timeline-extras::question`
 //! (`features/timeline-extras`).
 
-pub use opencode_feature_timeline_extras::question::*;
+pub use openplan_feature_timeline_extras::question::*;
 
 use rune::{KeyEvent, Transition, Tx};
 use rune_knobs::Knobs;
@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use crate::App;
 
-pub(crate) static QUESTION: opencode_kernel::Slot<Dock> = opencode_kernel::Slot::new();
+pub(crate) static QUESTION: openplan_kernel::Slot<Dock> = openplan_kernel::Slot::new();
 
 impl QuestionHost for App {
     fn question_dock(&self) -> &Dock {
@@ -63,40 +63,40 @@ impl QuestionHost for App {
 
 impl App {
     pub fn question_shown(&self) -> bool {
-        opencode_feature_timeline_extras::question::shown(self)
+        openplan_feature_timeline_extras::question::shown(self)
     }
 
     pub fn question_id(&self) -> Option<String> {
-        opencode_feature_timeline_extras::question::id(self)
+        openplan_feature_timeline_extras::question::id(self)
     }
 
     pub fn question_takes_text(&self) -> bool {
-        opencode_feature_timeline_extras::question::takes_text(self)
+        openplan_feature_timeline_extras::question::takes_text(self)
     }
 
     pub fn question_type(&mut self, text: &str) {
-        opencode_feature_timeline_extras::question::type_text(self, text);
+        openplan_feature_timeline_extras::question::type_text(self, text);
     }
 
     pub fn question_last(&mut self) {
-        opencode_feature_timeline_extras::question::go_last(self);
+        openplan_feature_timeline_extras::question::go_last(self);
     }
 
     pub fn question_leave_field(&mut self) {
-        opencode_feature_timeline_extras::question::leave_field(self);
+        openplan_feature_timeline_extras::question::leave_field(self);
     }
 
     pub fn morph(&mut self, tx: &mut Tx) {
-        opencode_feature_timeline_extras::question::morph(self, tx);
+        openplan_feature_timeline_extras::question::morph(self, tx);
     }
 
     pub fn question_key(&mut self, ev: &KeyEvent, tx: &mut Tx) -> bool {
-        opencode_feature_timeline_extras::question::key(self, ev, tx)
+        openplan_feature_timeline_extras::question::key(self, ev, tx)
     }
 }
 
 pub fn face_transition(s: &App) -> Transition {
-    opencode_feature_timeline_extras::question::face_transition(s)
+    openplan_feature_timeline_extras::question::face_transition(s)
 }
 
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]

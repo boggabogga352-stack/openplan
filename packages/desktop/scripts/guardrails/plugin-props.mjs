@@ -1,5 +1,5 @@
 // Every prop a built-in plugin passes to a `ui.<node>(...)` call must be one the contract gives that
-// node (crates/opencode-plugin-spec/contract.json: the node's props type, with what it extends). A
+// node (crates/openplan-plugin-spec/contract.json: the node's props type, with what it extends). A
 // prop the host doesn't know is ignored at run time, so a typo or a wished-for prop (`autofocus` on
 // a button before the contract gave it, #664) silently does nothing.
 // Checks the props object literals of `ui.<node>(` calls in tracked `plugins/**/*.js`: the first
@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(fileURLToPath(new URL("../..", import.meta.url)));
-const contract = JSON.parse(readFileSync(join(root, "crates/opencode-plugin-spec/contract.json"), "utf8"));
+const contract = JSON.parse(readFileSync(join(root, "crates/openplan-plugin-spec/contract.json"), "utf8"));
 const types = new Map(contract.types.map((t) => [t.name, t]));
 const fieldsOf = (name, seen = new Set()) => {
   const t = types.get(name);

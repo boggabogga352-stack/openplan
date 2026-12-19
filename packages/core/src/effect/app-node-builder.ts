@@ -1,7 +1,7 @@
 import { buildLocationServiceMap, selector } from "../location-services.js"
 import { LocationServiceMap } from "../location-service-map.js"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
+import { LayerNode } from "@openplan/util/effect/layer-node"
+import { makeGlobalNode } from "@openplan/util/effect/app-node"
 import { Effect, Layer } from "effect"
 import { Instance } from "../instance/service.js"
 

@@ -1,11 +1,11 @@
 // The Pairing plugin's app half (Desktop's `main.ts`): once per process. Remote access is a
-// setting of the background service, so it changes through `opencode service` as `opencode
+// setting of the background service, so it changes through `openplan service` as `openplan
 // pair --remote` changes it, one command at a time (`service.js`). Keep screen active holds the
 // display awake (`Power.KeepAwake`) while the app runs, from launch when the remembered setting
 // is on. Windows reach it through the `pairing` contract: a request returns a call id, and its
 // outcome lands in `results` under it.
 
-const plugin = require("@opencode/plugin");
+const plugin = require("@openplan/plugin");
 const service = require("./service");
 
 const RESULTS_KEPT = 64;
@@ -84,9 +84,9 @@ module.exports = plugin.defineApp((ctx) => {
             const args = effect.args;
             task.spawn(async () => {
                 const all = ["service", ...args];
-                // The desktop host resolves bare "opencode" to the bundled/staged CLI and its service
+                // The desktop host resolves bare "openplan" to the bundled/staged CLI and its service
                 // environment, matching Desktop's `ctx.cli` (`packages/gui-plugins/src/pairing/main.ts:76-81`).
-                const out = await Process.RunAsync({ program: "opencode", args: all, timeout: effect.timeout });
+                const out = await Process.RunAsync({ program: "openplan", args: all, timeout: effect.timeout });
                 if (out.ok) {
                     dispatch({ type: "succeeded", attempt, stdout: (out.stdout || "").trim() });
                     return;

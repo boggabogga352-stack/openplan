@@ -1,15 +1,15 @@
-//! `opencode-desktop --uninstall`: the installed app removes itself, as Apps & features asks
+//! `openplan-desktop --uninstall`: the installed app removes itself, as Apps & features asks
 //! (`win_install` describes the install, `apps/installer` lays it out). The app is its own
 //! uninstaller, as it is its own update helper, so an update never leaves a stale one behind.
 //!
 //! ```text
-//! opencode-desktop.exe --uninstall [--quiet] [--delete-data] [--plan] [--log <file>]
-//! %TEMP%\opencode-rune-uninstall-<pid>.exe --uninstall-cleanup --wait <pid> --root <install>
+//! openplan-desktop.exe --uninstall [--quiet] [--delete-data] [--plan] [--log <file>]
+//! %TEMP%\openplan-rune-uninstall-<pid>.exe --uninstall-cleanup --wait <pid> --root <install>
 //!     [--caches] [--delete-data] [--log <file>]
 //! ```
 //!
 //! Without `--quiet` it asks first, with "Also delete my settings, tabs, drafts and caches" unticked:
-//! like OpenCode Desktop's uninstaller it keeps them unless asked. It closes the copies running
+//! like OpenPlan Desktop's uninstaller it keeps them unless asked. It closes the copies running
 //! from the install, removes the shortcuts, the uninstall entry, the URL schemes and the
 //! notification identity, then copies itself to the temp folder and starts the copy, which
 //! waits for this process to exit and deletes the install folder, the updater's folders beside
@@ -17,7 +17,7 @@
 //! then itself. Only the folder the uninstall entry names is ever deleted, never the browser
 //! engine every app with a browser pane shares, and while another build that keeps its settings
 //! in the same folders is installed (another release channel; a pull request's build keeps its
-//! own, `rune-opencode.pr-<N>`) they stay. `--plan` prints what would go and does nothing.
+//! own, `rune-openplan.pr-<N>`) they stay. `--plan` prints what would go and does nothing.
 //!
 //! What it deletes is checked first: the install folder must hold the app and be none of the
 //! user's own folders; the updater's folders beside it are allow-listed by name; a data folder
@@ -155,7 +155,7 @@ fn uninstall(a: &Args) -> i32 {
     }
     a.log(&format!("unregistered in {} µs", started.elapsed().as_micros()));
     // The caches and logs are every copy's, an unpacked one's too, which no uninstall entry
-    // names: they go only with the user's data, as OpenCode Desktop's uninstaller keeps its app
+    // names: they go only with the user's data, as OpenPlan Desktop's uninstaller keeps its app
     // data unless asked (`deleteAppDataOnUninstall: false`).
     match start_cleanup(&root, delete_data, delete_data, a.log.as_deref()) {
         Ok(pid) => a.log(&format!("cleanup (pid {pid}) removes the files once this process exits")),
@@ -171,7 +171,7 @@ fn uninstall(a: &Args) -> i32 {
 /// running program can't do to its own folder.
 fn start_cleanup(root: &Path, caches: bool, delete_data: bool, log: Option<&Path>) -> std::io::Result<u32> {
     let temp = std::env::temp_dir();
-    let copy = temp.join(format!("opencode-rune-uninstall-{}.exe", std::process::id()));
+    let copy = temp.join(format!("openplan-rune-uninstall-{}.exe", std::process::id()));
     std::fs::copy(std::env::current_exe()?, &copy)?;
     // A packaged build's exe loads the app from the library that carries its own name
     // (`apps/desktop-thin`): the copy gets one too. A hard link where it can be one: the library
@@ -258,7 +258,7 @@ fn plan(root: &Path, caches: bool, delete_data: bool) -> Plan {
 /// The data folders the flags ask for, each checked: inside the folder Windows names for it
 /// (`SHGetKnownFolderPath`, so no environment variable steers a delete; a `RUNE_DIRS_ROOT` run's
 /// own root instead), with no junction or link on the way down to it. A folder inside another
-/// that goes too goes with it (`%LOCALAPPDATA%\rune-opencode` holds `Cache` and `Logs`).
+/// that goes too goes with it (`%LOCALAPPDATA%\rune-openplan` holds `Cache` and `Logs`).
 fn data_targets(caches: bool, delete_data: bool, exe: &Path) -> Result<Vec<PathBuf>, String> {
     let app = crate::dirs::app().ok_or("the app's folders aren't known")?;
     let rooted = app.is_rooted();
@@ -315,14 +315,14 @@ fn inside(path: &Path, base: &Path) -> Option<PathBuf> {
     Some(rest.collect())
 }
 
-/// Refuses while a copy of the app holds this build's profile (its lease, `opencode.sqlite-boot`,
-/// `opencode_storage`'s) or this install's browser profile (the engine's `engine.lock`): the
+/// Refuses while a copy of the app holds this build's profile (its lease, `openplan.sqlite-boot`,
+/// `openplan_storage`'s) or this install's browser profile (the engine's `engine.lock`): the
 /// files nobody holds would go and the held ones stay, leaving half a profile under a copy that
 /// still writes it. `close_running` closes only the copies inside the install folder.
 fn data_free(exe: &Path) -> Result<(), String> {
     let held = |file: PathBuf| std::fs::File::open(&file).is_ok_and(|f| f.try_lock().is_err());
     let name = crate::launch::product().name().to_owned();
-    if crate::dirs::data().is_some_and(|d| held(d.join("opencode.sqlite-boot"))) {
+    if crate::dirs::data().is_some_and(|d| held(d.join("openplan.sqlite-boot"))) {
         return Err(format!("a running copy of {name} uses its settings"));
     }
     if crate::dirs::engine().is_some_and(|e| held(browser_pane::profile::profile_dir_for(e.state(), exe).join("engine.lock"))) {
@@ -332,25 +332,25 @@ fn data_free(exe: &Path) -> Result<(), String> {
 }
 
 /// The data folder an installed build keeps (`dirs::app`), from its id: a pull request's build,
-/// stable and beta their own, dev (and a local build) `rune-opencode`; every build
-/// `rune-opencode` under this run's `RUNE_DIRS_ROOT`.
+/// stable and beta their own, dev (and a local build) `rune-openplan`; every build
+/// `rune-openplan` under this run's `RUNE_DIRS_ROOT`.
 fn folder_of(id: &str) -> String {
     if crate::dirs::rooted() {
-        return "rune-opencode".to_owned();
+        return "rune-openplan".to_owned();
     }
-    if id == win_install::STABLE_ID || id == "anomaly.opencode-rune.stable" {
-        return "rune-opencode.stable".to_owned();
+    if id == win_install::STABLE_ID || id == "anomaly.openplan-rune.stable" {
+        return "rune-openplan.stable".to_owned();
     }
-    if id == "anomaly.opencode-rune.beta" {
-        return "rune-opencode.beta".to_owned();
+    if id == "anomaly.openplan-rune.beta" {
+        return "rune-openplan.beta".to_owned();
     }
     if let Some(n) = id
-        .strip_prefix("ai.opencode.desktop.pr.")
-        .or_else(|| id.strip_prefix("anomaly.opencode-rune.pr."))
+        .strip_prefix("ai.openplan.desktop.pr.")
+        .or_else(|| id.strip_prefix("anomaly.openplan-rune.pr."))
     {
-        return format!("rune-opencode.pr-{n}");
+        return format!("rune-openplan.pr-{n}");
     }
-    "rune-opencode".to_owned()
+    "rune-openplan".to_owned()
 }
 
 /// Refuses `root` unless it can be an install folder: absolute and below a drive's top, not one
@@ -403,9 +403,9 @@ fn delete_self() {
     let Some(system) = system_folder() else { return };
     Command::new(system.join("cmd.exe"))
         .args(["/d", "/v:on", "/c"])
-        .raw_arg("ping -n 3 127.0.0.1 >nul & del /f /q \"!OPENCODE_UNINSTALL_SELF!\" & if defined OPENCODE_UNINSTALL_LIBRARY del /f /q \"!OPENCODE_UNINSTALL_LIBRARY!\"")
-        .env("OPENCODE_UNINSTALL_SELF", &exe)
-        .envs(library().map(|library| ("OPENCODE_UNINSTALL_LIBRARY", library)))
+        .raw_arg("ping -n 3 127.0.0.1 >nul & del /f /q \"!OPENPLAN_UNINSTALL_SELF!\" & if defined OPENPLAN_UNINSTALL_LIBRARY del /f /q \"!OPENPLAN_UNINSTALL_LIBRARY!\"")
+        .env("OPENPLAN_UNINSTALL_SELF", &exe)
+        .envs(library().map(|library| ("OPENPLAN_UNINSTALL_LIBRARY", library)))
         .current_dir(&system)
         .creation_flags(DETACHED_PROCESS | CREATE_NO_WINDOW)
         .spawn()
@@ -487,9 +487,9 @@ mod dialog {
         let title = wide(&format!("Uninstall {}", p.name()));
         let instruction = wide(&format!("Uninstall {}?", p.name()));
         let content = wide(&if own_data {
-            "This removes the app and its Start menu and desktop shortcuts. Your OpenCode sessions stay on the server.".to_owned()
+            "This removes the app and its Start menu and desktop shortcuts. Your OpenPlan sessions stay on the server.".to_owned()
         } else {
-            format!("This removes the app and its Start menu and desktop shortcuts. Its settings stay for the other {} installed, and your OpenCode sessions stay on the server.", p.name())
+            format!("This removes the app and its Start menu and desktop shortcuts. Its settings stay for the other {} installed, and your OpenPlan sessions stay on the server.", p.name())
         });
         let verification = wide("Also delete my settings, tabs, drafts and caches");
         let label = wide("Uninstall");

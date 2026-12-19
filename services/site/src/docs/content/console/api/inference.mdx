@@ -3,13 +3,13 @@ title: "Inference API"
 description: "Call OpenAI, Anthropic, and Gemini-compatible models through Console inference with one authentication header."
 ---
 
-Console inference serves OpenAI, Anthropic, and Gemini-compatible APIs from `https://opencode.ai/inference`. For text
+Console inference serves OpenAI, Anthropic, and Gemini-compatible APIs from `https://openplan.ai/inference`. For text
 models, send a JSON `POST` request to the endpoint that matches the model's API family, or use the
 [AI SDK](/console/api/ai-sdk) provider. Use [Responses WebSocket](/console/api/responses-websocket) for a persistent
 connection, and the [Images](/console/api/images) and [Videos](/console/api/videos) APIs for media.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/chat/completions" \
+curl -X POST "https://openplan.ai/inference/openai/v1/chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -20,8 +20,8 @@ curl -X POST "https://opencode.ai/inference/openai/v1/chat/completions" \
 
 ## Authentication
 
-Replace `<token>` with a [personal API key](/console/api#personal-api-keys) or a [service account key](/console/api#service-accounts) created in the [Console](https://opencode.ai/console). Paid models
-require the header. Free-tier chat models are only available from within OpenCode; other clients receive HTTP `403`,
+Replace `<token>` with a [personal API key](/console/api#personal-api-keys) or a [service account key](/console/api#service-accounts) created in the [Console](https://openplan.ai/console). Paid models
+require the header. Free-tier chat models are only available from within OpenPlan; other clients receive HTTP `403`,
 even with an API key. Use paid models or a [Go](/console/go) subscription from other clients.
 
 ```text
@@ -34,7 +34,7 @@ Authorization: Bearer <token>
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | OpenAI Chat Completions       | `/inference/openai/v1/chat/completions`                                                                                        |
 | OpenAI Responses              | `/inference/openai/v1/responses`                                                                                               |
-| Responses WebSocket           | OpenCode Models `wss://opencode.ai/inference/openai/v1/responses`<br />Go `wss://opencode.ai/inference/go/openai/v1/responses` |
+| Responses WebSocket           | OpenPlan Models `wss://openplan.ai/inference/openai/v1/responses`<br />Go `wss://openplan.ai/inference/go/openai/v1/responses` |
 | Anthropic Messages            | `/inference/anthropic/v1/messages`                                                                                             |
 | Gemini                        | `/inference/google/v1beta/models/<model>:generateContent`                                                                      |
 | System One (decisions)        | `/inference/systemone/v1/systemone`                                                                                            |
@@ -50,7 +50,7 @@ OpenAI's transcription and speech endpoints. See the
 [model endpoints](/console/models#endpoints) table, or fetch the live list:
 
 ```bash
-curl https://opencode.ai/inference/v1/models
+curl https://openplan.ai/inference/v1/models
 ```
 
 The [model list API](/console/api/models) explains every field in the response, and the Console list that includes your
@@ -61,7 +61,7 @@ connected providers.
 Open models such as `kimi-k3`, `glm-5.3`, `minimax-m3`, and the free models use the Chat Completions API.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/chat/completions" \
+curl -X POST "https://openplan.ai/inference/openai/v1/chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -75,7 +75,7 @@ curl -X POST "https://opencode.ai/inference/openai/v1/chat/completions" \
 GPT models use the Responses API.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/responses" \
+curl -X POST "https://openplan.ai/inference/openai/v1/responses" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -91,7 +91,7 @@ To keep one connection open across turns, use [Responses WebSocket](/console/api
 Claude and Qwen models use the Messages API. `max_tokens` is required.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/anthropic/v1/messages" \
+curl -X POST "https://openplan.ai/inference/anthropic/v1/messages" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -107,7 +107,7 @@ Gemini models take the model and method in the path. Replace `:generateContent` 
 stream the response.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-4-argon:generateContent" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-4-argon:generateContent" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -121,7 +121,7 @@ Decision models such as `jev-1.14`, `gemini-decision-1`, and `gpt-6-luna-decisio
 `state` instead of generating text. See [decision models](/console/models#jev) for question types and media inputs.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/systemone/v1/systemone" \
+curl -X POST "https://openplan.ai/inference/systemone/v1/systemone" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -139,7 +139,7 @@ Embedding models such as `text-embedding-3-small` and `qwen3-embedding-8b` use t
 [embedding models](/console/models#embedding-models) for every model and option.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/embeddings" \
+curl -X POST "https://openplan.ai/inference/openai/v1/embeddings" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -154,7 +154,7 @@ Speech-to-text models such as `gpt-transcribe` and `gemini-transcribe-1` use Ope
 [transcription models](/console/models#transcription-models) for every model and its price.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/audio/transcriptions" \
+curl -X POST "https://openplan.ai/inference/openai/v1/audio/transcriptions" \
   -H "Authorization: Bearer <token>" \
   -F model=gpt-transcribe \
   -F file=@meeting.m4a
@@ -181,12 +181,12 @@ model takes a subset of them. `gpt-transcribe` also takes raw PCM, and `gemini-t
 
 ```json
 {
-  "text": "OpenCode Console now serves transcription models.",
+  "text": "OpenPlan Console now serves transcription models.",
   "usage": {
     "type": "duration",
     "seconds": 3.2,
     "cost": 0.00024,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.00024,
       "tokens": {
@@ -203,7 +203,7 @@ model takes a subset of them. `gpt-transcribe` also takes raw PCM, and `gemini-t
 ```
 
 Duration-priced models report `usage` with `type: "duration"` and the `seconds` they billed. Gemini's report
-`type: "tokens"` with `input_tokens`, `output_tokens`, and `total_tokens` instead. The `cost` and `opencode` fields are
+`type: "tokens"` with `input_tokens`, `output_tokens`, and `total_tokens` instead. The `cost` and `openplan` fields are
 the billing fields described under [Cost](#cost).
 
 - `gpt-transcribe` streams transcripts and passes OpenAI's options through, including `prompt`, `languages[]`,
@@ -221,7 +221,7 @@ Set `stream: true` on `gpt-transcribe` to receive OpenAI's `transcript.text.*` S
 `text` and `usage` with billing.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/audio/transcriptions" \
+curl -X POST "https://openplan.ai/inference/openai/v1/audio/transcriptions" \
   -H "Authorization: Bearer <token>" \
   -F model=gpt-transcribe \
   -F stream=true \
@@ -229,11 +229,11 @@ curl -X POST "https://opencode.ai/inference/openai/v1/audio/transcriptions" \
 ```
 
 ```text
-data: {"type":"transcript.text.delta","delta":"OpenCode Console "}
+data: {"type":"transcript.text.delta","delta":"OpenPlan Console "}
 
 data: {"type":"transcript.text.delta","delta":"now serves transcription models."}
 
-data: {"type":"transcript.text.done","text":"OpenCode Console now serves transcription models.","usage":{"type":"duration","seconds":3.2,"cost":0.00024,"opencode":{"billing_source":"balance","list_cost":0.00024,"tokens":{"input":0,"output":0,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"type":"transcript.text.done","text":"OpenPlan Console now serves transcription models.","usage":{"type":"duration","seconds":3.2,"cost":0.00024,"openplan":{"billing_source":"balance","list_cost":0.00024,"tokens":{"input":0,"output":0,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 ### Text to speech
@@ -242,7 +242,7 @@ Speech models such as `grok-voice-tts-1.0` and `gemini-3.8-flash-tts` use OpenAI
 [speech models](/console/models#speech-models) for every model and its price.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/audio/speech" \
+curl -X POST "https://openplan.ai/inference/openai/v1/audio/speech" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -289,7 +289,7 @@ request's billing. Character-billed models report `characters`; Gemini's report 
 `total_tokens`.
 
 ```bash
-curl -N -X POST "https://opencode.ai/inference/openai/v1/audio/speech" \
+curl -N -X POST "https://openplan.ai/inference/openai/v1/audio/speech" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -303,7 +303,7 @@ curl -N -X POST "https://opencode.ai/inference/openai/v1/audio/speech" \
 ```text
 data: {"type":"speech.audio.delta","audio":"SUQzBAAAA..."}
 
-data: {"type":"speech.audio.done","usage":{"characters":18,"cost":0.00027,"opencode":{"billing_source":"balance","list_cost":0.00027,"tokens":{"input":0,"output":0,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"type":"speech.audio.done","usage":{"characters":18,"cost":0.00027,"openplan":{"billing_source":"balance","list_cost":0.00027,"tokens":{"input":0,"output":0,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 Audio errors use OpenAI's envelope.
@@ -335,7 +335,7 @@ usage chunk for Chat Completions with `stream_options.include_usage`, `response.
   "prompt_tokens": 1200,
   "completion_tokens": 300,
   "cost": 0.00412,
-  "opencode": {
+  "openplan": {
     "billing_source": "balance",
     "list_cost": 0.00412,
     "tokens": { "input": 1200, "output": 300, "reasoning": 120, "cache_read": 8000, "cache_write_5m": 0, "cache_write_1h": 0 }
@@ -346,11 +346,11 @@ usage chunk for Chat Completions with `stream_options.include_usage`, `response.
 | Field                     | Meaning                                                                                                                      |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `cost`                    | US dollars charged to your balance. `0` for free models and for [Go](/console/go) usage within its limits. With your own provider key, an estimate of what your provider charges, unless it reports its own; absent when the model has no price. |
-| `opencode.billing_source` | `free`, `balance`, `go`, `go-plus`, or `byok` (your own provider key).                                                       |
-| `opencode.list_cost`      | US dollars at the model's price, including peak hours and long-context pricing.                                              |
-| `opencode.estimated`      | `true` when `cost` is an estimate at the model's price rather than an amount OpenCode charged. Only set with your own provider key. |
-| `opencode.allowance`      | Go only: how much the request counted toward your [usage limits](/console/go#usage-limits), in dollars of the plan's monthly limit. |
-| `opencode.tokens`         | The tokens you were billed for. `input` excludes cache reads and writes; `output` includes `reasoning`.                      |
+| `openplan.billing_source` | `free`, `balance`, `go`, `go-plus`, or `byok` (your own provider key).                                                       |
+| `openplan.list_cost`      | US dollars at the model's price, including peak hours and long-context pricing.                                              |
+| `openplan.estimated`      | `true` when `cost` is an estimate at the model's price rather than an amount OpenPlan charged. Only set with your own provider key. |
+| `openplan.allowance`      | Go only: how much the request counted toward your [usage limits](/console/go#usage-limits), in dollars of the plan's monthly limit. |
+| `openplan.tokens`         | The tokens you were billed for. `input` excludes cache reads and writes; `output` includes `reasoning`.                      |
 
 [Images API](/console/api/images) reports the same fields on the response, and on each completed image of a
 stream with the cost so far. Speech-to-text responses report them in `usage`, with `type: "duration"` and `seconds`, or

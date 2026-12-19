@@ -23,7 +23,7 @@ pub use saved::{catalog as saved_catalog, gutters as saved_gutters, list as save
 #[cfg(windows)]
 pub use boot::warm_gpu_if_asked;
 
-/// Base address of the PE image this code is linked into (the exe, or `opencode-desktop.dll` in
+/// Base address of the PE image this code is linked into (the exe, or `openplan-desktop.dll` in
 /// packaged thin-launcher builds).
 #[cfg(target_os = "windows")]
 #[allow(unsafe_code)]
@@ -41,7 +41,7 @@ pub use boot::{apply_app_icon, head_start, instance_id, print_version_if_asked, 
 use std::sync::mpsc::{Receiver, TryRecvError};
 use std::time::Duration;
 
-use opencode_kit::client::Server;
+use openplan_kit::client::Server;
 use rune::Tx;
 use rune::machine::Effects;
 use rune::time::Instant;
@@ -59,7 +59,7 @@ pub struct Again {
 }
 
 /// One server's launch: from the first reads to connected, or no answer and tries again. As
-/// OpenCode Desktop's server health settles `checking → settled` per server
+/// OpenPlan Desktop's server health settles `checking → settled` per server
 /// (`packages/app/src/runtime/server/health-machine.ts`), and its startup waits for the server
 /// before it mounts (`packages/desktop/src/renderer/startup/machine.ts`: `booting → hydrating`).
 #[derive(Debug, Default)]
@@ -315,7 +315,7 @@ pub(crate) fn network_available(s: &mut App, tx: &mut Tx) {
     #[cfg(not(target_arch = "wasm32"))]
     s.workspace_panes.browser.host.network_changed();
     for key in s.checkout.keys() {
-        crate::reconnect::step_link(s, key.as_str(), opencode_kit::servers::link::Event::NetworkChanged, tx);
+        crate::reconnect::step_link(s, key.as_str(), openplan_kit::servers::link::Event::NetworkChanged, tx);
         let _ = crate::servers::runtime::with_server(s, &key, |s| {
             step(s, LaunchEvent::NetworkUp, tx);
             s.pump_outbox();
@@ -347,7 +347,7 @@ pub fn setup(s: &mut App) {
 }
 
 fn probe_grace(s: &App, server: &str) -> Duration {
-    if server == opencode_kit::servers::ServerKey::SIDECAR || server == opencode_kit::client::DEFAULT_SERVER || s.launch.grace.is_some() {
+    if server == openplan_kit::servers::ServerKey::SIDECAR || server == openplan_kit::client::DEFAULT_SERVER || s.launch.grace.is_some() {
         s.launch.grace.unwrap_or(GRACE)
     } else {
         Duration::ZERO
@@ -468,14 +468,14 @@ pub fn ready(s: &mut App, tx: &mut Tx) -> bool {
 /// Clears any in-flight launch probe or saved list for the local sidecar when disabled at runtime.
 pub(crate) fn clear_sidecar(s: &mut App) {
     #[cfg(not(target_arch = "wasm32"))]
-    if s.launch.early.as_ref().is_some_and(|e| e.server == opencode_kit::servers::ServerKey::SIDECAR) {
+    if s.launch.early.as_ref().is_some_and(|e| e.server == openplan_kit::servers::ServerKey::SIDECAR) {
         s.launch.early = None;
     }
     s.launch.saved_list = None;
-    s.launch.set_phase(opencode_kit::servers::ServerKey::SIDECAR, Phase::Unlisted);
+    s.launch.set_phase(openplan_kit::servers::ServerKey::SIDECAR, Phase::Unlisted);
 }
 
-/// Re-probes the local OpenCode server (including any fresh `service.json` written since launch).
+/// Re-probes the local OpenPlan server (including any fresh `service.json` written since launch).
 pub fn retry(s: &mut App, tx: &mut Tx) { step(s, LaunchEvent::Retry { quiet: false }, tx); }
 
 pub(crate) fn start(s: &mut App, tx: &mut Tx) {
@@ -506,7 +506,7 @@ fn step(s: &mut App, event: LaunchEvent, tx: &mut Tx) -> bool {
             LaunchEffect::Connect => boot::connect(s, tx),
             LaunchEffect::Unreachable => {
                 let now = *s.clock;
-                changed |= crate::reconnect::step_link(s, &server, opencode_kit::servers::link::Event::Unreachable { now }, tx);
+                changed |= crate::reconnect::step_link(s, &server, openplan_kit::servers::link::Event::Unreachable { now }, tx);
             }
             LaunchEffect::Fixture => {}
             LaunchEffect::StartPlugins => { if crate::plugin_host::first_frame(s) { tx.instant(); } }
@@ -538,7 +538,7 @@ fn first_reads_slow(s: &mut App, tx: &mut Tx) -> bool {
     let left = (*at + FIRST_PATIENCE).saturating_duration_since(Instant::now());
     if !left.is_zero() { tx.wake_after(left); return false; }
     let Some(server) = window_server(s) else { return false };
-    use opencode_kit::servers::link::{Event, Link};
+    use openplan_kit::servers::link::{Event, Link};
     if !matches!(crate::reconnect::link_of(s, &server), Link::Online | Link::Connecting) { return false; }
     let now = *s.clock;
     rune::marks::mark("link.slow");
@@ -575,7 +575,7 @@ fn engine_fetch(s: &mut App) {
 /// Non-swapping tri-state readiness probe for parked servers (`launch::poll`).
 pub(crate) fn parked_readiness(
     s: &App,
-    key: &opencode_kit::servers::ServerKey,
+    key: &openplan_kit::servers::ServerKey,
     now: f64,
     now_inst: Instant,
 ) -> crate::tick::ParkedReadiness {
@@ -589,7 +589,7 @@ pub(crate) fn parked_readiness(
             if *health_version != crate::servers::health::version()
                 && matches!(
                     crate::servers::health::get(key),
-                    Some(opencode_servers::health::Health::Probe(opencode_servers::health::ProbeResult::Healthy { .. }))
+                    Some(openplan_servers::health::Health::Probe(openplan_servers::health::ProbeResult::Healthy { .. }))
                 )
             {
                 return ParkedReadiness::ReadyNow;
@@ -666,7 +666,7 @@ fn first_reads(s: &mut App, tx: &mut Tx) -> bool {
         }
         let health_v = crate::servers::health::version();
         if window_phase(s).is_some_and(|p| matches!(p, Phase::Offline { health_version, .. } if *health_version != health_v))
-            && matches!(crate::servers::health::get(crate::servers::runtime::active(s)), Some(opencode_servers::health::Health::Probe(opencode_servers::health::ProbeResult::Healthy { .. })))
+            && matches!(crate::servers::health::get(crate::servers::runtime::active(s)), Some(openplan_servers::health::Health::Probe(openplan_servers::health::ProbeResult::Healthy { .. })))
         {
             step(s, LaunchEvent::Answering, tx);
         }
@@ -715,7 +715,7 @@ fn first_reads(s: &mut App, tx: &mut Tx) -> bool {
         && !crate::servers::local_server_disabled()
         && let (Some(actual), Source::Live { server, .. }) = (ready.server, &mut *s.source)
     {
-        *server = actual.clone().with_scope(opencode_kit::servers::ServerKey::SIDECAR);
+        *server = actual.clone().with_scope(openplan_kit::servers::ServerKey::SIDECAR);
         crate::servers::runtime::moved(s, &actual);
         s.open_outbox();
     }
@@ -758,7 +758,7 @@ pub(crate) fn quit_last() {
     // Run plugin `App.BeforeQuit` / `ctx.Disposing("quit")`, flush detached spawns, and clean temp dirs.
     crate::plugin_host::finish_app_quit();
     // Release waiters on local server startup and stop the local daemon when the user turned
-    // off "Keep running in the background" (`opencode#66499`).
+    // off "Keep running in the background" (`openplan#66499`).
     crate::servers::sidecar::shutdown_on_quit(crate::background_notice::should_stop_service_on_quit());
     // First, so its threads have left their writes by the time the process ends.
     browser_pane::installer::quit();
@@ -776,9 +776,9 @@ pub(crate) fn quit_last() {
     // Landed and closed: the file's lock goes before the update helper takes over (skipping a
     // full WAL truncate checkpoint on update handoff while keeping WAL frames synced and durable).
     crate::storage::close_with(if crate::updater::installs_on_quit() || crate::updater::handoff_quit() {
-        opencode_storage::FlushReason::UpdateRestart
+        openplan_storage::FlushReason::UpdateRestart
     } else {
-        opencode_storage::FlushReason::Quit
+        openplan_storage::FlushReason::Quit
     });
     rune::marks::mark("storage.flushed");
     if !crate::updater::installs_on_quit() {

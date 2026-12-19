@@ -3,11 +3,11 @@
 //! this client used last; with one, every project the servers know whose name or folder holds
 //! it. Choosing a project starts a new session there.
 
-use opencode_i18n::t;
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_search::case_fold::LowerQuery;
-use opencode_ui::keymap::Bind;
+use openplan_i18n::t;
+use openplan_kit::model::Project;
+use openplan_kit::servers::ServerKey;
+use openplan_search::case_fold::LowerQuery;
+use openplan_ui::keymap::Bind;
 use rune::{KeyEvent, Tx};
 
 use crate::entries::{Action, Entry};
@@ -114,7 +114,7 @@ fn title_str(p: &Project) -> &str {
     if !p.name.is_empty() {
         return &p.name;
     }
-    let base = opencode_kit::path::basename(&p.directory);
+    let base = openplan_kit::path::basename(&p.directory);
     if base.is_empty() { &p.directory } else { base }
 }
 

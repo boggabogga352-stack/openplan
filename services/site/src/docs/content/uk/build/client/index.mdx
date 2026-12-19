@@ -1,17 +1,17 @@
 ---
 title: "JavaScript"
-description: "Підключіть свій застосунок до сервера OpenCode за допомогою @opencode/client — TypeScript-клієнта для HTTP API OpenCode."
+description: "Підключіть свій застосунок до сервера OpenPlan за допомогою @openplan/client — TypeScript-клієнта для HTTP API OpenPlan."
 ---
 
-`@opencode/client` — це TypeScript-клієнт для HTTP API OpenCode. Використовуйте
-його, коли ваш застосунок підключається до сервера OpenCode через мережу. Його
+`@openplan/client` — це TypeScript-клієнт для HTTP API OpenPlan. Використовуйте
+його, коли ваш застосунок підключається до сервера OpenPlan через мережу. Його
 нативні типи й методи згенеровано з того самого контракту, що й
 [довідник API](/build/api). Типи RPC плагінів надходять з імпортованих визначень RPC.
 
 ## Встановлення
 
 ```sh
-bun add @opencode/client
+bun add @openplan/client
 ```
 
 ## Створення клієнта
@@ -19,9 +19,9 @@ bun add @opencode/client
 Створіть клієнт з URL-адресою сервера, а потім викликайте методи, згруповані за ресурсами API:
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { OpenPlan } from "@openplan/client"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -37,17 +37,17 @@ await client.session.prompt({
 
 ## Заголовки та запити
 
-Передайте типові заголовки автентифікації або застосунку в `OpenCode.make` через
+Передайте типові заголовки автентифікації або застосунку в `OpenPlan.make` через
 `headers`. Також можна передати власну реалізацію `fetch`. Кожна операція
 приймає параметри запиту останнім аргументом — для `AbortSignal` або
 заголовків окремого запиту. Виняток — підписки на події: вони приймають лише
 скасування, локальне для підписника, і використовують заголовки базового клієнта.
 
 ```ts
-const client = OpenCode.make({
-  baseUrl: "https://opencode.example.com",
+const client = OpenPlan.make({
+  baseUrl: "https://openplan.example.com",
   headers: {
-    authorization: `Bearer ${process.env.OPENCODE_TOKEN}`,
+    authorization: `Bearer ${process.env.OPENPLAN_TOKEN}`,
   },
 })
 
@@ -93,8 +93,8 @@ for await (const event of client.event.subscribe({ types: ["config.updated"] }))
 Імпортуйте спільний контракт плагіна й передайте його в `client.rpc`:
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
 const result = await acme.search(
@@ -152,7 +152,7 @@ API визначення й реєстрації. Будь-який HTTP-клі�
 
 Основні точки входу клієнта сумісні з браузером і не містять керування локальними
 процесами. У застосунку Node імпортуйте нативний Promise API служби з
-`@opencode/client/service`.
+`@openplan/client/service`.
 
 - `Service.discover()` повертає зареєстрований ендпоінт, який пройшов перевірку стану, не запускаючи
   процес.
@@ -161,11 +161,11 @@ API визначення й реєстрації. Будь-який HTTP-клі�
 - `Service.headers(endpoint)` створює заголовки автентифікації для клієнта.
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Service } from "@opencode/client/service"
+import { OpenPlan } from "@openplan/client"
+import { Service } from "@openplan/client/service"
 
 const endpoint = await Service.ensure()
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: endpoint.url,
   headers: Service.headers(endpoint),
 })
@@ -179,9 +179,9 @@ const info = await client.server.info()
 
 ```ts
 const endpoint = await Service.ensure({
-  file: "/var/run/opencode/service.json",
+  file: "/var/run/openplan/service.json",
   version: (version) => version.startsWith("2."),
-  command: ["opencode", "serve", "--service"],
+  command: ["openplan", "serve", "--service"],
   onStart(reason, previousVersion) {
     console.log(reason, previousVersion)
   },
@@ -189,4 +189,4 @@ const endpoint = await Service.ensure({
 ```
 
 Пропустіть ці параметри, щоб використати стандартний шлях реєстрації та команду
-`opencode serve --service`.
+`openplan serve --service`.

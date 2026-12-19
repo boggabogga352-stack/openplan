@@ -1,8 +1,8 @@
 export * as SubagentTool from "./subagent.js"
 
-import { ToolFailure } from "@opencode/ai/effect"
-import type { Context } from "@opencode/plugin/effect/plugin"
-import type { SessionHooks } from "@opencode/plugin/effect/session"
+import { ToolFailure } from "@openplan/ai/effect"
+import type { Context } from "@openplan/plugin/effect/plugin"
+import type { SessionHooks } from "@openplan/plugin/effect/session"
 import { Effect, Predicate, Schema } from "effect"
 import { Agent } from "../../agent.js"
 import { Config } from "../../config.js"
@@ -68,7 +68,7 @@ export const description = (wait: boolean, join = false) =>
   ].join("\n")
 
 export const Plugin = {
-  id: "opencode.tool.subagent",
+  id: "openplan.tool.subagent",
   effect: Effect.fn("SubagentTool.Plugin")(function* (ctx: Context) {
     const sessions = yield* Session.Service
     const jobs = yield* Job.Service

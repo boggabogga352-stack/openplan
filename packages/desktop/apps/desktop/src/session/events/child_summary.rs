@@ -1,7 +1,7 @@
 //! Desktop `App::shown_transcript_stamp` adapter over
-//! `opencode_runtime::transcript_edits::child_summary`.
+//! `openplan_runtime::transcript_edits::child_summary`.
 
-use opencode_runtime::transcript_edits::child_summary::{
+use openplan_runtime::transcript_edits::child_summary::{
     ChildStampCache, ChildSummary, FamilyEntry, LastStampMemo, MAX_CHILD_SUMMARIES,
     STAMP_CACHE_KEPT,
 };

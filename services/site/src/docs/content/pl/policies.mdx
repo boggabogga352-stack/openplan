@@ -1,10 +1,10 @@
 ---
 title: "Zasady"
-description: "Zezwalaj na akcje OpenCode na nazwanych zasobach lub ich zabraniaj; zasady zarządzane i organizacyjne mają pierwszeństwo przed konfiguracją użytkownika i projektu."
+description: "Zezwalaj na akcje OpenPlan na nazwanych zasobach lub ich zabraniaj; zasady zarządzane i organizacyjne mają pierwszeństwo przed konfiguracją użytkownika i projektu."
 ---
 
-Zasady decydują, czy OpenCode może wykonać akcję na nazwanym zasobie. Tworzy się je w sekcji `policies`, a mogą być też
-dostarczane przez podłączony obszar roboczy [OpenCode Console](/console).
+Zasady decydują, czy OpenPlan może wykonać akcję na nazwanym zasobie. Tworzy się je w sekcji `policies`, a mogą być też
+dostarczane przez podłączony obszar roboczy [OpenPlan Console](/console).
 
 Zasady są odrębne od [uprawnień](/permissions). Uprawnienia to reguły narzędzi dla poszczególnych agentów, które mogą
 `allow`, `deny` lub `ask`. Zasady są binarne, nigdy nie pytają i tylko zaostrzają to, na co uprawnienia i dostawcy
@@ -12,11 +12,11 @@ pozwoliliby w innym wypadku.
 
 ## Konfiguracja
 
-Zablokuj jednego dostawcę we wszystkich projektach, dodając instrukcję do `opencode.jsonc`:
+Zablokuj jednego dostawcę we wszystkich projektach, dodając instrukcję do `openplan.jsonc`:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
@@ -79,13 +79,13 @@ Pozostaje dostępny tylko Anthropic.
 ## Dostawcy
 
 `provider.use` kontroluje, czy dostawca jest w ogóle użyteczny. Zasobem jest ID dostawcy: `anthropic`, `openai`,
-`opencode` lub własne ID z [`providers`](/providers).
+`openplan` lub własne ID z [`providers`](/providers).
 
 ```jsonc
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -96,7 +96,7 @@ Pozostaje dostępny tylko Anthropic.
 }
 ```
 
-Wpis `providers` konfiguruje endpoint; instrukcje czynią go jedynym dostawcą, którego OpenCode będzie używać. Zasady
+Wpis `providers` konfiguruje endpoint; instrukcje czynią go jedynym dostawcą, którego OpenPlan będzie używać. Zasady
 działają niezależnie od tego, jak dostawca stał się znany: dane katalogu, zmienne środowiskowe, zapisane konta, wbudowane
 pluginy lub konfiguracja.
 
@@ -146,7 +146,7 @@ reguły samego agenta.
 
 ## Integracje
 
-Integracja to wszystko, co podłączasz w `/connect`: OpenCode Console (`opencode`), dostawca taki jak `anthropic`, usługa
+Integracja to wszystko, co podłączasz w `/connect`: OpenPlan Console (`openplan`), dostawca taki jak `anthropic`, usługa
 wyszukiwania w internecie taka jak `exa` albo źródło konfiguracji well-known, takie jak `https://ai.acme.com`. Logowanie
 do serwera MCP nie podlega zasadom integracji; używaj `mcp.use`, aby kontrolować serwery MCP.
 
@@ -156,8 +156,8 @@ integracji.
 `integration.use` kontroluje wszystko, co dostarcza integracja: jej dostawców i modele, wyszukiwanie w internecie oraz
 serwery MCP i konfigurację dostarczane przez obszar roboczy Console lub źródło well-known. Zasobem jest
 `<integration>#<account>`, gdzie account to ID podłączonej organizacji lub konta, na przykład
-`opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1`. Bez podłączonego konta jest to samo ID integracji: darmowy plan bez logowania
-to `opencode`, zmienna środowiskowa `ANTHROPIC_API_KEY` to `anthropic`, a dostawca z `opencode.json` to jego ID
+`openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1`. Bez podłączonego konta jest to samo ID integracji: darmowy plan bez logowania
+to `openplan`, zmienna środowiskowa `ANTHROPIC_API_KEY` to `anthropic`, a dostawca z `openplan.json` to jego ID
 dostawcy.
 
 Ta zasada MDM wymaga jednego obszaru roboczego Console i niczego więcej. Więcej przykładów znajdziesz
@@ -167,15 +167,15 @@ w [Enterprise](/enterprise):
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
 `/connect` oferuje tylko Console, aby członkowie mogli się zalogować. Darmowy plan, osobiste konta Console, inne
-organizacje, klucze API ze środowiska i dostawcy z `opencode.json` są niedostępni. Dostawcy, serwery MCP i wyszukiwanie
+organizacje, klucze API ze środowiska i dostawcy z `openplan.json` są niedostępni. Dostawcy, serwery MCP i wyszukiwanie
 w internecie obszaru roboczego działają, a ich zmiana w Console nie wymaga nowego profilu MDM.
 
 Tylko zasady zarządzane mogą wstrzymać serwery MCP i konfigurację dostarczane przez integrację; jej własne zasady
@@ -194,7 +194,7 @@ obowiązują tak czy inaczej.
   "policies": [
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
     { "action": "mcp.use", "resource": "github", "effect": "allow" },
-    { "action": "plugin.use", "resource": "opencode-acme-cli", "effect": "deny" },
+    { "action": "plugin.use", "resource": "openplan-acme-cli", "effect": "deny" },
   ],
 }
 ```
@@ -204,7 +204,7 @@ konfiguracji.
 
 ### Aktualizacja z `integration.use`
 
-Przed OpenCode 2.2.3 `integration.use` obejmowało serwery MCP, skille i pluginy przez prefiks `mcp:`, `skill:` lub
+Przed OpenPlan 2.2.3 `integration.use` obejmowało serwery MCP, skille i pluginy przez prefiks `mcp:`, `skill:` lub
 `plugin:`. Instrukcje z prefiksem nadal się wczytują i są konwertowane na `mcp.use`, `skill.use` lub `plugin.use`.
 
 Instrukcja bez jednego z tych prefiksów, w tym samo `*`, dotyczy teraz integracji. Szeroka odmowa, taka jak
@@ -235,14 +235,14 @@ i `plugin.use`, więc wymagaj wersji 2.2.3 lub nowszej wszędzie, gdzie na nich 
 ## Wyszukiwanie w internecie
 
 `websearch.use` kontroluje dostawców wyszukiwania w internecie, których może używać narzędzie `websearch`. Zasobem jest
-ID dostawcy: `opencode` dla OpenCode Web Search z Console, wbudowany dostawca taki jak `exa`, `firecrawl`, `parallel`,
+ID dostawcy: `openplan` dla OpenPlan Web Search z Console, wbudowany dostawca taki jak `exa`, `firecrawl`, `parallel`,
 `tavily` lub `tinyfish`, albo ID dostawcy dodanego przez plugin.
 
 ```jsonc
 {
   "policies": [
     { "action": "websearch.use", "resource": "*", "effect": "deny" },
-    { "action": "websearch.use", "resource": "opencode", "effect": "allow" },
+    { "action": "websearch.use", "resource": "openplan", "effect": "allow" },
   ],
 }
 ```
@@ -258,22 +258,22 @@ plikami użytkownika i projektu.
 
 | Autorytet    | Źródło                                                                                                        |
 | ------------ | ------------------------------------------------------------------------------------------------------------- |
-| 1 (najwyższy) | Preferencje zarządzane macOS (`/Library/Managed Preferences/ai.opencode.managed.plist`)                       |
-| 2            | Systemowy `opencode.json(c)` (`/Library/Application Support/opencode`, `/etc/opencode`, `%ProgramData%\opencode`) |
-| 3            | Podłączony obszar roboczy OpenCode Console                                                                    |
-| 4            | Globalny `~/.config/opencode/opencode.json(c)`                                                                |
-| 5            | Bezpośredni `opencode.json(c)`; zewnętrzne katalogi wygrywają z wewnętrznymi                                  |
-| 6 (najniższy) | `.opencode/opencode.json(c)`; zewnętrzne katalogi wygrywają z wewnętrznymi                                   |
+| 1 (najwyższy) | Preferencje zarządzane macOS (`/Library/Managed Preferences/ai.openplan.managed.plist`)                       |
+| 2            | Systemowy `openplan.json(c)` (`/Library/Application Support/openplan`, `/etc/openplan`, `%ProgramData%\openplan`) |
+| 3            | Podłączony obszar roboczy OpenPlan Console                                                                    |
+| 4            | Globalny `~/.config/openplan/openplan.json(c)`                                                                |
+| 5            | Bezpośredni `openplan.json(c)`; zewnętrzne katalogi wygrywają z wewnętrznymi                                  |
+| 6 (najniższy) | `.openplan/openplan.json(c)`; zewnętrzne katalogi wygrywają z wewnętrznymi                                   |
 
 Repozytorium nie może ponownie włączyć dostawcy, którego zabraniasz globalnie:
 
-```jsonc title="~/.config/opencode/opencode.jsonc"
+```jsonc title="~/.config/openplan/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
 
-```jsonc title="project/opencode.jsonc"
+```jsonc title="project/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "allow" }],
 }
@@ -283,8 +283,8 @@ Repozytorium nie może ponownie włączyć dostawcy, którego zabraniasz globaln
 
 ## Console
 
-Obszar roboczy w [OpenCode Console](/console) kompiluje swoje zasady Providers i Tools do zwykłych instrukcji `policies`
-w konfiguracji obszaru roboczego. OpenCode scala tę konfigurację jak plik konfiguracji plasujący się tuż poniżej
+Obszar roboczy w [OpenPlan Console](/console) kompiluje swoje zasady Providers i Tools do zwykłych instrukcji `policies`
+w konfiguracji obszaru roboczego. OpenPlan scala tę konfigurację jak plik konfiguracji plasujący się tuż poniżej
 preferencji zarządzanych i pliku systemowego, więc organizacyjne `deny` nie może zostać zniesione przez `allow`
 repozytorium ani użytkownika, a organizacyjne `allow` znosi `deny` o niższym autorytecie. Preferencje zarządzane i plik
 systemowy nadal zastępują obszar roboczy.

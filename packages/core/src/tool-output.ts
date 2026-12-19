@@ -4,10 +4,10 @@ import path from "path"
 import { isUtf8 } from "node:buffer"
 import type { Tool } from "./tool.js"
 import { Context, Duration, Effect, Layer, Queue } from "effect"
-import { makeGlobalNode, makeLocationNode } from "@opencode/util/effect/app-node"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Global } from "@opencode/util/global"
-import { Identifier } from "@opencode/schema/identifier"
+import { makeGlobalNode, makeLocationNode } from "@openplan/util/effect/app-node"
+import { FSUtil } from "@openplan/util/fs-util"
+import { Global } from "@openplan/util/global"
+import { Identifier } from "@openplan/schema/identifier"
 import { FileRetention } from "./file-retention.js"
 import { State } from "./state.js"
 
@@ -36,9 +36,9 @@ export interface Interface extends State.Transformable<Editor> {
   readonly cleanup: () => Effect.Effect<void>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/ToolOutput") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/ToolOutput") {}
 
-class Cleanup extends Context.Service<Cleanup, { readonly wake: () => void }>()("@opencode/ToolOutputCleanup") {}
+class Cleanup extends Context.Service<Cleanup, { readonly wake: () => void }>()("@openplan/ToolOutputCleanup") {}
 
 const listToolOutputs = (fs: FSUtil.Interface, directory: string) =>
   fs.readDirectory(directory).pipe(

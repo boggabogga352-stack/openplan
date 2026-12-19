@@ -5,12 +5,12 @@
 
 use std::borrow::Cow;
 
-use opencode_i18n::{key, t};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::PopupHost;
-use opencode_ui::style::UI;
+use openplan_i18n::{key, t};
+use openplan_ui::focus::FocusExt;
+use openplan_ui::keymap::Bind;
+use openplan_ui::palette::Pal;
+use openplan_ui::popup::PopupHost;
+use openplan_ui::style::UI;
 use rune::{Color, El, Tx, col, row, text};
 
 use super::{header_with, page_with};
@@ -24,7 +24,7 @@ fn is_macos(_: &Settings, _: &dyn SettingsHost) -> bool {
 }
 
 fn current_locale(_: &dyn SettingsHost) -> &str {
-    opencode_i18n::locale().id()
+    openplan_i18n::locale().id()
 }
 
 /// New sessions start in: Default directory names the folder the server reports (`GET /api/location`).
@@ -49,7 +49,7 @@ fn follow_up_description(_: &Settings, _: &dyn SettingsHost) -> Cow<'static, str
     if strokes.is_empty() {
         return Cow::Borrowed(t!("rune.settings.followUp.unbound"));
     }
-    let alternate = opencode_ui::keymap::sequence::sentence(&strokes);
+    let alternate = openplan_ui::keymap::sequence::sentence(&strokes);
     Cow::Owned(t!("settings.general.row.followUpBehavior.description", keybind = alternate))
 }
 
@@ -66,8 +66,8 @@ fn toggle_terminal_mark(s: &mut dyn SettingsHost, id: &'static str) {
 const fn gen_switch(
     target: &'static str,
     control: &'static str,
-    title: opencode_i18n::Key,
-    description: opencode_i18n::Key,
+    title: openplan_i18n::Key,
+    description: openplan_i18n::Key,
     get: fn(&Settings) -> bool,
     write: fn(&mut Settings, bool),
 ) -> PreferenceRow {
@@ -77,8 +77,8 @@ const fn gen_switch(
 const fn gen_switch_host(
     target: &'static str,
     control: &'static str,
-    title: opencode_i18n::Key,
-    description: opencode_i18n::Key,
+    title: openplan_i18n::Key,
+    description: openplan_i18n::Key,
     get: fn(&Settings) -> bool,
     write: fn(&mut dyn SettingsHost, bool),
 ) -> PreferenceRow {
@@ -88,7 +88,7 @@ const fn gen_switch_host(
 const fn gen_choice<C: crate::Choice>(
     target: &'static str,
     control: &'static str,
-    title: opencode_i18n::Key,
+    title: openplan_i18n::Key,
     description: RowDescription,
     get: fn(&Settings) -> &'static str,
     write: fn(&mut Settings, &str),
@@ -99,7 +99,7 @@ const fn gen_choice<C: crate::Choice>(
 const fn gen_select(
     target: &'static str,
     control: &'static str,
-    title: opencode_i18n::Key,
+    title: openplan_i18n::Key,
     description: RowDescription,
     options: fn(&dyn SettingsHost) -> Vec<(String, String)>,
     current: ChoiceCurrent,
@@ -115,7 +115,7 @@ pub(crate) const MAIN_PREFERENCES: &[PreferenceRow] = &[
         "settings-language-select",
         key!("settings.general.row.language.title"),
         RowDescription::Static(key!("settings.general.row.language.description")),
-        |_| opencode_i18n::locales().iter().map(|l| (l.id().to_owned(), l.label().to_owned())).collect(),
+        |_| openplan_i18n::locales().iter().map(|l| (l.id().to_owned(), l.label().to_owned())).collect(),
         ChoiceCurrent::Borrowed(current_locale),
         ChoiceWrite::Host(|s, id, _| s.set_language(id)),
     )
@@ -134,7 +134,7 @@ pub(crate) const MAIN_PREFERENCES: &[PreferenceRow] = &[
     gen_choice::<FollowUp>("settings-follow-up-behavior", "settings-follow-up-behavior-select", key!("settings.general.row.followUpBehavior.title"), RowDescription::Dynamic(follow_up_description), |s| s.follow_up.name(), |x, id| x.follow_up = FollowUp::parse(Some(id)))
         .keywords("queue steer follow up")
         .omit_search_description(),
-    // Moved below Follow-up behavior (`packages/app/src/settings/general/general.tsx:327-337`, `opencode#67951`).
+    // Moved below Follow-up behavior (`packages/app/src/settings/general/general.tsx:327-337`, `openplan#67951`).
     gen_switch("settings-shared-side-panel", "shared-side-panel-switch", key!("settings.general.row.sharedSidePanel.title"), key!("settings.general.row.sharedSidePanel.description"), |s| s.shared_side_panel, |x, on| x.shared_side_panel = on)
         .keywords("right side panel review sidebar persist keep open sessions switch"),
     PreferenceRow::switch_host_tx(
@@ -149,7 +149,7 @@ pub(crate) const MAIN_PREFERENCES: &[PreferenceRow] = &[
     gen_switch("settings-spellcheck", "spellcheck-switch", key!("settings.general.row.spellcheck.title"), key!("settings.general.row.spellcheck.description"), |s| s.spellcheck, |x, on| x.spellcheck = on)
         .keywords("spelling spell check dictionary")
         .omit_search_description(),
-    // Official Settings > General (`settings/general/general.tsx:354-361`, opencode#66499).
+    // Official Settings > General (`settings/general/general.tsx:354-361`, openplan#66499).
     #[cfg(not(target_arch = "wasm32"))]
     gen_switch_host("settings-keep-service-running", "keep-service-running-switch", key!("settings.general.row.keepServiceRunning.title"), key!("settings.general.row.keepServiceRunning.description"), |s| s.keep_service_running, |s, on| s.set_keep_service_running(on))
         .keywords("background service server quit exit close stop")
@@ -249,15 +249,15 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
     let shared_inputs = (
         super::pal_key(p),
         (crate::rows_wrap(), crate::compact()),
-        opencode_i18n::locale().id(),
-        opencode_ui::scroller::device_scale().to_bits(),
-        (opencode_ui::style::touch_controls(), opencode_ui::style::hover_none(), opencode_ui::style::settled_software()),
+        openplan_i18n::locale().id(),
+        openplan_ui::scroller::device_scale().to_bits(),
+        (openplan_ui::style::touch_controls(), openplan_ui::style::hover_none(), openplan_ui::style::settled_software()),
     );
     let general_inputs = (
         shared_inputs,
         s.narrow(),
         s.server_directory(),
-        opencode_ui::keymap::overrides::version(),
+        openplan_ui::keymap::overrides::version(),
     );
     // Isolate native Preferences and Timeline sections from contributed plugin sections so
     // background plugin updates (e.g. `plugin:updater`) rebuild only their own small card.
@@ -299,7 +299,7 @@ fn help_feedback_link_face(p: &Pal) -> El {
 /// link rests underlined in `text-muted` and shifts to `text-base` on hover/focus.
 #[inline(never)]
 fn help_feedback_link<H: SettingsHost + 'static>(p: &Pal) -> El {
-    const URL: &str = "https://opencode.ai/desktop-feedback";
+    const URL: &str = "https://openplan.ai/desktop-feedback";
     help_feedback_link_face(p).on_press(|s: &mut H, tx: &mut Tx| crate::open_external(s, URL, tx))
 }
 

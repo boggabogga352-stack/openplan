@@ -1,11 +1,11 @@
-//! Desktop host adapter for `opencode-feature-composer-input::dropzone`
+//! Desktop host adapter for `openplan-feature-composer-input::dropzone`
 //! (`features/composer-input`).
 
-pub use opencode_feature_composer_input::dropzone::*;
+pub use openplan_feature_composer_input::dropzone::*;
 
 use std::path::{Path, PathBuf};
 
-use opencode_pickers::PickerHost as _;
+use openplan_pickers::PickerHost as _;
 use rune::{El, Tx};
 use session_view::composer::ComposerHost as _;
 use session_view::palette::Pal;
@@ -89,7 +89,7 @@ fn drop_handles(s: &mut App, handles: &[rune::FileHandle], tx: &mut Tx, covered:
     if covered || !accepts_drop(s) {
         return;
     }
-    opencode_feature_composer_input::dropzone::drop(s, &[], tx);
+    openplan_feature_composer_input::dropzone::drop(s, &[], tx);
     if !handles.is_empty() {
         tx.follow_edge();
         crate::attachments::attach_handles(s, handles.to_vec());
@@ -124,7 +124,7 @@ pub(crate) fn composer(el: El) -> El {
 pub fn hover(s: &mut App, over: bool, tx: &mut Tx) {
     #[cfg(not(target_arch = "wasm32"))]
     let over = over && !tx.drag_paths().is_some_and(|paths| crate::diag_viewer::is_single_external_runecap_for(s, paths));
-    opencode_feature_composer_input::dropzone::hover(s, over, tx);
+    openplan_feature_composer_input::dropzone::hover(s, over, tx);
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -137,7 +137,7 @@ pub(crate) fn page(el: El) -> El {
 #[cfg(not(target_arch = "wasm32"))]
 fn mention(s: &mut App, paths: &[PathBuf], tx: &mut Tx) {
     if let Some(rel) = s.kernel.slots.get(&crate::open_in::OPEN_IN).take_dragged_rel(&paths[0]) {
-        opencode_feature_composer_input::dropzone::drop(s, &[], tx);
+        openplan_feature_composer_input::dropzone::drop(s, &[], tx);
         let shown = crate::mentions::shown_path(&rel);
         let caret = s.composer.focus.min(s.composer.text.len());
         s.composer.replace_with_pill(caret..caret, format!("file:{shown}"), &format!("@{shown}"));
@@ -155,15 +155,15 @@ pub fn drop(s: &mut App, paths: &[PathBuf], tx: &mut Tx) {
     if crate::diag_viewer::try_open_dropped_paths(s, paths, tx) {
         return;
     }
-    opencode_feature_composer_input::dropzone::drop(s, paths, tx);
+    openplan_feature_composer_input::dropzone::drop(s, paths, tx);
 }
 
 pub fn poll(s: &mut App, tx: &mut Tx) -> bool {
-    opencode_feature_composer_input::dropzone::poll(s, tx)
+    openplan_feature_composer_input::dropzone::poll(s, tx)
 }
 
 pub fn overlay(s: &App, p: &Pal, size: (f32, f32)) -> El {
-    opencode_feature_composer_input::dropzone::overlay(s, p, size)
+    openplan_feature_composer_input::dropzone::overlay(s, p, size)
 }
 
 impl App {
@@ -175,7 +175,7 @@ impl App {
             return pickers.attachment_input(&model);
         }
         let health = crate::servers::health::get(crate::servers::runtime::active(self));
-        let version = opencode_servers::health::version(health.as_ref()).unwrap_or_default();
+        let version = openplan_servers::health::version(health.as_ref()).unwrap_or_default();
         pickers.attachment_input_for_server(&model, Some(version))
     }
 }

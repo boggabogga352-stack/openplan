@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::model::{Message, Transcript};
+use openplan_kit::model::{Message, Transcript};
 
 use super::super::super::entries_in;
 use super::super::super::group_hash::{ToolsAuxStamp, TurnStamp, steps_from_locs};

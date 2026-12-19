@@ -1,13 +1,13 @@
 ---
 title: "Cliente Effect"
-description: "Chame a API HTTP do OpenCode a partir do Effect com @opencode/client/effect, que retorna Effects e Streams tipados."
+description: "Chame a API HTTP do OpenPlan a partir do Effect com @openplan/client/effect, que retorna Effects e Streams tipados."
 ---
 
-O `@opencode/client/effect` é o cliente nativo de Effect para a API HTTP do OpenCode. Ele retorna Effects e Streams tipados
-e decodifica as respostas em valores de schema do OpenCode.
+O `@openplan/client/effect` é o cliente nativo de Effect para a API HTTP do OpenPlan. Ele retorna Effects e Streams tipados
+e decodifica as respostas em valores de schema do OpenPlan.
 
 ```sh
-bun add @opencode/client effect@4.0.1
+bun add @openplan/client effect@4.0.1
 ```
 
 ## Criar um cliente
@@ -15,12 +15,12 @@ bun add @opencode/client effect@4.0.1
 Crie um cliente com a URL do servidor e depois chame os métodos agrupados por recurso de API.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/client/effect"
+import { AbsolutePath, Location, OpenPlan } from "@openplan/client/effect"
 import { Effect } from "effect"
 import { FetchHttpClient } from "effect/http"
 
 const program = Effect.gen(function* () {
-  const client = yield* OpenCode.make({ baseUrl: "http://localhost:4096" })
+  const client = yield* OpenPlan.make({ baseUrl: "http://localhost:4096" })
   const session = yield* client.session.create({
     location: Location.Ref.make({ directory: AbsolutePath.make("/workspace") }),
   })
@@ -45,11 +45,11 @@ location, cabeçalho e sinal por chamada.
 import { HttpClient, HttpClientRequest } from "effect/http"
 
 const httpClient = yield* HttpClient.HttpClient
-const client = yield* OpenCode.make({ baseUrl: "https://opencode.example.com" }).pipe(
+const client = yield* OpenPlan.make({ baseUrl: "https://openplan.example.com" }).pipe(
   Effect.provideService(
     HttpClient.HttpClient,
     HttpClient.mapRequest(httpClient, (request) =>
-      HttpClientRequest.setHeaders(request, { authorization: `Bearer ${process.env.OPENCODE_TOKEN}` }),
+      HttpClientRequest.setHeaders(request, { authorization: `Bearer ${process.env.OPENPLAN_TOKEN}` }),
     ),
   ),
 )
@@ -67,7 +67,7 @@ import { Effect, Stream } from "effect"
 
 yield* client.event
   .subscribe()
-  .pipe(Stream.runForEach((event) => Effect.logInfo("OpenCode event", { type: event.type })))
+  .pipe(Stream.runForEach((event) => Effect.logInfo("OpenPlan event", { type: event.type })))
 ```
 
 Os Streams de eventos nativos e de RPC compartilham uma conexão por cliente, aberta sob demanda. A conexão só abre
@@ -82,7 +82,7 @@ Use o mesmo contrato compartilhado dos clientes Promise e dos plugins de servido
 
 {/* prettier-ignore */}
 ```ts
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
 const result = yield* acme.search({ query: "hello" }, { location: { directory: "/workspace" } })
@@ -111,7 +111,7 @@ definições, schemas, registro e semântica de assinatura ao vivo.
 
 ## Serviço local em segundo plano
 
-O entrypoint `@opencode/client/effect/service`, apenas para Node, descobre, inicia, autentica e para o serviço local
+O entrypoint `@openplan/client/effect/service`, apenas para Node, descobre, inicia, autentica e para o serviço local
 em segundo plano como Effects.
 
 ```sh
@@ -122,15 +122,15 @@ Crie um cliente autenticado para o serviço que a operação garantiu estar em e
 
 ```ts
 import { NodeFileSystem } from "@effect/platform-node"
-import { OpenCode } from "@opencode/client/effect"
-import { Service } from "@opencode/client/effect/service"
+import { OpenPlan } from "@openplan/client/effect"
+import { Service } from "@openplan/client/effect/service"
 import { Effect } from "effect"
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http"
 
 const program = Effect.gen(function* () {
   const endpoint = yield* Service.ensure()
   const httpClient = yield* HttpClient.HttpClient
-  const client = yield* OpenCode.make({ baseUrl: endpoint.url }).pipe(
+  const client = yield* OpenPlan.make({ baseUrl: endpoint.url }).pipe(
     Effect.provideService(
       HttpClient.HttpClient,
       HttpClient.mapRequest(httpClient, (request) =>

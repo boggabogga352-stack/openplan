@@ -5,8 +5,8 @@
 //! tabs on, the snoozed tabs lead it. Each row leads with its
 //! project's avatar, and the field narrows both lists by title.
 
-use opencode_kit::model::SessionInfo;
-use opencode_search::case_fold::{contains_fold, lower_query};
+use openplan_kit::model::SessionInfo;
+use openplan_search::case_fold::{contains_fold, lower_query};
 use rune::{PopupAnchor, Tx};
 use rustc_hash::FxHashSet;
 
@@ -61,7 +61,7 @@ fn open_inner(s: &mut App, at: PopupAnchor, tx: &mut Tx) {
     tx.instant();
     popup::open_searchable(
         s,
-        opencode_i18n::t!("session.tabs.closed.search"),
+        openplan_i18n::t!("session.tabs.closed.search"),
         menu,
         at,
         tx,
@@ -85,7 +85,7 @@ fn menu(s: &App, query: &str) -> Menu {
     let matches = |title: &str| query.is_empty() || contains_fold(&super::tab_title_cow(title), &query);
     let active = crate::servers::runtime::active(s);
     let sidecar_off = crate::servers::local_server_disabled();
-    let server_hidden = |key: &opencode_kit::servers::ServerKey| {
+    let server_hidden = |key: &openplan_kit::servers::ServerKey| {
         (key.is_sidecar() && sidecar_off) || crate::servers::registry::is_hidden(s, key)
     };
     let session_on_active = |e: &crate::tabs::ClosedTab| (e.tab.server == *active).then(|| s.session(&e.tab.id)).flatten();
@@ -140,18 +140,18 @@ fn menu(s: &App, query: &str) -> Menu {
     // Experimental › Snooze tabs: the snoozed tabs lead, so one is reachable with no tab left.
     let snoozed: Vec<Item> = crate::tabs::snooze::rows(s, matches);
     let none = closed.is_empty() && recent.is_empty() && snoozed.is_empty();
-    let mut menu = Menu::new(opencode_i18n::t!("home.recentlyClosed")).width(WIDTH).rows_before_scroll(13.5);
+    let mut menu = Menu::new(openplan_i18n::t!("home.recentlyClosed")).width(WIDTH).rows_before_scroll(13.5);
     if !snoozed.is_empty() {
-        menu = menu.group(opencode_i18n::t!("rune.tabs.snooze.snoozed")).items(snoozed);
+        menu = menu.group(openplan_i18n::t!("rune.tabs.snooze.snoozed")).items(snoozed);
     }
     if !closed.is_empty() {
-        menu = menu.group(opencode_i18n::t!("home.recentlyClosed")).items(closed);
+        menu = menu.group(openplan_i18n::t!("home.recentlyClosed")).items(closed);
     }
     if !recent.is_empty() {
-        menu = menu.group(opencode_i18n::t!("palette.group.recentSessions")).items(recent);
+        menu = menu.group(openplan_i18n::t!("palette.group.recentSessions")).items(recent);
     }
     if none {
-        let empty = if query.is_empty() { opencode_i18n::t!("session.tabs.closed.empty") } else { opencode_i18n::t!("session.search.noResults") };
+        let empty = if query.is_empty() { openplan_i18n::t!("session.tabs.closed.empty") } else { openplan_i18n::t!("session.search.noResults") };
         menu = menu.item(Item::new("empty", empty).enabled(false));
     }
     menu

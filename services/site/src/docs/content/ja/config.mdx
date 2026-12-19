@@ -1,26 +1,26 @@
 ---
 title: "設定"
-description: "opencode.json または opencode.jsonc で OpenCode を設定します。設定ファイルの場所、優先順位、変数の置換方法を説明します。"
+description: "openplan.json または openplan.jsonc で OpenPlan を設定します。設定ファイルの場所、優先順位、変数の置換方法を説明します。"
 ---
 
-プロジェクトに `opencode.jsonc` を作成して OpenCode を設定します。エディタの検証用にスキーマを追加し、必要なオプションだけを設定します。
+プロジェクトに `openplan.jsonc` を作成して OpenPlan を設定します。エディタの検証用にスキーマを追加し、必要なオプションだけを設定します。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "anthropic/claude-sonnet-5-5",
 }
 ```
 
-OpenCode にこのファイルの更新を依頼することもできます。
+OpenPlan にこのファイルの更新を依頼することもできます。
 
 ## 形式
 
-OpenCode は JSON と JSONC をサポートします。コメントや末尾のカンマを使いたい場合は JSONC を使用します。
+OpenPlan は JSON と JSONC をサポートします。コメントや末尾のカンマを使いたい場合は JSONC を使用します。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   // Use this model by default.
   "model": "anthropic/claude-sonnet-5-5",
 }
@@ -32,25 +32,25 @@ OpenCode は JSON と JSONC をサポートします。コメントや末尾の�
 
 | プラットフォーム | ディレクトリ                            |
 | ---------------- | --------------------------------------- |
-| macOS            | `/Library/Application Support/opencode` |
-| Linux            | `/etc/opencode`                         |
-| Windows          | `%ProgramData%\opencode`                |
+| macOS            | `/Library/Application Support/openplan` |
+| Linux            | `/etc/openplan`                         |
+| Windows          | `%ProgramData%\openplan`                |
 
-システムディレクトリはグローバルディレクトリと同様に機能します。`opencode.json(c)` に加えて、マシン上のすべてのユーザー向けに `agents/`、`commands/`、`skills/`、`plugins/` を読み込みます。
+システムディレクトリはグローバルディレクトリと同様に機能します。`openplan.json(c)` に加えて、マシン上のすべてのユーザー向けに `agents/`、`commands/`、`skills/`、`plugins/` を読み込みます。
 
 ```text
-/etc/opencode/
-├── opencode.json
+/etc/openplan/
+├── openplan.json
 ├── agents/review.md
 ├── commands/release.md
 └── skills/deploy/SKILL.md
 ```
 
-macOS では、MDM ツールが `ai.opencode.managed` ドメインに配信する管理対象の環境設定も読み取ります。ユーザー固有のプロファイルはマシン全体のプロファイルを置き換えます。
+macOS では、MDM ツールが `ai.openplan.managed` ドメインに配信する管理対象の環境設定も読み取ります。ユーザー固有のプロファイルはマシン全体のプロファイルを置き換えます。
 
 ```text
-/Library/Managed Preferences/<user>/ai.opencode.managed.plist
-/Library/Managed Preferences/ai.opencode.managed.plist
+/Library/Managed Preferences/<user>/ai.openplan.managed.plist
+/Library/Managed Preferences/ai.openplan.managed.plist
 ```
 
 管理設定は最も優先されるため、ユーザーやプロジェクトはそこで設定された値を上書きできず、管理対象の環境設定はシステムディレクトリより優先されます。設定だけでは、ユーザーがプロバイダー、MCP サーバー、エージェント、プラグインを追加することを防げません。制限を強制するには、管理設定の[ポリシー](/policies#precedence)を使用します。
@@ -58,50 +58,50 @@ macOS では、MDM ツールが `ai.opencode.managed` ドメインに配信す�
 すべてのプロジェクトに適用するユーザー設定は、グローバル設定に置きます。
 
 ```text
-~/.config/opencode/opencode.json(c)
+~/.config/openplan/openplan.json(c)
 ```
 
 プロジェクトの設定は、次のいずれかのファイルに置きます。
 
 ```text
-/home/user/projects/my-app/opencode.json(c)
-/home/user/projects/my-app/.opencode/opencode.json(c)
+/home/user/projects/my-app/openplan.json(c)
+/home/user/projects/my-app/.openplan/openplan.json(c)
 ```
 
-OpenCode はカレントディレクトリからファイルシステムのルートまで検索します。まず各ディレクトリ直下の `opencode.json(c)` を、カレントディレクトリから遠い順にマージします。次に、`.opencode` ディレクトリ内のファイルを同じ順序でマージします。つまり、見つかった `.opencode` 内の設定はどれも、各ディレクトリ直下の設定より優先されます。この動作が必要でなければ、ディレクトリツリー全体でどちらか一方の形式に統一してください。
+OpenPlan はカレントディレクトリからファイルシステムのルートまで検索します。まず各ディレクトリ直下の `openplan.json(c)` を、カレントディレクトリから遠い順にマージします。次に、`.openplan` ディレクトリ内のファイルを同じ順序でマージします。つまり、見つかった `.openplan` 内の設定はどれも、各ディレクトリ直下の設定より優先されます。この動作が必要でなければ、ディレクトリツリー全体でどちらか一方の形式に統一してください。
 
-たとえば、`/home/user/projects/acme/packages/web` から OpenCode を起動した場合を考えます。
+たとえば、`/home/user/projects/acme/packages/web` から OpenPlan を起動した場合を考えます。
 
 ```text
-/etc/opencode/opencode.json
-~/.config/opencode/opencode.json
+/etc/openplan/openplan.json
+~/.config/openplan/openplan.json
 
 /home/user/projects/acme/
-├── opencode.json
+├── openplan.json
 └── packages/
     └── web/
-        ├── opencode.json
+        ├── openplan.json
         └── src/
 ```
 
-OpenCode はこれらのファイルを優先度の低い順から高い順に適用します。
+OpenPlan はこれらのファイルを優先度の低い順から高い順に適用します。
 
-1. `~/.config/opencode/opencode.json`
-2. `/home/user/projects/acme/opencode.json`
-3. `/home/user/projects/acme/packages/web/opencode.json`
-4. `/etc/opencode/opencode.json`
+1. `~/.config/openplan/openplan.json`
+2. `/home/user/projects/acme/openplan.json`
+3. `/home/user/projects/acme/packages/web/openplan.json`
+4. `/etc/openplan/openplan.json`
 
 パッケージの設定はリポジトリの設定の一致する設定を上書きし、リポジトリの設定はグローバル設定を上書きします。システムの設定はそれらすべてを上書きします。競合しない設定は保持されます。グローバルファイルとプロジェクトファイルの[ポリシー](/policies#precedence)は逆の順序で評価され、システムのポリシーがそれらすべてより優先されます。
 
 ## スキーマ
 
-OpenCode の完全な設定スキーマは [opencode.ai/config.json](https://opencode.ai/config.json) で公開されています。
+OpenPlan の完全な設定スキーマは [openplan.ai/config.json](https://openplan.ai/config.json) で公開されています。
 
 JSON Schema に対応したエディタで検証と補完を有効にするには、設定ファイルに `$schema` フィールドを追加します。
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json"
+  "$schema": "https://openplan.ai/config.json"
 }
 ```
 
@@ -155,7 +155,7 @@ JSON Schema に対応したエディタで検証と補完を有効にするに�
 
 ### ユーザー名
 
-ユーザー名を設定します。OpenCode はこのフィールドを受け付けますが、会話には表示しません。
+ユーザー名を設定します。OpenPlan はこのフィールドを受け付けますが、会話には表示しません。
 
 ```jsonc
 {
@@ -286,7 +286,7 @@ JSON Schema に対応したエディタで検証と補完を有効にするに�
 
 ### 検索
 
-OpenCode の Web 検索方法を選択します。`"random"` を指定すると、利用可能なプロバイダーが自動的に選択されます。
+OpenPlan の Web 検索方法を選択します。`"random"` を指定すると、利用可能なプロバイダーが自動的に選択されます。
 
 ```jsonc
 {
@@ -370,7 +370,7 @@ OpenCode の Web 検索方法を選択します。`"random"` を指定すると�
 
 ### スキル
 
-OpenCode がエージェントのスキルを検索するディレクトリまたは URL を追加します。
+OpenPlan がエージェントのスキルを検索するディレクトリまたは URL を追加します。
 
 ```jsonc
 {
@@ -378,7 +378,7 @@ OpenCode がエージェントのスキルを検索するディレクトリま�
 }
 ```
 
-スキルの構造と `.opencode/skills/` 以下の自動検出については[スキルガイド](/skills)を参照してください。
+スキルの構造と `.openplan/skills/` 以下の自動検出については[スキルガイド](/skills)を参照してください。
 
 ### コマンド
 
@@ -399,7 +399,7 @@ OpenCode がエージェントのスキルを検索するディレクトリま�
 
 ### 指示
 
-追加の指示ファイル、glob、HTTP(S) の URL を宣言します。OpenCode は検出された `AGENTS.md` ファイルとともにそれらを読み込みます。
+追加の指示ファイル、glob、HTTP(S) の URL を宣言します。OpenPlan は検出された `AGENTS.md` ファイルとともにそれらを読み込みます。
 
 ```jsonc
 {
@@ -432,7 +432,7 @@ OpenCode がエージェントのスキルを検索するディレクトリま�
 
 ### Worktree
 
-新しいローカル worktree の親ディレクトリを設定します。OpenCode は要求された、または生成された worktree 名を追加します。
+新しいローカル worktree の親ディレクトリを設定します。OpenPlan は要求された、または生成された worktree 名を追加します。
 
 ```jsonc
 {
@@ -465,7 +465,7 @@ Git が組み込みのデフォルトです。ストラテジーを登録する[
 ```jsonc
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugins/local",
       "options": {
@@ -513,10 +513,10 @@ Git が組み込みのデフォルトです。ストラテジーを登録する[
 
 環境変数の値を埋め込むには `{env:VARIABLE_NAME}` を使います。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "model": "{env:OPENCODE_MODEL}",
+  "$schema": "https://openplan.ai/config.json",
+  "model": "{env:OPENPLAN_MODEL}",
   "providers": {
     "anthropic": {
       "settings": {
@@ -533,9 +533,9 @@ Git が組み込みのデフォルトです。ストラテジーを登録する[
 
 ファイルの内容を埋め込むには `{file:path/to/file}` を使います。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": {
@@ -566,9 +566,9 @@ Git が組み込みのデフォルトです。ストラテジーを登録する[
 
 すべての実験的な設定は `experimental` キーの下にあります。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "todo": true,
     "subagent_depth": 2,
@@ -588,7 +588,7 @@ Git が組み込みのデフォルトです。ストラテジーを登録する[
 
 ### 画像生成
 
-`image_generate` は、[`generate_image`](/tools#image-generate) ツールのデフォルトモデルを `providerID/modelID` として設定し、任意で `#variant` を付けられます。そのモデルが利用できない、またはリクエストを処理できない場合、OpenCode は別の画像モデルを自動的に選択します。
+`image_generate` は、[`generate_image`](/tools#image-generate) ツールのデフォルトモデルを `providerID/modelID` として設定し、任意で `#variant` を付けられます。そのモデルが利用できない、またはリクエストを処理できない場合、OpenPlan は別の画像モデルを自動的に選択します。
 
 ```jsonc
 {
@@ -602,7 +602,7 @@ Git が組み込みのデフォルトです。ストラテジーを登録する[
 
 ### Location のアイドルタイムアウト
 
-`location_idle_timeout` は、セッションのアクティビティが途絶えてから OpenCode がプロジェクトの Location のサービスをメモリから解放するまでの時間です。`"2 hours"` のような時間を指定でき、デフォルトは `"60 minutes"` です。実行中のセッションやバックグラウンドジョブがある間は、Location はメモリに保持されます。アイドル状態の Location をメモリから解放しない場合は `false` を指定します。プロジェクトの設定でグローバルの値を上書きできます。
+`location_idle_timeout` は、セッションのアクティビティが途絶えてから OpenPlan がプロジェクトの Location のサービスをメモリから解放するまでの時間です。`"2 hours"` のような時間を指定でき、デフォルトは `"60 minutes"` です。実行中のセッションやバックグラウンドジョブがある間は、Location はメモリに保持されます。アイドル状態の Location をメモリから解放しない場合は `false` を指定します。プロジェクトの設定でグローバルの値を上書きできます。
 
 ```jsonc
 {

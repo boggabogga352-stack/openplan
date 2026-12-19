@@ -1,5 +1,5 @@
 // A single view of the current server/session. Resource owns the JSON and evicts unused pages.
-const plugin = require("@opencode/plugin");
+const plugin = require("@openplan/plugin");
 
 module.exports = plugin.defineWindow((ctx) => {
     const I18n = ctx.GetService("I18n");
@@ -93,7 +93,7 @@ module.exports = plugin.defineWindow((ctx) => {
         Images: ctx.GetService("Images"),
     };
 
-    const link = "opencode-media:";
+    const link = "openplan-media:";
     ctx.AddLinkHandler({
         id: "turn",
         match: (target) => target.href.startsWith(link) && enabled(),

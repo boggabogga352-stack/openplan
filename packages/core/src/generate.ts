@@ -11,7 +11,7 @@ import {
   type VideoAspectRatio,
   type VideoModel,
   type VideoStatus,
-} from "@opencode/ai/effect"
+} from "@openplan/ai/effect"
 import type {
   DecisionRequest,
   DecisionResult,
@@ -21,12 +21,12 @@ import type {
   TranscriptionResult,
   SpeechRequest,
   VideoRequest,
-} from "@opencode/schema/generate"
-import { Money } from "@opencode/schema/money"
-import { SessionID } from "@opencode/schema/session-id"
+} from "@openplan/schema/generate"
+import { Money } from "@openplan/schema/money"
+import { SessionID } from "@openplan/schema/session-id"
 import { absurd, Context, Effect, Exit, Layer, Option, Result, Schema, Scope, Sink, Stream } from "effect"
 import { HttpClient } from "effect/http"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { makeLocationNode } from "@openplan/util/effect/app-node"
 import { App } from "./app.js"
 import { AIHttpClient, aiClient, aiHttpClient } from "./effect/app-node-platform.js"
 import { Integration } from "./integration.js"
@@ -156,7 +156,7 @@ export interface Interface {
   }
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/Generate") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/Generate") {}
 
 export const layer = Layer.effect(
   Service,
@@ -180,7 +180,7 @@ export const layer = Layer.effect(
             model: resolved.model,
             prompt: input.prompt,
             // Gateways require session attribution even for a stateless call; no Session is stored.
-            http: { headers: { "x-opencode-session": SessionID.create() }, fetch: resolved.fetch },
+            http: { headers: { "x-openplan-session": SessionID.create() }, fetch: resolved.fetch },
           }),
         )
         .pipe(
@@ -324,7 +324,7 @@ export const layer = Layer.effect(
           providerID: input.model.providerID,
           modelID: input.model.id,
           capability: "transcription",
-          message: `${input.model.providerID}/${input.model.id} has no transcription API opencode can call (package ${selected.package ?? "unknown"})`,
+          message: `${input.model.providerID}/${input.model.id} has no transcription API openplan can call (package ${selected.package ?? "unknown"})`,
         })
       const language = input.language?.trim()
       const context = input.prompt?.trim()
@@ -373,7 +373,7 @@ export const layer = Layer.effect(
                 }
               : {}),
             // Gateways require session attribution even for a stateless call; no Session is stored.
-            http: { headers: { "x-opencode-session": SessionID.create() }, fetch: resolved.fetch },
+            http: { headers: { "x-openplan-session": SessionID.create() }, fetch: resolved.fetch },
           }),
         )
         .pipe(
@@ -415,7 +415,7 @@ export const layer = Layer.effect(
       )
       const pkg = listed?.package
       const dedicated =
-        pkg === undefined || pkg.startsWith("@opencode/ai/protocols/") || pkg.endsWith("/transcriptions")
+        pkg === undefined || pkg.startsWith("@openplan/ai/protocols/") || pkg.endsWith("/transcriptions")
       if (listed && !dedicated) return yield* transcribeWithLanguageModel(listed, input)
       if (listed && dedicated && images.length > 0)
         return yield* new InvalidRequestError({
@@ -597,7 +597,7 @@ function resolutionError(ref: Model.Ref | undefined, type: Model.Type, error: Mo
         providerID: ref.providerID,
         modelID: ref.id,
         capability: type,
-        message: `${ref.providerID}/${ref.id} has no ${type} API opencode can call (package ${error.package})`,
+        message: `${ref.providerID}/${ref.id} has no ${type} API openplan can call (package ${error.package})`,
       })
     case "SessionRunnerModel.ModelConfigurationError":
     case "SessionRunnerModel.ModelInitializationError":

@@ -1,4 +1,4 @@
-//! Explicit trailing debounce state machines for `opencode-feature-restore`: route-switch draft
+//! Explicit trailing debounce state machines for `openplan-feature-restore`: route-switch draft
 //! reconciliation, non-urgent preview encoding on route changes, and scheduled `restore.persist`.
 
 use std::cell::Cell;

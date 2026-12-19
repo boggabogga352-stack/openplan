@@ -3,8 +3,8 @@
 use std::path::Path;
 use std::time::Duration;
 
-use opencode_plugin_runtime::bindings::TypedCompleter;
-use opencode_plugin_spec as spec;
+use openplan_plugin_runtime::bindings::TypedCompleter;
+use openplan_plugin_spec as spec;
 use rune::time::Instant;
 use serde_json::{Value as Json, json};
 
@@ -17,7 +17,7 @@ use crate::plugin_host::services::{JsError, JsResult};
 const SNAPSHOT_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 
 /// `Diagnostics.HeapSnapshotAsync()` (`main.ts`, `server-heap.ts`): a new
-/// `opencode-heap-<time>` folder in Downloads holding the app's own server's heap snapshot,
+/// `openplan-heap-<time>` folder in Downloads holding the app's own server's heap snapshot,
 /// `memory.json` and `manifest.json`, written last so a script can wait for it. The app is
 /// native, so its own process is measured rather than snapshotted.
 pub(super) fn heap_snapshot(done: TypedCompleter<spec::SaveResult>) -> JsResult<()> {
@@ -26,7 +26,7 @@ pub(super) fn heap_snapshot(done: TypedCompleter<spec::SaveResult>) -> JsResult<
     let server = crate::servers::runtime::own_server();
     let failed = |e: String| spec::SaveResult { path: None, error: Some(e) };
     let Some(directory) =
-        crate::dirs::downloads().map(|d| d.join(format!("opencode-heap-{}", stamp(started))))
+        crate::dirs::downloads().map(|d| d.join(format!("openplan-heap-{}", stamp(started))))
     else {
         done.resolve(failed("There is no downloads folder".into()));
         return Ok(());
@@ -165,7 +165,7 @@ fn write(
             "created": iso(now),
             "includeServer": true,
             "app": {
-                "name": "OpenCode",
+                "name": "OpenPlan",
                 "version": crate::updater::build_version(),
                 "channel": crate::updater::build_channel(),
                 "durationSeconds": (now - started) as f64 / 1000.0,

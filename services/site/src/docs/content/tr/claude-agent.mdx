@@ -1,6 +1,6 @@
 ---
 title: "Claude Agent"
-description: "Claude Agent ile OpenCode'da Claude aboneliğinizi veya Claude Code hesabınızı kullanın. Claude Code kendi bilgisayarınızda çalışır."
+description: "Claude Agent ile OpenPlan'da Claude aboneliğinizi veya Claude Code hesabınızı kullanın. Claude Code kendi bilgisayarınızda çalışır."
 noindex: true
 ---
 
@@ -22,20 +22,20 @@ Akıl yürütme düzeyleri `claude-agent/opus#high` gibi model varyantlarıyla b
 
 CLI'dan `auth login claude-agent` ile de bağlanabilirsiniz.
 
-OpenCode, `claude` komutunu `PATH` üzerinde arar. Başka bir kopya kullanmak için sunucuda `OPENCODE_CLAUDE_PATH` ayarlayın.
+OpenPlan, `claude` komutunu `PATH` üzerinde arar. Başka bir kopya kullanmak için sunucuda `OPENPLAN_CLAUDE_PATH` ayarlayın.
 
 ```bash
-opencode service set env OPENCODE_CLAUDE_PATH /opt/claude/bin/claude
+openplan service set env OPENPLAN_CLAUDE_PATH /opt/claude/bin/claude
 ```
 
 ## Nasıl çalışır
 
-Modeli Claude Code çağırır, diğer her şeyi OpenCode yapar.
+Modeli Claude Code çağırır, diğer her şeyi OpenPlan yapar.
 
 - Claude, Claude Code'un sistem promptunun yanı sıra agent'ınızın promptunu, `AGENTS.md` dosyalarını, skill'leri ve MCP talimatlarını alır.
-- Claude, Claude Code'un yerleşik araçları yerine OpenCode'un araçlarını ve izinlerini kullanır.
+- Claude, Claude Code'un yerleşik araçları yerine OpenPlan'un araçlarını ve izinlerini kullanır.
 - Claude Code ayarlarınız, `CLAUDE.md` dosyalarınız, kancalar, MCP sunucuları, skill'ler ve bellek yüklenmez.
-- Sıkıştırmayı ve subagent'ları OpenCode yürütür.
+- Sıkıştırmayı ve subagent'ları OpenPlan yürütür.
 - Aynı oturumda Claude Agent ile diğer modeller arasında geçiş yapabilirsiniz.
 
 ## Maliyet
@@ -56,9 +56,9 @@ Maliyet, Claude Code'a nasıl oturum açıldığına bağlıdır.
 `claude-agent` sağlayıcısındaki bağlantı ayarları Claude Code'a iletilir. Kabuğunuzda ayarlanmış aynı değişkenleri geçersiz
 kılarlar.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "settings": {
@@ -101,9 +101,9 @@ $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-2"; claude auth login
 
 Ardından o klasörü kullanan modeller ekleyin:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "models": {
@@ -123,7 +123,7 @@ Bir projedeki her model için tek bir hesap kullanmak isterseniz bunun yerine o 
 
 ## Hesaplar arasında geçiş
 
-Birbiriyle değiştirilebilir birkaç hesabınız varsa OpenCode, bir hesap kullanım limitine ulaştığında bir sonrakine
+Birbiriyle değiştirilebilir birkaç hesabınız varsa OpenPlan, bir hesap kullanım limitine ulaştığında bir sonrakine
 geçebilir. Her ek hesapta kendi klasöründe oturum açın. `~/.claude` içindeki mevcut oturumunuz olduğu gibi kalabilir:
 
 ```bash
@@ -132,9 +132,9 @@ CLAUDE_CONFIG_DIR="$HOME/.claude-1" claude auth login
 
 Ardından klasörleri listeleyin:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "settings": { "configDir": ["~/.claude", "~/.claude-1"] },
@@ -148,13 +148,13 @@ oturumları için geçerlidir; `apiKey` veya `authToken` için geçerli değildi
 
 ## Web araması
 
-Claude Agent, OpenCode'daki web aramalarını Claude Code'un WebSearch özelliğiyle de yapabilir. Bu durumda aramalar Claude
+Claude Agent, OpenPlan'daki web aramalarını Claude Code'un WebSearch özelliğiyle de yapabilir. Bu durumda aramalar Claude
 planınızın kullanımına dahil edilir ve arama için ayrı bir API anahtarı gerekmez. Bu özelliği her model kullanabilir.
-`opencode.jsonc` dosyasından seçin:
+`openplan.jsonc` dosyasından seçin:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "claude-agent",
   },
@@ -165,8 +165,8 @@ Ayrıntılar için [Web araması](/websearch#claude-agent) sayfasına bakın.
 
 ## Sınırlamalar
 
-- Claude Code, OpenCode sunucusuyla aynı makineye kurulmalıdır. Claude Agent uzak çalışma alanlarında kullanılamaz.
-- Claude Code'un sistem promptu OpenCode'un yerleşik promptunun yerini alır. Özel agent promptları yine de uygulanır.
+- Claude Code, OpenPlan sunucusuyla aynı makineye kurulmalıdır. Claude Agent uzak çalışma alanlarında kullanılamaz.
+- Claude Code'un sistem promptu OpenPlan'un yerleşik promptunun yerini alır. Özel agent promptları yine de uygulanır.
 - Temperature, top-p, top-k, seed ve durdurma dizileri desteklenmez.
 - API çağrılarını Claude Code yaptığı için eklenti `http.request` ve `http.response` kancaları çalışmaz.
 - `/usage`, `/loop`, otomatik mod ve agent ekipleri gibi Claude Code özellikleri kullanılamaz.
@@ -175,6 +175,6 @@ Ayrıntılar için [Web araması](/websearch#claude-agent) sayfasına bakın.
 
 | Hata veya belirti | Denetlenecek |
 | --- | --- |
-| `Claude Code is not installed` | Claude Code'u kurun veya `OPENCODE_CLAUDE_PATH` değerini onun yoluna ayarlayın. |
+| `Claude Code is not installed` | Claude Code'u kurun veya `OPENPLAN_CLAUDE_PATH` değerini onun yoluna ayarlayın. |
 | `Claude Code is not logged in` | `claude auth login` çalıştırın, ardından Claude Agent'ı yeniden bağlayın. `configDir` kullanıyorsanız hatanın o klasör için gösterdiği komutu çalıştırın. |
 | `Claude Code ... is too old` | `claude update` çalıştırın. |

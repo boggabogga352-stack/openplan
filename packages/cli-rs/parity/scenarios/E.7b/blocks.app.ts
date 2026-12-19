@@ -3,7 +3,7 @@
 // with its error output, each call in its own row (`session.grouping: none`).
 import { defineApp, session } from "../../lib/app"
 
-const directory = "/tmp/opencode/packages/tui"
+const directory = "/tmp/openplan/packages/tui"
 const patch = [
   "Index: src/lexer.rs",
   "===================================================================",

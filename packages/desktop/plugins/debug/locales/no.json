@@ -26,7 +26,7 @@
   "memory.env": "ENV",
   "memory.label": "MEMLOG",
   "memory.tip": "Minnediagnostikk: logg appens minnebruk til skrivebordsloggene hvert 30. sekund. Forblir på på tvers av omstarter til den slås av; linjen holdes åpen mens den kjører.",
-  "memory.tipEnv": "Minnediagnostikk er på for denne oppstarten: OPENCODE_DESKTOP_MEMORY_LOG er satt.",
+  "memory.tipEnv": "Minnediagnostikk er på for denne oppstarten: OPENPLAN_DESKTOP_MEMORY_LOG er satt.",
   "motion.close": "Lukk Justering",
   "motion.enabled": "Aktivert",
   "motion.focus": "Fokus",

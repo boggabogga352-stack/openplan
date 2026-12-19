@@ -1,9 +1,9 @@
-// Single strict-CSP boot module for OpenCode Web (Rune):
+// Single strict-CSP boot module for OpenPlan Web (Rune):
 // 1. Trailing-slash mount normalization & immediate URL credential stripping (before any storage/UI/locale work).
 // 2. Guarded storage access (works in-memory when localStorage/sessionStorage are disabled).
 // 3. Single validated server target shared with Rust (`app.start(server, token)`).
 // 4. Explicit candidate vs verified credential state machine (zero cookies; preserves working saved tokens).
-// 5. Frame-0 `oc-2` theme/skeleton sync, Tier-0 prefetches (`window.opencodeStarted`), streaming Wasm + warming,
+// 5. Frame-0 `oc-2` theme/skeleton sync, Tier-0 prefetches (`window.openplanStarted`), streaming Wasm + warming,
 //    quiet SW registration + one-shot `LinkError` self-heal, and `runepanic` recovery.
 
 /* bounded-response-reader */
@@ -132,26 +132,26 @@ function extractUrlAuth() {
 }
 const initialUrlAuth = needsSlash ? { pairCode: null, directToken: null } : extractUrlAuth();
 
-const SIGNIN_KEY = 'opencode-rune.signin';
-const SESSION_TOKEN_KEY = 'opencode-rune.session-token';
-const WASM_MISMATCH_KEY = 'opencode-rune.wasm-mismatch-reload';
-const PROXY_REAUTH_KEY = 'opencode-rune.proxy-reauth-at';
+const SIGNIN_KEY = 'openplan-rune.signin';
+const SESSION_TOKEN_KEY = 'openplan-rune.session-token';
+const WASM_MISMATCH_KEY = 'openplan-rune.wasm-mismatch-reload';
+const PROXY_REAUTH_KEY = 'openplan-rune.proxy-reauth-at';
 const PROXY_REAUTH_COOLDOWN_MS = 15000;
 const PROXY_REAUTH_WINDOW_MS = 60000;
 const PROXY_REAUTH_MAX_ATTEMPTS = 2;
 const PROXY_REAUTH_STARTUP_MS = 30000;
 const PROXY_REAUTH_SW_ACK_MS = 100;
-const WARM_CRASH_KEY = 'opencode-rune.warm-pending';
+const WARM_CRASH_KEY = 'openplan-rune.warm-pending';
 const LEGACY_SW_CACHE_RE = /^rune-v2-[0-9a-f]{12}$/;
 const REDEEM_TIMEOUT_MS = 10000;
 const REDEEM_MAX_BYTES = 65536;
 const VALID_PAIR_CODE = /^[A-Za-z0-9_-]+$/;
 const THEME_COLORS = { light: '#fafafa', dark: '#080808' };
 const THEME_KEYS = new Set([
-  'opencode.global.dat:rune.settings',
-  'opencode.global.dat:theme',
-  'opencode.global.dat:settings.v3',
-  'opencode-color-scheme',
+  'openplan.global.dat:rune.settings',
+  'openplan.global.dat:theme',
+  'openplan.global.dat:settings.v3',
+  'openplan-color-scheme',
 ]);
 
 // Guarded storage access: never throws when browser storage is disabled (e.g. strict privacy /
@@ -194,7 +194,7 @@ const serverKey = at => normalizeServerBase(at) ?? normalizeBase(at);
 const isRootKey = key => { const u = parseUrl(key); return !!u && (u.pathname === '' || u.pathname === '/'); };
 const loopback = host => ['localhost', '127.0.0.1', '[::1]'].includes(host);
 const isBlockedHttp = base => location.protocol === 'https:' && /^http:\/\//i.test(base) && !loopback(parseUrl(base)?.hostname ?? '');
-const authOf = pw => pw?.trim() ? `Basic ${btoa(String.fromCharCode(...new TextEncoder().encode(`opencode:${pw.trim()}`)))}` : '';
+const authOf = pw => pw?.trim() ? `Basic ${btoa(String.fromCharCode(...new TextEncoder().encode(`openplan:${pw.trim()}`)))}` : '';
 
 // Single server target resolution shared by boot and Rust: reject malformed or conflicting
 // explicit `?server=` values instead of silently falling back to the mount base.
@@ -281,9 +281,9 @@ function applyInitialAppearance() {
   if (isPlayground) {
     sidebarOpen = !forcedClosed && (queryLayout === 'vertical' || queryLayout === 'inbox');
   } else {
-    const runeSettings = readJson('localStorage', 'opencode.global.dat:rune.settings', null);
-    const settingsV3 = readJson('localStorage', 'opencode.global.dat:settings.v3', null);
-    const layout = readJson('localStorage', 'opencode.global.dat:layout', null);
+    const runeSettings = readJson('localStorage', 'openplan.global.dat:rune.settings', null);
+    const settingsV3 = readJson('localStorage', 'openplan.global.dat:settings.v3', null);
+    const layout = readJson('localStorage', 'openplan.global.dat:layout', null);
     storedScheme = readStoredScheme();
     const navObj = settingsV3?.navigation ?? runeSettings?.newNavigation;
     const tabLayout = queryLayout ?? settingsV3?.appearance?.tabLayout ?? runeSettings?.tabLayout;
@@ -372,7 +372,7 @@ function detectLocale() {
   const arg = params.get('language');
   if (known(arg)) return arg;
   if (!isPlayground) {
-    const saved = readJson('localStorage', 'opencode.global.dat:language', null)?.locale;
+    const saved = readJson('localStorage', 'openplan.global.dat:language', null)?.locale;
     if (known(saved)) return saved;
   }
   for (const wanted of navigator.languages ?? [navigator.language]) {
@@ -420,7 +420,7 @@ function dispatchLocale(event) {
         })
         .catch(() => dispatchLocale({ type: 'fail' }));
     } else if (fx.type === 'install') {
-      window.opencodeInitialLocale = [state.id, fx.raw];
+      window.openplanInitialLocale = [state.id, fx.raw];
       messages = fx.parsed;
     } else if (fx.type === 'resolve') {
       fx.fn?.();
@@ -435,7 +435,7 @@ if (!needsSlash) setStatus(hasWasm ? { kind: 'loading' } : { kind: 'error', key:
 const folder = location.pathname.replace(/[^/]*$/, '') || '/';
 function clearLegacyCookies() {
   const secure = location.protocol === 'https:' ? '; Secure' : '';
-  for (const name of ['opencode-rune-signin', 'opencode-rune-server']) {
+  for (const name of ['openplan-rune-signin', 'openplan-rune-server']) {
     for (const path of new Set([folder, '/'])) {
       try { document.cookie = `${name}=; Path=${path}; Max-Age=0; SameSite=Strict${secure}`; } catch {}
     }
@@ -606,7 +606,7 @@ async function redeemPairingCode(base, code) {
 let reauthTriggered = false;
 let startupReauthDisarmed = false;
 let pageServerKey = '';
-const OPENCODE_WWW_AUTHENTICATE = 'basic realm="secure area"';
+const OPENPLAN_WWW_AUTHENTICATE = 'basic realm="secure area"';
 const MAX_AUTH_BODY_BYTES = 16384;
 function isSameOriginPageServer(base) {
   const key = serverKey(base);
@@ -665,7 +665,7 @@ async function readSmallAuthText(r) {
 }
 async function isProxyAuthChallenge(r, isJson) {
   const wwwAuth = (r.headers.get('www-authenticate') ?? '').trim().toLowerCase();
-  if (!isJson || (wwwAuth && wwwAuth !== OPENCODE_WWW_AUTHENTICATE)) {
+  if (!isJson || (wwwAuth && wwwAuth !== OPENPLAN_WWW_AUTHENTICATE)) {
     r.body?.cancel?.().catch(() => {});
     return true;
   }
@@ -726,12 +726,12 @@ function triggerSameOriginReauth(base) {
   return true;
 }
 
-// ── Tier-0 prefetches (`window.opencodeStarted`) ─────────────────────────────────────────────
+// ── Tier-0 prefetches (`window.openplanStarted`) ─────────────────────────────────────────────
 let firstReadControllers = [];
 function clearFirstReads() {
   for (const c of firstReadControllers) c.abort();
   firstReadControllers = [];
-  delete window.opencodeStarted;
+  delete window.openplanStarted;
 }
 function startFirstReads(base, token) {
   const key = serverKey(base);
@@ -746,7 +746,7 @@ function startFirstReads(base, token) {
   for (const path of paths) {
     const url = key + path;
     const headers = auth ? { Authorization: auth } : {};
-    if (path === sessionPath) headers['X-OpenCode-Capabilities'] = 'experimental-media-uri';
+    if (path === sessionPath) headers['X-OpenPlan-Capabilities'] = 'experimental-media-uri';
     const controller = new AbortController();
     firstReadControllers.push(controller);
     const entry = { auth, controller, promise: null, done: undefined };
@@ -757,7 +757,7 @@ function startFirstReads(base, token) {
       const isHtml = media === 'text/html' || media === 'application/xhtml+xml';
       const isHtmlWall = isHtml && (r.ok || r.status === 401 || r.status === 403);
       const isJson = isJsonContentType(ct);
-      if ((isRedirect || isHtmlWall || r.status === 401 || r.status === 403) && window.opencodeStarted === map) {
+      if ((isRedirect || isHtmlWall || r.status === 401 || r.status === 403) && window.openplanStarted === map) {
         map.delete(url);
         let shouldReauth = isRedirect || isHtmlWall;
         if (shouldReauth) {
@@ -773,10 +773,10 @@ function startFirstReads(base, token) {
       entry.done = await readBoundedBody(r, url);
       return entry.done;
     });
-    entry.promise.catch(() => { if (window.opencodeStarted === map) map.delete(url); });
+    entry.promise.catch(() => { if (window.openplanStarted === map) map.delete(url); });
     map.set(url, entry);
   }
-  window.opencodeStarted = map;
+  window.openplanStarted = map;
 }
 
 // ── Streaming Wasm + desktop worker warming ──────────────────────────────────────────────────
@@ -1206,8 +1206,8 @@ let swApplyTimer = null;
 let watchSwWorker = null;
 let reconcileSwUpdate = null;
 function publishSwUpdateState(kind) {
-  window.opencodeWebUpdateState = kind === 'activating' || kind === 'reloading' ? 'applying' : kind;
-  window.dispatchEvent(new CustomEvent('opencodewebupdate', { detail: { state: window.opencodeWebUpdateState } }));
+  window.openplanWebUpdateState = kind === 'activating' || kind === 'reloading' ? 'applying' : kind;
+  window.dispatchEvent(new CustomEvent('openplanwebupdate', { detail: { state: window.openplanWebUpdateState } }));
 }
 function stepSwUpdate(state, event) {
   if (state.kind === 'reloading') return { state, effects: [] };
@@ -1365,8 +1365,8 @@ function registerWebSw() {
     }
   };
   reportBuild(activeController);
-  window.opencodeWebUpdateState = 'idle';
-  window.opencodeApplyWebUpdate = () => {
+  window.openplanWebUpdateState = 'idle';
+  window.openplanApplyWebUpdate = () => {
     if (swUpdateState.kind !== 'ready') return false;
     const ok = dispatchSwUpdate({ type: 'apply', controller: sw.controller ?? null });
     return ok && (swUpdateState.kind === 'applying' || swUpdateState.kind === 'activating' || swUpdateState.kind === 'reloading');
@@ -1457,7 +1457,7 @@ window.addEventListener('runepanic', event => {
   const card = document.createElement('div');
   card.className = 'panic-card';
   const heading = document.createElement('h2');
-  heading.textContent = 'OpenCode ran into a problem';
+  heading.textContent = 'OpenPlan ran into a problem';
   heading.style.cssText = 'margin:0 0 8px;font-size:14px;font-weight:600;color:var(--fg);';
   const body = document.createElement('p');
   body.textContent = 'Reload this tab to continue. Unsaved changes from the last few seconds may need to be re-entered.';
@@ -1498,24 +1498,24 @@ if (!needsSlash) {
   };
 
   if (!isPlayground && target.kind === 'ok') {
-    window.opencodeSetPageToken = (base, token) => dispatchAuth({ type: 'setVerified', server: base, token });
+    window.openplanSetPageToken = (base, token) => dispatchAuth({ type: 'setVerified', server: base, token });
     const disarmStartupReauth = () => { startupReauthDisarmed = true; };
     window.addEventListener('pointerdown', disarmStartupReauth, { once: true, capture: true, passive: true });
     window.addEventListener('keydown', disarmStartupReauth, { once: true, capture: true, passive: true });
-    window.opencodeAuthConfirmed = (base, confirmedAuth) => {
+    window.openplanAuthConfirmed = (base, confirmedAuth) => {
       if (isSameOriginPageServer(base)) startupReauthDisarmed = true;
       dispatchAuth({ type: 'confirmed', server: base, authHeader: confirmedAuth });
     };
-    window.opencodeAuthRejected = (rejectedBase, rejectedAuth) => dispatchAuth({ type: 'rejected', server: rejectedBase, authHeader: rejectedAuth });
-    window.opencodeAuthIntercepted = interceptedBase => triggerSameOriginReauth(interceptedBase);
-    window.opencodeReauthPage = () => {
+    window.openplanAuthRejected = (rejectedBase, rejectedAuth) => dispatchAuth({ type: 'rejected', server: rejectedBase, authHeader: rejectedAuth });
+    window.openplanAuthIntercepted = interceptedBase => triggerSameOriginReauth(interceptedBase);
+    window.openplanReauthPage = () => {
       safeRemoveItem('sessionStorage', PROXY_REAUTH_KEY);
       reauthTriggered = true;
       clearFirstReads();
       stopWarming();
       reloadBypassingSwNav();
     };
-    window.opencodeSignOut = () => {
+    window.openplanSignOut = () => {
       dispatchAuth({ type: 'signOut' });
       const nextUrl = new URL(folder, location.origin);
       const next = new URLSearchParams(location.search);
@@ -1556,7 +1556,7 @@ if (!needsSlash) {
       : Promise.resolve(null);
     splitLoaderPromise.catch(() => {});
     const checkWasmResponse = response => {
-      if (response.headers.get('x-opencode-build-mismatch') === '1') {
+      if (response.headers.get('x-openplan-build-mismatch') === '1') {
         const err = new Error(`Build version mismatch while fetching ${wasmUrl} (${response.status})`);
         err.name = 'BuildMismatchError';
         throw err;
@@ -1583,7 +1583,7 @@ if (!needsSlash) {
         if (redeemed.kind === 'ok') {
           candidate = redeemed.token;
         } else {
-          window.opencodeInitialPairError = redeemed.kind;
+          window.openplanInitialPairError = redeemed.kind;
         }
       } else if (initialUrlAuth.directToken) {
         candidate = initialUrlAuth.directToken;

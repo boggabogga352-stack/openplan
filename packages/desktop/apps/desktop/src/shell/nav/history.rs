@@ -180,7 +180,7 @@ impl History {
 
 /// `forward` for ⌘], `false` for ⌘[. Desktop reads `{` and `}` as the brackets, and a layout
 /// that types no ASCII there falls back to the physical key via `Bind::matches_tx`
-/// (`packages/app/src/shell/commands/keymap.ts`, `opencode#66179`).
+/// (`packages/app/src/shell/commands/keymap.ts`, `openplan#66179`).
 pub fn bracket(ev: &KeyEvent, tx: &Tx) -> Option<bool> {
     // Desktop's mod+[ has no Shift, and ⇧⌘[ is the side panel's previous tab: the keybind's
     // match lets Shift through on punctuation, so Back must say no to it itself.
@@ -262,11 +262,11 @@ impl App {
 pub fn menu_items() -> Vec<MenuItem<App>> {
     use crate::menubar::keyed;
     vec![
-        keyed(MenuItem::new(opencode_i18n::t!("desktop.menu.back"), |s: &mut App, tx: &mut Tx| {
+        keyed(MenuItem::new(openplan_i18n::t!("desktop.menu.back"), |s: &mut App, tx: &mut Tx| {
             s.navigate(false, tx);
         }).id("Go/Back").menu("Go"), Bind::GoBack)
         .keys_first(),
-        keyed(MenuItem::new(opencode_i18n::t!("desktop.menu.forward"), |s: &mut App, tx: &mut Tx| {
+        keyed(MenuItem::new(openplan_i18n::t!("desktop.menu.forward"), |s: &mut App, tx: &mut Tx| {
             s.navigate(true, tx);
         }).id("Go/Forward").menu("Go"), Bind::GoForward)
         .keys_first(),

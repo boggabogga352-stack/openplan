@@ -5,7 +5,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
 use std::sync::Arc;
 
-use opencode_kit::model::{Message, Part};
+use openplan_kit::model::{Message, Part};
 use rune::Tx;
 use rune_kit::search::Fold;
 
@@ -583,7 +583,7 @@ fn copy_rows(s: &dyn FindHost, key: &CopyKey, copying: Copying, prev: Option<&So
     let cur_flags = (key.2 & 0b111) as u8;
     let (live, outlines, user_md) = ((cur_flags & 4) != 0, (cur_flags & 2) != 0, (cur_flags & 1) != 0);
     let cur_rev = t.structural_rev();
-    let cur_extras = opencode_kit::model::prompt_extras_generation();
+    let cur_extras = openplan_kit::model::prompt_extras_generation();
     let cur_first = t.messages.first().map(Message::id);
     let stamp = (key.0, cur_flags, cur_rev, cur_extras);
     let hash_bubble = |id: &str, body: &str, h: &mut DefaultHasher| s.bubble_text(id, body).hash(h);
@@ -648,7 +648,7 @@ fn copy_rows(s: &dyn FindHost, key: &CopyKey, copying: Copying, prev: Option<&So
                     push(&mut next, &mut hash, &mut copied_bytes, &a.id, n, kind, &text_cow, tag, last_prompt);
                 }
             }
-            Message::User { id, text } if !text.is_blank() || !opencode_kit::model::user_comments(id).is_empty() => {
+            Message::User { id, text } if !text.is_blank() || !openplan_kit::model::user_comments(id).is_empty() => {
                 last_prompt = Some(next.len() as u32);
                 let text_cow = text.as_cow();
                 let tag = (text.is_settled() || text.len() <= 4096).then(|| text.content_hash());

@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use opencode_kit::model::Attachment;
+use openplan_kit::model::Attachment;
 use rune::{DragItem, El};
 
 use super::MediaStore;
@@ -60,7 +60,7 @@ impl MediaStore {
 /// The folder dragged and copied images are written to.
 #[cfg(not(target_arch = "wasm32"))]
 fn root() -> PathBuf {
-    std::env::temp_dir().join("opencode-drag")
+    std::env::temp_dir().join("openplan-drag")
 }
 
 /// Whether `path` is a timeline image this app wrote for a drag or a copy: its own drag coming

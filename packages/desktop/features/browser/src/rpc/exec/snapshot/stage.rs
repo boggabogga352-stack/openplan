@@ -1,7 +1,7 @@
 //! The snapshot executor's states: frames, the snapshot's own stage machine and its cancel teardown.
 
 use browser_pane::tools::snapshot::{PreparedSnapshot, SnapshotOptions};
-use opencode_kit::browser_rpc::{Command, TargetMeta};
+use openplan_kit::browser_rpc::{Command, TargetMeta};
 use rustc_hash::FxHashMap;
 use serde_json::{Value, json};
 

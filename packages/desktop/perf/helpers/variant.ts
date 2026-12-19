@@ -22,23 +22,23 @@ export interface LaunchMark {
 }
 
 const EXCLUDED_MAC_BINARIES = new Set([
-  "opencode-cli",
-  "opencode-pty",
-  "opencode-browser-engine",
-  "opencode-office-engine",
+  "openplan-cli",
+  "openplan-pty",
+  "openplan-browser-engine",
+  "openplan-office-engine",
 ])
 
-const EXCLUDED_WIN_BINARIES = new Set(["opencode.exe", "ssh.exe", "wsl.exe"])
+const EXCLUDED_WIN_BINARIES = new Set(["openplan.exe", "ssh.exe", "wsl.exe"])
 
 const PREFERRED_MAC_BINARIES = [
-  "opencode-desktop",
-  "OpenCode",
-  "OpenCode Dev",
-  "opencode-dev",
-  "opencode-rune",
+  "openplan-desktop",
+  "OpenPlan",
+  "OpenPlan Dev",
+  "openplan-dev",
+  "openplan-rune",
 ]
 
-const ISOLATED_UNSET_PREFIXES = ["OPENCODE_", "OTEL_", "SENTRY_", "RUNE_", "WGPU_", "XDG_"]
+const ISOLATED_UNSET_PREFIXES = ["OPENPLAN_", "OTEL_", "SENTRY_", "RUNE_", "WGPU_", "XDG_"]
 
 const ISOLATED_DIRS = [
   "home/AppData/Roaming",
@@ -55,12 +55,12 @@ const ISOLATED_DIRS = [
  * Resolves the target desktop executable for a Strobe variant.
  *
  * Strobe `cli()` targets require a folder variant (`--base <dir> --head <dir>`) rather than
- * `exe:<path>`. Callers may also pass `OPENCODE_PERF_BASE_EXE` / `OPENCODE_PERF_HEAD_EXE` (or
- * `OPENCODE_PERF_EXE` for single-variant checks), and `ctx.exe` is honored when populated.
+ * `exe:<path>`. Callers may also pass `OPENPLAN_PERF_BASE_EXE` / `OPENPLAN_PERF_HEAD_EXE` (or
+ * `OPENPLAN_PERF_EXE` for single-variant checks), and `ctx.exe` is honored when populated.
  */
 export function resolveVariantExe(ctx: VariantContext): string {
-  const fromEnv = ctx.variant === "base" ? process.env.OPENCODE_PERF_BASE_EXE : process.env.OPENCODE_PERF_HEAD_EXE
-  const explicit = ctx.exe ?? fromEnv ?? process.env.OPENCODE_PERF_EXE
+  const fromEnv = ctx.variant === "base" ? process.env.OPENPLAN_PERF_BASE_EXE : process.env.OPENPLAN_PERF_HEAD_EXE
+  const explicit = ctx.exe ?? fromEnv ?? process.env.OPENPLAN_PERF_EXE
   if (explicit) return resolveAppExecutable(resolve(explicit)).exe
 
   const root = resolve(ctx.root)
@@ -72,7 +72,7 @@ export function resolveVariantExe(ctx: VariantContext): string {
   if (inRelease) return inRelease
 
   throw new Error(
-    `could not find desktop executable for ${ctx.variant} in ${root}; pass --${ctx.variant} <folder-containing-exe> or set ${ctx.variant === "base" ? "OPENCODE_PERF_BASE_EXE" : "OPENCODE_PERF_HEAD_EXE"}`,
+    `could not find desktop executable for ${ctx.variant} in ${root}; pass --${ctx.variant} <folder-containing-exe> or set ${ctx.variant === "base" ? "OPENPLAN_PERF_BASE_EXE" : "OPENPLAN_PERF_HEAD_EXE"}`,
   )
 }
 
@@ -120,7 +120,7 @@ export function buildIsolatedEnv(home: string, extra: Record<string, string> = {
   return {
     ...env,
     RUNE_DIRS_ROOT: home,
-    OPENCODE_RUNE_HOME: home,
+    OPENPLAN_RUNE_HOME: home,
     HOME: join(home, "home"),
     USERPROFILE: join(home, "home"),
     APPDATA: join(home, "home", "AppData", "Roaming"),
@@ -132,10 +132,10 @@ export function buildIsolatedEnv(home: string, extra: Record<string, string> = {
     TEMP: join(home, "tmp"),
     TMP: join(home, "tmp"),
     TMPDIR: join(home, "tmp"),
-    OPENCODE_SERVER_PASSWORD: "parity-harness",
-    OPENCODE_RUNE_OTEL: "0",
-    OPENCODE_RUNE_HOLD_UPDATER_DORMANT: "1",
-    OPENCODE_BROWSER_MOCK_KEYCHAIN: "1",
+    OPENPLAN_SERVER_PASSWORD: "parity-harness",
+    OPENPLAN_RUNE_OTEL: "0",
+    OPENPLAN_RUNE_HOLD_UPDATER_DORMANT: "1",
+    OPENPLAN_BROWSER_MOCK_KEYCHAIN: "1",
     RUNE_PERF_WARN: "0",
     ...extra,
   }
@@ -214,7 +214,7 @@ export function parseLaunchMarks(text: string): Map<string, LaunchMark> {
 export function findLaunchMarksLog(home: string): string | null {
   const candidates = [
     join(home, "logs", "launch-marks.log"),
-    join(home, "xdg", "state", "co.anomaly.opencode", "logs", "launch-marks.log"),
+    join(home, "xdg", "state", "co.anomaly.openplan", "logs", "launch-marks.log"),
   ]
   for (const candidate of candidates) {
     if (existsSync(candidate)) return candidate
@@ -231,10 +231,10 @@ function shouldUnsetEnv(key: string): boolean {
 function findExecutableInDir(dir: string): string | null {
   if (!existsSync(dir)) return null
   const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
-  // On case-insensitive NTFS, omit `OpenCode.exe` so it cannot match the `opencode.exe` CLI shim.
+  // On case-insensitive NTFS, omit `OpenPlan.exe` so it cannot match the `openplan.exe` CLI shim.
   const candidates = process.platform === "win32"
-    ? ["opencode-desktop.exe", "OpenCode Dev.exe"]
-    : ["opencode-desktop", "OpenCode", "OpenCode Dev"]
+    ? ["openplan-desktop.exe", "OpenPlan Dev.exe"]
+    : ["openplan-desktop", "OpenPlan", "OpenPlan Dev"]
 
   for (const name of candidates) {
     const full = join(dir, name)
@@ -252,7 +252,7 @@ function findExecutableInDir(dir: string): string | null {
       if (!e.isFile() || !/\.exe$/i.test(e.name)) return false
       const lower = e.name.toLowerCase()
       if (EXCLUDED_WIN_BINARIES.has(lower)) return false
-      if (lower.startsWith("opencode-update-helper") || lower.startsWith("rune-update-helper")) return false
+      if (lower.startsWith("openplan-update-helper") || lower.startsWith("rune-update-helper")) return false
       if (lower.includes("setup") || lower.includes("uninstall")) return false
       return true
     })

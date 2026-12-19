@@ -15,7 +15,7 @@ use super::color::{from_hex, is_hex};
 use super::document::{STATES, STEP_KEYS, STEPS, VARIANTS, modes};
 use super::tokens::Tokens;
 use super::{Scale, ThemeMode, Views, mode_name};
-use opencode_api_types::js::truthy;
+use openplan_api_types::js::truthy;
 
 const SECTIONS: [&str; 8] = ["text", "background", "border", "scrollbar", "diff", "find", "syntax", "markdown"];
 /// The document keys of [`STATES`].

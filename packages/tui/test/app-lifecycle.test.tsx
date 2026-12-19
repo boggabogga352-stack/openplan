@@ -2,18 +2,18 @@ import { expect, spyOn, test } from "bun:test"
 import { EmbeddedTerminalRenderable, type Renderable } from "@opentui/core"
 import { createTestRenderer } from "@opentui/core/testing"
 import { Effect, FileSystem } from "effect"
-import { Global } from "@opencode/util/global"
-import * as Open from "@opencode/util/open"
+import { Global } from "@openplan/util/global"
+import * as Open from "@openplan/util/open"
 import { waitForGoUpsellConnect } from "../src/component/dialog-go-upsell"
 import { GoUpsellArtRenderable } from "../src/component/go-upsell-art"
-import { SimulationRenderer } from "@opencode/simulation/frontend/renderer"
+import { SimulationRenderer } from "@openplan/simulation/frontend/renderer"
 import path from "node:path"
 import { Writable } from "node:stream"
 import { createEventStream, createFetch, directory, json } from "./fixture/tui-client"
 import { tmpdir } from "./fixture/fixture"
 import { createAppFixture } from "./fixture/app"
 import { waitForHighlightedFrame } from "./fixture/frame"
-import type { PluginInfo } from "@opencode/client"
+import type { PluginInfo } from "@openplan/client"
 
 test.each([100])("Ctrl-O is immediate, dismissible, and prunes cached deletions at width %s", async (width) => {
   await using state = await tmpdir()
@@ -256,7 +256,7 @@ test("SIGHUP clears title and disposes scoped resources once", async () => {
   })
   const setTitle = setup.renderer.setTerminalTitle.bind(setup.renderer)
   setup.renderer.setTerminalTitle = (title) => {
-    if (title === "OpenCode") started()
+    if (title === "OpenPlan") started()
     setTitle(title)
   }
   const listeners = new Set(process.listeners("SIGHUP"))
@@ -369,7 +369,7 @@ test("session lifecycle updates the terminal title and prints the epilogue after
     await task
 
     expect(stdout).toContain("Renamed session")
-    expect(stdout).toContain("opencode -s dummy")
+    expect(stdout).toContain("openplan -s dummy")
     expect(promptRequests).toBe(0)
   } finally {
     process.stdout.write = originalWrite
@@ -457,7 +457,7 @@ test("session title generated while an untitled session is loading remains visib
 
     const generated = titles.lastIndexOf("OC | Generated title")
     expect(generated).toBeGreaterThan(-1)
-    expect(titles.slice(generated + 1)).not.toContain("OpenCode")
+    expect(titles.slice(generated + 1)).not.toContain("OpenPlan")
     setup.renderer.destroy()
     await task
   } finally {
@@ -1364,7 +1364,7 @@ test("new session inherits the active session model", async () => {
 
 test("keeps the prompt display stable while a new location catalog loads", async () => {
   const source = process.cwd()
-  const target = path.join(path.parse(source).root, "opencode-target")
+  const target = path.join(path.parse(source).root, "openplan-target")
   const locationCatalog = Promise.withResolvers<void>()
   const catalog = Promise.withResolvers<void>()
   const providerCatalog = Promise.withResolvers<void>()
@@ -1471,7 +1471,7 @@ test("keeps the prompt display stable while a new location catalog loads", async
 
 test("configured app binding opens settings", async () => {
   await using setup = await createAppFixture({
-    config: { animations: false, keybinds: { "opencode.settings": "f6" } },
+    config: { animations: false, keybinds: { "openplan.settings": "f6" } },
   })
   await setup.ready
   await setup.waitForFrame((frame) => frame.includes("commands"))
@@ -1820,7 +1820,7 @@ test("server plugin failures share one notice and use source names before an ID 
   expect(setup.captureCharFrame()).toContain("Open plugins")
 })
 
-test("free usage limit offers OpenCode Go once per 24h, transitions Subscribe to Connect Go, and restores focus", async () => {
+test("free usage limit offers OpenPlan Go once per 24h, transitions Subscribe to Connect Go, and restores focus", async () => {
   await using state = await tmpdir()
   const baseNow = 1_700_000_000_000
   let currentNow = baseNow
@@ -1835,10 +1835,10 @@ test("free usage limit offers OpenCode Go once per 24h, transitions Subscribe to
     tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
     time: { created: 1, updated: 1 },
   }
-  const model = { id: "big-pickle", providerID: "opencode" }
+  const model = { id: "big-pickle", providerID: "openplan" }
   const freeModel = {
     id: "big-pickle",
-    providerID: "opencode",
+    providerID: "openplan",
     name: "Big Pickle",
     status: "active",
     cost: [{ input: 0, output: 0, cache: { read: 0, write: 0 } }],
@@ -1849,7 +1849,7 @@ test("free usage limit offers OpenCode Go once per 24h, transitions Subscribe to
   }
   const goModel = {
     id: "glm-5-go",
-    providerID: "opencode-go",
+    providerID: "openplan-go",
     name: "GLM-5 Go",
     status: "active",
     cost: [{ input: 1, output: 2, cache: { read: 0, write: 0 } }],
@@ -1892,8 +1892,8 @@ test("free usage limit offers OpenCode Go once per 24h, transitions Subscribe to
         return json({
           location,
           data: [
-            { id: "opencode", name: "OpenCode Zen" },
-            ...(authorized ? [{ id: "opencode-go", integrationID: "opencode", name: "OpenCode Go" }] : []),
+            { id: "openplan", name: "OpenPlan Zen" },
+            ...(authorized ? [{ id: "openplan-go", integrationID: "openplan", name: "OpenPlan Go" }] : []),
           ],
         })
       if (url.pathname === "/api/model")
@@ -1906,20 +1906,20 @@ test("free usage limit offers OpenCode Go once per 24h, transitions Subscribe to
           location,
           data: [
             {
-              id: "opencode",
-              name: "OpenCode Console",
+              id: "openplan",
+              name: "OpenPlan Console",
               methods: [
                 {
                   id: "device",
                   type: "oauth",
-                  label: "OpenCode Console account",
+                  label: "OpenPlan Console account",
                   form: [
                     {
                       key: "server",
                       type: "string",
                       format: "uri",
                       hidden: true,
-                      default: "https://opencode.ai/console",
+                      default: "https://openplan.ai/console",
                     },
                   ],
                 },
@@ -1930,26 +1930,26 @@ test("free usage limit offers OpenCode Go once per 24h, transitions Subscribe to
                 : [],
             },
             {
-              id: "opencode-go",
-              name: "OpenCode Go",
+              id: "openplan-go",
+              name: "OpenPlan Go",
               methods: [{ type: "key", label: "Enter Go API key" }],
               connections: [],
             },
           ],
         })
-      if (url.pathname === "/api/integration/opencode/connect/oauth" && request.method === "POST") {
+      if (url.pathname === "/api/integration/openplan/connect/oauth" && request.method === "POST") {
         oauthRequests.push(await request.json())
         return json({
           location,
           data: {
             attemptID: "attempt_go",
             mode: "auto",
-            url: "https://opencode.ai/console/device?user_code=GOGO-1234",
+            url: "https://openplan.ai/console/device?user_code=GOGO-1234",
             instructions: "Enter code: GOGO-1234",
           },
         })
       }
-      if (url.pathname === "/api/integration/opencode/connect/oauth/attempt_go") {
+      if (url.pathname === "/api/integration/openplan/connect/oauth/attempt_go") {
         if (request.method === "DELETE") return new Response(null, { status: 204 })
         await oauthGate
         authorized = true
@@ -2015,15 +2015,15 @@ test("free usage limit offers OpenCode Go once per 24h, transitions Subscribe to
   using openSpy = spyOn(Open, "openUrl").mockResolvedValue(undefined as never)
   await setup.waitForFrame((frame) => frame.includes("Free limit reached"))
   const upsell = setup.captureCharFrame()
-  expect(upsell).toContain("OpenCode Go gives you reliable access")
+  expect(upsell).toContain("OpenPlan Go gives you reliable access")
   expect(upsell).toContain("▀▀▀▀ ▀▀▀▀")
-  expect(upsell).toContain("opencode.ai/go")
+  expect(upsell).toContain("openplan.ai/go")
   expect(upsell).toContain("don't show again")
   expect(upsell).toContain("dismiss")
   expect(upsell).toContain("subscribe")
   expect(upsell).toContain("You've used today's free messages.")
   expect(upsell).not.toContain("Resets at")
-  expect(upsell).not.toContain("Connect OpenCode Go")
+  expect(upsell).not.toContain("Connect OpenPlan Go")
   expect(upsell).not.toContain("Session failed")
   // Dismiss closes the modal, leaves the muted notice, and restores focus to the composer.
   setup.mockInput.pressArrow("left")
@@ -2032,7 +2032,7 @@ test("free usage limit offers OpenCode Go once per 24h, transitions Subscribe to
   const frame = setup.captureCharFrame()
   expect(frame).toContain("You've used today's free messages.")
   expect(frame).not.toContain("reset at")
-  expect(frame).toContain("Upgrade to OpenCode Go → /connect · Switch model → /models")
+  expect(frame).toContain("Upgrade to OpenPlan Go → /connect · Switch model → /models")
   expect(frame).not.toContain("Error:")
   expect(frame).not.toContain("Session failed")
   // The delivered prompt (not the queued one) shows once in the transcript and once more back in the composer.
@@ -2071,9 +2071,9 @@ test("free usage limit offers OpenCode Go once per 24h, transitions Subscribe to
       frame.split("You've used today's free messages").length === 3 && frame.split("Queued follow-up").length === 3,
   )
   expect(setup.captureCharFrame()).not.toContain("Free limit reached")
-  expect(setup.captureCharFrame()).not.toContain("Connect OpenCode Go")
+  expect(setup.captureCharFrame()).not.toContain("Connect OpenPlan Go")
 
-  // Exactly at 24h (86_400_000 ms) with an empty composer: reopens Free limit reached, and Subscribe starts OpenCode device OAuth directly, selects Go, and resends the saved prompt.
+  // Exactly at 24h (86_400_000 ms) with an empty composer: reopens Free limit reached, and Subscribe starts OpenPlan device OAuth directly, selects Go, and resends the saved prompt.
   currentNow = baseNow + 86_400_000
   setup.mockInput.pressKey("c", { ctrl: true })
   await setup.waitForFrame((frame) => frame.split("Queued follow-up").length === 2)
@@ -2094,19 +2094,19 @@ test("free usage limit offers OpenCode Go once per 24h, transitions Subscribe to
   await setup.waitForFrame((frame) => frame.includes("Free limit reached"))
   setup.mockInput.pressEnter()
   await setup.waitForFrame((frame) => frame.includes("GOGO-1234"))
-  expect(openSpy).toHaveBeenCalledWith("https://opencode.ai/go")
+  expect(openSpy).toHaveBeenCalledWith("https://openplan.ai/go")
   expect(oauthRequests).toEqual([
-    { methodID: "device", answer: { server: "https://opencode.ai/console" } },
+    { methodID: "device", answer: { server: "https://openplan.ai/console" } },
   ])
   const connectFrame = setup.captureCharFrame()
-  expect(connectFrame).toContain("OpenCode Console account")
+  expect(connectFrame).toContain("OpenPlan Console account")
   expect(connectFrame).not.toContain("Enter Go API key")
   expect(connectFrame).not.toContain("API key (service account)")
   releaseOAuth()
   await promptResent.promise
   await setup.waitForFrame((frame) => !frame.includes("GOGO-1234") && frame.includes("GLM-5 Go"))
   // The catalog lists a model that needs Global regions first, so Subscribe selects the next Go model it can use.
-  expect(switchedModels).toEqual([{ model: { providerID: "opencode-go", id: "glm-5-go" } }])
+  expect(switchedModels).toEqual([{ model: { providerID: "openplan-go", id: "glm-5-go" } }])
   expect(resentPrompts).toHaveLength(1)
   expect(resentPrompts[0]).toMatchObject({
     text: "Queued follow-up",
@@ -2129,10 +2129,10 @@ test("free usage limit Subscribe handles mid-auth/mid-sync Escape, sync failure,
     tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
     time: { created: 1, updated: 1 },
   }
-  const model = { id: "big-pickle", providerID: "opencode" }
+  const model = { id: "big-pickle", providerID: "openplan" }
   const freeModel = {
     id: "big-pickle",
-    providerID: "opencode",
+    providerID: "openplan",
     name: "Big Pickle",
     status: "active",
     cost: [{ input: 0, output: 0, cache: { read: 0, write: 0 } }],
@@ -2143,7 +2143,7 @@ test("free usage limit Subscribe handles mid-auth/mid-sync Escape, sync failure,
   }
   const goModel = {
     id: "glm-5-go",
-    providerID: "opencode-go",
+    providerID: "openplan-go",
     name: "GLM-5 Go",
     status: "active",
     cost: [{ input: 1, output: 2, cache: { read: 0, write: 0 } }],
@@ -2188,8 +2188,8 @@ test("free usage limit Subscribe handles mid-auth/mid-sync Escape, sync failure,
         return json({
           location,
           data: [
-            { id: "opencode", name: "OpenCode Zen" },
-            ...(goEntitled ? [{ id: "opencode-go", integrationID: "opencode", name: "OpenCode Go" }] : []),
+            { id: "openplan", name: "OpenPlan Zen" },
+            ...(goEntitled ? [{ id: "openplan-go", integrationID: "openplan", name: "OpenPlan Go" }] : []),
           ],
         })
       if (url.pathname === "/api/model") {
@@ -2204,10 +2204,10 @@ test("free usage limit Subscribe handles mid-auth/mid-sync Escape, sync failure,
           location,
           data: [
             {
-              id: "opencode",
-              name: "OpenCode Console",
+              id: "openplan",
+              name: "OpenPlan Console",
               methods: [
-                { id: "device", type: "oauth", label: "OpenCode Console account" },
+                { id: "device", type: "oauth", label: "OpenPlan Console account" },
                 { type: "key", label: "API key (service account)" },
               ],
               connections: connected
@@ -2226,19 +2226,19 @@ test("free usage limit Subscribe handles mid-auth/mid-sync Escape, sync failure,
           ],
         })
       }
-      if (url.pathname === "/api/integration/opencode/connect/oauth" && request.method === "POST") {
+      if (url.pathname === "/api/integration/openplan/connect/oauth" && request.method === "POST") {
         oauthConnectCalls += 1
         return json({
           location,
           data: {
             attemptID: "attempt_no_go",
             mode: "auto",
-            url: "https://opencode.ai/console/device?user_code=NOGO-5678",
+            url: "https://openplan.ai/console/device?user_code=NOGO-5678",
             instructions: "Enter code: NOGO-5678",
           },
         })
       }
-      if (url.pathname === "/api/integration/opencode/connect/oauth/attempt_no_go") {
+      if (url.pathname === "/api/integration/openplan/connect/oauth/attempt_no_go") {
         if (request.method === "DELETE") return new Response(null, { status: 204 })
         await oauthGate
         if (failModelSync) connected = true
@@ -2291,7 +2291,7 @@ test("free usage limit Subscribe handles mid-auth/mid-sync Escape, sync failure,
   })
   await setup.waitForFrame((frame) => frame.includes("Free limit reached"))
   setup.mockInput.pressEnter()
-  expect(openSpy).toHaveBeenCalledWith("https://opencode.ai/go")
+  expect(openSpy).toHaveBeenCalledWith("https://openplan.ai/go")
   await setup.waitForFrame((frame) => frame.includes("Connect an integration"))
   releaseCatalog()
   await setup.waitForFrame((frame) => frame.includes("Waiting for authorization…"))
@@ -2463,7 +2463,7 @@ test("free usage limit Subscribe handles mid-auth/mid-sync Escape, sync failure,
   await promptResent.promise
   await setup.waitForFrame((frame) => !frame.includes("Free limit reached") && frame.includes("GLM-5 Go"))
   expect(oauthConnectCalls).toBe(oauthCallsBeforeAlreadyConnected)
-  expect(switchedModels).toEqual([{ model: { providerID: "opencode-go", id: "glm-5-go" } }])
+  expect(switchedModels).toEqual([{ model: { providerID: "openplan-go", id: "glm-5-go" } }])
   expect(resentPrompts).toHaveLength(1)
   expect(resentPrompts[0]).toMatchObject({ text: "Refactor the parser" })
 
@@ -2502,7 +2502,7 @@ test("free usage limit Subscribe handles mid-auth/mid-sync Escape, sync failure,
       if (url.pathname === "/api/integration")
         return json({
           location: { directory, project: { id: "proj_test", directory, canonical: directory } },
-          data: [{ id: "opencode-go", name: "OpenCode Go", methods: [{ type: "key" }], connections: [] }],
+          data: [{ id: "openplan-go", name: "OpenPlan Go", methods: [{ type: "key" }], connections: [] }],
         })
       if (url.pathname === `/api/session/${session.id}/message`)
         return json({
@@ -2550,7 +2550,7 @@ test("free usage limit claims suppression atomically across two TUI instances an
     tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
     time: { created: 1, updated: 1 },
   }
-  const model = { id: "big-pickle", providerID: "opencode" }
+  const model = { id: "big-pickle", providerID: "openplan" }
   const error = {
     type: "provider.free-limit",
     message: "Free usage limit reached.",
@@ -2565,9 +2565,9 @@ test("free usage limit claims suppression atomically across two TUI instances an
         location: { directory, project: { id: "proj_test", directory, canonical: directory } },
         data: [
           {
-            id: "opencode-go",
-            name: "OpenCode Go",
-            methods: [{ id: "device", type: "oauth", label: "Sign in with your OpenCode account" }, { type: "key" }],
+            id: "openplan-go",
+            name: "OpenPlan Go",
+            methods: [{ id: "device", type: "oauth", label: "Sign in with your OpenPlan account" }, { type: "key" }],
             connections: [],
           },
         ],
@@ -2655,7 +2655,7 @@ test("free usage limit claims suppression atomically across two TUI instances an
   expect(frame).toContain("Draft in progress")
   expect(frame.split("Refactor the parser").length).toBe(2)
   expect(frame).not.toContain("Free limit reached")
-  expect(frame).not.toContain("Connect OpenCode Go")
+  expect(frame).not.toContain("Connect OpenPlan Go")
 })
 
 test("Go usage limit restores the prompt and explains the limit with its reset time instead of an error", async () => {
@@ -2671,7 +2671,7 @@ test("Go usage limit restores the prompt and explains the limit with its reset t
   }
   const error = {
     type: "provider.go-limit",
-    message: "OpenCode Go 5 hour usage limit reached.",
+    message: "OpenPlan Go 5 hour usage limit reached.",
     status: 429,
     response: {
       body: JSON.stringify({
@@ -2697,7 +2697,7 @@ test("Go usage limit restores the prompt and explains the limit with its reset t
               id: "msg_go_assistant",
               type: "assistant",
               agent: "build",
-              model: { id: "glm-5-go", providerID: "opencode-go" },
+              model: { id: "glm-5-go", providerID: "openplan-go" },
               content: [],
               time: { created: 2 },
             },
@@ -2721,7 +2721,7 @@ test("Go usage limit restores the prompt and explains the limit with its reset t
   })
   await setup.waitForFrame(
     (frame) =>
-      frame.includes("OpenCode Go 5-hour limit reached") &&
+      frame.includes("OpenPlan Go 5-hour limit reached") &&
       frame.includes("An owner or admin can turn on Use balance.") &&
       frame.split("Refactor the parser").length === 3,
   )
@@ -2765,7 +2765,7 @@ async function goNoticeFrame(
         return json({
           location: { directory, project: { id: "proj_test", directory, canonical: directory } },
           data: [
-            { id: "opencode-go", integrationID: "opencode", name: "OpenCode Go" },
+            { id: "openplan-go", integrationID: "openplan", name: "OpenPlan Go" },
             { id: "acme", name: "Acme" },
           ],
         })
@@ -2778,7 +2778,7 @@ async function goNoticeFrame(
               id: "msg_go_assistant",
               type: "assistant",
               agent: "build",
-              model: { id: "glm-5-go", providerID: options.providerID ?? "opencode-go" },
+              model: { id: "glm-5-go", providerID: options.providerID ?? "openplan-go" },
               content: [],
               time: { created: 2 },
             },
@@ -2814,13 +2814,13 @@ async function goNoticeFrame(
   return setup.captureCharFrame()
 }
 
-const goPage = "https://opencode.ai/console/wrk_go/go"
+const goPage = "https://openplan.ai/console/wrk_go/go"
 const goEnded = {
   type: "provider.go-access",
-  message: "An active OpenCode Go subscription is required to use OpenCode Go models.",
+  message: "An active OpenPlan Go subscription is required to use OpenPlan Go models.",
   status: 403,
   body: {
-    error: { type: "permission_error", message: "An active OpenCode Go subscription is required." },
+    error: { type: "permission_error", message: "An active OpenPlan Go subscription is required." },
     metadata: { workspace: "wrk_go", reason: "ended", action: { kind: "renew", url: `${goPage}?comeback=1` } },
   },
 }
@@ -2829,12 +2829,12 @@ test("a Go usage limit on Go links Use balance and Go Plus from the gateway's me
   const frame = await goNoticeFrame(
     {
       type: "provider.go-limit",
-      message: "OpenCode Go 5 hour usage limit reached.",
+      message: "OpenPlan Go 5 hour usage limit reached.",
       status: 429,
       retryAfterMs: 3_600_000,
       body: {
         type: "error",
-        error: { type: "GoUsageLimitError", message: "OpenCode Go usage limit reached" },
+        error: { type: "GoUsageLimitError", message: "OpenPlan Go usage limit reached" },
         metadata: {
           workspace: "wrk_go",
           limitName: "5 hour",
@@ -2846,7 +2846,7 @@ test("a Go usage limit on Go links Use balance and Go Plus from the gateway's me
     },
     { until: "Upgrade to Go Plus:" },
   )
-  expect(frame).toContain("OpenCode Go 5-hour limit reached")
+  expect(frame).toContain("OpenPlan Go 5-hour limit reached")
   expect(frame).toContain("Resets ")
   expect(frame).toContain("Switch to a free model with")
   expect(frame).toContain("Turn on Use balance:")
@@ -2864,35 +2864,35 @@ test.each(["go", "go-teams"])(
     const frame = await goNoticeFrame(
       {
         type: "provider.go-limit",
-        message: "OpenCode Go monthly usage limit reached.",
+        message: "OpenPlan Go monthly usage limit reached.",
         status: 429,
         body: {
           type: "error",
-          error: { type: "GoUsageLimitError", message: "OpenCode Go usage limit reached" },
+          error: { type: "GoUsageLimitError", message: "OpenPlan Go usage limit reached" },
           metadata: { workspace: "wrk_go", limitName: "monthly", product },
         },
       },
       { until: "An owner or admin can turn on Use balance." },
     )
-    expect(frame).toContain(`OpenCode ${product === "go-teams" ? "Go Teams" : "Go"} monthly limit reached`)
+    expect(frame).toContain(`OpenPlan ${product === "go-teams" ? "Go Teams" : "Go"} monthly limit reached`)
     expect(frame).not.toContain("https://")
   },
 )
 
 const goEmptyBalance = (metadata: unknown) => ({
   type: "provider.quota",
-  message: "Your OpenCode Go limit is used up. Use balance is on, but your balance is empty.",
+  message: "Your OpenPlan Go limit is used up. Use balance is on, but your balance is empty.",
   status: 402,
-  body: { type: "error", error: { type: "CreditsError", message: "Your OpenCode Go limit is used up." }, metadata },
+  body: { type: "error", error: { type: "CreditsError", message: "Your OpenPlan Go limit is used up." }, metadata },
 })
 
 test("an empty balance behind Use balance links Add balance", async () => {
-  const billing = "https://opencode.ai/console/wrk_go/billing?credits=1"
+  const billing = "https://openplan.ai/console/wrk_go/billing?credits=1"
   const frame = await goNoticeFrame(
     goEmptyBalance({ workspace: "wrk_go", source: "go_balance", action: { kind: "add_balance", url: billing } }),
     { until: "Add balance:" },
   )
-  expect(frame).toContain("OpenCode Go limit used up")
+  expect(frame).toContain("OpenPlan Go limit used up")
   expect(frame).toContain("Your balance has run out.")
   expect(frame).toContain(billing)
   expect(frame).not.toContain("Error:")
@@ -2903,11 +2903,11 @@ test("another provider's 402 never reads as Go's empty balance", async () => {
     goEmptyBalance({
       workspace: "wrk_go",
       source: "go_balance",
-      action: { kind: "add_balance", url: "https://opencode.ai/console/wrk_go/billing?credits=1" },
+      action: { kind: "add_balance", url: "https://openplan.ai/console/wrk_go/billing?credits=1" },
     }),
     { until: "Error:", providerID: "acme" },
   )
-  expect(frame).not.toContain("OpenCode Go limit used up")
+  expect(frame).not.toContain("OpenPlan Go limit used up")
   expect(frame).not.toContain("Add balance:")
 })
 
@@ -2920,7 +2920,7 @@ test("a member at an empty balance hears an owner or admin can add balance", asy
 
 test("an ended Go subscription offers to renew instead of an error", async () => {
   const frame = await goNoticeFrame(goEnded, { until: "Renew Go:" })
-  expect(frame).toContain("OpenCode Go has ended")
+  expect(frame).toContain("OpenPlan Go has ended")
   expect(frame).toContain("Your sessions and settings are unchanged.")
   expect(frame).toContain(`${goPage}?comeback=1`)
   expect(frame).not.toContain("Error:")
@@ -2937,7 +2937,7 @@ test("an ended Go Teams subscription names Go Teams for its owner", async () => 
     },
     { until: "Renew Go Teams:" },
   )
-  expect(frame).toContain("OpenCode Go Teams has ended")
+  expect(frame).toContain("OpenPlan Go Teams has ended")
 })
 
 test("an ended Go Plus subscription names Go Plus", async () => {
@@ -2951,7 +2951,7 @@ test("an ended Go Plus subscription names Go Plus", async () => {
     },
     { until: "Renew Go Plus:" },
   )
-  expect(frame).toContain("OpenCode Go Plus has ended")
+  expect(frame).toContain("OpenPlan Go Plus has ended")
 })
 
 test("an ended Go subscription without a step, as a Go Teams member or service key gets, stays an error", async () => {
@@ -2962,7 +2962,7 @@ test("an ended Go subscription without a step, as a Go Teams member or service k
     },
     { until: "Error:" },
   )
-  expect(frame).toContain("Error: An active OpenCode Go subscription")
+  expect(frame).toContain("Error: An active OpenPlan Go subscription")
   expect(frame).not.toContain("Renew Go")
 })
 
@@ -2971,7 +2971,7 @@ test("a paused Go subscription says the day it resumes", async () => {
     {
       ...goEnded,
       body: {
-        error: { type: "permission_error", message: "Your OpenCode Go subscription is paused." },
+        error: { type: "permission_error", message: "Your OpenPlan Go subscription is paused." },
         metadata: {
           workspace: "wrk_go",
           reason: "paused",
@@ -2982,7 +2982,7 @@ test("a paused Go subscription says the day it resumes", async () => {
     },
     { until: "Resume Go:" },
   )
-  expect(frame).toContain("OpenCode Go is paused until Jan 10")
+  expect(frame).toContain("OpenPlan Go is paused until Jan 10")
   expect(frame).toContain("It resumes on its own then.")
 })
 
@@ -2998,7 +2998,7 @@ test("free usage limit modal manages animation FPS and adapts to 44x24 and 60x12
     tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
     time: { created: 1, updated: 1 },
   })
-  const model = { id: "big-pickle", providerID: "opencode" }
+  const model = { id: "big-pickle", providerID: "openplan" }
   const error = {
     type: "provider.free-limit",
     message: "Free usage limit reached.",

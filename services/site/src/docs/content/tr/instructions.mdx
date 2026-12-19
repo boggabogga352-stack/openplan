@@ -1,9 +1,9 @@
 ---
 title: "Talimatlar"
-description: "AGENTS.md dosyalarıyla OpenCode'a kalıcı proje rehberliği verin; nerede geçerli olduklarını, hangi sırayla yüklendiklerini ve CLAUDE.md yedek davranışını görün."
+description: "AGENTS.md dosyalarıyla OpenPlan'a kalıcı proje rehberliği verin; nerede geçerli olduklarını, hangi sırayla yüklendiklerini ve CLAUDE.md yedek davranışını görün."
 ---
 
-OpenCode'a kalıcı proje rehberliği vermek için bir `AGENTS.md` dosyası ekleyin. Derleme komutları, mimari notları, kod kuralları ve doğrulama gereksinimleri için kullanın.
+OpenPlan'a kalıcı proje rehberliği vermek için bir `AGENTS.md` dosyası ekleyin. Derleme komutları, mimari notları, kod kuralları ve doğrulama gereksinimleri için kullanın.
 
 ```md title="AGENTS.md"
 # Project instructions
@@ -17,10 +17,10 @@ Proje talimat dosyalarını depoya commit edin. Böylece depoda çalışan herke
 
 ## Kapsam
 
-`AGENTS.md` dosyasını rehberliğin geçerli olması gereken dizine koyun. OpenCode önce genel dosyayı, ardından geçerli çalışma alanı dizininden ana dizine doğru her `AGENTS.md` dosyasını yükler. Ana dizin dışındaki çalışma alanlarında proje kökünde durur.
+`AGENTS.md` dosyasını rehberliğin geçerli olması gereken dizine koyun. OpenPlan önce genel dosyayı, ardından geçerli çalışma alanı dizininden ana dizine doğru her `AGENTS.md` dosyasını yükler. Ana dizin dışındaki çalışma alanlarında proje kökünde durur.
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 ~/code/my-project/AGENTS.md
 ~/code/my-project/packages/AGENTS.md
 ~/code/my-project/packages/web/AGENTS.md  ← current workspace
@@ -29,21 +29,21 @@ Proje talimat dosyalarını depoya commit edin. Böylece depoda çalışan herke
 Bu örnekte dört dosyanın tamamı yüklenir. Şu sırayla birleştirilirler:
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 packages/web/AGENTS.md
 packages/AGENTS.md
 AGENTS.md
 ```
 
-Her yerde geçerli rehberliği genel dosyada tutun. Depo genelindeki rehberliği proje köküne, daha özel rehberliği kapsadığı koda daha yakın bir yere koyun. OpenCode dosyaları birleştirir ve aralarındaki çakışmaları çözmez.
+Her yerde geçerli rehberliği genel dosyada tutun. Depo genelindeki rehberliği proje köküne, daha özel rehberliği kapsadığı koda daha yakın bir yere koyun. OpenPlan dosyaları birleştirir ve aralarındaki çakışmaları çözmez.
 
-Çalışma alanı proje kökünün dışındaysa yalnızca genel dosya yüklenir. Genel dosyayı kapatmadan proje `AGENTS.md` keşfini atlamak için `OPENCODE_DISABLE_PROJECT_CONFIG=1` ayarlayın.
+Çalışma alanı proje kökünün dışındaysa yalnızca genel dosya yüklenir. Genel dosyayı kapatmadan proje `AGENTS.md` keşfini atlamak için `OPENPLAN_DISABLE_PROJECT_CONFIG=1` ayarlayın.
 
 ### CLAUDE.md yedek davranışı
 
-`AGENTS.md` bulunmayan her dizinde OpenCode bunun yerine `CLAUDE.md` okur. Genel bir `~/.config/opencode/AGENTS.md` yoksa `~/.claude/CLAUDE.md` okur. Bir dizinin `AGENTS.md` dosyası her zaman o dizinin `CLAUDE.md` dosyasının önüne geçer; bu nedenle ikisi arasındaki bir sembolik bağ bir kez yüklenir.
+`AGENTS.md` bulunmayan her dizinde OpenPlan bunun yerine `CLAUDE.md` okur. Genel bir `~/.config/openplan/AGENTS.md` yoksa `~/.claude/CLAUDE.md` okur. Bir dizinin `AGENTS.md` dosyası her zaman o dizinin `CLAUDE.md` dosyasının önüne geçer; bu nedenle ikisi arasındaki bir sembolik bağ bir kez yüklenir.
 
-Her `CLAUDE.md` dosyasını atlamak için `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`, `.claude` skill'lerini de atlamak için `OPENCODE_DISABLE_CLAUDE_CODE=1` ayarlayın. Sunucu ikisini de başlarken okur. Arka plan hizmeti için bunları `opencode service set env` ile kalıcı hale getirin ve `opencode service restart` çalıştırın.
+Her `CLAUDE.md` dosyasını atlamak için `OPENPLAN_DISABLE_CLAUDE_CODE_PROMPT=1`, `.claude` skill'lerini de atlamak için `OPENPLAN_DISABLE_CLAUDE_CODE=1` ayarlayın. Sunucu ikisini de başlarken okur. Arka plan hizmeti için bunları `openplan service set env` ile kalıcı hale getirin ve `openplan service restart` çalıştırın.
 
 ## Keşif
 
@@ -65,7 +65,7 @@ my-project/                         ← current workspace
 
 ## Sıralama
 
-Önce seçilen agent veya sağlayıcının sistem promptu gönderilir. Ardından OpenCode başlangıç talimatlarını şu sırayla bir araya getirir:
+Önce seçilen agent veya sağlayıcının sistem promptu gönderilir. Ardından OpenPlan başlangıç talimatlarını şu sırayla bir araya getirir:
 
 ```text
 1. Agent or provider system prompt
@@ -86,7 +86,7 @@ Oturum çalışırken genel veya yukarı doğru keşfedilen bir `AGENTS.md` dosy
 $ printf '\n- Run the integration suite before committing.\n' >> AGENTS.md
 ```
 
-Sonraki model isteğinden önce OpenCode değişikliği algılar ve bekleyen girdiyi iletmeden önce bir talimat güncellemesi ekler:
+Sonraki model isteğinden önce OpenPlan değişikliği algılar ve bekleyen girdiyi iletmeden önce bir talimat güncellemesi ekler:
 
 ```text
 AGENTS.md changes
@@ -105,13 +105,13 @@ Talimat değerleri ayrıcalıklı kalır. İstemciler hangi kaynakların değiş
 
 Keşfedilen `AGENTS.md` dosyalarının yanına dosya, glob deseni veya HTTP(S) URL'si eklemek için `instructions` dizisini kullanın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "instructions": [
     "CONTRIBUTING.md",
     "docs/guidelines/*.md",
-    "~/rules/opencode.md",
+    "~/rules/openplan.md",
     "https://example.com/instructions.md",
   ],
 }
@@ -128,8 +128,8 @@ Yapılandırılmış talimatlar `AGENTS.md` dosyalarından sonra, listelendikler
 
 - Yerel dosyalar değiştiklerinde `AGENTS.md` gibi güncellenir. Bir glob ile eşleşen yeni dosyalar sonraki yapılandırma değişikliğinde yüklenir.
 - Eksik dosyalar atlanır. Alınamayan bir URL atlanır veya son alınan içeriğini korur.
-- `OPENCODE_DISABLE_PROJECT_CONFIG=1` ile veya çalışma alanı projenin dışındayken göreli girdiler genel yapılandırma dizinine göre çözümlenir.
+- `OPENPLAN_DISABLE_PROJECT_CONFIG=1` ile veya çalışma alanı projenin dışındayken göreli girdiler genel yapılandırma dizinine göre çözümlenir.
 
-Bağlı bir [OpenCode Console](/console) çalışma alanı da talimat paylaşabilir.
+Bağlı bir [OpenPlan Console](/console) çalışma alanı da talimat paylaşabilir.
 
 Yapılandırma konumları ve öncelik sırası için [Yapılandırma](/config) sayfasına bakın.

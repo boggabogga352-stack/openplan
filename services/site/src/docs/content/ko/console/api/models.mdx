@@ -4,41 +4,41 @@ description: "워크스페이스에서 사용할 수 있는 모델의 한도, �
 ---
 
 모델 목록에는 두 종류가 있습니다. [Console 목록](#console-model-list)은 워크스페이스에서 사용할 수 있는 모든 모델과
-제공자를 반환합니다. 직접 연결한 제공자도 포함됩니다. [추론 목록](#inference-model-lists)은 공개 OpenCode Models 및 Go 카탈로그를 OpenAI
+제공자를 반환합니다. 직접 연결한 제공자도 포함됩니다. [추론 목록](#inference-model-lists)은 공개 OpenPlan Models 및 Go 카탈로그를 OpenAI
 목록 형식으로 반환합니다.
 
 | 목록                                                | 반환 내용                                                                                        | 키      |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------- |
 | [`/console/api/v1/models`](#console-model-list)     | 호출자가 사용할 수 있는 모든 제공자와 모델. 워크스페이스의 수정이 적용됩니다.               | 필수 |
-| [`/inference/v1/models`](#inference-model-lists)    | OpenCode Models. 키가 없으면 모든 공개 모델, 있으면 그 워크스페이스가 사용할 수 있는 모델. | 선택 |
+| [`/inference/v1/models`](#inference-model-lists)    | OpenPlan Models. 키가 없으면 모든 공개 모델, 있으면 그 워크스페이스가 사용할 수 있는 모델. | 선택 |
 | [`/inference/go/v1/models`](#inference-model-lists) | [Go](/console/go) 모델. 같은 형태입니다.                                                  | 선택 |
 
-클라이언트가 OpenCode와 같은 모델을 제공해야 한다면 Console 목록을 사용하세요. 연결한 제공자도 포함됩니다. OpenCode
+클라이언트가 OpenPlan와 같은 모델을 제공해야 한다면 Console 목록을 사용하세요. 연결한 제공자도 포함됩니다. OpenPlan
 Models나 Go만 필요하거나, 아직 키가 없어 공개 카탈로그가 필요할 때는 추론 목록을 사용하세요.
 
 ## Console 모델 목록
 
-`GET https://opencode.ai/console/api/v1/models`는 호출자가 사용할 수 있는 모든 제공자와 각 제공자 아래에서 호출할 수
+`GET https://openplan.ai/console/api/v1/models`는 호출자가 사용할 수 있는 모든 제공자와 각 제공자 아래에서 호출할 수
 있는 모델을 반환합니다.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
+curl --fail-with-body "https://openplan.ai/console/api/v1/models" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
-워크스페이스 멤버라면 누구나 호출할 수 있습니다. 브라우저 세션, OpenCode 로그인, [개인 API 키](/console/api#personal-api-keys), 또는 **Models › Read** 권한이 있는 [서비스 계정 키](/console/api#service-accounts)를 사용합니다. Console이 생성하는 OpenCode 구성과 같은 규칙을 사용하므로 목록은 OpenCode의 `/models`에 표시되는 것과 일치합니다. 응답은 절대 캐시되지 않습니다(`Cache-Control: private, no-store`).
+워크스페이스 멤버라면 누구나 호출할 수 있습니다. 브라우저 세션, OpenPlan 로그인, [개인 API 키](/console/api#personal-api-keys), 또는 **Models › Read** 권한이 있는 [서비스 계정 키](/console/api#service-accounts)를 사용합니다. Console이 생성하는 OpenPlan 구성과 같은 규칙을 사용하므로 목록은 OpenPlan의 `/models`에 표시되는 것과 일치합니다. 응답은 절대 캐시되지 않습니다(`Cache-Control: private, no-store`).
 
 ### 제공자
 
-응답은 제공자 ID를 키로 하는 객체이며, 이 ID는 OpenCode가 사용하는 ID입니다.
+응답은 제공자 ID를 키로 하는 객체이며, 이 ID는 OpenPlan가 사용하는 ID입니다.
 
 | 제공자 ID                 | 제공자                                                                                                                         |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `opencode`                  | [OpenCode Models](/console/models). 워크스페이스 크레딧으로 결제합니다.                                                                 |
-| `opencode-go`               | [Go](/console/go) 모델. Go 구독이 있을 때만 있습니다.                                                                   |
+| `openplan`                  | [OpenPlan Models](/console/models). 워크스페이스 크레딧으로 결제합니다.                                                                 |
+| `openplan-go`               | [Go](/console/go) 모델. Go 구독이 있을 때만 있습니다.                                                                   |
 | `console-<connection slug>` | 워크스페이스가 추가한 [연결](/console/providers). 예: `console-openai`, `console-anthropic`, `console-aws-bedrock`. |
 
-각 제공자에는 `id`, `name`, `models`가 있습니다. `name`은 OpenCode가 표시하는 이름이며, 보통 워크스페이스 이름 뒤에
+각 제공자에는 `id`, `name`, `models`가 있습니다. `name`은 OpenPlan가 표시하는 이름이며, 보통 워크스페이스 이름 뒤에
 제공자 이름이 붙습니다. `models`는 모델 ID를 키로 하는 객체입니다.
 
 ### 예제
@@ -47,9 +47,9 @@ curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
 
 ```json
 {
-  "opencode": {
-    "id": "opencode",
-    "name": "Acme Inc. / OpenCode",
+  "openplan": {
+    "id": "openplan",
+    "name": "Acme Inc. / OpenPlan",
     "models": {
       "claude-sonnet-5-5": {
         "type": "chat",
@@ -88,10 +88,10 @@ curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
         },
         "api": {
           "messages": {
-            "base_url": "https://opencode.ai/inference/anthropic/v1",
+            "base_url": "https://openplan.ai/inference/anthropic/v1",
             "sdk": {
               "aisdk": "@ai-sdk/anthropic",
-              "opencodeai": "@opencode/ai/providers/anthropic"
+              "openplanai": "@openplan/ai/providers/anthropic"
             }
           }
         }
@@ -127,9 +127,9 @@ OpenAI Responses는 `responses`, Anthropic Messages는 `messages`, Gemini는 `ge
 
 | 필드            | 의미                                                                                                                                                                                                                                            |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `base_url`       | 이 모델의 요청을 보낼 위치. OpenCode Models는 `https://opencode.ai/inference/...`, Go는 `https://opencode.ai/inference/go/...`, 연결은 Console API URL인 `https://opencode.ai/inference/custom/<connection_id>`를 사용합니다. |
+| `base_url`       | 이 모델의 요청을 보낼 위치. OpenPlan Models는 `https://openplan.ai/inference/...`, Go는 `https://openplan.ai/inference/go/...`, 연결은 Console API URL인 `https://openplan.ai/inference/custom/<connection_id>`를 사용합니다. |
 | `sdk.aisdk`      | 해당 프로토콜의 AI SDK 패키지. [모델 엔드포인트](/console/models#endpoints) 표와 같습니다.                                                                                                                                       |
-| `sdk.opencodeai` | OpenCode가 로드하는 해당 제공자 모듈.                                                                                                                                                                                                       |
+| `sdk.openplanai` | OpenPlan가 로드하는 해당 제공자 모듈.                                                                                                                                                                                                       |
 
 직접 추가한 연결의 모델은 다음과 같습니다. [Providers API](/console/api/providers#endpoints)에 설명된 대로
 `/chat/completions`나 `/responses` 같은 프로토콜 경로를 뒤에 붙이세요.
@@ -137,10 +137,10 @@ OpenAI Responses는 `responses`, Anthropic Messages는 `messages`, Gemini는 `ge
 ```json
 "api": {
   "responses": {
-    "base_url": "https://opencode.ai/inference/custom/conn_...",
+    "base_url": "https://openplan.ai/inference/custom/conn_...",
     "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai/responses"
+      "openplanai": "@openplan/ai/providers/openai/responses"
     }
   }
 }
@@ -148,11 +148,11 @@ OpenAI Responses는 `responses`, Anthropic Messages는 `messages`, Gemini는 `ge
 
 ## 추론 모델 목록
 
-`GET https://opencode.ai/inference/v1/models`는 OpenCode Models를, `GET https://opencode.ai/inference/go/v1/models`는
+`GET https://openplan.ai/inference/v1/models`는 OpenPlan Models를, `GET https://openplan.ai/inference/go/v1/models`는
 Go 모델을 나열합니다. 둘 다 OpenAI 목록 형식을 반환합니다.
 
 ```bash
-curl https://opencode.ai/inference/v1/models
+curl https://openplan.ai/inference/v1/models
 ```
 
 모델 하나와 공통 필드만 남긴 예제입니다.
@@ -165,7 +165,7 @@ curl https://opencode.ai/inference/v1/models
       "id": "claude-sonnet-5-5",
       "object": "model",
       "created": 1795006281,
-      "owned_by": "opencode",
+      "owned_by": "openplan",
       "name": "Claude Sonnet 5.5",
       "type": "chat",
       "limit": { "context": 1000000, "output": 128000 },

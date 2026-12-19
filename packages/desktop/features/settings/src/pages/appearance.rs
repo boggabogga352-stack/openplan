@@ -2,10 +2,10 @@
 //! more), the UI, Code and Terminal fonts as 220 pt fields in their own faces, Zoom, Reduce
 //! motion, Smooth timeline, Text rendering, and Renderer.
 
-use opencode_i18n::{key, t};
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::PopupHost;
-use opencode_ui::terminal_font::{
+use openplan_i18n::{key, t};
+use openplan_ui::palette::Pal;
+use openplan_ui::popup::PopupHost;
+use openplan_ui::terminal_font::{
     ResolveMode, TERMINAL_FALLBACK, is_live_resolvable, resolve_custom,
 };
 use rune::{El, Family, Link, LinkPaint, Span, TextEdit, TextStyle, Tx, col, el, text};
@@ -17,7 +17,7 @@ use crate::types::{CODE_FONTS, Font, ReduceMotion, Renderer, RendererOverride, S
 use crate::{Settings, list, setting, setting_with};
 
 /// Desktop's defaults, shown as each field's placeholder (`sansDefault`, `monoDefault`,
-/// `terminalDefault`, `packages/app/src/settings/model.tsx:41-45`, `opencode#64797`).
+/// `terminalDefault`, `packages/app/src/settings/model.tsx:41-45`, `openplan#64797`).
 const UI_DEFAULT: &str = "Inter";
 const CODE_DEFAULT: &str = "OpenMono";
 const TERMINAL_DEFAULT: &str = "OpenMono";
@@ -252,7 +252,7 @@ fn restart_to_apply(s: &mut dyn SettingsHost, tx: &mut Tx) {
 pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
     let st = s.settings();
     let f = &s.settings_pages().fonts;
-    let themes = opencode_ui::themes::all();
+    let themes = openplan_ui::themes::all();
     let desc = t!("settings.general.row.theme.description");
     let more = t!("common.learnMore");
     let theme_text = format!("{desc} {more}");
@@ -263,21 +263,21 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
         .color(p.muted)
         .wrap()
         .spans(vec![Span::new(more_start, more_start + more.len()).color(p.accent)])
-        .link(Link::new(more_start..more_start + more.len(), "https://opencode.ai/docs/themes").role("link").label(more).hover(LinkPaint::new().color(p.accent_hover)))
+        .link(Link::new(more_start..more_start + more.len(), "https://openplan.ai/docs/themes").role("link").label(more).hover(LinkPaint::new().color(p.accent_hover)))
         .on_link(|s: &mut H, url: &str, tx: &mut Tx| crate::open_external(s, url, tx));
     let current_zoom = s.zoom_level();
     let zoom_pct = st.zoom_percent(current_zoom);
     let mut levels: Vec<(String, String)> = ZOOM_LEVELS
         .iter()
-        .map(|l| (format!("{}", (l * 100.0).round() as i32), opencode_i18n::percent(f64::from(*l))))
+        .map(|l| (format!("{}", (l * 100.0).round() as i32), openplan_i18n::percent(f64::from(*l))))
         .collect();
     if !levels.iter().any(|(id, _)| *id == zoom_pct) {
-        levels.push((zoom_pct.clone(), opencode_i18n::percent(f64::from(current_zoom))));
+        levels.push((zoom_pct.clone(), openplan_i18n::percent(f64::from(current_zoom))));
         levels.sort_by_key(|(id, _)| id.parse::<i32>().unwrap_or(0));
     }
     let (current_theme, current_theme_name) = themes
-        .get(opencode_ui::themes::index(&st.theme))
-        .map_or((opencode_ui::themes::DEFAULT, "OpenCode"), |t| (t.id.as_str(), t.name.as_str()));
+        .get(openplan_ui::themes::index(&st.theme))
+        .map_or((openplan_ui::themes::DEFAULT, "OpenPlan"), |t| (t.id.as_str(), t.name.as_str()));
     let face = |family: Family| {
         let mut t = TextStyle::new(13.0, 440.0).lh(16.0).tracking(-0.04);
         t.family = family;
@@ -443,9 +443,9 @@ fn renderer_restart_button<H: SettingsHost + 'static>(s: &H, p: &Pal) -> Option<
         return None;
     }
     Some(
-        opencode_ui::widgets::button(t!("rune.renderer.restart"), rune_kit::ButtonVariant::Neutral)
+        openplan_ui::widgets::button(t!("rune.renderer.restart"), rune_kit::ButtonVariant::Neutral)
             .on_press(|s: &mut H, tx: &mut Tx| restart_to_apply(s, tx))
-            .build(&opencode_ui::palette::kit(p))
+            .build(&openplan_ui::palette::kit(p))
             .key("settings-renderer-restart"),
     )
 }

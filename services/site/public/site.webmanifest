@@ -1,6 +1,6 @@
 {
-  "name": "OpenCode",
-  "short_name": "OpenCode",
+  "name": "OpenPlan",
+  "short_name": "OpenPlan",
   "description": "The open source coding agent.",
   "id": "/",
   "start_url": "/",

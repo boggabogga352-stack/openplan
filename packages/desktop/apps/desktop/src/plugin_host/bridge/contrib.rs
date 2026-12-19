@@ -9,10 +9,10 @@ use std::io::Write;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use opencode_kit::client_mcp::{McpCall, McpTool};
-use opencode_plugin_runtime::contribs::Contrib;
-use opencode_plugin_spec::McpToolSpec;
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_kit::client_mcp::{McpCall, McpTool};
+use openplan_plugin_runtime::contribs::Contrib;
+use openplan_plugin_spec::McpToolSpec;
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{El, Tx, icon, row};
 use rustc_hash::FxHasher;
 
@@ -166,12 +166,12 @@ pub fn sync(app: &App) {
         for (_, p) in plugins.listed() {
             for c in &p.half.contribs.borrow().themes {
                 let id = format!("{}:{}", p.manifest.id, c.spec.id);
-                let light = opencode_plugin_runtime::theme::resolve_theme_variant(&c.spec.light, false);
-                let dark = opencode_plugin_runtime::theme::resolve_theme_variant(&c.spec.dark, true);
+                let light = openplan_plugin_runtime::theme::resolve_theme_variant(&c.spec.light, false);
+                let dark = openplan_plugin_runtime::theme::resolve_theme_variant(&c.spec.dark, true);
                 plugin_themes.push((id, c.spec.name.clone(), [light, dark]));
             }
         }
-        opencode_ui::themes::sync_plugin_themes(plugin_themes);
+        openplan_ui::themes::sync_plugin_themes(plugin_themes);
         LAST_THEMES_FP.set(Some(theme_fp));
     }
     if LAST_MCP_TOOLS_FP.get() != Some(mcp_fp) {

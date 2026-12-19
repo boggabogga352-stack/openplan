@@ -4,45 +4,45 @@ description: "Получайте список доступных рабочем�
 ---
 
 Есть два вида списков моделей. [Список Console](#console-model-list) возвращает всё, что доступно рабочему пространству,
-включая подключённых им провайдеров. [Списки инференса](#inference-model-lists) возвращают публичные каталоги OpenCode Models и
+включая подключённых им провайдеров. [Списки инференса](#inference-model-lists) возвращают публичные каталоги OpenPlan Models и
 Go в формате списка OpenAI.
 
 | Список                                              | Что возвращает                                                                                 | Ключ        |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------- |
 | [`/console/api/v1/models`](#console-model-list)     | Все провайдеры и модели, доступные вызывающей стороне, с учётом настроек рабочего пространства. | Обязателен  |
-| [`/inference/v1/models`](#inference-model-lists)    | OpenCode Models. Без ключа — все публичные модели; с ключом — модели, доступные его рабочему пространству. | Необязателен |
+| [`/inference/v1/models`](#inference-model-lists)    | OpenPlan Models. Без ключа — все публичные модели; с ключом — модели, доступные его рабочему пространству. | Необязателен |
 | [`/inference/go/v1/models`](#inference-model-lists) | Модели [Go](/console/go) в тех же формах.                                                      | Необязателен |
 
-Используйте список Console, когда ваш клиент должен предлагать те же модели, что и OpenCode, включая подключённых
-провайдеров. Используйте список инференса, когда нужны только OpenCode Models или Go либо когда ключа ещё нет и нужен
+Используйте список Console, когда ваш клиент должен предлагать те же модели, что и OpenPlan, включая подключённых
+провайдеров. Используйте список инференса, когда нужны только OpenPlan Models или Go либо когда ключа ещё нет и нужен
 публичный каталог.
 
 ## Список моделей Console
 
-`GET https://opencode.ai/console/api/v1/models` возвращает каждого провайдера, доступного вызывающей стороне, и под каждым —
+`GET https://openplan.ai/console/api/v1/models` возвращает каждого провайдера, доступного вызывающей стороне, и под каждым —
 модели, которые она может вызвать.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
+curl --fail-with-body "https://openplan.ai/console/api/v1/models" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
-Запрос может отправить любой участник рабочего пространства: через сессию в браузере, после входа в OpenCode, с [личным API-ключом](/console/api#personal-api-keys)
+Запрос может отправить любой участник рабочего пространства: через сессию в браузере, после входа в OpenPlan, с [личным API-ключом](/console/api#personal-api-keys)
 или [ключом сервисного аккаунта](/console/api#service-accounts) с разрешением **Models › Read**. Действуют те же правила, что и
-конфигурация OpenCode, которую генерирует Console, поэтому список совпадает с тем, что показывает `/models` в OpenCode.
+конфигурация OpenPlan, которую генерирует Console, поэтому список совпадает с тем, что показывает `/models` в OpenPlan.
 Ответ никогда не кэшируется (`Cache-Control: private, no-store`).
 
 ### Провайдеры
 
-Ответ — объект с ключами по ID провайдера, который использует OpenCode.
+Ответ — объект с ключами по ID провайдера, который использует OpenPlan.
 
 | ID провайдера               | Провайдер                                                                                                                        |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `opencode`                  | [OpenCode Models](/console/models), запросы оплачиваются с баланса рабочего пространства. |
-| `opencode-go`               | Модели [Go](/console/go). Присутствует только при подписке Go.                                                                   |
+| `openplan`                  | [OpenPlan Models](/console/models), запросы оплачиваются с баланса рабочего пространства. |
+| `openplan-go`               | Модели [Go](/console/go). Присутствует только при подписке Go.                                                                   |
 | `console-<connection slug>` | [Подключение](/console/providers), добавленное в рабочем пространстве, например `console-openai`, `console-anthropic` или `console-aws-bedrock`. |
 
-У каждого провайдера есть `id`, `name` и `models`. `name` — имя, которое показывает OpenCode: обычно сначала название рабочего пространства,
+У каждого провайдера есть `id`, `name` и `models`. `name` — имя, которое показывает OpenPlan: обычно сначала название рабочего пространства,
 а затем имя провайдера. `models` — объект с ключами по ID модели.
 
 ### Пример
@@ -51,9 +51,9 @@ curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
 
 ```json
 {
-  "opencode": {
-    "id": "opencode",
-    "name": "Acme Inc. / OpenCode",
+  "openplan": {
+    "id": "openplan",
+    "name": "Acme Inc. / OpenPlan",
     "models": {
       "claude-sonnet-5-5": {
         "type": "chat",
@@ -92,10 +92,10 @@ curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
         },
         "api": {
           "messages": {
-            "base_url": "https://opencode.ai/inference/anthropic/v1",
+            "base_url": "https://openplan.ai/inference/anthropic/v1",
             "sdk": {
               "aisdk": "@ai-sdk/anthropic",
-              "opencodeai": "@opencode/ai/providers/anthropic"
+              "openplanai": "@openplan/ai/providers/anthropic"
             }
           }
         }
@@ -131,9 +131,9 @@ curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
 
 | Поле             | Значение                                                                                                                                                                                                                                             |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `base_url`       | Куда отправлять запросы для этой модели. OpenCode Models используют `https://opencode.ai/inference/...`, Go — `https://opencode.ai/inference/go/...`, а подключение — свой URL API Console, `https://opencode.ai/inference/custom/<connection_id>`. |
+| `base_url`       | Куда отправлять запросы для этой модели. OpenPlan Models используют `https://openplan.ai/inference/...`, Go — `https://openplan.ai/inference/go/...`, а подключение — свой URL API Console, `https://openplan.ai/inference/custom/<connection_id>`. |
 | `sdk.aisdk`      | Пакет AI SDK для протокола, тот же, что в таблице [эндпоинтов моделей](/console/models#endpoints).                                                                                                                                                   |
-| `sdk.opencodeai` | Соответствующий модуль провайдера, который загружает OpenCode.                                                                                                                                                                                       |
+| `sdk.openplanai` | Соответствующий модуль провайдера, который загружает OpenPlan.                                                                                                                                                                                       |
 
 Модель на добавленном вами подключении выглядит так. Добавьте путь протокола, например `/chat/completions` или
 `/responses`, как описано в разделе об [API провайдеров](/console/api/providers#endpoints).
@@ -141,10 +141,10 @@ curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
 ```json
 "api": {
   "responses": {
-    "base_url": "https://opencode.ai/inference/custom/conn_...",
+    "base_url": "https://openplan.ai/inference/custom/conn_...",
     "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai/responses"
+      "openplanai": "@openplan/ai/providers/openai/responses"
     }
   }
 }
@@ -152,11 +152,11 @@ curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
 
 ## Списки моделей инференса
 
-`GET https://opencode.ai/inference/v1/models` перечисляет OpenCode Models, а `GET https://opencode.ai/inference/go/v1/models` —
+`GET https://openplan.ai/inference/v1/models` перечисляет OpenPlan Models, а `GET https://openplan.ai/inference/go/v1/models` —
 модели Go. Оба эндпоинта возвращают данные в формате списка OpenAI.
 
 ```bash
-curl https://opencode.ai/inference/v1/models
+curl https://openplan.ai/inference/v1/models
 ```
 
 Сокращено до одной модели и её общих полей:
@@ -169,7 +169,7 @@ curl https://opencode.ai/inference/v1/models
       "id": "claude-sonnet-5-5",
       "object": "model",
       "created": 1795006281,
-      "owned_by": "opencode",
+      "owned_by": "openplan",
       "name": "Claude Sonnet 5.5",
       "type": "chat",
       "limit": { "context": 1000000, "output": 128000 },

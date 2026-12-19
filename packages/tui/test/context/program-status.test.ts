@@ -22,15 +22,15 @@ function setup(initial: PendingSession[] = []) {
 
 test("reports a blocked session on the root and its own record", () => {
   const status = setup()
-  expect(status.reports).toEqual([{ state: "idle", app: "opencode" }])
+  expect(status.reports).toEqual([{ state: "idle", app: "openplan" }])
   status.reports.length = 0
 
   status.setSessions([
     { id: "ses_a", title: "Fix\nbuild", state: "blocked", kind: "permission", message: "Allow bash?" },
   ])
   expect(status.reports).toEqual([
-    { state: "blocked", kind: "permission", app: "opencode", title: "Fix build", message: "Allow bash?" },
-    { state: "blocked", kind: "permission", id: "ses_a", app: "opencode", title: "Fix build", message: "Allow bash?" },
+    { state: "blocked", kind: "permission", app: "openplan", title: "Fix build", message: "Allow bash?" },
+    { state: "blocked", kind: "permission", id: "ses_a", app: "openplan", title: "Fix build", message: "Allow bash?" },
   ])
   status.dispose()
 })
@@ -41,14 +41,14 @@ test("summarizes several pending sessions and clears resolved ones", () => {
     { id: "ses_b", state: "blocked", kind: "question", message: "Pick one" },
     { id: "ses_c", state: "working" },
   ])
-  expect(status.reports[0]).toEqual({ state: "blocked", app: "opencode", message: "2 sessions need input" })
+  expect(status.reports[0]).toEqual({ state: "blocked", app: "openplan", message: "2 sessions need input" })
   status.reports.length = 0
 
   status.setSessions([{ id: "ses_c", state: "working" }])
   expect(status.reports).toEqual([
     { state: "clear", id: "ses_a" },
     { state: "clear", id: "ses_b" },
-    { state: "working", app: "opencode" },
+    { state: "working", app: "openplan" },
   ])
   status.reports.length = 0
 
@@ -64,8 +64,8 @@ test("keeps unread results below prompts and work, with failures before successe
   const status = setup([done, error, busy, blocked])
   try {
     expect(status.reports[0]).toMatchObject({ state: "blocked", kind: "question" })
-    expect(status.reports).toContainEqual({ ...done, app: "opencode" })
-    expect(status.reports).toContainEqual({ ...error, app: "opencode" })
+    expect(status.reports).toContainEqual({ ...done, app: "openplan" })
+    expect(status.reports).toContainEqual({ ...error, app: "openplan" })
     status.reports.length = 0
     status.setSessions([done, error, busy])
     status.setSessions([done, error])
@@ -73,13 +73,13 @@ test("keeps unread results below prompts and work, with failures before successe
     status.setSessions([])
     expect(status.reports).toEqual([
       { state: "clear", id: "ses_d" },
-      { state: "working", title: "Test", app: "opencode" },
+      { state: "working", title: "Test", app: "openplan" },
       { state: "clear", id: "ses_c" },
-      { state: "error", title: "Lint", app: "opencode" },
+      { state: "error", title: "Lint", app: "openplan" },
       { state: "clear", id: "ses_b" },
-      { state: "done", title: "Build", app: "opencode" },
+      { state: "done", title: "Build", app: "openplan" },
       { state: "clear", id: "ses_a" },
-      { state: "idle", app: "opencode" },
+      { state: "idle", app: "openplan" },
     ])
   } finally {
     status.dispose()

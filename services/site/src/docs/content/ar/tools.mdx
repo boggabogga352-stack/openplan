@@ -1,9 +1,9 @@
 ---
 title: "الأدوات"
-description: "تقرأ أدوات OpenCode المدمجة الملفات وتحرّرها وتشغّل أوامر shell وتجلب الويب وتبحث فيه وتشغّل وكلاء فرعيين وتدير متصفحًا."
+description: "تقرأ أدوات OpenPlan المدمجة الملفات وتحرّرها وتشغّل أوامر shell وتجلب الويب وتبحث فيه وتشغّل وكلاء فرعيين وتدير متصفحًا."
 ---
 
-اطلب النتيجة التي تريدها. فيختار OpenCode الأدوات المتاحة ويطلب
+اطلب النتيجة التي تريدها. فيختار OpenPlan الأدوات المتاحة ويطلب
 الموافقة عند الحاجة ويعيد النتيجة.
 
 ```text
@@ -73,7 +73,7 @@ Use grep for the literal text "request timed out" in src, including only *.ts fi
 In src/config.ts, replace the unique text "timeout: 60" with "timeout: 30".
 ```
 
-واستخدم `edit` لتغيير مركّز. وقد ينسّق OpenCode الملف بعد كتابته.
+واستخدم `edit` لتغيير مركّز. وقد ينسّق OpenPlan الملف بعد كتابته.
 الإذن: `edit` والمسار الهدف كمورده.
 
 ### Write
@@ -97,7 +97,7 @@ Create docs/example.md with a heading and one setup command.
 Use patch to rename src/old.ts to src/new.ts and update its exported name.
 ```
 
-ويتيح OpenCode `patch` لنماذج GPT المدعومة؛ وتتلقى النماذج الأخرى `edit`
+ويتيح OpenPlan `patch` لنماذج GPT المدعومة؛ وتتلقى النماذج الأخرى `edit`
 و`write` بدلًا منه. الإذن: `edit` وكل مسار متأثر كمورد.
 
 وتُفحص المسارات خارج الموقع النشط أو worktree مشروعه أيضًا
@@ -242,8 +242,8 @@ Read package.json and README.md in parallel, then return their relevant setup de
 
 ### Sessions
 
-تحتوي مساحة اسم `opencode.session` في Code Mode أدوات مساعدة للجلسات. وبدون Code
-Mode تُسرد باسم `opencode_session_rename` و`opencode_session_move`.
+تحتوي مساحة اسم `openplan.session` في Code Mode أدوات مساعدة للجلسات. وبدون Code
+Mode تُسرد باسم `openplan_session_rename` و`openplan_session_move`.
 
 - يغيّر `rename` عنوان الجلسة الحالية، أو جلسة أخرى
   مختارة بـ`sessionID`.
@@ -257,13 +257,13 @@ Rename this session to "Timeout cleanup", then move it to the new worktree.
 
 ### Worktrees
 
-تدير مساحة اسم `opencode` worktrees مشروع الجلسة:
+تدير مساحة اسم `openplan` worktrees مشروع الجلسة:
 
 - ينشئ `worktree_create` worktree من `name` ويعيد
   `directory` الخاص به. ويختار إعداد worktree في المشروع الوجهة
   والاستراتيجية.
 - ويسرد `worktree_list` worktrees المشروع.
-- ويزيل `worktree_remove` worktree سجّله OpenCode للمشروع. اضبط
+- ويزيل `worktree_remove` worktree سجّله OpenPlan للمشروع. اضبط
   `force` لتجاهل التغييرات غير المثبّتة.
 
 ```text
@@ -276,7 +276,7 @@ Create a worktree named "login" and move this session into it.
 
 ## المتصفح
 
-تتحكم مساحة اسم `browser` في Code Mode بالمتصفح المرتبط بتطبيق OpenCode
+تتحكم مساحة اسم `browser` في Code Mode بالمتصفح المرتبط بتطبيق OpenPlan
 لسطح المكتب. افتح علامة تبويب، واحتفظ بـ`tabID` المعاد، ثم مرّر ذلك المعرّف الصريح إلى
 كل عملية صفحة.
 

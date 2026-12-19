@@ -1,19 +1,19 @@
 ---
 title: "การค้นหาเว็บ"
-description: "ให้ OpenCode ค้นหาเว็บด้วย Exa, Firecrawl, Parallel, Tavily, TinyFish หรือแพ็กเกจ Claude ของคุณ และเลือกผู้ให้บริการกับสิทธิ์สำหรับการค้นหา"
+description: "ให้ OpenPlan ค้นหาเว็บด้วย Exa, Firecrawl, Parallel, Tavily, TinyFish หรือแพ็กเกจ Claude ของคุณ และเลือกผู้ให้บริการกับสิทธิ์สำหรับการค้นหา"
 ---
 
-เมื่อคุณขอข้อมูลล่าสุด OpenCode สามารถค้นหาเว็บ อ่านผลการค้นหา และแนบลิงก์แหล่งที่มาในคำตอบได้
+เมื่อคุณขอข้อมูลล่าสุด OpenPlan สามารถค้นหาเว็บ อ่านผลการค้นหา และแนบลิงก์แหล่งที่มาในคำตอบได้
 
 ```text
 Find the latest Bun release and summarize the changes.
 ```
 
-การค้นหาครั้งแรกจะขอให้คุณอนุญาตการค้นหาเว็บและเลือกผู้ให้บริการ OpenCode จะจำตัวเลือกของคุณสำหรับเซสชันภายหลัง
+การค้นหาครั้งแรกจะขอให้คุณอนุญาตการค้นหาเว็บและเลือกผู้ให้บริการ OpenPlan จะจำตัวเลือกของคุณสำหรับเซสชันภายหลัง
 
 ## ผู้ให้บริการ
 
-OpenCode มีผู้ให้บริการค้นหาห้าราย
+OpenPlan มีผู้ให้บริการค้นหาห้าราย
 
 | ผู้ให้บริการ | ID | ตัวแปรสภาพแวดล้อม |
 | --- | --- | --- |
@@ -23,10 +23,10 @@ OpenCode มีผู้ให้บริการค้นหาห้าร�
 | Tavily | `tavily` | `TAVILY_API_KEY` |
 | TinyFish | `tinyfish` | `TINYFISH_API_KEY` (ไม่บังคับ) |
 
-เชื่อมต่อบัญชีจาก TUI ด้วย `/connect` หรือตั้งตัวแปรสภาพแวดล้อมของผู้ให้บริการก่อนเริ่ม OpenCode
+เชื่อมต่อบัญชีจาก TUI ด้วย `/connect` หรือตั้งตัวแปรสภาพแวดล้อมของผู้ให้บริการก่อนเริ่ม OpenPlan
 
 ```bash
-$ TAVILY_API_KEY=your-key opencode
+$ TAVILY_API_KEY=your-key openplan
 ```
 
 ### Claude Agent
@@ -34,11 +34,11 @@ $ TAVILY_API_KEY=your-key opencode
 เมื่อเชื่อมต่อ [Claude Agent](/claude-agent) แล้ว คุณจะเลือกผู้ให้บริการค้นหาที่มี ID `claude-agent` ได้
 ผู้ให้บริการนี้ใช้ WebSearch ของ Claude Code การค้นหาจึงนับรวมในแพ็กเกจ Claude ของคุณโดยไม่ต้องใช้คีย์ API ของบริการค้นหา ใช้ได้กับทุกโมเดล ไม่เฉพาะ Claude
 
-Claude Agent จะไม่ถูกเลือกโดยอัตโนมัติ ให้เลือกใน `opencode.jsonc`
+Claude Agent จะไม่ถูกเลือกโดยอัตโนมัติ ให้เลือกใน `openplan.jsonc`
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "claude-agent",
   },
@@ -51,11 +51,11 @@ WebSearch คืนเนื้อหาหน้าเว็บแบบเข�
 
 ## การเลือก
 
-ตั้งผู้ให้บริการใน `opencode.jsonc` เพื่อข้ามพรอมต์การเลือก
+ตั้งผู้ให้บริการใน `openplan.jsonc` เพื่อข้ามพรอมต์การเลือก
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "tavily",
   },
@@ -65,9 +65,9 @@ WebSearch คืนเนื้อหาหน้าเว็บแบบเข�
 ใช้ `"random"` เพื่อเลือกผู้ให้บริการที่พร้อมใช้งานโดยอัตโนมัติ แต่ละเซสชันจะใช้ผู้ให้บริการที่เลือกไว้จนกว่า
 ผู้ให้บริการนั้นจะถูกจำกัดอัตรา
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "random",
   },
@@ -81,7 +81,7 @@ WebSearch คืนเนื้อหาหน้าเว็บแบบเข�
 ```text
 Exa returns HTTP 429
 → Exa enters cooldown
-→ OpenCode retries with another provider
+→ OpenPlan retries with another provider
 ```
 
 หากผู้ให้บริการทุกรายอยู่ในช่วงพัก การค้นหาจะล้มเหลวทันที การย้ายเซสชันหรือรีสตาร์ตเซิร์ฟเวอร์จะล้างผู้ให้บริการ
@@ -91,9 +91,9 @@ Exa returns HTTP 429
 
 กฎสิทธิ์สำหรับการค้นหาเว็บใช้ `websearch` เป็นการดำเนินการและใช้คำค้นเป็นทรัพยากร ตั้งให้ระบบขออนุมัติก่อนค้นหาเมื่อไม่มีกฎระบุว่าอนุญาต
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     {
       "action": "websearch",
@@ -110,9 +110,9 @@ Exa returns HTTP 429
 
 ตั้ง `websearch` เป็น `false` เพื่อเอาเครื่องมือค้นหาเว็บออกจากคำขอถึงโมเดล
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": false,
 }
 ```

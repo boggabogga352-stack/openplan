@@ -26,7 +26,7 @@ pub fn whisper_tint(p: &Pal) -> Color {
 }
 
 /// Shared borderless whisper-tint timeline micro-badge (`20 pt` height, `5 pt` inline pad,
-/// `4 pt` radius), centered inside its `center_y()` row like `opencode_ui::keycap` and adding a
+/// `4 pt` radius), centered inside its `center_y()` row like `openplan_ui::keycap` and adding a
 /// high-contrast edge only when `p.forced`.
 pub fn micro_badge(p: &Pal, key: impl Into<String>, fill: Color, forced_ring: Color, child: El) -> El {
     let key: String = key.into();

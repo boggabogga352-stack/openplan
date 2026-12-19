@@ -1,13 +1,13 @@
 import { describe, expect } from "bun:test"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Config } from "@opencode/core/config"
-import { Environment } from "@opencode/core/environment/index"
-import { Workspace } from "@opencode/core/workspace"
-import { Document, Info } from "@opencode/schema/config"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { Config } from "@openplan/core/config"
+import { Environment } from "@openplan/core/environment/index"
+import { Workspace } from "@openplan/core/workspace"
+import { Document, Info } from "@openplan/schema/config"
 import { Effect, Layer, Stream } from "effect"
-import { SkillPlugin } from "@opencode/core/plugin/skill"
-import { Skill } from "@opencode/core/skill"
-import { Flag } from "@opencode/core/flag"
+import { SkillPlugin } from "@openplan/core/plugin/skill"
+import { Skill } from "@openplan/core/skill"
+import { Flag } from "@openplan/core/flag"
 import { testEffect } from "../lib/effect"
 import { host } from "./host"
 
@@ -49,10 +49,10 @@ describe("SkillPlugin.Plugin", () => {
 
       expect(skills).toContainEqual(
         expect.objectContaining({
-          id: "opencode",
-          name: "OpenCode",
-          path: "skill://opencode/SKILL.md",
-          description: expect.stringContaining("any question about OpenCode itself"),
+          id: "openplan",
+          name: "OpenPlan",
+          path: "skill://openplan/SKILL.md",
+          description: expect.stringContaining("any question about OpenPlan itself"),
         }),
       )
       expect(skills).toContainEqual(
@@ -60,10 +60,10 @@ describe("SkillPlugin.Plugin", () => {
           id: "report",
           name: "Report",
           path: "skill://report/SKILL.md",
-          description: expect.stringContaining("opencode issue"),
+          description: expect.stringContaining("openplan issue"),
         }),
       )
-      expect(report?.content).toContain("- opencode version: 1.2.3")
+      expect(report?.content).toContain("- openplan version: 1.2.3")
       expect(report?.content).toContain("- install/channel: beta")
     }),
   )
@@ -91,7 +91,7 @@ describe("SkillPlugin.Plugin", () => {
     ),
   )
 
-  it.effect("leaves opencode:// fetch out of the opencode skill in a confined workspace environment", () =>
+  it.effect("leaves openplan:// fetch out of the openplan skill in a confined workspace environment", () =>
     Effect.gen(function* () {
       const skill = yield* Skill.Service
       yield* SkillPlugin.Plugin.effect(
@@ -103,13 +103,13 @@ describe("SkillPlugin.Plugin", () => {
         Effect.provide(Flag.testLayer([], { app: { channel: "local" } })),
         Effect.provide(sandboxEnvironment),
       )
-      const opencode = (yield* skill.list()).find((item) => item.id === "opencode")
-      expect(opencode?.content).toBe(SkillPlugin.OpencodeContent)
-      expect(opencode?.content).not.toContain("opencode://")
+      const openplan = (yield* skill.list()).find((item) => item.id === "openplan")
+      expect(openplan?.content).toBe(SkillPlugin.OpenplanContent)
+      expect(openplan?.content).not.toContain("openplan://")
     }),
   )
 
-  it.effect("advertises opencode:// fetch in the opencode skill on the server's own environment", () =>
+  it.effect("advertises openplan:// fetch in the openplan skill on the server's own environment", () =>
     Effect.gen(function* () {
       const skill = yield* Skill.Service
       yield* SkillPlugin.Plugin.effect(
@@ -121,8 +121,8 @@ describe("SkillPlugin.Plugin", () => {
         Effect.provide(Flag.testLayer([], { app: { channel: "local" } })),
         Effect.provide(localEnvironment),
       )
-      const opencode = (yield* skill.list()).find((item) => item.id === "opencode")
-      expect(opencode?.content).toContain("opencode://")
+      const openplan = (yield* skill.list()).find((item) => item.id === "openplan")
+      expect(openplan?.content).toContain("openplan://")
     }),
   )
 })

@@ -26,7 +26,7 @@
 mod imp {
     use std::path::{Path, PathBuf};
 
-    use opencode_plugin_runtime::sources::Tier;
+    use openplan_plugin_runtime::sources::Tier;
     use rune::Tx;
 
     use super::super::host::{DirFiles, PluginLifecycleHost, RoAction as R};
@@ -51,7 +51,7 @@ mod imp {
     use std::collections::{BTreeMap, BTreeSet};
     use std::path::{Path, PathBuf};
 
-    use opencode_plugin_runtime::sources::Tier;
+    use openplan_plugin_runtime::sources::Tier;
     use rune::Tx;
 
     mod apply;

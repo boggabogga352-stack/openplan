@@ -16,8 +16,8 @@ use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_search::{SlabFind, SlabMatch};
-use opencode_ui::palette::Pal;
+use openplan_search::{SlabFind, SlabMatch};
+use openplan_ui::palette::Pal;
 use rune::present::{PopulatedRange, RetainedLayerId, RetainedLayerSpec, ScrollConfig};
 use rune::{Color, El, GrowthSpec, ScrollSpec, Span, TextHighlight, TextStyle, Tx, col, el, row, text};
 use rune_kit::ScrollBar;
@@ -334,7 +334,7 @@ fn paint_run(
     };
     let words: &str = &run.words;
     let mut key_buf = [0u8; 32];
-    let run_key = opencode_ui::virtual_key::format_index_key(b"html-run-", n, &mut key_buf);
+    let run_key = openplan_ui::virtual_key::format_index_key(b"html-run-", n, &mut key_buf);
     text(words)
         .key(run_key)
         .w_full()
@@ -436,7 +436,7 @@ fn paint_item(
             }
             let wrapped = if col_count > 4 {
                 let mut key_buf = [0u8; 32];
-                let table_key = opencode_ui::virtual_key::format_index_key(
+                let table_key = openplan_ui::virtual_key::format_index_key(
                     b"html-table-",
                     *id,
                     &mut key_buf,
@@ -471,8 +471,8 @@ pub fn pose_layer_id(
         doc_rev,
         page.id,
         (p.theme, p.generation, p.dark),
-        opencode_i18n::locale().id(),
-        opencode_i18n::direction() == opencode_i18n::Direction::Rtl,
+        openplan_i18n::locale().id(),
+        openplan_i18n::direction() == openplan_i18n::Direction::Rtl,
         scale.to_bits(),
     )
         .hash(&mut h);
@@ -583,7 +583,7 @@ pub(crate) fn view<H: 'static>(
             .label(path.to_owned())
             .w_full(),
     );
-    if opencode_ui::style::a11y_active() {
+    if openplan_ui::style::a11y_active() {
         doc_el = doc_el.selection_group(true).caret_browsing(true).tab_index(-1).no_focus_ring();
     }
     let body = if pose_layer.is_none() && doc.items.len() >= MIN_VIRTUAL_ITEMS {
@@ -599,10 +599,10 @@ pub(crate) fn view<H: 'static>(
             let mut h = DefaultHasher::new();
             (
                 (pal.theme, pal.generation, pal.dark, pal.forced, pal.readable),
-                opencode_ui::readability::stamp(),
+                openplan_ui::readability::stamp(),
                 rune::text::font_epoch(),
-                opencode_i18n::locale().id(),
-                opencode_i18n::direction() == opencode_i18n::Direction::Rtl,
+                openplan_i18n::locale().id(),
+                openplan_i18n::direction() == openplan_i18n::Direction::Rtl,
             )
                 .hash(&mut h);
             h.finish()
@@ -613,7 +613,7 @@ pub(crate) fn view<H: 'static>(
             .virtual_rows_key_with(
                 doc.items.len(),
                 ITEM_EST_H,
-                |_: &H, n, emit| opencode_ui::virtual_key::emit_index_key("html-item-", n, emit),
+                |_: &H, n, emit| openplan_ui::virtual_key::emit_index_key("html-item-", n, emit),
                 move |_: &H, n| {
                     let Some(item) = doc_v.items.get(n) else {
                         return el();
@@ -648,7 +648,7 @@ pub(crate) fn view<H: 'static>(
             .fill(p.bg_base)
             .scroll(ScrollSpec { stick_bottom: false })
             .child(content)
-            .scroll_bar_styled(opencode_ui::scroller::native_bar(p));
+            .scroll_bar_styled(openplan_ui::scroller::native_bar(p));
     };
 
     // Certified `PoseOnly` vertical scroll (`R1-W2a` / `C7-3` Phase 1):
@@ -669,7 +669,7 @@ pub(crate) fn view<H: 'static>(
         .scroll(ScrollSpec { stick_bottom: false })
         .child(content)
         .retained_layer(spec)
-        .scroll_bar_styled(opencode_ui::scroller::native_bar(p));
+        .scroll_bar_styled(openplan_ui::scroller::native_bar(p));
     col()
         .key(format!("{scroll_key}-view"))
         .w_full()

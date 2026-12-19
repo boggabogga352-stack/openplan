@@ -4,7 +4,7 @@
 //! Rune-only on purpose: official New navigation has no way to reorder pins
 //! (`packages/app/src/shell/navigation`). This follows official's Recent sidebar, whose pinned
 //! strip reorders by drag and by `sidebar.recent.moveUp` / `moveDown`, and the mobile drawer
-//! (`opencode-mobile/ios`, `DrawerPinDrag.swift`), so pins keep one order on every surface.
+//! (`openplan-mobile/ios`, `DrawerPinDrag.swift`), so pins keep one order on every surface.
 //!
 //! A press on a pinned row lifts it after 4 pt (8 pt on touch). It follows the pointer inside the
 //! section, the rows it passes step aside, and letting go writes the new order. Escape or a lost
@@ -12,8 +12,8 @@
 
 use std::cell::RefCell;
 
-use opencode_kernel::Slot;
-use opencode_kit::servers::ServerKey;
+use openplan_kernel::Slot;
+use openplan_kit::servers::ServerKey;
 use rune::{Drag, El, Phase, Tx};
 use rustc_hash::FxHashMap;
 

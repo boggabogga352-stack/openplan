@@ -11,7 +11,7 @@ description: "Надавайте власні методи й події пла�
 Використовуйте `Rpc.define`, щоб перелічити методи, помилки й події RPC.
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@openplan/plugin/rpc"
 
 export const Acme = Rpc.define({
   id: "acme",
@@ -115,7 +115,7 @@ errors: {
 }
 ```
 
-Назви помилок, що починаються з `rpc.`, зарезервовані OpenCode.
+Назви помилок, що починаються з `rpc.`, зарезервовані OpenPlan.
 
 ### Події
 
@@ -140,7 +140,7 @@ events: {
 Зареєструйте реалізацію в `setup`:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { Acme } from "./rpc.js"
 
 export default Plugin.define({
@@ -176,14 +176,14 @@ export default Plugin.define({
 
 ### HTTP
 
-Створіть клієнт OpenCode, а потім скористайтеся `client.rpc`, щоб створити субклієнт для
+Створіть клієнт OpenPlan, а потім скористайтеся `client.rpc`, щоб створити субклієнт для
 RPC:
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -193,12 +193,12 @@ const result = await acme.search({ query: "hello" })
 
 ### Плагін
 
-Плагіни вже мають клієнт OpenCode. Наприклад, плагін TUI може створити
+Плагіни вже мають клієнт OpenPlan. Наприклад, плагін TUI може створити
 той самий субклієнт RPC з `context.client`:
 
 ```ts title="src/tui.ts"
-import { Plugin } from "@opencode/plugin/tui"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Plugin } from "@openplan/plugin/tui"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 export default Plugin.define({
   id: "acme-tui",
@@ -213,7 +213,7 @@ export default Plugin.define({
 [Плагін GUI](/build/plugins/gui) викликає RPC за його id через сервіс `Server`. Для виклику потрібна можливість `server-write`:
 
 ```js title="gui/init.js"
-const plugin = require("@opencode/plugin")
+const plugin = require("@openplan/plugin")
 
 module.exports = plugin.defineWindow((ctx) => {
   const Server = ctx.GetService("Server")

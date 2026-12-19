@@ -1,6 +1,6 @@
 ---
 title: "Claude Agent"
-description: "Use um plano Claude ou um login do Claude Code no OpenCode pelo Claude Agent, que executa o Claude Code na sua máquina."
+description: "Use um plano Claude ou um login do Claude Code no OpenPlan pelo Claude Agent, que executa o Claude Code na sua máquina."
 noindex: true
 ---
 
@@ -22,20 +22,20 @@ Depois conecte o **Claude Agent** e escolha um modelo. A lista de modelos vem do
 
 Você também pode conectar pela CLI com `auth login claude-agent`.
 
-O OpenCode encontra `claude` no seu `PATH`. Para usar outra cópia, defina `OPENCODE_CLAUDE_PATH` no servidor.
+O OpenPlan encontra `claude` no seu `PATH`. Para usar outra cópia, defina `OPENPLAN_CLAUDE_PATH` no servidor.
 
 ```bash
-opencode service set env OPENCODE_CLAUDE_PATH /opt/claude/bin/claude
+openplan service set env OPENPLAN_CLAUDE_PATH /opt/claude/bin/claude
 ```
 
 ## Como funciona
 
-O Claude Code chama o modelo, e o OpenCode faz todo o resto.
+O Claude Code chama o modelo, e o OpenPlan faz todo o resto.
 
 - O Claude recebe o prompt de sistema do Claude Code, mais o prompt do seu agente, os arquivos `AGENTS.md`, as skills e as instruções de MCP.
-- O Claude usa as ferramentas e permissões do OpenCode em vez das ferramentas integradas do Claude Code.
+- O Claude usa as ferramentas e permissões do OpenPlan em vez das ferramentas integradas do Claude Code.
 - As suas configurações do Claude Code, os arquivos `CLAUDE.md`, os hooks, os servidores MCP, as skills e a memória não são carregados.
-- O OpenCode executa a compactação e os subagentes.
+- O OpenPlan executa a compactação e os subagentes.
 - Você pode alternar entre o Claude Agent e outros modelos na mesma sessão.
 
 ## Custo
@@ -56,9 +56,9 @@ O custo depende de como o Claude Code está conectado.
 As configurações de conexão do provedor `claude-agent` são passadas ao Claude Code. Elas substituem as mesmas variáveis definidas no
 seu shell.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "settings": {
@@ -101,9 +101,9 @@ $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-2"; claude auth login
 
 Depois adicione modelos que usam essa pasta:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "models": {
@@ -122,7 +122,7 @@ Se quiser usar a mesma conta em todos os modelos de um projeto, defina `settings
 
 ## Alternar entre contas
 
-Se você tem várias contas que pode usar no lugar umas das outras, o OpenCode pode passar para a próxima quando uma delas atingir o limite de uso.
+Se você tem várias contas que pode usar no lugar umas das outras, o OpenPlan pode passar para a próxima quando uma delas atingir o limite de uso.
 Entre em cada conta extra em uma pasta própria. O seu login existente em `~/.claude` pode ficar como está:
 
 ```bash
@@ -131,9 +131,9 @@ CLAUDE_CONFIG_DIR="$HOME/.claude-1" claude auth login
 
 Depois liste as pastas:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "settings": { "configDir": ["~/.claude", "~/.claude-1"] },
@@ -147,12 +147,12 @@ vale para logins de assinatura Claude, não para `apiKey` ou `authToken`.
 
 ## Pesquisa na web
 
-O Claude Agent também pode fornecer a pesquisa na web do OpenCode por meio do WebSearch do Claude Code. As pesquisas contam no seu plano
-Claude e não exigem uma chave de API de pesquisa. Qualquer modelo pode usar essa integração. Selecione-a em `opencode.jsonc`:
+O Claude Agent também pode fornecer a pesquisa na web do OpenPlan por meio do WebSearch do Claude Code. As pesquisas contam no seu plano
+Claude e não exigem uma chave de API de pesquisa. Qualquer modelo pode usar essa integração. Selecione-a em `openplan.jsonc`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "claude-agent",
   },
@@ -163,9 +163,9 @@ Consulte [Pesquisa na web](/websearch#claude-agent) para detalhes.
 
 ## Limitações
 
-- O Claude Code precisa estar instalado na mesma máquina que o servidor do OpenCode. O Claude Agent não está disponível em espaços de trabalho
+- O Claude Code precisa estar instalado na mesma máquina que o servidor do OpenPlan. O Claude Agent não está disponível em espaços de trabalho
   remotos.
-- O prompt de sistema do Claude Code substitui o prompt integrado do OpenCode. Prompts de agentes personalizados continuam valendo.
+- O prompt de sistema do Claude Code substitui o prompt integrado do OpenPlan. Prompts de agentes personalizados continuam valendo.
 - Temperatura, top-p, top-k, seed e sequências de parada não são compatíveis.
 - Os hooks `http.request` e `http.response` de plugins não rodam, porque o Claude Code faz as chamadas de API.
 - Recursos do Claude Code como `/usage`, `/loop`, modo automático e agent teams não estão disponíveis.
@@ -174,6 +174,6 @@ Consulte [Pesquisa na web](/websearch#claude-agent) para detalhes.
 
 | Erro ou sintoma | Verifique |
 | --- | --- |
-| `Claude Code is not installed` | Instale o Claude Code ou defina `OPENCODE_CLAUDE_PATH` com o caminho dele. |
+| `Claude Code is not installed` | Instale o Claude Code ou defina `OPENPLAN_CLAUDE_PATH` com o caminho dele. |
 | `Claude Code is not logged in` | Execute `claude auth login` e conecte o Claude Agent de novo. Com `configDir`, execute o comando que o erro mostra para essa pasta. |
 | `Claude Code ... is too old` | Execute `claude update`. |

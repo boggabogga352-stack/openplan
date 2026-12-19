@@ -8,7 +8,7 @@ import type {
   SessionCostEntry,
   TokenCostEntry,
   UsagePoint,
-} from "@opencode/data-core/domain/home"
+} from "@openplan/data-core/domain/home"
 import type { Period } from "../component/period-toggle"
 import { translate } from "../i18n"
 import type { BenchmarkSeries } from "../lib/benchmarks"

@@ -1,13 +1,13 @@
 ---
 title: "بناء ملحقات TUI"
-description: "ابنِ جزء TUI من ملحق OpenCode لواجهة الطرفية باستخدام @opencode/plugin/tui."
+description: "ابنِ جزء TUI من ملحق OpenPlan لواجهة الطرفية باستخدام @openplan/plugin/tui."
 ---
 
 توسّع ملحقات TUI واجهة الطرفية بإضافة أوامر ومسارات ومواضع إدراج وعارضات Markdown وإشعارات وحالة محلية.
 ملحق TUI هو جزء `./tui` من [حزمة الملحق](/build/plugins)، ويأتي عادةً إلى جانب [جزء الخادم](/build/plugins/server).
 
 ```ts title="src/tui.tsx"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@openplan/plugin/tui"
 
 export default Plugin.define({
   id: "acme.cli",
@@ -17,12 +17,12 @@ export default Plugin.define({
 })
 ```
 
-واستورد `@opencode/plugin/tui` مباشرةً. ويحل OpenCode هذا الاستيراد وقت التشغيل، فلا تحتاج ملحقات TUI المحلية إلى
-مسار مطلق لنسخة OpenCode.
+واستورد `@openplan/plugin/tui` مباشرةً. ويحل OpenPlan هذا الاستيراد وقت التشغيل، فلا تحتاج ملحقات TUI المحلية إلى
+مسار مطلق لنسخة OpenPlan.
 
 ## السياق
 
-ويتلقى `setup` الإعداد والبيانات الوصفية للتطبيق والموقع الحالي وعميل OpenCode والبيانات المخزّنة مؤقتًا ورموز السمة
+ويتلقى `setup` الإعداد والبيانات الوصفية للتطبيق والموقع الحالي وعميل OpenPlan والبيانات المخزّنة مؤقتًا ورموز السمة
 وعارض OpenTUI وواجهات UI الموثّقة أدناه.
 
 ```ts
@@ -48,7 +48,7 @@ setup(context) {
 
 ## العميل
 
-`context.client` هو عميل OpenCode المولّد ويستطيع استدعاء الخادم المرتبط، بما في ذلك خادم بعيد.
+`context.client` هو عميل OpenPlan المولّد ويستطيع استدعاء الخادم المرتبط، بما في ذلك خادم بعيد.
 
 ```ts
 const response = await context.client.plugin.list({
@@ -112,7 +112,7 @@ context.data.session.permission.invalidate(sessionID)
 ويمكن سرد النماذج وتحديثها والرد عليها أو إلغاؤها في موقع.
 
 ```ts
-import type { SessionFormCancelInput, SessionFormReplyInput } from "@opencode/client"
+import type { SessionFormCancelInput, SessionFormReplyInput } from "@openplan/client"
 
 async function handleForm(reply: SessionFormReplyInput, cancel: SessionFormCancelInput) {
   const location = context.location
@@ -203,7 +203,7 @@ context.data.location.model.invalidate(location)
 
 ```ts
 const result = await context.attention.notify({
-  title: "OpenCode",
+  title: "OpenPlan",
   message: "Session done",
   notification: { when: "blurred" },
   sound: { name: "done", volume: 0.5, when: "always" },
@@ -237,14 +237,14 @@ return () => context.renderer.idle().then(() => style.destroy())
 
 ### ملحقات بُنيت لـOpenTUI 0.5
 
-يشغّل OpenCode الملحقات بـOpenTUI الخاص به. ومنذ OpenTUI 0.6:
+يشغّل OpenPlan الملحقات بـOpenTUI الخاص به. ومنذ OpenTUI 0.6:
 
 - تأخذ `SyntaxStyle.create()` و`SyntaxStyle.fromStyles()` و`SyntaxStyle.fromTheme()` و`TextBuffer.create()` و
   `EditBuffer.create()` مالكًا كوسيطها الأخير. ويأخذه `OptimizedBuffer.create()` في خيار `owner`.
   فمرّر `context.renderer.nativeScene`. ويتجاهل OpenTUI 0.5 الوسيط الإضافي، فيعمل الملحق على إصدارات
-  OpenCode الأقدم.
-- وتأخذ `generateSyntax()` من `@opencode/theme/tui` المالك كوسيطها الثاني:
-  `generateSyntax(context.theme, context.renderer.nativeScene)`. وإصدارات `@opencode/theme` الأقدم تبني النمط
+  OpenPlan الأقدم.
+- وتأخذ `generateSyntax()` من `@openplan/theme/tui` المالك كوسيطها الثاني:
+  `generateSyntax(context.theme, context.renderer.nativeScene)`. وإصدارات `@openplan/theme` الأقدم تبني النمط
   بلا مالك، فحدّث الحزمة أيضًا.
 - وأُزيلت `getLayoutNode()`. فاستبدل `getLayoutNode().getMaxWidth()` وغيره من أدوات جلب الأنماط بالطريقة
   القابلة للعرض بالاسم نفسه، على OpenTUI 0.6.5 أو أحدث. واستبدل `getComputedLayout()` وغيره من أدوات جلب الموضع
@@ -260,7 +260,7 @@ return () => context.renderer.idle().then(() => style.destroy())
 استخدم `usePlugin` للوصول إلى السياق الحالي داخل JSX يعرضه مسار أو مربع حوار أو موضع إدراج.
 
 ```tsx
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -307,7 +307,7 @@ context.keymap.layer(() => ({
 - تعطيل الملحق أو إعادة تحميله أو فشل إعداده.
 - إزالة المكوّن أو إنهاء الحساب التفاعلي الذي أنشأها، مثل موضع إدراج أو مسار أو مربع حوار.
 
-يجب أن تكون دالة إنشاء الطبقة خالصة. يقيّمها OpenCode مرة واحدة من دون تتبّع التبعيات للتحقّق من البنية الأولية للأوامر، ثم يعيد تقييمها تفاعليًا. وترمي `layer()` أخطاء البنية الأولية، مثل غياب معرّف أمر في لوحة الأوامر. ويتولّى OpenTUI معالجة أخطاء تحليل اختصارات المفاتيح، بينما يتولّى Solid معالجة أخطاء التحديثات التفاعلية اللاحقة.
+يجب أن تكون دالة إنشاء الطبقة خالصة. يقيّمها OpenPlan مرة واحدة من دون تتبّع التبعيات للتحقّق من البنية الأولية للأوامر، ثم يعيد تقييمها تفاعليًا. وترمي `layer()` أخطاء البنية الأولية، مثل غياب معرّف أمر في لوحة الأوامر. ويتولّى OpenTUI معالجة أخطاء تحليل اختصارات المفاتيح، بينما يتولّى Solid معالجة أخطاء التحديثات التفاعلية اللاحقة.
 
 ```ts
 async setup(context) {
@@ -537,7 +537,7 @@ context.ui.slot({ replace: "home.footer", render: () => <text>New footer</text> 
 ```
 
 واستخدم `home.footer.status` لإضافة محتوى إلى صف التذييل المدمج دون استبداله. وتظهر إسهامات الحالة
-بعد مؤشرات صحة OpenCode وقبل الإصدار.
+بعد مؤشرات صحة OpenPlan وقبل الإصدار.
 
 ```tsx
 context.ui.slot({ append: "home.footer.status", render: () => <text>SYNCED</text> })
@@ -594,8 +594,8 @@ context.ui.slot({
 حتى تتوفر مساحة كافية للوحة جانبية.
 
 ```tsx
-import type { PanelInput } from "@opencode/plugin/tui/context"
-import { usePlugin } from "@opencode/plugin/tui"
+import type { PanelInput } from "@openplan/plugin/tui/context"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function ReviewPanel(props: { panel: PanelInput }) {
   const context = usePlugin()
@@ -635,7 +635,7 @@ const displayPath = context.ui.format.path(context.location?.directory ?? "/home
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-plugin",
+  "name": "openplan-acme-plugin",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -655,7 +655,7 @@ const displayPath = context.ui.format.path(context.location?.directory ?? "/home
 وصدّر `./tui` بجانب [جزء خادم](/build/plugins/server) أو [جزء GUI](/build/plugins/gui) للتحميل التلقائي.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "acme.server",
@@ -667,6 +667,6 @@ export default Plugin.define({
 
 ```json title="cli.json"
 {
-  "plugins": ["opencode-acme-plugin"]
+  "plugins": ["openplan-acme-plugin"]
 }
 ```

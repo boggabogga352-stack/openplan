@@ -4,7 +4,7 @@
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 
 use super::{LineComments, Mode, SessionComments, Spot, Surface, host, selection, shrink_map};
 

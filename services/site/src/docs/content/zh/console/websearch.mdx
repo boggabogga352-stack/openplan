@@ -1,47 +1,47 @@
 ---
 title: "控制台网页搜索"
-description: "通过控制台为 OpenCode 和你自己的代码提供托管网页搜索。"
+description: "通过控制台为 OpenPlan 和你自己的代码提供托管网页搜索。"
 ---
 
-控制台提供托管网页搜索 **OpenCode Web Search**，供已连接的 OpenCode 用户使用，你自己的代码也可以通过 [HTTP](#http-api) 调用。成员无需另外配置搜索提供商的密钥。
+控制台提供托管网页搜索 **OpenPlan Web Search**，供已连接的 OpenPlan 用户使用，你自己的代码也可以通过 [HTTP](#http-api) 调用。成员无需另外配置搜索提供商的密钥。
 
 每次成功搜索收费 **$0.01**，计入工作区余额和支出限额。
 
 ## 启用
 
-OpenCode Web Search 默认开启。如果工作区当前订阅或曾经订阅过 [Go](/console/go)，则默认关闭。
+OpenPlan Web Search 默认开启。如果工作区当前订阅或曾经订阅过 [Go](/console/go)，则默认关闭。
 
 工作区所有者和管理员可以随时开启或关闭该功能：
 
-1. 以工作区所有者或管理员身份登录 [控制台](https://opencode.ai/console)。
-2. 打开 **Settings › Workspace**，在 **General** 下开启或关闭 **OpenCode Web Search**。
+1. 以工作区所有者或管理员身份登录 [控制台](https://openplan.ai/console)。
+2. 打开 **Settings › Workspace**，在 **General** 下开启或关闭 **OpenPlan Web Search**。
 
-之后，每位成员使用 `/connect` 将 OpenCode 连接到该工作区。
+之后，每位成员使用 `/connect` 将 OpenPlan 连接到该工作区。
 
 ```text
 /connect
 ```
 
-工作区配置会将 **OpenCode Web Search** 设为默认提供商。成员无需设置 `websearch.provider`，也无需添加提供商 API 密钥。自行设置 `websearch.provider` 的成员会保留自己的选择。
+工作区配置会将 **OpenPlan Web Search** 设为默认提供商。成员无需设置 `websearch.provider`，也无需添加提供商 API 密钥。自行设置 `websearch.provider` 的成员会保留自己的选择。
 
 ## 搜索
 
-在提示词中向 OpenCode 询问最新信息即可。搜索在 OpenCode 中执行，而不是在控制台的交互页面上运行。
+在提示词中向 OpenPlan 询问最新信息即可。搜索在 OpenPlan 中执行，而不是在控制台的交互页面上运行。
 
 ```text
 Find the latest Bun release and summarize the changes with source links.
 ```
 
-托管提供商会搜索公开互联网，最多返回 8 条结果。OpenCode 根据这些结果回答问题并引用来源。
+托管提供商会搜索公开互联网，最多返回 8 条结果。OpenPlan 根据这些结果回答问题并引用来源。
 
 如需配置权限或禁用该工具，请参阅[网页搜索指南](/websearch)。
 
 ## HTTP API
 
-`POST https://opencode.ai/console/api/websearch` 可以从你自己的代码中执行一次搜索，所用的提供商、价格和限制都与 OpenCode 相同。
+`POST https://openplan.ai/console/api/websearch` 可以从你自己的代码中执行一次搜索，所用的提供商、价格和限制都与 OpenPlan 相同。
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/websearch" \
+curl --fail-with-body "https://openplan.ai/console/api/websearch" \
   --header "Authorization: Bearer oc_sk_..." \
   --header "Content-Type: application/json" \
   --data '{"query": "latest Bun release notes"}'
@@ -75,7 +75,7 @@ Models:      Request
 | 字段         | 必填 | 值                                                       |
 | ------------ | ---- | -------------------------------------------------------- |
 | `query`      | 是   | 1 到 500 个字符，开头和结尾不能有空白字符。              |
-| `providerID` | 否   | `opencode`，这是唯一的提供商。其他任何值都会返回 `400`。 |
+| `providerID` | 否   | `openplan`，这是唯一的提供商。其他任何值都会返回 `400`。 |
 
 - 包含其他字段、请求体超过 4 KB，或查询不符合上述规则时，都会返回 `400`。
 - 查询会发送到公开的网页搜索，因此请勿包含机密信息或私有代码。
@@ -86,7 +86,7 @@ Models:      Request
 
 ```json
 {
-  "providerID": "opencode",
+  "providerID": "openplan",
   "results": [
     {
       "url": "https://bun.sh/blog/bun-v1.3",
@@ -100,7 +100,7 @@ Models:      Request
 
 | 字段                       | 含义                                                     |
 | -------------------------- | -------------------------------------------------------- |
-| `providerID`               | 始终为 `opencode`。                                      |
+| `providerID`               | 始终为 `openplan`。                                      |
 | `results[].url`            | 页面的 HTTPS URL。                                       |
 | `results[].title`          | 页面标题。可能缺失。                                     |
 | `results[].content`        | 页面中与查询最匹配的段落，最多 16,000 个字符。可能缺失。 |
@@ -108,15 +108,15 @@ Models:      Request
 
 ### 检查可用性
 
-`GET https://opencode.ai/console/api/websearch/provider` 会列出提供商，既不执行搜索，也不产生任何费用。如果工作区关闭了网页搜索，则返回 `404`。**Read only** 密钥也可以调用该端点。
+`GET https://openplan.ai/console/api/websearch/provider` 会列出提供商，既不执行搜索，也不产生任何费用。如果工作区关闭了网页搜索，则返回 `404`。**Read only** 密钥也可以调用该端点。
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/websearch/provider" \
+curl --fail-with-body "https://openplan.ai/console/api/websearch/provider" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
 ```json
-[{ "id": "opencode", "name": "OpenCode Web Search" }]
+[{ "id": "openplan", "name": "OpenPlan Web Search" }]
 ```
 
 ### 作为工具使用
@@ -137,9 +137,9 @@ curl --fail-with-body "https://opencode.ai/console/api/websearch/provider" \
 
 ```ts
 async function webSearch(query: string) {
-  const response = await fetch("https://opencode.ai/console/api/websearch", {
+  const response = await fetch("https://openplan.ai/console/api/websearch", {
     method: "POST",
-    headers: { Authorization: `Bearer ${process.env.OPENCODE_API_KEY}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${process.env.OPENPLAN_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ query: query.trim() }),
   })
   if (!response.ok) return { error: `Web search failed with status ${response.status}` }

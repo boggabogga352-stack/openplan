@@ -3,7 +3,7 @@ title: "Go"
 description: "ใช้โมเดลเขียนโค้ดแบบเปิดได้อย่างเสถียรด้วยสามแพ็กเกจสำหรับผู้ใช้คนเดียวหรือทั้งทีม"
 ---
 
-OpenCode Go ให้คุณใช้โมเดลเขียนโค้ดแบบเปิดยอดนิยมได้อย่างเสถียร โดยมีแพ็กเกจให้เลือกสามแบบ
+OpenPlan Go ให้คุณใช้โมเดลเขียนโค้ดแบบเปิดยอดนิยมได้อย่างเสถียร โดยมีแพ็กเกจให้เลือกสามแบบ
 
 | แพ็กเกจ      | ราคา                 | ปริมาณการใช้งานที่รวมอยู่                                      |
 | ------------ | -------------------- | -------------------------------------------------------------- |
@@ -14,14 +14,14 @@ OpenCode Go ให้คุณใช้โมเดลเขียนโค้�
 Go และ Go Plus ยังมีรอบสัญญา 3, 6 และ 12 เดือน ซึ่งประหยัดกว่าเดิมสูงสุด 10% ต่อเดือน ดู
 [รอบการเรียกเก็บเงิน](#billing-cycles)
 
-Go ทำงานเหมือนผู้ให้บริการรายอื่นใน OpenCode บริการนี้เป็น**ทางเลือกโดยสมบูรณ์** คุณใช้ OpenCode ได้โดยไม่ต้องสมัคร
+Go ทำงานเหมือนผู้ให้บริการรายอื่นใน OpenPlan บริการนี้เป็น**ทางเลือกโดยสมบูรณ์** คุณใช้ OpenPlan ได้โดยไม่ต้องสมัคร
 
 บริการนี้ออกแบบสำหรับผู้ใช้ต่างประเทศเป็นหลักและให้การเข้าถึงทั่วโลกที่เสถียร
 
 ## วิธีการทำงาน
 
-1. ลงชื่อเข้าใช้ [OpenCode Console](https://opencode.ai/console) สมัคร Go, Go Plus หรือ Go Teams แล้วเพิ่มรายละเอียดการเรียกเก็บเงิน
-2. รัน `/connect` ใน TUI เลือก **OpenCode** แล้วลงชื่อเข้าใช้ด้วยบัญชี OpenCode ของคุณ
+1. ลงชื่อเข้าใช้ [OpenPlan Console](https://openplan.ai/console) สมัคร Go, Go Plus หรือ Go Teams แล้วเพิ่มรายละเอียดการเรียกเก็บเงิน
+2. รัน `/connect` ใน TUI เลือก **OpenPlan** แล้วลงชื่อเข้าใช้ด้วยบัญชี OpenPlan ของคุณ
 
    ```text
    /connect
@@ -41,7 +41,7 @@ Go ทำงานเหมือนผู้ให้บริการรา�
   สมาชิกที่เข้าร่วมกลางรอบจะถูกเรียกเก็บ $20 และได้รับวงเงินรายเดือนเต็มจำนวน บัญชีบริการไม่ได้รับสิทธิ์ใช้งาน Go Teams
 </Callout>
 
-ดู[รายการโมเดลปัจจุบัน](https://opencode.ai/console/go#models) รายการอาจเปลี่ยนเมื่อเราทดสอบและเพิ่มโมเดลใหม่
+ดู[รายการโมเดลปัจจุบัน](https://openplan.ai/console/go#models) รายการอาจเปลี่ยนเมื่อเราทดสอบและเพิ่มโมเดลใหม่
 
 ### เปิดใช้งานโมเดลที่จำกัด
 
@@ -88,7 +88,7 @@ Go Teams มีเฉพาะแบบรายเดือนเท่าน�
 
 ## ไคลเอนต์ที่ใช้ Go ได้
 
-OpenCode Go ออกแบบมาสำหรับ [OpenCode](https://opencode.ai) และเอเจนต์เขียนโค้ดอื่น
+OpenPlan Go ออกแบบมาสำหรับ [OpenPlan](https://openplan.ai) และเอเจนต์เขียนโค้ดอื่น
 ที่ส่งคำขอลักษณะคล้ายกัน เราตรวจสอบทราฟฟิกเพื่อป้องกันการใช้งานในทางที่ผิดซึ่งส่งผลกระทบต่อผู้ใช้รายอื่น
 
 ไคลเอนต์ของคุณควร
@@ -96,30 +96,30 @@ OpenCode Go ออกแบบมาสำหรับ [OpenCode](https://openco
 1. ส่งทราฟฟิกแบบเอเจนต์เขียนโค้ดทั่วไป
 2. ระบุชื่อไคลเอนต์ในค่า user agent เช่น `my-coding-agent/1.0` แทน
    ชื่อ SDK หรือไลบรารี HTTP ทั่วไป
-3. ส่ง ID เซสชันเดิมใน `x-opencode-session` ตลอดแต่ละบทสนทนา เพื่อให้เราปรับการกำหนดเส้นทางและ
+3. ส่ง ID เซสชันเดิมใน `x-openplan-session` ตลอดแต่ละบทสนทนา เพื่อให้เราปรับการกำหนดเส้นทางและ
    การแคชพรอมต์ให้มีประสิทธิภาพขึ้น
 
-คำขอ[การตัดสินใจ](#decision-models)และ [embedding](#embedding-models) ไม่ต้องใช้ `x-opencode-session` ไคลเอนต์ใดก็ได้
+คำขอ[การตัดสินใจ](#decision-models)และ [embedding](#embedding-models) ไม่ต้องใช้ `x-openplan-session` ไคลเอนต์ใดก็ได้
 เช่น ไลบรารี RAG ผู้ให้บริการหน่วยความจำ หรือสคริปต์ จึงเรียกได้ด้วยคีย์ Go ของคุณ
 
 ดู [Harnesses](/console/harnesses) เพื่อตั้งค่า Go ใน Claude Code, Codex, Hermes, OpenClaw, Pi และ Raycast
 
 ### ไคลเอนต์ที่ตรวจสอบแล้ว
 
-นอกจาก OpenCode ไคลเอนต์ต่อไปนี้ได้รับการตรวจสอบว่าทำงานได้ถูกต้อง
-กับ OpenCode Go แม้เราไม่รับประกันว่าจะทำงานต่อไปในอนาคต
+นอกจาก OpenPlan ไคลเอนต์ต่อไปนี้ได้รับการตรวจสอบว่าทำงานได้ถูกต้อง
+กับ OpenPlan Go แม้เราไม่รับประกันว่าจะทำงานต่อไปในอนาคต
 
 | ไคลเอนต์          | การรองรับเซสชัน                                                                                                                                                                                                          |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Hermes**        | อัปเดตเป็น **v0.21.6 หรือใหม่กว่า** ซึ่งส่งเฮดเดอร์ในคำขอหลักและคำขอเสริมของ OpenCode ([PR #101864](https://github.com/NousResearch/hermes-agent/pull/101864))                                                           |
+| **Hermes**        | อัปเดตเป็น **v0.21.6 หรือใหม่กว่า** ซึ่งส่งเฮดเดอร์ในคำขอหลักและคำขอเสริมของ OpenPlan ([PR #101864](https://github.com/NousResearch/hermes-agent/pull/101864))                                                           |
 | **Claude Code**   | Go รู้จักเฮดเดอร์เซสชันแบบเนทีฟของไคลเอนต์นี้ ไม่ต้องใช้ตัวห่อเฮดเดอร์กำหนดเอง                                                                                                                                           |
 | **Codex**         | Go รู้จักเฮดเดอร์เซสชันแบบเนทีฟ บางเวอร์ชันและการตั้งค่าพร็อกซียังไม่ส่ง ควรคงเฮดเดอร์เซสชันไว้เมื่อส่งต่อคำขอ                                                                                                           |
-| **ZCode**         | Go รู้จักเฮดเดอร์เซสชันแบบเนทีฟ [คำขอของเราสำหรับ `x-opencode-session`](https://github.com/zai-org/feedback/issues/492) ยังเปิดอยู่ แต่ไม่จำเป็นต้องส่งเฮดเดอร์นั้นโดยเฉพาะอีกต่อไป                                      |
-| **Pi**            | บิลด์ปัจจุบันส่งข้อมูลเซสชันสำหรับ OpenCode อัปเดตการติดตั้งเก่า                                                                                                                                                         |
+| **ZCode**         | Go รู้จักเฮดเดอร์เซสชันแบบเนทีฟ [คำขอของเราสำหรับ `x-openplan-session`](https://github.com/zai-org/feedback/issues/492) ยังเปิดอยู่ แต่ไม่จำเป็นต้องส่งเฮดเดอร์นั้นโดยเฉพาะอีกต่อไป                                      |
+| **Pi**            | บิลด์ปัจจุบันส่งข้อมูลเซสชันสำหรับ OpenPlan อัปเดตการติดตั้งเก่า                                                                                                                                                         |
 | **jcode**         | อัปเดตเป็น **v0.81.6 หรือใหม่กว่า** ซึ่งมีการแก้ไข[เฮดเดอร์เซสชัน](https://github.com/1jehuang/jcode/issues/1167)                                                                                                        |
-| **OpenClaw**      | บิลด์ปัจจุบันส่ง `x-opencode-session` ในคำขอ Go การลงชื่อเข้าใช้ผ่านเบราว์เซอร์ต้องใช้ **2026.11.7 หรือใหม่กว่า**                                                                                                        |
-| **Kilo Code CLI** | บิลด์ที่มี [PR #13752](https://github.com/Kilo-Org/kilocode/pull/13752) คืนเฮดเดอร์เซสชันของ OpenCode การแก้ไขนี้ครอบคลุม CLI ไม่ใช่ส่วนขยาย VS Code ดู[ปัญหา #13723](https://github.com/Kilo-Org/kilocode/issues/13723) |
-| **MiMo Code**     | อัปเดตเป็น **v0.1.16 ขึ้นไป** เพื่อให้ไคลเอนต์ส่ง `x-opencode-session` ในคำขอไปยัง Go ([PR #2655](https://github.com/XiaomiMiMo/MiMo-Code/pull/2655))                                                                    |
+| **OpenClaw**      | บิลด์ปัจจุบันส่ง `x-openplan-session` ในคำขอ Go การลงชื่อเข้าใช้ผ่านเบราว์เซอร์ต้องใช้ **2026.11.7 หรือใหม่กว่า**                                                                                                        |
+| **Kilo Code CLI** | บิลด์ที่มี [PR #13752](https://github.com/Kilo-Org/kilocode/pull/13752) คืนเฮดเดอร์เซสชันของ OpenPlan การแก้ไขนี้ครอบคลุม CLI ไม่ใช่ส่วนขยาย VS Code ดู[ปัญหา #13723](https://github.com/Kilo-Org/kilocode/issues/13723) |
+| **MiMo Code**     | อัปเดตเป็น **v0.1.16 ขึ้นไป** เพื่อให้ไคลเอนต์ส่ง `x-openplan-session` ในคำขอไปยัง Go ([PR #2655](https://github.com/XiaomiMiMo/MiMo-Code/pull/2655))                                                                    |
 
 ### ไคลเอนต์ที่พบปัญหา
 
@@ -143,11 +143,11 @@ OpenCode Go ออกแบบมาสำหรับ [OpenCode](https://openco
 การสลับโมเดลใช้จากวงเงินเดียวกัน หากถึงขีดจำกัด คุณใช้โมเดลฟรีหรือเปิด
 [Extra Usage](#usage-beyond-limits) เพื่อใช้เครดิต Console จนกว่าจะมีวงเงินเหลืออีกครั้ง
 
-ขีดจำกัด[รายเดือน](https://opencode.ai/console/go#limits)ของแต่ละโมเดลแสดงปริมาณการใช้งานที่แพ็กเกจของคุณครอบคลุมหากคุณใช้เฉพาะโมเดลนั้นตลอดเดือน
+ขีดจำกัด[รายเดือน](https://openplan.ai/console/go#limits)ของแต่ละโมเดลแสดงปริมาณการใช้งานที่แพ็กเกจของคุณครอบคลุมหากคุณใช้เฉพาะโมเดลนั้นตลอดเดือน
 ตัวอย่างเช่น การใช้งาน $1.50 บนโมเดลที่มีขีดจำกัด $15 ใช้วงเงินรายเดือน 10% และ $6 บนโมเดล
-ที่มีขีดจำกัด $60 ก็เช่นกัน การตอบกลับของ Go รายงานว่าคำขอแต่ละครั้งนับไปเท่าใดใน [`opencode.allowance`](/console/api/inference#cost)
+ที่มีขีดจำกัด $60 ก็เช่นกัน การตอบกลับของ Go รายงานว่าคำขอแต่ละครั้งนับไปเท่าใดใน [`openplan.allowance`](/console/api/inference#cost)
 
-[ราคาโทเคน](https://opencode.ai/console/go#pricing)คิดต่อ 1M โทเคน และใช้อัตราเดียวกันสำหรับ Go, Go Plus และ Go Teams
+[ราคาโทเคน](https://openplan.ai/console/go#pricing)คิดต่อ 1M โทเคน และใช้อัตราเดียวกันสำหรับ Go, Go Plus และ Go Teams
 
 โมเดล[การตัดสินใจ](#decision-models)และ [embedding](#embedding-models) คิดในราคาปลีก ไม่มีส่วนลด Go
 ขีดจำกัดรายเดือนจึงเท่ากับที่คุณจ่าย คือ $10 บน Go และ $40 บน Go Plus บน Go Teams คือ $15 สูงกว่า Go $5 เช่นเดียวกับทุก
@@ -159,10 +159,10 @@ OpenCode Go ออกแบบมาสำหรับ [OpenCode](https://openco
 
 ### คำขอโดยประมาณ
 
-หน้า Go ของ Console [ประเมินคำขอต่อ 5 ชั่วโมง](https://opencode.ai/console/go#limits)สำหรับแต่ละโมเดล จาก
+หน้า Go ของ Console [ประเมินคำขอต่อ 5 ชั่วโมง](https://openplan.ai/console/go#limits)สำหรับแต่ละโมเดล จาก
 รูปแบบการใช้ Go ทั่วไป การใช้งานจริงแตกต่างกัน
 
-คุณติดตามการใช้งานปัจจุบันได้ใน [console](https://opencode.ai/console) หรือด้วย[เอนด์พอยต์การใช้งาน](#usage)
+คุณติดตามการใช้งานปัจจุบันได้ใน [console](https://openplan.ai/console) หรือด้วย[เอนด์พอยต์การใช้งาน](#usage)
 
 <Callout type="tip">หากถึงขีดจำกัดการใช้งาน คุณใช้โมเดลฟรีต่อไปได้</Callout>
 
@@ -190,18 +190,18 @@ Go Teams เปิด **Extra Usage** ไว้โดยค่าเริ่ม
 
 ## เอนด์พอยต์
 
-คุณยังเข้าถึงโมเดล Go ผ่าน API ที่ `https://opencode.ai/inference/go` ได้ ดู
-[ID, พาธ และแพ็กเกจ AI SDK](https://opencode.ai/console/go#api) ของแต่ละโมเดล แต่ละโมเดลแสดงพร้อม API เนทีฟ แต่โมเดล
+คุณยังเข้าถึงโมเดล Go ผ่าน API ที่ `https://openplan.ai/inference/go` ได้ ดู
+[ID, พาธ และแพ็กเกจ AI SDK](https://openplan.ai/console/go#api) ของแต่ละโมเดล แต่ละโมเดลแสดงพร้อม API เนทีฟ แต่โมเดล
 ข้อความทุกตัวยังใช้ผ่าน API อื่นได้ ซึ่ง Console จะแปลรูปแบบให้ ดู
 [Base URL](/console/harnesses#base-urls) สำหรับชุดทั้งหมด
 
-แพ็กเกจ AI SDK เหล่านี้สำหรับแอปที่เรียก Go โดยตรง หากต้องการใช้ Go ใน OpenCode ให้เชื่อมต่อด้วย `/connect` และตั้ง
-[โมเดล](/models)ในรูปแบบ `opencode-go/<model-id>`
+แพ็กเกจ AI SDK เหล่านี้สำหรับแอปที่เรียก Go โดยตรง หากต้องการใช้ Go ใน OpenPlan ให้เชื่อมต่อด้วย `/connect` และตั้ง
+[โมเดล](/models)ในรูปแบบ `openplan-go/<model-id>`
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "model": "opencode-go/kimi-k3",
+  "$schema": "https://openplan.ai/config.json",
+  "model": "openplan-go/kimi-k3",
 }
 ```
 
@@ -210,7 +210,7 @@ Go Teams เปิด **Extra Usage** ไว้โดยค่าเริ่ม
 ดึงรายการโมเดลที่ใช้ได้ทั้งหมดและข้อมูลเมตาจากเอนด์พอยต์ models
 
 ```bash
-curl https://opencode.ai/inference/go/v1/models
+curl https://openplan.ai/inference/go/v1/models
 ```
 
 ดู[API รายการโมเดล](/console/api/models)สำหรับทุกฟิลด์ในการตอบกลับ รวมถึงขีดจำกัดการใช้งานรายเดือนของ Go
@@ -218,12 +218,12 @@ curl https://opencode.ai/inference/go/v1/models
 ### โมเดลตัดสินใจ
 
 โมเดลตัดสินใจตอบคำถามที่ระบุชนิดไว้เกี่ยวกับ `state` แทนการสร้างข้อความ ส่งคำขอ System One
-แบบเดียวกับบน[โมเดลของ Console](/console/models#jev) ไปยัง `https://opencode.ai/inference/go/systemone/v1/systemone` ด้วยคีย์ Go
+แบบเดียวกับบน[โมเดลของ Console](/console/models#jev) ไปยัง `https://openplan.ai/inference/go/systemone/v1/systemone` ด้วยคีย์ Go
 ของคุณ
 
 ```bash
-curl https://opencode.ai/inference/go/systemone/v1/systemone \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/go/systemone/v1/systemone \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "jev-1.14",
@@ -245,7 +245,7 @@ curl https://opencode.ai/inference/go/systemone/v1/systemone \
 | GPT 6 Luna Decision (> 272K tokens) | gpt-6-luna-decision | $0.20  | ฟรี      | $0.02   | $0.25    |
 
 - ราคาคิดต่อ 1M โทเคน
-- คำขอในรูปแบบ Decisions ของ OpenAI ใช้ได้ที่ `https://opencode.ai/inference/go/openai/v1/decisions`
+- คำขอในรูปแบบ Decisions ของ OpenAI ใช้ได้ที่ `https://openplan.ai/inference/go/openai/v1/decisions`
 - ดู [Jev](/console/models#jev) สำหรับชนิดคำถาม และ
   [GPT 6 Luna Decision และ Gemini Decision 1](/console/models#gpt-6-luna-decision-and-gemini-decision-1) สำหรับภาพ
   เสียง วิดีโอ และ PDF ใน `state`
@@ -253,11 +253,11 @@ curl https://opencode.ai/inference/go/systemone/v1/systemone \
 ### โมเดล embedding
 
 โมเดล embedding เปลี่ยนข้อความเป็นเวกเตอร์ เรียกผ่าน Embeddings API ของ OpenAI ที่
-`https://opencode.ai/inference/go/openai/v1/embeddings` ด้วยคีย์ Go ของคุณ
+`https://openplan.ai/inference/go/openai/v1/embeddings` ด้วยคีย์ Go ของคุณ
 
 ```bash
-curl https://opencode.ai/inference/go/openai/v1/embeddings \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/go/openai/v1/embeddings \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "text-embedding-3-small",
@@ -279,7 +279,7 @@ curl https://opencode.ai/inference/go/openai/v1/embeddings \
 ตรวจสอบว่าใช้งานไปแล้วเท่าใดเมื่อเทียบกับ [ขีดจำกัดการใช้งาน](#usage-limits) เช่น เพื่อนำไปแสดงในไคลเอนต์ของคุณเอง
 
 ```bash
-curl https://opencode.ai/inference/go/v1/usage \
+curl https://openplan.ai/inference/go/v1/usage \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -309,12 +309,12 @@ Teams คือคีย์ API ส่วนตัวของสมาชิก
 เหตุผล เช่น เมื่อเวิร์กสเปซไม่มีการสมัครสมาชิก Go ที่ใช้งานอยู่
 
 ```json
-{ "type": "error", "error": { "type": "EntitlementError", "message": "OpenCode Go subscription required." } }
+{ "type": "error", "error": { "type": "EntitlementError", "message": "OpenPlan Go subscription required." } }
 ```
 
 ## ความเป็นส่วนตัว
 
-ดูว่าแต่ละโมเดล[ฝึกจากข้อมูลของคุณ](https://opencode.ai/console/go#privacy)หรือไม่
+ดูว่าแต่ละโมเดล[ฝึกจากข้อมูลของคุณ](https://openplan.ai/console/go#privacy)หรือไม่
 
 | โมเดล                      | การเก็บรักษาข้อมูล |
 | -------------------------- | ------------------ |
@@ -363,7 +363,7 @@ Teams คือคีย์ API ส่วนตัวของสมาชิก
 
 แต่การหาแหล่งที่ให้บริการได้เสถียรและตอบสนองเร็วอาจไม่ง่าย เพราะผู้ให้บริการแต่ละรายมีคุณภาพและความพร้อมใช้งานต่างกัน
 
-<Callout type="tip">เราคัดเลือกและทดสอบโมเดลกับผู้ให้บริการที่ทำงานร่วมกับ OpenCode ได้ดี</Callout>
+<Callout type="tip">เราคัดเลือกและทดสอบโมเดลกับผู้ให้บริการที่ทำงานร่วมกับ OpenPlan ได้ดี</Callout>
 
 เพื่อแก้ปัญหานี้ เราทำหลายอย่าง
 
@@ -376,9 +376,9 @@ Teams เพื่อครอบคลุมทั้งทีม
 
 ## เป้าหมาย
 
-เราสร้าง OpenCode Go เพื่อ
+เราสร้าง OpenPlan Go เพื่อ
 
 1. ทำให้การเขียนโค้ดด้วย AI **เข้าถึงได้**สำหรับผู้คนมากขึ้น ด้วยการสมัครสมาชิกราคาต่ำ
 2. ให้ใช้โมเดลเขียนโค้ดแบบเปิดที่ดีที่สุดได้อย่าง**เสถียร**
 3. คัดสรรโมเดลที่**ผ่านการทดสอบและทำเบนช์มาร์ก**สำหรับการใช้งานเอเจนต์เขียนโค้ด
-4. **ไม่ผูกมัด** ด้วยการให้คุณใช้ผู้ให้บริการรายอื่นกับ OpenCode ได้เช่นกัน
+4. **ไม่ผูกมัด** ด้วยการให้คุณใช้ผู้ให้บริการรายอื่นกับ OpenPlan ได้เช่นกัน

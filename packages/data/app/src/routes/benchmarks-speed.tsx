@@ -1,4 +1,4 @@
-import { ProviderIcon } from "@opencode/ui/provider-icon"
+import { ProviderIcon } from "@openplan/ui/provider-icon"
 import { createMemo, createSignal, For, Show, type JSX } from "solid-js"
 import { useI18n } from "../context/i18n"
 import { useLanguage } from "../context/language"

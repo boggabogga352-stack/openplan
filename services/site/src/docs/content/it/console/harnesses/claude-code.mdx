@@ -9,12 +9,12 @@ Messages.
 
 <Callout>
   La [Console CLI](/console/harnesses#console-cli) configura Claude Code con un solo comando, incluse le policy, i server MCP,
-  le skill e le istruzioni dello spazio di lavoro. Esegui `npx @opencode/console setup claude-code`. I passaggi seguenti lo configurano
+  le skill e le istruzioni dello spazio di lavoro. Esegui `npx @openplan/console setup claude-code`. I passaggi seguenti lo configurano
   a mano.
 </Callout>
 
 ```bash
-export ANTHROPIC_BASE_URL="https://opencode.ai/inference/anthropic"
+export ANTHROPIC_BASE_URL="https://openplan.ai/inference/anthropic"
 export ANTHROPIC_AUTH_TOKEN="oc_sk_..."
 claude --model claude-sonnet-5-5
 ```
@@ -29,7 +29,7 @@ sui modelli di Console, così `/model` e le attività in background li usano.
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
@@ -53,7 +53,7 @@ Usa l'URL di base di Go e una chiave di uno spazio di lavoro con un abbonamento 
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/go/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/go/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "minimax-m3",
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-5-5"
@@ -75,7 +75,7 @@ claude --model gpt-6.1-sol
 Aggiungi il server [Console MCP](/console/harnesses#console-mcp) per tutti i tuoi progetti.
 
 ```bash
-claude mcp add --transport http --scope user opencode-console https://opencode.ai/console/mcp
+claude mcp add --transport http --scope user openplan-console https://openplan.ai/console/mcp
 ```
 
-Esegui `/mcp` in Claude Code, seleziona `opencode-console` e accedi dal browser.
+Esegui `/mcp` in Claude Code, seleziona `openplan-console` e accedi dal browser.

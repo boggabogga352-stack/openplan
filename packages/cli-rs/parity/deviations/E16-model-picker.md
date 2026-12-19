@@ -13,10 +13,10 @@ recordings `E.16/model` and `E.16/model-filter` are gone with it.
    ID with the part before the first `/` and the model's title or ID with the part after it (`openai/gpt` and
    `openai/6.2`); an empty part matches every model.
 2. Providers in the desktop app's order. Wherever models are grouped by provider, the providers follow the desktop
-   app's `POPULAR` list (`packages/desktop/crates/session-view/src/pickers/host/models.rs:147`: OpenCode Go, OpenCode, Google AI Plan,
+   app's `POPULAR` list (`packages/desktop/crates/session-view/src/pickers/host/models.rs:147`: OpenPlan Go, OpenPlan, Google AI Plan,
    OpenAI, Anthropic, Claude Agent, GitHub Copilot, Google, OpenRouter, Vercel), then the others by name; inside a
-   provider, the server's order (newest first), without moving free models first. TypeScript puts OpenCode Go and
-   OpenCode first and the others by name, free models first. "List order" below means this order.
+   provider, the server's order (newest first), without moving free models first. TypeScript puts OpenPlan Go and
+   OpenPlan first and the others by name, free models first. "List order" below means this order.
 3. Search ranks in tiers. A match ranks by the first of these that holds: the query names its provider (the
    provider's name or ID starts with the query); the title starts with the query, or each word of the query starts a
    word of the title (`6.2 sol`, `gpt 6`); the title contains the query once punctuation and spaces are dropped

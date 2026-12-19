@@ -8,16 +8,16 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
-use opencode_plugin_runtime::capabilities::{
+use openplan_plugin_runtime::capabilities::{
     self, CapabilitySet, builtin_only_error, denied_error, is_privileged_tier,
 };
-use opencode_plugin_spec::{Capability, Manifest};
-use opencode_plugin_runtime::machines::LiveVm;
+use openplan_plugin_spec::{Capability, Manifest};
+use openplan_plugin_runtime::machines::LiveVm;
 use rune_psychoscript::{JsError, JsFn, JsVal};
 use rustc_hash::FxHashMap;
 
-pub use opencode_plugin_runtime::contribs::{Contrib, Contribs, Kind};
-pub use opencode_plugin_runtime::js::Resource;
+pub use openplan_plugin_runtime::contribs::{Contrib, Contribs, Kind};
+pub use openplan_plugin_runtime::js::Resource;
 
 use crate::plugin_host::cx::Dep;
 use crate::plugin_host::{Hot, Life, Origin, Tier, Trust};
@@ -32,7 +32,7 @@ pub struct Half {
     pub tier: crate::plugin_host::Tier,
     /// Effective capability bitmask (refreshed when an updated `plugin.toml` reloads).
     pub capabilities: Cell<CapabilitySet>,
-    /// Package / host-supplied options merged with `opencode.json` for `ctx.options`.
+    /// Package / host-supplied options merged with `openplan.json` for `ctx.options`.
     pub options: RefCell<Arc<serde_json::Value>>,
     /// Optional provenance label (e.g. npm package name/version) shown in trust UI and Settings.
     pub provenance: RefCell<Option<String>>,
@@ -78,11 +78,11 @@ pub struct Half {
     pub catalogs: Rc<RefCell<crate::plugin_host::Catalogs>>,
     /// Supervised processes (`Process.Spawn` and `Process.RunAsync`) owned by this half.
     #[cfg(not(target_arch = "wasm32"))]
-    pub procs: Rc<opencode_plugin_runtime::process::service::Procs>,
+    pub procs: Rc<openplan_plugin_runtime::process::service::Procs>,
     /// Live client WebSockets (`WebSocket.Connect`) owned by this half.
-    pub sockets: Rc<opencode_plugin_runtime::websocket::WebSockets>,
+    pub sockets: Rc<openplan_plugin_runtime::websocket::WebSockets>,
     /// Workspace-confined filesystem watchers (`Workspace.WatchPath`) owned by this half.
-    pub watchers: Rc<opencode_plugin_runtime::watcher::Watchers>,
+    pub watchers: Rc<openplan_plugin_runtime::watcher::Watchers>,
     /// Last seen process-wide `App.HostWindowClosed` sequence watermark.
     pub host_window_closed_seq: Cell<u64>,
     /// Last seen process-wide `Workspace.Removed` sequence watermark.
@@ -378,7 +378,7 @@ impl Half {
     }
 
     /// Effective options JSON object for `ctx.options` and `App.PluginOptions()`: merges cached
-    /// `opencode.json` / `/api/config` options with any package-supplied options on this half.
+    /// `openplan.json` / `/api/config` options with any package-supplied options on this half.
     pub fn resolved_options(&self) -> serde_json::Value {
         let mut merged = match crate::plugin_host::services::app_meta::plugin_options(&self.id) {
             serde_json::Value::Object(m) => m,
@@ -570,7 +570,7 @@ impl Plugin {
                 }
                 m
             }
-            None => opencode_plugin_runtime::hot::parse_manifest_from_files(
+            None => openplan_plugin_runtime::hot::parse_manifest_from_files(
                 &files,
                 Some(&self.manifest.id),
             )?,

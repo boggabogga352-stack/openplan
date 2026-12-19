@@ -1,11 +1,11 @@
 // #region test-llm
 import { Effect } from "effect"
-import { ai, Message } from "@opencode/ai/effect"
-import { openai } from "@opencode/ai/providers"
-import { TestLLM } from "@opencode/ai/testing"
+import { ai, Message } from "@openplan/ai/effect"
+import { openai } from "@openplan/ai/providers"
+import { TestLLM } from "@openplan/ai/testing"
 // #endregion
 import { Schema } from "effect"
-import { AIError, StreamEvent, tool } from "@opencode/ai/effect"
+import { AIError, StreamEvent, tool } from "@openplan/ai/effect"
 
 // #region test-llm
 const model = openai().model("gpt-4.1-mini")

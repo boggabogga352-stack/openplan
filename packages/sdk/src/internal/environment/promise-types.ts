@@ -1,5 +1,5 @@
-import type { Environment } from "@opencode/schema/environment"
-import type { Workspace } from "@opencode/schema/workspace"
+import type { Environment } from "@openplan/schema/environment"
+import type { Workspace } from "@openplan/schema/workspace"
 
 /** Structural subset of standard WebSocket (DOM, Bun, Node, and Cloudflare Workers `workerd`). */
 export interface WebSocketLike {
@@ -15,7 +15,7 @@ export interface WebSocketLike {
 
 /** Narrow host-identity capability passed to Promise workspace providers; never exposes the raw private seed. */
 export interface HostIdentity {
-  /** The host's 32-byte Ed25519 public key (pass to `opencode-worker serve --allow-home`). */
+  /** The host's 32-byte Ed25519 public key (pass to `openplan-worker serve --allow-home`). */
   readonly publicKey: () => Promise<Uint8Array>
   /** Sign a Noise XX handshake payload with the host's Ed25519 key. */
   readonly sign: (bytes: Uint8Array) => Promise<Uint8Array>
@@ -111,7 +111,7 @@ export interface PromiseWorkspaceProvider {
   }) => Promise<{ readonly binding: Workspace.Binding }>
   /**
    * Connects to the workspace resource and returns a fresh `Driver`.
-   * Ownership of the returned `Driver` transfers to OpenCode (closed automatically when the connection drops);
+   * Ownership of the returned `Driver` transfers to OpenPlan (closed automatically when the connection drops);
    * return a new `Driver` on each call rather than caching a handle across calls.
    */
   readonly connect: (input: {

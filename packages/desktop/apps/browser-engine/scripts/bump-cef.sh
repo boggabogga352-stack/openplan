@@ -422,7 +422,7 @@ if [ "${pin_release_full%%+*}" != "$new_build" ]; then
   step "cef crate for CEF $new_build"
   crate_for() { # <crate name> -> full version on stdout
     local crate=$1 json="$TMP/crate-$1.json"
-    curl -fsSL -H 'User-Agent: opencode-rune-bump-cef' "https://crates.io/api/v1/crates/$crate/versions" -o "$json" \
+    curl -fsSL -H 'User-Agent: openplan-rune-bump-cef' "https://crates.io/api/v1/crates/$crate/versions" -o "$json" \
       || die "could not read crates.io versions for $crate"
     python3 - "$json" "$new_build" <<'PY'
 import json, sys

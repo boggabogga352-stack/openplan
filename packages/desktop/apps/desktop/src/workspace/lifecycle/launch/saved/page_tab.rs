@@ -11,7 +11,7 @@
 //! the page's parents were listed) draws the page's own side panel until the family is loaded:
 //! no strip is drawn, written or joined on a guess.
 //!
-//! OpenCode Desktop keeps the routed child on the tab itself (`routeSessionId`,
+//! OpenPlan Desktop keeps the routed child on the tab itself (`routeSessionId`,
 //! `packages/app/src/shell/tabs/tabs.tsx`), so its tab names the root before any server answers.
 
 use rune::Tracked;

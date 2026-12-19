@@ -1,7 +1,7 @@
 fn main() {
     println!("cargo::rerun-if-env-changed=DEP_CEF_DLL_WRAPPER_CEF_DIR");
     if let Ok(cef_dir) = std::env::var("DEP_CEF_DLL_WRAPPER_CEF_DIR") {
-        println!("cargo::rustc-env=OPENCODE_CEF_DIR={cef_dir}");
+        println!("cargo::rustc-env=OPENPLAN_CEF_DIR={cef_dir}");
     }
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux") {
         // Both the engine and its renderer helper load the libcef shipped beside them.
@@ -20,7 +20,7 @@ fn main() {
         // service workers (Bitwarden 3.5 MB, 1Password 3.0 MB) never overflows the default 1 MiB stack.
         println!("cargo::rustc-link-arg-bins=/STACK:8388608");
 
-        // Windows sandboxed client DLL (`opencode-browser-engine.dll`, loaded by CEF's `bootstrap.exe`):
+        // Windows sandboxed client DLL (`openplan-browser-engine.dll`, loaded by CEF's `bootstrap.exe`):
         // delay-load CEF and browser-only Win32 DLLs (`cmake/cef_variables.cmake` `CEF_DELAYLOAD_FLAGS`)
         // so sandboxed renderer/GPU/utility subprocesses never eagerly load forbidden libraries before
         // `TargetServices::LowerToken()`. `delayimp.lib` is already linked by `cef-dll-sys`.

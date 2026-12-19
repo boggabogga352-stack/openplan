@@ -1,9 +1,9 @@
 ---
 title: "Dostawcy"
-description: "Połącz OpenCode z dostawcami modeli, takimi jak OpenCode Go, ChatGPT, plan Google AI Ultra, Amazon Bedrock, Google Vertex, GitHub Copilot i Ollama, albo dodaj własnego dostawcę."
+description: "Połącz OpenPlan z dostawcami modeli, takimi jak OpenPlan Go, ChatGPT, plan Google AI Ultra, Amazon Bedrock, Google Vertex, GitHub Copilot i Ollama, albo dodaj własnego dostawcę."
 ---
 
-OpenCode zawiera katalog dostawców i modeli z [models.dev](https://models.dev). W przypadku większości dostawców
+OpenPlan zawiera katalog dostawców i modeli z [models.dev](https://models.dev). W przypadku większości dostawców
 najpierw podłącz konto, a następnie wybierz model.
 
 ## Konfiguracja
@@ -18,12 +18,12 @@ modeli.
 
 ## Go
 
-[OpenCode Go](/console/go) to opcjonalna subskrypcja modeli kodujących przetestowanych przez zespół OpenCode. Zasubskrybuj
-w [Console](https://opencode.ai/console), a następnie podłącz swoje konto **OpenCode**.
+[OpenPlan Go](/console/go) to opcjonalna subskrypcja modeli kodujących przetestowanych przez zespół OpenPlan. Zasubskrybuj
+w [Console](https://openplan.ai/console), a następnie podłącz swoje konto **OpenPlan**.
 
 ```text
 /connect
-# Select OpenCode, then sign in with your OpenCode account.
+# Select OpenPlan, then sign in with your OpenPlan account.
 /models
 ```
 
@@ -33,7 +33,7 @@ Zobacz [przewodnik po Go](/console/go), aby poznać limity użycia, endpointy i 
 
 Użyj planu ChatGPT Plus lub Pro zamiast klucza API OpenAI. Podłącz **OpenAI**, a następnie wybierz
 **Sign in with ChatGPT** lub jedną ze starszych metod logowania **Codex**. Użycie wlicza się do limitu Twojego planu,
-więc OpenCode nie wyświetla kosztów tych modeli.
+więc OpenPlan nie wyświetla kosztów tych modeli.
 
 ```text
 /connect
@@ -41,23 +41,23 @@ więc OpenCode nie wyświetla kosztów tych modeli.
 ```
 
 ### Limity kontekstu
-Przy logowaniu przez ChatGPT lub starszym logowaniu Codex OpenCode stosuje domyślne limity wejścia Codex: 272,000
+Przy logowaniu przez ChatGPT lub starszym logowaniu Codex OpenPlan stosuje domyślne limity wejścia Codex: 272,000
 tokenów dla Astra i modeli sprzed GPT-6.1 oraz 500,000 dla pozostałych modeli GPT-6.1 i nowszych.
 
 Bezpośrednie klucze API OpenAI również używają okna wejścia Codex o rozmiarze 500,000 tokenów dla modeli Sol i Terra
 w wersji GPT-6.1 i nowszych. Powyżej 272,000 tokenów wejściowych nadal obowiązują stawki OpenAI API dla długiego
 kontekstu.
 
-W przypadku innych modeli GPT w API oraz dostawców takich jak Zen i OpenRouter OpenCode ogranicza wejście do pierwszej
+W przypadku innych modeli GPT w API oraz dostawców takich jak Zen i OpenRouter OpenPlan ogranicza wejście do pierwszej
 długości kontekstu, przy której rosną ceny w katalogu dostawcy. Modele bez odnotowanego wzrostu ceny, takie jak
 GPT-4.1, zachowują limity z katalogu. Automatyczne kompaktowanie zaczyna się przed osiągnięciem limitu wejścia, aby
 zostawić miejsce na następny krok.
 
 Aby zrezygnować u wszystkich dostawców, wyłącz plugin limitów w konfiguracji. Prefiks `-` wyłącza wbudowany plugin;
 wszystkie inne pluginy pozostają włączone.
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "plugins": ["-opencode.provider.openai-context-caps"],
+  "plugins": ["-openplan.provider.openai-context-caps"],
 }
 ```
 
@@ -83,7 +83,7 @@ Szczegóły opisuje strona [Claude Agent](/claude-agent).
 
 ## Google
 
-OpenCode obsługuje modele Gemini od Google za pomocą planu Google AI Ultra lub klucza API Gemini. Uruchom `/connect`,
+OpenPlan obsługuje modele Gemini od Google za pomocą planu Google AI Ultra lub klucza API Gemini. Uruchom `/connect`,
 wybierz Google AI Ultra plan, a następnie Sign in with Google (AI Ultra), albo wybierz Gemini API key i wklej klucz z
 [Google AI Studio](https://aistudio.google.com/apikey).
 
@@ -99,14 +99,14 @@ potrzebujesz warunków Google dotyczących płatnego przetwarzania danych, użyj
 Dodaj dostawcę, gdy jego API nie ma jeszcze w katalogu. Ten przykład zgodny z OpenAI definiuje razem poświadczenie,
 pakiet środowiska uruchomieniowego, endpoint i pierwszy model.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "acme": {
       "name": "Acme",
       "env": ["ACME_API_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -129,19 +129,19 @@ Kluczem każdej pozycji w obiekcie `providers` jest ID dostawcy używane w odwo�
 | `package` | Pakiet dostawcy środowiska uruchomieniowego. |
 | `canonical` | ID wbudowanego dostawcy, którego domyślne wartości katalogu dziedziczy ten dostawca. |
 | `compatibility` | Specyfika API wspólna dla każdego modelu tego dostawcy. Zobacz [Zgodność](/models#compatibility). |
-| `settings` | Typowane ustawienia OpenCode i opcje JSON przekazywane do pakietu środowiska uruchomieniowego. |
+| `settings` | Typowane ustawienia OpenPlan i opcje JSON przekazywane do pakietu środowiska uruchomieniowego. |
 | `headers` | Tekstowe nagłówki HTTP dodawane do żądań. |
 | `body` | Pola JSON scalane z treścią żądań. |
-| `models` | Modele do dodania lub nadpisania, z kluczami według ID modelu OpenCode. |
+| `models` | Modele do dodania lub nadpisania, z kluczami według ID modelu OpenPlan. |
 
 ## Endpoint
 
-Nadpisz `settings.baseURL`, aby kierować żądania do dostawcy z katalogu przez proxy lub zgodny endpoint. OpenCode nadal używa
+Nadpisz `settings.baseURL`, aby kierować żądania do dostawcy z katalogu przez proxy lub zgodny endpoint. OpenPlan nadal używa
 tego samego pakietu, tych samych modeli i tego samego połączenia.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "anthropic": {
       "settings": {
@@ -158,9 +158,9 @@ tego samego pakietu, tych samych modeli i tego samego połączenia.
 
 Używaj `headers` dla dodatkowych nagłówków HTTP, a `body` dla pól JSON, które mają być scalane z każdą treścią żądania.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "headers": {
@@ -168,7 +168,7 @@ Używaj `headers` dla dodatkowych nagłówków HTTP, a `body` dla pól JSON, kt�
       },
       "body": {
         "metadata": {
-          "application": "opencode",
+          "application": "openplan",
         },
       },
     },
@@ -178,9 +178,9 @@ Używaj `headers` dla dodatkowych nagłówków HTTP, a `body` dla pól JSON, kt�
 
 Oba pola można też ustawić dla modelu lub wariantu, gdy nadpisanie potrzebne jest tylko dla części ruchu dostawcy.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "models": {
@@ -208,9 +208,9 @@ albo na `false`, aby go wyłączyć. `settings.timeout` dodatkowo ogranicza cał
 odpowiedzi; nie ma wartości domyślnej. Te ustawienia konfiguracji działają dla całego dostawcy, a nie dla modelu lub
 wariantu. W transporcie WebSocket `chunkTimeout` ogranicza odstęp między ramkami i domyślnie wynosi trzydzieści minut.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "anthropic": {
       "settings": {
@@ -222,7 +222,7 @@ wariantu. W transporcie WebSocket `chunkTimeout` ogranicza odstęp między ramka
 }
 ```
 
-Żądanie przekraczające którykolwiek limit kończy się błędem transportu. OpenCode ponawia żądanie, które przekroczyło
+Żądanie przekraczające którykolwiek limit kończy się błędem transportu. OpenPlan ponawia żądanie, które przekroczyło
 limit czasu, maksymalnie trzy razy, zanim zrezygnuje.
 
 ## Kodowanie żądań
@@ -233,9 +233,9 @@ dekoduje: większość dostawców i bramek odrzuca skompresowane treści. OpenAI
 ChatGPT, gdy nie skonfigurowano własnego `baseURL`; klucze API wysyłają zwykły JSON. Komunikaty WebSocket pozostają bez
 zmian.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "encoding": "none" },
@@ -249,12 +249,12 @@ zmian.
 Pole `package` wybiera środowisko uruchomieniowe komunikujące się z dostawcą. Użyj zgodnego środowiska dla API
 implementujących format żądań OpenAI.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "acme": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -268,39 +268,39 @@ implementujących format żądań OpenAI.
 
 Natywne opcje pakietów to między innymi:
 
-- `@opencode/ai/providers/openai`
-- `@opencode/ai/providers/openai/chat`
-- `@opencode/ai/providers/openai/responses`
-- `@opencode/ai/providers/openai-compatible`
-- `@opencode/ai/providers/openai-compatible/responses`
-- `@opencode/ai/providers/anthropic`
-- `@opencode/ai/providers/anthropic-compatible`
-- `@opencode/ai/providers/google`
-- `@opencode/ai/providers/google-vertex`
-- `@opencode/ai/providers/google-vertex/gemini`
-- `@opencode/ai/providers/google-vertex/chat`
-- `@opencode/ai/providers/google-vertex/responses`
-- `@opencode/ai/providers/google-vertex/messages`
-- `@opencode/ai/providers/azure`
-- `@opencode/ai/providers/azure/chat`
-- `@opencode/ai/providers/azure/responses`
-- `@opencode/ai/providers/amazon-bedrock`
-- `@opencode/ai/providers/amazon-bedrock/mantle`
-- `@opencode/ai/providers/amazon-bedrock/mantle/chat`
-- `@opencode/ai/providers/amazon-bedrock/mantle/messages`
-- `@opencode/ai/providers/amazon-bedrock/mantle/responses`
-- `@opencode/ai/providers/openrouter`
-- `@opencode/ai/providers/xai`
+- `@openplan/ai/providers/openai`
+- `@openplan/ai/providers/openai/chat`
+- `@openplan/ai/providers/openai/responses`
+- `@openplan/ai/providers/openai-compatible`
+- `@openplan/ai/providers/openai-compatible/responses`
+- `@openplan/ai/providers/anthropic`
+- `@openplan/ai/providers/anthropic-compatible`
+- `@openplan/ai/providers/google`
+- `@openplan/ai/providers/google-vertex`
+- `@openplan/ai/providers/google-vertex/gemini`
+- `@openplan/ai/providers/google-vertex/chat`
+- `@openplan/ai/providers/google-vertex/responses`
+- `@openplan/ai/providers/google-vertex/messages`
+- `@openplan/ai/providers/azure`
+- `@openplan/ai/providers/azure/chat`
+- `@openplan/ai/providers/azure/responses`
+- `@openplan/ai/providers/amazon-bedrock`
+- `@openplan/ai/providers/amazon-bedrock/mantle`
+- `@openplan/ai/providers/amazon-bedrock/mantle/chat`
+- `@openplan/ai/providers/amazon-bedrock/mantle/messages`
+- `@openplan/ai/providers/amazon-bedrock/mantle/responses`
+- `@openplan/ai/providers/openrouter`
+- `@openplan/ai/providers/xai`
 
-Możesz też użyć pakietu npm, takiego jak `@acme/opencode-provider`, lub bezwzględnego adresu `file://` dla pakietu
+Możesz też użyć pakietu npm, takiego jak `@acme/openplan-provider`, lub bezwzględnego adresu `file://` dla pakietu
 lokalnego.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "acme": {
-      "package": "@acme/opencode-provider",
+      "package": "@acme/openplan-provider",
       "models": { "acme-coder": {} },
     },
   },
@@ -309,12 +309,12 @@ lokalnego.
 
 ## Modele
 
-Dodawaj lub nadpisuj modele w mapie `models` dostawcy. Klucz mapy to ID modelu używane przez OpenCode; `modelID` zmienia
+Dodawaj lub nadpisuj modele w mapie `models` dostawcy. Klucz mapy to ID modelu używane przez OpenPlan; `modelID` zmienia
 ID wysyłane do dostawcy.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "openai/coding",
   "providers": {
     "openai": {
@@ -336,9 +336,9 @@ ID wysyłane do dostawcy.
 | `family` | Rodzina modelu używana do grupowania powiązanych modeli. |
 | `type` | Co generuje model: `chat`, `decision`, `image`, `video`, `realtime`, `embedding` lub `transcription`. Domyślna wartość to `chat`. W sesjach dostępne są tylko modele czatu. W sesjach głosowych dostępne są modele czasu rzeczywistego, które odpowiadają głosem, o ile nie ustawisz `disabled: true`. |
 | `releaseDate` | Data wydania w formacie `YYYY-MM-DD` lub `YYYY-MM`. |
-| `package` | Nadpisanie środowiska uruchomieniowego dla tego modelu. Model transkrypcji wskazuje swój protokół transkrypcji, taki jak `@opencode/ai/protocols/openai-transcription`; model czasu rzeczywistego nie przyjmuje żadnego, ponieważ sesje głosowe zaczynają się przez jego API. |
+| `package` | Nadpisanie środowiska uruchomieniowego dla tego modelu. Model transkrypcji wskazuje swój protokół transkrypcji, taki jak `@openplan/ai/protocols/openai-transcription`; model czasu rzeczywistego nie przyjmuje żadnego, ponieważ sesje głosowe zaczynają się przez jego API. |
 | `realtime` | Protokół głosowy (`openai-realtime`, `openai-live`, `xai-realtime` lub `gemini-live`), opcjonalnie obsługiwane `transports` (`webrtc`, `websocket`) oraz opcjonalny tryb `auth` WebSocket (`ephemeral`, `none` lub `direct`) dla modeli czasu rzeczywistego dostępnych przez własną bramkę lub działających lokalnie. |
-| `settings` | Ustawienia OpenCode na poziomie modelu i opcje JSON właściwe dla pakietu. |
+| `settings` | Ustawienia OpenPlan na poziomie modelu i opcje JSON właściwe dla pakietu. |
 | `headers` | Dodatkowe tekstowe nagłówki żądań. |
 | `body` | Dodatkowe pola treści żądania JSON. |
 | `capabilities` | Obsługa narzędzi, akceptowane typy mediów na wejściu i wyjściu, obsługa temperatury i ustawienia rozumowania. |
@@ -356,9 +356,9 @@ Standardowy endpoint katalogu Azure wymaga nazwy zasobu oprócz poświadczenia. 
 a następnie podłącz klucz API lub użyj sesji Microsoft Entra ID z Azure CLI, zgodnie z opisem w
 [Kontach dostawców](/cli/providers).
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "azure": {
       "settings": {
@@ -397,17 +397,17 @@ az login --tenant TENANT_ID
 az account set --subscription NAME_OR_ID
 ```
 
-Zamiast konfiguracji nazwę zasobu dostarcza serwerowi OpenCode `AZURE_RESOURCE_NAME`. Działa też stara zmienna
+Zamiast konfiguracji nazwę zasobu dostarcza serwerowi OpenPlan `AZURE_RESOURCE_NAME`. Działa też stara zmienna
 `AZURE_COGNITIVE_SERVICES_RESOURCE_NAME`.
 
 ### Wdrożenia
 
-Azure udostępnia model tylko przez wdrożenie, więc OpenCode wyświetla wdrożenia Twojego zasobu zamiast całego katalogu
+Azure udostępnia model tylko przez wdrożenie, więc OpenPlan wyświetla wdrożenia Twojego zasobu zamiast całego katalogu
 Azure. Lista wczytuje się w tle po starcie, po podłączeniu i po zmianie konta. Aby uwzględnić wdrożenie dodane później,
-uruchom OpenCode ponownie lub podłącz się ponownie.
+uruchom OpenPlan ponownie lub podłącz się ponownie.
 
 - Dopóki lista wdrożeń danego połączenia się nie wczyta lub gdy wczytanie się nie powiedzie, dostępny jest cały katalog.
-- Jeśli nie uda się odświeżyć listy dla tego samego połączenia, OpenCode zachowa ostatnią kompletną listę.
+- Jeśli nie uda się odświeżyć listy dla tego samego połączenia, OpenPlan zachowa ostatnią kompletną listę.
 - Zmiana konta nigdy nie pokazuje spisu poprzedniego konta; nowe konto zaczyna od całego katalogu.
 - Wdrożenia dziedziczą limity, koszty i możliwości ze swoich modeli katalogowych.
 
@@ -415,21 +415,21 @@ Nazwy wdrożeń to ich ID modeli, małymi literami, ponieważ Azure ignoruje wie
 `azure/gpt-production`. Wdrożenie nazwane jak jego model, takie jak `gpt-6-luna`, zachowuje ID katalogowe. Te ID
 pozostają stabilne przy dodawaniu lub usuwaniu innych wdrożeń.
 
-OpenCode dopasowuje wdrożenie do katalogu według modelu, który wdraża, albo według nazwy, gdy Azure zapisuje model
+OpenPlan dopasowuje wdrożenie do katalogu według modelu, który wdraża, albo według nazwy, gdy Azure zapisuje model
 inaczej, jak `gpt-4` dla GPT-4 Turbo. Wdrożenie nazwane jak inny model, na przykład `gpt-6.1-sol` wdrażające
 `gpt-6-luna`, pokazuje nazwę, limity i koszty tego modelu.
 
-W Azure CLI OpenCode wyświetla wdrożenia przez API zarządzania Azure, które wymaga dostępu do odczytu zasobu. Jeśli to
+W Azure CLI OpenPlan wyświetla wdrożenia przez API zarządzania Azure, które wymaga dostępu do odczytu zasobu. Jeśli to
 się nie powiedzie, a zawsze przy kluczu API, używa starego spisu wdrożeń zasobu. Odkrywanie odczytuje każdą stronę przed
 opublikowaniem listy. Własne `settings.baseURL` zachowuje katalog.
 
 Skonfiguruj wdrożenie jawnie, gdy jego modelu nie ma w katalogu, na przykład model dostrojony, albo aby samodzielnie
-przypisać ID modelu do wdrożenia. OpenCode zapisuje ostrzeżenie wskazujące takie wdrożenia. Jawnie skonfigurowane modele
+przypisać ID modelu do wdrożenia. OpenPlan zapisuje ostrzeżenie wskazujące takie wdrożenia. Jawnie skonfigurowane modele
 są zawsze zachowywane.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "azure": {
       "models": {
@@ -448,7 +448,7 @@ Aby skonfigurować Azure dla wszystkich, dostarcz nazwę zasobu w konfiguracji z
 [Wdrażanie](/enterprise#deploy)). Następnie każda osoba podłącza Azure w `/connect` za pomocą
 **Microsoft Entra ID (Azure CLI)** lub klucza API.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "providers": {
     "azure": { "settings": { "resourceName": "contoso-ai" } },
@@ -470,7 +470,7 @@ zarządzania Azure (zobacz [Wdrożenia](#deployments)). Aby zezwolić tylko na A
 Opcjonalnie. Wskaż [tożsamość](/enterprise#company-sign-in) w `azure`, a żądania wysyłają jej token zamiast klucza
 lub połączenia Azure CLI, na przykład aby użytkownicy logowali się przez Entra ID bez instalowania Azure CLI.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "identities": {
     "contoso": {
@@ -495,12 +495,12 @@ W centrum administracyjnym Microsoft Entra:
    `callback_port`.
 2. W sekcji **API permissions** dodaj delegowane uprawnienie `user_impersonation` usługi **Azure Cognitive Services**
    i udziel zgody administratora.
-3. Użyj ID tenanta w `issuer`, a nie `common` ani `organizations`: OpenCode sprawdza, czy tokeny pochodzą od tego
+3. Użyj ID tenanta w `issuer`, a nie `common` ani `organizations`: OpenPlan sprawdza, czy tokeny pochodzą od tego
    wystawcy.
 
 Użytkownicy nadal potrzebują [ról opisanych powyżej](#azure-for-organizations). Logowanie przez `az` działa też
-jako tożsamość `command`. `--query` zamienia jego wynik na `token` i `expires_at`, które odczytuje OpenCode; bez tej
-flagi OpenCode nie znajdzie tokenu.
+jako tożsamość `command`. `--query` zamienia jego wynik na `token` i `expires_at`, które odczytuje OpenPlan; bez tej
+flagi OpenPlan nie znajdzie tokenu.
 
 ```jsonc
 {
@@ -527,9 +527,9 @@ flagi OpenCode nie znajdzie tokenu.
 }
 ```
 
-- Przy tożsamości OpenCode nie wyświetla Twoich wdrożeń. Widoczny jest katalog Azure, a każdy model używa wdrożenia
+- Przy tożsamości OpenPlan nie wyświetla Twoich wdrożeń. Widoczny jest katalog Azure, a każdy model używa wdrożenia
   o tej samej nazwie; inne wdrożenia przypisz w `models` (zobacz [Wdrożenia](#deployments)).
-- Przetestowane: testy OpenCode sprawdzają, czy token tożsamości dociera do API Responses i Chat Completions Azure
+- Przetestowane: testy OpenPlan sprawdzają, czy token tożsamości dociera do API Responses i Chat Completions Azure
   OpenAI oraz do Claude w Foundry, bez klucza API, nawet gdy zapisane jest połączenie Azure CLI.
 - Jeszcze nieprzetestowane: rejestracja aplikacji Entra i powyższe polecenie `az` w samym Azure oraz to, czy Claude
   w Foundry akceptuje token dla `https://cognitiveservices.azure.com/.default`. W przypadku Claude połączenie Azure
@@ -538,7 +538,7 @@ flagi OpenCode nie znajdzie tokenu.
 ## Bedrock
 
 Amazon Bedrock używa domyślnego łańcucha poświadczeń AWS. Nazwany profil AWS to najprostsza trwała konfiguracja;
-OpenCode rozpoznaje też środowiska kluczy dostępu, tożsamość webową i poświadczenia kontenerów.
+OpenPlan rozpoznaje też środowiska kluczy dostępu, tożsamość webową i poświadczenia kontenerów.
 
 ```bash
 aws configure sso --profile work
@@ -548,9 +548,9 @@ aws sso login --profile work
 Wybierz profil i region w ustawieniach dostawcy. Skonfigurowany `profile`, `AWS_PROFILE`, `AWS_ACCESS_KEY_ID`, plik
 tokenu tożsamości webowej lub URI poświadczeń kontenera aktywuje dostawcę; sam region nie.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "amazon-bedrock": {
       "settings": {
@@ -562,12 +562,12 @@ tokenu tożsamości webowej lub URI poświadczeń kontenera aktywuje dostawcę; 
 }
 ```
 
-Bez jawnego regionu OpenCode używa `AWS_REGION`, potem `AWS_DEFAULT_REGION`, a potem `us-east-1`. W przypadku
+Bez jawnego regionu OpenPlan używa `AWS_REGION`, potem `AWS_DEFAULT_REGION`, a potem `us-east-1`. W przypadku
 prywatnego endpointu lub VPC ustaw `baseURL`, zachowując ten sam profil i region.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "amazon-bedrock": {
       "settings": {
@@ -581,7 +581,7 @@ prywatnego endpointu lub VPC ustaw `baseURL`, zachowując ten sam profil i regio
 ```
 
 Klucze API Bedrock używają `AWS_BEARER_TOKEN_BEDROCK`. Inne zmienne AWS zasilają SigV4 i nie są przechowywane jako konta
-kluczy API OpenCode.
+kluczy API OpenPlan.
 
 ## Vertex
 
@@ -592,9 +592,9 @@ Utwórz lokalne ADC, a następnie ustaw projekt i lokalizację w ustawieniach do
 gcloud auth application-default login
 ```
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "google-vertex": {
       "settings": {
@@ -606,12 +606,12 @@ gcloud auth application-default login
 }
 ```
 
-OpenCode może też ustalić projekt ze zmiennych `GOOGLE_VERTEX_PROJECT`, `GOOGLE_CLOUD_PROJECT`, `GCP_PROJECT` lub
+OpenPlan może też ustalić projekt ze zmiennych `GOOGLE_VERTEX_PROJECT`, `GOOGLE_CLOUD_PROJECT`, `GCP_PROJECT` lub
 `GCLOUD_PROJECT`, w tej kolejności. Lokalizację ustala ze zmiennych `GOOGLE_VERTEX_LOCATION`, `GOOGLE_CLOUD_LOCATION` lub `VERTEX_LOCATION`,
 a domyślnie używa lokalizacji `global`, która obsługuje najwięcej modeli.
 
 ```bash
-GOOGLE_CLOUD_PROJECT=my-project GOOGLE_VERTEX_LOCATION=europe-west4 opencode --standalone
+GOOGLE_CLOUD_PROJECT=my-project GOOGLE_VERTEX_LOCATION=europe-west4 openplan --standalone
 ```
 
 Konta usługowe też korzystają z ADC. Ustaw `GOOGLE_APPLICATION_CREDENTIALS` na ścieżkę do pliku JSON konta usługowego
@@ -620,7 +620,7 @@ i podaj projekt w ustawieniach lub za pomocą jednej z powyższych zmiennych pro
 ```bash
 GOOGLE_APPLICATION_CREDENTIALS=/secure/vertex.json \
 GOOGLE_CLOUD_PROJECT=my-project \
-opencode --standalone
+openplan --standalone
 ```
 
 Używaj tego samego ID dostawcy `google-vertex` dla modeli Gemini, modeli Anthropic i modeli zgodnych z OpenAI z katalogu Vertex. Stare
@@ -631,7 +631,7 @@ ID dostawcy `google-vertex-anthropic` jest niedostępne w V2.
 Aby skonfigurować Vertex dla wszystkich, dostarcz projekt i lokalizację w konfiguracji zarządzanej (zobacz
 [Wdrażanie](/enterprise#deploy)). Następnie każda osoba tworzy ADC poleceniem `gcloud auth application-default login`.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "providers": {
     "google-vertex": { "settings": { "project": "acme-ai", "location": "global" } },
@@ -657,7 +657,7 @@ Opcjonalnie. Wskaż [tożsamość](/enterprise#company-sign-in) w `google-vertex
 ADC, na przykład aby użytkownicy logowali się bez instalowania `gcloud`. Vertex przyjmuje tokeny dostępu Google OAuth,
 więc tożsamość Google używa `token: "access"`.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "identities": {
     "google": {
@@ -683,7 +683,7 @@ W konsoli Google Cloud:
 2. Utwórz klienta typu **Desktop app**. Google wymaga jego sekretu klienta, mimo że w aplikacji desktopowej nie jest
    on tajny.
 
-Użytkownicy nadal potrzebują roli Vertex AI User. OpenCode prosi Google o token odświeżania, więc użytkownicy logują
+Użytkownicy nadal potrzebują roli Vertex AI User. OpenPlan prosi Google o token odświeżania, więc użytkownicy logują
 się ponownie tylko wtedy, gdy Google tego zażąda. Logowanie przez `gcloud` też działa jako tożsamość `command`:
 
 ```jsonc
@@ -694,7 +694,7 @@ się ponownie tylko wtedy, gdy Google tego zażąda. Logowanie przez `gcloud` te
 }
 ```
 
-- Przetestowane: testy OpenCode sprawdzają, czy token tożsamości dociera do Gemini i Claude w Vertex zamiast ADC oraz
+- Przetestowane: testy OpenPlan sprawdzają, czy token tożsamości dociera do Gemini i Claude w Vertex zamiast ADC oraz
   czy tak samo działa `{identity:<id>}` w nagłówku `Authorization`.
 - Jeszcze nieprzetestowane: powyższy klient OAuth, polecenia `gcloud` i Workforce Identity Federation w samym
   Google Cloud.
@@ -710,7 +710,7 @@ GitHub.com lub GitHub Enterprise, dokończ przepływ urządzenia, a następnie o
 /models
 ```
 
-W GitHub Enterprise wpisz adres URL wdrożenia lub domenę, gdy zostaniesz o to poproszony. OpenCode używa endpointu API
+W GitHub Enterprise wpisz adres URL wdrożenia lub domenę, gdy zostaniesz o to poproszony. OpenPlan używa endpointu API
 Copilot zwróconego przez GitHub, gdy jest dostępny; w przeciwnym razie wyprowadza endpoint z domeny Enterprise.
 
 ```text
@@ -718,29 +718,29 @@ company.ghe.com
 ```
 
 Podłączone konto wymaga dostępu do Copilot Chat. Jeśli GitHub zgłasza brak uprawnienia, zarejestruj się w Copilot Free
-lub poproś organizację o przydzielenie miejsca Copilot, a następnie podłącz ponownie. OpenCode pobiera bieżącą listę
+lub poproś organizację o przydzielenie miejsca Copilot, a następnie podłącz ponownie. OpenPlan pobiera bieżącą listę
 modeli konta po zalogowaniu i przy każdej zmianie aktywnego konta Copilot.
 
 ## Kong AI Gateway
 
-Skieruj OpenCode do trasy Kong, która używa pluginu [AI Proxy](https://developer.konghq.com/plugins/ai-proxy/) lub
+Skieruj OpenPlan do trasy Kong, która używa pluginu [AI Proxy](https://developer.konghq.com/plugins/ai-proxy/) lub
 AI Proxy Advanced w domyślnym formacie OpenAI. Użyj adresu URL trasy w postaci udostępnianej przez Kong, bez
-`/chat/completions`. Uruchom `/connect`, wybierz Kong AI Gateway i wpisz adres URL trasy oraz klucz. OpenCode pominie
+`/chat/completions`. Uruchom `/connect`, wybierz Kong AI Gateway i wpisz adres URL trasy oraz klucz. OpenPlan pominie
 pytanie o adres URL, jeśli określa go konfiguracja lub `KONG_BASE_URL`. Możesz też przekazać `KONG_API_KEY` serwerowi
-OpenCode. Klucz trafia do nagłówka `apikey`, który domyślnie odczytuje plugin
+OpenPlan. Klucz trafia do nagłówka `apikey`, który domyślnie odczytuje plugin
 [key-auth](https://developer.konghq.com/plugins/key-auth/) Kong. Jeśli `key_names` trasy wskazuje inny nagłówek,
 ustaw go w `headers` zamiast zapisywać klucz. Dostawca `kong` z własnym `package`, wymaganym w konfiguracjach
 sprzed dodania obsługi Kong, nadal wysyła klucz jako `Authorization: Bearer`.
 
 Kong nie ma endpointu wyświetlającego listę modeli. Jeśli trasa odpowiada na `GET <route>/models` listą modeli OpenAI,
-tak jak konfigurują ją przewodniki Kong dla klientów, którzy jej potrzebują, OpenCode dodaje te modele i odświeża je
+tak jak konfigurują ją przewodniki Kong dla klientów, którzy jej potrzebują, OpenPlan dodaje te modele i odświeża je
 co 10 minut. W przeciwnym razie wymień ID modeli w `models`. Trasa przypisująca jeden model w AI Proxy przyjmuje tylko
 to ID. Modele znane models.dev, takie jak `gpt-5.2` lub `openai/gpt-5.2`, otrzymują z niego limity, obsługę narzędzi
 i obrazów oraz poziomy wysiłku rozumowania. Skonfigurowane wartości mają pierwszeństwo.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "kong": {
       "settings": { "baseURL": "https://kong.example.com/openai" },
@@ -764,7 +764,7 @@ w sekcji [Bramki AI](/enterprise#kong-ai-gateway).
 
 ## Ollama
 
-Uruchom Ollama i pobierz model. OpenCode sonduje `http://127.0.0.1:11434`, odkrywa modele uzupełniania i dodaje je do
+Uruchom Ollama i pobierz model. OpenPlan sonduje `http://127.0.0.1:11434`, odkrywa modele uzupełniania i dodaje je do
 `/models` bez podłączania konta.
 
 ```bash
@@ -773,12 +773,12 @@ ollama pull qwen3:8b
 ```
 
 W `settings.baseURL` wskaż zdalny serwer Ollama lub serwer dostępny przez proxy. Uwzględnij `/v1`: na tej podstawie
-OpenCode ustala natywne ścieżki `/api/tags` i `/api/show` służące do wykrywania modeli. Opcjonalny klucz `apiKey`
+OpenPlan ustala natywne ścieżki `/api/tags` i `/api/show` służące do wykrywania modeli. Opcjonalny klucz `apiKey`
 jest wysyłany jako token bearer w żądaniach wykrywania i wywołaniach modeli.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "ollama": {
       "settings": {
@@ -790,17 +790,17 @@ jest wysyłany jako token bearer w żądaniach wykrywania i wywołaniach modeli.
 }
 ```
 
-OpenCode odświeża listę modeli okresowo, a podczas chwilowej niedostępności zachowuje ostatnią listę, którą udało się pobrać. Modele służące
-wyłącznie do osadzeń nie pojawiają się, ponieważ OpenCode dodaje tylko modele z funkcją `completion` w metadanych Ollama.
+OpenPlan odświeża listę modeli okresowo, a podczas chwilowej niedostępności zachowuje ostatnią listę, którą udało się pobrać. Modele służące
+wyłącznie do osadzeń nie pojawiają się, ponieważ OpenPlan dodaje tylko modele z funkcją `completion` w metadanych Ollama.
 
 ## Środowiska uruchomieniowe
 
 LM Studio i vLLM mają też wbudowane odkrywanie lokalne. Ich domyślne endpointy to `http://127.0.0.1:1234/v1`
 i `http://127.0.0.1:8000/v1`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "lmstudio": {
       "settings": { "baseURL": "http://gpu-host:1234/v1" },
@@ -821,18 +821,18 @@ modele.
 
 <Callout type="warning">
   Obsługa Bifrost jest eksperymentalna i może się zmienić w dowolnym wydaniu. Jest włączona w kompilacjach
-  deweloperskich; w wydaniach włącz ją przez `"experimental": { "bifrost": true }` lub `OPENCODE_FLAGS=bifrost`.
+  deweloperskich; w wydaniach włącz ją przez `"experimental": { "bifrost": true }` lub `OPENPLAN_FLAGS=bifrost`.
 </Callout>
 
 Uruchom `/connect`, wybierz Bifrost i wpisz adres URL bramki [Bifrost](https://docs.getbifrost.ai), na przykład
 `http://localhost:8080`, z `/v1` lub bez niego, oraz [klucz wirtualny](https://docs.getbifrost.ai/features/governance/virtual-keys).
-OpenCode pominie pytanie o adres URL, jeśli określa go konfiguracja lub `BIFROST_BASE_URL`. Możesz też przekazać
-`BIFROST_API_KEY` serwerowi OpenCode albo ustawić adres URL i klucz w konfiguracji, gdzie adres URL zawiera `/v1`.
+OpenPlan pominie pytanie o adres URL, jeśli określa go konfiguracja lub `BIFROST_BASE_URL`. Możesz też przekazać
+`BIFROST_API_KEY` serwerowi OpenPlan albo ustawić adres URL i klucz w konfiguracji, gdzie adres URL zawiera `/v1`.
 Bramka, która nie wymusza kluczy wirtualnych, działa z samym adresem URL.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": { "bifrost": true },
   "providers": {
     "bifrost": {
@@ -846,7 +846,7 @@ Bramka, która nie wymusza kluczy wirtualnych, działa z samym adresem URL.
 }
 ```
 
-OpenCode wyświetla modele, których może używać klucz wirtualny, z `/v1/models` według ID Bifrost, na przykład
+OpenPlan wyświetla modele, których może używać klucz wirtualny, z `/v1/models` według ID Bifrost, na przykład
 `bifrost/openai/gpt-5.2`, wraz z limitami kontekstu i wyjścia oraz cenami zgłaszanymi przez Bifrost, z których
 korzystają jego budżety. Obsługa narzędzi, obrazów i rozumowania pochodzi z tego samego modelu w models.dev; model
 nieznany models.dev zachowuje obsługę wywołań narzędzi, a modele embeddingów, obrazów i dźwięku są pomijane. Lista
@@ -867,18 +867,18 @@ jej wylogowaniu odkryte modele są ukryte. Bifrost w wersji open source nie wery
 
 <Callout type="warning">
   Obsługa Portkey jest eksperymentalna i może się zmienić w dowolnym wydaniu. Jest włączona w kompilacjach
-  deweloperskich; w wydaniach włącz ją przez `"experimental": { "portkey": true }` lub `OPENCODE_FLAGS=portkey`.
+  deweloperskich; w wydaniach włącz ją przez `"experimental": { "portkey": true }` lub `OPENPLAN_FLAGS=portkey`.
 </Callout>
 
-Uruchom `/connect`, wybierz Portkey i wpisz klucz API Portkey. OpenCode wyświetla modele z
+Uruchom `/connect`, wybierz Portkey i wpisz klucz API Portkey. OpenPlan wyświetla modele z
 [Model Catalog](https://portkey.ai/docs/product/model-catalog) tego obszaru roboczego według ich pełnego ID, na przykład
 `portkey/@openai-prod/gpt-4o`. Pozostaw adres URL bramki pusty dla Portkey Cloud albo wpisz adres URL własnej lub
-hybrydowej bramki, z `/v1` lub bez niego. Możesz też przekazać `PORTKEY_API_KEY` i `PORTKEY_BASE_URL` serwerowi OpenCode
+hybrydowej bramki, z `/v1` lub bez niego. Możesz też przekazać `PORTKEY_API_KEY` i `PORTKEY_BASE_URL` serwerowi OpenPlan
 albo ustawić je w konfiguracji:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": { "portkey": true },
   "providers": {
     "portkey": {
@@ -892,7 +892,7 @@ albo ustawić je w konfiguracji:
 }
 ```
 
-OpenCode wysyła klucz w `x-portkey-api-key` i jako token bearer. Odkrywanie odczytuje `/v1/models` z tymi samymi
+OpenPlan wysyła klucz w `x-portkey-api-key` i jako token bearer. Odkrywanie odczytuje `/v1/models` z tymi samymi
 nagłówkami co żądania czatu, więc klucz lub JWT ustawiony w `headers` działa bez `/connect`. Gdy ustawisz konfigurację
 lub nagłówek `x-portkey-provider`, Portkey zamiast tego [wyświetla](https://portkey.ai/docs/api-reference/inference-api/models/models)
 własne modele tego dostawcy. Dodaj `"x-portkey-fetch-integrated-models": "true"`, aby zachować modele z katalogu.
@@ -905,7 +905,7 @@ w nagłówku Portkey, jak poniżej. Bez nagłówka token jest wysyłany jako tok
 Odkrywanie i czat wysyłają ten sam token, `/connect` oferuje tylko **Sign in with** dla tej tożsamości, a po jej
 wylogowaniu odkryte modele są ukryte.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "portkey": { "identity": "acme", "headers": { "x-portkey-api-key": "{identity:acme}" } },
@@ -913,7 +913,7 @@ wylogowaniu odkryte modele są ukryte.
 }
 ```
 
-Lista Portkey nie zawiera limitów, możliwości ani cen, dlatego OpenCode pobiera je z tego samego modelu w models.dev
+Lista Portkey nie zawiera limitów, możliwości ani cen, dlatego OpenPlan pobiera je z tego samego modelu w models.dev
 i pomija znane mu modele embeddingów, obrazów i dźwięku. Model nieznany models.dev zachowuje obsługę wywołań narzędzi,
 przyjmuje tylko tekst i używa domyślnych limitów. Modele Claude otrzymują punkty podziału cache promptów Anthropic.
 Lista jest odświeżana co 10 minut oraz po zmianie klucza lub konfiguracji, a podczas awarii zachowywana jest ostatnia
@@ -921,12 +921,12 @@ lista. Nadpisz model w `models`; Twoje wartości mają pierwszeństwo, a reszta 
 
 ## Bramki
 
-OpenRouter używa własnego środowiska uruchomieniowego i katalogu. Przekaż `OPENROUTER_API_KEY` serwerowi OpenCode lub
+OpenRouter używa własnego środowiska uruchomieniowego i katalogu. Przekaż `OPENROUTER_API_KEY` serwerowi OpenPlan lub
 podłącz konto OpenRouter, a następnie odwołuj się do modeli pełnym ID modelu OpenRouter po prefiksie dostawcy.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "openrouter/anthropic/claude-sonnet-5.5",
 }
 ```
@@ -934,9 +934,9 @@ podłącz konto OpenRouter, a następnie odwołuj się do modeli pełnym ID mode
 Zachowaj natywny pakiet OpenRouter przy nadpisywaniu jego endpointu lub kierowaniu przez bramkę zgodną z OpenRouter.
 Zachowuje to zachowanie żądań i rozumowania OpenRouter.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openrouter": {
       "settings": {
@@ -953,14 +953,14 @@ Zachowuje to zachowanie żądań i rozumowania OpenRouter.
 W przypadku bramki udostępniającej API zgodne z OpenAI, ale mającej własny spis modeli, zdefiniuj własnego dostawcę.
 Klucz konfiguracji staje się prefiksem dostawcy, a każdy klucz `models` staje się wybieralnym ID modelu.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "company/coder",
   "providers": {
     "company": {
       "env": ["COMPANY_GATEWAY_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://gateway.example.com/v1",
       },
@@ -977,9 +977,9 @@ Klucz konfiguracji staje się prefiksem dostawcy, a każdy klucz `models` staje 
 W przypadku zespołu umieść adres URL proxy w [konfiguracji systemowej](/config#locations) na każdym komputerze.
 Dodaj [zasady](/policies#providers), jeśli LiteLLM ma być jedynym dostawcą:
 
-```jsonc title="/Library/Application Support/opencode/opencode.json"
+```jsonc title="/Library/Application Support/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "litellm": { "settings": { "baseURL": "https://ai.company.example" } },
   },
@@ -992,7 +992,7 @@ Dodaj [zasady](/policies#providers), jeśli LiteLLM ma być jedynym dostawcą:
 
 Następnie każdy programista uruchamia `/connect`, wybiera LiteLLM i wskazuje **Sign in with LiteLLM**. Przeglądarka
 otwiera stronę logowania proxy: stronę Twojego dostawcy tożsamości, jeśli LiteLLM ma skonfigurowane SSO, albo formularz
-nazwy użytkownika i hasła LiteLLM. Po zalogowaniu użytkownik wybiera zespół i zatwierdza dostęp. OpenCode wyświetla
+nazwy użytkownika i hasła LiteLLM. Po zalogowaniu użytkownik wybiera zespół i zatwierdza dostęp. OpenPlan wyświetla
 modele dostępne dla tego użytkownika i zespołu oraz samodzielnie odnawia logowanie, więc nikt nie musi wklejać klucza
 ani logować się codziennie. Usunięcie połączenia powoduje również wylogowanie z proxy.
 
@@ -1008,13 +1008,13 @@ tej liczby wymaga licencji LiteLLM Enterprise.
 Bez konfiguracji systemowej `/connect` najpierw pyta o adres URL proxy. Na pojedynczym komputerze, w CI lub ze starszym
 proxy wybierz zamiast tego **LiteLLM API key** i wpisz klucz LiteLLM. Klucz wirtualny wyświetla tylko modele, które może
 wywoływać. Możesz też przekazać `LITELLM_API_KEY` (lub `LITELLM_PROXY_API_KEY`) oraz `LITELLM_BASE_URL`
-(lub `LITELLM_PROXY_URL`) serwerowi OpenCode albo ustawić je w konfiguracji. Adres URL działa z `/v1` i bez niego.
+(lub `LITELLM_PROXY_URL`) serwerowi OpenPlan albo ustawić je w konfiguracji. Adres URL działa z `/v1` i bez niego.
 Odkrywanie uwierzytelnia się tak samo jak żądania czatu: za pomocą logowania lub zapisanego klucza, zmiennych `env`
 dostawcy albo `settings.apiKey`, a także dowolnych `headers` ustawionych dla dostawcy.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "litellm": {
       "settings": {
@@ -1026,11 +1026,11 @@ dostawcy albo `settings.apiKey`, a także dowolnych `headers` ustawionych dla do
 }
 ```
 
-OpenCode odczytuje `/v1/model/info` proxy i dodaje jego modele czatu wraz z limitami kontekstu i wyjścia, obsługą
+OpenPlan odczytuje `/v1/model/info` proxy i dodaje jego modele czatu wraz z limitami kontekstu i wyjścia, obsługą
 wywołań narzędzi, obrazów i plików PDF na wejściu, poziomami wysiłku rozumowania oraz cenami. Modele embeddingów,
 obrazów, dźwięku i inne modele niebędące modelami czatu są pomijane. Narzędzia i obrazy pozostają wyłączone dla modelu,
 dopóki LiteLLM nie zgłosi ich obsługi. Modele Claude otrzymują punkty podziału cache promptów Anthropic. Gdy nazwa
-modelu ma kilka wdrożeń, OpenCode używa najmniejszych limitów spośród nich. Klucz, który może nie mieć dostępu do
+modelu ma kilka wdrożeń, OpenPlan używa najmniejszych limitów spośród nich. Klucz, który może nie mieć dostępu do
 informacji o modelach, powoduje przejście na `/v1/models`, który podaje limity, ale nie możliwości, więc modele
 wymienione w `models` zachowują własne możliwości. Jeśli brakuje ceny cache, tokeny z cache są wyceniane jak tokeny
 wejściowe. Lista jest odświeżana co 10 minut oraz po zmianie klucza lub konfiguracji, a podczas awarii zachowywana
@@ -1039,7 +1039,7 @@ jest ostatnia lista.
 Nadpisz odkryty model w `models`; Twoje wartości mają pierwszeństwo, a reszta pochodzi z LiteLLM. LiteLLM nie podaje
 typu niektórych modeli obrazów, dlatego wyłącz model, który pojawia się jako model czatu:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "litellm": {
@@ -1061,14 +1061,14 @@ zmianą pakietów.
 | --- | --- |
 | `No model is available for session ...` | Obecnie nie ma wybieralnego włączonego modelu. Dokończ konfigurację dostawcy, a następnie wybierz model w `/models`. |
 | `Model unavailable: provider/model` | Dostawca jest nieaktywny, ID modelu nie występuje lub jest wyłączone albo dynamiczne odkrywanie już go nie zwraca. W przypadku własnych aliasów sprawdź klucz mapy `models`, a nie `modelID`. |
-| `Cannot initialize provider/model: NAME is required to resolve the provider endpoint` | Wartość zastępcza `${NAME}` nie została podstawiona w `baseURL`. Ustaw tę zmienną na serwerze OpenCode lub zastąp szablon pełnym adresem endpointu. |
+| `Cannot initialize provider/model: NAME is required to resolve the provider endpoint` | Wartość zastępcza `${NAME}` nie została podstawiona w `baseURL`. Ustaw tę zmienną na serwerze OpenPlan lub zastąp szablon pełnym adresem endpointu. |
 | `Azure resource name is missing` | Ustaw `providers.azure.settings.resourceName`, `AZURE_RESOURCE_NAME` lub kompletny `settings.baseURL`. |
 | Vertex się nie pojawia | Ustaw rozwiązywalny projekt w ustawieniach dostawcy lub obsługiwaną zmienną projektu. Samo ADC nie aktywuje dostawcy. |
 | Bedrock się nie pojawia | Podaj profil lub inne obsługiwane wejście łańcucha poświadczeń AWS. Samo `AWS_REGION` wybiera tylko region. |
 | Ollama nie ma modeli | Potwierdź, że serwer udostępnia `/api/tags` i `/api/show` pod ścieżką wyprowadzoną z `baseURL` oraz że `/api/show` zgłasza możliwość `completion`. |
 | `Your Google account doesn't have an eligible Google AI Ultra plan` | Zaloguj się na konto Google, które ma ten plan, albo sprawdź go na stronie [ai.dev/ultra](https://ai.dev/ultra). |
 | Copilot nie ma modeli | Potwierdź, że aktywne konto OAuth ma dostęp do Copilot Chat. Nieudana synchronizacja modeli jest zapisywana jako `failed to sync GitHub Copilot models`. |
-| `Claude Code is not installed` | Zainstaluj Claude Code lub ustaw `OPENCODE_CLAUDE_PATH` na jego ścieżkę. |
+| `Claude Code is not installed` | Zainstaluj Claude Code lub ustaw `OPENPLAN_CLAUDE_PATH` na jego ścieżkę. |
 | `Claude Code is not logged in` | Uruchom `claude auth login`, a następnie ponownie podłącz Claude Agent. Przy `configDir` uruchom polecenie wskazane w błędzie dla tego katalogu. |
 | `Claude Code ... is too old` | Uruchom `claude update`. |
 
@@ -1081,9 +1081,9 @@ Modele OpenAI, xAI i obsługiwane modele Azure Responses mogą utrzymywać jedno
 kroki używają niezmienionego prefiksu żądania i wysyłają tylko treść dodaną od poprzedniej odpowiedzi, ograniczając
 przesyłanie w długich sesjach.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "transport": "http" },

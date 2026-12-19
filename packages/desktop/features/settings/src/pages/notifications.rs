@@ -2,9 +2,9 @@
 //! (Agent, Permissions, Questions, Errors) and Sound effects (a sound or None for each, and the
 //! interface's sounds).
 
-use opencode_i18n::{key, t};
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::PopupHost;
+use openplan_i18n::{key, t};
+use openplan_ui::palette::Pal;
+use openplan_ui::popup::PopupHost;
 use rune::{El, col};
 
 use super::{header, page_with};
@@ -14,8 +14,8 @@ use crate::prefs;
 use crate::types::NotifyKind;
 use crate::{change_settings, list};
 
-const NOTIFICATIONS: opencode_i18n::Key = key!("settings.general.section.notifications");
-const SOUNDS: opencode_i18n::Key = key!("settings.general.section.sounds");
+const NOTIFICATIONS: openplan_i18n::Key = key!("settings.general.section.notifications");
+const SOUNDS: openplan_i18n::Key = key!("settings.general.section.sounds");
 
 fn preview_sound(s: &mut dyn SettingsHost, id: &str) {
     if id != "none" {
@@ -25,7 +25,7 @@ fn preview_sound(s: &mut dyn SettingsHost, id: &str) {
 
 fn sound_options(_: &dyn SettingsHost) -> Vec<(String, String)> {
     std::iter::once(("none".to_owned(), t!("sound.option.none").to_owned()))
-        .chain(prefs::SOUNDS.iter().map(|(id, l)| ((*id).to_owned(), opencode_i18n::I18N.text(*l).to_owned())))
+        .chain(prefs::SOUNDS.iter().map(|(id, l)| ((*id).to_owned(), openplan_i18n::I18N.text(*l).to_owned())))
         .collect()
 }
 
@@ -54,8 +54,8 @@ fn set_notify(s: &mut dyn SettingsHost, kind: NotifyKind, on: bool) {
 const fn notify_row(
     target: &'static str,
     control: &'static str,
-    title: opencode_i18n::Key,
-    description: opencode_i18n::Key,
+    title: openplan_i18n::Key,
+    description: openplan_i18n::Key,
     get: fn(&crate::Settings) -> bool,
     write: fn(&mut dyn SettingsHost, bool),
     keywords: &'static str,
@@ -75,8 +75,8 @@ const fn notify_row(
 const fn sound_row(
     target: &'static str,
     control: &'static str,
-    title: opencode_i18n::Key,
-    description: opencode_i18n::Key,
+    title: openplan_i18n::Key,
+    description: openplan_i18n::Key,
     current: fn(&dyn SettingsHost) -> &str,
     write: fn(&mut dyn SettingsHost, &str, &mut rune::Tx),
     keywords: &'static str,

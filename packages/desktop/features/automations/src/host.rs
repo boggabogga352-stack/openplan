@@ -4,10 +4,10 @@
 //! `&mut dyn AutomationsHost`. Thin generic `H: AutomationsHost + 'static` bounds appear only at
 //! `rune::El`, `Cx<H>`, and `Tx` callback edges.
 
-use opencode_kernel::{AppEnv, AppFeedback, AppOverlays};
-use opencode_kit::client::Server;
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
+use openplan_kernel::{AppEnv, AppFeedback, AppOverlays};
+use openplan_kit::client::Server;
+use openplan_kit::model::{Project, SessionInfo};
+use openplan_kit::servers::ServerKey;
 use rune::{El, TextEdit, Tx, Waker};
 
 use super::State;

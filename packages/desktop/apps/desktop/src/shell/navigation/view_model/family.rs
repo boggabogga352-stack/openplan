@@ -107,7 +107,7 @@ pub(super) fn must_show(
 ) -> Vec<bool> {
     let n = input.sessions.len();
     // A subagent must show while it, or one below it, needs you or is selected; otherwise it lists
-    // while it or a descendant is running, capped to `SUBAGENT_LIMIT` (`view.ts`, `opencode#68891`).
+    // while it or a descendant is running, capped to `SUBAGENT_LIMIT` (`view.ts`, `openplan#68891`).
     let mut must_show_cache: Vec<Option<bool>> = vec![None; n];
     fn compute_must_show(
         idx: usize,

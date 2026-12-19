@@ -8,7 +8,7 @@ all in one request, then read every result when the batch ends. Most batches end
 an hour or more, and all end within 24 hours.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/v1/batches" \
+curl -X POST "https://openplan.ai/inference/v1/batches" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -99,7 +99,7 @@ Set `endpoint` to `/v1/images/generations` to generate images from prompts on an
 `gemini-nano-banana-2.1` or `gpt-image-2.5-sunburst`. Each `body` is an OpenAI Images API generation request.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/v1/batches" \
+curl -X POST "https://openplan.ai/inference/v1/batches" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -112,7 +112,7 @@ curl -X POST "https://opencode.ai/inference/v1/batches" \
 ```
 
 Every result comes back in OpenAI's Images format, whichever provider ran it, with each image in base64 in
-`data[].b64_json`. OpenCode doesn't store images, so there are no image links.
+`data[].b64_json`. OpenPlan doesn't store images, so there are no image links.
 
 ```json
 {
@@ -142,7 +142,7 @@ Every result comes back in OpenAI's Images format, whichever provider ran it, wi
 `GET /inference/v1/batches/{id}` returns the batch. Poll it until `status` is one that has ended.
 
 ```bash
-curl "https://opencode.ai/inference/v1/batches/batch_01KBX9Q8H6T2M4N7P3R5S8V0WZ" \
+curl "https://openplan.ai/inference/v1/batches/batch_01KBX9Q8H6T2M4N7P3R5S8V0WZ" \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -204,7 +204,7 @@ Those rows have the `error` code `cancelled` or `expired`, and aren't charged.
 large batch's inline `results` can be many megabytes.
 
 ```bash
-curl "https://opencode.ai/inference/v1/batches/batch_01KBX9Q8H6T2M4N7P3R5S8V0WZ/results?limit=500" \
+curl "https://openplan.ai/inference/v1/batches/batch_01KBX9Q8H6T2M4N7P3R5S8V0WZ/results?limit=500" \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -235,7 +235,7 @@ The endpoint returns `409` until the results are ready, so a loop can poll the f
 ```bash
 while true; do
   code=$(curl --silent --output results.json --write-out "%{http_code}" \
-    "https://opencode.ai/inference/v1/batches/$BATCH_ID/results" \
+    "https://openplan.ai/inference/v1/batches/$BATCH_ID/results" \
     -H "Authorization: Bearer <token>")
   [ "$code" != 409 ] && break
   sleep 60
@@ -251,7 +251,7 @@ There are no webhooks, so poll to learn when a batch ends.
 
 ## List batches
 
-In the [Console](https://opencode.ai/console), open **Logs › Batches** to search batches or filter by status and
+In the [Console](https://openplan.ai/console), open **Logs › Batches** to search batches or filter by status and
 provider. Owners and admins see all batches in the workspace. Members see only their own.
 
 Open a batch and choose **Cancel batch** while it's running or **Download results** when they're ready.
@@ -260,7 +260,7 @@ Choose **View request logs** to open **Logs › Requests** filtered to that batc
 `GET /inference/v1/batches` returns the workspace's batches, newest first, without their results.
 
 ```bash
-curl "https://opencode.ai/inference/v1/batches?limit=20" \
+curl "https://openplan.ai/inference/v1/batches?limit=20" \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -278,7 +278,7 @@ The response is `{ object: "list", data, first_id, last_id, has_more }`. To read
 back as `cancelled` rows.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/v1/batches/batch_01KBX9Q8H6T2M4N7P3R5S8V0WZ/cancel" \
+curl -X POST "https://openplan.ai/inference/v1/batches/batch_01KBX9Q8H6T2M4N7P3R5S8V0WZ/cancel" \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -290,7 +290,7 @@ It returns the batch, which moves to `cancelling`, then `cancelled`. A batch tha
 batch runs, so cancel it first.
 
 ```bash
-curl -X DELETE "https://opencode.ai/inference/v1/batches/batch_01KBX9Q8H6T2M4N7P3R5S8V0WZ" \
+curl -X DELETE "https://openplan.ai/inference/v1/batches/batch_01KBX9Q8H6T2M4N7P3R5S8V0WZ" \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -300,7 +300,7 @@ curl -X DELETE "https://opencode.ai/inference/v1/batches/batch_01KBX9Q8H6T2M4N7P
 
 ## Models and pricing
 
-Batches run on OpenCode's paid [models](/console/models#pricing) that have a batch price on
+Batches run on OpenPlan's paid [models](/console/models#pricing) that have a batch price on
 [models.dev](https://models.dev).
 
 | Models       | Batch price                                                                                 |
@@ -348,14 +348,14 @@ Each charged result appears in **Logs › Requests** with the request ID `<batch
 
 Batches aren't available for:
 
-- **Models on your own provider keys.** Batches run only on OpenCode's models, so a model you use through a
+- **Models on your own provider keys.** Batches run only on OpenPlan's models, so a model you use through a
   [provider key](/console/providers) can't be batched and returns `400`.
 - **Workspaces with compliance obligations**, such as HIPAA. They return `403`, because providers keep a batch's
   requests and results for up to about 30 days, outside zero data retention and BAAs.
 
 ## Data retention
 
-OpenCode doesn't store a batch's requests or results. The provider that runs the batch keeps them, and OpenCode reads
+OpenPlan doesn't store a batch's requests or results. The provider that runs the batch keeps them, and OpenPlan reads
 them from it each time you ask.
 
 | Provider  | Keeps a batch for |

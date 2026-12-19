@@ -78,7 +78,7 @@ export const dict = {
   "ui.sessionTurn.error.addCredits": "充值",
 
   "dialog.usageExceeded.freeTier.title": "免费额度已用完",
-  "dialog.usageExceeded.freeTier.description": "每月 $10 订阅 OpenCode Go，可靠地使用最佳开源模型。",
+  "dialog.usageExceeded.freeTier.description": "每月 $10 订阅 OpenPlan Go，可靠地使用最佳开源模型。",
   "dialog.usageExceeded.freeTier.actionLabel": "订阅",
 
   "ui.sessionTurn.status.delegating": "正在委派工作",
@@ -288,8 +288,8 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "已达模型预算上限 · 此模型暂停至预算重置",
   "ui.sessionTurn.budgetLimit.useFreeModel": "使用免费模型",
   "ui.sessionTurn.budgetLimit.switchModel": "切换模型",
-  "ui.sessionTurn.goLimit.title": "你已达到 OpenCode Go 用量上限。",
-  "ui.sessionTurn.goLimit.lineReset": "你已达到 OpenCode Go 用量上限，将于 {{time}} 重置。",
+  "ui.sessionTurn.goLimit.title": "你已达到 OpenPlan Go 用量上限。",
+  "ui.sessionTurn.goLimit.lineReset": "你已达到 OpenPlan Go 用量上限，将于 {{time}} 重置。",
   "ui.sessionTurn.goLimit.titleWindow": "你已达到 {{product}} 用量上限 ({{window}})。",
   "ui.sessionTurn.goLimit.lineWindowReset": "你已达到 {{product}} 用量上限 ({{window}})。将于 {{time}} 重置。",
   "ui.sessionTurn.goLimit.window.fiveHour": "5 小时",
@@ -306,7 +306,7 @@ export const dict = {
   "ui.sessionTurn.goAccess.paused": "{{product}} 已暂停至 {{date}}。",
   "ui.sessionTurn.goAccess.pausedUndated": "{{product}} 已暂停。",
   "ui.sessionTurn.goAction.addBalance": "充值余额",
-  "ui.sessionTurn.goBalance.goTitle": "OpenCode Go 额度已用完。",
+  "ui.sessionTurn.goBalance.goTitle": "OpenPlan Go 额度已用完。",
   "ui.sessionTurn.goBalance.empty": "你的余额已用完。",
   "ui.sessionTurn.goBalance.title": "你的余额为空。",
   "ui.sessionTurn.goBalance.ownerOrAdmin": "所有者或管理员可以充值余额。",

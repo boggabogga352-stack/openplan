@@ -6,8 +6,8 @@ use crate::common;
 use std::collections::{BTreeMap, BTreeSet};
 
 use common::*;
-use opencode_api::generated::{SessionID, V2Event};
-use opencode_store::{Catalog, Data, Location, Options, Payload, Shell, State};
+use openplan_api::generated::{SessionID, V2Event};
+use openplan_store::{Catalog, Data, Location, Options, Payload, Shell, State};
 use serde_json::{Map, Value, json};
 
 const FIXTURE: &str = include_str!("../../../../parity/fixtures/F.7/folds.json");
@@ -147,15 +147,15 @@ fn observe(state: &State) -> Value {
     let location = Location::new(DIRECTORY);
     // TS keeps the location of a global form only.
     let mut forms = each(&|id| Some(state.forms(&id.0, None).into_iter().map(|form| json!(form.info)).collect()));
-    let global = state.forms(opencode_store::forms::GLOBAL, Some(&location)).into_iter();
+    let global = state.forms(openplan_store::forms::GLOBAL, Some(&location)).into_iter();
     forms["global"] = global.map(|form| with_location(json!(form.info), &form.location)).collect();
     json!({
         "sessions": state.sessions().into_iter().map(|info| (info.id.0.clone(), json!(info))).collect::<Map<_, _>>(),
         "missing": SESSIONS.iter().filter(|id| state.is_missing(&SessionID((**id).into()))).collect::<Vec<_>>(),
         "family": each(&|id| Some(json!(state.family(id)))),
         "status": each(&|id| Some(json!(match state.status(id) {
-            opencode_store::SessionStatus::Idle => "idle",
-            opencode_store::SessionStatus::Running => "running",
+            openplan_store::SessionStatus::Idle => "idle",
+            openplan_store::SessionStatus::Running => "running",
         }))),
         "messages": each(&|id| Some(json!(state.messages(id)))),
         "more": each(&|id| Some(json!(state.has_more_messages(id)))),

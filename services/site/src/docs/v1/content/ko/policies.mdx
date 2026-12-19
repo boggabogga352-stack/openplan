@@ -1,15 +1,15 @@
 ---
 title: 정책
-description: OpenCode가 사용할 수 있는 구성된 리소스를 제어합니다.
+description: OpenPlan가 사용할 수 있는 구성된 리소스를 제어합니다.
 ---
 
-:::caution[OpenCode 2 필요]
-OpenCode 1에서는 정책이 적용되지 않습니다. 이 페이지의 예시는 OpenCode 2가 필요합니다. OpenCode 1에서는 [`disabled_providers`](/docs/config#disabled-providers) 또는 [`enabled_providers`](/docs/config#enabled-providers)로 provider 사용 여부를 제어하세요. 현재 사용법은 [OpenCode 2 정책 문서](https://opencode.ai/docs/policies/)를 참고하세요.
+:::caution[OpenPlan 2 필요]
+OpenPlan 1에서는 정책이 적용되지 않습니다. 이 페이지의 예시는 OpenPlan 2가 필요합니다. OpenPlan 1에서는 [`disabled_providers`](/docs/config#disabled-providers) 또는 [`enabled_providers`](/docs/config#enabled-providers)로 provider 사용 여부를 제어하세요. 현재 사용법은 [OpenPlan 2 정책 문서](https://openplan.ai/docs/policies/)를 참고하세요.
 :::
 
-정책은 OpenCode가 이름이 지정된 리소스에 대해 작업을 수행할 수 있는지를 제어합니다. 이 OpenCode 2 기능은 실험적 기능이며 `opencode.json`의 `experimental.policies` 배열로 설정합니다.
+정책은 OpenPlan가 이름이 지정된 리소스에 대해 작업을 수행할 수 있는지를 제어합니다. 이 OpenPlan 2 기능은 실험적 기능이며 `openplan.json`의 `experimental.policies` 배열로 설정합니다.
 
-정책은 [권한](/docs/permissions)과 별개입니다. 권한은 세션 중에 도구가 할 수 있는 일을 제어하고, 정책은 OpenCode가 LLM provider 같은 리소스를 사용할 수 있는지를 제어합니다.
+정책은 [권한](/docs/permissions)과 별개입니다. 권한은 세션 중에 도구가 할 수 있는 일을 제어하고, 정책은 OpenPlan가 LLM provider 같은 리소스를 사용할 수 있는지를 제어합니다.
 
 ---
 
@@ -23,9 +23,9 @@ OpenCode 1에서는 정책이 적용되지 않습니다. 이 페이지의 예시
 
 예를 들어, `openai` provider 사용을 거부하려면 다음과 같이 설정합니다.
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "policies": [
       {
@@ -44,7 +44,7 @@ OpenCode 1에서는 정책이 적용되지 않습니다. 이 페이지의 예시
 
 ## 사용 가능한 정책
 
-OpenCode는 현재 하나의 정책 작업을 지원합니다.
+OpenPlan는 현재 하나의 정책 작업을 지원합니다.
 
 | 작업           | 리소스                     | 설명                                       |
 | -------------- | -------------------------- | ------------------------------------------ |
@@ -58,9 +58,9 @@ OpenCode는 현재 하나의 정책 작업을 지원합니다.
 
 `resource` 필드는 와일드카드 매칭을 지원합니다. `*`는 0개 이상의 문자와 일치하고 `?`는 문자 하나와 일치합니다.
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "policies": [
       {
@@ -83,9 +83,9 @@ OpenCode는 현재 하나의 정책 작업을 지원합니다.
 
 예를 들어, Anthropic만 허용하려면 다음과 같이 설정합니다.
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "policies": [
       {
@@ -111,11 +111,11 @@ provider와 일치하는 정책이 없으면 해당 provider 사용은 기본적
 
 ## Provider 목록
 
-OpenCode 2에서 provider 접근을 제어할 때는 이전의 `disabled_providers`, `enabled_providers` 설정 대신 정책을 사용하세요. OpenCode 1에서는 이 provider 목록을 계속 사용하세요.
+OpenPlan 2에서 provider 접근을 제어할 때는 이전의 `disabled_providers`, `enabled_providers` 설정 대신 정책을 사용하세요. OpenPlan 1에서는 이 provider 목록을 계속 사용하세요.
 
 `disabled_providers`를 대체하려면 다음과 같이 설정합니다.
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
   "experimental": {
     "policies": [
@@ -128,7 +128,7 @@ OpenCode 2에서 provider 접근을 제어할 때는 이전의 `disabled_provide
 
 `enabled_providers`를 대체하려면 먼저 모든 provider를 거부한 다음 선택한 provider를 허용하세요.
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
   "experimental": {
     "policies": [

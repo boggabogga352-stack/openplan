@@ -3,7 +3,7 @@
 // them (`resolveThemeVariant` for v1 tokens, `resolveThemeVariantV2` for v2), keeping only the
 // tokens this app reads.
 //
-// usage: bun tools/themes.ts <opencode>/packages/ui/src/theme > assets/themes.json
+// usage: bun tools/themes.ts <openplan>/packages/ui/src/theme > assets/themes.json
 //
 // Values are `#rrggbbaa`, or the name of a static alpha ramp entry (`alpha-dark-10`) that
 // `assets/theme.json`'s palette carries. Desktop's default (`oc-2`) carries only its v1 tokens
@@ -12,7 +12,7 @@ import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
 const dir = process.argv[2]
-if (!dir) throw new Error("usage: bun tools/themes.ts <opencode>/packages/ui/src/theme")
+if (!dir) throw new Error("usage: bun tools/themes.ts <openplan>/packages/ui/src/theme")
 const { resolveThemeVariant } = await import(join(dir, "resolve.ts"))
 const { resolveThemeVariantV2 } = await import(join(dir, "v2/resolve.ts"))
 

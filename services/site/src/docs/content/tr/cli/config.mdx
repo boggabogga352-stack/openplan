@@ -1,37 +1,37 @@
 ---
 title: "Ayarlar"
-description: "OpenCode CLI ve TUI ayarlarının tamamını yapılandırın."
+description: "OpenPlan CLI ve TUI ayarlarının tamamını yapılandırın."
 ---
 
-CLI ayarları yalnızca terminal istemcilerini denetler. `opencode.json(c)` içindeki sunucu ve proje ayarlarından ayrıdır.
+CLI ayarları yalnızca terminal istemcilerini denetler. `openplan.json(c)` içindeki sunucu ve proje ayarlarından ayrıdır.
 
 Ortak ayarları TUI'dan değiştirmek için `Ctrl+P` tuşlarına basın, ardından **Open settings** seçeneğini seçin.
 
-<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenCode TUI settings dialog" />
+<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenPlan TUI settings dialog" />
 
 ## Yapılandırma dosyası
 
-OpenCode CLI ayarlarını tek bir genel dosyada saklar:
+OpenPlan CLI ayarlarını tek bir genel dosyada saklar:
 
 ```text
-~/.config/opencode/cli.json
+~/.config/openplan/cli.json
 ```
 
-`$XDG_CONFIG_HOME` ayarlıysa OpenCode şunu kullanır:
+`$XDG_CONFIG_HOME` ayarlıysa OpenPlan şunu kullanır:
 
 ```text
-$XDG_CONFIG_HOME/opencode/cli.json
+$XDG_CONFIG_HOME/openplan/cli.json
 ```
 
 Projeye özel bir CLI ayar dosyası yoktur. Doğrulama ve otomatik tamamlama için yayımlanan JSON Schema belgesini ekleyin:
 
 ```json title="cli.json"
 {
-  "$schema": "https://opencode.ai/v2/cli.json"
+  "$schema": "https://openplan.ai/v2/cli.json"
 }
 ```
 
-OpenCode bu dosyayı oluşturduğunda veya taşıdığında `$schema` ekler. Geçerli düzenlemeler TUI çalışırken yeniden yüklenir.
+OpenPlan bu dosyayı oluşturduğunda veya taşıdığında `$schema` ekler. Geçerli düzenlemeler TUI çalışırken yeniden yüklenir.
 
 Bilinmeyen ayarlar yok sayılır. Düzenleyicinizin geçersiz değerleri işaretlemesi için `$schema` alanını koruyun.
 
@@ -50,13 +50,13 @@ ayarlarını `cli.json` dosyasının altında ayrı bir yapılandırma katmanı 
 
 ## Satır içi yapılandırma
 
-CLI ayarlarını satır içi JSON'dan uygulamak için `OPENCODE_CLI_CONFIG_CONTENT` ayarlayın:
+CLI ayarlarını satır içi JSON'dan uygulamak için `OPENPLAN_CLI_CONFIG_CONTENT` ayarlayın:
 
 ```sh
-OPENCODE_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' opencode
+OPENPLAN_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' openplan
 ```
 
-OpenCode satır içi ayarları genel `cli.json` üzerine birleştirir. İç içe nesneler birleşir; ortamdan gelen diziler ve skaler
+OpenPlan satır içi ayarları genel `cli.json` üzerine birleştirir. İç içe nesneler birleşir; ortamdan gelen diziler ve skaler
 değerler genel değerlerin yerini alır. Değişken ayarlı olduğu sürece satır içi ayarlar geçerliliğini korur.
 
 ## Görünüm
@@ -175,7 +175,7 @@ Kalıcı oturum sekme şeridini yapılandırın:
 }
 ```
 
-Eski boolean `tabs.enabled` ayarı desteklenmeye devam eder: `true` `on`, `false` `off` anlamına gelir. OpenCode bunu
+Eski boolean `tabs.enabled` ayarı desteklenmeye devam eder: `true` `on`, `false` `off` anlamına gelir. OpenPlan bunu
 yapılandırma dosyasını yeniden yazmadan okur.
 
 <div class="docs-table-scroll" role="region" aria-label="Tab settings" tabIndex={0}>
@@ -238,7 +238,7 @@ Sistem bildirimlerini ve dikkat seslerini birbirinden bağımsız etkinleştirin
     "notifications": true,
     "sound": true,
     "volume": 0.4,
-    "sound_pack": "opencode.default",
+    "sound_pack": "openplan.default",
     "sounds": {
       "permission": "/home/me/sounds/permission.wav"
     }
@@ -293,7 +293,7 @@ Terminal entegrasyonunu yapılandırın:
 
 ## Mini
 
-`mini` grubu, minimal etkileşimli arayüz olan [`opencode mini`](/cli#mini) komutunu denetler:
+`mini` grubu, minimal etkileşimli arayüz olan [`openplan mini`](/cli#mini) komutunu denetler:
 
 ```json title="cli.json"
 {
@@ -388,7 +388,7 @@ Yalnızca terminale özel eklentileri sırayla yükleyin:
 ```json title="cli.json"
 {
   "plugins": [
-    "-opencode.notifications",
+    "-openplan.notifications",
     {
       "package": "./plugins/status",
       "options": {

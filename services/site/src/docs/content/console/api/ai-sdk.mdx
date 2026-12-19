@@ -1,21 +1,21 @@
 ---
 title: "AI SDK"
-description: "Call OpenCode models from the AI SDK with @opencode/ai-sdk-provider, and read what each request cost."
+description: "Call OpenPlan models from the AI SDK with @openplan/ai-sdk-provider, and read what each request cost."
 ---
 
-[`@opencode/ai-sdk-provider`](https://www.npmjs.com/package/@opencode/ai-sdk-provider) calls OpenCode models from the
+[`@openplan/ai-sdk-provider`](https://www.npmjs.com/package/@openplan/ai-sdk-provider) calls OpenPlan models from the
 [AI SDK](https://ai-sdk.dev). It sends each model's requests in that model's own API and returns what the request cost.
 
 ```bash
-npm install @opencode/ai-sdk-provider ai
+npm install @openplan/ai-sdk-provider ai
 ```
 
 ```ts
-import { opencode } from "@opencode/ai-sdk-provider"
+import { openplan } from "@openplan/ai-sdk-provider"
 import { generateText } from "ai"
 
 const { text } = await generateText({
-  model: opencode("kimi-k3"),
+  model: openplan("kimi-k3"),
   prompt: "Say hi",
 })
 ```
@@ -23,71 +23,71 @@ const { text } = await generateText({
 ## Authentication
 
 The provider reads a [personal API key](/console/api#personal-api-keys) or a
-[service account key](/console/api#service-accounts) from `OPENCODE_API_KEY`. To pass one yourself, create a provider
-with `createOpenCode`.
+[service account key](/console/api#service-accounts) from `OPENPLAN_API_KEY`. To pass one yourself, create a provider
+with `createOpenPlan`.
 
 ```ts
-import { createOpenCode } from "@opencode/ai-sdk-provider"
+import { createOpenPlan } from "@openplan/ai-sdk-provider"
 
-const opencode = createOpenCode({ apiKey: process.env.MY_OPENCODE_KEY })
+const openplan = createOpenPlan({ apiKey: process.env.MY_OPENPLAN_KEY })
 ```
 
 ## Models
 
-`opencode(model)` takes any model ID from the [model list](/console/api/models). The package calls Claude models
+`openplan(model)` takes any model ID from the [model list](/console/api/models). The package calls Claude models
 through Messages, GPT models through Responses, Gemini models through `generateContent`, and other models through Chat
 Completions, the same [endpoints](/console/api/inference#endpoints) you'd call yourself.
 
 ```ts
-opencode("glm-5.3")
-opencode("deepseek-v4.1-flash")
-opencode("claude-sonnet-5-5")
+openplan("glm-5.3")
+openplan("deepseek-v4.1-flash")
+openplan("claude-sonnet-5-5")
 ```
 
 Embedding, image and decision models have their own methods.
 
 ```ts
-opencode.embeddingModel("qwen3-embedding-8b")
-opencode.imageModel("gemini-nano-banana-2.1")
-opencode.decisionModel("jev-1.14")
+openplan.embeddingModel("qwen3-embedding-8b")
+openplan.imageModel("gemini-nano-banana-2.1")
+openplan.decisionModel("jev-1.14")
 ```
 
 ## Go
 
-`opencode.go(model)` calls [Go](/console/go) models and charges them to your Go subscription. Go requires a session
+`openplan.go(model)` calls [Go](/console/go) models and charges them to your Go subscription. Go requires a session
 ID for each conversation: pass it as `sessionId`.
 
 ```ts
 await generateText({
-  model: opencode.go("glm-5.3"),
+  model: openplan.go("glm-5.3"),
   prompt: "Say hi",
-  providerOptions: { opencode: { sessionId: conversationID } },
+  providerOptions: { openplan: { sessionId: conversationID } },
 })
 ```
 
-To use one session ID for every request, pass it to `createOpenCode({ sessionId })`.
+To use one session ID for every request, pass it to `createOpenPlan({ sessionId })`.
 
 ## Connected providers
 
-`opencode.connection(id)` calls the models of a provider you [connected](/console/providers), with that provider's
+`openplan.connection(id)` calls the models of a provider you [connected](/console/providers), with that provider's
 key. The connection ID (`conn_...`) is on the provider's page in the Console.
 
 ```ts
-const openrouter = opencode.connection("conn_...")
+const openrouter = openplan.connection("conn_...")
 
 await generateText({ model: openrouter("moonshotai/kimi-k3"), prompt: "Say hi" })
 ```
 
 ## Usage
 
-Every response carries what the request cost at `providerMetadata.opencode.usage`, with the same fields as the
+Every response carries what the request cost at `providerMetadata.openplan.usage`, with the same fields as the
 [Inference API's cost](/console/api/inference#cost) in camelCase. A stream reports it when it finishes.
 
 ```ts
-const { providerMetadata } = await generateText({ model: opencode("kimi-k3"), prompt: "Say hi" })
+const { providerMetadata } = await generateText({ model: openplan("kimi-k3"), prompt: "Say hi" })
 
-providerMetadata?.opencode?.usage
+providerMetadata?.openplan?.usage
 // { cost: 0.00041, listCost: 0.00041, billingSource: "balance", tokens: { input: 12, output: 24, ... } }
 ```
 
-`providerMetadata.opencode.requestId` is the ID OpenCode logged the request under. Include it when you contact support.
+`providerMetadata.openplan.requestId` is the ID OpenPlan logged the request under. Include it when you contact support.

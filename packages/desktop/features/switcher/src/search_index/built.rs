@@ -1,7 +1,7 @@
 //! The index itself: the root sessions as the UI thread copied them ([`Snapshot`]), and what the
 //! worker builds from them ([`Built`]).
 
-use opencode_search::SearchArena;
+use openplan_search::SearchArena;
 
 use super::{FIRST, RECENT, Scope, Version};
 

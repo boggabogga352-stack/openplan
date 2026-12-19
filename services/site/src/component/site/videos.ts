@@ -122,14 +122,14 @@ export function pageMedia(
 const moreStills: Partial<Record<MoreSlug, true>> = { ai: true }
 
 /**
- * The cards after the carousel's four with a resting loop in card-loops: Mini's is real `opencode
+ * The cards after the carousel's four with a resting loop in card-loops: Mini's is real `openplan
  * mini` sitting idle, its caret blinking (made in product-videos/mini next to the checkout).
  */
 const moreLoops: Partial<Record<MoreSlug, true>> = { mini: true }
 
 /**
  * The products after the carousel's four with real footage, the same in every set
- * (public/product-videos/more): Mini is a real `opencode mini` session recorded with VHS. IDE
+ * (public/product-videos/more): Mini is a real `openplan mini` session recorded with VHS. IDE
  * extensions has none yet.
  */
 const moreMedia: Partial<Record<MoreSlug, true>> = { mini: true }

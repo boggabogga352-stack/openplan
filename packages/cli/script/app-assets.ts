@@ -10,11 +10,11 @@ const REQUIRED_WEB_ASSETS = ["index.html", "boot.js", "app.js", "app_bg.wasm"] a
 
 export async function buildAppArchive(channel: string, _version: string, options?: { skipBuild?: boolean }) {
   if (options?.skipBuild) return AppArchive.encode([])
-  const explicit = process.env.OPENCODE_WEB_DIR?.trim()
+  const explicit = process.env.OPENPLAN_WEB_DIR?.trim()
   const root = explicit ? path.resolve(explicit) : DEFAULT_WEB_DIR
   if (!existsSync(root)) {
     throw new Error(
-      `Rune Web bundle not found at ${root}. Build packages/desktop/apps/web (cd packages/desktop && pwsh scripts/web.ps1 -NoServe), set OPENCODE_WEB_DIR, or pass --skip-web-ui for a headless build.`,
+      `Rune Web bundle not found at ${root}. Build packages/desktop/apps/web (cd packages/desktop && pwsh scripts/web.ps1 -NoServe), set OPENPLAN_WEB_DIR, or pass --skip-web-ui for a headless build.`,
     )
   }
   const missing = REQUIRED_WEB_ASSETS.filter((asset) => !existsSync(path.join(root, asset)))

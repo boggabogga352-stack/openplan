@@ -21,10 +21,10 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::{Deref, DerefMut};
 use std::rc::Rc;
 
-use opencode_kit::client::{DEFAULT_SERVER, Write};
-use opencode_kit::model::{LocationInfo, OptParentId, OptTimestamp, Project, ProjectIcon, SessionInfo, SessionOutcome, SharedStr, intern_agent_opt, intern_directory, intern_model_opt, intern_project};
-use opencode_kit::path;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::client::{DEFAULT_SERVER, Write};
+use openplan_kit::model::{LocationInfo, OptParentId, OptTimestamp, Project, ProjectIcon, SessionInfo, SessionOutcome, SharedStr, intern_agent_opt, intern_directory, intern_model_opt, intern_project};
+use openplan_kit::path;
+use openplan_kit::servers::ServerKey;
 use rune::{Tracked, Tx};
 use serde_json::{Map, Value, json};
 
@@ -36,7 +36,7 @@ pub use seed::{ProjectSeed, SavedProjects, init_used_projects};
 
 use host::storage_update_host;
 
-/// Overlay stack identifier for the remote directory picker dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the remote directory picker dialog (`openplan_kernel::OverlayStack`).
 pub const REMOTE_PICKER_OVERLAY_ID: &str = "dialog.remote_picker";
 
 /// Window-scoped project/sidebar UI state (everything except per-server `used` project IDs).
@@ -97,7 +97,7 @@ pub fn registration_finished(host: &mut dyn ProjectsHost, requested: &str) {
 pub struct ProjectsState {
     /// Projects this client has opened or used, most recent first.
     pub used: Tracked<Vec<String>>,
-    /// Projects closed from this client until used again (`server.closedProjectIDs`, `opencode#69108`).
+    /// Projects closed from this client until used again (`server.closedProjectIDs`, `openplan#69108`).
     pub closed: Tracked<Vec<String>>,
     state: Tracked<ProjectsInner>,
 }
@@ -172,7 +172,7 @@ fn used_projects_scope(host: &dyn ProjectsHost, server_base: &str) -> String {
     key.scope().to_string()
 }
 
-/// Reads saved closed project IDs for `server_base` from `opencode.global.dat` (`server.closedProjectIDs`).
+/// Reads saved closed project IDs for `server_base` from `openplan.global.dat` (`server.closedProjectIDs`).
 pub fn load_closed_projects(host: &dyn ProjectsHost, server_base: &str) -> Vec<String> {
     let Some(v) = host.storage_read_json(home::GLOBAL, "server") else { return Vec::new() };
     let Some(list) = v["closedProjectIDs"].get(used_projects_scope(host, server_base)).and_then(Value::as_array) else {
@@ -192,11 +192,11 @@ pub fn touch_project(host: &mut dyn ProjectsHost, id: &str) {
     {
         host.set_project_active(idx, now);
     }
-    let dir = host.project(id).map(|p| opencode_servers::home::same_directory_key(&p.directory));
+    let dir = host.project(id).map(|p| openplan_servers::home::same_directory_key(&p.directory));
     let reopen_ids: HashSet<String> = host
         .projects()
         .iter()
-        .filter(|p| p.id == id || dir.as_deref().is_some_and(|d| opencode_servers::home::same_directory_key(&p.directory) == d))
+        .filter(|p| p.id == id || dir.as_deref().is_some_and(|d| openplan_servers::home::same_directory_key(&p.directory) == d))
         .map(|p| p.id.clone())
         .collect();
     let (already_first, was_closed) = {
@@ -220,7 +220,7 @@ pub fn touch_project(host: &mut dyn ProjectsHost, id: &str) {
     }
 }
 
-/// Persists `project_state.used` and `project_state.closed` to `opencode.global.dat`
+/// Persists `project_state.used` and `project_state.closed` to `openplan.global.dat`
 /// (`server.usedProjectIDs` and `server.closedProjectIDs`) when live and persistence is enabled.
 pub fn save_used_projects(host: &mut dyn ProjectsHost) {
     let Some(base) = host.live_server().map(|s| s.base.clone()) else { return };
@@ -242,7 +242,7 @@ pub fn save_used_projects(host: &mut dyn ProjectsHost) {
     });
 }
 
-/// Whether project `id` is closed on the active server until used again (`opencode#69108`).
+/// Whether project `id` is closed on the active server until used again (`openplan#69108`).
 pub fn is_project_closed(host: &dyn ProjectsHost, id: &str) -> bool {
     !id.is_empty() && host.project_state().closed.iter().any(|c| c == id)
 }
@@ -263,8 +263,8 @@ pub fn cmp_projects_at(a: &Project, a_active: i64, b: &Project, b_active: i64) -
         .then_with(|| b.active.cmp(&a.active))
         .then_with(|| a.id.cmp(&b.id))
         .then_with(|| {
-            let da = opencode_servers::home::same_directory_cow(&a.directory);
-            let db = opencode_servers::home::same_directory_cow(&b.directory);
+            let da = openplan_servers::home::same_directory_cow(&a.directory);
+            let db = openplan_servers::home::same_directory_cow(&b.directory);
             str::cmp(&da, &db)
         })
         .then_with(|| a.directory.cmp(&b.directory))
@@ -278,8 +278,8 @@ pub fn cmp_projects_at(a: &Project, a_active: i64, b: &Project, b_active: i64) -
 pub fn same_project_entry(a: &Project, b: &Project) -> bool {
     a.id == b.id
         && ((!a.id.is_empty() && a.id != "global")
-            || opencode_servers::home::same_directory_cow(&a.directory)
-                == opencode_servers::home::same_directory_cow(&b.directory))
+            || openplan_servers::home::same_directory_cow(&a.directory)
+                == openplan_servers::home::same_directory_cow(&b.directory))
 }
 
 /// Matches `ACTIVATE_INTERVAL` (`60_000` ms) in `packages/core/src/project.ts`: the window in
@@ -319,7 +319,7 @@ pub fn unique_projects(host: &dyn ProjectsHost) -> Vec<&Project> {
     let mut seen_dirs = HashSet::new();
     by_activity
         .into_iter()
-        .filter(|p| seen_dirs.insert(opencode_servers::home::same_directory_key(&p.directory)))
+        .filter(|p| seen_dirs.insert(openplan_servers::home::same_directory_key(&p.directory)))
         .collect()
 }
 
@@ -333,11 +333,11 @@ pub fn used_projects(host: &dyn ProjectsHost) -> Vec<&Project> {
         .used
         .iter()
         .filter_map(|id| projects.iter().find(|p| &p.id == id))
-        .map(|p| opencode_servers::home::same_directory_key(&p.directory))
+        .map(|p| openplan_servers::home::same_directory_key(&p.directory))
         .collect();
     unique_projects(host)
         .into_iter()
-        .filter(|p| used_dirs.contains(&opencode_servers::home::same_directory_key(&p.directory)))
+        .filter(|p| used_dirs.contains(&openplan_servers::home::same_directory_key(&p.directory)))
         .collect()
 }
 
@@ -350,12 +350,12 @@ pub fn last_used_project(host: &dyn ProjectsHost) -> Option<&Project> {
 
 /// Server projects this client hasn't added or has hidden from its used list.
 pub fn other_projects(host: &dyn ProjectsHost) -> Vec<&Project> {
-    let used_dirs: HashSet<String> = used_projects(host).into_iter().map(|p| opencode_servers::home::same_directory_key(&p.directory)).collect();
+    let used_dirs: HashSet<String> = used_projects(host).into_iter().map(|p| openplan_servers::home::same_directory_key(&p.directory)).collect();
     let mut seen = HashSet::new();
     host.projects()
         .iter()
         .filter(|p| {
-            let d = opencode_servers::home::same_directory_key(&p.directory);
+            let d = openplan_servers::home::same_directory_key(&p.directory);
             !used_dirs.contains(&d) && seen.insert(d)
         })
         .collect()
@@ -369,12 +369,12 @@ fn selected_checkout_for_project(host: &dyn ProjectsHost, server: &ServerKey, pr
         return None;
     }
     let selected_dir = sel.directory?;
-    let sel_key = opencode_servers::home::same_directory_key(&selected_dir);
-    if opencode_servers::home::same_directory_key(&project.directory) == sel_key
+    let sel_key = openplan_servers::home::same_directory_key(&selected_dir);
+    if openplan_servers::home::same_directory_key(&project.directory) == sel_key
         || host.has_worktree_at(project, path::trim(selected_dir.trim()))
-        || opencode_kit::project::project_sandboxes(&project.id)
+        || openplan_kit::project::project_sandboxes(&project.id)
             .iter()
-            .any(|d| opencode_servers::home::same_directory_key(d) == sel_key)
+            .any(|d| openplan_servers::home::same_directory_key(d) == sel_key)
     {
         return Some(selected_dir);
     }
@@ -390,14 +390,14 @@ pub fn hide_project(host: &mut dyn ProjectsHost, id: &str, tx: &mut Tx) {
     let (dir, was_selected) = {
         let h: &dyn ProjectsHost = host;
         let project = h.project(id);
-        let dir = project.map(|p| opencode_servers::home::same_directory_key(&p.directory));
+        let dir = project.map(|p| openplan_servers::home::same_directory_key(&p.directory));
         let was_selected = project.is_some_and(|p| selected_checkout_for_project(h, &active_server, p).is_some());
         (dir, was_selected)
     };
     let drop_ids: HashSet<String> = host
         .projects()
         .iter()
-        .filter(|p| p.id == id || dir.as_deref().is_some_and(|d| opencode_servers::home::same_directory_key(&p.directory) == d))
+        .filter(|p| p.id == id || dir.as_deref().is_some_and(|d| openplan_servers::home::same_directory_key(&p.directory) == d))
         .map(|p| p.id.clone())
         .collect();
     {
@@ -466,7 +466,7 @@ pub fn project_for_session<'a>(host: &'a dyn ProjectsHost, s: &SessionInfo) -> O
 /// Like [`project_for_session`], resolving against an explicit `dir` (such as a starting
 /// session's queued directory). Matches `sessionProject` / `SessionLocation`
 /// (`packages/app/src/session/model.ts:129-135`, `session-identity-header.tsx:131-135`,
-/// `opencode#67144`): a `"global"` project only matches when its root equals `dir`.
+/// `openplan#67144`): a `"global"` project only matches when its root equals `dir`.
 pub fn project_for_session_in<'a>(host: &'a dyn ProjectsHost, s: &SessionInfo, dir: &str) -> Option<&'a Project> {
     if s.project.starts_with("scratch-") || path::is_scratch(dir) { return None; }
     let by_id = || (!s.project.is_empty() && s.project != "global").then(|| host.project(&s.project)).flatten();
@@ -488,7 +488,7 @@ fn project_exactly_at<'a>(host: &'a dyn ProjectsHost, dir: &str, id: &str) -> Op
 
 fn project_containing<'a>(host: &'a dyn ProjectsHost, dir: &str) -> Option<&'a Project> {
     let dir = clean_dir(dir);
-    // `"global"` (often rooted at `/`) never claims subdirectories (`session/model.ts:135`, `workspaces/paths.ts:96`, `opencode#67144`).
+    // `"global"` (often rooted at `/`) never claims subdirectories (`session/model.ts:135`, `workspaces/paths.ts:96`, `openplan#67144`).
     host.projects()
         .iter()
         .filter(|p| p.id != "global" && path::contains(&p.directory, &dir))
@@ -515,7 +515,7 @@ fn open_project_dialog_mode(host: &mut dyn ProjectsHost, stay_in_settings: bool,
     let server = host.active_server();
     let restore_composer = !stay_in_settings && host.before_open_project_dialog();
     host.project_state_mut().home_menu_open = false;
-    let title: String = opencode_i18n::t!("command.project.open").into();
+    let title: String = openplan_i18n::t!("command.project.open").into();
     let target = server.clone();
     let on_pick: remote_picker::OnPick = Rc::new(move |h, dir, tx| {
         tx.instant();
@@ -618,7 +618,7 @@ pub fn apply_project_opened(
             .project(&project_id)
             .is_some_and(|p| !path::same(path::trim(&p.directory), path::trim(&checkout_root)))
     {
-        opencode_kit::project::add_project_sandbox(&project_id, checkout_root.clone());
+        openplan_kit::project::add_project_sandbox(&project_id, checkout_root.clone());
     }
     // The picker already installed the draft. Only adopt a canonicalized path if the
     // user is still on that folder; a late reply mustn't reset a later choice.

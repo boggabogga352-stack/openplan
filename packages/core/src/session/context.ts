@@ -1,11 +1,11 @@
 export * as SessionContext from "./context.js"
 
-import type { Message } from "@opencode/ai/effect"
+import type { Message } from "@openplan/ai/effect"
 import { Model } from "../model.js"
 import { Permission } from "../permission.js"
 import { Context, Effect, Layer } from "effect"
 import { Agent } from "../agent.js"
-import type { SessionRequestKind } from "@opencode/plugin/effect/session"
+import type { SessionRequestKind } from "@openplan/plugin/effect/session"
 import { CodeModeAgents } from "../codemode/agents.js"
 import { CodeModeApi } from "../codemode/api.js"
 import { CodeModeInstructions } from "../codemode/instructions.js"
@@ -19,7 +19,7 @@ import { FileAccess } from "../file-access.js"
 import { FileMutation } from "../file-mutation.js"
 import { FileWrite } from "../file-write.js"
 import { Flag } from "../flag.js"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { makeLocationNode } from "@openplan/util/effect/app-node"
 import { InstructionDiscovery } from "../instruction-discovery.js"
 import { Instructions } from "../instructions/index.js"
 import { AgentInstructions } from "../instructions/agent.js"
@@ -107,7 +107,7 @@ export interface Interface {
 }
 
 /** Location-scoped model-context loader for durable Session Steps. */
-export class Service extends Context.Service<Service, Interface>()("@opencode/SessionContext") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/SessionContext") {}
 
 const layer = Layer.effect(
   Service,
@@ -208,14 +208,14 @@ const layer = Layer.effect(
       const agent = yield* selectAgent(session)
       // Session permissions narrow discovery the same way they narrow the tool snapshot.
       const policy = Permission.Policy.fromRules(agent.info.permissions, session.permissions ?? [])
-      const [selected, hasWebSearch, fullCodeMode, replFlag, opencodeApi, agentsFlag, agentsImplementation] =
+      const [selected, hasWebSearch, fullCodeMode, replFlag, openplanApi, agentsFlag, agentsImplementation] =
         yield* Effect.all(
           [
             models.select(session, model.available).pipe(Effect.orElseSucceed(() => undefined)),
             websearch.available(),
             flags.enabled("full_codemode"),
             flags.enabled("codemode_repl"),
-            flags.enabled("opencode_api"),
+            flags.enabled("openplan_api"),
             flags.enabled("codemode_agents"),
             agentRunner.current,
           ],
@@ -239,10 +239,10 @@ const layer = Layer.effect(
       const tools = yield* registry.snapshot(policy, {
         mode,
         services,
-        // `opencode://` reaches this server's own API, which a confined workspace environment must not.
+        // `openplan://` reaches this server's own API, which a confined workspace environment must not.
         api: Context.make(
           CodeModeApi.Service,
-          environment.id === Environment.localID ? (opencodeApi ? api : CodeModeApi.disabled) : CodeModeApi.unavailable,
+          environment.id === Environment.localID ? (openplanApi ? api : CodeModeApi.disabled) : CodeModeApi.unavailable,
         ).pipe(Context.add(Location.Service, location)),
         agents: agentRunner,
         // An agent that can't run `execute` keeps every tool direct, so give it the flag-off policy.

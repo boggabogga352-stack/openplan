@@ -1,6 +1,6 @@
 // WSL's commands and what they print (Desktop's `runtime.ts`, `remote-cli.ts`): `wsl.exe`'s
 // arguments, the scripts run inside a distro, and the parsers for `--list --verbose`,
-// `--list --online` and `opencode --version`.
+// `--list --online` and `openplan --version`.
 
 const decode = require("./decode");
 
@@ -12,7 +12,7 @@ runtime.TIMEOUT = 20;
 // Optional `service.json` read on sidecar start: short enough that a slow login shell cannot
 // stall spawning the sidecar for the full `TIMEOUT`.
 runtime.SERVICE_CONFIG_TIMEOUT = 5;
-// Installs (WSL, a distro, OpenCode).
+// Installs (WSL, a distro, OpenPlan).
 runtime.INSTALL_TIMEOUT = 15 * 60;
 // How long a started server has to answer `/api/info`.
 runtime.HEALTH_TIMEOUT = 30;
@@ -44,8 +44,8 @@ const FISH_PATH_PROBE_CMD = "printf '\\n__OC_%s__=%s\\n' PATH (string join : -- 
 const ENV_KEY = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const RESERVED_ENV_KEYS = new Set([
     "XDG_STATE_HOME",
-    "OPENCODE_SERVER_PASSWORD",
-    "OPENCODE_CLIENT",
+    "OPENPLAN_SERVER_PASSWORD",
+    "OPENPLAN_CLIENT",
     "WSLENV",
 ]);
 
@@ -62,11 +62,11 @@ function isAllowedServiceEnv(key, value) {
 }
 
 // The managed CLI's path, falling back to non-Windows-interop PATH entries and standard
-// install locations (so package-managed installs like `/usr/bin/opencode` are discovered).
+// install locations (so package-managed installs like `/usr/bin/openplan` are discovered).
 runtime.DISCOVER_SCRIPT = [
     'cli=""',
-    'if [ -n "${HOME:-}" ] && [ -f "$HOME/.opencode/bin/opencode" ] && [ -x "$HOME/.opencode/bin/opencode" ]; then',
-    '  cli="$HOME/.opencode/bin/opencode"',
+    'if [ -n "${HOME:-}" ] && [ -f "$HOME/.openplan/bin/openplan" ] && [ -x "$HOME/.openplan/bin/openplan" ]; then',
+    '  cli="$HOME/.openplan/bin/openplan"',
     'fi',
     'if [ -z "$cli" ]; then',
     '  __oc_rest="${PATH:-}:"',
@@ -79,19 +79,19 @@ runtime.DISCOVER_SCRIPT = [
     '      *) continue ;;',
     '    esac',
     '    __oc_dir="${__oc_dir%/}"',
-    '    if [ -f "$__oc_dir/opencode" ] && [ -x "$__oc_dir/opencode" ]; then',
-    '      cli="$__oc_dir/opencode"',
+    '    if [ -f "$__oc_dir/openplan" ] && [ -x "$__oc_dir/openplan" ]; then',
+    '      cli="$__oc_dir/openplan"',
     '      break',
     '    fi',
     '  done',
     'fi',
     'if [ -z "$cli" ]; then',
-    '  if [ -n "${HOME:-}" ] && [ -f "$HOME/.local/bin/opencode" ] && [ -x "$HOME/.local/bin/opencode" ]; then',
-    '    cli="$HOME/.local/bin/opencode"',
-    '  elif [ -f /usr/local/bin/opencode ] && [ -x /usr/local/bin/opencode ]; then',
-    '    cli=/usr/local/bin/opencode',
-    '  elif [ -f /usr/bin/opencode ] && [ -x /usr/bin/opencode ]; then',
-    '    cli=/usr/bin/opencode',
+    '  if [ -n "${HOME:-}" ] && [ -f "$HOME/.local/bin/openplan" ] && [ -x "$HOME/.local/bin/openplan" ]; then',
+    '    cli="$HOME/.local/bin/openplan"',
+    '  elif [ -f /usr/local/bin/openplan ] && [ -x /usr/local/bin/openplan ]; then',
+    '    cli=/usr/local/bin/openplan',
+    '  elif [ -f /usr/bin/openplan ] && [ -x /usr/bin/openplan ]; then',
+    '    cli=/usr/bin/openplan',
     '  fi',
     'fi',
     'if [ -n "$cli" ]; then printf \'%s\\n\' "$cli"; fi',
@@ -100,14 +100,14 @@ runtime.DISCOVER_SCRIPT = [
 
 // Prints the saved `service.json` (or `service-local.json` for local builds) inside a
 // format-split sentinel so login-shell startup output cannot corrupt JSON parsing. Matches
-// `shell_env.rs` config-dir resolution: `OPENCODE_CONFIG_DIR`, else `<XDG_CONFIG_HOME ||
-// $HOME/.config>/opencode`. Prints nothing when absent or unreadable.
+// `shell_env.rs` config-dir resolution: `OPENPLAN_CONFIG_DIR`, else `<XDG_CONFIG_HOME ||
+// $HOME/.config>/openplan`. Prints nothing when absent or unreadable.
 runtime.serviceConfigScript = function serviceConfigScript(packaged, marker) {
     const file = packaged ? "service.json" : "service-local.json";
     const lines = [
-        '__oc_d="${OPENCODE_CONFIG_DIR:-}"',
-        '[ -n "$__oc_d" ] || [ -z "${XDG_CONFIG_HOME:-}" ] || __oc_d="$XDG_CONFIG_HOME/opencode"',
-        '[ -n "$__oc_d" ] || [ -z "${HOME:-}" ] || __oc_d="$HOME/.config/opencode"',
+        '__oc_d="${OPENPLAN_CONFIG_DIR:-}"',
+        '[ -n "$__oc_d" ] || [ -z "${XDG_CONFIG_HOME:-}" ] || __oc_d="$XDG_CONFIG_HOME/openplan"',
+        '[ -n "$__oc_d" ] || [ -z "${HOME:-}" ] || __oc_d="$HOME/.config/openplan"',
         `__oc_f="$__oc_d/${file}"`,
         'if [ -n "$__oc_d" ] && [ -f "$__oc_f" ] && [ -r "$__oc_f" ]; then',
     ];
@@ -183,17 +183,17 @@ runtime.installScript = function installScript(version) {
         return null;
     }
     return (
-        "set -eu\ncurl -fsSL https://raw.githubusercontent.com/anomalyco/opencode/v2/install | bash -s -- --version " +
+        "set -eu\ncurl -fsSL https://raw.githubusercontent.com/anomalyco/openplan/v2/install | bash -s -- --version " +
         runtime.quote(version) +
-        '\n"$HOME/.opencode/bin/opencode" --version >/dev/null\n'
+        '\n"$HOME/.openplan/bin/openplan" --version >/dev/null\n'
     );
 };
 
 // The server's script: bounded login-shell PATH probe (merged ahead of inherited PATH and
-// deduplicated), standard user bin dirs, Windows `/mnt/*` stripped, saved `opencode service set
+// deduplicated), standard user bin dirs, Windows `/mnt/*` stripped, saved `openplan service set
 // env` applied before loopback `NO_PROXY`/`no_proxy` merge and sidecar-authoritative overrides,
 // then `serve` on `port`.
-runtime.sidecarScript = function sidecarScript(opencode, password, port, packaged, serviceEnv) {
+runtime.sidecarScript = function sidecarScript(openplan, password, port, packaged, serviceEnv) {
     const envLines = [];
     if (serviceEnv !== null && typeof serviceEnv === "object" && !Array.isArray(serviceEnv)) {
         for (const key of Object.keys(serviceEnv)) {
@@ -266,7 +266,7 @@ runtime.sidecarScript = function sidecarScript(opencode, password, port, package
         "fi",
         'PATH="${PATH:-}"',
         'if [ -n "${HOME:-}" ]; then',
-        '  for __oc_dir in "$HOME/.local/bin" "$HOME/.opencode/bin"; do',
+        '  for __oc_dir in "$HOME/.local/bin" "$HOME/.openplan/bin"; do',
         '    case ":$PATH:" in',
         '      *":$__oc_dir:"*) ;;',
         '      *) PATH="${__oc_dir}${PATH:+:$PATH}" ;;',
@@ -289,7 +289,7 @@ runtime.sidecarScript = function sidecarScript(opencode, password, port, package
         'PATH="$__oc_clean"',
         "export PATH",
         "export WSLENV=",
-        "export OPENCODE_EXPERIMENTAL_DISABLE_FILEWATCHER=true",
+        "export OPENPLAN_EXPERIMENTAL_DISABLE_FILEWATCHER=true",
         ...envLines,
         '__oc_no_proxy=""',
         'for __oc_np_src in "${NO_PROXY:-}" "${no_proxy:-}" "127.0.0.1,localhost,::1"; do',
@@ -308,10 +308,10 @@ runtime.sidecarScript = function sidecarScript(opencode, password, port, package
         "done",
         'export NO_PROXY="$__oc_no_proxy"',
         'export no_proxy="$__oc_no_proxy"',
-        "export OPENCODE_CLIENT=desktop",
-        `export OPENCODE_SERVER_PASSWORD=${runtime.quote(password)}`,
+        "export OPENPLAN_CLIENT=desktop",
+        `export OPENPLAN_SERVER_PASSWORD=${runtime.quote(password)}`,
         'export XDG_STATE_HOME="${HOME:-}/.local/state"',
-        `exec ${runtime.quote(opencode)} --log-level ${packaged ? "warn" : "info"} serve --hostname 0.0.0.0 --port ${port}`,
+        `exec ${runtime.quote(openplan)} --log-level ${packaged ? "warn" : "info"} serve --hostname 0.0.0.0 --port ${port}`,
         "",
     ].join("\n");
 };
@@ -342,7 +342,7 @@ runtime.firstLine = function firstLine(value) {
     return null;
 };
 
-// `opencode --version`'s version: the word after its last ` v`, or the line.
+// `openplan --version`'s version: the word after its last ` v`, or the line.
 // Reject error text that wsl.exe prints to stdout when a distro is missing.
 runtime.parseVersion = function parseVersion(output) {
     const line = runtime.firstLine(output);

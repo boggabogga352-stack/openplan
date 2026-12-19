@@ -1,13 +1,13 @@
 //! What the UI says about a failure: what happened, why, what to do next, and the details to
 //! copy (the call, the server, its status and its own words), as one model every surface shows
 //! (`status_toast::error`, the Files panel's failed read). Built from the client's typed error
-//! (`opencode_kit::wire_error::WireError`), so OpenCode's own explanation is kept and a captive
+//! (`openplan_kit::wire_error::WireError`), so OpenPlan's own explanation is kept and a captive
 //! portal is named for what it is.
 //!
 //! Wording: plain English, short, no blame; where Desktop's title is right it stays (the caller
 //! passes it as `what`).
 
-use opencode_kit::wire_error::{WireError, WireKind};
+use openplan_kit::wire_error::{WireError, WireKind};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct UserError {
@@ -35,12 +35,12 @@ impl UserError {
         let theirs = |m: &Option<String>| m.as_deref().map(str::trim).filter(|m| !m.is_empty()).map(str::to_owned);
         let (why, quote, next): (String, Option<String>, Option<&str>) = match &e.kind {
             WireKind::TooLarge { limit, length } => {
-                let size = length.map(opencode_i18n::bytes).unwrap_or_else(|| format!("> {}", opencode_i18n::bytes(*limit)));
-                (opencode_i18n::t!("rune.scale.tooLarge", size = size), None, None)
+                let size = length.map(openplan_i18n::bytes).unwrap_or_else(|| format!("> {}", openplan_i18n::bytes(*limit)));
+                (openplan_i18n::t!("rune.scale.tooLarge", size = size), None, None)
             }
             WireKind::PartialOutput { at_least, .. } => {
-                let size = format!("≥ {} B", opencode_i18n::integer(*at_least as i64));
-                (opencode_i18n::t!("rune.scale.tooLarge", size = size), None, None)
+                let size = format!("≥ {} B", openplan_i18n::integer(*at_least as i64));
+                (openplan_i18n::t!("rune.scale.tooLarge", size = size), None, None)
             }
             WireKind::Unreachable(_) => (format!("{server} isn't answering."), None, Some("Check that it's running and reachable, then try again.")),
             WireKind::TimedOut => (format!("{server} didn't answer in time."), None, Some("It may still be working on it. Try again in a moment.")),
@@ -54,7 +54,7 @@ impl UserError {
                 None,
                 Some(SIGN_IN_PAGE),
             ),
-            WireKind::NotOpenCode { what, .. } => (format!("Something on the network answered instead of {server}: {what}."), None, Some(SIGN_IN_PAGE)),
+            WireKind::NotOpenPlan { what, .. } => (format!("Something on the network answered instead of {server}: {what}."), None, Some(SIGN_IN_PAGE)),
             WireKind::Status { status: 401, .. } => (format!("{server} asks this app to sign in again."), None, Some("Sign in to the server, then try again.")),
             WireKind::Status { status: 403, message, .. } => match theirs(message) {
                 Some(m) => (format!("{server} doesn't allow this. It says:"), Some(m), None),

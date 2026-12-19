@@ -2,18 +2,18 @@ import { expect } from "bun:test"
 import { randomBytes } from "node:crypto"
 import { mkdir, writeFile } from "node:fs/promises"
 import path from "node:path"
-import { Database } from "@opencode/core/database/database"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Environment } from "@opencode/core/environment/index"
-import { Frames } from "@opencode/core/machine/frames"
-import { Identity } from "@opencode/core/machine/identity"
-import { Machine } from "@opencode/core/machine/index"
-import { Join } from "@opencode/core/machine/join"
-import { Link } from "@opencode/core/machine/link"
-import { Machines } from "@opencode/core/machine/machines"
-import { Noise } from "@opencode/core/machine/noise"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Global } from "@opencode/util/global"
+import { Database } from "@openplan/core/database/database"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { Environment } from "@openplan/core/environment/index"
+import { Frames } from "@openplan/core/machine/frames"
+import { Identity } from "@openplan/core/machine/identity"
+import { Machine } from "@openplan/core/machine/index"
+import { Join } from "@openplan/core/machine/join"
+import { Link } from "@openplan/core/machine/link"
+import { Machines } from "@openplan/core/machine/machines"
+import { Noise } from "@openplan/core/machine/noise"
+import { LayerNode } from "@openplan/util/effect/layer-node"
+import { Global } from "@openplan/util/global"
 import { Cause, Deferred, Effect, Exit, Fiber, Logger, Option, Queue, Result, Schema, Scope, Stream } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/process"
 import { TestClock } from "effect/testing"
@@ -69,7 +69,7 @@ const layers = (directory: string) =>
         repos: directory,
       }),
     ),
-    Database.node.replace(Database.configured({ path: path.join(directory, "opencode.db") })),
+    Database.node.replace(Database.configured({ path: path.join(directory, "openplan.db") })),
   ])
 
 /** A home of its own in a fresh directory, holding `seed` as its key when given and a key of its own otherwise. */
@@ -790,7 +790,7 @@ for (const protocol of [2, 5]) {
             : '{"type":"hello-refused","reason":"protocol-mismatch","minProtocol":3,"maxProtocol":4}',
         )
         expect(carrier.sent.byHome).toHaveLength(3)
-        const update = protocol < 3 ? "update opencode-worker on that machine" : "update OpenCode on this server"
+        const update = protocol < 3 ? "update openplan-worker on that machine" : "update OpenPlan on this server"
         expect(JSON.stringify(logs)).toContain(
           `Refused machine version-test: worker speaks protocol ${protocol}, this server needs 4; ${update}`,
         )

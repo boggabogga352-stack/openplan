@@ -7,7 +7,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_kit::model::Message;
+use openplan_kit::model::Message;
 use rune::time::Instant;
 
 use super::{DeliveredPage, Key, Page, PageResult, bridge::ReadOf};
@@ -15,7 +15,7 @@ use super::{DeliveredPage, Key, Page, PageResult, bridge::ReadOf};
 /// Owned message payload carried alongside a [`Page`] with guaranteed single ownership.
 pub(super) enum OwnedMessages {
     /// Worker-prepared `Transcript` with pre-shrunk `Vec<Message>`, restamped parts, and pre-built `TranscriptIndex`.
-    Prepared(opencode_kit::model::Transcript),
+    Prepared(openplan_kit::model::Transcript),
     /// Plain owned `Vec<Message>` (history pages, fixture pages, bridge joins, or duplicate/empty IDs).
     Raw(Vec<Message>),
 }
@@ -34,7 +34,7 @@ impl OwnedMessages {
 /// Sole-owner page plus optional off-UI prepared `Transcript`, eliminating dual-`Arc` clone races.
 pub(super) struct OwnedPage {
     pub(super) page: Page,
-    pub(super) prepared: Option<opencode_kit::model::Transcript>,
+    pub(super) prepared: Option<openplan_kit::model::Transcript>,
 }
 
 impl OwnedPage {
@@ -57,7 +57,7 @@ impl OwnedPage {
 pub(super) enum DeliveredOutcome {
     Direct(Box<OwnedPage>),
     Ready { slot_id: u64, key: Key, explicit_open: bool, read_of: ReadOf },
-    Err((Key, ReadOf, bool, opencode_kit::wire_error::WireError)),
+    Err((Key, ReadOf, bool, openplan_kit::wire_error::WireError)),
 }
 
 pub(super) fn from_fixture_result((epoch, outcome): PageResult) -> DeliveredPage {
@@ -478,7 +478,7 @@ impl super::Pages {
     pub(super) fn sync_protected_tabs(
         &self,
         tabs_ver: u64,
-        server: &opencode_kit::servers::ServerKey,
+        server: &openplan_kit::servers::ServerKey,
         tabs: &[crate::tabs::Tab],
     ) {
         if self.tabs_ver.get() == tabs_ver {
@@ -502,7 +502,7 @@ impl super::State {
     pub(super) fn sync_protected_tabs(
         &self,
         tabs_ver: u64,
-        server: &opencode_kit::servers::ServerKey,
+        server: &openplan_kit::servers::ServerKey,
         tabs: &[crate::tabs::Tab],
     ) {
         if let Some(pool) = &self.pool {
@@ -568,7 +568,7 @@ impl super::State {
             }
         }
         if !dropped.is_empty() {
-            opencode_ui::drop_off_ui(dropped);
+            openplan_ui::drop_off_ui(dropped);
         }
     }
 

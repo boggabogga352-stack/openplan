@@ -1,5 +1,5 @@
 import { expect } from "bun:test"
-import { Session } from "@opencode/schema/session"
+import { Session } from "@openplan/schema/session"
 import { Effect, Schema } from "effect"
 import { it } from "../../core/test/lib/effect"
 import { ServerFetch } from "../src/fetch"
@@ -18,7 +18,7 @@ it.live("answers a duplicate permission request ID with 409 instead of a defect"
     const request = (path: string, method: string, body?: unknown) =>
       Effect.promise(async () => {
         const response = await handler(
-          new Request(`http://opencode.local${path}`, {
+          new Request(`http://openplan.local${path}`, {
             method,
             headers: { "content-type": "application/json" },
             body: body === undefined ? undefined : JSON.stringify(body),

@@ -17,13 +17,13 @@ use std::sync::Arc;
 #[cfg(target_arch = "wasm32")]
 use std::time::Duration;
 
-use opencode_plugin_runtime::boot::Boot;
-use opencode_plugin_runtime::dormant::{Record, Wait};
-use opencode_plugin_runtime::machines::{LifeEvent, Trust};
-use opencode_plugin_runtime::sources::{Found, Origin, Tier};
+use openplan_plugin_runtime::boot::Boot;
+use openplan_plugin_runtime::dormant::{Record, Wait};
+use openplan_plugin_runtime::machines::{LifeEvent, Trust};
+use openplan_plugin_runtime::sources::{Found, Origin, Tier};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_plugin_spec::Channel;
-use opencode_plugin_spec::Manifest;
+use openplan_plugin_spec::Channel;
+use openplan_plugin_spec::Manifest;
 use rune::{KeyEvent, Tx, Waker};
 
 #[cfg(not(target_arch = "wasm32"))]

@@ -2,7 +2,7 @@
 // `packages/gui-plugins/src/browser/panel.tsx:1214-1323` (`live-browser-menu-dark.png`,
 // `live-browser-more-tools-dark.png`).
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 
 const options = {};
 

@@ -1,6 +1,6 @@
 ---
 title: "SSO"
-description: "Melde dich über deinen Identity-Provider mit OIDC oder SAML in einem OpenCode Console-Workspace an."
+description: "Melde dich über deinen Identity-Provider mit OIDC oder SAML in einem OpenPlan Console-Workspace an."
 ---
 
 Mit Single Sign-on (SSO) melden sich Mitglieder eines Workspace über den Identity-Provider deines Unternehmens
@@ -23,7 +23,7 @@ Jeder Workspace hat eine SSO-Verbindung.
 4. Kopiere die **Callback URL** aus der Verbindung in die erlaubten Redirect-URIs deines Anbieters.
 
 ```text
-https://opencode.ai/console/auth/sso/ssoconn_.../callback
+https://openplan.ai/console/auth/sso/ssoconn_.../callback
 ```
 
 Die Console prüft beim Speichern, ob der Issuer erreichbar ist. SSO ist aktiv, sobald die Verbindung gespeichert ist.
@@ -38,8 +38,8 @@ Die Console prüft beim Speichern, ob der Issuer erreichbar ist. SSO ist aktiv, 
 4. Prüfe die Details und klicke auf **Activate SSO**.
 
 ```text
-ACS URL:       https://opencode.ai/console/auth/sso/ssoconn_.../callback
-SP Entity ID:  https://opencode.ai/console/auth/sso/ssoconn_.../metadata
+ACS URL:       https://openplan.ai/console/auth/sso/ssoconn_.../callback
+SP Entity ID:  https://openplan.ai/console/auth/sso/ssoconn_.../metadata
 ```
 
 Dein Anbieter muss die Antwort oder die Assertion signieren und die E-Mail-Adresse der Person als `email`-Attribut
@@ -48,11 +48,11 @@ oder als NameID senden.
 ## E-Mail-Domains verifizieren
 
 Personen, die sich mit einer E-Mail-Adresse auf einer verifizierten Domain in der
-[Console](https://opencode.ai/console) anmelden, werden zu deinem Identity-Provider geleitet. Sobald SSO aktiv ist,
+[Console](https://openplan.ai/console) anmelden, werden zu deinem Identity-Provider geleitet. Sobald SSO aktiv ist,
 klicke unter **Email domains** auf **Add domain**, gib deine Domain ein und veröffentliche den angezeigten TXT-Eintrag.
 
 ```text
-Name:   _opencode-console-challenge.example.com
+Name:   _openplan-console-challenge.example.com
 Type:   TXT
 Value:  oc-verify=...
 ```
@@ -63,7 +63,7 @@ sich verbreitet haben. Jede Domain kann nur zu einem Workspace gehören.
 ## SSO-Pflicht
 
 Sobald ein Workspace SSO hat, müssen sich Admins und Mitglieder darüber anmelden, um den Workspace zu öffnen, und die
-Console leitet sie automatisch weiter. Das Verbinden von OpenCode mit `/connect` folgt derselben Regel.
+Console leitet sie automatisch weiter. Das Verbinden von OpenPlan mit `/connect` folgt derselben Regel.
 
 Owner können sich auch ohne SSO anmelden. So behalten sie bei einem falsch konfigurierten Anbieter Zugriff auf
 die Workspace-Einstellungen.

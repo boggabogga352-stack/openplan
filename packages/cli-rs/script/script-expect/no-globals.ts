@@ -3,7 +3,7 @@
 // expect: Cannot find name 'Proxy'
 // expect: Cannot find name 'WeakRef'
 // Script plugins run in psychoscript with no DOM/Node timers or omitted JS globals.
-import { define } from "opencode:plugin"
+import { define } from "openplan:plugin"
 
 export default define((setup) => {
   setup.command({ name: "globals.bad" }, () => {

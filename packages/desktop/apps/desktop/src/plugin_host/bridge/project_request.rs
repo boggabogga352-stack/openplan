@@ -1,8 +1,8 @@
 //! `Layout:OpenProject(serverKey, title)` (Desktop's `layout.project`, `ProjectRequestState` in
 //! `runtime/plugin/host-layout-machine.ts`): desktop wiring over
-//! `opencode_plugin_runtime::machines::ProjectRequest`.
+//! `openplan_plugin_runtime::machines::ProjectRequest`.
 
-pub use opencode_plugin_runtime::machines::{
+pub use openplan_plugin_runtime::machines::{
     ProjectRequest as State, ProjectRequestEffect as Effect, ProjectRequestEvent as Event,
     step_project_request as step,
 };
@@ -11,8 +11,8 @@ use rune::Tx;
 use crate::App;
 
 /// The server key a plugin names: `local` is the app's own.
-fn server_key(key: &str) -> opencode_kit::servers::ServerKey {
-    if key == opencode_kit::servers::ServerScope::LOCAL { opencode_kit::servers::ServerKey::sidecar() } else { opencode_kit::servers::ServerKey::new(key) }
+fn server_key(key: &str) -> openplan_kit::servers::ServerKey {
+    if key == openplan_kit::servers::ServerScope::LOCAL { openplan_kit::servers::ServerKey::sidecar() } else { openplan_kit::servers::ServerKey::new(key) }
 }
 
 fn listed(key: &str) -> bool {
@@ -62,8 +62,8 @@ fn run(app: &mut App, effects: Vec<Effect>, tx: &mut Tx) {
 /// `useDirectoryPicker` (`projects::remote_picker`): this machine's folder dialog for a server
 /// that shares its files, the server's own folder browser for another; the folder picked opens
 /// as a project there, with a draft in it (`projects.add`, `tabs.newDraft`).
-fn open_picker(app: &mut App, key: &opencode_kit::servers::ServerKey, title: String, tx: &mut Tx) {
-    let title = if title.is_empty() { opencode_i18n::t!("command.project.open").to_owned() } else { title };
+fn open_picker(app: &mut App, key: &openplan_kit::servers::ServerKey, title: String, tx: &mut Tx) {
+    let title = if title.is_empty() { openplan_i18n::t!("command.project.open").to_owned() } else { title };
     let server = key.clone();
     crate::projects::remote_picker::pick_with(app, key, title, tx, move |h, dir, tx| {
         tx.instant();

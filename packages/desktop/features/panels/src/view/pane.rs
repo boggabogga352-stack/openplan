@@ -4,8 +4,8 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
 use rune::{Color, El, col, el, text};
-use opencode_ui::palette::Pal;
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_ui::palette::Pal;
+use openplan_ui::virtual_key::with_prefixed_key;
 
 use crate::host::PanelsHost;
 use crate::keys::closing_side_entry;
@@ -314,8 +314,8 @@ fn compute_bar_hash(
     (
         (
             (p.theme, p.generation, p.dark),
-            opencode_i18n::locale().id(),
-            opencode_ui::keymap::overrides::version(),
+            openplan_i18n::locale().id(),
+            openplan_ui::keymap::overrides::version(),
             pane as u8,
             session_id,
             pane_w.to_bits(),
@@ -407,7 +407,7 @@ fn render_selected_panel(
     col().key(content_key).w_full().grow(1.0).min_h(0.0).child(panel_el)
 }
 
-/// A pane that shows nothing (`side-region.tsx`'s empty state): OpenCode's mark, 56 wide at 10%,
+/// A pane that shows nothing (`side-region.tsx`'s empty state): OpenPlan's mark, 56 wide at 10%,
 /// over "Select a file to open" in `text-weak`, raised a little off centre.
 fn empty_pane_view(p: &Pal) -> El {
     // `Mark` on its 16 by 20 grid at 3.5x: the O in `icon-strong-base`, its shadow in `icon-weak-base`.
@@ -438,7 +438,7 @@ fn empty_pane_view(p: &Pal) -> El {
         .child(mark)
         // Desktop's line box measures 25.2 (14 at 1.8).
         .child(
-            text(opencode_i18n::t!("session.files.selectToOpen"))
+            text(openplan_i18n::t!("session.files.selectToOpen"))
                 .font(rune::TextStyle::new(14.0, 400.0).lh(25.2))
                 .color(p.v1_text_weak)
                 .wrap()

@@ -3,10 +3,10 @@ title: API des fournisseurs
 description: Appelez les fournisseurs connectés à votre espace de travail via la passerelle Console avec une clé Console.
 ---
 
-Chaque [fournisseur](/console/providers) connecté à votre espace de travail est accessible via la passerelle Console à une URL dédiée. OpenCode l’utilise automatiquement après `/connect` ; appelez-la directement pour utiliser les mêmes fournisseurs depuis vos propres outils. La Console ajoute le secret d’authentification du fournisseur avant de transmettre la requête, de sorte que ce secret ne quitte jamais l’espace de travail.
+Chaque [fournisseur](/console/providers) connecté à votre espace de travail est accessible via la passerelle Console à une URL dédiée. OpenPlan l’utilise automatiquement après `/connect` ; appelez-la directement pour utiliser les mêmes fournisseurs depuis vos propres outils. La Console ajoute le secret d’authentification du fournisseur avant de transmettre la requête, de sorte que ce secret ne quitte jamais l’espace de travail.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -20,7 +20,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 Copiez l’**Console API URL** depuis la page du fournisseur sous **Providers**.
 
 ```text
-https://opencode.ai/inference/custom/<connection_id>
+https://openplan.ai/inference/custom/<connection_id>
 ```
 
 ## Authentification
@@ -50,7 +50,7 @@ Envoyez l’ID de modèle tel qu’il apparaît sur la page du fournisseur. Lors
 ### Chat Completions
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -62,7 +62,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 ### Responses API
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../responses" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -76,7 +76,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
 `max_tokens` est requis.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../messages" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -91,7 +91,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
 Le modèle et la méthode font partie du chemin. Remplacez `:generateContent` par `:streamGenerateContent` pour recevoir la réponse en continu.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{

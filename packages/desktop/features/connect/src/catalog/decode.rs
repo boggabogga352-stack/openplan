@@ -1,6 +1,6 @@
 use std::borrow::Cow;
 
-use opencode_kit::integration::{
+use openplan_kit::integration::{
     Connection, ConnectionStatus, Field, FieldKind, FieldOption, Integration, Method, MethodKind,
     When,
 };
@@ -55,7 +55,7 @@ pub(crate) fn read_providers_array(sc: &mut JsonScanner<'_>, depth: usize) -> Re
     Ok((out, infos))
 }
 
-/// Zero-DOM streaming parser for `/api/integration` arrays, matching `opencode_kit::integration::parse_integrations`.
+/// Zero-DOM streaming parser for `/api/integration` arrays, matching `openplan_kit::integration::parse_integrations`.
 pub(crate) fn read_integrations_array(sc: &mut JsonScanner<'_>, depth: usize) -> Result<Vec<Integration>, String> {
     let mut out = Vec::new();
     sc.read_array(depth, |sc, d| {

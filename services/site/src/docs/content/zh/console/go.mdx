@@ -3,7 +3,7 @@ title: "Go"
 description: "稳定使用面向编程的开放模型。三档套餐，个人和团队都能用。"
 ---
 
-OpenCode Go 提供三档包月套餐，让你稳定使用热门的开放编程模型：
+OpenPlan Go 提供三档包月套餐，让你稳定使用热门的开放编程模型：
 
 | 套餐         | 价格             | 包含用量                                                  |
 | ------------ | ---------------- | --------------------------------------------------------- |
@@ -13,14 +13,14 @@ OpenCode Go 提供三档包月套餐，让你稳定使用热门的开放编程�
 
 Go 和 Go Plus 还提供 3 个月、6 个月和 12 个月方案，月均最高可省 10%。请参阅[计费周期](#billing-cycles)。
 
-在 OpenCode 中，Go 的用法和其他提供商一样。**订不订阅由你决定**，不订阅也能正常使用 OpenCode。
+在 OpenPlan 中，Go 的用法和其他提供商一样。**订不订阅由你决定**，不订阅也能正常使用 OpenPlan。
 
 Go 主要面向国际用户，在全球各地都能稳定访问。
 
 ## 工作原理
 
-1. 登录 [OpenCode 控制台](https://opencode.ai/console)，订阅 Go、Go Plus 或 Go Teams，并添加账单信息。
-2. 在 TUI 中运行 `/connect`，选择 **OpenCode**，然后使用你的 OpenCode 账号登录。
+1. 登录 [OpenPlan 控制台](https://openplan.ai/console)，订阅 Go、Go Plus 或 Go Teams，并添加账单信息。
+2. 在 TUI 中运行 `/connect`，选择 **OpenPlan**，然后使用你的 OpenPlan 账号登录。
 
    ```text
    /connect
@@ -40,7 +40,7 @@ Go 主要面向国际用户，在全球各地都能稳定访问。
   Teams 不适用于服务账号。
 </Callout>
 
-请参阅[当前的模型列表](https://opencode.ai/console/go#models)。随着我们测试和添加新模型，列表可能会变化。
+请参阅[当前的模型列表](https://openplan.ai/console/go#models)。随着我们测试和添加新模型，列表可能会变化。
 
 ### 启用受限模型
 
@@ -82,33 +82,33 @@ Go Teams 仅支持按月计费。Go 和 Go Plus 还提供 3 个月、6 个月和
 
 ## 可以在哪里使用？
 
-OpenCode Go 面向 [OpenCode](https://opencode.ai) 以及发送类似请求的其他编程 agent。我们会监测可能影响其他用户体验的滥用流量。
+OpenPlan Go 面向 [OpenPlan](https://openplan.ai) 以及发送类似请求的其他编程 agent。我们会监测可能影响其他用户体验的滥用流量。
 
 你的客户端应当：
 
 1. 发送编程 agent 通常会发出的请求。
 2. 使用客户端专属的 User-Agent 表明身份，例如 `my-coding-agent/1.0`，而不是通用的 SDK 或 HTTP 库名称。
-3. 在同一段对话中始终通过 `x-opencode-session` 发送同一个会话 ID，便于我们优化路由和提示词缓存。
+3. 在同一段对话中始终通过 `x-openplan-session` 发送同一个会话 ID，便于我们优化路由和提示词缓存。
 
-[决策](#decision-models)和[嵌入](#embedding-models)请求不需要 `x-opencode-session`，因此任何客户端（例如 RAG 库、记忆服务或脚本）都可以使用你的 Go 密钥调用它们。
+[决策](#decision-models)和[嵌入](#embedding-models)请求不需要 `x-openplan-session`，因此任何客户端（例如 RAG 库、记忆服务或脚本）都可以使用你的 Go 密钥调用它们。
 
 要在 Claude Code、Codex、Hermes、OpenClaw、Pi 或 Raycast 中使用 Go，请参阅 [harness 配置指南](/console/harnesses)。
 
 ### 已验证的客户端
 
-以下客户端也已通过 OpenCode Go 兼容性验证，但我们不保证未来的版本仍能正常使用。
+以下客户端也已通过 OpenPlan Go 兼容性验证，但我们不保证未来的版本仍能正常使用。
 
 | 客户端            | 会话支持                                                                                                                                                                                                              |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Hermes**        | 更新到 **v0.21.6 或更高版本**，它会在主要和辅助 OpenCode 请求上发送该请求头（[PR #101864](https://github.com/NousResearch/hermes-agent/pull/101864)）。                                                               |
+| **Hermes**        | 更新到 **v0.21.6 或更高版本**，它会在主要和辅助 OpenPlan 请求上发送该请求头（[PR #101864](https://github.com/NousResearch/hermes-agent/pull/101864)）。                                                               |
 | **Claude Code**   | Go 能识别其原生会话请求头，无须额外封装来添加自定义请求头。                                                                                                                                                           |
 | **Codex**         | Go 能识别其原生会话请求头。某些版本和代理设置仍会省略它；转发请求时请保留会话请求头。                                                                                                                                 |
-| **ZCode**         | Go 能识别其原生会话请求头。我们[对 `x-opencode-session` 的请求](https://github.com/zai-org/feedback/issues/492)仍未解决，但已不再需要发送这个特定的请求头。                                                           |
-| **Pi**            | 当前版本会在发给 OpenCode 的请求中附带会话信息。如果你用的是旧版本，请更新。                                                                                                                                          |
+| **ZCode**         | Go 能识别其原生会话请求头。我们[对 `x-openplan-session` 的请求](https://github.com/zai-org/feedback/issues/492)仍未解决，但已不再需要发送这个特定的请求头。                                                           |
+| **Pi**            | 当前版本会在发给 OpenPlan 的请求中附带会话信息。如果你用的是旧版本，请更新。                                                                                                                                          |
 | **jcode**         | 更新到 **v0.81.6 或更高版本**，其中包含[会话请求头修复](https://github.com/1jehuang/jcode/issues/1167)。                                                                                                              |
-| **OpenClaw**      | 当前版本会在 Go 请求中发送 `x-opencode-session`。浏览器登录需要 **2026.11.7 或更高版本**。                                                                                                                            |
-| **Kilo Code CLI** | 包含 [PR #13752](https://github.com/Kilo-Org/kilocode/pull/13752) 的版本会恢复发送 OpenCode 会话请求头。修复仅适用于 CLI，不适用于 VS Code 扩展。见[问题 #13723](https://github.com/Kilo-Org/kilocode/issues/13723)。 |
-| **MiMo Code**     | 请更新到 **v0.1.16 或更高版本**。这些版本会在 Go 请求中发送 `x-opencode-session`（[PR #2655](https://github.com/XiaomiMiMo/MiMo-Code/pull/2655)）。                                                                   |
+| **OpenClaw**      | 当前版本会在 Go 请求中发送 `x-openplan-session`。浏览器登录需要 **2026.11.7 或更高版本**。                                                                                                                            |
+| **Kilo Code CLI** | 包含 [PR #13752](https://github.com/Kilo-Org/kilocode/pull/13752) 的版本会恢复发送 OpenPlan 会话请求头。修复仅适用于 CLI，不适用于 VS Code 扩展。见[问题 #13723](https://github.com/Kilo-Org/kilocode/issues/13723)。 |
+| **MiMo Code**     | 请更新到 **v0.1.16 或更高版本**。这些版本会在 Go 请求中发送 `x-openplan-session`（[PR #2655](https://github.com/XiaomiMiMo/MiMo-Code/pull/2655)）。                                                                   |
 
 ### 已知有问题的客户端
 
@@ -130,10 +130,10 @@ Go 的付费模型共用同一份额度。在 Go Teams 中，每位成员有一�
 
 换模型不会改变剩余额度。达到限额后，在额度恢复之前，你可以改用免费模型，或开启[额外用量](#usage-beyond-limits)，用控制台余额按量付费。
 
-每个模型的[每月限额](https://opencode.ai/console/go#limits)表示：如果一整个月只用这个模型，套餐能覆盖多少用量。
-例如，月度限额为 $15 的模型用掉 $1.50，或月度限额为 $60 的模型用掉 $6，都相当于消耗月度额度的 10%。Go 会在响应的 [`opencode.allowance`](/console/api/inference#cost) 中说明本次请求消耗了多少额度。
+每个模型的[每月限额](https://openplan.ai/console/go#limits)表示：如果一整个月只用这个模型，套餐能覆盖多少用量。
+例如，月度限额为 $15 的模型用掉 $1.50，或月度限额为 $60 的模型用掉 $6，都相当于消耗月度额度的 10%。Go 会在响应的 [`openplan.allowance`](/console/api/inference#cost) 中说明本次请求消耗了多少额度。
 
-[Token 价格](https://opencode.ai/console/go#pricing)按每百万 token 标示，Go、Go Plus 和 Go Teams 的价格一致。
+[Token 价格](https://openplan.ai/console/go#pricing)按每百万 token 标示，Go、Go Plus 和 Go Teams 的价格一致。
 
 [决策](#decision-models)和[嵌入](#embedding-models)模型按标价计费，没有 Go 折扣：它们的每月限额与你的付费金额一致，Go 为 $10，Go Plus 为 $40。Go Teams 为 $15，和所有模型一样比 Go 高 $5。
 
@@ -143,9 +143,9 @@ Go 的付费模型共用同一份额度。在 Go Teams 中，每位成员有一�
 
 ### 估算请求数
 
-控制台的 Go 页面根据常见用量[估算了各模型每 5 小时可处理的请求数](https://opencode.ai/console/go#limits)。实际请求数可能不同。
+控制台的 Go 页面根据常见用量[估算了各模型每 5 小时可处理的请求数](https://openplan.ai/console/go#limits)。实际请求数可能不同。
 
-你可以在[控制台](https://opencode.ai/console)查看当前用量，也可以通过[用量端点](#usage)查询。
+你可以在[控制台](https://openplan.ai/console)查看当前用量，也可以通过[用量端点](#usage)查询。
 
 <Callout type="tip">达到用量限额后，你仍可以继续使用免费模型。</Callout>
 
@@ -171,14 +171,14 @@ Go Teams 默认开启 **Extra Usage**，你可以在 **Go** 页面上关闭或�
 
 ## 端点
 
-你也可以通过 `https://opencode.ai/inference/go` 上的 API 调用 Go 模型。各模型的 [ID、路径和 AI SDK 包](https://opencode.ai/console/go#api)见控制台的 Go 页面。列表中标的是各模型的原生 API，但对于文本模型，也可以通过其他 API 调用，控制台会负责转换。完整列表请参阅[基础 URL](/console/harnesses#base-urls)。
+你也可以通过 `https://openplan.ai/inference/go` 上的 API 调用 Go 模型。各模型的 [ID、路径和 AI SDK 包](https://openplan.ai/console/go#api)见控制台的 Go 页面。列表中标的是各模型的原生 API，但对于文本模型，也可以通过其他 API 调用，控制台会负责转换。完整列表请参阅[基础 URL](/console/harnesses#base-urls)。
 
-这些 AI SDK 包适用于直接调用 Go 的应用。要在 OpenCode 中使用 Go，请通过 `/connect` 连接，并使用 `opencode-go/<model-id>` 格式设置[模型](/models)：
+这些 AI SDK 包适用于直接调用 Go 的应用。要在 OpenPlan 中使用 Go，请通过 `/connect` 连接，并使用 `openplan-go/<model-id>` 格式设置[模型](/models)：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "model": "opencode-go/kimi-k3",
+  "$schema": "https://openplan.ai/config.json",
+  "model": "openplan-go/kimi-k3",
 }
 ```
 
@@ -187,18 +187,18 @@ Go Teams 默认开启 **Extra Usage**，你可以在 **Go** 页面上关闭或�
 从模型端点获取可用模型及其元数据的完整列表：
 
 ```bash
-curl https://opencode.ai/inference/go/v1/models
+curl https://openplan.ai/inference/go/v1/models
 ```
 
 响应中的每个字段（包括 Go 的每月用量限额）请参阅[模型列表 API](/console/api/models)。
 
 ### 决策模型
 
-决策模型针对 `state` 回答指定了类型的问题，而不是生成文本。请使用 Go 密钥，将与[控制台模型](/console/models#jev)格式相同的 System One 请求发送到 `https://opencode.ai/inference/go/systemone/v1/systemone`：
+决策模型针对 `state` 回答指定了类型的问题，而不是生成文本。请使用 Go 密钥，将与[控制台模型](/console/models#jev)格式相同的 System One 请求发送到 `https://openplan.ai/inference/go/systemone/v1/systemone`：
 
 ```bash
-curl https://opencode.ai/inference/go/systemone/v1/systemone \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/go/systemone/v1/systemone \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "jev-1.14",
@@ -220,16 +220,16 @@ curl https://opencode.ai/inference/go/systemone/v1/systemone \
 | GPT 6 Luna Decision (> 272K tokens) | gpt-6-luna-decision | $0.20  | 免费 | $0.02    | $0.25    |
 
 - 价格按每 1M token 计算。
-- OpenAI Decisions 格式的请求可通过 `https://opencode.ai/inference/go/openai/v1/decisions` 使用。
+- OpenAI Decisions 格式的请求可通过 `https://openplan.ai/inference/go/openai/v1/decisions` 使用。
 - 问题类型请参阅 [Jev](/console/models#jev)，`state` 中的图片、音频、视频和 PDF 请参阅 [GPT 6 Luna Decision 与 Gemini Decision 1](/console/models#gpt-6-luna-decision-and-gemini-decision-1)。
 
 ### 嵌入模型
 
-嵌入模型会把文本转换为向量。请使用 Go 密钥，在 OpenAI 的 Embeddings API（`https://opencode.ai/inference/go/openai/v1/embeddings`）上调用它们：
+嵌入模型会把文本转换为向量。请使用 Go 密钥，在 OpenAI 的 Embeddings API（`https://openplan.ai/inference/go/openai/v1/embeddings`）上调用它们：
 
 ```bash
-curl https://opencode.ai/inference/go/openai/v1/embeddings \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/go/openai/v1/embeddings \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "text-embedding-3-small",
@@ -251,7 +251,7 @@ curl https://opencode.ai/inference/go/openai/v1/embeddings \
 查看你已使用多少[用量限额](#usage-limits)，例如在你自己的客户端中展示：
 
 ```bash
-curl https://opencode.ai/inference/go/v1/usage \
+curl https://openplan.ai/inference/go/v1/usage \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -278,12 +278,12 @@ curl https://opencode.ai/inference/go/v1/usage \
 请求未提供有效密钥时，返回 HTTP `401`。如果密钥无权使用 Go，则返回 HTTP `403` 并说明原因，例如工作区没有有效的 Go 订阅。
 
 ```json
-{ "type": "error", "error": { "type": "EntitlementError", "message": "OpenCode Go subscription required." } }
+{ "type": "error", "error": { "type": "EntitlementError", "message": "OpenPlan Go subscription required." } }
 ```
 
 ## 隐私
 
-查看每个模型是否[使用你的数据训练](https://opencode.ai/console/go#privacy)。
+查看每个模型是否[使用你的数据训练](https://openplan.ai/console/go#privacy)。
 
 | 模型                       | 数据保留 |
 | -------------------------- | -------- |
@@ -332,7 +332,7 @@ curl https://opencode.ai/inference/go/v1/usage \
 
 然而，要稳定、低延迟地访问它们并不容易。不同提供商的质量和可用性参差不齐。
 
-<Callout type="tip">我们测试并筛选了与 OpenCode 配合良好的模型和提供商。</Callout>
+<Callout type="tip">我们测试并筛选了与 OpenPlan 配合良好的模型和提供商。</Callout>
 
 为了解决这个问题，我们做了几件事：
 
@@ -344,9 +344,9 @@ Go、Go Plus 和 Go Teams 都可以使用这些模型；请根据你的使用量
 
 ## 目标
 
-我们创建 OpenCode Go 的目标是：
+我们创建 OpenPlan Go 的目标是：
 
 1. 通过低成本订阅，让更多人**用得起** AI 编程。
 2. 让你**稳定**地用上优质的开放编程模型。
 3. 精选经过**测试和基准评估**、适合编程 agent 使用的模型。
-4. **不绑定提供商**：你仍可在 OpenCode 中使用任何其他提供商。
+4. **不绑定提供商**：你仍可在 OpenPlan 中使用任何其他提供商。

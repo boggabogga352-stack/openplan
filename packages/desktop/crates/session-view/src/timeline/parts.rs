@@ -7,8 +7,8 @@ pub use markdown::markdown_view;
 pub(crate) use markdown::markdown_view_find_in;
 pub(super) use markdown::markdown_view_top;
 
-use opencode_kit::model::{self, InboxItem, Message, Part, Transcript};
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_kit::model::{self, InboxItem, Message, Part, Transcript};
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{Color, El, TextHighlight, TextStyle, Tx, row, text};
 
 use crate::TimelineHost;
@@ -82,7 +82,7 @@ fn copy_prompt_button<S: TimelineHost>(s: &S, p: &Pal, id: &str, body: &str, tur
     let copy_key = copy_key(id);
     let copied = body.to_owned();
     let glyph = crate::copied::glyph(s, &copy_key, COPY_GLYPH, p.icon_muted);
-    let base = opencode_i18n::t!("ui.message.copyMessage");
+    let base = openplan_i18n::t!("ui.message.copyMessage");
     let button = user_action_button(p, format!("copy-{id}"), base);
     let button = match turn {
         Some(n) => button.label(format!("{base} ({n})")),
@@ -511,7 +511,7 @@ pub fn settled_hover(id: &str) -> String {
 }
 
 /// The message index of the latest turn that has a finished reply to copy
-/// (`session-timeline-row.tsx`'s `latestCopyTurn`, anomalyco/opencode#64640): computed once per
+/// (`session-timeline-row.tsx`'s `latestCopyTurn`, anomalyco/openplan#64640): computed once per
 /// timeline build by walking backwards from the last non-live message, so each row check is `O(1)`
 /// even in a 10,000-message session.
 pub fn latest_copy_message<S: TimelineHost>(s: &S, t: &Transcript) -> Option<usize> {

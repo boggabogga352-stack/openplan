@@ -1,49 +1,49 @@
 ---
 title: "Обзор SDK"
-description: "Разместите OpenCode внутри приложения с @opencode/sdk, который обслуживает API в памяти без HTTP-слушателя."
+description: "Разместите OpenPlan внутри приложения с @openplan/sdk, который обслуживает API в памяти без HTTP-слушателя."
 ---
 
-`@opencode/sdk` размещает OpenCode прямо внутри приложения. В отличие от [сетевого клиента](/build/client), он собирает сервер OpenCode и направляет вызовы API через его HTTP-маршрутизатор в памяти. Он не открывает HTTP-слушатель и не добавляет сетевой переход между клиентом и сервером.
+`@openplan/sdk` размещает OpenPlan прямо внутри приложения. В отличие от [сетевого клиента](/build/client), он собирает сервер OpenPlan и направляет вызовы API через его HTTP-маршрутизатор в памяти. Он не открывает HTTP-слушатель и не добавляет сетевой переход между клиентом и сервером.
 
 О Cloudflare Durable Objects см. [руководство по Cloudflare](/build/sdk/cloudflare).
 
 Установите SDK:
 
 ```sh
-bun add @opencode/sdk
+bun add @openplan/sdk
 ```
 
 ## Создание хоста
 
-`OpenCode.create()` возвращает хост, жизненным циклом которого управляет вызывающий код. Используйте `await using`, чтобы при выходе из области видимости освободить маршрутизатор, сервисы Location и файберы и отменить регистрацию плагинов:
+`OpenPlan.create()` возвращает хост, жизненным циклом которого управляет вызывающий код. Используйте `await using`, чтобы при выходе из области видимости освободить маршрутизатор, сервисы Location и файберы и отменить регистрацию плагинов:
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenPlan } from "@openplan/sdk"
 
-await using opencode = await OpenCode.create()
-const session = await opencode.sessions.create({
+await using openplan = await OpenPlan.create()
+const session = await openplan.sessions.create({
   location: { directory: "/workspace" },
 })
 
-await opencode.sessions.prompt({
+await openplan.sessions.prompt({
   sessionID: session.id,
   text: "Review the current changes",
 })
 ```
 
-Вызывайте `await opencode.close()` явно, когда явное управление ресурсами недоступно.
+Вызывайте `await openplan.close()` явно, когда явное управление ресурсами недоступно.
 
-Встроенный хост использует те же Promise-значения, объявленные ошибки, параметры запросов и потоки `AsyncIterable`, что и `@opencode/client`. Он предоставляет полный сгенерированный клиент и добавляет удобные псевдонимы `sessions` и `events` для групп сессий и событий.
+Встроенный хост использует те же Promise-значения, объявленные ошибки, параметры запросов и потоки `AsyncIterable`, что и `@openplan/client`. Он предоставляет полный сгенерированный клиент и добавляет удобные псевдонимы `sessions` и `events` для групп сессий и событий.
 
 ## Worktree
 
-Для операций с worktree нужен `projectID`. При создании и обновлении OpenCode загружает конфигурацию и плагины из сохранённой основной рабочей копии проекта. Получение списка читает только сохранённые записи. Удаление активирует плагины основной копии и использует сохранённую стратегию. Если эта стратегия недоступна, удаление завершается ошибкой.
+Для операций с worktree нужен `projectID`. При создании и обновлении OpenPlan загружает конфигурацию и плагины из сохранённой основной рабочей копии проекта. Получение списка читает только сохранённые записи. Удаление активирует плагины основной копии и использует сохранённую стратегию. Если эта стратегия недоступна, удаление завершается ошибкой.
 
 ```ts
 const projectID = session.projectID
-const worktree = await opencode.worktree.create({ projectID, name: "task" })
-await opencode.worktree.refresh({ projectID })
-await opencode.worktree.remove({ projectID, directory: worktree.directory, force: false })
+const worktree = await openplan.worktree.create({ projectID, name: "task" })
+await openplan.worktree.refresh({ projectID })
+await openplan.worktree.remove({ projectID, directory: worktree.directory, force: false })
 ```
 
 Обновление обнаруживает worktree по известным корням рабочих копий, используя все доступные стратегии. Зарегистрируйте свою стратегию через [преобразование worktree плагина](/build/plugins/server#worktrees).
@@ -51,7 +51,7 @@ await opencode.worktree.remove({ projectID, directory: worktree.directory, force
 ## Потоковая передача событий
 
 ```ts
-for await (const event of opencode.events.subscribe()) {
+for await (const event of openplan.events.subscribe()) {
   console.log(event.type)
 }
 ```
@@ -60,11 +60,11 @@ for await (const event of opencode.events.subscribe()) {
 
 ## Настройка
 
-Настройте экземпляр OpenCode, регистрируя плагины. Передайте плагины в `OpenCode.create()`, чтобы настроить агентов, модели, инструменты и другое поведение при запуске встроенного хоста:
+Настройте экземпляр OpenPlan, регистрируя плагины. Передайте плагины в `OpenPlan.create()`, чтобы настроить агентов, модели, инструменты и другое поведение при запуске встроенного хоста:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@openplan/plugin"
+import { OpenPlan } from "@openplan/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",
@@ -77,9 +77,9 @@ const plugin = Plugin.define({
   },
 })
 
-await using opencode = await OpenCode.create({ plugins: [plugin] })
+await using openplan = await OpenPlan.create({ plugins: [plugin] })
 ```
 
-Вызовите `await opencode.plugin(plugin)`, чтобы зарегистрировать ещё один плагин после запуска.
+Вызовите `await openplan.plugin(plugin)`, чтобы зарегистрировать ещё один плагин после запуска.
 
 О хуках, преобразованиях, инструментах и полном контексте плагинов см. [полную документацию по плагинам](/build/plugins/server).

@@ -3,20 +3,20 @@ title: Referencer
 description: Tilføj lokale mapper og Git-repositories som projektreferencer.
 ---
 
-Referencer giver OpenCode adgang til mapper uden for det aktuelle projekt. Brug dem til at gøre dokumentation, delte biblioteker, eksempler eller et andet repository tilgængeligt, mens du arbejder.
+Referencer giver OpenPlan adgang til mapper uden for det aktuelle projekt. Brug dem til at gøre dokumentation, delte biblioteker, eksempler eller et andet repository tilgængeligt, mens du arbejder.
 
-Referencer konfigureres efter alias i `opencode.json` eller `opencode.jsonc`.
+Referencer konfigureres efter alias i `openplan.json` eller `openplan.jsonc`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
       "description": "Use for product behavior and documentation conventions",
     },
     "sdk": {
-      "repository": "anomalyco/opencode-sdk-js",
+      "repository": "anomalyco/openplan-sdk-js",
       "branch": "main",
       "description": "Use for JavaScript SDK implementation details",
     },
@@ -30,7 +30,7 @@ Referencer konfigureres efter alias i `opencode.json` eller `opencode.jsonc`.
 
 Brug `path` til at referere til en lokal mappe.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "references": {
     "docs": {
@@ -48,7 +48,7 @@ Stier kan være:
 
 Du kan også bruge en kort strengform:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "references": {
     "docs": "../docs",
@@ -60,9 +60,9 @@ Du kan også bruge en kort strengform:
 
 ## Git-repositories
 
-Brug `repository` til at referere til et Git-repository. OpenCode henter repositoryet ind i sin lokale repository-cache og gør den udtjekkede kildekode tilgængelig som en referencemappe.
+Brug `repository` til at referere til et Git-repository. OpenPlan henter repositoryet ind i sin lokale repository-cache og gør den udtjekkede kildekode tilgængelig som en referencemappe.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "references": {
     "effect": {
@@ -73,11 +73,11 @@ Brug `repository` til at referere til et Git-repository. OpenCode henter reposit
 }
 ```
 
-`repository` accepterer Git-URL'er, host/path-referencer og GitHub-kortformen `owner/repo`. Det valgfrie felt `branch` vælger en branch eller ref. Uden `branch` bruger OpenCode repositoryets standardbranch.
+`repository` accepterer Git-URL'er, host/path-referencer og GitHub-kortformen `owner/repo`. Det valgfrie felt `branch` vælger en branch eller ref. Uden `branch` bruger OpenPlan repositoryets standardbranch.
 
 Du kan bruge den korte strengform, når du ikke har brug for en branch, en beskrivelse eller andre indstillinger:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "references": {
     "effect": "Effect-TS/effect",
@@ -95,7 +95,7 @@ Git-referencer opdateres asynkront. Et nyligt konfigureret repository kan være 
 
 Tilføj `description` for at forklare, hvornår en agent skal bruge en reference.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "references": {
     "design-system": {
@@ -106,7 +106,7 @@ Tilføj `description` for at forklare, hvornår en agent skal bruge en reference
 }
 ```
 
-OpenCode inkluderer referencer med beskrivelser i agentens kontekst. Beskrivelser bør være korte og specifikke nok til at skelne mellem referencer med lignende indhold. Referencer uden beskrivelser er stadig tilgængelige via autofuldførelse og direkte brug, men bliver ikke præsenteret for agenter.
+OpenPlan inkluderer referencer med beskrivelser i agentens kontekst. Beskrivelser bør være korte og specifikke nok til at skelne mellem referencer med lignende indhold. Referencer uden beskrivelser er stadig tilgængelige via autofuldførelse og direkte brug, men bliver ikke præsenteret for agenter.
 
 ---
 
@@ -114,7 +114,7 @@ OpenCode inkluderer referencer med beskrivelser i agentens kontekst. Beskrivelse
 
 Sæt `hidden` til `true` for at udelade en reference fra `@`-autofuldførelsen i TUI'en.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "references": {
     "internal": {
@@ -140,7 +140,7 @@ Compare this implementation with @sdk/src/client.ts
 
 Agenter modtager også de opløste stier og beskrivelser af konfigurerede referencer med beskrivelser i deres systemkontekst, så de kan undersøge en reference, når den er relevant, uden at du skal vedhæfte den manuelt.
 
-OpenCode tillader automatisk referencemapper gennem sin tilladelsesgrænse for eksterne mapper. Almindelige værktøjstilladelser gælder stadig; for eksempel får en agent, der ikke kan redigere filer, ikke redigeringsadgang, fordi en mappe er konfigureret som reference.
+OpenPlan tillader automatisk referencemapper gennem sin tilladelsesgrænse for eksterne mapper. Almindelige værktøjstilladelser gælder stadig; for eksempel får en agent, der ikke kan redigere filer, ikke redigeringsadgang, fordi en mappe er konfigureret som reference.
 
 ---
 

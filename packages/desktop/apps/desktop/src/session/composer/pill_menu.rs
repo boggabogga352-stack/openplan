@@ -1,12 +1,12 @@
 //! Which list over the composer is open: the subagent capsule's activity list or the todo plan.
 //! At most one at a time, and none once you leave the session.
 //!
-//! The activity list keeps its own machine (`opencode_feature_subagents::activity`), which holds
+//! The activity list keeps its own machine (`openplan_feature_subagents::activity`), which holds
 //! its detail panels and closes itself when the work ends; it reports each open and close here
 //! through `SubagentsHost::on_activity_open_changed`, so this never says `Activity` while that
 //! machine is shut.
 
-use opencode_kernel::Slot;
+use openplan_kernel::Slot;
 
 use crate::App;
 

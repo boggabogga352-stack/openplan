@@ -1,6 +1,6 @@
 ---
 title: "การบีบอัด"
-description: "การบีบอัดสรุปบทสนทนาก่อนหน้าโดยอัตโนมัติหรือตามคำขอ เพื่อให้เซสชัน OpenCode ดำเนินต่อได้แม้เกินขีดจำกัดบริบทของโมเดล"
+description: "การบีบอัดสรุปบทสนทนาก่อนหน้าโดยอัตโนมัติหรือตามคำขอ เพื่อให้เซสชัน OpenPlan ดำเนินต่อได้แม้เกินขีดจำกัดบริบทของโมเดล"
 ---
 
 การบีบอัดสร้างพื้นที่ในเซสชันยาวด้วยการแทนที่บทสนทนาก่อนหน้าด้วย
@@ -8,7 +8,7 @@ description: "การบีบอัดสรุปบทสนทนาก่
 
 ## วิธีการทำงาน
 
-เมื่อเซสชันเข้าใกล้ขีดจำกัดบริบทของโมเดล OpenCode จะสรุปบทสนทนาปัจจุบัน
+เมื่อเซสชันเข้าใกล้ขีดจำกัดบริบทของโมเดล OpenPlan จะสรุปบทสนทนาปัจจุบัน
 ทั้งหมด และเก็บบทสนทนาส่วนล่าสุดไว้คู่กับสรุป โดยค่าเริ่มต้นจะเก็บไว้ประมาณ 15,000 โทเคน
 เพื่อให้รายละเอียดล่าสุดที่แม่นยำยังใช้ได้
 
@@ -25,9 +25,9 @@ after    [ system prompt ][ summary of older + recent ][ recent 15k ][ pending w
 
 การบีบอัดอัตโนมัติเปิดโดยค่าเริ่มต้น
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": true,
     "keep": { "tokens": 15000 },
@@ -43,7 +43,7 @@ after    [ system prompt ][ summary of older + recent ][ recent 15k ][ pending w
 ขอบีบอัดได้ทุกเมื่อ แม้ประวัติจะสั้น
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{}'
+openplan api post /api/session/ses_example/compact --data '{}'
 ```
 
 คำสั่ง `api` ค้นหาและตรวจสอบสิทธิ์กับบริการเบื้องหลัง การตอบกลับยืนยันว่าคำขอได้รับการยอมรับ
@@ -60,16 +60,16 @@ opencode api post /api/session/ses_example/compact --data '{}'
 จะคืนความขัดแย้ง
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
+openplan api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
 ```
 
 ## การตั้งค่า
 
-เพิ่ม `compaction` ใน[ไฟล์กำหนดค่า OpenCode](/config)ใดก็ได้
+เพิ่ม `compaction` ใน[ไฟล์กำหนดค่า OpenPlan](/config)ใดก็ได้
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": false,
     "keep": { "tokens": 24000 },
@@ -104,13 +104,13 @@ opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_on
 ### หน้าต่างบริบท
 
 ขนาดหน้าต่างบริบทที่ใช้คำนวณจุดบีบอัดเท่ากับขีดจำกัดอินพุตของโมเดล (`limit.input`) แต่ไม่เกินขีดจำกัดบริบท (`limit.context`)
-หากโมเดลมีขีดจำกัดเพียงค่าเดียว ระบบจะใช้ค่านั้น หากไม่ได้ระบุขีดจำกัดเลย ระบบจะไม่บีบอัดโดยอัตโนมัติ แต่ OpenCode จะบีบอัดหนึ่งครั้งเมื่อ
+หากโมเดลมีขีดจำกัดเพียงค่าเดียว ระบบจะใช้ค่านั้น หากไม่ได้ระบุขีดจำกัดเลย ระบบจะไม่บีบอัดโดยอัตโนมัติ แต่ OpenPlan จะบีบอัดหนึ่งครั้งเมื่อ
 ผู้ให้บริการปฏิเสธคำขอเพราะยาวเกินไป
 
 การกำหนดค่าจะแทนที่ขีดจำกัดทีละฟิลด์ หากแคตตาล็อกระบุทั้งสองค่า การเพิ่มเฉพาะ `limit.context` จะยังคงจำกัดขนาดหน้าต่างไว้
 เท่ากับขีดจำกัดอินพุตในแคตตาล็อก จึงต้องตั้ง `limit.input` ด้วย
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -126,23 +126,23 @@ opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_on
 
 ## โมเดล
 
-โดยค่าเริ่มต้น OpenCode เขียนสรุปเองโดยใช้โมเดลของเซสชัน ตั้ง
+โดยค่าเริ่มต้น OpenPlan เขียนสรุปเองโดยใช้โมเดลของเซสชัน ตั้ง
 `agents.compaction.model` เพื่อใช้โมเดลอื่นสำหรับสรุป
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "compaction": { "model": "anthropic/claude-sonnet-5-5" },
   },
 }
 ```
 
-หากหาโมเดลที่ระบุไม่พบ OpenCode จะใช้โมเดลของเซสชันแทน
+หากหาโมเดลที่ระบุไม่พบ OpenPlan จะใช้โมเดลของเซสชันแทน
 
 ## การบีบอัดเบื้องหลัง
 
-OpenCode เขียนสรุปล่วงหน้าขณะเซสชันดำเนินต่อ และสลับเข้าใช้เมื่อถึงเวลาบีบอัด
+OpenPlan เขียนสรุปล่วงหน้าขณะเซสชันดำเนินต่อ และสลับเข้าใช้เมื่อถึงเวลาบีบอัด
 การบีบอัดอัตโนมัติจึงไม่หยุดเซสชันเพื่อเขียนสรุป
 
 ```text
@@ -164,9 +164,9 @@ threshold                         the held summary is swapped in; everything sin
 
 ปิดเพื่อเขียนสรุปเฉพาะเมื่อถึงเวลาบีบอัด
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "background": false,
   },
@@ -178,9 +178,9 @@ threshold                         the held summary is swapped in; everything sin
 ผู้ให้บริการบางรายบีบอัดบทสนทนาฝั่งตัวเองแทนได้ เปิดต่อผู้ให้บริการหรือโมเดลด้วย
 `settings.compaction`
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "compaction": { "type": "native" } },
@@ -193,9 +193,9 @@ threshold                         the held summary is swapped in; everything sin
 ```
 
 การตั้งค่าในโมเดลแทนที่การตั้งค่าในผู้ให้บริการ `native` ใช้การบีบอัดของผู้ให้บริการ
-ส่วน `summary` ใช้ของ OpenCode เอง
+ส่วน `summary` ใช้ของ OpenPlan เอง
 
-เมื่อใช้การบีบอัดแบบเนทีฟ OpenCode จะส่งบทสนทนาไปยังเอนด์พอยต์การบีบอัดของผู้ให้บริการ
+เมื่อใช้การบีบอัดแบบเนทีฟ OpenPlan จะส่งบทสนทนาไปยังเอนด์พอยต์การบีบอัดของผู้ให้บริการ
 ผู้ให้บริการส่งข้อมูลที่เข้ารหัสและเปิดอ่านไม่ได้กลับมาแทนบทสนทนาก่อนหน้า ระบบเก็บข้อความและไฟล์แนบล่าสุดไว้ควบคู่กันไม่เกิน `keep.tokens`
 
 ```text
@@ -208,7 +208,7 @@ after    [ encrypted checkpoint + recent user messages ]
 | การรองรับ | โมเดล OpenAI Responses การรองรับแตกต่างตามการปรับใช้และโมเดล |
 | เกณฑ์ | ใช้การตั้งค่า `auto` และ `buffer` เดียวกับการบีบอัดแบบสรุป คำขอด้วยตัวเองก็ใช้ได้ |
 | การใช้ข้ามโมเดล | เช็กพอยต์ที่เข้ารหัสใช้ได้กับผู้ให้บริการและโมเดลเดิมเท่านั้น หากสลับโมเดล เซสชันจะใช้บทสนทนาต้นฉบับแทน |
-| ยาวเกินไป | หากผู้ให้บริการปฏิเสธการบีบอัดว่ายาวเกินไป OpenCode จะลองใหม่ด้วยคำขอที่เล็กลง ไม่สลับไปใช้สรุป |
+| ยาวเกินไป | หากผู้ให้บริการปฏิเสธการบีบอัดว่ายาวเกินไป OpenPlan จะลองใหม่ด้วยคำขอที่เล็กลง ไม่สลับไปใช้สรุป |
 
 ## สรุป
 
@@ -236,7 +236,7 @@ Finish the authentication migration.
 | --- | --- |
 | โมเดล | การบีบอัดแบบสรุปใช้ `agents.compaction.model` หากตั้งไว้ มิฉะนั้นใช้โมเดลของเซสชัน การบีบอัดแบบเนทีฟใช้โมเดลของเซสชันเสมอ |
 | ประวัติ | การบีบอัดต้องมีบทสนทนาก่อนหน้าให้แทนที่ หากคำขอส่วนใหญ่เป็นคำแนะนำกับ schema ของเครื่องมือที่ไม่เปลี่ยน ระบบจะคืนพื้นที่ไม่ได้ |
-| ขนาด | หากบทสนทนาที่จะบีบอัดยาวเกินไปเอง OpenCode จะส่งข้อความเวอร์ชันย่อและอาจละบทสนทนาที่เก่าที่สุด |
+| ขนาด | หากบทสนทนาที่จะบีบอัดยาวเกินไปเอง OpenPlan จะส่งข้อความเวอร์ชันย่อและอาจละบทสนทนาที่เก่าที่สุด |
 | การกู้คืน | คำขอที่ถูกปฏิเสธว่ายาวเกินไปจะถูกบีบอัดและลองใหม่หนึ่งครั้ง การปฏิเสธครั้งที่สองจะคืนเป็นข้อผิดพลาด |
 | ที่เก็บข้อมูล | ข้อความก่อนหน้ายังถูกเก็บไว้แม้จะไม่ส่งถึงโมเดลแล้ว |
 

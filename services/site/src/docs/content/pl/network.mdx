@@ -3,14 +3,14 @@ title: "Sieć"
 description: "Skonfiguruj proxy, własne urzędy certyfikacji i certyfikaty klienta."
 ---
 
-Ustaw standardowe zmienne proxy. OpenCode używa lokalnych połączeń HTTP między CLI a usługą w tle. CLI automatycznie
+Ustaw standardowe zmienne proxy. OpenPlan używa lokalnych połączeń HTTP między CLI a usługą w tle. CLI automatycznie
 pomija proxy przy połączeniach z adresami loopback.
 
 ```bash
 export HTTP_PROXY=http://proxy.example.com:8080
 export HTTPS_PROXY=http://proxy.example.com:8080
 
-opencode
+openplan
 ```
 
 `HTTP_PROXY` obsługuje połączenia HTTP, a `HTTPS_PROXY` połączenia HTTPS. W obu zmiennych URL serwera proxy może
@@ -23,10 +23,10 @@ Zmienne wyeksportowane w powłoce wpływają na usługę w tle tylko wtedy, gdy 
 w zarządzanej konfiguracji usługi, aby przy kolejnych uruchomieniach korzystała z tych samych ustawień sieci.
 
 ```bash
-opencode service set env HTTP_PROXY http://proxy.example.com:8080
-opencode service set env HTTPS_PROXY http://proxy.example.com:8080
-opencode service set env NO_PROXY llm.company.example
-opencode service start
+openplan service set env HTTP_PROXY http://proxy.example.com:8080
+openplan service set env HTTPS_PROXY http://proxy.example.com:8080
+openplan service set env NO_PROXY llm.company.example
+openplan service start
 ```
 
 Zmiana zarządzanej zmiennej środowiskowej zatrzymuje działającą usługę. `service start` uruchamia ją ponownie z nowym
@@ -36,7 +36,7 @@ Adresy loopback są automatycznie wykluczane po obu stronach.
 Usuń zapisaną zmienną przez `service unset env`:
 
 ```bash
-opencode service unset env HTTPS_PROXY
+openplan service unset env HTTPS_PROXY
 ```
 
 ## Uwierzytelnianie
@@ -49,10 +49,10 @@ export HTTPS_PROXY='http://user:p%40ssword@proxy.example.com:8080'
 ```
 
 W przypadku usługi w tle zapisz pełny URL. Wartość jest przechowywana w prywatnej konfiguracji usługi i pokazywana przez
-`opencode service get env`, więc nie udostępniaj tych danych wyjściowych.
+`openplan service get env`, więc nie udostępniaj tych danych wyjściowych.
 
 ```bash
-opencode service set env HTTPS_PROXY 'http://user:p%40ssword@proxy.example.com:8080'
+openplan service set env HTTPS_PROXY 'http://user:p%40ssword@proxy.example.com:8080'
 ```
 
 ## Certyfikaty
@@ -62,20 +62,20 @@ certyfikacji. Dodatkowe urzędy są dodawane do zaufanego magazynu środowiska u
 
 ```bash
 export NODE_EXTRA_CA_CERTS=/etc/company/ca.pem
-opencode --standalone
+openplan --standalone
 ```
 
 Zapisz ścieżkę pliku dla usługi w tle, a następnie uruchom ją ponownie:
 
 ```bash
-opencode service set env NODE_EXTRA_CA_CERTS /etc/company/ca.pem
-opencode service start
+openplan service set env NODE_EXTRA_CA_CERTS /etc/company/ca.pem
+openplan service start
 ```
 
 ## Antywirus i inspekcja HTTPS
 
 Skanowanie HTTPS lub skanowanie zaszyfrowanych połączeń w programach antywirusowych (Kaspersky, Avast, ESET i inne) oraz
-firmowe proxy do inspekcji SSL zastępują certyfikat serwera własnym. OpenCode go odrzuca, a żądania kończą się błędami
+firmowe proxy do inspekcji SSL zastępują certyfikat serwera własnym. OpenPlan go odrzuca, a żądania kończą się błędami
 takimi jak:
 
 ```text
@@ -87,7 +87,7 @@ CERT_SIGNATURE_FAILURE
 
 Napraw to na jeden z dwóch sposobów:
 
-- Wyklucz `opencode.ai` i `*.opencode.ai` ze skanowania HTTPS w ustawieniach antywirusa. Dodaj też host API swojego
+- Wyklucz `openplan.ai` i `*.openplan.ai` ze skanowania HTTPS w ustawieniach antywirusa. Dodaj też host API swojego
   dostawcy, na przykład `api.anthropic.com`, jeśli łączysz się z dostawcą bezpośrednio.
 - Wyeksportuj urząd certyfikacji inspekcji jako plik PEM i zaufaj mu przez `NODE_EXTRA_CA_CERTS`, jak pokazano
   w [Certyfikaty](#certificates).
@@ -97,11 +97,11 @@ Napraw to na jeden z dwóch sposobów:
 Ustaw `settings.tls` dla dostawcy, którego bramka wymaga mutual TLS. Jego żądania modeli przedstawiają certyfikat,
 a uzgadnianie TLS wysyła go tylko serwerom, które o niego proszą.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "company": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.company.example/v1",
         "tls": {
@@ -119,7 +119,7 @@ a uzgadnianie TLS wysyła go tylko serwerom, które o niego proszą.
   `tls` nieustawione.
 - `passphrase` jest potrzebne tylko dla zaszyfrowanego klucza.
 - Działa w kompilacjach Bun i Node. Serwer w Cloudflare Workers nie może przedstawić certyfikatu klienta przez `fetch`.
-- W przypadku żądań z certyfikatem klienta OpenCode nie wykonuje przekierowań, więc nie przedstawia go innemu hostowi.
+- W przypadku żądań z certyfikatem klienta OpenPlan nie wykonuje przekierowań, więc nie przedstawia go innemu hostowi.
 
 Każde żądanie modelu tego dostawcy przedstawia certyfikat: czat, kompaktowanie, modele obrazów i decyzyjne. Dostawca
 z `tls` używa HTTP zamiast WebSockets. Narzędzia takie jak webfetch, zdalne serwery MCP i instalacje pluginów go nie
@@ -127,19 +127,19 @@ przedstawiają.
 
 ## Pierwszy plan
 
-`--standalone` i `serve` używają środowiska własnego procesu. `opencode service set env` nie konfiguruje tych procesów.
+`--standalone` i `serve` używają środowiska własnego procesu. `openplan service set env` nie konfiguruje tych procesów.
 
 ```bash
 HTTP_PROXY=http://proxy.example.com:8080 \
 HTTPS_PROXY=http://proxy.example.com:8080 \
-opencode --standalone
+openplan --standalone
 ```
 
 Zastosuj ten sam wzorzec do serwera na pierwszym planie:
 
 ```bash
 HTTPS_PROXY=http://proxy.example.com:8080 \
-opencode serve
+openplan serve
 ```
 
 ## Weryfikacja
@@ -147,7 +147,7 @@ opencode serve
 Sprawdź, czy CLI może połączyć się z usługą w tle po zastosowaniu ustawień:
 
 ```bash
-opencode api get /api/info
+openplan api get /api/info
 ```
 
 Poprawna odpowiedź na zapytanie o stan usługi potwierdza, że klient może się z nią połączyć lokalnie. Wyślij zwykłe

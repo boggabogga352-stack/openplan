@@ -3,7 +3,7 @@ import {
   WebStandardStreamableHTTPServerTransport,
   type McpServer,
 } from "@modelcontextprotocol/server"
-import { isRecord } from "@opencode/util/record"
+import { isRecord } from "@openplan/util/record"
 import { absurd, Deferred, Effect, Exit, Queue } from "effect"
 import { make, type Era, type Spec, type State } from "./server"
 

@@ -54,19 +54,19 @@ members = [
     "crates/leveldb-ro",
     "crates/net-trust",
     "crates/office-protocol",
-    "crates/opencode-code-view",
-    "crates/opencode-i18n",
-    "crates/opencode-kernel",
-    "crates/opencode-kit",
-    "crates/opencode-pickers",
-    "crates/opencode-platform",
-    "crates/opencode-plugin-runtime",
-    "crates/opencode-plugin-spec",
-    "crates/opencode-runtime",
-    "crates/opencode-search",
-    "crates/opencode-servers",
-    "crates/opencode-storage",
-    "crates/opencode-ui",
+    "crates/openplan-code-view",
+    "crates/openplan-i18n",
+    "crates/openplan-kernel",
+    "crates/openplan-kit",
+    "crates/openplan-pickers",
+    "crates/openplan-platform",
+    "crates/openplan-plugin-runtime",
+    "crates/openplan-plugin-spec",
+    "crates/openplan-runtime",
+    "crates/openplan-search",
+    "crates/openplan-servers",
+    "crates/openplan-storage",
+    "crates/openplan-ui",
     "crates/otlp-lite",
     "crates/project-icon",
     "crates/rune-drive",
@@ -87,16 +87,16 @@ license = "MIT"
 [workspace.dependencies]
 # Explicit cross-target Rune features (omitting `embedded-fonts` since the app registers its own faces;
 # `cpu-boot` keeps CPU-first startup, GPU-less/VM fallback, `RUNE_CPU_FIRST=only` / `--renderer cpu`,
-# Windows CPU overlays, and `opencode-web`'s 2D CPU canvas fallback intact across all targets after
+# Windows CPU overlays, and `openplan-web`'s 2D CPU canvas fallback intact across all targets after
 # anomalyco/rune#7217; `devtools` keeps `rune::playground`, `rune::rewind`, and `rune::motion_gate`
-# compiled across targets (including `opencode-web` release builds that omit `tooling`) and enables
+# compiled across targets (including `openplan-web` release builds that omit `tooling`) and enables
 # macOS Apple Silicon stack-sample demangling (`rustc-demangle`); `json` explicitly keeps
 # `Theme::from_json` and `TextEdit::{history_json,restore_history_json}`
 # enabled after anomalyco/rune#7238 (and anomalyco/rune#8887); `text-edit` keeps `rune-edit` (`TextEdit` / `EDIT_HOOK`)
 # enabled for standalone crates without `rune-kit` after anomalyco/rune#8330 (`spellcheck` is
 # implied by `hunspell`, `headless` by `devtools` after #8335, and `a11y-tree` by `accessibility`
 # and `rune-psychoscript/serde` after #8331); `desktop-shell` keeps `rune::credentials` and other
-# OS shell modules exported (including `opencode-plugin-runtime::secrets` on `wasm32` and
+# OS shell modules exported (including `openplan-plugin-runtime::secrets` on `wasm32` and
 # standalone builds without `native-file-dialog`) after anomalyco/rune#8340; `partial-damage` keeps
 # cross-frame partial-damage diffing and scroll-blit planning (`window::surface::damage`, Wayland
 # `VK_KHR_incremental_present` overlay tracking, and DX12 preserving copy-ring targeting) enabled
@@ -105,7 +105,7 @@ license = "MIT"
 # `PaintKeep::shift`, `loop_step` patching, Core Animation `DotCycle` offload, and `upload_prefix`
 # tracking enabled after anomalyco/rune#8526; `uber-shaders` keeps the full uber, image/SVG,
 # Windfoil outline, dual-source LCD, and pinned per-kind built-in shaders enabled (instead of
-# falling back to `Uber::FlatCore`, notably on `opencode-web` `wasm32` which omits `metal-backend`)
+# falling back to `Uber::FlatCore`, notably on `openplan-web` `wasm32` which omits `metal-backend`)
 # after anomalyco/rune#8716; `layer-effects` keeps offscreen layer compositing, backdrop/layer blur,
 # effect shaders, and `rune-present/retained-layers` enabled after anomalyco/rune#8812 and #8933;
 # `animated` forwards `rune-image/animated` for animated GIF/WebP/APNG decoding and playback after
@@ -117,14 +117,14 @@ license = "MIT"
 # dictionary word-segmenter hook registration enabled for standalone crates without `rune-kit`
 # after anomalyco/rune#9007 decoupled `rune-edit` from `rune-text`;
 # `rune-text` sets
-# `text-full` (matching upstream after anomalyco/rune#8189) so standalone `opencode-kit` builds
+# `text-full` (matching upstream after anomalyco/rune#8189) so standalone `openplan-kit` builds
 # retain `rune_text::compare_names`;
 # desktop-only features `accessibility`, `dbus`, `metal-backend`, `metal-wgsl-compiler` (keeps
 # `rune-gpu/wgsl-compiler` enabled for runtime custom WGSL shaders in `office`/`egg` after
 # anomalyco/rune#8182), `svg`, `x11`, Linux `gles`, macOS `ogg-audio`/`wgpu-metal-fallback`, and
 # Windows `windows-media`
 # are enabled in `apps/desktop/Cargo.toml`, while browser wasm32 features `web-browser` and
-# `web-video` are enabled in `apps/web/Cargo.toml` so `opencode-web` uses browser-native SVG/Canvas 2D
+# `web-video` are enabled in `apps/web/Cargo.toml` so `openplan-web` uses browser-native SVG/Canvas 2D
 # rasterization (with `rune-text-raster`'s `web-color-icons` feature driving Canvas 2D color SVG
 # icons via `rune-svg/svg` after anomalyco/rune#9879, without enabling `rune-image`'s native CPU `svg` rasterizer).
 rune = { git = "https://github.com/anomalyco/rune", rev = "156e2f70d7d6ab9a03ea4e553a6d4de38375d8d8", default-features = false, features = ["animated", "cpu-boot", "desktop-shell", "devtools", "hunspell", "json", "layer-effects", "media", "partial-damage", "retained-paint", "text-edit", "text-full", "uber-shaders", "virtual-list"] }
@@ -138,7 +138,7 @@ rune-markdown = { git = "https://github.com/anomalyco/rune", rev = "156e2f70d7d6
 rune-text = { git = "https://github.com/anomalyco/rune", rev = "156e2f70d7d6ab9a03ea4e553a6d4de38375d8d8", default-features = false, features = ["text-full"] }
 rune-text-raster = { git = "https://github.com/anomalyco/rune", rev = "156e2f70d7d6ab9a03ea4e553a6d4de38375d8d8", default-features = false }
 rune-kit = { package = "rune-kit-core", git = "https://github.com/anomalyco/rune", rev = "156e2f70d7d6ab9a03ea4e553a6d4de38375d8d8" }
-rune-theme-opencode = { git = "https://github.com/anomalyco/rune", rev = "156e2f70d7d6ab9a03ea4e553a6d4de38375d8d8" }
+rune-theme-openplan = { git = "https://github.com/anomalyco/rune", rev = "156e2f70d7d6ab9a03ea4e553a6d4de38375d8d8" }
 rune-i18n = { git = "https://github.com/anomalyco/rune", rev = "156e2f70d7d6ab9a03ea4e553a6d4de38375d8d8" }
 procwatch = { git = "https://github.com/anomalyco/rune", rev = "156e2f70d7d6ab9a03ea4e553a6d4de38375d8d8" }
 rune-knobs = { git = "https://github.com/anomalyco/rune", rev = "156e2f70d7d6ab9a03ea4e553a6d4de38375d8d8" }
@@ -171,11 +171,11 @@ libmimalloc-sys = { path = "vendor/libmimalloc-sys" }
 [profile.dev]
 debug = "line-tables-only"
 
-# Keep workspace build scripts and workspace host build-deps (opencode-desktop, terminal,
-# opencode-i18n, opencode-ui, opencode-plugin-spec) at -O0 without debuginfo: -O0 still avoids
+# Keep workspace build scripts and workspace host build-deps (openplan-desktop, terminal,
+# openplan-i18n, openplan-ui, openplan-plugin-spec) at -O0 without debuginfo: -O0 still avoids
 # rustc 1.99.1's AArch64 `-O1` miscompilation, and compile+run is net -3.22 s on Apple M4 across
-# the 4 measured build scripts (opencode-desktop 5.17 -> 3.09 s, terminal 2.69 -> 0.88 s,
-# opencode-ui 0.45 -> 0.43 s, opencode-i18n 1.30 -> 1.99 s). Cargo applies `package."*"` after
+# the 4 measured build scripts (openplan-desktop 5.17 -> 3.09 s, terminal 2.69 -> 0.88 s,
+# openplan-ui 0.45 -> 0.43 s, openplan-i18n 1.30 -> 1.99 s). Cargo applies `package."*"` after
 # `build-override`, so external host crates stay at `-O2` (see `docs/fast-builds.md`).
 [profile.dev.build-override]
 opt-level = 0
@@ -209,7 +209,7 @@ opt-level = 3
 opt-level = 3
 [profile.dev.package.rune-image]
 opt-level = 3
-[profile.dev.package.opencode-search]
+[profile.dev.package.openplan-search]
 opt-level = 3
 [profile.dev.package.memchr]
 opt-level = 3

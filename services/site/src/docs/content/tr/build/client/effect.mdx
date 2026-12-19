@@ -1,13 +1,13 @@
 ---
 title: "Effect istemcisi"
-description: "OpenCode HTTP API'sini Effect'ten, tipli Effect'ler ve Stream'ler döndüren @opencode/client/effect ile çağırın."
+description: "OpenPlan HTTP API'sini Effect'ten, tipli Effect'ler ve Stream'ler döndüren @openplan/client/effect ile çağırın."
 ---
 
-`@opencode/client/effect`, OpenCode HTTP API'si için Effect'e özgü istemcidir. Tipli Effect'ler ve Stream'ler döndürür ve
-yanıtları OpenCode şema değerlerine çözer.
+`@openplan/client/effect`, OpenPlan HTTP API'si için Effect'e özgü istemcidir. Tipli Effect'ler ve Stream'ler döndürür ve
+yanıtları OpenPlan şema değerlerine çözer.
 
 ```sh
-bun add @opencode/client effect@4.0.1
+bun add @openplan/client effect@4.0.1
 ```
 
 ## İstemci oluşturma
@@ -15,12 +15,12 @@ bun add @opencode/client effect@4.0.1
 Sunucu URL'siyle bir istemci oluşturun, ardından API kaynaklarına göre gruplanmış yöntemleri çağırın.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/client/effect"
+import { AbsolutePath, Location, OpenPlan } from "@openplan/client/effect"
 import { Effect } from "effect"
 import { FetchHttpClient } from "effect/http"
 
 const program = Effect.gen(function* () {
-  const client = yield* OpenCode.make({ baseUrl: "http://localhost:4096" })
+  const client = yield* OpenPlan.make({ baseUrl: "http://localhost:4096" })
   const session = yield* client.session.create({
     location: Location.Ref.make({ directory: AbsolutePath.make("/workspace") }),
   })
@@ -44,11 +44,11 @@ kullanır. RPC yöntemleri ayrıca çağrı başına konum, başlık ve sinyal s
 import { HttpClient, HttpClientRequest } from "effect/http"
 
 const httpClient = yield* HttpClient.HttpClient
-const client = yield* OpenCode.make({ baseUrl: "https://opencode.example.com" }).pipe(
+const client = yield* OpenPlan.make({ baseUrl: "https://openplan.example.com" }).pipe(
   Effect.provideService(
     HttpClient.HttpClient,
     HttpClient.mapRequest(httpClient, (request) =>
-      HttpClientRequest.setHeaders(request, { authorization: `Bearer ${process.env.OPENCODE_TOKEN}` }),
+      HttpClientRequest.setHeaders(request, { authorization: `Bearer ${process.env.OPENPLAN_TOKEN}` }),
     ),
   ),
 )
@@ -66,7 +66,7 @@ import { Effect, Stream } from "effect"
 
 yield* client.event
   .subscribe()
-  .pipe(Stream.runForEach((event) => Effect.logInfo("OpenCode event", { type: event.type })))
+  .pipe(Stream.runForEach((event) => Effect.logInfo("OpenPlan event", { type: event.type })))
 ```
 
 Yerleşik olayların ve RPC olaylarının Stream'leri, istemci başına tek bir bağlantıyı paylaşır. Bağlantı Stream oluşturulduğunda değil, Stream'deki olaylar okunmaya başlandığında açılır. Bir tüketicinin durması diğerlerini etkilemez; son tüketici ayrıldığında kaynak kapanır. Kaynak EOF'a ulaşırsa veya hata verirse mevcut abonelikler sonlanır. Otomatik yeniden deneme yapılmaz ve geçmiş olaylar yeniden gönderilmez. Sonradan katılan yerleşik olay aboneleri, canlı olaylardan önce güncel bağlantı işaretini alır.
@@ -77,7 +77,7 @@ Promise istemcileri ve sunucu eklentileriyle aynı paylaşılan sözleşmeyi kul
 
 {/* prettier-ignore */}
 ```ts
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
 const result = yield* acme.search({ query: "hello" }, { location: { directory: "/workspace" } })
@@ -103,7 +103,7 @@ sunucu eklentisi tanıtıcılarından farklıdır. Tanımlar, şemalar, kayıt v
 
 ## Yerel arka plan hizmeti
 
-Yalnızca Node'da çalışan `@opencode/client/effect/service` giriş noktası yerel arka plan hizmetini Effect'ler olarak
+Yalnızca Node'da çalışan `@openplan/client/effect/service` giriş noktası yerel arka plan hizmetini Effect'ler olarak
 keşfeder, başlatır, kimliğini doğrular ve durdurur.
 
 ```sh
@@ -114,15 +114,15 @@ Sağlanan hizmet için kimlik doğrulamalı bir istemci oluşturun.
 
 ```ts
 import { NodeFileSystem } from "@effect/platform-node"
-import { OpenCode } from "@opencode/client/effect"
-import { Service } from "@opencode/client/effect/service"
+import { OpenPlan } from "@openplan/client/effect"
+import { Service } from "@openplan/client/effect/service"
 import { Effect } from "effect"
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http"
 
 const program = Effect.gen(function* () {
   const endpoint = yield* Service.ensure()
   const httpClient = yield* HttpClient.HttpClient
-  const client = yield* OpenCode.make({ baseUrl: endpoint.url }).pipe(
+  const client = yield* OpenPlan.make({ baseUrl: endpoint.url }).pipe(
     Effect.provideService(
       HttpClient.HttpClient,
       HttpClient.mapRequest(httpClient, (request) =>

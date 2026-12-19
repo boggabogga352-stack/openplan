@@ -3,5 +3,5 @@ packages/desktop/src/bindings.ts
 packages/client/src/generated/
 packages/client/src/generated-effect/
 packages/core/src/provider-packages.generated.ts
-packages/core/src/plugin/skill/opencode/
+packages/core/src/plugin/skill/openplan/
 packages/plugins/figma/skills/

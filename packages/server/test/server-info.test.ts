@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { ServerInfo } from "@opencode/server/server-info"
+import { ServerInfo } from "@openplan/server/server-info"
 
 test("lists non-internal interfaces of the bound family after loopback", () => {
   expect(

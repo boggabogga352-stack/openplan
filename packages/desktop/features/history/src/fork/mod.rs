@@ -1,5 +1,5 @@
 //! Forking a session from a user message, and the `"Fork from message"` picker dialog, matching
-//! OpenCode Desktop (`packages/app/src/session/fork.ts`,
+//! OpenPlan Desktop (`packages/app/src/session/fork.ts`,
 //! `packages/app/src/session/commands/fork-dialog.tsx`).
 //!
 //! `POST /api/session/:id/fork` with `{"before": messageID}` creates a new root session holding
@@ -13,21 +13,21 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::Duration;
 
-use opencode_kit::client::{Ticket, TicketKind, Write};
-use opencode_kit::mention;
+use openplan_kit::client::{Ticket, TicketKind, Write};
+use openplan_kit::mention;
 
-use opencode_kit::model::{
+use openplan_kit::model::{
     CompactionStatus, Message, OptParentId, OptTimestamp, SessionCold, SessionInfo, SessionOutcome,
     SharedStr, Transcript, intern_parent,
 };
-use opencode_kit::wire_error::WireError;
-use opencode_runtime::machines::fork::TargetRef;
-use opencode_search::query::cycle;
-use opencode_ui::dialog as dlg;
-use opencode_ui::widgets::{DialogSize, dialog_window};
+use openplan_kit::wire_error::WireError;
+use openplan_runtime::machines::fork::TargetRef;
+use openplan_search::query::cycle;
+use openplan_ui::dialog as dlg;
+use openplan_ui::widgets::{DialogSize, dialog_window};
 use rune::machine::Attempt;
 use rune::{Cx, El, Key, KeyEvent, LocalTime, TextEdit, Tx, row, text};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 use session_view::palette::Pal;
 use session_view::style::UI;
 
@@ -37,11 +37,11 @@ use crate::message_nav::jump::{
 use crate::rewind::{SavedDraft, draft_from_message_with};
 use machine::{Boundary, Effect, Event, Surface, Target};
 
-/// Overlay stack identifier for the `"Fork from message"` dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the `"Fork from message"` dialog (`openplan_kernel::OverlayStack`).
 pub const FORK_OVERLAY_ID: &str = "dialog.fork";
 
 /// Row key for the `"Full session"` option above the prompts (`FULL_SESSION_KEY`,
-/// `packages/app/src/session/commands/fork-dialog.tsx:32`, `opencode#67731`): message IDs start
+/// `packages/app/src/session/commands/fork-dialog.tsx:32`, `openplan#67731`): message IDs start
 /// with `msg_`, so this key never collides with one.
 pub const FULL_SESSION_KEY: &str = "full";
 
@@ -170,7 +170,7 @@ impl ForkState {
 }
 
 /// Object-safe host boundary for forking a session from a user message and the `"Fork from message"` dialog.
-pub trait ForkHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + opencode_kernel::AppOverlays {
+pub trait ForkHost: openplan_kernel::AppEnv + openplan_kernel::AppFeedback + openplan_kernel::AppOverlays {
     fn fork(&self) -> &ForkState;
     fn fork_mut(&mut self) -> &mut ForkState;
 
@@ -275,7 +275,7 @@ pub fn fork_from(host: &mut dyn ForkHost, session: &str, message_id: &str, tx: &
 }
 
 /// Forks `session` whole (`Target::Full`) or before one of its prompts (`Target::Before`),
-/// matching `createSessionForkController` (`packages/app/src/session/fork.ts`, `opencode#67731`).
+/// matching `createSessionForkController` (`packages/app/src/session/fork.ts`, `openplan#67731`).
 pub fn fork_target(host: &mut dyn ForkHost, session: &str, target: Target, tx: &mut Tx) -> bool {
     if !is_root_session(host, session) {
         return false;
@@ -339,7 +339,7 @@ fn step_fork(host: &mut dyn ForkHost, event: Event, tx: &mut Tx) -> bool {
             Effect::CloseDialog => close(host, false),
             Effect::Fail { why } => {
                 let why = why.split_once(": ").map_or(why.as_str(), |(_, why)| why).to_owned();
-                host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), why);
+                host.toast_fail(openplan_i18n::t!("common.requestFailed").to_owned(), why);
             }
         }
     }
@@ -479,7 +479,7 @@ pub fn messages(host: &dyn ForkHost) -> Vec<ForkableMessage> {
     let Some(session) = host.active_session_id() else { return Vec::new() };
     let revert = host.session(session).and_then(SessionInfo::revert);
     let Some(t) = host.transcript(session) else { return Vec::new() };
-    messages_from(t, t.visible_len(revert), opencode_i18n::system_locale())
+    messages_from(t, t.visible_len(revert), openplan_i18n::system_locale())
 }
 
 fn prepend_full(msgs: Vec<ForkableMessage>, full_label: &str) -> Vec<ForkableMessage> {
@@ -491,9 +491,9 @@ fn prepend_full(msgs: Vec<ForkableMessage>, full_label: &str) -> Vec<ForkableMes
 }
 
 /// `"Full session"` above the prompts, newest first, so a bare Enter forks the whole session
-/// (`packages/app/src/session/commands/fork-dialog.tsx:99-110`, `opencode#67731`).
+/// (`packages/app/src/session/commands/fork-dialog.tsx:99-110`, `openplan#67731`).
 pub fn options(host: &dyn ForkHost) -> Vec<ForkableMessage> {
-    prepend_full(messages(host), opencode_i18n::t!("dialog.fork.full"))
+    prepend_full(messages(host), openplan_i18n::t!("dialog.fork.full"))
 }
 
 fn cached_filtered(host: &dyn ForkHost) -> (bool, Rc<[ForkableMessage]>) {
@@ -503,7 +503,7 @@ fn cached_filtered(host: &dyn ForkHost) -> (bool, Rc<[ForkableMessage]>) {
     let revert = host.session(session).and_then(SessionInfo::revert);
     let Some(t) = host.transcript(session) else { return (false, Rc::from([])) };
     let (shown, locale_tag, full_label, sys_locale) =
-        (t.visible_len(revert), opencode_i18n::locale().tag(), opencode_i18n::t!("dialog.fork.full"), opencode_i18n::system_locale());
+        (t.visible_len(revert), openplan_i18n::locale().tag(), openplan_i18n::t!("dialog.fork.full"), openplan_i18n::system_locale());
     let key = host.transcript_summary_version(session).map(|sv| ForkCacheKey {
         transcript: transcript_stamp(t, sv), shown, locale_tag, full_label, sys_locale,
     });
@@ -664,7 +664,7 @@ fn short_time(id: &str, sys_locale: usize) -> String {
         u64::from_str_radix(hex, 16).ok().map(|v| (v >> 12) as i64).filter(|&v| v > 1_500_000_000_000)
     });
     let moment = |ms| session_view::turn_errors::moment(LocalTime::at(ms));
-    ms.map(|ms| opencode_i18n::date::format_in(sys_locale, opencode_i18n::date::Style::Time, moment(ms)))
+    ms.map(|ms| openplan_i18n::date::format_in(sys_locale, openplan_i18n::date::Style::Time, moment(ms)))
         .unwrap_or_default()
 }
 
@@ -717,8 +717,8 @@ fn on_row_press(host: &mut dyn ForkHost, sid: &str, key: &str, tx: &mut Tx) {
 fn row_shell(p: &Pal, item: &ForkableMessage, is_active: bool, is_pending: bool, slow: bool) -> El {
     let trailing = if is_pending {
         // Past `SLOW` the wait says what it waits for (Desktop's loader says nothing).
-        let words = slow.then(|| text(opencode_i18n::t!("rune.fork.slow")).key("slow").font(UI).color(p.muted));
-        Some(row().key("pending").gap(6.0).center_y().children(words).child(rune_kit::Loader::new().size(12.0).build(&opencode_ui::palette::kit(p))))
+        let words = slow.then(|| text(openplan_i18n::t!("rune.fork.slow")).key("slow").font(UI).color(p.muted));
+        Some(row().key("pending").gap(6.0).center_y().children(words).child(rune_kit::Loader::new().size(12.0).build(&openplan_ui::palette::kit(p))))
     } else {
         (!item.time.is_empty()).then(|| text(item.time.clone()).key("time").font(dlg::COMPACT_TIME_STYLE).color(p.muted))
     };
@@ -743,7 +743,7 @@ pub fn view<H: ForkHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El; 2] {
     let session = host.active_session_id().unwrap_or_default().to_owned();
     let typed = !host.fork().search.text.is_empty();
 
-    let search_input = dlg::compact_search_field(&host.fork().search, p, "fork-input", opencode_i18n::t!("common.search.placeholder"))
+    let search_input = dlg::compact_search_field(&host.fork().search, p, "fork-input", openplan_i18n::t!("common.search.placeholder"))
         .spellcheck(host.spellcheck())
         .on_edit(|s: &mut H| &mut s.fork_mut().search)
         .on_input_change(|s: &mut H, tx: &mut Tx| on_query_change(s, tx))
@@ -754,7 +754,7 @@ pub fn view<H: ForkHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El; 2] {
 
     let max_scroll_h = (max_h - dlg::COMPACT_HEAD_H - dlg::COMPACT_SECTION_H).max(0.0);
     let (list, scroll_h, windowed) = if list_items.is_empty() {
-        let empty = if any { opencode_i18n::t!("dialog.fork.search.empty") } else { opencode_i18n::t!("dialog.fork.empty") };
+        let empty = if any { openplan_i18n::t!("dialog.fork.search.empty") } else { openplan_i18n::t!("dialog.fork.empty") };
         (dlg::compact_empty_results(p, "fork-results", "fork-empty", empty), dlg::COMPACT_EMPTY_H.min(max_scroll_h), false)
     } else {
         let content_h = dlg::compact_rows_height(list_items.len());
@@ -782,9 +782,9 @@ pub fn view<H: ForkHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El; 2] {
         flush_compact_gap(&mut children, &mut skipped, "fork-gap");
         (dlg::compact_results_col("fork-results").children(children), scroll_h, window.is_some())
     };
-    let scroll = compact_listbox_scroll::<H>("fork-scroll", opencode_i18n::t!("command.session.fork"), p, scroll_h, list, windowed);
-    let section = dlg::compact_section_bar(p, "fork-desc", opencode_i18n::t!("dialog.fork.description"), None);
-    let card = dlg::CompactCard { dialog: "fork-dialog", label: opencode_i18n::t!("command.session.fork"), search: "fork-search", divider: "fork-divider" };
+    let scroll = compact_listbox_scroll::<H>("fork-scroll", openplan_i18n::t!("command.session.fork"), p, scroll_h, list, windowed);
+    let section = dlg::compact_section_bar(p, "fork-desc", openplan_i18n::t!("dialog.fork.description"), None);
+    let card = dlg::CompactCard { dialog: "fork-dialog", label: openplan_i18n::t!("command.session.fork"), search: "fork-search", divider: "fork-divider" };
     let dialog = dlg::compact_dialog_card(p, card, [w, dlg::COMPACT_HEAD_H + dlg::COMPACT_SECTION_H + scroll_h], search, Some(section), scroll)
         .modal(true, |s: &mut H| close(s, true));
     let [scrim, card] = dlg::compact_modal_layer("fork-scrim", p, size, win, dialog);

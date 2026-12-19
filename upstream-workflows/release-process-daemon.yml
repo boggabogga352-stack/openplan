@@ -1,6 +1,6 @@
 name: Process daemon release
 
-# Publishes the opencode-pty binaries and the @opencode/pty npm packages from packages/process-daemon.
+# Publishes the openplan-pty binaries and the @openplan/pty npm packages from packages/process-daemon.
 # Only process-daemon-v<version> tags publish; pull requests that touch the release pipeline build and pack
 # without publishing.
 
@@ -46,7 +46,7 @@ jobs:
       - name: Configure baseline Zig builds
         run: |
           chmod +x "$GITHUB_WORKSPACE/packages/process-daemon/script/release-bin/zig"
-          echo "OPENCODE_REAL_ZIG=$(command -v zig)" >> "$GITHUB_ENV"
+          echo "OPENPLAN_REAL_ZIG=$(command -v zig)" >> "$GITHUB_ENV"
           echo "$GITHUB_WORKSPACE/packages/process-daemon/script/release-bin" >> "$GITHUB_PATH"
       - name: Install Rust
         run: rustup toolchain install 1.90.0 --profile minimal --component clippy --component rustfmt
@@ -58,7 +58,7 @@ jobs:
           echo "protocol=$protocol" >> "$GITHUB_OUTPUT"
       - name: Validate tag
         run: |
-          package_version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "opencode-pty") | .version')"
+          package_version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "openplan-pty") | .version')"
           npm_version="$(node -p 'require("./npm/package.json").version')"
           test "$package_version" = "$npm_version"
           node -e 'const pkg = require("./npm/package.json"); if (Object.values(pkg.optionalDependencies).some(version => version !== pkg.version)) process.exit(1)'
@@ -103,7 +103,7 @@ jobs:
       - name: Configure baseline Zig builds
         run: |
           chmod +x "$GITHUB_WORKSPACE/packages/process-daemon/script/release-bin/zig"
-          echo "OPENCODE_REAL_ZIG=$(command -v zig)" >> "$GITHUB_ENV"
+          echo "OPENPLAN_REAL_ZIG=$(command -v zig)" >> "$GITHUB_ENV"
           echo "$GITHUB_WORKSPACE/packages/process-daemon/script/release-bin" >> "$GITHUB_PATH"
       - name: Install musl toolchain
         if: matrix.musl
@@ -128,34 +128,34 @@ jobs:
       - name: Verify glibc baseline
         if: endsWith(matrix.target, '-linux-gnu')
         run: |
-          binary="target/${{ matrix.target }}/release/opencode-pty"
+          binary="target/${{ matrix.target }}/release/openplan-pty"
           required="$(readelf --version-info "$binary" | grep -oE 'GLIBC_[0-9]+(\.[0-9]+)+' | sed 's/GLIBC_//' | sort -V | tail -n 1)"
           echo "Highest required glibc version: $required"
           test "$(printf '%s\n' "$required" "$GNU_GLIBC_VERSION" | sort -V | tail -n 1)" = "$GNU_GLIBC_VERSION"
       - name: Smoke test
         run: |
-          version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "opencode-pty") | .version')"
-          binary="target/${{ matrix.target }}/release/opencode-pty"
+          version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "openplan-pty") | .version')"
+          binary="target/${{ matrix.target }}/release/openplan-pty"
           output="$("$binary" --version)"
-          test "$output" = "opencode-pty $version (protocol $PROTOCOL_VERSION)"
-          runtime="$RUNNER_TEMP/opencode-pty-release-smoke"
+          test "$output" = "openplan-pty $version (protocol $PROTOCOL_VERSION)"
+          runtime="$RUNNER_TEMP/openplan-pty-release-smoke"
           rm -rf "$runtime"
           printf 'new /bin/sh -c "printf release-smoke; sleep 1"\nwait 250\nquit\n' \
-            | "$binary" play --runtime-dir "$runtime" --name smoke > "$RUNNER_TEMP/opencode-pty-release-smoke.log"
-          grep -q 'release-smoke' "$RUNNER_TEMP/opencode-pty-release-smoke.log"
-          grep -q 'checkpoint' "$RUNNER_TEMP/opencode-pty-release-smoke.log"
+            | "$binary" play --runtime-dir "$runtime" --name smoke > "$RUNNER_TEMP/openplan-pty-release-smoke.log"
+          grep -q 'release-smoke' "$RUNNER_TEMP/openplan-pty-release-smoke.log"
+          grep -q 'checkpoint' "$RUNNER_TEMP/openplan-pty-release-smoke.log"
           test ! -e "$runtime/smoke"
       - name: Package
         run: |
-          version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "opencode-pty") | .version')"
-          name="opencode-pty-${version}-${{ matrix.target }}"
+          version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "openplan-pty") | .version')"
+          name="openplan-pty-${version}-${{ matrix.target }}"
           mkdir -p "dist/$name"
-          cp "target/${{ matrix.target }}/release/opencode-pty" "dist/$name/"
+          cp "target/${{ matrix.target }}/release/openplan-pty" "dist/$name/"
           cp LICENSE README.md "dist/$name/"
           tar -C dist -czf "dist/$name.tar.gz" "$name"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: opencode-pty-${{ matrix.target }}
+          name: openplan-pty-${{ matrix.target }}
           path: packages/process-daemon/dist/*.tar.gz
           if-no-files-found: error
 
@@ -182,7 +182,7 @@ jobs:
       CARGO_BUILD_TARGET: ${{ matrix.target }}
       RUSTUP_TOOLCHAIN: 1.90.0-x86_64-pc-windows-msvc
       # Portable CPU for Ghostty (see build.rs) and no Visual C++ runtime dependency.
-      OPENCODE_ZIG_CPU: baseline
+      OPENPLAN_ZIG_CPU: baseline
       RUSTFLAGS: -C target-feature=+crt-static
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -247,13 +247,13 @@ jobs:
         run: |
           $metadata = cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $version = ($metadata.packages | Where-Object name -eq 'opencode-pty').version
-          $binary = "target/$env:CARGO_BUILD_TARGET/release/opencode-pty.exe"
+          $version = ($metadata.packages | Where-Object name -eq 'openplan-pty').version
+          $binary = "target/$env:CARGO_BUILD_TARGET/release/openplan-pty.exe"
           $output = & $binary --version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if ($output -ne "opencode-pty $version (protocol $env:PROTOCOL_VERSION)") { throw "Unexpected version output: $output" }
+          if ($output -ne "openplan-pty $version (protocol $env:PROTOCOL_VERSION)") { throw "Unexpected version output: $output" }
           # Start a real daemon over a named pipe; it stops when nobody claims it.
-          $runtime = Join-Path $env:RUNNER_TEMP 'opencode-pty-release-smoke'
+          $runtime = Join-Path $env:RUNNER_TEMP 'openplan-pty-release-smoke'
           $daemon = Start-Process $binary -ArgumentList @('daemon', '--runtime-dir', $runtime, '--name', 'smoke') -PassThru -NoNewWindow
           $deadline = (Get-Date).AddSeconds(10)
           while (!(Test-Path (Join-Path $runtime 'smoke/service.json'))) {
@@ -266,16 +266,16 @@ jobs:
         run: |
           $metadata = cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $version = ($metadata.packages | Where-Object name -eq 'opencode-pty').version
-          $name = "opencode-pty-$version-$env:CARGO_BUILD_TARGET"
+          $version = ($metadata.packages | Where-Object name -eq 'openplan-pty').version
+          $name = "openplan-pty-$version-$env:CARGO_BUILD_TARGET"
           New-Item -ItemType Directory -Force "dist/$name" | Out-Null
-          Copy-Item "target/$env:CARGO_BUILD_TARGET/release/opencode-pty.exe" "dist/$name/"
+          Copy-Item "target/$env:CARGO_BUILD_TARGET/release/openplan-pty.exe" "dist/$name/"
           Copy-Item LICENSE, README.md "dist/$name/"
           tar -C dist -czf "dist/$name.tar.gz" $name
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: opencode-pty-${{ matrix.target }}
+          name: openplan-pty-${{ matrix.target }}
           path: packages/process-daemon/dist/*.tar.gz
           if-no-files-found: error
 
@@ -295,16 +295,16 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: packages/process-daemon/dist
-          pattern: opencode-pty-*
+          pattern: openplan-pty-*
           merge-multiple: true
       - name: Create checksums and manifest
         working-directory: packages/process-daemon/dist
         run: |
           version="$(node -p 'require("../npm/package.json").version')"
-          sha256sum opencode-pty-*.tar.gz > SHA256SUMS
+          sha256sum openplan-pty-*.tar.gz > SHA256SUMS
           artifacts='[]'
           while read -r sha256 archive; do
-            target="${archive#opencode-pty-${version}-}"
+            target="${archive#openplan-pty-${version}-}"
             target="${target%.tar.gz}"
             artifacts="$(jq --arg target "$target" --arg archive "$archive" --arg sha256 "$sha256" '. + [{target: $target, archive: $archive, sha256: $sha256}]' <<<"$artifacts")"
           done < SHA256SUMS
@@ -323,9 +323,9 @@ jobs:
             npm pack --dry-run "$package" >/dev/null
           done
           temporary="$(mktemp -d)"
-          npm pack --pack-destination "$temporary" dist/npm/opencode-pty-linux-x64-gnu dist/npm/opencode-pty >/dev/null
+          npm pack --pack-destination "$temporary" dist/npm/openplan-pty-linux-x64-gnu dist/npm/openplan-pty >/dev/null
           npm install --prefix "$temporary" --ignore-scripts --no-package-lock --no-audit --no-fund "$temporary"/*.tgz
-          test "$("$temporary/node_modules/.bin/opencode-pty" --version)" = "opencode-pty $(node -p 'require("./npm/package.json").version') (protocol $PROTOCOL_VERSION)"
+          test "$("$temporary/node_modules/.bin/openplan-pty" --version)" = "openplan-pty $(node -p 'require("./npm/package.json").version') (protocol $PROTOCOL_VERSION)"
       - name: Stage release files
         run: |
           mkdir -p "$RUNNER_TEMP/bundle/github" "$RUNNER_TEMP/bundle/npm"
@@ -374,7 +374,7 @@ jobs:
           subject-path: |
             ${{ runner.temp }}/in/process-daemon-bundle/github/*.tar.gz
             ${{ runner.temp }}/in/process-daemon-bundle/github/release-manifest.json
-      # The monorepo's Latest release drives OpenCode's own update paths, so this release must never become
+      # The monorepo's Latest release drives OpenPlan's own update paths, so this release must never become
       # Latest. It is drafted first because immutable releases lock assets once published.
       - name: Publish release
         env:
@@ -386,7 +386,7 @@ jobs:
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
             gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --latest=false \
               --title "process-daemon v$version" \
-              --notes "opencode-pty $version (protocol $PROTOCOL_VERSION) from packages/process-daemon, published to npm as @opencode/pty@$version."
+              --notes "openplan-pty $version (protocol $PROTOCOL_VERSION) from packages/process-daemon, published to npm as @openplan/pty@$version."
           gh release upload "$GITHUB_REF_NAME" ./*.tar.gz SHA256SUMS release-manifest.json --clobber --repo "$GITHUB_REPOSITORY"
           gh release edit "$GITHUB_REF_NAME" --draft=false --latest=false --repo "$GITHUB_REPOSITORY"
       - name: Publish npm packages

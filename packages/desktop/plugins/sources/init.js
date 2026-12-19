@@ -1,10 +1,10 @@
 // Desktop's built-in Sources plugin (`packages/gui-plugins/src/sources`): the Sources
 // experiment's side panel, one transient tab per turn, keyed by the user message that opened it.
 // The timeline's "N sources" chip opens it with a link only this plugin takes
-// (`opencode-sources:<message id>`). Turning the experiment off stops listing the tabs, which
+// (`openplan-sources:<message id>`). Turning the experiment off stops listing the tabs, which
 // closes them.
 
-const plugin = require("@opencode/plugin");
+const plugin = require("@openplan/plugin");
 
 let _panel = null;
 function getPanel() {
@@ -12,7 +12,7 @@ function getPanel() {
 }
 
 // The links the timeline's chip opens: the turn's user message id after it.
-const LINK = "opencode-sources:";
+const LINK = "openplan-sources:";
 
 module.exports = plugin.defineWindow((ctx) => {
     const I18n = ctx.GetService("I18n");

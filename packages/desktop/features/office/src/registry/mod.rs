@@ -131,7 +131,7 @@ type OpenCallback = Box<dyn FnOnce(OpenAnswer)>;
 
 /// Explicit lifecycle state machine for one Office file.
 pub(super) enum State {
-    /// Waiting for opencode-office-engine to download/verify/start (or waiting for Retry after failure).
+    /// Waiting for openplan-office-engine to download/verify/start (or waiting for Retry after failure).
     WaitingForEngine { waiters: Vec<(OpenCallback, usize)> },
     /// Sent Request::Open to the running sidecar; waiting for Response::Opened or Response::Failed.
     Opening { waiters: Vec<(OpenCallback, usize)> },

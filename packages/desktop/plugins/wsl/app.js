@@ -5,7 +5,7 @@
 // `wsl` contract. A window asks with `request`, which returns a call id; the call's outcome
 // shows in the contract's `results` once it settles.
 
-const plugin = require("@opencode/plugin");
+const plugin = require("@openplan/plugin");
 const machine = require("./machine");
 const runtime = require("./runtime");
 const decode = require("./decode");
@@ -231,7 +231,7 @@ module.exports = plugin.defineApp((ctx) => {
         return { name, canExecute: true, hasBash: await has("bash"), hasCurl: await has("curl") };
     }
 
-    // Where the distro's OpenCode is and what version it runs. Any version that runs will do.
+    // Where the distro's OpenPlan is and what version it runs. Any version that runs will do.
     async function inspectCli(distro) {
         const [out, err] = await wsl(runtime.sh(runtime.DISCOVER_SCRIPT, distro), runtime.TIMEOUT);
         if (!out) {
@@ -242,12 +242,12 @@ module.exports = plugin.defineApp((ctx) => {
         }
         const path = runtime.firstLine(out.stdout);
         if (!path) {
-            return [{ distro, error: I18n.T("error.opencodeMissing") }, null];
+            return [{ distro, error: I18n.T("error.openplanMissing") }, null];
         }
         const [v] = await wsl(runtime.sh(runtime.versionScript(runtime.quote(path)), distro), runtime.TIMEOUT);
         const version = v && v.ok ? runtime.parseVersion(v.stdout) : null;
         if (!version) {
-            return [{ distro, resolvedPath: path, error: I18n.T("error.opencodeCannotRun") }, null];
+            return [{ distro, resolvedPath: path, error: I18n.T("error.openplanCannotRun") }, null];
         }
         return [{ distro, resolvedPath: path, version }, null];
     }
@@ -311,11 +311,11 @@ module.exports = plugin.defineApp((ctx) => {
     async function installCli(distro, attempt) {
         const script = runtime.installScript(Server.Version() || "");
         if (!script) {
-            dispatch({ type: "job.failed", distro, attempt, message: I18n.T("error.installOpencode") });
+            dispatch({ type: "job.failed", distro, attempt, message: I18n.T("error.installOpenplan") });
             return;
         }
         const [out, err] = await wsl(runtime.inDistro(["bash", "-lc", script], distro), runtime.INSTALL_TIMEOUT);
-        const failed = out ? runtime.failed(out, I18n.T("error.installOpencode")) : err;
+        const failed = out ? runtime.failed(out, I18n.T("error.installOpenplan")) : err;
         if (failed) {
             dispatch({ type: "job.failed", distro, attempt, message: failed });
             return;
@@ -363,7 +363,7 @@ module.exports = plugin.defineApp((ctx) => {
             }
             const answer = await Http.FetchAsync({
                 url: `${side.url}/api/info`,
-                basicAuth: { user: "opencode", password: side.password },
+                basicAuth: { user: "openplan", password: side.password },
                 timeout: 3,
             });
             side = sidecars[attempt];
@@ -417,7 +417,7 @@ module.exports = plugin.defineApp((ctx) => {
         dispatch({ type: "server.failed", distro: side.distro, attempt, message });
     }
 
-    // A distro's OpenCode server: find its CLI, pick a free port and a password, run `opencode
+    // A distro's OpenPlan server: find its CLI, pick a free port and a password, run `openplan
     // serve` in the distro (its script on stdin, the Windows PATH left out), and poll
     // `/api/info` until it answers.
     async function spawnSidecar(distro, attempt) {
@@ -452,7 +452,7 @@ module.exports = plugin.defineApp((ctx) => {
             }
             const path = runtime.firstLine(out.stdout);
             if (!path) {
-                failStart(attempt, I18n.T("error.opencodeNotInstalled", { distro }));
+                failStart(attempt, I18n.T("error.openplanNotInstalled", { distro }));
                 return;
             }
             const marker = System.RandomId();
@@ -653,7 +653,7 @@ module.exports = plugin.defineApp((ctx) => {
             }
             return call(events);
         }
-        if (kind === "installOpencode") {
+        if (kind === "installOpenplan") {
             return call([(a) => ({ type: "update", distro: arg, attempt: a })]);
         }
         if (kind === "addServer") {

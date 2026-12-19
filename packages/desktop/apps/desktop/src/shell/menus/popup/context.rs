@@ -4,7 +4,7 @@
 //! (`rewind::message_items`).
 
 use rune::{PointerPress, PopupAnchor, Tx};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 use session_view::images::menu::{self as image_menu, MenuAt};
 
 use crate::App;
@@ -28,7 +28,7 @@ pub(crate) struct MessageMenuSnapshot {
     pub text_hash: u64,
 }
 
-pub(crate) static MESSAGE_MENU_SNAPSHOT: opencode_kernel::Slot<Option<MessageMenuSnapshot>> = opencode_kernel::Slot::new();
+pub(crate) static MESSAGE_MENU_SNAPSHOT: openplan_kernel::Slot<Option<MessageMenuSnapshot>> = openplan_kernel::Slot::new();
 
 /// Captures `(role, text, text_hash)` for `(session, message_id)` when its menu opens.
 pub(crate) fn snapshot_message_menu(s: &mut App, session: &str, message_id: &str) {
@@ -58,15 +58,15 @@ pub(crate) fn message_role_and_text(s: &App, session: &str, message_id: &str) ->
     if let Some(t) = s.transcripts.get(session) {
         for msg in &t.messages {
             match msg {
-                opencode_kit::model::Message::User { id, text } if id == message_id => {
+                openplan_kit::model::Message::User { id, text } if id == message_id => {
                     return Some(("user", text.as_cow().into_owned()));
                 }
-                opencode_kit::model::Message::Assistant(a) if a.id == message_id => {
+                openplan_kit::model::Message::Assistant(a) if a.id == message_id => {
                     let body: Vec<String> = a
                         .parts
                         .iter()
                         .filter_map(|p| match p {
-                            opencode_kit::model::Part::Text { text } if !text.is_blank() => Some(text.with_str(|s| s.trim().to_owned())),
+                            openplan_kit::model::Part::Text { text } if !text.is_blank() => Some(text.with_str(|s| s.trim().to_owned())),
                             _ => None,
                         })
                         .collect();
@@ -115,7 +115,7 @@ pub(crate) fn run_plugin_message_item(s: &mut App, session: &str, message_id: &s
 }
 
 fn touch_copy_message_item() -> Item {
-    Item::new(COPY_MESSAGE, opencode_i18n::t!("ui.message.copyMessage")).icon(&ic::OUTLINE_COPY)
+    Item::new(COPY_MESSAGE, openplan_i18n::t!("ui.message.copyMessage")).icon(&ic::OUTLINE_COPY)
 }
 
 fn has_copyable_message_text(s: &App, at: &MenuAt) -> bool {
@@ -127,11 +127,11 @@ fn has_copyable_message_text(s: &App, at: &MenuAt) -> bool {
     if let Some(t) = s.transcripts.get(session) {
         for msg in &t.messages {
             match msg {
-                opencode_kit::model::Message::User { id, text } if id == message => {
+                openplan_kit::model::Message::User { id, text } if id == message => {
                     return !text.as_cow().trim().is_empty();
                 }
-                opencode_kit::model::Message::Assistant(a) if a.id == message => {
-                    return a.parts.iter().any(|p| matches!(p, opencode_kit::model::Part::Text { text } if !text.is_blank()));
+                openplan_kit::model::Message::Assistant(a) if a.id == message => {
+                    return a.parts.iter().any(|p| matches!(p, openplan_kit::model::Part::Text { text } if !text.is_blank()));
                 }
                 _ => {}
             }
@@ -155,13 +155,13 @@ fn copyable_message_text(s: &App, at: &MenuAt) -> Option<String> {
 
 /// The menu for a right-click on `at`, `None` when nothing there has items.
 pub fn menu(s: &App, at: &MenuAt) -> Option<Menu> {
-    let mut menu = Menu::new(opencode_i18n::t!("ui.message.moreActions")).min_width(160.0);
+    let mut menu = Menu::new(openplan_i18n::t!("ui.message.moreActions")).min_width(160.0);
     let mut any = false;
     let selected = at.message.as_deref().and_then(|m| crate::quote::selected_in(s, m));
     if let Some(selected) = selected.as_deref() {
         menu = menu
-            .item(Item::new(COPY_SELECTION, opencode_i18n::t!("ui.message.copy")).icon(&ic::OUTLINE_COPY))
-            .item(Item::new(QUOTE_SELECTION, opencode_i18n::t!("rune.message.quote")).icon(&crate::quote::OUTLINE_QUOTE).enabled(crate::quote::can_quote(s, selected)));
+            .item(Item::new(COPY_SELECTION, openplan_i18n::t!("ui.message.copy")).icon(&ic::OUTLINE_COPY))
+            .item(Item::new(QUOTE_SELECTION, openplan_i18n::t!("rune.message.quote")).icon(&crate::quote::OUTLINE_QUOTE).enabled(crate::quote::can_quote(s, selected)));
         any = true;
     }
     let touch_copy = session_view::style::touch_controls()
@@ -183,9 +183,9 @@ pub fn menu(s: &App, at: &MenuAt) -> Option<Menu> {
                 }
                 menu = menu.item(touch_copy_message_item()).separator();
             }
-            return Some(menu.item(Item::new("outbox-retry", opencode_i18n::t!("rune.outbox.retryNow")).enabled(sent.state() != State::Sending))
-                .item(Item::new("outbox-edit", opencode_i18n::t!("rune.outbox.editInComposer")))
-                .item(Item::new("outbox-delete", opencode_i18n::t!("common.delete"))));
+            return Some(menu.item(Item::new("outbox-retry", openplan_i18n::t!("rune.outbox.retryNow")).enabled(sent.state() != State::Sending))
+                .item(Item::new("outbox-edit", openplan_i18n::t!("rune.outbox.editInComposer")))
+                .item(Item::new("outbox-delete", openplan_i18n::t!("common.delete"))));
         }
         let rest = if any { menu.clone().separator() } else { menu.clone() };
         // `rewind::message_items` already includes a top-level `"copy"` (`ui.message.copyMessage`)
@@ -202,7 +202,7 @@ pub fn menu(s: &App, at: &MenuAt) -> Option<Menu> {
             any = true;
         }
         let with_plugins = append_plugin_message_items(s, session, message, menu);
-        let has_slot = crate::plugin_host::has_slot(s, opencode_plugin_spec::SlotName::SessionMessageMenu);
+        let has_slot = crate::plugin_host::has_slot(s, openplan_plugin_spec::SlotName::SessionMessageMenu);
         return (any || !with_plugins.is_empty() || has_slot).then_some(with_plugins);
     }
     if touch_copy {
@@ -233,7 +233,7 @@ pub fn show(s: &mut App, at: MenuAt, anchor: PopupAnchor, drawn: bool, tx: &mut 
     let Some(menu) = menu(s, &at) else { return };
     let selected = at.message.as_deref().and_then(|m| crate::quote::selected_in(s, m));
     let tagged = menu.tag_str().is_some_and(|t| t.starts_with("session.message\0"));
-    let use_drawn = drawn || (tagged && crate::plugin_host::has_slot(s, opencode_plugin_spec::SlotName::SessionMessageMenu));
+    let use_drawn = drawn || (tagged && crate::plugin_host::has_slot(s, openplan_plugin_spec::SlotName::SessionMessageMenu));
     if use_drawn && tagged && let (Some(sid), Some(mid)) = (at.session.as_deref(), at.message.as_deref()) {
         snapshot_message_menu(s, sid, mid);
     }

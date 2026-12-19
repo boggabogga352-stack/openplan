@@ -1,7 +1,7 @@
 //! URL normalization, classification, and markdown/message link extraction for browser New tab
-//! session links (`packages/gui-plugins/src/browser/session-links.ts`, `opencode#67580`).
+//! session links (`packages/gui-plugins/src/browser/session-links.ts`, `openplan#67580`).
 
-use opencode_kit::model::{Message, Part, ToolStatus};
+use openplan_kit::model::{Message, Part, ToolStatus};
 use url::Url;
 
 const MAX_URL_LENGTH: usize = 2048;

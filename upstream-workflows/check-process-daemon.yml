@@ -206,7 +206,7 @@ jobs:
           # Copy only the executable so neither Cargo nor adjacent build artifacts can supply them.
           $directory = Join-Path $env:RUNNER_TEMP 'pty-standalone-tests'
           New-Item -ItemType Directory -Force $directory | Out-Null
-          $standalone = Join-Path $directory 'opencode-pty-tests.exe'
+          $standalone = Join-Path $directory 'openplan-pty-tests.exe'
           Copy-Item $binary $standalone
           $bytes = [System.IO.File]::ReadAllBytes($standalone)
           $header = [BitConverter]::ToInt32($bytes, 0x3c)
@@ -230,12 +230,12 @@ jobs:
         run: |
           $metadata = cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $version = ($metadata.packages | Where-Object name -eq 'opencode-pty').version
-          $binary = Join-Path $metadata.target_directory "$env:CARGO_BUILD_TARGET/debug/opencode-pty.exe"
+          $version = ($metadata.packages | Where-Object name -eq 'openplan-pty').version
+          $binary = Join-Path $metadata.target_directory "$env:CARGO_BUILD_TARGET/debug/openplan-pty.exe"
           $output = & $binary --version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Write-Output $output
-          if ($output -notmatch "^opencode-pty $([regex]::Escape($version)) \(protocol \d+\)$") { throw "Unexpected executable version: $output" }
+          if ($output -notmatch "^openplan-pty $([regex]::Escape($version)) \(protocol \d+\)$") { throw "Unexpected executable version: $output" }
       - name: Document current coverage
         if: always()
         run: |

@@ -1,8 +1,8 @@
-//! Desktop `WebSocket` service adapter over `opencode_plugin_runtime::websocket`.
+//! Desktop `WebSocket` service adapter over `openplan_plugin_runtime::websocket`.
 
 use std::rc::Rc;
 
-use opencode_plugin_runtime::websocket::WsPayload;
+use openplan_plugin_runtime::websocket::WsPayload;
 
 use super::{HostCtx, JsResult, JsVal, Val, spec_half};
 use crate::plugin_host::cx;
@@ -11,7 +11,7 @@ use crate::plugin_host::vm::Vmx;
 
 pub fn build(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> JsResult<()> {
     let v_vm = vmx.clone();
-    opencode_plugin_runtime::websocket::build(
+    openplan_plugin_runtime::websocket::build(
         ctx,
         obj,
         spec_half(vmx.half.kind),

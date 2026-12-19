@@ -1,5 +1,5 @@
 //! Incremental cooldown cold-chunk transcript packing and transparent near-top unpacking for
-//! OpenCode (Rune), decoupled behind [`host::ColdPackHost`].
+//! OpenPlan (Rune), decoupled behind [`host::ColdPackHost`].
 //!
 //! - [`host`]: object-safe [`host::ColdPackHost`] boundary and pure-data DTOs
 //!   (`ParkedFingerprint`, `Fingerprint`, `ColdPackReadiness`, `PackRefs`, `RoutedSession`,

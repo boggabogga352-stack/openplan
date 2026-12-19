@@ -11,7 +11,7 @@ description: "أتِح طرق الملحق وأحداثه المخصّصة لل�
 استخدم `Rpc.define` لسرد طرق RPC وأخطائه وأحداثه.
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@openplan/plugin/rpc"
 
 export const Acme = Rpc.define({
   id: "acme",
@@ -113,7 +113,7 @@ errors: {
 }
 ```
 
-وأسماء الأخطاء التي تبدأ بـ`rpc.` محجوزة لـOpenCode.
+وأسماء الأخطاء التي تبدأ بـ`rpc.` محجوزة لـOpenPlan.
 
 ### الأحداث
 
@@ -137,7 +137,7 @@ events: {
 سجّل التنفيذ داخل `setup`:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { Acme } from "./rpc.js"
 
 export default Plugin.define({
@@ -173,14 +173,14 @@ export default Plugin.define({
 
 ### HTTP
 
-أنشئ عميل OpenCode، ثم استخدم `client.rpc` لإنشاء عميل فرعي
+أنشئ عميل OpenPlan، ثم استخدم `client.rpc` لإنشاء عميل فرعي
 لـRPC:
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -190,12 +190,12 @@ const result = await acme.search({ query: "hello" })
 
 ### الملحق
 
-تملك الملحقات عميل OpenCode أصلًا. مثلًا، يستطيع ملحق TUI إنشاء
+تملك الملحقات عميل OpenPlan أصلًا. مثلًا، يستطيع ملحق TUI إنشاء
 العميل الفرعي نفسه لـRPC من `context.client`:
 
 ```ts title="src/tui.ts"
-import { Plugin } from "@opencode/plugin/tui"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Plugin } from "@openplan/plugin/tui"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 export default Plugin.define({
   id: "acme-tui",
@@ -210,7 +210,7 @@ export default Plugin.define({
 ويستدعي [ملحق GUI](/build/plugins/gui) الـRPC بمعرّفه عبر خدمة `Server`. ويتطلب الاستدعاء صلاحية `server-write`:
 
 ```js title="gui/init.js"
-const plugin = require("@opencode/plugin")
+const plugin = require("@openplan/plugin")
 
 module.exports = plugin.defineWindow((ctx) => {
   const Server = ctx.GetService("Server")

@@ -3,7 +3,7 @@
 //! returns to intact (`history`), with the row that was lit there. A worktree step the dialog
 //! opened on (`direct`) closes on Escape (`machine.ts:167-168`).
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rune::machine::Effects;
 
 use super::StepMode;

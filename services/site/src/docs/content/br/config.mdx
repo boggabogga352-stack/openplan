@@ -1,26 +1,26 @@
 ---
 title: "Configuração"
-description: "Configure o OpenCode em opencode.json ou opencode.jsonc. Veja onde ficam os arquivos, qual é a ordem de precedência e como funciona a substituição de variáveis."
+description: "Configure o OpenPlan em openplan.json ou openplan.jsonc. Veja onde ficam os arquivos, qual é a ordem de precedência e como funciona a substituição de variáveis."
 ---
 
-Crie `opencode.jsonc` no seu projeto para configurar o OpenCode. Adicione o schema para validação no editor e defina apenas as opções de que você precisa.
+Crie `openplan.jsonc` no seu projeto para configurar o OpenPlan. Adicione o schema para validação no editor e defina apenas as opções de que você precisa.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "anthropic/claude-sonnet-5-5",
 }
 ```
 
-Você também pode pedir ao OpenCode para atualizar esse arquivo por você.
+Você também pode pedir ao OpenPlan para atualizar esse arquivo por você.
 
 ## Formato
 
-O OpenCode aceita JSON e JSONC. Use JSONC quando quiser comentários ou vírgulas finais.
+O OpenPlan aceita JSON e JSONC. Use JSONC quando quiser comentários ou vírgulas finais.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   // Use this model by default.
   "model": "anthropic/claude-sonnet-5-5",
 }
@@ -32,29 +32,29 @@ Coloque configurações gerenciadas, para toda a máquina, no diretório de conf
 
 | Plataforma | Diretório                               |
 | -------- | --------------------------------------- |
-| macOS    | `/Library/Application Support/opencode` |
-| Linux    | `/etc/opencode`                         |
-| Windows  | `%ProgramData%\opencode`                |
+| macOS    | `/Library/Application Support/openplan` |
+| Linux    | `/etc/openplan`                         |
+| Windows  | `%ProgramData%\openplan`                |
 
 O diretório do sistema funciona como o diretório global. Além de
-`opencode.json(c)`, ele carrega `agents/`, `commands/`, `skills/` e `plugins/`
+`openplan.json(c)`, ele carrega `agents/`, `commands/`, `skills/` e `plugins/`
 para todos os usuários da máquina:
 
 ```text
-/etc/opencode/
-├── opencode.json
+/etc/openplan/
+├── openplan.json
 ├── agents/review.md
 ├── commands/release.md
 └── skills/deploy/SKILL.md
 ```
 
-No macOS, o OpenCode também lê preferências gerenciadas que ferramentas de MDM implantam para o
-domínio `ai.opencode.managed`. Um perfil específico de usuário substitui o
+No macOS, o OpenPlan também lê preferências gerenciadas que ferramentas de MDM implantam para o
+domínio `ai.openplan.managed`. Um perfil específico de usuário substitui o
 perfil de toda a máquina:
 
 ```text
-/Library/Managed Preferences/<user>/ai.opencode.managed.plist
-/Library/Managed Preferences/ai.opencode.managed.plist
+/Library/Managed Preferences/<user>/ai.openplan.managed.plist
+/Library/Managed Preferences/ai.openplan.managed.plist
 ```
 
 As configurações gerenciadas têm a precedência mais alta, então usuários e projetos não podem
@@ -66,42 +66,42 @@ para impor restrições.
 Coloque configurações de usuário para todos os projetos na configuração global:
 
 ```text
-~/.config/opencode/opencode.json(c)
+~/.config/openplan/openplan.json(c)
 ```
 
 Coloque configurações do projeto em qualquer um destes arquivos:
 
 ```text
-/home/user/projects/my-app/opencode.json(c)
-/home/user/projects/my-app/.opencode/opencode.json(c)
+/home/user/projects/my-app/openplan.json(c)
+/home/user/projects/my-app/.openplan/openplan.json(c)
 ```
 
-O OpenCode busca do diretório atual até a raiz do sistema de arquivos. Ele primeiro
-mescla os arquivos `opencode.json(c)` diretos do diretório mais distante para o
-mais próximo e depois mescla os arquivos dentro de diretórios `.opencode` na mesma ordem.
-Isso significa que toda configuração `.opencode` descoberta substitui toda configuração direta.
+O OpenPlan busca do diretório atual até a raiz do sistema de arquivos. Ele primeiro
+mescla os arquivos `openplan.json(c)` diretos do diretório mais distante para o
+mais próximo e depois mescla os arquivos dentro de diretórios `.openplan` na mesma ordem.
+Isso significa que toda configuração `.openplan` descoberta substitui toda configuração direta.
 Use uma única forma em toda a árvore de diretórios, a menos que você precise desse comportamento.
 
-Por exemplo, inicie o OpenCode em `/home/user/projects/acme/packages/web`:
+Por exemplo, inicie o OpenPlan em `/home/user/projects/acme/packages/web`:
 
 ```text
-/etc/opencode/opencode.json
-~/.config/opencode/opencode.json
+/etc/openplan/openplan.json
+~/.config/openplan/openplan.json
 
 /home/user/projects/acme/
-├── opencode.json
+├── openplan.json
 └── packages/
     └── web/
-        ├── opencode.json
+        ├── openplan.json
         └── src/
 ```
 
-O OpenCode aplica estes arquivos da precedência mais baixa para a mais alta:
+O OpenPlan aplica estes arquivos da precedência mais baixa para a mais alta:
 
-1. `~/.config/opencode/opencode.json`
-2. `/home/user/projects/acme/opencode.json`
-3. `/home/user/projects/acme/packages/web/opencode.json`
-4. `/etc/opencode/opencode.json`
+1. `~/.config/openplan/openplan.json`
+2. `/home/user/projects/acme/openplan.json`
+3. `/home/user/projects/acme/packages/web/openplan.json`
+4. `/etc/openplan/openplan.json`
 
 A configuração do pacote substitui as configurações correspondentes da configuração do repositório,
 que substitui a configuração global. A configuração do sistema substitui todas elas.
@@ -111,15 +111,15 @@ têm precedência sobre todas elas.
 
 ## Schema
 
-O schema completo de configuração do OpenCode está disponível em
-[opencode.ai/config.json](https://opencode.ai/config.json).
+O schema completo de configuração do OpenPlan está disponível em
+[openplan.ai/config.json](https://openplan.ai/config.json).
 
 Adicione o campo `$schema` ao seu arquivo de configuração para ativar a validação e o
 preenchimento automático em editores com suporte a JSON Schema:
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json"
+  "$schema": "https://openplan.ai/config.json"
 }
 ```
 
@@ -178,7 +178,7 @@ Valores no nível do projeto são ignorados.
 
 ### Nome de usuário
 
-Defina um nome de usuário. O OpenCode aceita este campo, mas não o exibe nas
+Defina um nome de usuário. O OpenPlan aceita este campo, mas não o exibe nas
 conversas.
 
 ```jsonc
@@ -316,7 +316,7 @@ Defina o número máximo de linhas e bytes retidos de um resultado de ferramenta
 
 ### Pesquisa
 
-Escolha como o OpenCode pesquisa na web. Use `"random"` para selecionar um
+Escolha como o OpenPlan pesquisa na web. Use `"random"` para selecionar um
 provedor disponível automaticamente.
 
 ```jsonc
@@ -415,7 +415,7 @@ e [vida útil do cache](/models#cache-lifetime) para `cache.ttl`.
 
 ### Skills
 
-Adicione diretórios ou URLs que o OpenCode deve buscar por skills de agente.
+Adicione diretórios ou URLs que o OpenPlan deve buscar por skills de agente.
 
 ```jsonc
 {
@@ -423,7 +423,7 @@ Adicione diretórios ou URLs que o OpenCode deve buscar por skills de agente.
 }
 ```
 
-Consulte o [guia de skills](/skills) para estrutura de skills e descoberta automática em `.opencode/skills/`.
+Consulte o [guia de skills](/skills) para estrutura de skills e descoberta automática em `.openplan/skills/`.
 
 ### Comandos
 
@@ -444,7 +444,7 @@ Consulte o [guia de comandos](/commands) para argumentos, modelos, agentes e com
 
 ### Instruções
 
-Declare arquivos de instrução, globs ou URLs HTTP(S) adicionais. O OpenCode os carrega
+Declare arquivos de instrução, globs ou URLs HTTP(S) adicionais. O OpenPlan os carrega
 junto com os arquivos `AGENTS.md` descobertos.
 
 ```jsonc
@@ -478,7 +478,7 @@ Consulte o [guia de referências](/references) para atalhos, visibilidade e reso
 
 ### Worktrees
 
-Defina o diretório pai dos novos worktrees locais. O OpenCode acrescenta o nome de worktree solicitado ou gerado.
+Defina o diretório pai dos novos worktrees locais. O OpenPlan acrescenta o nome de worktree solicitado ou gerado.
 
 ```jsonc
 {
@@ -518,7 +518,7 @@ aceitar opções.
 ```jsonc
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugins/local",
       "options": {
@@ -567,10 +567,10 @@ Você pode usar substituição de variáveis nos seus arquivos de configuração
 
 Use `{env:VARIABLE_NAME}` para substituir variáveis de ambiente:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "model": "{env:OPENCODE_MODEL}",
+  "$schema": "https://openplan.ai/config.json",
+  "model": "{env:OPENPLAN_MODEL}",
   "providers": {
     "anthropic": {
       "settings": {
@@ -587,9 +587,9 @@ Se a variável de ambiente não estiver definida, será substituída por uma str
 
 Use `{file:path/to/file}` para substituir o conteúdo de um arquivo:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": {
@@ -621,9 +621,9 @@ Isso é útil para:
 
 Todas as configurações experimentais ficam na chave `experimental`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "todo": true,
     "subagent_depth": 2,
@@ -645,7 +645,7 @@ iniciar os próprios subagentes, mas esses não podem iniciar outros. O subagent
 ### Geração de imagens
 
 `image_generate` define o modelo padrão da ferramenta [`generate_image`](/tools#image-generate), como
-`providerID/modelID`, opcionalmente com `#variant`. Quando esse modelo não está disponível ou não consegue atender uma requisição, o OpenCode
+`providerID/modelID`, opcionalmente com `#variant`. Quando esse modelo não está disponível ou não consegue atender uma requisição, o OpenPlan
 escolhe outro modelo de imagem automaticamente.
 
 ```jsonc
@@ -660,7 +660,7 @@ escolhe outro modelo de imagem automaticamente.
 
 ### Timeout de ociosidade do local
 
-`location_idle_timeout` controla quanto tempo um local de projeto pode ficar sem atividade de sessão antes de o OpenCode descarregar
+`location_idle_timeout` controla quanto tempo um local de projeto pode ficar sem atividade de sessão antes de o OpenPlan descarregar
 os serviços dele. Aceita uma duração como `"2 hours"` e o padrão é `"60 minutes"`. Sessões em execução e trabalhos em segundo plano
 mantêm um local carregado. Defina como `false` para nunca descarregar locais ociosos. A configuração do projeto pode substituir o valor
 global.

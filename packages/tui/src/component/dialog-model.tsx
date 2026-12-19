@@ -1,4 +1,4 @@
-import type { ModelInfo } from "@opencode/client"
+import type { ModelInfo } from "@openplan/client"
 import { useRenderer } from "@opentui/solid"
 import { createMemo, createSignal, onCleanup, Show } from "solid-js"
 import { useLocal } from "../context/local"
@@ -73,7 +73,7 @@ export function DialogModel(props: { integrationID?: string }) {
 }
 
 function DialogConnectedModels(props: {
-  // Lists only the models of this integration's providers, such as OpenCode's workspace and OpenCode Go.
+  // Lists only the models of this integration's providers, such as OpenPlan's workspace and OpenPlan Go.
   integrationID?: string
   onSelect: (providerID: string, modelID: string) => void
   onConnect: () => void
@@ -94,9 +94,9 @@ function DialogConnectedModels(props: {
     if (newDesigns()) return favorite ? <FavoriteMarker /> : undefined
     return isFreeModel(model) ? "Free" : undefined
   }
-  // OpenCode's own free models get their own group at the end of the list instead of joining "OpenCode".
+  // OpenPlan's own free models get their own group at the end of the list instead of joining "OpenPlan".
   const freeGroup = (model: ModelInfo) =>
-    newDesigns() && !integrationID() && model.providerID === "opencode" && isFreeModel(model)
+    newDesigns() && !integrationID() && model.providerID === "openplan" && isFreeModel(model)
 
   const connected = useConnected()
   const providers = createMemo(

@@ -2,12 +2,12 @@
 //! checks the worktree before Delete, and `DialogDeleteWorkspaces` for Delete all and Delete
 //! without sessions. Both are Desktop's `<Dialog fit>` over its scrim.
 
-use opencode_i18n::t;
-use opencode_kit::path;
-use opencode_ui::widgets::{self, DialogSize, Fit, dialog_window, sized};
+use openplan_i18n::t;
+use openplan_kit::path;
+use openplan_ui::widgets::{self, DialogSize, Fit, dialog_window, sized};
 use rune::{Color, Cx, El, TextStyle, Tx, col, row, spacer, text};
 use rune_kit::ButtonVariant;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use openplan_ui::palette::{Elevate as _, Pal, kit};
 
 use super::delete::{Event, Phase, Scope};
 use super::{dispatch, messages};
@@ -42,12 +42,12 @@ pub fn dialog<H: SettingsHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Vec<El> 
             let (title, confirmation, warning) = match scope {
                 Scope::Unused => (
                     t!("settings.workspaces.deleteWithoutSessions"),
-                    opencode_i18n::plural!("settings.workspaces.deleteWithoutSessions.confirm", n),
+                    openplan_i18n::plural!("settings.workspaces.deleteWithoutSessions.confirm", n),
                     t!("settings.workspaces.deleteWithoutSessions.warning"),
                 ),
                 _ => (
                     t!("settings.workspaces.deleteAll"),
-                    opencode_i18n::plural!("settings.workspaces.deleteAll.confirm", n),
+                    openplan_i18n::plural!("settings.workspaces.deleteAll.confirm", n),
                     t!("settings.workspaces.deleteAll.warning"),
                 ),
             };
@@ -96,13 +96,13 @@ pub fn dialog<H: SettingsHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Vec<El> 
             .build(k)
             .key("worktree-delete-retry")
     });
-    let delete = opencode_ui::widgets::not_allowed(widgets::button(label, ButtonVariant::Danger)
+    let delete = openplan_ui::widgets::not_allowed(widgets::button(label, ButtonVariant::Danger)
         .disabled(!can_delete)
         .on_press(move |s: &mut H, tx: &mut Tx| accept_confirm(s, attempt, tx))
         .build(k)
         .key("worktree-delete-confirm"), !can_delete);
     let delete = if p.dark && p.theme == 0 && can_delete {
-        delete.fill(opencode_ui::palette::flat(Color::WHITE.alpha(0.06), p.layer1))
+        delete.fill(openplan_ui::palette::flat(Color::WHITE.alpha(0.06), p.layer1))
     } else {
         delete
     };

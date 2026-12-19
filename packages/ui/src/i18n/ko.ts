@@ -51,7 +51,7 @@ export const dict = {
 
   "dialog.usageExceeded.freeTier.title": "무료 한도에 도달했습니다",
   "dialog.usageExceeded.freeTier.description":
-    "월 $10로 OpenCode Go를 구독하고 최고의 오픈소스 모델을 안정적으로 사용하세요.",
+    "월 $10로 OpenPlan Go를 구독하고 최고의 오픈소스 모델을 안정적으로 사용하세요.",
   "dialog.usageExceeded.freeTier.actionLabel": "구독",
 
   "ui.sessionTurn.status.delegating": "작업 위임 중",
@@ -288,8 +288,8 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "모델 예산 소진 · 초기화될 때까지 이 모델 일시 중지",
   "ui.sessionTurn.budgetLimit.useFreeModel": "무료 모델 사용",
   "ui.sessionTurn.budgetLimit.switchModel": "모델 전환",
-  "ui.sessionTurn.goLimit.title": "OpenCode Go 사용 한도에 도달했습니다.",
-  "ui.sessionTurn.goLimit.lineReset": "OpenCode Go 사용 한도에 도달했습니다. {{time}}에 초기화됩니다.",
+  "ui.sessionTurn.goLimit.title": "OpenPlan Go 사용 한도에 도달했습니다.",
+  "ui.sessionTurn.goLimit.lineReset": "OpenPlan Go 사용 한도에 도달했습니다. {{time}}에 초기화됩니다.",
   "ui.sessionTurn.goLimit.titleWindow": "{{product}} 사용 한도에 도달했습니다 ({{window}}).",
   "ui.sessionTurn.goLimit.lineWindowReset": "{{product}} 사용 한도에 도달했습니다 ({{window}}). {{time}}에 초기화됩니다.",
   "ui.sessionTurn.goLimit.window.fiveHour": "5시간",
@@ -306,7 +306,7 @@ export const dict = {
   "ui.sessionTurn.goAccess.paused": "{{product}} 요금제가 {{date}}까지 일시 중지되었습니다.",
   "ui.sessionTurn.goAccess.pausedUndated": "{{product}} 요금제가 일시 중지되었습니다.",
   "ui.sessionTurn.goAction.addBalance": "잔액 추가",
-  "ui.sessionTurn.goBalance.goTitle": "OpenCode Go 한도를 모두 사용했습니다.",
+  "ui.sessionTurn.goBalance.goTitle": "OpenPlan Go 한도를 모두 사용했습니다.",
   "ui.sessionTurn.goBalance.empty": "잔액이 모두 소진되었습니다.",
   "ui.sessionTurn.goBalance.title": "잔액이 없습니다.",
   "ui.sessionTurn.goBalance.ownerOrAdmin": "소유자 또는 관리자가 잔액을 추가할 수 있습니다.",

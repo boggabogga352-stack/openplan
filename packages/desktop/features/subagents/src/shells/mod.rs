@@ -21,7 +21,7 @@ pub use wire::{JobListReply, StopTarget, SubagentJob, SubagentReply, SubagentReq
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashSet};
 
-use opencode_kit::model::{Assistant, JobKind, JobTracker, Message, Part, ToolStatus};
+use openplan_kit::model::{Assistant, JobKind, JobTracker, Message, Part, ToolStatus};
 use rune::Tx;
 use serde_json::Value;
 
@@ -193,7 +193,7 @@ pub fn running_for<'a>(host: &'a dyn SubagentsHost, id: &str) -> Vec<&'a Shell> 
         .map(|(call, _, pl)| (call, pl.summary().ran().unwrap_or(0), jobs::script_shell_commands(pl)))
         .collect();
     // A shell whose call ended while it runs has a running job (`background.ts:196-199`,
-    // anomalyco/opencode#66402): the script no longer holds it.
+    // anomalyco/openplan#66402): the script no longer holds it.
     let moved: HashSet<&str> = jobs::running(host)
         .filter(|j| j.session_id == id)
         .filter_map(|j| match &j.kind {
@@ -311,7 +311,7 @@ pub fn event(host: &mut dyn SubagentsHost, ty: &str, data: &Value) -> bool {
             let info = &data["info"];
             let session = info["metadata"]["sessionID"].as_str().unwrap_or("");
             // `event_line()` copies top-level `location` into `data["eventLocation"]`
-            // (`crates/opencode-kit/src/client.rs`); fixtures may provide `data["location"]`.
+            // (`crates/openplan-kit/src/client.rs`); fixtures may provide `data["location"]`.
             let directory = data["eventLocation"]["directory"]
                 .as_str()
                 .filter(|d| !d.is_empty())
@@ -385,7 +385,7 @@ pub fn apply_reply(host: &mut dyn SubagentsHost, reply: SubagentReply) {
                 capsule::stop_settled(host);
             }
             if same_server && !ok {
-                host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), String::new());
+                host.toast_fail(openplan_i18n::t!("common.requestFailed").to_owned(), String::new());
             }
             if matches_stop {
                 dispatch(host, Event::StopSettled { scope, attempt, stopped: ok, now });

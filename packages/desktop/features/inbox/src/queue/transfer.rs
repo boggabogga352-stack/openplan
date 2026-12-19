@@ -5,8 +5,8 @@
 //! paint ownership of the message words directly across via `El::matched` (`pending-words-{session}-{id}`)
 //! while the empty bubble shell collapses and the tray opens around the row.
 
-use opencode_kit::model::Delivery;
-use opencode_ui::palette::Pal;
+use openplan_kit::model::Delivery;
+use openplan_ui::palette::Pal;
 use rune::{El, Transition, Tween, Tx, row};
 use std::rc::Rc;
 use std::time::Duration;
@@ -146,7 +146,7 @@ impl CardFace {
             .live_opacity(&self.out).live_blur(&self.soften).live_scale(&self.shrink);
         let overlay = row().key("file-face").pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
             .center().inert().a11y_hidden().transition(Transition::none()).child(caption);
-        line.child(overlay).matched(self.key.as_str()).matched_crop_centered().matched_motion(opencode_ui::roll::SLIDE)
+        line.child(overlay).matched(self.key.as_str()).matched_crop_centered().matched_motion(openplan_ui::roll::SLIDE)
     }
 }
 
@@ -336,7 +336,7 @@ pub fn flush(host: &mut dyn QueueHost, tx: &mut Tx) -> bool {
         }
         begun = true;
         tx.animated();
-        tx.motion(opencode_ui::roll::SLIDE);
+        tx.motion(openplan_ui::roll::SLIDE);
         tx.follow_edge();
         tx.unclipped_flights();
     }

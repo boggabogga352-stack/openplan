@@ -11,10 +11,10 @@
 //! for Home's rows, so a row waiting on a person shows its unread dot as Desktop's does. The
 //! `permission.*` and `form.*` events keep them current (`session::events`).
 
-use opencode_kit::client::Request;
-use opencode_kit::model::{Pending, SessionInfo};
-pub use opencode_runtime::machines::request_reads::RequestReads;
-use opencode_runtime::machines::request_reads::{
+use openplan_kit::client::Request;
+use openplan_kit::model::{Pending, SessionInfo};
+pub use openplan_runtime::machines::request_reads::RequestReads;
+use openplan_runtime::machines::request_reads::{
     ReadEffect, ReadEvent, ReadKey, StatusPollCache, StatusPollStamp, read_key,
 };
 use rune::Tx;
@@ -39,7 +39,7 @@ pub struct Marks {
 /// and `family_queued`.
 pub(crate) struct MarksSnapshot<'a> {
     app: &'a App,
-    active_server: &'a opencode_kit::servers::ServerKey,
+    active_server: &'a openplan_kit::servers::ServerKey,
     requests_by_root: FxHashMap<&'a str, (Option<&'a str>, Option<&'a str>)>,
     busy_roots: FxHashSet<&'a str>,
     working_jobs: FxHashMap<&'a str, Option<i64>>,
@@ -89,7 +89,7 @@ fn record_start(start: &mut Option<i64>, started: i64) {
 
 /// Index each job once for its own row and its family's root.
 pub(crate) fn working_starts<'a>(
-    jobs: impl Iterator<Item = &'a opencode_kit::model::JobInfo>,
+    jobs: impl Iterator<Item = &'a openplan_kit::model::JobInfo>,
     root_of: impl Fn(&'a str) -> &'a str,
 ) -> FxHashMap<&'a str, Option<i64>> {
     let mut starts = FxHashMap::default();
@@ -194,7 +194,7 @@ impl App {
     }
 
     /// Both live menus and parked tab snapshots use this decision.
-    pub(crate) fn session_unread(&self, server: &opencode_kit::servers::ServerKey, id: &str) -> bool {
+    pub(crate) fn session_unread(&self, server: &openplan_kit::servers::ServerKey, id: &str) -> bool {
         crate::session_menu::unread::manual(self, server, id) || self.session_untracked(id).is_some_and(|info| info.unread())
     }
 
@@ -205,7 +205,7 @@ impl App {
 
     /// `id`'s marks: across its family when `root` is true, or for its own work (and subtree
     /// requests) when `root` is false (`useSessionTabAvatarState`, `sessionStatus`,
-    /// `project-session-row.tsx` `opencode#69978`).
+    /// `project-session-row.tsx` `openplan#69978`).
     pub fn marks_scoped(&self, id: &str, root: bool) -> Marks {
         let (permission, form) = if root { self.family_requests(id) } else { self.subtree_requests(id) };
         let attention = permission.is_some() || form.is_some();
@@ -295,7 +295,7 @@ impl App {
 
     /// Classifies a `(session, id)` entry from `self.requests`: returns `Some(is_form)` when the
     /// request still waits on a person, or `None` when a permission reply is already in flight or
-    /// auto-accept answers it (`project-avatar-state.ts:66`, `opencode#67687`).
+    /// auto-accept answers it (`project-avatar-state.ts:66`, `openplan#67687`).
     fn waiting_request_kind<'a>(
         &'a self,
         session: &str,
@@ -490,7 +490,7 @@ fn active_tab_settled(s: &App, open_id: Option<&str>) -> bool {
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn parked_readiness(
     s: &App,
-    key: &opencode_kit::servers::ServerKey,
+    key: &openplan_kit::servers::ServerKey,
     source: &Source,
     rr: &RequestReads,
     cells: &crate::windows::peer::ParkedVaultCells,
@@ -503,7 +503,7 @@ pub(crate) fn parked_readiness(
     if !matches!(source, Source::Live { requests: Some(_), .. }) {
         return ParkedReadiness::Idle;
     }
-    let settled = crate::reconnect::link_of(s, key.as_str()) == opencode_kit::servers::link::Link::Online && cells.synced;
+    let settled = crate::reconnect::link_of(s, key.as_str()) == openplan_kit::servers::link::Link::Online && cells.synced;
     let (sessions_id, sessions_ver) =
         crate::session_cost::sessions_lineage_version_for(s, cells.sessions.0, cells.sessions.1);
     let flags = u8::from(needs_inbox_requests(s)) | (u8::from(settled) << 1);

@@ -9,7 +9,7 @@
 //! - Rejects cross-site `Sec-Fetch-Site` and any `Origin` != `http://127.0.0.1:<port>` (including
 //!   `Origin: null` from the opaque-origin sandboxed iframe).
 //! - Requires `Sec-Fetch-Site: same-origin` on `/doc`, `/events`, and `/msg`, and requires the
-//!   custom header `X-OpenCode-Mcp-App: 1` on `/doc` and `/msg`.
+//!   custom header `X-OpenPlan-Mcp-App: 1` on `/doc` and `/msg`.
 //! - Serves 100% static trusted HTML on `/host` (zero untrusted interpolation) with
 //!   `Content-Security-Policy: frame-ancestors 'none'` (omitting `default-src` so the parent CSP
 //!   does not override/block the `srcdoc` iframe's own `<meta>` CSP policy).
@@ -56,7 +56,7 @@ html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;overflow:hid
     if (!message || typeof message !== "object") return;
     fetch("./msg", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-OpenCode-Mcp-App": "1" },
+      headers: { "Content-Type": "application/json", "X-OpenPlan-Mcp-App": "1" },
       body: JSON.stringify({ message, timeZone: tz() }),
     }).catch(() => {});
   };
@@ -83,7 +83,7 @@ html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;overflow:hid
       f.contentWindow.postMessage(pkt.data, "*");
     }
   };
-  fetch("./doc", { headers: { "X-OpenCode-Mcp-App": "1" } })
+  fetch("./doc", { headers: { "X-OpenPlan-Mcp-App": "1" } })
     .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
     .then((html) => { f.srcdoc = html; })
     .catch(() => {});
@@ -373,7 +373,7 @@ fn handle_connection(mut stream: TcpStream, shared: &Shared) {
             sec_fetch_site = Some(val);
         } else if key.eq_ignore_ascii_case("origin") {
             origin_forbidden |= !val.eq_ignore_ascii_case(&expected_origin);
-        } else if key.eq_ignore_ascii_case("x-opencode-mcp-app") {
+        } else if key.eq_ignore_ascii_case("x-openplan-mcp-app") {
             has_custom_header |= val == "1";
         } else if key.eq_ignore_ascii_case("content-length") {
             match val.parse::<usize>() {

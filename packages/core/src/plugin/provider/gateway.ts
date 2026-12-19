@@ -1,5 +1,5 @@
-import type { Context } from "@opencode/plugin/effect/plugin"
-import type { ProviderEditor } from "@opencode/plugin/effect/provider"
+import type { Context } from "@openplan/plugin/effect/plugin"
+import type { ProviderEditor } from "@openplan/plugin/effect/provider"
 import { Effect } from "effect"
 import { Identity } from "../../identity.js"
 import { Provider } from "../../provider.js"
@@ -11,7 +11,7 @@ const catalogAliases: Record<string, string> = {
   bedrock: "amazon-bedrock",
   fireworks: "fireworks-ai",
   gemini: "google",
-  "opencode-zen": "opencode",
+  "openplan-zen": "openplan",
   vertex: "google-vertex",
 }
 // When the catalog a model ID names doesn't know it, its maker's entry has the limits and capabilities.

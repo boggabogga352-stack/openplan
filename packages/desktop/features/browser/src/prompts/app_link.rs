@@ -11,14 +11,14 @@
 //!   stationary in the focused window (and restarts if `fits()` transitions).
 
 use browser_policy::{AppSchemeAction, AppSchemeSource};
-use opencode_i18n::t;
+use openplan_i18n::t;
 use rune::time::Instant;
 use rune::{Direction, El, Family, TextStyle, Tx, col, icon, row, text};
 use rune_kit::{ButtonVariant, ControlSize};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::UI_SMALL;
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::style::UI_SMALL;
 
 use super::super::host::BrowserSurfaceHost;
 use super::super::links::{
@@ -55,7 +55,7 @@ pub fn app_link_review_bar<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_
     let win_rect = rune::memo::layout_with("zoom", |r| r);
     let confirm_token = review.token.clone();
     let confirm_down_token = review.token.clone();
-    let action_btn = opencode_ui::widgets::button(action_label, ButtonVariant::Neutral)
+    let action_btn = openplan_ui::widgets::button(action_label, ButtonVariant::Neutral)
         .control_size(ControlSize::Regular)
         .on_press(move |app: &mut H, tx: &mut Tx| {
             confirm_app_link_review(app, &confirm_token, tx);
@@ -122,7 +122,7 @@ pub fn app_link_review_bar<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_
         .on_drawn_layout_tx(move |app: &mut H, rect, tx| {
             observe_app_link_target_box(app, &box_token, rect, win_rect, tx);
         })
-        .child(opencode_ui::scroller::scroller("browser-refusal-target-scroll").build::<H>(
+        .child(openplan_ui::scroller::scroller("browser-refusal-target-scroll").build::<H>(
             p,
             col().w_full().max_h(TARGET_MAX_H),
             target_text,

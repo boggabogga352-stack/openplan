@@ -5,7 +5,7 @@ description: "xAI、OpenRouter、Google のモデルを使い、Console の推�
 
 動画生成はジョブです。作成リクエストはジョブ ID をすぐに返し、動画はプロバイダーが処理を終えた後のポーリングで取得します。作成リクエストが動画のバイトを返すことはありません。[画像 API](/console/api/images) は代わりに 1 回のリクエストで応答します。
 
-例では OpenCode Models の有料モデルを使用します。動画ジョブはワークスペースの残高に請求されます。例に示すモデル JSON の値は例示です。[モデルカタログ](/console/models#video-models)には xAI の動画モデルと料金が一覧されています。[最新のモデル一覧](/console/api/models#inference-model-lists)は、すべての動画モデルとその `api` エントリを返します。
+例では OpenPlan Models の有料モデルを使用します。動画ジョブはワークスペースの残高に請求されます。例に示すモデル JSON の値は例示です。[モデルカタログ](/console/models#video-models)には xAI の動画モデルと料金が一覧されています。[最新のモデル一覧](/console/api/models#inference-model-lists)は、すべての動画モデルとその `api` エントリを返します。
 
 ## 認証
 
@@ -19,7 +19,7 @@ Google は `x-goog-api-key` も受け付けます。例では、すべてのプ�
 
 ## エンドポイント
 
-すべてのパスは `https://opencode.ai/inference` で始まります。以下のプロバイダーのセクションでは、モデルと各リクエストを示します。
+すべてのパスは `https://openplan.ai/inference` で始まります。以下のプロバイダーのセクションでは、モデルと各リクエストを示します。
 
 | ファミリー | 作成                               | ポーリング                             |
 | ---------- | ---------------------------------- | -------------------------------------- |
@@ -56,8 +56,8 @@ xAI の Grok Imagine API はジョブを実行し、ジョブが `done` に達�
 ### xAI ジョブの作成
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/videos/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/videos/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-video-1.5",
@@ -103,8 +103,8 @@ Grok Imagine Video 1.5 のドキュメントには reference-to-video と音声�
 ### xAI ジョブのポーリング
 
 ```bash
-curl "https://opencode.ai/inference/xai/v1/videos/req-9f2c1a8b" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/xai/v1/videos/req-9f2c1a8b" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 ポーリングのレスポンスは、エンベロープのないフラットなジョブそのものです。ジョブの実行中はステータスと進捗を報告します。
@@ -127,7 +127,7 @@ curl "https://opencode.ai/inference/xai/v1/videos/req-9f2c1a8b" \
   },
   "usage": {
     "cost": 0.84,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.84,
       "tokens": {
@@ -170,8 +170,8 @@ OpenRouter は Seedance と Veo のジョブを実行します。作成は ID �
 ### OpenRouter ジョブの作成
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/videos" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/videos" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "veo-3.1",
@@ -228,8 +228,8 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/videos" \
 ### OpenRouter ジョブのポーリング
 
 ```bash
-curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 実行中のジョブはステータスを報告し、進捗とステータスの詳細を報告する場合もあります。
@@ -250,11 +250,11 @@ curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7"
   "id": "gen-vid-01HZX9Q2R7",
   "status": "completed",
   "generation_id": "gen-1787000000-abc",
-  "unsigned_urls": ["https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
+  "unsigned_urls": ["https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
   "expires_at": 1787086400,
   "usage": {
     "cost": 3.2,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 3.2,
       "tokens": {
@@ -271,11 +271,11 @@ curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7"
 }
 ```
 
-`usage` は請求されたコストと、xAI の例と同じ `opencode` ブロックを報告します。同じキーで出力をダウンロードします。コンテンツパスはジョブの課金が確定するまで `404` を返すため、ポーリングが `usage` を報告してから再試行してください。
+`usage` は請求されたコストと、xAI の例と同じ `openplan` ブロックを報告します。同じキーで出力をダウンロードします。コンテンツパスはジョブの課金が確定するまで `404` を返すため、ポーリングが `usage` を報告してから再試行してください。
 
 ```bash
 curl -L "$CONTENT_URL" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -o clip.mp4
 ```
 
@@ -300,8 +300,8 @@ Gemini Omni は Interactions task API を使用します。作成はバックグ
 ### Google インタラクションの作成
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemini-omni-1.2-flash",
@@ -349,8 +349,8 @@ base64 文字列を画像データに置き換えます。task の値は `text_t
 ### Google インタラクションのポーリング
 
 ```bash
-curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 ポーリングはネイティブのインタラクションを返します。完了したインタラクションは `model_output` ステップに動画を含みます。
@@ -381,7 +381,7 @@ curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWk
     "total_thought_tokens": 1223,
     "output_tokens_by_modality": [{ "modality": "video", "tokens": 23168 }],
     "cost": 0.29,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.29,
       "tokens": {
@@ -397,7 +397,7 @@ curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWk
 }
 ```
 
-課金が確定したポーリングでは、`usage` に `cost` と `opencode` が追加されます。動画ジョブでは `opencode.tokens` は 0 で、モデル自身のトークン数は上に示したとおりです。`steps[].content[].data` を base64 からデコードし、`mime_type` を保持します。
+課金が確定したポーリングでは、`usage` に `cost` と `openplan` が追加されます。動画ジョブでは `openplan.tokens` は 0 で、モデル自身のトークン数は上に示したとおりです。`steps[].content[].data` を base64 からデコードし、`mime_type` を保持します。
 
 ```ts
 import { writeFile } from "node:fs/promises"
@@ -430,8 +430,8 @@ await writeFile(`clip.${extension}`, bytes)
 実行中のインタラクションは POST でキャンセルします。応答は空のオブジェクトです。インタラクションが先に完了していない限り、後のポーリングは `cancelled` を報告します。キャンセルと競合した完了が優先され、課金されます。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 ```json
@@ -483,5 +483,5 @@ API のメッセージ本文では `task` を使用します。
 
 - [モデルカタログ](/console/models#video-models)には xAI の動画モデルと料金が一覧されています。
 - [最新のモデル一覧](/console/api/models#inference-model-lists)は、すべての動画モデルとその `api` エントリを返します。
-- [推論 API](/console/api/inference)では、認証と共通の `cost`、`opencode` フィールドについて説明しています。
+- [推論 API](/console/api/inference)では、認証と共通の `cost`、`openplan` フィールドについて説明しています。
 - [画像 API](/console/api/images)では、同期的な画像リクエストについて説明しています。

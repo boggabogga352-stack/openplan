@@ -1,13 +1,13 @@
 ---
 title: "TUI 플러그인 만들기"
-description: "@opencode/plugin/tui로 터미널 UI용 OpenCode 플러그인의 TUI 파트를 만드세요."
+description: "@openplan/plugin/tui로 터미널 UI용 OpenPlan 플러그인의 TUI 파트를 만드세요."
 ---
 
 TUI 플러그인은 명령어, 라우트, 슬롯, Markdown 렌더러, 알림, 로컬 상태로 터미널 UI를 확장합니다. TUI 플러그인은
 [플러그인 패키지](/build/plugins)의 `./tui` 파트이며, 보통 [서버 파트](/build/plugins/server) 옆에 있습니다.
 
 ```ts title="src/tui.tsx"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@openplan/plugin/tui"
 
 export default Plugin.define({
   id: "acme.cli",
@@ -17,12 +17,12 @@ export default Plugin.define({
 })
 ```
 
-`@opencode/plugin/tui`를 직접 가져오세요. OpenCode가 런타임에 이 import를 해석하므로 로컬 TUI 플러그인은 OpenCode
+`@openplan/plugin/tui`를 직접 가져오세요. OpenPlan가 런타임에 이 import를 해석하므로 로컬 TUI 플러그인은 OpenPlan
 체크아웃의 절대 경로가 필요하지 않습니다.
 
 ## 컨텍스트
 
-`setup`은 구성, 앱 메타데이터, 현재 위치, OpenCode 클라이언트, 캐시된 데이터, 테마 토큰, OpenTUI 렌더러, 아래에
+`setup`은 구성, 앱 메타데이터, 현재 위치, OpenPlan 클라이언트, 캐시된 데이터, 테마 토큰, OpenTUI 렌더러, 아래에
 설명한 UI API를 받습니다.
 
 ```ts
@@ -48,7 +48,7 @@ setup(context) {
 
 ## 클라이언트
 
-`context.client`는 생성된 OpenCode 클라이언트이며 원격 서버를 포함해 연결된 서버를 호출할 수 있습니다.
+`context.client`는 생성된 OpenPlan 클라이언트이며 원격 서버를 포함해 연결된 서버를 호출할 수 있습니다.
 
 ```ts
 const response = await context.client.plugin.list({
@@ -112,7 +112,7 @@ context.data.session.permission.invalidate(sessionID)
 양식은 위치에서 나열, 새로 고침, 응답, 취소할 수 있습니다.
 
 ```ts
-import type { SessionFormCancelInput, SessionFormReplyInput } from "@opencode/client"
+import type { SessionFormCancelInput, SessionFormReplyInput } from "@openplan/client"
 
 async function handleForm(reply: SessionFormReplyInput, cancel: SessionFormCancelInput) {
   const location = context.location
@@ -203,7 +203,7 @@ context.data.location.model.invalidate(location)
 
 ```ts
 const result = await context.attention.notify({
-  title: "OpenCode",
+  title: "OpenPlan",
   message: "Session done",
   notification: { when: "blurred" },
   sound: { name: "done", volume: 0.5, when: "always" },
@@ -234,14 +234,14 @@ return () => context.renderer.idle().then(() => style.destroy())
 
 ### OpenTUI 0.5용으로 만든 플러그인
 
-OpenCode는 자체 OpenTUI로 플러그인을 실행합니다. OpenTUI 0.6부터 달라진 점은 다음과 같습니다.
+OpenPlan는 자체 OpenTUI로 플러그인을 실행합니다. OpenTUI 0.6부터 달라진 점은 다음과 같습니다.
 
 - `SyntaxStyle.create()`, `SyntaxStyle.fromStyles()`, `SyntaxStyle.fromTheme()`, `TextBuffer.create()`,
   `EditBuffer.create()`는 마지막 인수로 소유자를 받습니다. `OptimizedBuffer.create()`는 `owner` 옵션으로
   받습니다. `context.renderer.nativeScene`을 전달하세요. OpenTUI 0.5는 추가 인수를 무시하므로 플러그인은 이전
-  OpenCode 릴리스에서도 계속 실행됩니다.
-- `generateSyntax()`는 `@opencode/theme/tui`에서 두 번째 인수로 소유자를 받습니다.
-  `generateSyntax(context.theme, context.renderer.nativeScene)`입니다. 이전 `@opencode/theme` 버전은 소유자 없이
+  OpenPlan 릴리스에서도 계속 실행됩니다.
+- `generateSyntax()`는 `@openplan/theme/tui`에서 두 번째 인수로 소유자를 받습니다.
+  `generateSyntax(context.theme, context.renderer.nativeScene)`입니다. 이전 `@openplan/theme` 버전은 소유자 없이
   스타일을 만들므로 패키지도 업데이트하세요.
 - `getLayoutNode()`는 제거되었습니다. `getLayoutNode().getMaxWidth()`와 다른 스타일 getter는 OpenTUI 0.6.5
   이상에서 렌더링 가능 객체의 같은 이름을 가진 메서드로 바꾸세요. `getComputedLayout()`과 다른 계산된 위치 및 크기 getter는
@@ -256,7 +256,7 @@ OpenCode는 자체 OpenTUI로 플러그인을 실행합니다. OpenTUI 0.6부터
 라우트, 대화 상자, 슬롯이 렌더링하는 JSX 안에서 현재 컨텍스트에 접근하려면 `usePlugin`을 사용하세요.
 
 ```tsx
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -303,7 +303,7 @@ context.keymap.layer(() => ({
 - 플러그인을 비활성화하거나 다시 로드했거나, 초기화에 실패한 경우
 - 레이어를 만든 컴포넌트나 반응형 계산(슬롯, 라우트, 대화 상자 등)이 해제된 경우
 
-레이어 팩터리는 순수 함수여야 합니다. OpenCode는 명령어의 초기 형식을 검증할 때 의존성을 추적하지 않고 한 번 평가한 뒤, 이후에는 반응형으로 평가합니다. 명령어 팔레트에 등록할 명령어에 ID가 없는 등 초기 형식에 문제가 있으면 `layer()`에서 오류를 던집니다. 바인딩 파싱 오류는 OpenTUI가 처리합니다. 이후 반응형 업데이트에서 발생한 오류는 Solid의 오류 처리를 따릅니다.
+레이어 팩터리는 순수 함수여야 합니다. OpenPlan는 명령어의 초기 형식을 검증할 때 의존성을 추적하지 않고 한 번 평가한 뒤, 이후에는 반응형으로 평가합니다. 명령어 팔레트에 등록할 명령어에 ID가 없는 등 초기 형식에 문제가 있으면 `layer()`에서 오류를 던집니다. 바인딩 파싱 오류는 OpenTUI가 처리합니다. 이후 반응형 업데이트에서 발생한 오류는 Solid의 오류 처리를 따릅니다.
 
 ```ts
 async setup(context) {
@@ -530,7 +530,7 @@ context.ui.slot({ after: "home.footer", render: () => <text>After footer slot</t
 context.ui.slot({ replace: "home.footer", render: () => <text>New footer</text> })
 ```
 
-`home.footer.status`를 사용하면 기본 하단 행을 대체하지 않고 내용을 추가할 수 있습니다. 추가한 항목은 OpenCode의 상태 표시와 버전 사이에 나타납니다.
+`home.footer.status`를 사용하면 기본 하단 행을 대체하지 않고 내용을 추가할 수 있습니다. 추가한 항목은 OpenPlan의 상태 표시와 버전 사이에 나타납니다.
 
 ```tsx
 context.ui.slot({ append: "home.footer.status", render: () => <text>SYNCED</text> })
@@ -583,8 +583,8 @@ context.ui.slot({
 슬롯은 반응형 `name`, `sessionID`, `width`, `presentation`, `focused` 속성과 `focus`, `close`, `toggleFullscreen` 액션을 받습니다. 호스트는 좁은 터미널을 전체 화면으로 유지하며, 사이드 패널을 놓을 공간이 생기기 전까지 `toggleFullscreen`은 효과가 없습니다.
 
 ```tsx
-import type { PanelInput } from "@opencode/plugin/tui/context"
-import { usePlugin } from "@opencode/plugin/tui"
+import type { PanelInput } from "@openplan/plugin/tui/context"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function ReviewPanel(props: { panel: PanelInput }) {
   const context = usePlugin()
@@ -623,7 +623,7 @@ const displayPath = context.ui.format.path(context.location?.directory ?? "/home
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-plugin",
+  "name": "openplan-acme-plugin",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -643,7 +643,7 @@ const displayPath = context.ui.format.path(context.location?.directory ?? "/home
 자동 로드를 위해 `./tui`를 [서버 파트](/build/plugins/server)나 [GUI 파트](/build/plugins/gui) 옆에 export하세요.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "acme.server",
@@ -656,6 +656,6 @@ export default Plugin.define({
 
 ```json title="cli.json"
 {
-  "plugins": ["opencode-acme-plugin"]
+  "plugins": ["openplan-acme-plugin"]
 }
 ```

@@ -1,13 +1,13 @@
-//! Shared composer suggestion popover chrome built over `opencode_ui::popover` for the `/`
+//! Shared composer suggestion popover chrome built over `openplan_ui::popover` for the `/`
 //! commands list and Shift+↑ history list.
 
-use opencode_ui::popover::{composer_search_row, composer_search_shell};
+use openplan_ui::popover::{composer_search_row, composer_search_shell};
 use rune::{El, TextEdit, Tx};
 use session_view::palette::Pal;
 
 use super::SuggestionsHost;
 
-pub use opencode_ui::popover::{
+pub use openplan_ui::popover::{
     composer_boundary as boundary, composer_data_list as data_list, composer_max_height as max_height,
 };
 

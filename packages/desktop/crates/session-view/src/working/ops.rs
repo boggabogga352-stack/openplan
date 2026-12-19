@@ -1,6 +1,6 @@
 //! Non-generic state, timer, and handoff transitions outlined from [`super`].
 
-use opencode_kit::model::Transcript;
+use openplan_kit::model::Transcript;
 use rune::Tx;
 use rune_knobs::Knobs;
 
@@ -178,7 +178,7 @@ pub(super) fn status(s: &dyn WorkingOps, run: SessionRunState) -> &'static str {
         Some(LiveActivity::Preparing(words)) => words,
         activity => s.working_state().label.unwrap_or_else(|| {
             activity.map_or(
-                opencode_i18n::t!("session.timeline.status.working"),
+                openplan_i18n::t!("session.timeline.status.working"),
                 LiveActivity::words,
             )
         }),

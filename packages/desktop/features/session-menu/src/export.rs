@@ -3,8 +3,8 @@
 
 use std::collections::HashMap;
 
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
+use openplan_i18n::t;
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::host::{SessionMenuHost, on_server};
@@ -88,7 +88,7 @@ pub fn export_session_on(host: &mut dyn SessionMenuHost, server: &ServerKey, id:
         return failed(host, &target, t!("toast.session.export.failed.description").to_owned());
     };
     let job = target.clone();
-    if let Err(e) = opencode_kit::async_task::spawn_async("session-export", async move {
+    if let Err(e) = openplan_kit::async_task::spawn_async("session-export", async move {
         let result = client.export_session(&job.1).await;
         deliver(Box::new(move |h, tx| match result {
             Ok((name, json)) if h.menus_mut().exports.step(&job, Event::Fetched) => save(h, tx, job, name, json),
@@ -151,7 +151,7 @@ fn save(host: &mut dyn SessionMenuHost, tx: &mut Tx, target: ExportTarget, name:
 
 #[cfg(target_arch = "wasm32")]
 fn save(host: &mut dyn SessionMenuHost, _: &mut Tx, target: ExportTarget, name: String, json: String) {
-    match opencode_kit::client::save_download(&name, &json) {
+    match openplan_kit::client::save_download(&name, &json) {
         Ok(_) => saved(host, &target, &name),
         Err(e) => failed(host, &target, e),
     }

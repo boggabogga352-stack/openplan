@@ -6,7 +6,7 @@
 
 - `src/i18n/tr.ts` ve V1 Türkçe dokümanlarla uyumlu: siz hitabı, sade ve doğrudan anlatım, emir kipi ("Dosyayı açın", "Komutu çalıştırın").
 - "lütfen", "yapmanız gerekmektedir", "-mektedir" gibi ağır kalıplar yok; kısa cümleler.
-- İngilizce terimden sonra Türkçe eki sözcüğün okunuşuna göre getirin ve düz kesme işareti kullanın: OpenCode'u, Console'a, Go'ya, API'yi, MCP'yi, TUI'da. Sözlüğe yerleşik yazımları koruyun: promptu, promptlar.
+- İngilizce terimden sonra Türkçe eki sözcüğün okunuşuna göre getirin ve düz kesme işareti kullanın: OpenPlan'u, Console'a, Go'ya, API'yi, MCP'yi, TUI'da. Sözlüğe yerleşik yazımları koruyun: promptu, promptlar.
 - Tırnak içinde arayüz etiketi verilirken İngilizce etiket korunur: **Settings › Billing**.
 - Tire yerine Türkçe noktalama; iki nokta üst üste yalnızca liste veya tanım başlatırken.
 
@@ -17,8 +17,8 @@
 | agent, subagent | agent, subagent | İngilizce kalır; "alt agent" değil. `mode: subagent` ve agent adları değişmez. |
 | primary agent | birincil agent | |
 | parent / child session | üst / alt oturum | |
-| coding agent | kodlama agent'ı | `agent` birleşik kullanımlarda da İngilizce kalır. OpenCode için “açık kaynaklı kodlama agent'ı” kullanın; bu ifadeye `AI` eklemeyin. |
-| Console (ürün) | Console | "OpenCode Console"; URL, yol ve kodda İngilizce |
+| coding agent | kodlama agent'ı | `agent` birleşik kullanımlarda da İngilizce kalır. OpenPlan için “açık kaynaklı kodlama agent'ı” kullanın; bu ifadeye `AI` eklemeyin. |
+| Console (ürün) | Console | "OpenPlan Console"; URL, yol ve kodda İngilizce |
 | workspace | çalışma alanı | |
 | team | ekip | Go Teams İngilizce kalır |
 | member | üye | |

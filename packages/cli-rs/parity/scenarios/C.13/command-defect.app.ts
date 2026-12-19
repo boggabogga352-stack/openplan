@@ -3,7 +3,7 @@
 import { defineApp, session, user } from "../../lib/app"
 import { catalog } from "./catalog"
 
-const location = { directory: "/tmp/opencode/packages/tui" }
+const location = { directory: "/tmp/openplan/packages/tui" }
 
 export default defineApp({
   args: { sessionID: "ses_d" },

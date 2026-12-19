@@ -4,14 +4,14 @@ use std::collections::HashSet;
 use std::sync::LazyLock;
 
 use indexmap::IndexMap;
-use opencode_api::generated::SessionInfoOutcome;
+use openplan_api::generated::SessionInfoOutcome;
 use opentui::native::{ProgramKind, ProgramState, ProgramStatus};
 use regex::Regex;
 
 use crate::prelude::*;
 use crate::tabs::Attention;
 
-const APP: &str = "opencode";
+const APP: &str = "openplan";
 const ROOT: &str = "";
 
 #[derive(Clone, Debug, PartialEq)]
@@ -228,7 +228,7 @@ fn record_id(id: &str) -> String {
     if valid {
         return id.to_owned();
     }
-    format!("ses_{}", &opencode_util::hash::sha256_hex(id.as_bytes())[..16])
+    format!("ses_{}", &openplan_util::hash::sha256_hex(id.as_bytes())[..16])
 }
 
 /// `clip`: records reject control characters and oversized fields, so the text becomes one line within `bytes`,

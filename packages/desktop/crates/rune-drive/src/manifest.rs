@@ -1,4 +1,4 @@
-//! The drive manifest `OPENCODE_DRIVE` names: `$DRIVE_REGISTRY_DIR/<name>.json`.
+//! The drive manifest `OPENPLAN_DRIVE` names: `$DRIVE_REGISTRY_DIR/<name>.json`.
 
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -30,9 +30,9 @@ pub struct Recording {
 }
 
 impl Manifest {
-    /// The manifest `OPENCODE_DRIVE` names, or `None` when it is unset or empty.
+    /// The manifest `OPENPLAN_DRIVE` names, or `None` when it is unset or empty.
     pub fn from_env() -> Option<Result<Manifest, String>> {
-        let name = std::env::var_os("OPENCODE_DRIVE").and_then(|name| name.into_string().ok()).filter(|name| !name.is_empty())?;
+        let name = std::env::var_os("OPENPLAN_DRIVE").and_then(|name| name.into_string().ok()).filter(|name| !name.is_empty())?;
         Some(resolve(&name))
     }
 }
@@ -42,13 +42,13 @@ fn resolve(name: &str) -> Result<Manifest, String> {
         && name.len() <= 64
         && name.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'));
     if !valid {
-        return Err(format!("Invalid Drive configuration: OPENCODE_DRIVE: expected a valid Drive instance name, got {name:?}"));
+        return Err(format!("Invalid Drive configuration: OPENPLAN_DRIVE: expected a valid Drive instance name, got {name:?}"));
     }
     let set = |key: &str| std::env::var_os(key).filter(|value| !value.is_empty()).map(PathBuf::from);
     let directory = set("DRIVE_REGISTRY_DIR").unwrap_or_else(|| {
         set("XDG_STATE_HOME")
             .unwrap_or_else(|| PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(".local").join("state"))
-            .join("opencode-drive")
+            .join("openplan-drive")
             .join("instances")
     });
     let file = directory.join(format!("{name}.json"));

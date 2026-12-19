@@ -1,5 +1,5 @@
-//! Desktop `Secrets` service adapter over `opencode_plugin_runtime::secrets`
-//! (OS-backed per-plugin keyring, strictly namespaced to `opencode.plugin.<id>/<key>`,
+//! Desktop `Secrets` service adapter over `openplan_plugin_runtime::secrets`
+//! (OS-backed per-plugin keyring, strictly namespaced to `openplan.plugin.<id>/<key>`,
 //! fail-closed; isolated in-memory store in headless runs).
 //! Runs persistent OS keyring calls on a dedicated short-lived thread so a locked macOS/Linux
 //! keychain prompt never stalls the shared 4-thread `plugin_host::tasks` worker pool.
@@ -8,8 +8,8 @@
 
 use std::rc::Rc;
 
-use opencode_plugin_runtime::bindings::{EncodeData, TypedCompleter, services::secrets as binding};
-use opencode_plugin_runtime::secrets::{self, SecretValue};
+use openplan_plugin_runtime::bindings::{EncodeData, TypedCompleter, services::secrets as binding};
+use openplan_plugin_runtime::secrets::{self, SecretValue};
 
 use super::{HostCtx, JsResult, Val, spec_half};
 use crate::plugin_host::vm::Vmx;

@@ -1,30 +1,30 @@
 ---
 title: "API Overview"
-description: "Authenticate with the OpenCode Console API using personal API keys or service account keys, and scope what each key can do."
+description: "Authenticate with the OpenPlan Console API using personal API keys or service account keys, and scope what each key can do."
 ---
 
 The Console API lets your scripts and integrations call models, export usage, and manage workspace members, tags,
 roles, and invitations. Every request authenticates with an API key.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/inference/v1/models" \
+curl --fail-with-body "https://openplan.ai/inference/v1/models" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
 | API                                                     | Endpoints                                                                                                                      |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [Models](/console/api/models)                           | `https://opencode.ai/console/api/v1/models`                                                                                    |
-| [Inference](/console/api/inference)                     | `https://opencode.ai/inference/...`                                                                                            |
-| [Responses WebSocket](/console/api/responses-websocket) | OpenCode Models `wss://opencode.ai/inference/openai/v1/responses`<br />Go `wss://opencode.ai/inference/go/openai/v1/responses` |
+| [Models](/console/api/models)                           | `https://openplan.ai/console/api/v1/models`                                                                                    |
+| [Inference](/console/api/inference)                     | `https://openplan.ai/inference/...`                                                                                            |
+| [Responses WebSocket](/console/api/responses-websocket) | OpenPlan Models `wss://openplan.ai/inference/openai/v1/responses`<br />Go `wss://openplan.ai/inference/go/openai/v1/responses` |
 | [Images](/console/api/images)                           | Provider-specific native APIs                                                                                                  |
 | [Videos](/console/api/videos)                           | Provider-specific native APIs                                                                                                  |
-| [Batches](/console/api/batches)                         | `https://opencode.ai/inference/v1/batches`                                                                                     |
-| [AI SDK](/console/api/ai-sdk)                           | `@opencode/ai-sdk-provider`                                                                                                    |
-| [Providers](/console/api/providers)                     | `https://opencode.ai/inference/custom/...`                                                                                     |
-| [Web search](/console/websearch#http-api)               | `https://opencode.ai/console/api/websearch`                                                                                    |
-| [Usage export](/console/api/usage-export)               | `https://opencode.ai/console/api/v2/usage/export`                                                                              |
-| [Budget policies](/console/api/budget-policies)         | `https://opencode.ai/console/api/v2/budget-policies`                                                                           |
-| [Management](/console/api/management)                   | `https://opencode.ai/console/api/v2/...`                                                                                       |
+| [Batches](/console/api/batches)                         | `https://openplan.ai/inference/v1/batches`                                                                                     |
+| [AI SDK](/console/api/ai-sdk)                           | `@openplan/ai-sdk-provider`                                                                                                    |
+| [Providers](/console/api/providers)                     | `https://openplan.ai/inference/custom/...`                                                                                     |
+| [Web search](/console/websearch#http-api)               | `https://openplan.ai/console/api/websearch`                                                                                    |
+| [Usage export](/console/api/usage-export)               | `https://openplan.ai/console/api/v2/usage/export`                                                                              |
+| [Budget policies](/console/api/budget-policies)         | `https://openplan.ai/console/api/v2/budget-policies`                                                                           |
+| [Management](/console/api/management)                   | `https://openplan.ai/console/api/v2/...`                                                                                       |
 
 ## Discovery
 
@@ -32,9 +32,9 @@ Three public URLs describe the API, and none needs a key:
 
 | URL                                               | What it returns                                                                                                           |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `https://opencode.ai/console/api/v2`              | A JSON index of every endpoint a key can reach, with its `access` and `conditional_access`, and the deployment's `links`. |
-| `https://opencode.ai/console/api/v2/llms.txt`     | The agent reference in Markdown, also served at `https://opencode.ai/console/llms.txt`.                                   |
-| `https://opencode.ai/console/api/v2/openapi.json` | The OpenAPI 3.1 document.                                                                                                 |
+| `https://openplan.ai/console/api/v2`              | A JSON index of every endpoint a key can reach, with its `access` and `conditional_access`, and the deployment's `links`. |
+| `https://openplan.ai/console/api/v2/llms.txt`     | The agent reference in Markdown, also served at `https://openplan.ai/console/llms.txt`.                                   |
+| `https://openplan.ai/console/api/v2/openapi.json` | The OpenAPI 3.1 document.                                                                                                 |
 
 The index and the OpenAPI document name what a key must hold for each operation, as `access` in the index and
 `x-required-access` in the document. A scope an operation needs only in some requests carries `conditional_access` in
@@ -71,7 +71,7 @@ Authorization: Bearer oc_sk_...
 
 A personal key acts as you. Your role, [budgets](/console/budgets#member-budgets), and model rules apply to it.
 
-1. Select your workspace in the [Console](https://opencode.ai/console) and choose **API keys** from the account menu.
+1. Select your workspace in the [Console](https://openplan.ai/console) and choose **API keys** from the account menu.
    Owners and admins can also open **API › API keys** in the sidebar.
 2. Click **Create API key** and enter a name. If you see **For**, leave **Me** selected.
 3. Click **Change** to adjust the expiration or permissions if needed.

@@ -9,12 +9,12 @@ Messages 的模型，控制台會轉譯請求。
 
 <Callout>
   [控制台 CLI](/console/harnesses#console-cli) 可用一個指令設定 Claude Code，包括工作區的
-  原則、MCP 伺服器、技能與指示。請執行 `npx @opencode/console setup claude-code`。下列步驟為手動
+  原則、MCP 伺服器、技能與指示。請執行 `npx @openplan/console setup claude-code`。下列步驟為手動
   設定。
 </Callout>
 
 ```bash
-export ANTHROPIC_BASE_URL="https://opencode.ai/inference/anthropic"
+export ANTHROPIC_BASE_URL="https://openplan.ai/inference/anthropic"
 export ANTHROPIC_AUTH_TOKEN="oc_sk_..."
 claude --model claude-sonnet-5-5
 ```
@@ -29,7 +29,7 @@ claude --model claude-sonnet-5-5
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
@@ -53,7 +53,7 @@ Claude Code 會在基礎 URL 後附加 `/v1/messages`，因此請勿包含該路
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/go/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/go/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "minimax-m3",
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-5-5"
@@ -75,7 +75,7 @@ claude --model gpt-6.1-sol
 為你所有的專案新增[控制台 MCP](/console/harnesses#console-mcp) 伺服器。
 
 ```bash
-claude mcp add --transport http --scope user opencode-console https://opencode.ai/console/mcp
+claude mcp add --transport http --scope user openplan-console https://openplan.ai/console/mcp
 ```
 
-在 Claude Code 中執行 `/mcp`、選取 `opencode-console`，並從瀏覽器登入。
+在 Claude Code 中執行 `/mcp`、選取 `openplan-console`，並從瀏覽器登入。

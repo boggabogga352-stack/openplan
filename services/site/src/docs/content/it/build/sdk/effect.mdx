@@ -1,13 +1,13 @@
 ---
 title: "SDK Effect"
-description: "Ospita OpenCode in un programma Effect con @opencode/sdk/effect, l'SDK integrato nativo per Effect."
+description: "Ospita OpenPlan in un programma Effect con @openplan/sdk/effect, l'SDK integrato nativo per Effect."
 ---
 
-`@opencode/sdk/effect` è l'SDK integrato nativo per Effect. Le operazioni restituiscono Effect e Stream tipizzati.
+`@openplan/sdk/effect` è l'SDK integrato nativo per Effect. Le operazioni restituiscono Effect e Stream tipizzati.
 Quando chiudi lo Scope a cui appartiene l'host, si liberano il router, i servizi Location, i fiber e le registrazioni dei plugin.
 
 ```sh
-bun add @opencode/sdk effect@4.0.1
+bun add @openplan/sdk effect@4.0.1
 ```
 
 ## Creare un host
@@ -15,16 +15,16 @@ bun add @opencode/sdk effect@4.0.1
 Crea l'host dentro `Effect.scoped`, poi usa i gruppi API generati o l'alias `sessions`.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/sdk/effect"
+import { AbsolutePath, Location, OpenPlan } from "@openplan/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.scoped(
   Effect.gen(function* () {
-    const opencode = yield* OpenCode.create()
-    const session = yield* opencode.sessions.create({
+    const openplan = yield* OpenPlan.create()
+    const session = yield* openplan.sessions.create({
       location: Location.Ref.make({ directory: AbsolutePath.make("/workspace") }),
     })
-    yield* opencode.sessions.prompt({
+    yield* openplan.sessions.prompt({
       sessionID: session.id,
       text: "Review the current changes",
     })
@@ -36,11 +36,11 @@ const session = await Effect.runPromise(program)
 ```
 
 L'host integrato usa gli stessi valori schema, errori dichiarati, opzioni di richiesta e Stream di
-`@opencode/client/effect`.
+`@openplan/client/effect`.
 
 ```ts
-const info = yield* opencode.server.info()
-const sessions = yield* opencode.sessions.list()
+const info = yield* openplan.server.info()
+const sessions = yield* openplan.sessions.list()
 ```
 
 ## Eventi in streaming
@@ -51,19 +51,19 @@ in fiber separati nello Scope dell'host.
 ```ts
 import { Effect, Stream } from "effect"
 
-yield* opencode.events.subscribe().pipe(
-  Stream.runForEach((event) => Effect.logInfo("OpenCode event", { type: event.type })),
+yield* openplan.events.subscribe().pipe(
+  Stream.runForEach((event) => Effect.logInfo("OpenPlan event", { type: event.type })),
   Effect.forkScoped,
 )
 ```
 
 ## Personalizzare
 
-Personalizza la tua istanza di OpenCode registrando plugin Effect. Usa l'host integrato
+Personalizza la tua istanza di OpenPlan registrando plugin Effect. Usa l'host integrato
 per personalizzare agenti, modelli, strumenti e altri comportamenti:
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 const plugin = Plugin.define({
@@ -79,7 +79,7 @@ const plugin = Plugin.define({
     }),
 })
 
-yield* opencode.plugin(plugin)
+yield* openplan.plugin(plugin)
 ```
 
 Vedi la [documentazione completa sui plugin Effect](/build/plugins/effect) per
@@ -87,16 +87,16 @@ hook, trasformazioni, strumenti e il contesto completo dei plugin.
 
 ## Layer
 
-Usa `OpenCode.layer()` quando l'host integrato deve essere un servizio dell'applicazione.
+Usa `OpenPlan.layer()` quando l'host integrato deve essere un servizio dell'applicazione.
 
 ```ts
-import { OpenCode } from "@opencode/sdk/effect"
+import { OpenPlan } from "@openplan/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.gen(function* () {
-  const opencode = yield* OpenCode.Service
-  return yield* opencode.server.info()
+  const openplan = yield* OpenPlan.Service
+  return yield* openplan.server.info()
 })
 
-const health = await Effect.runPromise(program.pipe(Effect.provide(OpenCode.layer())))
+const health = await Effect.runPromise(program.pipe(Effect.provide(OpenPlan.layer())))
 ```

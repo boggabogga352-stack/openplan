@@ -1,10 +1,10 @@
-import { LocationServiceMap } from "@opencode/core/location-service-map";
-import { Voice } from "@opencode/core/voice";
+import { LocationServiceMap } from "@openplan/core/location-service-map";
+import { Voice } from "@openplan/core/voice";
 import {
   InvalidRequestError,
   ServiceUnavailableError,
-} from "@opencode/protocol/errors";
-import { Global } from "@opencode/util/global";
+} from "@openplan/protocol/errors";
+import { Global } from "@openplan/util/global";
 import { Effect } from "effect";
 import { HttpServerRequest } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";

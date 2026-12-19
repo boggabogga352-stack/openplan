@@ -1,13 +1,13 @@
 ---
 title: "Сервер"
-description: "Создайте серверную часть плагина OpenCode: инструменты, хуки, интеграции, команды и агентов."
+description: "Создайте серверную часть плагина OpenPlan: инструменты, хуки, интеграции, команды и агентов."
 ---
 
-Серверная часть плагина выполняется в процессе сервера OpenCode. Она изменяет поведение OpenCode и добавляет функции: инструменты,
+Серверная часть плагина выполняется в процессе сервера OpenPlan. Она изменяет поведение OpenPlan и добавляет функции: инструменты,
 хуки, интеграции, команды и агентов. О том, как устроен, загружается и публикуется пакет плагина, см. [Обзор](/build/plugins).
 
-```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+```ts title=".openplan/plugins/example/index.ts"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -22,12 +22,12 @@ export default Plugin.define({
 `setup` выполняется при загрузке плагина. Он может вернуть функцию очистки, которая выполняется при выгрузке плагина.
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
   setup(ctx) {
-    console.log(`loaded in OpenCode ${ctx.app.version}`)
+    console.log(`loaded in OpenPlan ${ctx.app.version}`)
     return () => console.log("unloaded")
   },
 })
@@ -35,7 +35,7 @@ export default Plugin.define({
 
 ### Контекст
 
-Контекст плагина — по сути [клиент сервера OpenCode](/build/client).
+Контекст плагина — по сути [клиент сервера OpenPlan](/build/client).
 Методы чтения и выполнения действий принимают те же аргументы и возвращают те же ответы, что и методы клиента.
 Контекст также предоставляет возможности, доступные только плагинам: преобразования, хуки, перезагрузку,
 регистрацию и доступ к параметрам плагина.
@@ -61,9 +61,9 @@ setup(ctx) {
 
 ### Параметры
 
-Передавайте параметры плагина объектной формой в `opencode.json(c)`.
+Передавайте параметры плагина объектной формой в `openplan.json(c)`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": [
     {
@@ -79,7 +79,7 @@ setup(ctx) {
 Читайте эти значения из `ctx.options` во время `setup`.
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -91,7 +91,7 @@ export default Plugin.define({
 
 ## Преобразования
 
-Преобразования синхронно меняют состояние доменов OpenCode. Каждое преобразование учитывает то, что уже зарегистрировано в его домене.
+Преобразования синхронно меняют состояние доменов OpenPlan. Каждое преобразование учитывает то, что уже зарегистрировано в его домене.
 При чтении реестра, например через `ctx.model.list()`, видны все записи, зарегистрированные к этому моменту, в том числе во время setup плагина.
 При запуске в пакеты объединяются только уведомления об обновлениях; чтение не ждёт отправки этих уведомлений. API состояния по-прежнему
 показывают фактическое состояние ресурсов: регистрация определения не означает, что подключение или другая операция с ресурсом
@@ -100,7 +100,7 @@ export default Plugin.define({
 Источники добавляют провайдеров и неизменяемые определения моделей через `ctx.provider.transform`.
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -113,7 +113,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@openplan/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -129,12 +129,12 @@ export default Plugin.define({
 активное преобразование в порядке регистрации на новом значении. Держите преобразования дешёвыми и повторяемыми. Значение, которое вы уже
 прочитали, никогда не изменяется последующими перестройками.
 
-После разрешения преобразований провайдеров и доступности OpenCode материализует модели активных провайдеров и воспроизводит
+После разрешения преобразований провайдеров и доступности OpenPlan материализует модели активных провайдеров и воспроизводит
 каждое преобразование моделей по порядку. Политика моделей может просмотреть всю коллекцию кандидатов, включая только что обновлённые
 источники.
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -156,7 +156,7 @@ export default Plugin.define({
 записи `{ info: Provider.Info, models: readonly Model.Info[] }`.
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -287,7 +287,7 @@ source.models = await loadModels()
 await ctx.provider.reload()
 ```
 
-Для обнаружения, зависящего от аккаунта, передайте подключение, использованное для загрузки инвентаря, как `sourceConnection`. OpenCode исключает
+Для обнаружения, зависящего от аккаунта, передайте подключение, использованное для загрузки инвентаря, как `sourceConnection`. OpenPlan исключает
 этого провайдера, пока выбрано другое подключение, до тех пор пока ваш плагин не опубликует обновлённый инвентарь.
 
 ```ts
@@ -353,7 +353,7 @@ await ctx.model.transform((editor) => {
 })
 ```
 
-Обратные вызовы редактируют сырые переопределения модели. Значения провайдера по умолчанию сливаются один раз, когда OpenCode фиксирует результат; неизменённые чтения
+Обратные вызовы редактируют сырые переопределения модели. Значения провайдера по умолчанию сливаются один раз, когда OpenPlan фиксирует результат; неизменённые чтения
 переиспользуют этот результат. `editor.provider` предоставляет неизменяемые определения источников, включая неактивные шаблоны, а не
 вывод преобразования моделей.
 
@@ -615,7 +615,7 @@ await ctx.mcp.transform((editor) => {
 ```
 
 Установите `disabled: true` в преобразовании, чтобы отключить сервер и разорвать подключение, или `disabled: false`, чтобы включить его и разрешить
-OpenCode подключиться. OpenCode согласует жизненный цикл сервера по преобразованной конфигурации.
+OpenPlan подключиться. OpenPlan согласует жизненный цикл сервера по преобразованной конфигурации.
 
 Вызывайте `reload()` после изменения внешнего состояния, используемого преобразованием, чтобы повторно применить преобразования и согласовать серверы.
 
@@ -727,7 +727,7 @@ const { images } = await ctx.experimental.generate.image({
 })
 
 const { answers } = await ctx.experimental.generate.decisions({
-  model: { providerID: "opencode", id: "jev-1.13" },
+  model: { providerID: "openplan", id: "jev-1.13" },
   input: [{ type: "text", text: "I was charged twice, please refund one." }],
   questions: [{ type: "predicate", name: "refund", instructions: "Is this a refund request?" }],
 })
@@ -893,7 +893,7 @@ const skills = await ctx.skill.list()
 когда навык отсутствует.
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@openplan/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -901,7 +901,7 @@ await ctx.skill.transform((editor) => {
     id: Skill.ID.make("review"),
     name: Skill.Name.make("Review"),
     description: "Review the current changes",
-    path: Skill.Info.fields.path.make("/workspace/.opencode/skills/review/SKILL.md"),
+    path: Skill.Info.fields.path.make("/workspace/.openplan/skills/review/SKILL.md"),
     content: "Review the current changes for correctness and missing tests.",
   })
   const review = editor.get("review")
@@ -1133,11 +1133,11 @@ await ctx.vcs.transform((editor) => {
 
 Обратные вызовы провайдера получают текущую локацию, корень рабочей копии, канонический корень проекта и необязательное хранилище
 репозитория. Обратные вызовы diff также получают выбранный режим, запрошенный контекст и бюджет байтов вывода. Обнаружение репозитория
-по-прежнему использует встроенные детекторы Git и Mercurial OpenCode.
+по-прежнему использует встроенные детекторы Git и Mercurial OpenPlan.
 
 Провайдеры могут реализовать `init(scope, { signal })`, чтобы создать репозиторий в `scope.worktree`. Инициализация
 выбирает провайдера по ID (по умолчанию Git), а не по обнаруженному типу репозитория. Зарегистрируйте провайдера с `init`, даже
-когда в локации ещё нет репозитория; OpenCode проверяет, что каталог существует и не имеет репозитория, перед вызовом,
+когда в локации ещё нет репозитория; OpenPlan проверяет, что каталог существует и не имеет репозитория, перед вызовом,
 затем заново обнаруживает проект. Новым форматам репозиториев всё ещё нужна поддержка обнаружения помимо этого обратного вызова.
 
 #### Справочник
@@ -1177,7 +1177,7 @@ interface VcsDefinition {
 проверку параметров и операции `create`, `remove` и `list` бэкенда.
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1193,7 +1193,7 @@ export default Plugin.define({
 
 Загрузите плагин через `plugins` и настройте общий каталог назначения отдельно:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "worktree": { "directory": "../worktrees" },
   "plugins": [{ "package": "./plugins/worktrees", "options": {} }],
@@ -1243,7 +1243,7 @@ await ctx.worktree.remove({
 ```
 
 Отсутствующие владельцы приводят к ошибке удаления, а не к откату на Git. Стратегия может бросить `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })`, импортировав `Worktree` из `@opencode/plugin`, чтобы запросить
+message: "Uncommitted changes", forceRequired: true })`, импортировав `Worktree` из `@openplan/plugin`, чтобы запросить
 подтверждение force, не завися от ошибок Core или Git.
 
 Обновление загружает каноническую конфигурацию и просит все доступные стратегии найти worktree по известным корням рабочих копий.
@@ -1257,10 +1257,10 @@ await ctx.worktree.refresh({ projectID })
 #### Справочник
 
 Реализации получают предложенный каталог после обработки имени и коллизий. Возвращайте фактический каталог из
-`create`; он может отличаться, когда бэкенду нужна собственная структура. OpenCode разрешает возвращённый путь и использует его для
+`create`; он может отличаться, когда бэкенду нужна собственная структура. OpenPlan разрешает возвращённый путь и использует его для
 инвентаря, команд запуска и результата API. Возвращённый каталог должен существовать.
 
-Стратегии, выбирающие другой каталог, обрабатывают коллизии имён там. OpenCode всё равно создаёт предложенный родительский
+Стратегии, выбирающие другой каталог, обрабатывают коллизии имён там. OpenPlan всё равно создаёт предложенный родительский
 каталог перед вызовом стратегии. `list` должен сообщать только каталоги, принадлежащие стратегии, плюс любые корни репозиториев.
 
 ```ts
@@ -1297,7 +1297,7 @@ interface WorktreeDomain extends WorktreeApi {
 
 ```ts
 const providers = await ctx.websearch.providers()
-const results = await ctx.websearch.query({ query: "OpenCode plugins", providerID: "internal" })
+const results = await ctx.websearch.query({ query: "OpenPlan plugins", providerID: "internal" })
 ```
 
 Зарегистрируйте провайдера и выберите провайдера по умолчанию преобразованием.
@@ -1364,13 +1364,13 @@ return () => controller.abort()
 Схема: [`V2EventEncoded`](/build/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<OpenPlanEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<OpenPlanEvent, { type: Type }>>
 }
 ```
 
@@ -1383,7 +1383,7 @@ const registration = await ctx.session.hook("context", () => {})
 await registration.dispose()
 ```
 
-Несколько плагинов могут зарегистрировать один хук. OpenCode запускает их в порядке плагинов,
+Несколько плагинов могут зарегистрировать один хук. OpenPlan запускает их в порядке плагинов,
 поэтому более поздние хуки видят изменения, сделанные более ранними.
 
 ### Сессии
@@ -1392,7 +1392,7 @@ await registration.dispose()
 
 #### Ответвления
 
-Хук `fork` выполняется после того, как OpenCode копирует историю, и до возврата вызова ответвления. `sessionID` идентифицирует новую сессию.
+Хук `fork` выполняется после того, как OpenPlan копирует историю, и до возврата вызова ответвления. `sessionID` идентифицирует новую сессию.
 
 ```ts
 await ctx.session.hook("fork", ({ sessionID }) => console.log(sessionID))
@@ -1432,7 +1432,7 @@ await ctx.session.hook("prompt", (event) => {
 - Область провайдера недоступна, потому что разрешение модели происходит после приёма.
 
 Правки становятся каноническим сохраняемым пользовательским вводом. Если подготовка не удалась или
-прервана, OpenCode не принимает промпт.
+прервана, OpenPlan не принимает промпт.
 
 Держите хуки промптов безопасными при повторах. Они не являются границей побочных эффектов ровно один раз:
 
@@ -1447,7 +1447,7 @@ await ctx.session.hook("prompt", (event) => {
 по-разному:
 
 - `context` выполняется для цикла агента, включая продолжения, управляемые инструментами.
-- `compaction` выполняется при подготовке сводки для чекпоинта. `messages` содержит историю диалога для обобщения. OpenCode добавляет
+- `compaction` выполняется при подготовке сводки для чекпоинта. `messages` содержит историю диалога для обобщения. OpenPlan добавляет
   промпт для составления сводки после выполнения хуков. Задайте `result`, чтобы самостоятельно записать результат сжатия контекста и пропустить вызов модели. Поля те же, что у готового сообщения с результатом сжатия.
 - `generate` выполняется для временных вызовов `ctx.session.generate`.
 - `title` выполняется для генерации заголовка. У него нет `agent` и `tools`. Установите `result`, чтобы задать заголовок самим.
@@ -1470,7 +1470,7 @@ await ctx.session.hook("compaction", async (event) => {
 
 В хуках `context`, `compaction` и `generate` поле `metadata` соответствующего сохранённого сообщения доступно только для чтения. Например, эти метаданные мог задать хук `prompt`. Модели они не передаются.
 
-Часть `system`, содержащая инструкции OpenCode, также перечисляет каждый источник в `metadata.experimental.instructions` как
+Часть `system`, содержащая инструкции OpenPlan, также перечисляет каждый источник в `metadata.experimental.instructions` как
 `{ key, text }`, например `core/date` или `core/environment`, чтобы хук мог различать источники. Список — копия:
 правка `text` части не обновляет его. Это экспериментально и может измениться.
 
@@ -1586,7 +1586,7 @@ await ctx.session.hook(
 записи; `receive` выполняется для каждого входящего кадра до того, как драйвер его увидит. Оба несут кадр строкой и
 отправляют то, что содержит `frame` к моменту возврата хука.
 
-OpenCode не проверяет переписанные кадры. Драйвер отслеживает состояние по ответам провайдера, поэтому переписывание,
+OpenPlan не проверяет переписанные кадры. Драйвер отслеживает состояние по ответам провайдера, поэтому переписывание,
 меняющее смысл протокола, — ответственность плагина, как и переписанное тело HTTP.
 
 ```ts
@@ -1609,8 +1609,8 @@ await ctx.session.hook("experimental.ws.receive", (event) => {
 
 #### Политика повторов
 
-Переопределите решение о повторе для сбоя провайдера или замените его задержку в миллисекундах. Хук выполняется после того, как OpenCode
-классифицирует сбой и предлагает политику, но до планирования любого повтора. Он не раскрывает, как OpenCode
+Переопределите решение о повторе для сбоя провайдера или замените его задержку в миллисекундах. Хук выполняется после того, как OpenPlan
+классифицирует сбой и предлагает политику, но до планирования любого повтора. Он не раскрывает, как OpenPlan
 внутренне выполняет следующую попытку.
 
 ```ts
@@ -1627,7 +1627,7 @@ await ctx.session.hook("retry", (event) => {
 })
 ```
 
-Хуки повторных попыток могут изменить исходное решение OpenCode (`decision`): разрешить повтор после сбоя, который обычно завершает запрос, или отменить предложенную повторную попытку.
+Хуки повторных попыток могут изменить исходное решение OpenPlan (`decision`): разрешить повтор после сбоя, который обычно завершает запрос, или отменить предложенную повторную попытку.
 
 Решения о повторе подчиняются следующим правилам:
 
@@ -1640,7 +1640,7 @@ await ctx.session.hook("retry", (event) => {
 #### Справочник по сессиям
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@openplan/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1850,7 +1850,7 @@ interface ToolHookContext {
 один объект с функцией `server()` для V1 и функцией `setup()` для V2:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -1876,6 +1876,6 @@ export default {
 - Держите каждую реализацию на своём API; общий экспорт не переводит хуки V1 в хуки V2.
 - Раскройте `Plugin.define(...)` в экспортируемом объекте, чтобы он проверял определение V2 отдельно от `server()`.
 
-Объектная форма V1 поддерживается в OpenCode `1.18.29`. Более старые релизы V1 могут
+Объектная форма V1 поддерживается в OpenPlan `1.18.29`. Более старые релизы V1 могут
 ожидать экспорт функций; тестируйте установленный пакет со старейшим релизом V1,
 который собираетесь поддерживать, и с V2.

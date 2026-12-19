@@ -2,7 +2,7 @@
 //! ("Delegating agent…"), its agent starts at 2.4 s and the row wakes, then steps along. R
 //! replays from "Delegating agent…"; S starts the agent now, or delegates another once it runs.
 
-use opencode_kit::model::Message;
+use openplan_kit::model::Message;
 use rune::{Play, Tx};
 
 use crate::App;

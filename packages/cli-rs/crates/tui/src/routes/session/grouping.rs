@@ -2,20 +2,20 @@
 
 use std::collections::HashSet;
 
-use opencode_api::generated::{
+use openplan_api::generated::{
     SessionMessageAssistant, SessionMessageAssistantContentItem, SessionMessageAssistantReasoning,
     SessionMessageAssistantTool, SessionMessageAssistantToolState, SessionMessageCompaction,
 };
-use opencode_local::cli_config::{Grouping, Info, Verbosity};
-use opencode_tui_ui::motion::Spinner;
-use opencode_tui_ui::tool_info::{ToolKind, canonical_tool_name, tool_metadata};
+use openplan_local::cli_config::{Grouping, Info, Verbosity};
+use openplan_tui_ui::motion::Spinner;
+use openplan_tui_ui::tool_info::{ToolKind, canonical_tool_name, tool_metadata};
 use opentui::widget::Markdown;
 
-use opencode_store::MessageKey;
+use openplan_store::MessageKey;
 
 use super::messages::list::{Context, Events, Messages, Part, Row, RowEvent, RowKey, Spec};
 use super::messages::reasoning;
-use opencode_tui_ui::locale::duration;
+use openplan_tui_ui::locale::duration;
 
 use crate::prelude::*;
 
@@ -941,7 +941,7 @@ impl GroupView {
             let metadata = tool_metadata(&tool.state);
             let child = metadata.get("sessionID").or(metadata.get("sessionId")).and_then(Value::as_str);
             !running(tool)
-                && child.is_some_and(|child| cx.state.status(child) == opencode_store::SessionStatus::Running)
+                && child.is_some_and(|child| cx.state.status(child) == openplan_store::SessionStatus::Running)
         });
         let mut label = parts.join(" · ");
         if background {
@@ -1300,7 +1300,7 @@ struct Thought {
 impl Thought {
     fn new(cx: &Context<'_>) -> Self {
         let markdown =
-            opencode_tui_ui::markdown::view(cx.app, cx.theme, cx.thinking_syntax, cx.renderers, cx.conceal, true)
+            openplan_tui_ui::markdown::view(cx.app, cx.theme, cx.thinking_syntax, cx.renderers, cx.conceal, true)
                 .colors(thought_colors(cx.theme));
         let bar = View::new(cx.app)
             .border(BorderStyle::Heavy)
@@ -1314,7 +1314,7 @@ impl Thought {
 
     fn restyle(&self, cx: &Context<'_>) {
         self.bar.border_color(cx.theme.decrease(&cx.theme.background.raised.base, 1));
-        opencode_tui_ui::markdown::restyle(&self.markdown, cx.theme, thought_colors(cx.theme), cx.thinking_syntax);
+        openplan_tui_ui::markdown::restyle(&self.markdown, cx.theme, thought_colors(cx.theme), cx.thinking_syntax);
     }
 
     fn update(&self, message: &SessionMessageAssistant, part: &SessionMessageAssistantReasoning, conceal: bool) {
@@ -1334,7 +1334,7 @@ impl Thought {
 }
 
 fn thought_colors(theme: &Theme) -> opentui::widget::MarkdownColors {
-    opentui::widget::MarkdownColors { text: theme.text.muted, ..opencode_tui_ui::markdown::colors(theme) }
+    opentui::widget::MarkdownColors { text: theme.text.muted, ..openplan_tui_ui::markdown::colors(theme) }
 }
 
 #[cfg(test)]

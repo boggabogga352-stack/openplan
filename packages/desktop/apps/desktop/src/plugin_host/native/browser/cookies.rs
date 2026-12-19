@@ -2,7 +2,7 @@
 //! store (`browser_pane::cookies::host`). Only the bundled browser plugin's own settings page may
 //! call them: never a third-party plugin, and never from an MCP tool's task.
 
-use opencode_plugin_runtime::js::{
+use openplan_plugin_runtime::js::{
     Completer, DirectArgs, HostCtx, JsError, JsResult, Val, arg_bool, arg_str, arg_str_vec, arg_val,
     async_method, method,
 };

@@ -1,4 +1,4 @@
-import { groq } from "@opencode/ai/providers/groq"
+import { groq } from "@openplan/ai/providers/groq"
 import { describe, expect } from "bun:test"
 import { Effect } from "effect"
 import { ai, StreamEvent, Message, ToolDefinition } from "../../src/effect.js"

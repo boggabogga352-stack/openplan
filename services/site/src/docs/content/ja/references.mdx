@@ -1,13 +1,13 @@
 ---
 title: "参照"
-description: "現在のプロジェクト外にあるローカルディレクトリや Git リポジトリに、OpenCode が名前付きでアクセスできるようにし、プロンプトに添付します。"
+description: "現在のプロジェクト外にあるローカルディレクトリや Git リポジトリに、OpenPlan が名前付きでアクセスできるようにし、プロンプトに添付します。"
 ---
 
-参照を使うと、OpenCode は現在のプロジェクト外のディレクトリに名前付きでアクセスできます。`opencode.json` または `opencode.jsonc` に追加し、必要に応じてクライアントでそのエイリアスを添付します。
+参照を使うと、OpenPlan は現在のプロジェクト外のディレクトリに名前付きでアクセスできます。`openplan.json` または `openplan.jsonc` に追加し、必要に応じてクライアントでそのエイリアスを添付します。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
@@ -100,7 +100,7 @@ Read the attached docs reference and summarize api/authentication.md.
 }
 ```
 
-`branch` がない場合、OpenCode はリモートのデフォルトブランチをチェックアウトして更新します。ブランチ名には文字、数字、`/`、`_`、`.`、`-` を含められますが、`-` で始めたり `..` を含めたりすることはできません。
+`branch` がない場合、OpenPlan はリモートのデフォルトブランチをチェックアウトして更新します。ブランチ名には文字、数字、`/`、`_`、`.`、`-` を含められますが、`-` で始めたり `..` を含めたりすることはできません。
 
 ```jsonc
 {
@@ -115,22 +115,22 @@ Read the attached docs reference and summarize api/authentication.md.
 
 ## 保存
 
-OpenCode は各リモートを正規化し、リモートとブランチごとに 1 つのチェックアウトをグローバルのデータディレクトリの下に保存します。ブランチを明示しない場合、パスは次の形になります。
+OpenPlan は各リモートを正規化し、リモートとブランチごとに 1 つのチェックアウトをグローバルのデータディレクトリの下に保存します。ブランチを明示しない場合、パスは次の形になります。
 
 ```text
-opencode/repos/<host>/<repository-path>
+openplan/repos/<host>/<repository-path>
 ```
 
 一般的な Linux のインストールでは、`Effect-TS/effect` は次の場所に保存されます。
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
+~/.local/share/openplan/repos/github.com/Effect-TS/effect
 ```
 
 ブランチを明示すると、エンコードされた `@<branch>` のサフィックスが付きます。
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect@main
+~/.local/share/openplan/repos/github.com/Effect-TS/effect@main
 ```
 
 ## 更新

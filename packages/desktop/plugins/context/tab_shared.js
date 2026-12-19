@@ -2,7 +2,7 @@
 // used across the unified Context tab modules (`tab.js`, `tab_charts.js`, `tab_ledger.js`,
 // and `raw_modal.js`).
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 
 const LINE = Object.freeze({ size: 13, weight: "regular", lineHeight: 16, tracking: -0.04 });
 const LINE_MED = Object.freeze({ size: 13, weight: "medium", lineHeight: 16, tracking: -0.04 });
@@ -16,7 +16,7 @@ const SETUP_IDS = ["skills", "cm_catalog", "mcp", "agents_local", "agents_global
 const SESSION_SET = new Set(SESSION_IDS);
 const SETUP_SET = new Set(SETUP_IDS);
 
-// Canonical Desktop icons from `rune_theme_opencode::icons::ALL` (matching `plugins/details/lists.js` & timeline).
+// Canonical Desktop icons from `rune_theme_openplan::icons::ALL` (matching `plugins/details/lists.js` & timeline).
 const CAT_ICON = Object.freeze({
     shell: "console",
     agents: "branch-out",

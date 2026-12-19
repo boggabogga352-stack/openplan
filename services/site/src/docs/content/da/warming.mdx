@@ -7,16 +7,16 @@ Opvarmning af sessioner sender periodiske modelanmodninger for at bevare udbyder
 caches eller anden kortvarig tilstand, mens du holder pause mellem prompts. Det er
 deaktiveret som standard.
 
-Aktivér opvarmning i enhver [OpenCode-konfigurationsfil](/config):
+Aktivér opvarmning i enhver [OpenPlan-konfigurationsfil](/config):
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": true,
 }
 ```
 
-Med denne konfiguration opvarmer OpenCode en nyligt aktiv session lige før
+Med denne konfiguration opvarmer OpenPlan en nyligt aktiv session lige før
 dens prompt-cache udløber: ved 90 % af modellens
 [`cache.ttl`](/models#cache-lifetime) eller hvert fjerde minut, når modellen
 ikke har nogen. Det fortsætter, indtil der er gået 30 minutter siden den seneste
@@ -27,9 +27,9 @@ ikke-opvarmende anmodning.
 Brug objektformen til at ændre opvarmningsprompten, inaktivt interval eller aktivt
 vindue:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": {
     "prompt": "Do not perform any work. Reply with exactly: OK",
     "interval": "5 minutes",
@@ -47,7 +47,7 @@ vindue:
 Udeladte objektfelter beholder deres standardværdier. Dette ændrer f.eks. kun
 intervallet:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "2 minutes",
@@ -58,11 +58,11 @@ intervallet:
 ## Automatisk interval
 
 Som standard er `interval` `"auto"`, som opvarmer lige før hver models
-prompt-cache udløber. OpenCode bruger 90 % af modellens
+prompt-cache udløber. OpenPlan bruger 90 % af modellens
 [`cache.ttl`](/models#cache-lifetime)-indstilling, så en `"5m"`-cache opvarmes
 med 4,5 minutters mellemrum. Modeller uden `cache.ttl` opvarmes hvert fjerde minut.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": { "duration": "2 hours" },
   "providers": {
@@ -72,7 +72,7 @@ med 4,5 minutters mellemrum. Modeller uden `cache.ttl` opvarmes hvert fjerde min
 ```
 
 En cache, der varer længere end `duration`, f.eks. `"1h"` med standarden på 30 minutter,
-opvarmes ikke, da den overlever opvarmningsvinduet alligevel. OpenCode
+opvarmes ikke, da den overlever opvarmningsvinduet alligevel. OpenPlan
 logger dette én gang pr. session. Øg `duration` for at opvarme den.
 
 ## Pr. udbyder og model
@@ -82,7 +82,7 @@ eller give dem deres egen timing. Det tager de samme værdier som topniveauets
 `warming`, undtagen `prompt`, og tilsidesætter det. En modelindstilling tilsidesætter
 udbyderindstillingen.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "anthropic": {
@@ -104,9 +104,9 @@ advarsel og falder tilbage til topniveauets `warming`.
 
 `interval` og `duration` accepterer varighedsstrenge. Begge skal give endelige
 værdier større end nul, og `interval` skal være kortere end `duration`;
-ellers springer OpenCode opvarmning over og logger en advarsel.
+ellers springer OpenPlan opvarmning over og logger en advarsel.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "30 seconds",
@@ -143,7 +143,7 @@ overlever vinduet.
 00:50  warming stops
 ```
 
-OpenCode sender aldrig en opvarmningsanmodning, mens en modelanmodning, inklusive en
+OpenPlan sender aldrig en opvarmningsanmodning, mens en modelanmodning, inklusive en
 komprimering, kører. Hvis en stadig kører, når intervallet forfalder,
 venter opvarmningen på, at den bliver færdig, og sender derefter med det samme, så længe cachen
 fra den anmodning ikke er udløbet. Hvis den er udløbet, stopper opvarmningen indtil den næste
@@ -159,7 +159,7 @@ normale anmodning.
 ## Anmodninger
 
 En opvarmningsanmodning bruger sessionens aktuelle model, agent, instruktioner og
-samtalekontekst. OpenCode tilføjer den konfigurerede prompt forbigående,
+samtalekontekst. OpenPlan tilføjer den konfigurerede prompt forbigående,
 laver ét modelkald og kasserer svaret.
 
 ```text
@@ -169,12 +169,12 @@ laver ét modelkald og kasserer svaret.
 ```
 
 Anmodningen accepterer ikke input, føjer ikke beskeder til historikken og ændrer ikke varig
-sessionstilstand. OpenCode sender ikke lokale værktøjskald eller fortsætter en værktøjs-
+sessionstilstand. OpenPlan sender ikke lokale værktøjskald eller fortsætter en værktøjs-
 løkke; standardprompten fortæller også modellen ikke at bruge værktøjer.
 
 ## Fejl
 
-Opvarmningsfejl logges uden at sessionen fejler eller ændres. OpenCode
+Opvarmningsfejl logges uden at sessionen fejler eller ændres. OpenPlan
 venter til det næste interval, før den prøver igen, mens det oprindelige aktive
 vindue fortsætter med at tælle ned.
 
@@ -211,7 +211,7 @@ opvarmningsforsøg i ét uafbrudt 30-minuttersvindue: ved minut 4, 8,
 Angiv `warming` til `false` for at deaktivere det eksplicit. Udeladelse af feltet efterlader også
 opvarmning deaktiveret.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": false,
 }

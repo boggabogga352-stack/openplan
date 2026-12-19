@@ -25,7 +25,7 @@ export const makeRequest = (handler: (request: Request) => Promise<Response>): I
   return (path, input = {}) =>
     Effect.promise(async () => {
       const response = await handler(
-        new Request(`http://opencode.local${path}`, {
+        new Request(`http://openplan.local${path}`, {
           method: input.method ?? (input.body === undefined ? "GET" : "POST"),
           headers: { "content-type": "application/json", ...input.headers },
           body: input.body === undefined ? undefined : JSON.stringify(input.body),

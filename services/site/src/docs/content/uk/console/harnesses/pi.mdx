@@ -3,42 +3,42 @@ title: "Pi"
 description: "Використовуйте моделі Console і Go з агента для кодування Pi."
 ---
 
-[Pi](https://pi.dev) має вбудованих провайдерів OpenCode для оплати за використання і для Go. Він вибирає відповідний API
-для кожної платної моделі або моделі Go. Моделі тарифу Free для чату доступні лише в OpenCode: запити до них із Pi повертають HTTP `403`.
+[Pi](https://pi.dev) має вбудованих провайдерів OpenPlan для оплати за використання і для Go. Він вибирає відповідний API
+для кожної платної моделі або моделі Go. Моделі тарифу Free для чату доступні лише в OpenPlan: запити до них із Pi повертають HTTP `403`.
 
 <Callout>
   [Console CLI](/console/harnesses#console-cli) налаштовує Pi однією командою, включно з політиками, MCP-серверами,
-  навичками та інструкціями робочого простору. Виконайте `npx @opencode/console setup pi`. Кроки нижче показують ручне
+  навичками та інструкціями робочого простору. Виконайте `npx @openplan/console setup pi`. Кроки нижче показують ручне
   налаштування.
 </Callout>
 
 | Провайдер     | Тариф         |
 | ------------- | ------------- |
-| `opencode`    | Оплата за використання |
-| `opencode-go` | Go            |
+| `openplan`    | Оплата за використання |
+| `openplan-go` | Go            |
 
 ## Налаштування
 
-Обидва провайдери читають ключ із `OPENCODE_API_KEY`. Створіть
+Обидва провайдери читають ключ із `OPENPLAN_API_KEY`. Створіть
 [особистий API-ключ](/console/harnesses#get-an-api-key).
 
 ```bash
-export OPENCODE_API_KEY="oc_sk_..."
-pi --model opencode/claude-sonnet-5-5
+export OPENPLAN_API_KEY="oc_sk_..."
+pi --model openplan/claude-sonnet-5-5
 ```
 
 Також можна виконати `/login` у Pi і вибрати провайдера. Pi зберігає ключ у `~/.pi/agent/auth.json`.
 
 ```text
-/login opencode
+/login openplan
 ```
 
 ## Go
 
-Використовуйте провайдера `opencode-go` з ключем із робочого простору з підпискою [Go](/console/go).
+Використовуйте провайдера `openplan-go` з ключем із робочого простору з підпискою [Go](/console/go).
 
 ```bash
-pi --model opencode-go/kimi-k3
+pi --model openplan-go/kimi-k3
 ```
 
 ## Моделі
@@ -47,14 +47,14 @@ pi --model opencode-go/kimi-k3
 [Go](/console/go#endpoints). Перегляньте моделі, які знає Pi, за допомогою `--list-models`.
 
 ```bash
-pi --list-models opencode-go
+pi --list-models openplan-go
 ```
 
 Задайте типову модель у `~/.pi/agent/settings.json` або натисніть `Ctrl+S` у списку вибору `/model`.
 
 ```json title="~/.pi/agent/settings.json"
 {
-  "defaultProvider": "opencode-go",
+  "defaultProvider": "openplan-go",
   "defaultModel": "kimi-k3"
 }
 ```
@@ -67,6 +67,6 @@ Pi v0.99.0 і новіші підтримують MCP. Додайте серве
 через браузер.
 
 ```bash
-pi mcp add opencode-console --url https://opencode.ai/console/mcp
-pi mcp login opencode-console
+pi mcp add openplan-console --url https://openplan.ai/console/mcp
+pi mcp login openplan-console
 ```

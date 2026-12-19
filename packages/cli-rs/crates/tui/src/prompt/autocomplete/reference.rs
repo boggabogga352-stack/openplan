@@ -4,12 +4,12 @@
 
 use std::future::Future;
 
-use opencode_api::error::Error;
-use opencode_api::generated::{
+use openplan_api::error::Error;
+use openplan_api::generated::{
     FileListOutput, FileNotFoundError, FileSystemEntry, FileSystemEntryType, ReferenceInfo, RelativePath,
 };
-use opencode_api::js;
-use opencode_tui_ui::path::Flavor;
+use openplan_api::js;
+use openplan_tui_ui::path::Flavor;
 
 use super::parse;
 
@@ -249,7 +249,7 @@ mod tests {
     use std::cell::RefCell;
 
     use futures_util::FutureExt;
-    use opencode_api::error::DeclaredError;
+    use openplan_api::error::DeclaredError;
     use serde_json::{Value, json};
 
     use super::*;

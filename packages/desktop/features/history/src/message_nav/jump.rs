@@ -11,18 +11,18 @@ use std::collections::{HashMap, HashSet};
 use std::rc::{Rc, Weak};
 use std::time::Duration;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::{ColdChunk, Message, Transcript, prompt_extras_generation, user_created_generation};
-use opencode_kit::servers::ServerKey;
-use opencode_search::query::{cycle, percent_encode};
-use opencode_ui::dialog as dlg;
-use opencode_ui::popover::ViewportWindow;
-use opencode_ui::scroller::{Bar, scroller};
-use opencode_ui::widgets::{DialogSize, button, dialog_window};
+use openplan_kit::client::Server;
+use openplan_kit::model::{ColdChunk, Message, Transcript, prompt_extras_generation, user_created_generation};
+use openplan_kit::servers::ServerKey;
+use openplan_search::query::{cycle, percent_encode};
+use openplan_ui::dialog as dlg;
+use openplan_ui::popover::ViewportWindow;
+use openplan_ui::scroller::{Bar, scroller};
+use openplan_ui::widgets::{DialogSize, button, dialog_window};
 use rune::{Cx, El, Key, KeyEvent, LocalTime, TextEdit, Transition, Tx, col, el, text};
 use rune_kit::ButtonVariant;
 use rune_kit::search::Fold;
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 use serde_json::Value;
 use session_view::palette::{Pal, kit};
 use session_view::style::UI;
@@ -32,7 +32,7 @@ use machine::{Effect, Event, State};
 
 pub use machine::Prompt;
 
-/// Overlay stack identifier for the Jump to message dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the Jump to message dialog (`openplan_kernel::OverlayStack`).
 pub const JUMP_OVERLAY_ID: &str = "dialog.jump";
 
 /// Off-thread request to page through all older user prompts for a session on `server`.
@@ -264,7 +264,7 @@ fn load_history(host: &mut dyn MessageNavHost, attempt: u32, tx: &mut Tx) {
 
 /// Executes [`HistoryRequest`] off the UI thread against the live [`Server`].
 pub async fn fetch_history(server: &Server, request: &HistoryRequest) -> HistoryReply {
-    let attachment = opencode_i18n::t!("common.attachment");
+    let attachment = openplan_i18n::t!("common.attachment");
     HistoryReply {
         server: request.server.clone(),
         session: request.session.clone(),
@@ -358,7 +358,7 @@ fn history_stamp(machine: &State<OpenDialog>) -> (bool, u32) {
 fn cached_rows(host: &dyn MessageNavHost) -> (bool, Rc<[Row]>) {
     let jump = host.jump();
     let Some(open) = jump.machine.open_data() else { return (false, Rc::from([])) };
-    let (sid, query, locale_tag) = (open.session.as_str(), jump.search.text.trim(), opencode_i18n::locale().tag());
+    let (sid, query, locale_tag) = (open.session.as_str(), jump.search.text.trim(), openplan_i18n::locale().tag());
     let (shown, transcript, revert) = (super::prompt_list(host, sid), host.transcript(sid), host.session_revert(sid));
     let history = jump.machine.history();
     let (has_history, attempt) = history_stamp(&jump.machine);
@@ -481,7 +481,7 @@ pub fn key(host: &mut dyn MessageNavHost, ev: &KeyEvent, tx: &mut Tx) -> bool {
         close(host, true);
         return true;
     }
-    if let Some(step) = opencode_ui::popover::nav_step_tx(ev, false, tx) {
+    if let Some(step) = openplan_ui::popover::nav_step_tx(ev, false, tx) {
         if host.jump().machine.opening() {
             return true;
         }
@@ -522,8 +522,8 @@ pub fn key(host: &mut dyn MessageNavHost, ev: &KeyEvent, tx: &mut Tx) -> bool {
 
 /// When prompt `id` was sent: as read with it, else from its id's time.
 fn created(id: &str) -> i64 {
-    opencode_kit::model::user_created(id)
-        .or_else(|| opencode_kit::mention::user_created(id))
+    openplan_kit::model::user_created(id)
+        .or_else(|| openplan_kit::mention::user_created(id))
         .or_else(|| {
             let hex = id.strip_prefix("msg_")?.get(..12)?;
             u64::from_str_radix(hex, 16).ok().map(|v| (v >> 12) as i64).filter(|&v| v > 1_500_000_000_000)
@@ -690,26 +690,26 @@ fn relative_time(now: i64, then: i64) -> String {
     let h = s.div_euclid(3600);
     let d = s.div_euclid(86_400);
     if s < 60 {
-        return opencode_i18n::t!("common.time.justNow").into();
+        return openplan_i18n::t!("common.time.justNow").into();
     }
     if m < 60 {
-        return opencode_i18n::t!("common.time.minutesAgo.short", count = m);
+        return openplan_i18n::t!("common.time.minutesAgo.short", count = m);
     }
     if h < 24 {
-        return opencode_i18n::t!("common.time.hoursAgo.short", count = h);
+        return openplan_i18n::t!("common.time.hoursAgo.short", count = h);
     }
     if d < 7 {
-        return opencode_i18n::t!("common.time.daysAgo.short", count = d);
+        return openplan_i18n::t!("common.time.daysAgo.short", count = d);
     }
     let (at, today) = (LocalTime::at(then), LocalTime::at(now));
-    let style = if at.year == today.year { opencode_i18n::date::Style::MonthDay } else { opencode_i18n::date::Style::MonthDayYear };
-    opencode_i18n::date::format(style, session_view::turn_errors::moment(at))
+    let style = if at.year == today.year { openplan_i18n::date::Style::MonthDay } else { openplan_i18n::date::Style::MonthDayYear };
+    openplan_i18n::date::format(style, session_view::turn_errors::moment(at))
 }
 
 fn row_shell(p: &Pal, r: &Row, fold: &Fold, query: &str, is_active: bool, now_ms: i64) -> El {
     let at = r.prompt.created;
     let time = (at > 0).then(|| {
-        let full = opencode_i18n::date::format(opencode_i18n::date::Style::MonthDayYearTime, session_view::turn_errors::moment(LocalTime::at(at)));
+        let full = openplan_i18n::date::format(openplan_i18n::date::Style::MonthDayYearTime, session_view::turn_errors::moment(LocalTime::at(at)));
         text(relative_time(now_ms, at)).key("time").font(dlg::COMPACT_TIME_STYLE).color(p.muted).help(full)
     });
     let base = text(r.snippet.clone()).font(UI).color(p.text).truncate_fade();
@@ -733,14 +733,14 @@ pub fn view<H: MessageNavHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El; 2] 
     let (w, max_h) = (size.width(win[0]), size.height(win[1]));
     let (any, list_rows) = cached_rows(host);
     let opening = host.jump().machine.opening();
-    let status = host.jump().machine.status().map(|k| opencode_i18n::I18N.text(k));
+    let status = host.jump().machine.status().map(|k| openplan_i18n::I18N.text(k));
     let active = host.jump().active();
     let query = host.jump().search.text.trim().to_owned();
     let typed = !host.jump().search.text.is_empty();
     let now_ms = host.now_ms();
 
-    let search_input = dlg::compact_search_field(&host.jump().search, p, "jump-input", opencode_i18n::t!("common.search.placeholder"))
-        .label_static(opencode_i18n::t!("dialog.jump.title"))
+    let search_input = dlg::compact_search_field(&host.jump().search, p, "jump-input", openplan_i18n::t!("common.search.placeholder"))
+        .label_static(openplan_i18n::t!("dialog.jump.title"))
         .spellcheck(host.spellcheck())
         .on_edit(|s: &mut H| &mut s.jump_mut().search)
         .on_input_change(|s: &mut H, tx: &mut Tx| on_query_change(s, tx))
@@ -750,13 +750,13 @@ pub fn view<H: MessageNavHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El; 2] 
 
     let max_scroll_h = (max_h - dlg::COMPACT_HEAD_H - dlg::COMPACT_SECTION_H).max(0.0);
     let (list, scroll_h, windowed) = if list_rows.is_empty() {
-        let empty = status.unwrap_or(if any { opencode_i18n::t!("dialog.jump.noMatches") } else { opencode_i18n::t!("dialog.jump.empty") });
+        let empty = status.unwrap_or(if any { openplan_i18n::t!("dialog.jump.noMatches") } else { openplan_i18n::t!("dialog.jump.empty") });
         (dlg::compact_empty_results(p, "jump-results", "jump-empty", empty), dlg::COMPACT_EMPTY_H.min(max_scroll_h), false)
     } else {
         let content_h = dlg::compact_rows_height(list_rows.len());
         let scroll_h = content_h.min(max_scroll_h);
         let window = compact_window("jump-scroll", "jump-results", list_rows.len(), content_h, scroll_h);
-        let fold = Fold::for_language(opencode_i18n::locale().tag());
+        let fold = Fold::for_language(openplan_i18n::locale().tag());
         let mut children = Vec::with_capacity(if window.is_some() { 40 } else { list_rows.len() });
         let mut skipped: Option<(usize, usize)> = None;
         for (idx, r) in list_rows.iter().enumerate() {
@@ -780,17 +780,17 @@ pub fn view<H: MessageNavHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El; 2] 
     // a history that didn't load.
     let note = match status {
         Some(note) if !list_rows.is_empty() => note,
-        _ => opencode_i18n::t!("dialog.jump.description"),
+        _ => openplan_i18n::t!("dialog.jump.description"),
     };
     let retry = matches!(host.jump().machine, State::Failed { .. }).then(|| {
-        button(opencode_i18n::t!("common.retry"), ButtonVariant::Neutral)
+        button(openplan_i18n::t!("common.retry"), ButtonVariant::Neutral)
             .on_press(|s: &mut H, tx: &mut Tx| on_retry(s, tx))
             .build(&kit(p))
             .key("jump-retry")
     });
-    let scroll = compact_listbox_scroll::<H>("jump-scroll", opencode_i18n::t!("dialog.jump.title"), p, scroll_h, list, windowed);
+    let scroll = compact_listbox_scroll::<H>("jump-scroll", openplan_i18n::t!("dialog.jump.title"), p, scroll_h, list, windowed);
     let section = dlg::compact_section_bar(p, "jump-desc", note, retry);
-    let card = dlg::CompactCard { dialog: "jump-dialog", label: opencode_i18n::t!("dialog.jump.title"), search: "jump-search", divider: "jump-divider" };
+    let card = dlg::CompactCard { dialog: "jump-dialog", label: openplan_i18n::t!("dialog.jump.title"), search: "jump-search", divider: "jump-divider" };
     let dialog = dlg::compact_dialog_card(p, card, [w, dlg::COMPACT_HEAD_H + dlg::COMPACT_SECTION_H + scroll_h], search, Some(section), scroll)
         .modal(true, |s: &mut H| close(s, true));
     let [scrim, card] = dlg::compact_modal_layer("jump-scrim", p, size, win, dialog);

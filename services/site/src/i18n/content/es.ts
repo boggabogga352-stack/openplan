@@ -18,7 +18,7 @@ export const content = {
       action: "Instalar",
     },
     sdk: {
-      body: "Controla OpenCode desde tus scripts, tareas de CI y herramientas.",
+      body: "Controla OpenPlan desde tus scripts, tareas de CI y herramientas.",
       action: "Ver docs",
     },
     mini: {
@@ -28,9 +28,9 @@ export const content = {
   },
   productDetails: {
     desktop: {
-      title: "OpenCode | App de escritorio para macOS, Windows y Linux",
+      title: "OpenPlan | App de escritorio para macOS, Windows y Linux",
       description:
-        "Ejecuta en paralelo tantos agentes de OpenCode como quieras, revisa cada cambio en el navegador junto al agente y retoma el trabajo en cualquier dispositivo. Para macOS, Windows y Linux.",
+        "Ejecuta en paralelo tantos agentes de OpenPlan como quieras, revisa cada cambio en el navegador junto al agente y retoma el trabajo en cualquier dispositivo. Para macOS, Windows y Linux.",
       intro:
         "Ejecuta varios agentes a la vez, cada sesión en su propia pestaña. Revisa los diffs, comenta cualquier línea y comprueba el resultado en el navegador integrado. Para macOS, Windows y Linux.",
       showcase: {
@@ -47,17 +47,17 @@ export const content = {
           body: "Inicia agentes en cualquiera de tus dispositivos y retoma su trabajo desde la app de escritorio, la terminal o el móvil.",
         },
         "extend-it": {
-          title: "Amplía OpenCode",
-          body: "Conecta tus herramientas y servicios para que el agente pueda trabajar con lo que necesites. También puedes pedirle a OpenCode que cree sus propios plugins, con interfaz en la barra lateral.",
+          title: "Amplía OpenPlan",
+          body: "Conecta tus herramientas y servicios para que el agente pueda trabajar con lo que necesites. También puedes pedirle a OpenPlan que cree sus propios plugins, con interfaz en la barra lateral.",
         },
       },
     },
     mobile: {
-      title: "OpenCode | Mobile, tus sesiones de programación en el móvil",
+      title: "OpenPlan | Mobile, tus sesiones de programación en el móvil",
       description:
-        "Inicia y dirige sesiones de OpenCode desde el móvil. Habla con el agente mientras trabaja en tu equipo.",
+        "Inicia y dirige sesiones de OpenPlan desde el móvil. Habla con el agente mientras trabaja en tu equipo.",
       intro:
-        "Inicia y dirige sesiones desde el móvil, estés donde estés. Llama a una sesión para hablar con el agente o abre cualquier sesión para retomar el trabajo donde lo dejaste. OpenCode sigue ejecutándose en tu propio equipo.",
+        "Inicia y dirige sesiones desde el móvil, estés donde estés. Llama a una sesión para hablar con el agente o abre cualquier sesión para retomar el trabajo donde lo dejaste. OpenPlan sigue ejecutándose en tu propio equipo.",
       features: {
         "notify-when-done": {
           title: "Aviso al terminar",
@@ -65,7 +65,7 @@ export const content = {
         },
         "pair-from-anywhere": {
           title: "Vincula desde cualquier lugar",
-          body: "Conéctate desde cualquier red con opencode pair --remote.",
+          body: "Conéctate desde cualquier red con openplan pair --remote.",
         },
         "every-computer": {
           title: "Todos tus equipos",
@@ -81,7 +81,7 @@ export const content = {
         },
         "your-computer": {
           title: "Tu equipo",
-          body: "Se conecta a OpenCode en tu propio equipo.",
+          body: "Se conecta a OpenPlan en tu propio equipo.",
         },
         "share-sheet": {
           title: "Compartir",
@@ -108,9 +108,9 @@ export const content = {
       },
     },
     terminal: {
-      title: "OpenCode | Interfaz de terminal del agente de programación de código abierto",
+      title: "OpenPlan | Interfaz de terminal del agente de programación de código abierto",
       description:
-        "Una interfaz de terminal rápida para OpenCode que funciona en cualquier shell, editor o servidor remoto. Describe lo que quieres, revisa cada cambio en el diff y aprueba los comandos.",
+        "Una interfaz de terminal rápida para OpenPlan que funciona en cualquier shell, editor o servidor remoto. Describe lo que quieres, revisa cada cambio en el diff y aprueba los comandos.",
       intro:
         "Una interfaz de terminal rápida que funciona en cualquier shell, editor o servidor remoto. Describe lo que quieres con tus propias palabras, revisa los diffs a medida que aparecen y elige qué comandos se ejecutan automáticamente.",
       features: {
@@ -128,7 +128,7 @@ export const content = {
         },
         "one-off-runs": {
           title: "Ejecuciones puntuales",
-          body: "opencode run envía un mensaje e imprime la respuesta.",
+          body: "openplan run envía un mensaje e imprime la respuesta.",
         },
         "agents-and-commands": {
           title: "Agentes y comandos",
@@ -140,11 +140,11 @@ export const content = {
         },
         "any-server": {
           title: "Cualquier servidor",
-          body: "Conéctate a un servidor de OpenCode por URL con --server.",
+          body: "Conéctate a un servidor de OpenPlan por URL con --server.",
         },
         "usage-stats": {
           title: "Estadísticas de uso",
-          body: "opencode stats muestra estadísticas de uso para compartir.",
+          body: "openplan stats muestra estadísticas de uso para compartir.",
         },
       },
       showcase: {
@@ -162,20 +162,20 @@ export const content = {
         },
         mini: {
           title: "Mini",
-          body: "Con opencode mini, las respuestas van a tu propio historial.",
+          body: "Con openplan mini, las respuestas van a tu propio historial.",
         },
       },
     },
     sdk: {
-      title: "OpenCode | SDK de TypeScript para scripts, tareas de CI y herramientas",
+      title: "OpenPlan | SDK de TypeScript para scripts, tareas de CI y herramientas",
       description:
-        "Controla OpenCode desde tus scripts, tareas de CI y herramientas. El cliente tipado de TypeScript crea sesiones, envía prompts y transmite cada evento al momento.",
+        "Controla OpenPlan desde tus scripts, tareas de CI y herramientas. El cliente tipado de TypeScript crea sesiones, envía prompts y transmite cada evento al momento.",
       intro:
-        "Controla OpenCode desde tus scripts, tareas de CI y herramientas. El SDK ejecuta OpenCode dentro de tu proceso con tu configuración y tus modelos. Su cliente tipado crea sesiones, envía prompts y transmite cada evento.",
+        "Controla OpenPlan desde tus scripts, tareas de CI y herramientas. El SDK ejecuta OpenPlan dentro de tu proceso con tu configuración y tus modelos. Su cliente tipado crea sesiones, envía prompts y transmite cada evento.",
       features: {
         "typescript-client": {
           title: "Cliente TypeScript",
-          body: "Solicitudes y eventos tipados, con los mismos valores que @opencode/client.",
+          body: "Solicitudes y eventos tipados, con los mismos valores que @openplan/client.",
         },
         "sessions-from-code": {
           title: "Sesiones desde tu código",
@@ -183,15 +183,15 @@ export const content = {
         },
         "any-model": {
           title: "Cualquier modelo",
-          body: "Usa cualquier modelo que tengas configurado en OpenCode.",
+          body: "Usa cualquier modelo que tengas configurado en OpenPlan.",
         },
         "npm-or-bun": {
           title: "npm o bun",
-          body: "Instálalo con npm i @opencode/sdk o bun add @opencode/sdk.",
+          body: "Instálalo con npm i @openplan/sdk o bun add @openplan/sdk.",
         },
         "in-process-host": {
           title: "Host en el mismo proceso",
-          body: "Ejecuta OpenCode en memoria, sin pasar por la red.",
+          body: "Ejecuta OpenPlan en memoria, sin pasar por la red.",
         },
         "your-plugins": {
           title: "Tus plugins",
@@ -203,13 +203,13 @@ export const content = {
         },
         "cloudflare-workers": {
           title: "Cloudflare Workers",
-          body: "Ejecuta OpenCode dentro de un Durable Object de Cloudflare en Workers.",
+          body: "Ejecuta OpenPlan dentro de un Durable Object de Cloudflare en Workers.",
         },
       },
       showcase: {
         "fix-ci-from-code": {
           title: "Corrige la CI desde tu código",
-          body: "Un script breve le pide a OpenCode que corrija las pruebas que fallaron y luego vuelve a ejecutarlas.",
+          body: "Un script breve le pide a OpenPlan que corrija las pruebas que fallaron y luego vuelve a ejecutarlas.",
         },
         "follow-every-step": {
           title: "Sigue cada paso",
@@ -217,20 +217,20 @@ export const content = {
         },
         "build-your-own-tools": {
           title: "Crea tus propias herramientas",
-          body: "Integra OpenCode en bots, paneles y flujos de trabajo con unas pocas líneas.",
+          body: "Integra OpenPlan en bots, paneles y flujos de trabajo con unas pocas líneas.",
         },
         "in-your-process": {
           title: "En tu proceso",
-          body: "Ejecuta OpenCode dentro de tu proceso, con tu configuración y modelos.",
+          body: "Ejecuta OpenPlan dentro de tu proceso, con tu configuración y modelos.",
         },
       },
     },
     mini: {
-      title: "OpenCode | Mini, una interfaz de terminal mínima para el agente",
+      title: "OpenPlan | Mini, una interfaz de terminal mínima para el agente",
       description:
-        "Mini ejecuta OpenCode en una interfaz de terminal minimalista. Las respuestas quedan en el historial de la terminal. Abajo solo hay un prompt y una línea de estado.",
+        "Mini ejecuta OpenPlan en una interfaz de terminal minimalista. Las respuestas quedan en el historial de la terminal. Abajo solo hay un prompt y una línea de estado.",
       intro:
-        "Una interfaz de terminal minimalista para OpenCode. Ejecuta opencode mini para enviar las respuestas directamente al historial de tu terminal. Puedes recorrerlas, buscar en ellas y copiarlas como cualquier otra salida. Abajo solo quedan el prompt y una línea de estado.",
+        "Una interfaz de terminal minimalista para OpenPlan. Ejecuta openplan mini para enviar las respuestas directamente al historial de tu terminal. Puedes recorrerlas, buscar en ellas y copiarlas como cualquier otra salida. Abajo solo quedan el prompt y una línea de estado.",
       features: {
         "your-scrollback": {
           title: "Tu historial",
@@ -252,8 +252,8 @@ export const content = {
           title: "Retoma más tarde",
           body: "Reanuda la última sesión con -c o elige otra con -s.",
         },
-        "same-opencode": {
-          title: "El mismo OpenCode",
+        "same-openplan": {
+          title: "El mismo OpenPlan",
           body: "El mismo servidor y los mismos agentes y modelos que en las otras apps.",
         },
         agents: {
@@ -269,15 +269,15 @@ export const content = {
   },
   extensionCard: {
     name: "Extensiones",
-    body: "Usa OpenCode en VS Code o conéctalo a Zed y otros editores mediante ACP.",
+    body: "Usa OpenPlan en VS Code o conéctalo a Zed y otros editores mediante ACP.",
     action: "Instalar",
   },
   extensions: {
     browse: {
       body: "Deja que los agentes usen tu navegador real.",
-      title: "OpenCode | Browse, tu navegador real para agentes de programación",
+      title: "OpenPlan | Browse, tu navegador real para agentes de programación",
       description:
-        "Browse permite a OpenCode y a otros clientes MCP usar tu navegador real. Los agentes pueden leer, hacer clic, escribir, hacer capturas y grabar pestañas. Te devuelven el control para iniciar sesión o completar el 2FA.",
+        "Browse permite a OpenPlan y a otros clientes MCP usar tu navegador real. Los agentes pueden leer, hacer clic, escribir, hacer capturas y grabar pestañas. Te devuelven el control para iniciar sesión o completar el 2FA.",
       intro:
         "Un servidor MCP y una extensión de Chromium para que tus agentes usen tu navegador real, con tus pestañas, tus sesiones abiertas y tus extensiones. Abren pestañas agrupadas en segundo plano para no interrumpirte. Pueden leer páginas, hacer clic, escribir, hacer capturas y grabar pestañas. Si necesitas iniciar sesión, completar el 2FA o confirmar un pago, te ceden la pestaña y retoman el trabajo cuando haces clic en Continuar.",
       features: {
@@ -303,7 +303,7 @@ export const content = {
         },
         "any-mcp-client": {
           title: "Cualquier cliente MCP",
-          body: "OpenCode, Claude Code, Cursor, Codex, Zed y muchos más.",
+          body: "OpenPlan, Claude Code, Cursor, Codex, Zed y muchos más.",
         },
         "all-your-logins": {
           title: "Todas tus sesiones iniciadas",
@@ -338,10 +338,10 @@ export const content = {
   },
   getStarted: {
     title: "Empieza",
-    lead: "Para empezar, solo tienes que descargar OpenCode y usar los modelos gratuitos. No necesitas cuenta. Para acceder a más modelos, usa tu propia suscripción u OpenCode Go.",
+    lead: "Para empezar, solo tienes que descargar OpenPlan y usar los modelos gratuitos. No necesitas cuenta. Para acceder a más modelos, usa tu propia suscripción u OpenPlan Go.",
     phrases: {
-      "download-opencode": {
-        text: "descargar OpenCode",
+      "download-openplan": {
+        text: "descargar OpenPlan",
       },
       "free-models": {
         text: "modelos gratuitos",
@@ -365,20 +365,20 @@ export const content = {
       },
       "use-free-models": {
         title: "Usa modelos gratis",
-        line: "OpenCode incluye modelos gratuitos. No necesitas cuenta.",
+        line: "OpenPlan incluye modelos gratuitos. No necesitas cuenta.",
       },
       "add-more-models": {
         title: "Agrega más modelos",
-        line: "Usa tu propia suscripción o la selección de modelos de OpenCode Go desde $10 al mes.",
+        line: "Usa tu propia suscripción o la selección de modelos de OpenPlan Go desde $10 al mes.",
       },
     },
     sentence:
-      "Descarga OpenCode, empieza con modelos gratuitos y, si quieres más, conecta tu suscripción o usa OpenCode Go.",
+      "Descarga OpenPlan, empieza con modelos gratuitos y, si quieres más, conecta tu suscripción o usa OpenPlan Go.",
   },
   byos: {
     title: "Usa tu suscripción",
     headline: "Usa las suscripciones que ya tienes.",
-    line: "Inicia sesión con ChatGPT Plus o Pro o con GitHub Copilot. También puedes usar una suscripción de OpenCode.",
+    line: "Inicia sesión con ChatGPT Plus o Pro o con GitHub Copilot. También puedes usar una suscripción de OpenPlan.",
     yours: {
       label: "Tu suscripción",
       items: {
@@ -387,9 +387,9 @@ export const content = {
         },
       },
     },
-    planLinks: ["suscripción de OpenCode"],
+    planLinks: ["suscripción de OpenPlan"],
     ours: {
-      label: "Planes de OpenCode",
+      label: "Planes de OpenPlan",
     },
   },
   brand: {
@@ -401,8 +401,8 @@ export const content = {
     },
     naming: {
       title: "Nombre",
-      body: "Escribe OpenCode en una sola palabra, con O y C mayúsculas. No escribas Opencode, Open Code, OpenCode AI ni Open-Code.",
-      code: "Usa `opencode` en minúsculas solo en el código y en nombres de paquetes, como `opencode-figma` o `@acme/opencode-plugin`.",
+      body: "Escribe OpenPlan en una sola palabra, con O y C mayúsculas. No escribas Openplan, Open Code, OpenPlan AI ni Open-Code.",
+      code: "Usa `openplan` en minúsculas solo en el código y en nombres de paquetes, como `openplan-figma` o `@acme/openplan-plugin`.",
     },
     families: {
       logo: {
@@ -425,7 +425,7 @@ export const content = {
       },
       wordmark: {
         title: "Logotipo",
-        body: "El nombre completo con la tipografía de OpenCode. Úsalo siempre que haya espacio para mostrar el nombre entero.",
+        body: "El nombre completo con la tipografía de OpenPlan. Úsalo siempre que haya espacio para mostrar el nombre entero.",
         assets: {
           light: {
             name: "Claro",
@@ -630,21 +630,21 @@ export const content = {
     },
     integrations: {
       title: "Integraciones",
-      body: "Si tu plugin, proveedor o herramienta funciona con OpenCode, o creaste un proyecto con él, puedes indicarlo. Usa una insignia o una composición de logos y elige un nombre que deje claro que el proyecto es tuyo.",
+      body: "Si tu plugin, proveedor o herramienta funciona con OpenPlan, o creaste un proyecto con él, puedes indicarlo. Usa una insignia o una composición de logos y elige un nombre que deje claro que el proyecto es tuyo.",
       badges: {
-        body: "Agrega una insignia a tu README, tus docs o tu sitio web y enlázala a opencode.ai. Elige la versión clara u oscura según el fondo (el HTML cambia automáticamente). No modifiques los colores ni el texto.",
+        body: "Agrega una insignia a tu README, tus docs o tu sitio web y enlázala a openplan.ai. Elige la versión clara u oscura según el fondo (el HTML cambia automáticamente). No modifiques los colores ni el texto.",
         sizes: "Cada estilo está disponible en 20, 32 y 44px (Shields solo en 20px), en SVG y en PNG a 2×.",
-        mono: "Todos los archivos tienen una versión con texto en OpenMono. Agrega -mono antes de la extensión, como en opencode-works-with-a-light-20-mono.svg, o usa -mono-caps si lo quieres en mayúsculas.",
+        mono: "Todos los archivos tienen una versión con texto en OpenMono. Agrega -mono antes de la extensión, como en openplan-works-with-a-light-20-mono.svg, o usa -mono-caps si lo quieres en mayúsculas.",
         groups: {
           "works-with": {
             title: "Funciona con",
-            alt: "Funciona con OpenCode",
-            body: "Para plugins, proveedores y herramientas que funcionan con OpenCode.",
+            alt: "Funciona con OpenPlan",
+            body: "Para plugins, proveedores y herramientas que funcionan con OpenPlan.",
           },
           "built-with": {
             title: "Hecho con",
-            alt: "Hecho con OpenCode",
-            body: "Para proyectos hechos con OpenCode.",
+            alt: "Hecho con OpenPlan",
+            body: "Para proyectos hechos con OpenPlan.",
           },
         },
         styles: {
@@ -664,36 +664,36 @@ export const content = {
       },
       lockup: {
         title: "Composición de logos",
-        body: "Coloca el logo de OpenCode junto al del socio, con una × entre ambos. Deja 3 trazos de espacio a cada lado de la × y ajusta el logo del socio para que se vea igual de alto que el de OpenCode. Deja espacio libre alrededor de toda la composición.",
+        body: "Coloca el logo de OpenPlan junto al del socio, con una × entre ambos. Deja 3 trazos de espacio a cada lado de la × y ajusta el logo del socio para que se vea igual de alto que el de OpenPlan. Deja espacio libre alrededor de toda la composición.",
       },
       naming: {
         title: "Nombra tu proyecto",
         body: "Empieza por tu propio nombre, para que quede claro que el proyecto es tuyo.",
-        rule: "Escribe `Linear for OpenCode` o llama al paquete `opencode-linear`. No escribas `OpenCode Linear` ni `Linear by OpenCode`.",
+        rule: "Escribe `Linear for OpenPlan` o llama al paquete `openplan-linear`. No escribas `OpenPlan Linear` ni `Linear by OpenPlan`.",
       },
     },
     trademarks: {
       title: "Marcas",
-      body: "OpenCode y el logo de OpenCode son marcas de Anomaly. No las uses para insinuar que Anomaly te respalda o patrocina, ni en el nombre de tu producto o empresa, ni en artículos promocionales sin permiso.",
+      body: "OpenPlan y el logo de OpenPlan son marcas de Anomaly. No las uses para insinuar que Anomaly te respalda o patrocina, ni en el nombre de tu producto o empresa, ni en artículos promocionales sin permiso.",
       contact: {
         before: "Si tienes preguntas, escribe a ",
       },
     },
   },
   press: {
-    title: "OpenCode | Kit de prensa con datos de la empresa y recursos de marca",
+    title: "OpenPlan | Kit de prensa con datos de la empresa y recursos de marca",
     description:
-      "El kit de prensa de OpenCode reúne datos sobre el producto y Anomaly, la empresa que lo desarrolla, además de logos y logotipos descargables y un contacto para prensa.",
+      "El kit de prensa de OpenPlan reúne datos sobre el producto y Anomaly, la empresa que lo desarrolla, además de logos y logotipos descargables y un contacto para prensa.",
     hero: {
       title: "Prensa",
-      body: "Datos, recursos de marca y contactos para escribir sobre OpenCode y Anomaly.",
+      body: "Datos, recursos de marca y contactos para escribir sobre OpenPlan y Anomaly.",
     },
     company: {
       title: "Sobre Anomaly",
-      lead: "Anomaly, la empresa que desarrolla OpenCode, crea herramientas de código abierto para desarrolladores.",
+      lead: "Anomaly, la empresa que desarrolla OpenPlan, crea herramientas de código abierto para desarrolladores.",
       more: "Otros proyectos son SST y OpenTUI, todos de código abierto en [GitHub](github).",
       projects: {
-        opencode: {
+        openplan: {
           body: "El agente de programación de código abierto, con apps de escritorio, terminal y móvil, además de un SDK. Licencia MIT y más de 220.000 estrellas en GitHub.",
         },
         sst: {
@@ -701,7 +701,7 @@ export const content = {
         },
         opentui: {
           name: "OpenTUI",
-          body: "Una biblioteca para interfaces de terminal en TypeScript, React o Solid, con un núcleo en Zig. OpenCode la usa en producción. Más de 13.000 estrellas en GitHub.",
+          body: "Una biblioteca para interfaces de terminal en TypeScript, React o Solid, con un núcleo en Zig. OpenPlan la usa en producción. Más de 13.000 estrellas en GitHub.",
         },
         "models-dev": {
           body: "Una base de datos de código abierto con especificaciones, precios y capacidades de modelos de IA, con una API pública. Incluye más de 8.900 modelos de más de 200 proveedores.",
@@ -716,30 +716,30 @@ export const content = {
       learnMore: "Para saber más, visita [anoma.ly](site).",
     },
     about: {
-      title: "Sobre OpenCode",
-      body: "Descripciones de OpenCode y sus productos en versión larga y corta, listas para copiar.",
+      title: "Sobre OpenPlan",
+      body: "Descripciones de OpenPlan y sus productos en versión larga y corta, listas para copiar.",
       boilerplate: {
-        long: "OpenCode es un agente de programación de código abierto. Está disponible como app de escritorio, interfaz de terminal, app móvil y SDK. Funciona con modelos de cualquier proveedor, incluidos Claude, GPT y Gemini. Lo desarrolla Anomaly y tiene licencia MIT. Cuenta con más de 220.000 estrellas en GitHub y más de 1.000 colaboradores. Más de 22 millones de desarrolladores lo usan cada mes.",
+        long: "OpenPlan es un agente de programación de código abierto. Está disponible como app de escritorio, interfaz de terminal, app móvil y SDK. Funciona con modelos de cualquier proveedor, incluidos Claude, GPT y Gemini. Lo desarrolla Anomaly y tiene licencia MIT. Cuenta con más de 220.000 estrellas en GitHub y más de 1.000 colaboradores. Más de 22 millones de desarrolladores lo usan cada mes.",
         short:
-          "OpenCode es un agente de programación de código abierto de Anomaly, con apps para escritorio, terminal y móvil, y un SDK.",
+          "OpenPlan es un agente de programación de código abierto de Anomaly, con apps para escritorio, terminal y móvil, y un SDK.",
       },
       products: {
-        "opencode-console": {
-          name: "OpenCode Console",
-          long: "OpenCode Console es la app web donde desarrolladores y equipos compran y gestionan el acceso a modelos de IA para OpenCode y otros agentes de programación. Ofrece inferencia de pago por uso para modelos frontera y de pesos abiertos, con cobro por solicitud mediante créditos prepagados, además de suscripciones a OpenCode Go. Los equipos cuentan con espacios de trabajo con roles Member, Admin y Owner, límites de gasto por equipo y por usuario, inicio de sesión único con Okta, Microsoft Entra ID o Google Workspace y SCIM. Console admite más de 30 proveedores. Los equipos pueden conectar las cuentas que ya tienen y usar la inferencia de Console solo si quieren. Está en opencode.ai/console.",
+        "openplan-console": {
+          name: "OpenPlan Console",
+          long: "OpenPlan Console es la app web donde desarrolladores y equipos compran y gestionan el acceso a modelos de IA para OpenPlan y otros agentes de programación. Ofrece inferencia de pago por uso para modelos frontera y de pesos abiertos, con cobro por solicitud mediante créditos prepagados, además de suscripciones a OpenPlan Go. Los equipos cuentan con espacios de trabajo con roles Member, Admin y Owner, límites de gasto por equipo y por usuario, inicio de sesión único con Okta, Microsoft Entra ID o Google Workspace y SCIM. Console admite más de 30 proveedores. Los equipos pueden conectar las cuentas que ya tienen y usar la inferencia de Console solo si quieren. Está en openplan.ai/console.",
           short:
-            "OpenCode Console es la app web de Anomaly para acceder a modelos de IA con pago por uso, suscripciones a OpenCode Go y controles de equipo como presupuestos e inicio de sesión único.",
+            "OpenPlan Console es la app web de Anomaly para acceder a modelos de IA con pago por uso, suscripciones a OpenPlan Go y controles de equipo como presupuestos e inicio de sesión único.",
         },
-        "opencode-go": {
-          long: "OpenCode Go es una suscripción para desarrolladores que quieren una tarifa mensual fija para acceder a modelos de programación. Go cuesta $10 al mes; Go Plus, $40 al mes con límites más altos; y Go Teams, $20 al mes por miembro. Cada plan incluye una selección de modelos probados para programar con agentes. Cada modelo tiene un límite de uso mensual en dólares. Las cuotas en periodos móviles de 5 horas y una semana son del 20% y del 50% del límite mensual, respectivamente. Puedes recargar saldo, recurrir al pago por uso con cargo a ese saldo y cancelar cuando quieras. Go funciona con OpenCode y otros agentes. Está en opencode.ai/console/go.",
+        "openplan-go": {
+          long: "OpenPlan Go es una suscripción para desarrolladores que quieren una tarifa mensual fija para acceder a modelos de programación. Go cuesta $10 al mes; Go Plus, $40 al mes con límites más altos; y Go Teams, $20 al mes por miembro. Cada plan incluye una selección de modelos probados para programar con agentes. Cada modelo tiene un límite de uso mensual en dólares. Las cuotas en periodos móviles de 5 horas y una semana son del 20% y del 50% del límite mensual, respectivamente. Puedes recargar saldo, recurrir al pago por uso con cargo a ese saldo y cancelar cuando quieras. Go funciona con OpenPlan y otros agentes. Está en openplan.ai/console/go.",
           short:
-            "OpenCode Go es la suscripción de Anomaly que ofrece a los desarrolladores una selección de modelos de programación con límites de uso mensuales, desde $10 al mes.",
+            "OpenPlan Go es la suscripción de Anomaly que ofrece a los desarrolladores una selección de modelos de programación con límites de uso mensuales, desde $10 al mes.",
         },
-        "opencode-data": {
-          name: "OpenCode Data",
-          long: "OpenCode Data es un panel público que muestra qué modelos de IA usan los desarrolladores en OpenCode y cómo cambia su uso con el tiempo. Publica una clasificación de los modelos más usados, el uso de tokens, los costos por sesión y por token, las tasas de caché, la cuota de mercado y un desglose por país. Las cifras se agregan cada hora, con días y semanas en UTC. El número de usuarios y sesiones es aproximado. Para calcular los costos, se usan los precios de lista del catálogo de modelos de OpenCode. Los periodistas pueden citar OpenCode Data (opencode.ai/data) e indicar la hora de actualización que muestra la página.",
+        "openplan-data": {
+          name: "OpenPlan Data",
+          long: "OpenPlan Data es un panel público que muestra qué modelos de IA usan los desarrolladores en OpenPlan y cómo cambia su uso con el tiempo. Publica una clasificación de los modelos más usados, el uso de tokens, los costos por sesión y por token, las tasas de caché, la cuota de mercado y un desglose por país. Las cifras se agregan cada hora, con días y semanas en UTC. El número de usuarios y sesiones es aproximado. Para calcular los costos, se usan los precios de lista del catálogo de modelos de OpenPlan. Los periodistas pueden citar OpenPlan Data (openplan.ai/data) e indicar la hora de actualización que muestra la página.",
           short:
-            "OpenCode Data es un panel público en opencode.ai/data que clasifica los modelos de IA por su uso real en OpenCode. Actualiza cada hora el uso de tokens, los costos y la cuota de mercado.",
+            "OpenPlan Data es un panel público en openplan.ai/data que clasifica los modelos de IA por su uso real en OpenPlan. Actualiza cada hora el uso de tokens, los costos y la cuota de mercado.",
         },
       },
     },
@@ -768,9 +768,9 @@ export const content = {
           date: "oct. 2025",
           text: "Más de 1 millón de descargas",
         },
-        "opencode-1-0": {
+        "openplan-1-0": {
           date: "oct. 2025",
-          text: "OpenCode 1.0",
+          text: "OpenPlan 1.0",
         },
         "desktop-app-ships": {
           date: "dic. 2025",
@@ -780,9 +780,9 @@ export const content = {
           date: "ene. 2026",
           text: "Más de 10 millones de descargas",
         },
-        "opencode-2-0": {
+        "openplan-2-0": {
           date: "sep. 2026",
-          text: "OpenCode 2.0",
+          text: "OpenPlan 2.0",
         },
         "220-000-github-stars": {
           date: "nov. 2026",
@@ -792,7 +792,7 @@ export const content = {
     },
     news: {
       title: "Últimas versiones",
-      intro: "Publicamos nuevas versiones de OpenCode con frecuencia. Estas son las últimas que incorporan funciones nuevas.",
+      intro: "Publicamos nuevas versiones de OpenPlan con frecuencia. Estas son las últimas que incorporan funciones nuevas.",
       changelog: {
         text: "Todas las novedades",
       },
@@ -803,7 +803,7 @@ export const content = {
     media: {
       title: "Medios",
       intro:
-        "Capturas y videos breves de cada app, tomados del producto real. Puedes usarlos para escribir sobre OpenCode.",
+        "Capturas y videos breves de cada app, tomados del producto real. Puedes usarlos para escribir sobre OpenPlan.",
       note: "Todas las capturas usan el tema oscuro. Las capturas y las portadas son JPG de hasta 1920 × 1080, o 1080 × 1350 en vertical. Los videos son clips MP4 sin sonido.",
       products: {
         desktop: {
@@ -969,12 +969,12 @@ export const content = {
     brand: {
       title: "Marca",
       before:
-        "Descarga los logos y logotipos de OpenCode en un solo archivo ZIP. Para ver los archivos por separado, sus variantes y las reglas de uso, consulta la ",
+        "Descarga los logos y logotipos de OpenPlan en un solo archivo ZIP. Para ver los archivos por separado, sus variantes y las reglas de uso, consulta la ",
       link: {
         text: "página de marca",
       },
       usage:
-        "Puedes usar estos archivos para escribir sobre OpenCode. No los modifiques ni des a entender que OpenCode respalda tu trabajo.",
+        "Puedes usar estos archivos para escribir sobre OpenPlan. No los modifiques ni des a entender que OpenPlan respalda tu trabajo.",
     },
     product: {
       title: "Producto",
@@ -985,7 +985,7 @@ export const content = {
         },
         mobile: {
           name: "Mobile",
-          body: "La app más reciente de OpenCode. Llama a una sesión para hablar con el agente y luego revisa y aprueba sus cambios desde el móvil, estés donde estés.",
+          body: "La app más reciente de OpenPlan. Llama a una sesión para hablar con el agente y luego revisa y aprueba sus cambios desde el móvil, estés donde estés.",
         },
         terminal: {
           name: "Terminal",
@@ -1005,7 +1005,7 @@ export const content = {
         },
         support: {
           title: "Soporte",
-          body: "Si necesitas ayuda con OpenCode, abre un issue o pregunta a la comunidad. Si tienes dudas sobre tu cuenta o la facturación, escríbenos.",
+          body: "Si necesitas ayuda con OpenPlan, abre un issue o pregunta a la comunidad. Si tienes dudas sobre tu cuenta o la facturación, escríbenos.",
           links: {
             "github-issues": {
               text: "Issues de GitHub",
@@ -1078,7 +1078,7 @@ export const content = {
       },
     },
     mini: {
-      lead: "Mini viene con OpenCode CLI. Instálala con cualquiera de estos comandos y luego ejecuta opencode mini.",
+      lead: "Mini viene con OpenPlan CLI. Instálala con cualquiera de estos comandos y luego ejecuta openplan mini.",
       commands: {
         curl: {
           name: "Script",
@@ -1097,11 +1097,11 @@ export const content = {
     title: "Conecta tu móvil",
     cardTitle: "Vincula tu móvil con un comando",
     intro:
-      "Con OpenCode Mobile puedes controlar OpenCode a distancia. Las sesiones siguen ejecutándose en tu equipo y puedes verlas y dirigirlas desde la app.",
+      "Con OpenPlan Mobile puedes controlar OpenPlan a distancia. Las sesiones siguen ejecutándose en tu equipo y puedes verlas y dirigirlas desde la app.",
     steps: {
       "get-the-app": {
         title: "Consigue la app",
-        body: "Instala OpenCode en tu iPhone desde el App Store o en tu teléfono Android desde Google Play.",
+        body: "Instala OpenPlan en tu iPhone desde el App Store o en tu teléfono Android desde Google Play.",
       },
       "run-this-on-your-computer": {
         title: "Ejecuta esto en tu equipo",
@@ -1112,12 +1112,12 @@ export const content = {
         body: "Escanea el código QR con la app o pega el enlace. Las sesiones recientes de tu equipo se abrirán en el móvil.",
       },
     },
-    note: "--remote se conecta a través de una dirección de OpenTunnel, así que funciona desde cualquier red. En la misma Wi-Fi, ejecuta una vez opencode service set hostname 0.0.0.0 y luego opencode pair.",
+    note: "--remote se conecta a través de una dirección de OpenTunnel, así que funciona desde cualquier red. En la misma Wi-Fi, ejecuta una vez openplan service set hostname 0.0.0.0 y luego openplan pair.",
     facts: [
       "Puedes vincular tu móvil desde cualquier red, porque --remote se conecta a través de una dirección de OpenTunnel.",
       "El enlace y el código son de un solo uso y caducan en 5 minutos.",
       "Deja tu equipo encendido: el agente se ejecuta ahí, no en el móvil.",
-      "En la misma Wi-Fi, ejecuta una vez opencode service set hostname 0.0.0.0 y luego opencode pair.",
+      "En la misma Wi-Fi, ejecuta una vez openplan service set hostname 0.0.0.0 y luego openplan pair.",
     ],
   },
   announcements: {
@@ -1135,7 +1135,7 @@ export const content = {
     },
     "steer-your-sessions-from-your-phone": {
       text: "Dirige tus sesiones desde el móvil.",
-      link: "Conoce OpenCode Mobile",
+      link: "Conoce OpenPlan Mobile",
     },
     "a-refreshed-desktop-app": {
       text: "Una app de escritorio renovada.",

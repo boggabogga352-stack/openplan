@@ -1,5 +1,5 @@
-//! OpenCode-specific `rune_update` configuration: dual-protocol `AnomalyFeed`
-//! (`anoma.ly/release` and `opencode.ai/update`), trust policies, and host hooks.
+//! OpenPlan-specific `rune_update` configuration: dual-protocol `AnomalyFeed`
+//! (`anoma.ly/release` and `openplan.ai/update`), trust policies, and host hooks.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -8,7 +8,7 @@ use rune_update::config::{
     DEFAULT_CHECK_INTERVAL, DEFAULT_INITIAL_DELAY, DEFAULT_MANIFEST_TIMEOUT,
     UpdaterConfig as RuneUpdaterConfig,
 };
-const DEFAULT_SERVICE_URL: &str = "https://opencode.ai/update";
+const DEFAULT_SERVICE_URL: &str = "https://openplan.ai/update";
 use rune_update::feed::{AnomalyFeed, AnomalyProtocol, Feed, allowed_update_url, is_loopback_http};
 use rune_update::hooks::{ExternalOpen, ProfileLease, UpdateHooks};
 use rune_update::model::BuildChannel;
@@ -18,39 +18,39 @@ use rune_update::trust::{MacTeamPolicy, SignatureMode, TrustPolicy, WindowsPubli
 use crate::config_os::{linux_package_name, linux_wm_class};
 
 /// Channel bundle IDs eligible for macOS team updates (`packages/desktop/src/main/identity.ts`).
-pub const TEAM_BUNDLE_ID: &str = match option_env!("OPENCODE_RUNE_BUILD_CHANNEL") {
-    Some(ch) if matches!(ch.as_bytes(), b"stable") => "ai.opencode.desktop",
-    Some(ch) if matches!(ch.as_bytes(), b"beta") => "anomaly.opencode-rune.beta",
-    _ => "ai.opencode.desktop.dev",
+pub const TEAM_BUNDLE_ID: &str = match option_env!("OPENPLAN_RUNE_BUILD_CHANNEL") {
+    Some(ch) if matches!(ch.as_bytes(), b"stable") => "ai.openplan.desktop",
+    Some(ch) if matches!(ch.as_bytes(), b"beta") => "anomaly.openplan-rune.beta",
+    _ => "ai.openplan.desktop.dev",
 };
 
 const MAC_SIGNING_TEAM: &str = "5NZ4Q7NXJ4";
-pub(crate) const LEGACY_ENV_PREFIX: &str = "OPENCODE_UPDATE";
-const HELPER_PREFIX: &str = "opencode-update-helper-";
+pub(crate) const LEGACY_ENV_PREFIX: &str = "OPENPLAN_UPDATE";
+const HELPER_PREFIX: &str = "openplan-update-helper-";
 
 pub(crate) const GUI_EXE_NAMES: &[&str] = &[
-    "OpenCode",
-    "OpenCode Dev",
-    "opencode-desktop",
-    "opencode-dev",
-    "opencode-dev-local",
-    "opencode-rune",
+    "OpenPlan",
+    "OpenPlan Dev",
+    "openplan-desktop",
+    "openplan-dev",
+    "openplan-dev-local",
+    "openplan-rune",
 ];
 
 pub(crate) const EXCLUDED_SIBLING_BINARIES: &[&str] = &[
-    "opencode-cli",
-    "opencode-pty",
-    "opencode-browser-engine",
-    "opencode-office-engine",
+    "openplan-cli",
+    "openplan-pty",
+    "openplan-browser-engine",
+    "openplan-office-engine",
 ];
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 pub(crate) const PREWARM_DATA_FILES: &[&str] = &[
-    "opencode.sqlite",
-    "opencode.sqlite-wal",
-    "opencode.sqlite-shm",
-    "opencode.sqlite-boot",
-    "opencode.sqlite-handoff",
+    "openplan.sqlite",
+    "openplan.sqlite-wal",
+    "openplan.sqlite-shm",
+    "openplan.sqlite-boot",
+    "openplan.sqlite-handoff",
 ];
 
 /// A trimmed non-empty environment variable value.
@@ -68,23 +68,23 @@ pub(crate) fn debug_feed() -> Option<String> {
     }
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     {
-        env("OPENCODE_RUNE_UPDATE_FEED").or_else(|| env("OPENCODE_RUNE_RELEASE_URL"))
+        env("OPENPLAN_RUNE_UPDATE_FEED").or_else(|| env("OPENPLAN_RUNE_RELEASE_URL"))
     }
     #[cfg(not(any(target_os = "macos", target_os = "linux")))]
     {
-        env("OPENCODE_RUNE_UPDATE_FEED")
+        env("OPENPLAN_RUNE_UPDATE_FEED")
     }
 }
 
 #[cfg(target_os = "macos")]
 pub(crate) fn debug_skip_gatekeeper() -> bool {
-    cfg!(debug_assertions) && env("OPENCODE_RUNE_SKIP_GATEKEEPER").as_deref() == Some("1")
+    cfg!(debug_assertions) && env("OPENPLAN_RUNE_SKIP_GATEKEEPER").as_deref() == Some("1")
 }
 
 pub(crate) fn harness_opt_in() -> bool {
-    let update_feed = env("OPENCODE_RUNE_UPDATE_FEED");
-    let release_url = env("OPENCODE_RUNE_RELEASE_URL");
-    let allow = env("OPENCODE_RUNE_ALLOW_HARNESS_UPDATES");
+    let update_feed = env("OPENPLAN_RUNE_UPDATE_FEED");
+    let release_url = env("OPENPLAN_RUNE_RELEASE_URL");
+    let allow = env("OPENPLAN_RUNE_ALLOW_HARNESS_UPDATES");
     rune_update::policy::opt_in_active(
         cfg!(debug_assertions),
         cfg!(any(target_os = "macos", target_os = "linux")),
@@ -95,14 +95,14 @@ pub(crate) fn harness_opt_in() -> bool {
 }
 
 #[cfg(target_os = "macos")]
-const NIX_MACOS_BUNDLE_ID_TAG: &[u8] = b"<string>ai.opencode.desktop.nix</string>";
+const NIX_MACOS_BUNDLE_ID_TAG: &[u8] = b"<string>ai.openplan.desktop.nix</string>";
 #[cfg(target_os = "macos")]
 const INFO_PLIST_MAX_BYTES: u64 = 16 * 1024;
 
-/// True when `OPENCODE_DISABLE_AUTOUPDATE` is set to `1` or `true` (case-insensitive),
+/// True when `OPENPLAN_DISABLE_AUTOUPDATE` is set to `1` or `true` (case-insensitive),
 /// matching `packages/cli/src/services/updater.ts`.
 pub(crate) fn env_autoupdate_disabled() -> bool {
-    env("OPENCODE_DISABLE_AUTOUPDATE").is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+    env("OPENPLAN_DISABLE_AUTOUPDATE").is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
 }
 
 #[cfg(unix)]
@@ -180,18 +180,18 @@ fn is_unified_service(service_base: &str) -> bool {
         .strip_prefix('[')
         .and_then(|s| s.split_once(']').map(|(h, _)| h))
         .unwrap_or_else(|| authority.split(':').next().unwrap_or_default());
-    let is_opencode_host = host.eq_ignore_ascii_case("opencode.ai")
-        || (host.len() > ".opencode.ai".len()
-            && host.as_bytes()[host.len() - ".opencode.ai".len()..]
-                .eq_ignore_ascii_case(b".opencode.ai"));
+    let is_openplan_host = host.eq_ignore_ascii_case("openplan.ai")
+        || (host.len() > ".openplan.ai".len()
+            && host.as_bytes()[host.len() - ".openplan.ai".len()..]
+                .eq_ignore_ascii_case(b".openplan.ai"));
     let trimmed_path = path.trim_end_matches('/');
-    is_opencode_host || trimmed_path.ends_with("/update") || trimmed_path.ends_with("/api")
+    is_openplan_host || trimmed_path.ends_with("/update") || trimmed_path.ends_with("/api")
 }
 
 fn effective_build_channel() -> &'static str {
     let ch = crate::build_channel();
     if ch == "local" {
-        option_env!("OPENCODE_RUNE_BUILD_CHANNEL")
+        option_env!("OPENPLAN_RUNE_BUILD_CHANNEL")
             .filter(|s| !s.is_empty())
             .unwrap_or(ch)
     } else {
@@ -216,7 +216,7 @@ fn wire_channel_for<'a>(service_base: &str, feed_channel: &'a str) -> &'a str {
 }
 
 fn initial_delay() -> Duration {
-    env("OPENCODE_RUNE_UPDATE_INITIAL_DELAY_MS")
+    env("OPENPLAN_RUNE_UPDATE_INITIAL_DELAY_MS")
         .and_then(|v| v.parse::<u64>().ok())
         .map_or(DEFAULT_INITIAL_DELAY, Duration::from_millis)
 }
@@ -225,7 +225,7 @@ fn manifest_timeout() -> Duration {
     #[cfg(debug_assertions)]
     if crate::build_channel() == "local"
         && let Some(ms) =
-            env("OPENCODE_RUNE_MANIFEST_TIMEOUT_MS").and_then(|s| s.parse::<u64>().ok())
+            env("OPENPLAN_RUNE_MANIFEST_TIMEOUT_MS").and_then(|s| s.parse::<u64>().ok())
     {
         return Duration::from_millis(ms.max(50));
     }
@@ -253,14 +253,14 @@ fn bundle_id_for_os() -> String {
     }
 }
 
-/// Builds OpenCode's `rune_update::config::UpdaterConfig`.
+/// Builds OpenPlan's `rune_update::config::UpdaterConfig`.
 pub(crate) fn build_updater_config() -> RuneUpdaterConfig {
     let service = active_service_url();
     let build_ch = BuildChannel::parse(crate::build_channel());
     let feed_ch = feed_channel_for(&service, effective_build_channel());
     let version = crate::build_version();
     let user_agent = format!(
-        "opencode/{}/{version}/desktop",
+        "openplan/{}/{version}/desktop",
         wire_channel_for(&service, &feed_ch)
     );
     let loopback_debug = cfg!(debug_assertions) && is_loopback_http(&service);
@@ -272,12 +272,12 @@ pub(crate) fn build_updater_config() -> RuneUpdaterConfig {
         .with_user_agent(user_agent)
         .with_manifest_timeout(manifest_timeout());
 
-    cfg.app_slug = "opencode-rune".to_owned();
+    cfg.app_slug = "openplan-rune".to_owned();
     cfg.bundle_id = bundle_id_for_os();
     cfg.initial_delay = initial_delay();
     cfg.check_interval = DEFAULT_CHECK_INTERVAL;
     cfg.auto_check = crate::auto_check_enabled();
-    cfg.auto_install_on_ready = env("OPENCODE_RUNE_AUTO_INSTALL_ON_READY").as_deref() == Some("1");
+    cfg.auto_install_on_ready = env("OPENPLAN_RUNE_AUTO_INSTALL_ON_READY").as_deref() == Some("1");
     cfg.install_on_quit = crate::install_on_quit_enabled();
     cfg.updates_dir = crate::updates_dir();
     cfg.gui_exe_names = GUI_EXE_NAMES.iter().map(|s| (*s).to_owned()).collect();
@@ -292,11 +292,11 @@ pub(crate) fn build_updater_config() -> RuneUpdaterConfig {
     }
     #[cfg(target_os = "macos")]
     {
-        cfg.extra_warm_binaries = vec!["Contents/Resources/opencode-cli".to_owned()];
+        cfg.extra_warm_binaries = vec!["Contents/Resources/openplan-cli".to_owned()];
     }
     #[cfg(target_os = "linux")]
     {
-        cfg.extra_warm_binaries = vec![format!("share/{}/opencode-cli", linux_package_name())];
+        cfg.extra_warm_binaries = vec![format!("share/{}/openplan-cli", linux_package_name())];
     }
 
     let mac_team = {
@@ -355,19 +355,19 @@ pub(crate) fn build_feed(service: &str, feed_channel: &str) -> Arc<dyn Feed> {
     } else {
         AnomalyProtocol::Auto
     };
-    Arc::new(AnomalyFeed::new(service, "opencode", artifact, feed_channel).with_protocol(protocol))
+    Arc::new(AnomalyFeed::new(service, "openplan", artifact, feed_channel).with_protocol(protocol))
 }
 
 /// Parses a raw `rune-update` apply-failure string (`"Could not install <ver>: <why>"` on
 /// macOS/Linux or `"Failed to install update <ver>: <why>"` on Windows) and formats it once
-/// through OpenCode's localized `rune.updater.applyFailed` template.
+/// through OpenPlan's localized `rune.updater.applyFailed` template.
 pub(crate) fn format_raw_apply_error(err: &str) -> Option<String> {
     let rest = err
         .strip_prefix("Could not install ")
         .or_else(|| err.strip_prefix("Failed to install update "))?;
     let (version, why) = rest.split_once(": ")?;
     Some(
-        opencode_i18n::t!(
+        openplan_i18n::t!(
             "rune.updater.applyFailed",
             version = version,
             why = crate::default_plain_error(why)
@@ -383,11 +383,11 @@ pub(crate) fn format_apply_error(err: &str) -> String {
 
 /// Host hooks wiring profile lease, URL policy, `harness_log`, and user-facing error formatting.
 #[derive(Clone, Copy, Debug, Default)]
-pub(crate) struct OpenCodeUpdateHooks;
+pub(crate) struct OpenPlanUpdateHooks;
 
-impl UpdateHooks for OpenCodeUpdateHooks {
+impl UpdateHooks for OpenPlanUpdateHooks {
     fn holds_profile(&self) -> ProfileLease {
-        match opencode_storage::holds_profile() {
+        match openplan_storage::holds_profile() {
             Some(true) => ProfileLease::Held,
             Some(false) => ProfileLease::NotHeld,
             None => ProfileLease::Unknown,

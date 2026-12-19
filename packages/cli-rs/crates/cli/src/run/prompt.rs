@@ -9,14 +9,14 @@ use std::rc::Rc;
 use futures_util::StreamExt;
 use futures_util::future::join_all;
 use futures_util::stream::LocalBoxStream;
-use opencode_api::client::{Call, Client};
-use opencode_api::error::Error as ApiError;
-use opencode_api::generated::*;
-use opencode_api::js::{is_whitespace, truthy};
-use opencode_api::transport::SseResponse;
-use opencode_tui_ui::terminal_text;
-use opencode_tui_ui::tool_info::{tool_inline_info, tool_output_text};
-use opencode_util::json_object;
+use openplan_api::client::{Call, Client};
+use openplan_api::error::Error as ApiError;
+use openplan_api::generated::*;
+use openplan_api::js::{is_whitespace, truthy};
+use openplan_api::transport::SseResponse;
+use openplan_tui_ui::terminal_text;
+use openplan_tui_ui::tool_info::{tool_inline_info, tool_output_text};
+use openplan_util::json_object;
 use serde_json::value::RawValue;
 use serde_json::{Value, json};
 use tokio::sync::watch;
@@ -121,7 +121,7 @@ pub async fn run(input: Input) -> Result<(), String> {
     };
     let run = Rc::new(Run {
         input,
-        message_id: opencode_api::id::message(),
+        message_id: openplan_api::id::message(),
         phase: Cell::new(Phase::Running),
         promoted: Cell::new(false),
         admission: watch::channel(Admission::NotSent).0,
@@ -616,7 +616,7 @@ impl Run {
             })?;
             // A global form is found through its location.
             if session == "global" {
-                call.header("x-opencode-directory", &opencode_api::js::encode_component(&self.input.directory))?;
+                call.header("x-openplan-directory", &openplan_api::js::encode_component(&self.input.directory))?;
             }
             self.input.client.empty(call).await
         };
@@ -713,7 +713,7 @@ fn final_error(run: &Settled, failure: Option<Value>, outcomes: &[Outcome]) -> O
 }
 
 async fn interrupt(client: &Client, session: &str) {
-    let _ = opencode_mini::replay::interrupt(client, session, None).await;
+    let _ = openplan_mini::replay::interrupt(client, session, None).await;
 }
 
 fn terminal_outcome(event: &Value) -> Option<Outcome> {
@@ -1080,7 +1080,7 @@ impl Renderer {
 
 /// `toolInlineInfo` over the JSON part, its text without control characters. The generated type needs `metadata`
 /// and `content`, which the TS summary reads as optional.
-fn inline(part: &Value, directory: &str) -> Option<opencode_tui_ui::tool_info::ToolInline> {
+fn inline(part: &Value, directory: &str) -> Option<openplan_tui_ui::tool_info::ToolInline> {
     let mut part = part.clone();
     if let Some(state) = part["state"].as_object_mut() {
         state.entry("metadata").or_insert_with(|| json!({}));
@@ -1161,7 +1161,7 @@ fn part_id(event_id: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use opencode_api::memory::Route;
+    use openplan_api::memory::Route;
 
     fn idle(id: &str, outcome: &str, error: Option<Value>) -> Value {
         json_object! { "id": id, "type": "idle", "outcome": outcome, "error"?: error }
@@ -1228,11 +1228,11 @@ mod tests {
     fn auto_approves_ordinary_permissions_and_rejects_required_ones() {
         use std::sync::Arc;
 
-        use opencode_api::memory::{Memory, Route};
+        use openplan_api::memory::{Memory, Route};
 
         let memory =
             Memory::new(vec![Route::body("POST", "/api/session/:session/permission/:request/reply", 204, None, "")]);
-        let client = Client::with_transport("http://opencode.local", Arc::new(memory.clone())).unwrap();
+        let client = Client::with_transport("http://openplan.local", Arc::new(memory.clone())).unwrap();
         let session_id = "ses_1".to_owned();
         let (_tx, signal) = watch::channel(false);
         let run = Run {
@@ -1359,7 +1359,7 @@ mod tests {
     fn persistent_shells_do_not_hold_a_run_open() {
         use std::sync::Arc;
 
-        use opencode_api::memory::{Memory, Route};
+        use openplan_api::memory::{Memory, Route};
 
         let routes = |jobs: Value| {
             Memory::new(vec![
@@ -1390,12 +1390,12 @@ mod tests {
         let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
 
         let client =
-            Client::with_transport("http://opencode.local", Arc::new(routes(json!([persistent.clone()])))).unwrap();
+            Client::with_transport("http://openplan.local", Arc::new(routes(json!([persistent.clone()])))).unwrap();
         let run = run_for_background(client, "ses_1", 1.0);
         assert_eq!(runtime.block_on(run.background()).unwrap(), None);
 
         let client =
-            Client::with_transport("http://opencode.local", Arc::new(routes(json!([persistent, non_persistent]))))
+            Client::with_transport("http://openplan.local", Arc::new(routes(json!([persistent, non_persistent]))))
                 .unwrap();
         let run = run_for_background(client, "ses_1", 1.0);
         let pending = runtime.block_on(run.background()).unwrap().unwrap();
@@ -1422,7 +1422,7 @@ mod tests {
         Route::body("POST", "/api/experimental/job/:id/cancel", 204, None, "").with_query(query)
     }
 
-    fn cancelled_calls(memory: &opencode_api::memory::Memory) -> Vec<(String, Option<Vec<String>>, Option<Value>)> {
+    fn cancelled_calls(memory: &openplan_api::memory::Memory) -> Vec<(String, Option<Vec<String>>, Option<Value>)> {
         let mut calls: Vec<_> = memory
             .requests()
             .into_iter()
@@ -1462,7 +1462,7 @@ mod tests {
     fn persistent_shell_cleanup_cancels_only_this_runs_shells_in_its_tree() {
         use std::sync::Arc;
 
-        use opencode_api::memory::{Memory, Route};
+        use openplan_api::memory::{Memory, Route};
 
         let jobs = json!([
             shell_job("sh_old", "ses_1", 0.0, true),
@@ -1474,7 +1474,7 @@ mod tests {
             Route::json("GET", "/api/experimental/job", 200, &json!({ "data": jobs })),
             quiet_cancel_route(),
         ]);
-        let client = Client::with_transport("http://opencode.local", Arc::new(memory.clone())).unwrap();
+        let client = Client::with_transport("http://openplan.local", Arc::new(memory.clone())).unwrap();
         let run = run_for_background(client, "ses_1", 1.0);
         let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
         runtime.block_on(run.cancel_persistent_shells());
@@ -1491,12 +1491,12 @@ mod tests {
     fn a_normal_exit_cancels_persistent_shells_including_descendants() {
         use std::sync::Arc;
 
-        use opencode_api::memory::Memory;
+        use openplan_api::memory::Memory;
 
         let jobs =
             json!([shell_job("sh_serve", "ses_1", 2.0, true), shell_job("sh_child_serve", "ses_child", 2.0, true),]);
         let memory = Memory::new(settle_routes(jobs));
-        let client = Client::with_transport("http://opencode.local", Arc::new(memory.clone())).unwrap();
+        let client = Client::with_transport("http://openplan.local", Arc::new(memory.clone())).unwrap();
         let (_tx, signal) = watch::channel(false);
         let run = test_run(client, "ses_1", "msg_1", Admission::Admitted(1.0), signal);
         let stream: Events = Box::pin(futures_util::stream::pending::<Result<Value, ApiError>>());
@@ -1518,7 +1518,7 @@ mod tests {
         use std::sync::Arc;
         use std::time::Duration;
 
-        use opencode_api::memory::Memory;
+        use openplan_api::memory::Memory;
 
         let jobs =
             json!([shell_job("sh_serve", "ses_1", 2.0, true), shell_job("sh_child_serve", "ses_child", 2.0, true),]);
@@ -1526,7 +1526,7 @@ mod tests {
         let wait = routes.remove(1);
         routes.insert(1, wait.held());
         let memory = Memory::new(routes);
-        let client = Client::with_transport("http://opencode.local", Arc::new(memory.clone())).unwrap();
+        let client = Client::with_transport("http://openplan.local", Arc::new(memory.clone())).unwrap();
         let (abort, signal) = watch::channel(false);
         let run = test_run(client, "ses_1", "msg_1", Admission::Admitted(1.0), signal);
         let stream: Events = Box::pin(futures_util::stream::pending::<Result<Value, ApiError>>());

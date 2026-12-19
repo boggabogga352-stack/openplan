@@ -2,9 +2,9 @@
 //! (`packages/app/src/servers/registry/row-menu.tsx`); design asks first here (Victor, #gooey,
 //! Dec 10), so the menus' Remove… opens this dialog, and only its Remove takes the server out.
 
-use opencode_i18n::t;
-use opencode_ui::dialog::TITLE;
-use opencode_ui::widgets::{BODY, DialogKind, DialogSize, Fit, button, danger_surface, dialog_card, dialog_window, sized_modal};
+use openplan_i18n::t;
+use openplan_ui::dialog::TITLE;
+use openplan_ui::widgets::{BODY, DialogKind, DialogSize, Fit, button, danger_surface, dialog_card, dialog_window, sized_modal};
 use rune::{Cx, El, Tx, col, row, spacer, text};
 use rune_kit::ButtonVariant;
 
@@ -32,7 +32,7 @@ enum Effect {
     Remove(String),
 }
 
-pub(crate) static REMOVE: opencode_kernel::Slot<State> = opencode_kernel::Slot::new();
+pub(crate) static REMOVE: openplan_kernel::Slot<State> = openplan_kernel::Slot::new();
 
 fn step(state: &mut State, event: Event) -> Vec<Effect> {
     match (std::mem::take(state), event) {
@@ -57,9 +57,9 @@ pub fn dispatch(s: &mut App, event: Event, tx: &mut Tx) {
         match effect {
             Effect::Opened => {
                 let return_focus = tx.focused().map(str::to_owned);
-                opencode_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, return_focus);
+                openplan_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, return_focus);
             }
-            Effect::Closed => opencode_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID),
+            Effect::Closed => openplan_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID),
             Effect::Remove(url) => {
                 let key = super::key_for_url(&url);
                 super::remove_offering(s, &url);
@@ -73,7 +73,7 @@ pub fn dispatch(s: &mut App, event: Event, tx: &mut Tx) {
 impl App {
     /// Closes orphaned tabs for deleted/replaced server `key` in this window and every other open
     /// live window (including main windows when triggered from the popped-out Settings window).
-    pub(crate) fn remove_server_tabs_everywhere(&mut self, key: &opencode_kit::servers::ServerKey, tx: &mut Tx) {
+    pub(crate) fn remove_server_tabs_everywhere(&mut self, key: &openplan_kit::servers::ServerKey, tx: &mut Tx) {
         self.remove_server_tabs(key, tx);
         crate::windows::sync_server_removed(&self.window.id, key);
     }
@@ -81,7 +81,7 @@ impl App {
     /// Closes every open tab belonging to removed or replaced server `key`, leaves any route or
     /// preview on `key` for the next visible tab (or Home), and switches checkout to the first
     /// visible server (mirroring `App::leave_hidden_server` in `shell/tabs/actions.rs`).
-    pub(crate) fn remove_server_tabs(&mut self, key: &opencode_kit::servers::ServerKey, tx: &mut Tx) {
+    pub(crate) fn remove_server_tabs(&mut self, key: &openplan_kit::servers::ServerKey, tx: &mut Tx) {
         crate::surfaces::split::cancel_for_server(self, key);
         if self.previewed_tab().and_then(|uid| self.tab(uid)).is_some_and(|t| t.server == *key) {
             self.clear_preview(tx);
@@ -204,7 +204,7 @@ impl App {
         if rune::Tracked::untracked(&self.location).has_server(key)
             && self.location.forget_server(key)
         {
-            opencode_kernel::AppOverlays::on_overlay_closed(self, crate::view::move_recovery::OVERLAY_ID);
+            openplan_kernel::AppOverlays::on_overlay_closed(self, crate::view::move_recovery::OVERLAY_ID);
         }
         if rune::Tracked::untracked(&self.sidebar_inbox.branches).has_server(key) {
             self.sidebar_inbox.branches.forget_server(key);

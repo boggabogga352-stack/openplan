@@ -1,14 +1,14 @@
 ---
 title: "引用"
-description: "為目前專案以外的本機目錄或 Git 儲存庫取個別名，讓 OpenCode 能存取，並可將它們附加到提示詞。"
+description: "為目前專案以外的本機目錄或 Git 儲存庫取個別名，讓 OpenPlan 能存取，並可將它們附加到提示詞。"
 ---
 
-引用讓 OpenCode 以具名方式存取目前專案外的目錄。在 `opencode.json` 或 `opencode.jsonc` 中新增引用，然後在
+引用讓 OpenPlan 以具名方式存取目前專案外的目錄。在 `openplan.json` 或 `openplan.jsonc` 中新增引用，然後在
 需要時於用戶端附加其別名。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
@@ -102,7 +102,7 @@ Read the attached docs reference and summarize api/authentication.md.
 }
 ```
 
-未指定 `branch` 時，OpenCode 會 checkout 遠端的預設分支並更新內容。
+未指定 `branch` 時，OpenPlan 會 checkout 遠端的預設分支並更新內容。
 分支名稱可以包含字母、數字、`/`、`_`、`.` 與 `-`，但不能以 `-` 開頭或包含 `..`。
 
 ```jsonc
@@ -118,28 +118,28 @@ Read the attached docs reference and summarize api/authentication.md.
 
 ## 儲存
 
-OpenCode 會將遠端儲存庫的位址標準化，並在全域資料目錄下為每組遠端儲存庫與分支保留一份 checkout。
+OpenPlan 會將遠端儲存庫的位址標準化，並在全域資料目錄下為每組遠端儲存庫與分支保留一份 checkout。
 未明確指定分支時，路徑會使用下列形式：
 
 ```text
-opencode/repos/<host>/<repository-path>
+openplan/repos/<host>/<repository-path>
 ```
 
 在典型的 Linux 安裝中，`Effect-TS/effect` 會儲存在：
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
+~/.local/share/openplan/repos/github.com/Effect-TS/effect
 ```
 
 明確指定分支時會加上編碼的 `@<branch>` 後綴：
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect@main
+~/.local/share/openplan/repos/github.com/Effect-TS/effect@main
 ```
 
 ## 重新整理
 
-OpenCode 會以非同步方式複製尚未下載的儲存庫。載入或重新載入引用時，或在該位置收到新的使用者提示詞後，都會在背景檢查現有的 checkout 是否需要更新。
+OpenPlan 會以非同步方式複製尚未下載的儲存庫。載入或重新載入引用時，或在該位置收到新的使用者提示詞後，都會在背景檢查現有的 checkout 是否需要更新。
 
 ```text
 Prompt admitted → refresh check starts in background → agent continues

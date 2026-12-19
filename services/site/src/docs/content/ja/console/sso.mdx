@@ -1,6 +1,6 @@
 ---
 title: "SSO"
-description: "OIDC または SAML を使って、ID プロバイダー経由で OpenCode Console のワークスペースにサインインします。"
+description: "OIDC または SAML を使って、ID プロバイダー経由で OpenPlan Console のワークスペースにサインインします。"
 ---
 
 シングルサインオン（SSO）を使うと、ワークスペースのメンバーはサインイン時に会社の ID プロバイダーを経由します。オーナーが **Settings › Security** で設定し、すべてのワークスペースで利用できます。
@@ -20,7 +20,7 @@ description: "OIDC または SAML を使って、ID プロバイダー経由で 
 4. 接続の **Callback URL** をコピーし、プロバイダーの許可されたリダイレクト URI に追加します。
 
 ```text
-https://opencode.ai/console/auth/sso/ssoconn_.../callback
+https://openplan.ai/console/auth/sso/ssoconn_.../callback
 ```
 
 Console は保存時に、発行者に到達できるかを確認します。SSO は接続を保存するとすぐに有効になります。
@@ -33,18 +33,18 @@ Console は保存時に、発行者に到達できるかを確認します。SSO
 4. 内容を確認し、**Activate SSO** をクリックします。
 
 ```text
-ACS URL:       https://opencode.ai/console/auth/sso/ssoconn_.../callback
-SP Entity ID:  https://opencode.ai/console/auth/sso/ssoconn_.../metadata
+ACS URL:       https://openplan.ai/console/auth/sso/ssoconn_.../callback
+SP Entity ID:  https://openplan.ai/console/auth/sso/ssoconn_.../metadata
 ```
 
 プロバイダーはレスポンスまたはアサーションに署名し、ユーザーのメールアドレスを `email` 属性または NameID として送信する必要があります。
 
 ## メールドメインを確認する
 
-確認済みドメインのメールアドレスで [Console](https://opencode.ai/console) にサインインするユーザーは、お使いの ID プロバイダーに誘導されます。SSO が有効になったら、**Email domains** の下で **Add domain** をクリックし、ドメインを入力して、表示される TXT レコードを公開します。
+確認済みドメインのメールアドレスで [Console](https://openplan.ai/console) にサインインするユーザーは、お使いの ID プロバイダーに誘導されます。SSO が有効になったら、**Email domains** の下で **Add domain** をクリックし、ドメインを入力して、表示される TXT レコードを公開します。
 
 ```text
-Name:   _opencode-console-challenge.example.com
+Name:   _openplan-console-challenge.example.com
 Type:   TXT
 Value:  oc-verify=...
 ```
@@ -53,7 +53,7 @@ Value:  oc-verify=...
 
 ## SSO の強制
 
-ワークスペースで SSO を有効にすると、管理者とメンバーはワークスペースを開くために SSO でサインインする必要があり、Console は自動的にリダイレクトします。`/connect` での OpenCode の接続も同じルールに従います。
+ワークスペースで SSO を有効にすると、管理者とメンバーはワークスペースを開くために SSO でサインインする必要があり、Console は自動的にリダイレクトします。`/connect` での OpenPlan の接続も同じルールに従います。
 
 オーナーは SSO を使わずにサインインすることもできるため、プロバイダーの設定を誤ってもワークスペースの設定にアクセスできなくなることはありません。
 

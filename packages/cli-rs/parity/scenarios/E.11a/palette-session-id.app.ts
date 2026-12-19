@@ -4,8 +4,8 @@ import { assistant, defineApp, HOME_PLACEHOLDER, session, user } from "../../lib
 const paletteID = "ses_dc99b02a4ffewLjRLvd2CpSsmr"
 const listID = "ses_0123456789abcdefghijklmnop"
 const remote = (id: string, title: string, name: string, reply: string, hold = false) => [
-  { path: "/api/location", query: { "location[directory]": [`/tmp/opencode/${name}`] }, json: { directory: `/tmp/opencode/${name}`, project: { id: `proj_${name}`, directory: `/tmp/opencode/${name}`, canonical: `/tmp/opencode/${name}` } } },
-  { path: `/api/session/${id}`, ...(hold ? { hold: true } : {}), json: { data: { ...session(id, title, { updated: 2, directory: `/tmp/opencode/${name}` }), projectID: `proj_${name}` } } },
+  { path: "/api/location", query: { "location[directory]": [`/tmp/openplan/${name}`] }, json: { directory: `/tmp/openplan/${name}`, project: { id: `proj_${name}`, directory: `/tmp/openplan/${name}`, canonical: `/tmp/openplan/${name}` } } },
+  { path: `/api/session/${id}`, ...(hold ? { hold: true } : {}), json: { data: { ...session(id, title, { updated: 2, directory: `/tmp/openplan/${name}` }), projectID: `proj_${name}` } } },
   { path: `/api/session/${id}/message`, json: { data: [assistant(`msg_${name}2`, reply), user(`msg_${name}1`, name)], cursor: {} } },
   { path: `/api/session/${id}/inbox`, json: { data: [] } },
 ]

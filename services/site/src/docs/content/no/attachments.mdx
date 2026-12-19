@@ -1,11 +1,11 @@
 ---
 title: "Vedlegg"
-description: "Legg ved filer, kataloger og bilder i OpenCode-prompter, og se hva modellen mottar for hvert format."
+description: "Legg ved filer, kataloger og bilder i OpenPlan-prompter, og se hva modellen mottar for hvert format."
 ---
 
 ## Legg ved
 
-Legg ved en lokal fil og be OpenCode bruke den i prompten. I desktop- eller
+Legg ved en lokal fil og be OpenPlan bruke den i prompten. I desktop- eller
 nettklienten kan du velge **Attach file**, lime inn en fil eller dra den inn i prompten.
 
 ```text
@@ -16,7 +16,7 @@ Du kan velge filer på til sammen 20 MiB i filvelgeren i desktop-appen. Andre gr
 ha lavere grenser på klientsiden.
 
 <Callout type="warning">
-  Velg en modell som kan ta imot bilder før du legger ved et bilde. OpenCode kan sende støttede bilder til leverandøren,
+  Velg en modell som kan ta imot bilder før du legger ved et bilde. OpenPlan kan sende støttede bilder til leverandøren,
   men leverandøren og modellen har fortsatt egne krav til format, dimensjoner, antall filer og filstørrelse.
   En modell som bare tar imot tekst, kan avvise forespørselen.
 </Callout>
@@ -65,25 +65,25 @@ Gjeldende V2-økter gjør disse vedleggstypene synlige for modellen:
 | PDF                     | Dokumentmedium                                            | `report.pdf`       |
 
 PDF-filer krever en modell som kan ta imot PDF. Hvis modellen ikke støtter
-vedleggstypen, sender OpenCode en kort merknad i stedet.
+vedleggstypen, sender OpenPlan en kort merknad i stedet.
 
 SVG behandles som tekst. AVIF, BMP, lyd, video og andre binære promptvedlegg
 inkluderes ikke i modellforespørselen. Konverter en ikke-støttet binærfil til tekst eller et støttet bilde først;
 konverter for eksempel et BMP-bilde til PNG før du legger det ved.
 
-OpenCode leser hvert vedlegg før prompten godtas. Den avviser ugyldige
+OpenPlan leser hvert vedlegg før prompten godtas. Den avviser ugyldige
 URL-er, stier som ikke kan leses eller ikke peker til filer eller kataloger, og
-vedlegg som er over 20 MiB etter dekoding. OpenCode avgjør medietypen ut fra
+vedlegg som er over 20 MiB etter dekoding. OpenPlan avgjør medietypen ut fra
 innholdet. Å endre filnavnet eller medietypen i en `data:`-URL gjør ikke en
 binærfil i et format som ikke støttes, synlig for modellen.
 
 ## Bilder
 
-Konfigurer bildenormalisering i `opencode.json` eller `opencode.jsonc`:
+Konfigurer bildenormalisering i `openplan.json` eller `openplan.jsonc`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "media": {
     "image": {
       "auto_resize": true,
@@ -106,7 +106,7 @@ Alle felt er valgfrie:
 
 For eksempel avviser dette et bilde bredere enn 1200 piksler i stedet for å endre størrelsen:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "media": {
     "image": {
@@ -126,7 +126,7 @@ som returneres av det innebygde `read`-verktøyet.
 opptil 20 MiB bildedata. Det sjekker bredde, høyde og Base64-lengde
 mot de konfigurerte bildegrensene.
 
-Med `auto_resize: true` bevarer OpenCode sideforholdet og skalerer ned
+Med `auto_resize: true` bevarer OpenPlan sideforholdet og skalerer ned
 til dimensjonsgrensene. Den prøver deretter gradvis mindre PNG- og JPEG-
 kodinger til Base64-grensen er nådd, så medietypen i utdataene kan endres.
 
@@ -137,7 +137,7 @@ Output: 2000 × 1000 PNG or JPEG
 ```
 
 Hvis ingen koding holder seg innenfor grensen, mislykkes behandlingen. Med `auto_resize: false`
-avviser OpenCode bilder som overskrider en grense, uten å endre dem. Bilder som ikke kan dekodes,
+avviser OpenPlan bilder som overskrider en grense, uten å endre dem. Bilder som ikke kan dekodes,
 avvises også.
 
 ```text
@@ -146,7 +146,7 @@ Limit:  max_width = 2000, auto_resize = false
 Result: Image processing fails
 ```
 
-Hvis funksjonen for skalering ikke er tilgjengelig, sender OpenCode originalbildet
+Hvis funksjonen for skalering ikke er tilgjengelig, sender OpenPlan originalbildet
 uendret videre. Bildeinnstillingene er derfor behandlingsgrenser, ikke en opplastings- eller
 sikkerhetsgrense.
 
@@ -157,10 +157,10 @@ sikkerhetsgrense.
 | Direkte vedlegg               | 20 MiB dekodet per element; klienter kan ha lavere grenser    | To filer på 12 MiB passerer grensen per element |
 | Valg i desktop-velgeren       | 20 MiB totalt                                                 | To filer på 12 MiB overskrider valggrensen    |
 | `max_base64_bytes`            | Bare Base64-kodingen, ikke hele `data:`-URL-en                | `SGVsbG8=` teller som 8 byte                  |
-| Leverandørens bildegrenser    | Gjelder etter OpenCode-behandlingen                           | En leverandør kan avvise et godtatt bilde     |
+| Leverandørens bildegrenser    | Gjelder etter OpenPlan-behandlingen                           | En leverandør kan avvise et godtatt bilde     |
 | Modellstøtte for tekstvedlegg | Krever ikke en multimodal modell                              | `notes.txt` settes inn som prompttekst        |
 | Tekstgrenser for `read`       | Egne grenser for sideinndeling og avkorting                   | Les en stor logg én side om gangen           |
 
 At en klient godtar en fil, garanterer ikke at innholdet når
-modellen. Vedlegget må bruke et format modellen kan se, og tilfredsstille både OpenCode-
+modellen. Vedlegget må bruke et format modellen kan se, og tilfredsstille både OpenPlan-
 og leverandørgrensene.

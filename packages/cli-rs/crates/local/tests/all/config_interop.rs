@@ -1,5 +1,5 @@
 //! Compares config edits and shared file contents with the TypeScript client in temporary directories. Set
-//! `OPENCODE_RS_REQUIRE_TS` to fail rather than skip when dependencies are missing.
+//! `OPENPLAN_RS_REQUIRE_TS` to fail rather than skip when dependencies are missing.
 
 use std::fs;
 use std::io::Write;
@@ -8,14 +8,14 @@ use std::process::{Child, Command};
 use std::thread;
 use std::time::Duration;
 
-use opencode_local::cli_config::{CliConfig, Decode, Info, Resolved};
-use opencode_local::jsonc::{self, Segment};
-use opencode_local::lock;
-use opencode_local::migrate::{self, V1};
-use opencode_local::model_pref::{Model, ModelPreferences};
-use opencode_local::paths::Paths;
-use opencode_local::storage::Storage;
-use opencode_local::{jsonl, lock::Options};
+use openplan_local::cli_config::{CliConfig, Decode, Info, Resolved};
+use openplan_local::jsonc::{self, Segment};
+use openplan_local::lock;
+use openplan_local::migrate::{self, V1};
+use openplan_local::model_pref::{Model, ModelPreferences};
+use openplan_local::paths::Paths;
+use openplan_local::storage::Storage;
+use openplan_local::{jsonl, lock::Options};
 use serde_json::{Map, Value, json};
 use support::available;
 
@@ -23,7 +23,7 @@ use crate::support;
 
 fn command(args: &[&str], home: Option<&Path>) -> Command {
     let mut command = support::bun("F.5-config.ts", args);
-    command.env_remove("OPENCODE_CLI_CONFIG_CONTENT").env_remove("OPENCODE_CONFIG_DIR");
+    command.env_remove("OPENPLAN_CLI_CONFIG_CONTENT").env_remove("OPENPLAN_CONFIG_DIR");
     if let Some(home) = home {
         for (name, value) in env(home) {
             command.env(name, value);
@@ -382,7 +382,7 @@ fn jsonl_parsers_match_typescript() {
 }
 
 /// The TUI resolves every feature flag as TypeScript's `flagState` does, its value and what decided it, for every
-/// combination of channel, `OPENCODE_FLAGS` entry and `experimental` setting.
+/// combination of channel, `OPENPLAN_FLAGS` entry and `experimental` setting.
 #[test]
 fn flag_resolution_matches_typescript() {
     if !available() {
@@ -390,7 +390,7 @@ fn flag_resolution_matches_typescript() {
     }
     let settings = [None, Some(true), Some(false)];
     let mut cases = Vec::new();
-    for key in opencode_local::generated::flags::FLAGS {
+    for key in openplan_local::generated::flags::FLAGS {
         let lists = [
             None,
             Some("all".to_owned()),
@@ -423,7 +423,7 @@ fn flag_resolution_matches_typescript() {
     for (case, expected) in cases.iter().zip(&expected) {
         let experimental: indexmap::IndexMap<String, bool> =
             serde_json::from_value(case["experimental"].clone()).unwrap();
-        let (enabled, source) = opencode_local::flag::state(
+        let (enabled, source) = openplan_local::flag::state(
             case["key"].as_str().unwrap(),
             Some(&experimental),
             case["channel"].as_str().unwrap(),
@@ -560,7 +560,7 @@ fn cli_config_files_match_typescript() {
     if !available() {
         return;
     }
-    let commented = "/* head */\n{\n  \"$schema\": \"https://opencode.ai/v2/cli.json\",\n  // theme\n  \"theme\": {\n    \"name\": \"x\" /* inline */\n  },\n  \"tabs\": { \"enabled\": false },\n  \"keybinds\": {},\n}\n// tail\n";
+    let commented = "/* head */\n{\n  \"$schema\": \"https://openplan.ai/v2/cli.json\",\n  // theme\n  \"theme\": {\n    \"name\": \"x\" /* inline */\n  },\n  \"tabs\": { \"enabled\": false },\n  \"keybinds\": {},\n}\n// tail\n";
     let legacy = "{\n  // copy\n  \"terminal\": { \"copy_on_select\": true, \"title\": false },\n  \"keybinds\": { \"session.new\": \"x\" },\n  \"keybinds\": {\n    \"session_new\": \"ctrl+n\", // new\n    \"session_list\": \"a\",\n    \"session.list\": \"b\",\n    \"app_exit\": \"q\",\n    \"app_exit\": \"ctrl+q\",\n    \"unknown_name\": \"z\",\n    \"command_list\": \"none\"\n  }\n}\n";
     let tui = "{\n  // v1\n  \"theme\": \"tokyonight\",\n  \"keybinds\": { \"session_new\": \"ctrl+n\" },\n  \"plugin\": [\"a\", [\"b\", { \"x\": 1 }]],\n  \"leader_timeout\": 900,\n  \"scroll_speed\": 0.5,\n  \"attention\": { \"enabled\": true },\n  \"diff_style\": \"stacked\",\n  \"cursor\": { \"style\": \"line\" },\n}\n";
     let kv = "{\"theme_mode_lock\":\"light\",\"sidebar\":\"hide\",\"animations_enabled\":false,\"paste_summary_enabled\":true}";
@@ -583,7 +583,7 @@ fn cli_config_files_match_typescript() {
         },
         Scenario {
             name: "comments",
-            files: vec![("config/opencode/cli.json", commented)],
+            files: vec![("config/openplan/cli.json", commented)],
             overlay: None,
             ops: json!([
                 {"get": true},
@@ -595,32 +595,32 @@ fn cli_config_files_match_typescript() {
         },
         Scenario {
             name: "legacy names",
-            files: vec![("config/opencode/cli.json", legacy)],
+            files: vec![("config/openplan/cli.json", legacy)],
             overlay: None,
             ops: json!([{"get": true}, {"update": [[["mouse"], true]]}]),
         },
         Scenario {
             name: "v1 migration",
-            files: vec![("config/opencode/tui.json", tui), ("state/opencode/kv.json", kv)],
+            files: vec![("config/openplan/tui.json", tui), ("state/openplan/kv.json", kv)],
             overlay: None,
             ops: json!([{"get": true}, {"update": [[["theme", "name"], "nord"]]}]),
         },
         Scenario {
             name: "broken",
-            files: vec![("config/opencode/cli.json", "{ \"theme\": ")],
+            files: vec![("config/openplan/cli.json", "{ \"theme\": ")],
             overlay: Some("{\"mouse\":true}"),
             ops: json!([{"get": true}, {"update": [[["mouse"], false]]}]),
         },
         Scenario {
             name: "schema failure",
-            files: vec![("config/opencode/cli.json", "{\n  \"mouse\": 1\n}\n")],
+            files: vec![("config/openplan/cli.json", "{\n  \"mouse\": 1\n}\n")],
             overlay: None,
             // Not even an update that would correct the file is written to it.
             ops: json!([{"get": true}, {"update": [[["theme", "name"], "x"]]}, {"update": [[["mouse"], true]]}]),
         },
         Scenario {
             name: "overlay",
-            files: vec![("config/opencode/cli.json", "{\n  \"theme\": { \"name\": \"file\" }\n}\n")],
+            files: vec![("config/openplan/cli.json", "{\n  \"theme\": { \"name\": \"file\" }\n}\n")],
             overlay: Some("{\"theme\":{\"name\":\"over\"},\"session\":{\"tps\":false}}"),
             ops: json!([
                 {"get": true},
@@ -630,9 +630,9 @@ fn cli_config_files_match_typescript() {
         },
     ];
     for scenario in scenarios {
-        let ts_home = opencode_util::temp::tempdir().unwrap();
-        let rs_home = opencode_util::temp::tempdir().unwrap();
-        let mixed_home = opencode_util::temp::tempdir().unwrap();
+        let ts_home = openplan_util::temp::tempdir().unwrap();
+        let rs_home = openplan_util::temp::tempdir().unwrap();
+        let mixed_home = openplan_util::temp::tempdir().unwrap();
         for home in [&ts_home, &rs_home, &mixed_home] {
             seed(home.path(), &scenario.files);
         }
@@ -663,7 +663,7 @@ fn cli_config_files_match_typescript() {
 fn ts_op(home: &Path, overlay: Option<&str>, op: &Value) -> Value {
     let mut command = command(&["config"], Some(home));
     if let Some(overlay) = overlay {
-        command.env("OPENCODE_CLI_CONFIG_CONTENT", overlay);
+        command.env("OPENPLAN_CLI_CONFIG_CONTENT", overlay);
     }
     let mut child = command.spawn().unwrap();
     child.stdin.take().unwrap().write_all(json!([op]).to_string().as_bytes()).unwrap();
@@ -686,8 +686,8 @@ fn model_and_storage_files_match_typescript() {
         {},
     ]);
     let seed = "{\"x\":1,\"recent\":[{\"providerID\":\"z\",\"modelID\":\"y\",\"extra\":1},5],\"variant\":{\"\":\"a\"}}";
-    let ts = opencode_util::temp::tempdir().unwrap();
-    let mixed = opencode_util::temp::tempdir().unwrap();
+    let ts = openplan_util::temp::tempdir().unwrap();
+    let mixed = openplan_util::temp::tempdir().unwrap();
     for dir in [&ts, &mixed] {
         fs::write(dir.path().join("model.json"), seed).unwrap();
     }
@@ -730,8 +730,8 @@ fn model_and_storage_files_match_typescript() {
         json!({"sort": 1.5}),
     ];
     let storage_op = |set: &Value| json!({"key": "session-list", "initial": initial, "set": set});
-    let ts_state = opencode_util::temp::tempdir().unwrap();
-    let mixed_state = opencode_util::temp::tempdir().unwrap();
+    let ts_state = openplan_util::temp::tempdir().unwrap();
+    let mixed_state = openplan_util::temp::tempdir().unwrap();
     let all: Vec<Value> = sets.iter().map(storage_op).collect();
     oracle(&["storage", ts_state.path().to_str().unwrap(), "dev"], None, &Value::Array(all));
     let storage = Storage::new(mixed_state.path(), "dev").unwrap();
@@ -764,7 +764,7 @@ fn typescript_waits_for_the_rust_locks() {
     if !available() {
         return;
     }
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let paths = paths(home.path());
     let config = CliConfig::with_content(&paths, None);
     let storage = Storage::new(&paths.state, "dev").unwrap();
@@ -805,7 +805,7 @@ fn typescript_waits_for_the_rust_locks() {
 /// A reload fails on a `cli.json` it cannot read or decode, so the TUI keeps its config; without a file it is `{}`.
 #[test]
 fn a_reload_fails_on_a_broken_config() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let paths = paths(home.path());
     fs::create_dir_all(&paths.config).unwrap();
     let config = CliConfig::with_content(&paths, None);
@@ -837,7 +837,7 @@ fn a_reload_fails_on_a_broken_config() {
 /// appears later.
 #[test]
 fn watch_reloads_a_config_file_created_in_a_missing_directory() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let paths = paths(home.path());
     assert!(!paths.config.exists());
     let (sender, changed) = std::sync::mpsc::channel();
@@ -856,7 +856,7 @@ fn watch_reloads_a_config_file_created_in_a_missing_directory() {
 #[cfg(unix)]
 #[test]
 fn watch_reloads_when_a_symlinked_config_target_changes() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let paths = paths(home.path());
     let dotfiles = home.path().join("dotfiles");
     fs::create_dir_all(&paths.config).unwrap();

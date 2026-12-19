@@ -9,10 +9,10 @@ import {
   Message,
   type ToolEntry,
   type Usage,
-} from "@opencode/ai/effect"
-import type { SessionCompactionResult } from "@opencode/plugin/effect/session"
-import type { SessionError } from "@opencode/schema/session-error"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+} from "@openplan/ai/effect"
+import type { SessionCompactionResult } from "@openplan/plugin/effect/session"
+import type { SessionError } from "@openplan/schema/session-error"
+import { makeLocationNode } from "@openplan/util/effect/app-node"
 import {
   Cause,
   Clock,
@@ -107,7 +107,7 @@ export interface Interface extends State.Transformable<Editor> {
   ) => Effect.Effect<void, E>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/SessionCompaction") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/SessionCompaction") {}
 
 /**
  * A summary fills `text`, and references the messages it keeps verbatim with `metadata.keepID`; history

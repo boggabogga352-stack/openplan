@@ -2,12 +2,12 @@
 
 use std::time::Duration;
 
-use opencode_plugin_runtime::bindings::{
+use openplan_plugin_runtime::bindings::{
     RecordWithRaw, TypedCompleter, records::http_request as http_req_keys, services::http as http_binding,
 };
-use opencode_plugin_spec as spec;
+use openplan_plugin_spec as spec;
 
-use opencode_plugin_runtime::js::{Completer, Data, HostCtx, JsError, JsResult, bytes_of, json_to_data, map};
+use openplan_plugin_runtime::js::{Completer, Data, HostCtx, JsError, JsResult, bytes_of, json_to_data, map};
 
 const MAX_HTTP_TEXT_BYTES: u64 = 16 << 20;
 const MAX_HTTP_BINARY_BYTES: u64 = 64 << 20;
@@ -39,7 +39,7 @@ impl http_binding::Service for HttpHost {
         };
         let req = request.data;
         let done = done.into_raw();
-        opencode_plugin_runtime::tasks::run_async(async move { send(&req, req_bytes, done).await });
+        openplan_plugin_runtime::tasks::run_async(async move { send(&req, req_bytes, done).await });
         Ok(())
     }
 }

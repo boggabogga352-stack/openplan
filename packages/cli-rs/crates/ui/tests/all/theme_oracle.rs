@@ -1,5 +1,5 @@
 use indexmap::IndexMap;
-use opencode_tui_ui::theme::{Catalog, TerminalColors, Theme, ThemeMode, generate_system, terminal_mode};
+use openplan_tui_ui::theme::{Catalog, TerminalColors, Theme, ThemeMode, generate_system, terminal_mode};
 use opentui::style::Color;
 use serde_json::Value;
 
@@ -62,8 +62,8 @@ fn compare(key: &str, modes: &[ThemeMode], theme: &Theme, expected: &Value, path
         paths.iter().map(|path| list.get(path).copied().unwrap_or(Color::rgba(1, 2, 3, 4))).collect::<Vec<_>>()
     };
     check("base", paths.to_vec(), sorted(theme));
-    check("dialog", paths.to_vec(), sorted(&theme.surface(opencode_tui_ui::theme::Surface::Dialog)));
-    check("footer", paths.to_vec(), sorted(&theme.surface(opencode_tui_ui::theme::Surface::DialogFooter)));
+    check("dialog", paths.to_vec(), sorted(&theme.surface(openplan_tui_ui::theme::Surface::Dialog)));
+    check("footer", paths.to_vec(), sorted(&theme.surface(openplan_tui_ui::theme::Surface::DialogFooter)));
     // Shifts take references into the theme, as TypeScript matches colors by identity.
     let token = |path: &String| theme.get(path).unwrap_or(&Color::TRANSPARENT);
     check("decrease", paths.to_vec(), paths.iter().map(|path| theme.decrease(token(path), 1)).collect());
@@ -134,8 +134,8 @@ fn v1_migration_matches_the_typescript_migration() {
     let mut checked = 0;
     for (key, expected) in fixture["builtins"].as_object().unwrap() {
         let [name, requested] = key.splitn(2, '/').collect::<Vec<_>>()[..] else { panic!("{key}") };
-        // The built-in opencode theme is the V2 document; assets/opencode.json is an unused V1 copy.
-        if name == "opencode" {
+        // The built-in openplan theme is the V2 document; assets/openplan.json is an unused V1 copy.
+        if name == "openplan" {
             continue;
         }
         let Ok(raw) = std::fs::read_to_string(format!("{ASSETS}/{name}.json")) else { continue };
@@ -216,7 +216,7 @@ fn broken_custom_themes_fail_with_the_typescript_message() {
 #[test]
 fn text_selection_defaults_to_focused_primary_action_unless_set() {
     let mut catalog = Catalog::default();
-    let fallback = catalog.load("opencode", ThemeMode::Dark).unwrap().theme;
+    let fallback = catalog.load("openplan", ThemeMode::Dark).unwrap().theme;
     assert_eq!(fallback.text.selection, fallback.text.action.primary.focused);
     assert_eq!(fallback.background.selection, fallback.background.action.primary.focused);
     assert_ne!(fallback.background.selection, fallback.text.selection);
@@ -226,7 +226,7 @@ fn text_selection_defaults_to_focused_primary_action_unless_set() {
         .as_array_mut()
         .unwrap()
         .iter()
-        .find(|entry| entry["name"] == "opencode")
+        .find(|entry| entry["name"] == "openplan")
         .unwrap()["document"]
         .clone();
     custom["base"]["text"]["selection"] = serde_json::json!("#123456");
@@ -240,7 +240,7 @@ fn text_selection_defaults_to_focused_primary_action_unless_set() {
 #[test]
 fn find_tokens_default_to_raised_and_focused_unless_set() {
     let mut catalog = Catalog::default();
-    let fallback = catalog.load("opencode", ThemeMode::Dark).unwrap().theme;
+    let fallback = catalog.load("openplan", ThemeMode::Dark).unwrap().theme;
     assert_eq!(fallback.find.text.current, fallback.text.action.primary.focused);
     assert_eq!(fallback.find.background.r#match, fallback.background.raised.max);
     assert_eq!(fallback.find.background.current, fallback.background.action.primary.focused);
@@ -250,7 +250,7 @@ fn find_tokens_default_to_raised_and_focused_unless_set() {
         .as_array_mut()
         .unwrap()
         .iter()
-        .find(|entry| entry["name"] == "opencode")
+        .find(|entry| entry["name"] == "openplan")
         .unwrap()["document"]
         .clone();
     custom["base"]["find"] = serde_json::json!({

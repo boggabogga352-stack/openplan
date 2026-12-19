@@ -3,7 +3,7 @@
 
 use std::collections::HashSet;
 
-use opencode_tui_ui::markdown::CodeBlockRenderers;
+use openplan_tui_ui::markdown::CodeBlockRenderers;
 use opentui::widget::{InlineContext, InlineSpan, Markdown};
 
 use crate::prelude::*;
@@ -92,7 +92,7 @@ impl Links {
     /// Draws the links: registers the inline hook, after the inline math renderer of `renderers`.
     pub fn hook(&self, tui: &Tui, renderers: &CodeBlockRenderers) {
         let (weak, used) = (tui.weak(), self.used.clone());
-        opencode_tui_ui::markdown::inline_hook(&self.markdown, renderers, move |spans, cx| match weak.upgrade() {
+        openplan_tui_ui::markdown::inline_hook(&self.markdown, renderers, move |spans, cx| match weak.upgrade() {
             Some(tui) => link_spans(&tui, Some(&used), spans, cx),
             None => spans,
         });
@@ -139,7 +139,7 @@ fn link_spans(
     for span in spans {
         let text = span.span.content.as_ref();
         // Like the web app, a code span links only when it is exactly a session ID, so a command such as
-        // `opencode --session ses_…` stays copyable.
+        // `openplan --session ses_…` stays copyable.
         let plain = span.span.link.is_some() || (span.code && parse(strip_ticks(text)).is_none());
         if plain || !text.contains("ses_") {
             out.push(span);
@@ -232,7 +232,7 @@ impl Mention {
 const PREFIX: &str = "@session:";
 const ID_LEN: usize = 30;
 
-/// `sessionMentions` (`@opencode/util/session-mention`): complete generated IDs, optionally after `@session:`, not
+/// `sessionMentions` (`@openplan/util/session-mention`): complete generated IDs, optionally after `@session:`, not
 /// inside a word, path or URL: `(?<![\w/:@-])(?:@session:)?(ses_[A-Za-z0-9]{26})(?![\w/-])`.
 pub fn mentions(text: &str) -> impl Iterator<Item = Mention> + '_ {
     let bytes = text.as_bytes();
@@ -271,7 +271,7 @@ pub fn parse(text: &str) -> Option<&str> {
         .map(|mention| mention.id(text))
 }
 
-/// `parseSessionID` (`@opencode/util/session-mention`): direct session ID query (raw `ses_...` or
+/// `parseSessionID` (`@openplan/util/session-mention`): direct session ID query (raw `ses_...` or
 /// `@session:ses_...`) for lookup inputs.
 pub fn parse_id(text: &str) -> Option<&str> {
     let trimmed = text.trim();

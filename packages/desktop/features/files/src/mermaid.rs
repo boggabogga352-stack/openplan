@@ -6,11 +6,11 @@ use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_code_view::CodeDocState;
-use opencode_search::{SlabFind, SlabMatch};
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{INSTANT, markdown_style};
-use opencode_ui::widgets::{file_diagram_key, zoomable};
+use openplan_code_view::CodeDocState;
+use openplan_search::{SlabFind, SlabMatch};
+use openplan_ui::palette::Pal;
+use openplan_ui::style::{INSTANT, markdown_style};
+use openplan_ui::widgets::{file_diagram_key, zoomable};
 use rune::{El, TextHighlight, Tx, col};
 use rune_kit::MarkdownStyle;
 use rune_kit::mermaid::DrawingModel;
@@ -133,7 +133,7 @@ impl Diagram {
             Rc::clone(&self.source),
             Rc::clone(&self.style),
         );
-        opencode_ui::scroller::scroller(scroll_key(sid, path)).build::<H>(
+        openplan_ui::scroller::scroller(scroll_key(sid, path)).build::<H>(
             p,
             col().w_full().grow(1.0).min_h(0.0).fill(p.bg_base),
             col()
@@ -214,7 +214,7 @@ impl Stage {
     }
 
     pub(crate) fn prepare(&self, sid: &str, path: &str, doc: &CodeDocState, p: &Pal) {
-        let opencode_code_view::Content::Text { size } = *doc.content() else { return };
+        let openplan_code_view::Content::Text { size } = *doc.content() else { return };
         if !kind(path) || size > markdown::RENDER_LIMIT {
             return;
         }

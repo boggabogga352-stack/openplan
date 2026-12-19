@@ -1,5 +1,5 @@
-import { Plugin } from "@opencode/plugin"
-import type { ArtifactFile, ArtifactPublishInput } from "@opencode/plugin/promise/artifact"
+import { Plugin } from "@openplan/plugin"
+import type { ArtifactFile, ArtifactPublishInput } from "@openplan/plugin/promise/artifact"
 import { marked } from "marked"
 import { createHash, createHmac } from "node:crypto"
 import { readFile } from "node:fs/promises"
@@ -7,7 +7,7 @@ import { homedir } from "node:os"
 import path from "node:path"
 
 export default Plugin.define({
-  id: "opencode.s3-artifacts",
+  id: "openplan.s3-artifacts",
   async setup(ctx) {
     if (ctx.options.bucket === undefined) return
     const config = readConfig(ctx.options)

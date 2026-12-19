@@ -23,7 +23,7 @@ export default defineCli({
           location,
           data:
             reads(requests, entry.query["location[directory]"]?.[0] ?? "") > 1
-              ? [{ id: "opencode.core", source: { type: "builtin" }, features: {}, state: { status: "active" } }]
+              ? [{ id: "openplan.core", source: { type: "builtin" }, features: {}, state: { status: "active" } }]
               : [],
         }),
       },
@@ -33,7 +33,7 @@ export default defineCli({
         status: 400,
         json: (_: Logged, requests: Logged[]) => ({
           _tag: "BadRequest",
-          message: `Credential is locked after ${reads(requests, /[/\\]opencode$/)} plugin reads`,
+          message: `Credential is locked after ${reads(requests, /[/\\]openplan$/)} plugin reads`,
         }),
       },
     ],

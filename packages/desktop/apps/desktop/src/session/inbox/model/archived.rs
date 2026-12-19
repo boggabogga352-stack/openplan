@@ -4,8 +4,8 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::model::SessionInfo;
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 
 use super::super::branches::{BRANCH_RETRY_DELAY, BRANCH_RETRY_LIMIT, BRANCH_RETRY_MAX_DELAY};
@@ -93,7 +93,7 @@ pub(super) fn load_archived(s: &mut App, now: f64, tx: &mut Tx) -> bool {
     let archive = s.sidebar_inbox.archives.entry(here).or_default();
     match archive.fetch.step(ArchivedEvent::Poll { now, now_ms }) {
         Some(ArchivedEffect::Spawn(slot)) => {
-            if opencode_kit::async_task::spawn_async_background("inbox-archived", async move {
+            if openplan_kit::async_task::spawn_async_background("inbox-archived", async move {
                 let path = format!("/api/session?parentID=null&archived=true&order=desc&limit={ARCHIVED_LIMIT}");
                 let result = server.fetch_sessions(&path).await.map_err(|_| ());
                 *slot.lock().unwrap_or_else(|e| e.into_inner()) = Some(result);

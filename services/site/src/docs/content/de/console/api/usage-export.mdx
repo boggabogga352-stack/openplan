@@ -3,12 +3,12 @@ title: "Nutzungsexport-API"
 description: "Lade die tägliche Nutzung eines Workspace als CSV herunter, mit Anfragen, Tokens und Kosten für jeden Tag, jede Person, jeden Anbieter und jedes Modell."
 ---
 
-`GET https://opencode.ai/console/api/v2/usage/export` gibt die Nutzung eines Workspace als CSV zurück, mit einer Zeile
+`GET https://openplan.ai/console/api/v2/usage/export` gibt die Nutzung eines Workspace als CSV zurück, mit einer Zeile
 pro UTC-Tag, Mitglied oder Service-Konto, Anbieter und Modell. Es ist dieselbe Datei, die die Schaltfläche
 **Export usage** unter **Activity › Usage** herunterlädt.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v2/usage/export?range=30d" \
+curl --fail-with-body "https://openplan.ai/console/api/v2/usage/export?range=30d" \
   --header "Authorization: Bearer oc_sk_..." \
   --output usage-30d.csv
 ```
@@ -47,7 +47,7 @@ davor. Die Werte für heute werden bis Mitternacht UTC weiter aufsummiert.
 Um die Nutzung eines Service-Kontos zu exportieren, übergib seine ID aus der Spalte `user_id` eines früheren Exports:
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v2/usage/export?range=7d&user_id=svcacct_01JD8Z4Q2W7N3K5M6P9R0S1T2V" \
+curl --fail-with-body "https://openplan.ai/console/api/v2/usage/export?range=7d&user_id=svcacct_01JD8Z4Q2W7N3K5M6P9R0S1T2V" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
@@ -60,9 +60,9 @@ Kopfzeile. Danach folgen die Zeilen, der neueste Tag zuerst.
 
 ```csv
 day,user_type,user_id,user_name,provider,model,requests,input_tokens,output_tokens,cache_read_tokens,cache_write_5m_tokens,cache_write_1h_tokens,cost_micro_cents,cost_usd
-2026-11-24,service_account,svcacct_01JD8Z4Q2W7N3K5M6P9R0S1T2V,CI Pipeline,opencode,claude-sonnet-5-5,412,1830211,96402,5120330,210044,0,1512334800,15.123348
-2026-11-24,member,user_01JC2X7Y8Z9A0B1C2D3E4F5G6H,ada@example.com,opencode,claude-haiku-5-5,57,402118,31877,880012,0,0,214500000,2.145
-2026-11-23,member,user_01JC2X7Y8Z9A0B1C2D3E4F5G6H,ada@example.com,opencode,claude-sonnet-5-5,96,711560,48210,2204118,61022,0,587000000,5.87
+2026-11-24,service_account,svcacct_01JD8Z4Q2W7N3K5M6P9R0S1T2V,CI Pipeline,openplan,claude-sonnet-5-5,412,1830211,96402,5120330,210044,0,1512334800,15.123348
+2026-11-24,member,user_01JC2X7Y8Z9A0B1C2D3E4F5G6H,ada@example.com,openplan,claude-haiku-5-5,57,402118,31877,880012,0,0,214500000,2.145
+2026-11-23,member,user_01JC2X7Y8Z9A0B1C2D3E4F5G6H,ada@example.com,openplan,claude-sonnet-5-5,96,711560,48210,2204118,61022,0,587000000,5.87
 ```
 
 - Zeilen enden mit `\r\n`.
@@ -80,7 +80,7 @@ day,user_type,user_id,user_name,provider,model,requests,input_tokens,output_toke
 | `user_type`             | `member` oder `service_account`.                                                                              |
 | `user_id`               | Die ID des Mitglieds oder Service-Kontos.                                                                     |
 | `user_name`             | Die E-Mail-Adresse des Mitglieds oder der Name des Service-Kontos. Kann leer sein.                            |
-| `provider`              | Der Anbieter, der die Anfragen bedient hat, etwa `opencode` für [OpenCode Models](/console/models).           |
+| `provider`              | Der Anbieter, der die Anfragen bedient hat, etwa `openplan` für [OpenPlan Models](/console/models).           |
 | `model`                 | Die Modell-ID.                                                                                                |
 | `requests`              | Anzahl der Anfragen.                                                                                          |
 | `input_tokens`          | Input-Tokens.                                                                                                 |
@@ -95,7 +95,7 @@ day,user_type,user_id,user_name,provider,model,requests,input_tokens,output_toke
 
 - Jede Modellanfrage von Mitgliedern und Service-Konten des Workspace.
 - Anfragen an kostenlose Modelle und Anfragen, die Mitglieder über ihre eigenen Abos für Claude Code, Codex
-  oder OpenCode stellen, erscheinen mit ihrer Tokenzahl und Kosten von null.
+  oder OpenPlan stellen, erscheinen mit ihrer Tokenzahl und Kosten von null.
 - [Websuche](/console/websearch) und andere gehostete Dienste sind nicht enthalten.
 - Neue Anfragen können mit etwa einer Minute Verzögerung in die Summen einfließen.
 

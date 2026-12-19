@@ -1,10 +1,10 @@
 ---
 title: "Politikalar"
-description: "OpenCode eylemlerine adlandırılmış kaynaklarda izin verin veya onları reddedin; yönetilen ve kuruluş politikaları kullanıcı ve proje yapılandırmasının önüne geçer."
+description: "OpenPlan eylemlerine adlandırılmış kaynaklarda izin verin veya onları reddedin; yönetilen ve kuruluş politikaları kullanıcı ve proje yapılandırmasının önüne geçer."
 ---
 
-Politikalar, OpenCode'un adlandırılmış bir kaynak üzerinde bir eylem yapıp yapamayacağına karar verir. `policies` altında
-yazılırlar ve bağlı bir [OpenCode Console](/console) çalışma alanı tarafından da iletilebilirler.
+Politikalar, OpenPlan'un adlandırılmış bir kaynak üzerinde bir eylem yapıp yapamayacağına karar verir. `policies` altında
+yazılırlar ve bağlı bir [OpenPlan Console](/console) çalışma alanı tarafından da iletilebilirler.
 
 Politikalar [izinlerden](/permissions) ayrıdır. İzinler, `allow`, `deny` veya `ask` olabilen agent başına araç
 kurallarıdır. Politikalar ikili çalışır, asla istem göstermez ve yalnızca izinler ile sağlayıcıların normalde izin
@@ -12,11 +12,11 @@ vereceği şeyi sıkılaştırır.
 
 ## Yapılandırma
 
-`opencode.jsonc` dosyasına bir ifade ekleyerek bir sağlayıcıyı her yerde reddedin:
+`openplan.jsonc` dosyasına bir ifade ekleyerek bir sağlayıcıyı her yerde reddedin:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
@@ -80,13 +80,13 @@ Yalnızca Anthropic kullanılabilir kalır.
 ## Sağlayıcılar
 
 `provider.use`, bir sağlayıcının kullanımına izin verilip verilmediğini belirler. Kaynak sağlayıcı kimliğidir: `anthropic`,
-`openai`, `opencode` veya [`providers`](/providers) içindeki özel bir kimlik.
+`openai`, `openplan` veya [`providers`](/providers) içindeki özel bir kimlik.
 
 ```jsonc
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -97,7 +97,7 @@ Yalnızca Anthropic kullanılabilir kalır.
 }
 ```
 
-`providers` girdisi endpoint'i yapılandırır; politika ifadeleri OpenCode'un yalnızca bu sağlayıcıyı kullanmasını sağlar.
+`providers` girdisi endpoint'i yapılandırır; politika ifadeleri OpenPlan'un yalnızca bu sağlayıcıyı kullanmasını sağlar.
 Sağlayıcı katalogdan, ortam değişkenlerinden, kayıtlı hesaplardan, yerleşik eklentilerden veya yapılandırmadan gelse de
 politika uygulanır.
 
@@ -147,7 +147,7 @@ ardından agent'ın kendi kuralları karar verir.
 
 ## Entegrasyonlar
 
-Bir entegrasyon `/connect` içinde bağladığınız her şeydir: OpenCode Console (`opencode`), `anthropic` gibi bir sağlayıcı,
+Bir entegrasyon `/connect` içinde bağladığınız her şeydir: OpenPlan Console (`openplan`), `anthropic` gibi bir sağlayıcı,
 `exa` gibi bir web arama hizmeti veya `https://ai.acme.com` gibi iyi bilinen bir yapılandırma kaynağı. Bir MCP sunucusunda
 oturum açmak entegrasyon politikalarından etkilenmez; MCP sunucularını denetlemek için `mcp.use` kullanın.
 
@@ -157,8 +157,8 @@ denetler. Kaynak entegrasyon kimliğidir.
 `integration.use`, bir entegrasyonun sağladığı her şeyi denetler: sağlayıcıları ve modelleri, web araması ve bir Console
 çalışma alanının veya iyi bilinen bir kaynağın ilettiği MCP sunucuları ve yapılandırma. Kaynak
 `<integration>#<account>` biçimindedir; burada hesap, bağlı kuruluş veya hesap kimliğidir, örneğin
-`opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1`. Bağlı bir hesap yoksa çıplak entegrasyon kimliğidir: oturum açmadan kullanılan
-ücretsiz katman `opencode`, `ANTHROPIC_API_KEY` ortam değişkeni `anthropic` ve `opencode.json` içindeki bir sağlayıcı
+`openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1`. Bağlı bir hesap yoksa çıplak entegrasyon kimliğidir: oturum açmadan kullanılan
+ücretsiz katman `openplan`, `ANTHROPIC_API_KEY` ortam değişkeni `anthropic` ve `openplan.json` içindeki bir sağlayıcı
 kendi sağlayıcı kimliğidir.
 
 Bu MDM politikası tek bir Console çalışma alanı ve başka hiçbir şey gerektirir. Daha fazla örnek için
@@ -168,15 +168,15 @@ Bu MDM politikası tek bir Console çalışma alanı ve başka hiçbir şey gere
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
 `/connect` yalnızca Console'u sunar; böylece üyeler oturum açabilir. Ücretsiz katman, kişisel Console hesapları, diğer
-kuruluşlar, ortam API anahtarları ve `opencode.json` içindeki sağlayıcılar kullanılamaz. Çalışma alanının sağlayıcıları,
+kuruluşlar, ortam API anahtarları ve `openplan.json` içindeki sağlayıcılar kullanılamaz. Çalışma alanının sağlayıcıları,
 MCP sunucuları ve web araması çalışır ve bunları Console'da değiştirmek yeni bir MDM profili gerektirmez.
 
 Bir entegrasyondan gelen MCP sunucularını ve yapılandırmayı yalnızca yönetilen politikalar engelleyebilir.
@@ -195,7 +195,7 @@ Entegrasyonun kendi politikaları her iki durumda da uygulanmaya devam eder.
   "policies": [
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
     { "action": "mcp.use", "resource": "github", "effect": "allow" },
-    { "action": "plugin.use", "resource": "opencode-acme-cli", "effect": "deny" },
+    { "action": "plugin.use", "resource": "openplan-acme-cli", "effect": "deny" },
   ],
 }
 ```
@@ -205,7 +205,7 @@ etmez.
 
 ### `integration.use` sürümünden yükseltme
 
-OpenCode 2.2.3 öncesinde `integration.use`, MCP sunucularını, skill'leri ve eklentileri `mcp:`, `skill:` veya `plugin:`
+OpenPlan 2.2.3 öncesinde `integration.use`, MCP sunucularını, skill'leri ve eklentileri `mcp:`, `skill:` veya `plugin:`
 önekiyle kapsıyordu. Önekli ifadeler hâlâ yüklenir ve `mcp.use`, `skill.use` veya `plugin.use` olarak dönüştürülür.
 
 Bu öneklerden birini taşımayan bir ifade, çıplak `*` dahil, artık entegrasyonlara uygulanır. Örneğin şu geniş ret ifadesi
@@ -236,14 +236,14 @@ vermedikçe ücretsiz katman dahil her sağlayıcıyı engeller. Eski anlamı ko
 ## Web araması
 
 `websearch.use`, `websearch` aracının kullanabileceği web arama sağlayıcılarını denetler. Kaynak sağlayıcı kimliğidir:
-Console'dan OpenCode Web Search için `opencode`, `exa`, `firecrawl`, `parallel`, `tavily` veya `tinyfish` gibi yerleşik bir
+Console'dan OpenPlan Web Search için `openplan`, `exa`, `firecrawl`, `parallel`, `tavily` veya `tinyfish` gibi yerleşik bir
 sağlayıcı ya da bir eklentinin eklediği sağlayıcının kimliği.
 
 ```jsonc
 {
   "policies": [
     { "action": "websearch.use", "resource": "*", "effect": "deny" },
-    { "action": "websearch.use", "resource": "opencode", "effect": "allow" },
+    { "action": "websearch.use", "resource": "openplan", "effect": "allow" },
   ],
 }
 ```
@@ -259,22 +259,22 @@ kullanıcı ve proje dosyalarının önüne geçer.
 
 | Yetki       | Kaynak                                                                                                         |
 | ----------- | -------------------------------------------------------------------------------------------------------------- |
-| 1 (en yüksek) | macOS yönetilen tercihleri (`/Library/Managed Preferences/ai.opencode.managed.plist`)                        |
-| 2           | Sistem `opencode.json(c)` (`/Library/Application Support/opencode`, `/etc/opencode`, `%ProgramData%\opencode`) |
-| 3           | Bağlı OpenCode Console çalışma alanı                                                                           |
-| 4           | Genel `~/.config/opencode/opencode.json(c)`                                                                    |
-| 5           | Doğrudan `opencode.json(c)`; dış dizinler iç dizinlerin önüne geçer                                            |
-| 6 (en düşük) | `.opencode/opencode.json(c)`; dış dizinler iç dizinlerin önüne geçer                                          |
+| 1 (en yüksek) | macOS yönetilen tercihleri (`/Library/Managed Preferences/ai.openplan.managed.plist`)                        |
+| 2           | Sistem `openplan.json(c)` (`/Library/Application Support/openplan`, `/etc/openplan`, `%ProgramData%\openplan`) |
+| 3           | Bağlı OpenPlan Console çalışma alanı                                                                           |
+| 4           | Genel `~/.config/openplan/openplan.json(c)`                                                                    |
+| 5           | Doğrudan `openplan.json(c)`; dış dizinler iç dizinlerin önüne geçer                                            |
+| 6 (en düşük) | `.openplan/openplan.json(c)`; dış dizinler iç dizinlerin önüne geçer                                          |
 
 Bir depo, genel olarak reddettiğiniz bir sağlayıcıyı yeniden etkinleştiremez:
 
-```jsonc title="~/.config/opencode/opencode.jsonc"
+```jsonc title="~/.config/openplan/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
 
-```jsonc title="project/opencode.jsonc"
+```jsonc title="project/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "allow" }],
 }
@@ -284,8 +284,8 @@ Bir depo, genel olarak reddettiğiniz bir sağlayıcıyı yeniden etkinleştirem
 
 ## Console
 
-[OpenCode Console](/console) üzerindeki bir çalışma alanı, Providers ve Tools politikalarını çalışma alanı
-yapılandırmasında normal `policies` ifadelerine derler. OpenCode bu yapılandırmayı, yönetilen tercihlerin ve sistem
+[OpenPlan Console](/console) üzerindeki bir çalışma alanı, Providers ve Tools politikalarını çalışma alanı
+yapılandırmasında normal `policies` ifadelerine derler. OpenPlan bu yapılandırmayı, yönetilen tercihlerin ve sistem
 dosyasının hemen altında sıralanan bir yapılandırma dosyası gibi birleştirir; böylece bir kuruluşun `deny` ifadesi bir
 depo veya kullanıcı `allow` ifadesiyle kaldırılamaz ve bir kuruluşun `allow` ifadesi daha düşük yetkili bir `deny`
 ifadesini kaldırır. Yönetilen tercihler ve sistem dosyası yine de çalışma alanını geçersiz kılar.

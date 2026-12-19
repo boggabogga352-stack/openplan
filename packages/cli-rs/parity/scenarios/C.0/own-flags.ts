@@ -1,4 +1,4 @@
-// opencode-native's own flags, which the TypeScript CLI does not have: the root's `--no-plugins`
+// openplan-native's own flags, which the TypeScript CLI does not have: the root's `--no-plugins`
 // (`parity/deviations/D01-no-plugins.md`) and `upgrade --check` (`D01-upgrade.md`). Each shell's script names them on
 // lines of their own, which the first and third masks take out of both sides before they are compared. Bash also
 // declares a "used" variable for each flag: `--no-plugins` is the root's seventh, so the second mask drops `_used_6`

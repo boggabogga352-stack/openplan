@@ -6,7 +6,7 @@ mod dispatch;
 use std::collections::VecDeque;
 
 use browser_pane::tools::keys::{CdpKeySpec, parse_key_chord};
-use opencode_kit::browser_rpc::{Command, Outcome};
+use openplan_kit::browser_rpc::{Command, Outcome};
 use rune::time::Instant;
 use serde_json::{Value, json};
 

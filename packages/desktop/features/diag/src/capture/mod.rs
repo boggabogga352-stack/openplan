@@ -56,7 +56,7 @@ mod native {
     use std::cell::{Cell, RefCell};
     use std::sync::mpsc::{self, TryRecvError};
 
-    use opencode_i18n::t;
+    use openplan_i18n::t;
     use rune::rewind::capture::Runecap;
     use rune::{FileDialogOptions, FileDialogResult, Runtime, Tx};
 
@@ -426,7 +426,7 @@ mod native {
                     s.toast_dismiss(id);
                 }
                 let msg = match detail {
-                    FailDetail::Plain(why) => opencode_ui::toast::plain(&why),
+                    FailDetail::Plain(why) => openplan_ui::toast::plain(&why),
                     FailDetail::WorkerStopped => t!("rune.diagCapture.workerStopped").to_owned(),
                 };
                 let title = match origin {

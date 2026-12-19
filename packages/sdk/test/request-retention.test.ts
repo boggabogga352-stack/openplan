@@ -3,7 +3,7 @@ import { fullGC, heapStats } from "bun:jsc"
 import { Effect, Layer } from "effect"
 import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
 import { testEffect } from "../../core/test/lib/effect"
-import { OpenCode } from "../src/effect"
+import { OpenPlan } from "../src/effect"
 import { OwnedFetch } from "../src/internal/fetch"
 
 const it = testEffect(Layer.empty)
@@ -11,7 +11,7 @@ const it = testEffect(Layer.empty)
 it.live("releases completed embedded requests while the host stays open", () =>
   Effect.gen(function* () {
     const directory = yield* tmpdirScoped()
-    const client = yield* OpenCode.create({
+    const client = yield* OpenPlan.create({
       app: { version: "request-retention-test" },
       config: { directory: directory.path, project: false, content: "{}" },
       events: { persist: true },
@@ -48,7 +48,7 @@ it.live("releases failed embedded requests while the host and caller signal stay
     for (let index = 0; index < 120; index++) {
       expect(
         await transport
-          .fetch(`http://opencode.local/${index}`, { signal: caller.signal })
+          .fetch(`http://openplan.local/${index}`, { signal: caller.signal })
           .catch((cause: unknown) => cause),
       ).toMatchObject({
         message: "handler failed",
@@ -86,15 +86,15 @@ it.live("keeps caller abort and host shutdown wired to active requests", () =>
       },
     )
     const controller = new AbortController()
-    const first = transport.fetch("http://opencode.local/", { signal: controller.signal })
+    const first = transport.fetch("http://openplan.local/", { signal: controller.signal })
     controller.abort("caller")
     expect(await first.catch((error: unknown) => error)).toBe("caller")
 
-    const second = transport.fetch("http://opencode.local/")
+    const second = transport.fetch("http://openplan.local/")
     const closed = transport.close()
     const failure = await second.catch((error: unknown) => error)
     expect(failure).toBeInstanceOf(Error)
-    expect(failure).toMatchObject({ message: "OpenCode host is closed" })
+    expect(failure).toMatchObject({ message: "OpenPlan host is closed" })
     await closed
     expect(disposed).toBe(true)
     expect(seen).toEqual(["caller", failure])
@@ -119,13 +119,13 @@ it.live("cancels an open response body on host shutdown before disposing the han
       },
     )
 
-    const response = await transport.fetch("http://opencode.local/stream")
+    const response = await transport.fetch("http://openplan.local/stream")
     const reading = response.body!.getReader().read()
     const closing = transport.close()
     const reason = await cancelled.promise
 
     expect(reason).toBeInstanceOf(Error)
-    expect(reason).toMatchObject({ message: "OpenCode host is closed" })
+    expect(reason).toMatchObject({ message: "OpenPlan host is closed" })
     expect(await reading.catch((cause: unknown) => cause)).toBe(reason)
     await closing
     expect(disposed).toBe(true)
@@ -144,7 +144,7 @@ it.live("rejects and allows close() to resolve cleanly when handler throws synch
       },
     )
 
-    const failure = await transport.fetch("http://opencode.local/sync").catch((cause: unknown) => cause)
+    const failure = await transport.fetch("http://openplan.local/sync").catch((cause: unknown) => cause)
     expect(failure).toBeInstanceOf(Error)
     expect(failure).toMatchObject({ message: "sync boom" })
 
@@ -167,7 +167,7 @@ it.live("cancels a late-resolving response body when aborted before headers sett
     )
 
     const controller = new AbortController()
-    const fetching = transport.fetch("http://opencode.local/event", { signal: controller.signal })
+    const fetching = transport.fetch("http://openplan.local/event", { signal: controller.signal })
     controller.abort("caller-abort")
     expect(await fetching.catch((cause: unknown) => cause)).toBe("caller-abort")
 
@@ -208,12 +208,12 @@ it.live("settles close cleanly when late response body cancellation fails or bod
     )
 
     const failingController = new AbortController()
-    const failingFetch = transport.fetch("http://opencode.local/fail-cancel", { signal: failingController.signal })
+    const failingFetch = transport.fetch("http://openplan.local/fail-cancel", { signal: failingController.signal })
     failingController.abort("cancel-error")
     expect(await failingFetch.catch((cause: unknown) => cause)).toBe("cancel-error")
 
     const lockedController = new AbortController()
-    const lockedFetch = transport.fetch("http://opencode.local/locked", { signal: lockedController.signal })
+    const lockedFetch = transport.fetch("http://openplan.local/locked", { signal: lockedController.signal })
     lockedController.abort("locked-stream")
     expect(await lockedFetch.catch((cause: unknown) => cause)).toBe("locked-stream")
 

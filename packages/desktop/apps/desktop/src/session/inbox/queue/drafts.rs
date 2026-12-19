@@ -7,9 +7,9 @@ use std::ops::Range;
 #[cfg(feature = "perf-monitor")]
 use std::sync::Arc;
 
-use opencode_kit::client::PathAttachment;
-use opencode_kit::model::Attachment;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::client::PathAttachment;
+use openplan_kit::model::Attachment;
+use openplan_kit::servers::ServerKey;
 use rustc_hash::FxHashMap;
 
 use super::{QUEUE_OPS, QueueHost, leave_edit, leave_edits, machine, park_edit, resume_edit};
@@ -135,7 +135,7 @@ fn merge_input_draft(
     let caret = text.len();
     machine::Draft {
         caret,
-        entry: opencode_ui::prompt_history::Entry { text, pills: Vec::new() },
+        entry: openplan_ui::prompt_history::Entry { text, pills: Vec::new() },
         files,
         paths,
         ..Default::default()
@@ -201,7 +201,7 @@ fn merge_drafts(into: &mut machine::Draft, incoming: machine::Draft) {
 #[derive(Default)]
 pub(super) struct ParkedDraft {
     draft: machine::Draft,
-    dehydrated: Vec<(usize, opencode_runtime::DehydratedFile)>,
+    dehydrated: Vec<(usize, openplan_runtime::DehydratedFile)>,
 }
 
 impl ParkedDraft {
@@ -304,7 +304,7 @@ impl super::ServerQueues {
             for (sid, parked) in drafts {
                 total = total.saturating_add(sid.capacity())
                     .saturating_add(draft_estimated_bytes(&parked.draft, seen_bytes))
-                    .saturating_add(parked.dehydrated.capacity().saturating_mul(size_of::<(usize, opencode_runtime::DehydratedFile)>()));
+                    .saturating_add(parked.dehydrated.capacity().saturating_mul(size_of::<(usize, openplan_runtime::DehydratedFile)>()));
                 for (_, stub) in &parked.dehydrated { total = total.saturating_add(stub.estimated_bytes()); }
             }
         }
@@ -328,12 +328,12 @@ fn map_slot_bytes<K, V>(cap: usize) -> usize {
 }
 
 #[cfg(feature = "perf-monitor")]
-fn prompt_comment_bytes(comment: &opencode_kit::model::PromptComment) -> usize {
-    use opencode_kit::model::PromptComment;
+fn prompt_comment_bytes(comment: &openplan_kit::model::PromptComment) -> usize {
+    use openplan_kit::model::PromptComment;
     let opt = |s: &Option<String>| s.as_ref().map_or(0, String::capacity);
     match comment {
         PromptComment::Quote(q) => q.text.capacity().saturating_add(opt(&q.comment)).saturating_add(
-            q.source.as_ref().map_or(0, |s| opencode_kit::json::value_heap_bytes_capped(s, 65_536)),
+            q.source.as_ref().map_or(0, |s| openplan_kit::json::value_heap_bytes_capped(s, 65_536)),
         ),
         PromptComment::File(f) => f.path.capacity().saturating_add(f.comment.capacity())
             .saturating_add(opt(&f.preview)).saturating_add(opt(&f.id)),
@@ -350,8 +350,8 @@ fn draft_estimated_bytes(draft: &machine::Draft, seen_bytes: &mut HashSet<usize>
         .saturating_add(draft.entry.pills.capacity().saturating_mul(size_of::<(Range<usize>, String)>()))
         .saturating_add(draft.files.capacity().saturating_mul(size_of::<Attachment>()))
         .saturating_add(draft.paths.capacity().saturating_mul(size_of::<PathAttachment>()))
-        .saturating_add(draft.context.capacity().saturating_mul(size_of::<opencode_runtime::ContextFile>()))
-        .saturating_add(draft.quotes.capacity().saturating_mul(size_of::<opencode_kit::model::PromptComment>()));
+        .saturating_add(draft.context.capacity().saturating_mul(size_of::<openplan_runtime::ContextFile>()))
+        .saturating_add(draft.quotes.capacity().saturating_mul(size_of::<openplan_kit::model::PromptComment>()));
     for (_, id) in &draft.entry.pills { total = total.saturating_add(id.capacity()); }
     for f in &draft.files {
         let raw = if !f.bytes.is_empty() && seen_bytes.insert(Arc::as_ptr(&f.bytes).cast::<()>().addr()) { f.bytes.len() } else { 0 };
@@ -361,7 +361,7 @@ fn draft_estimated_bytes(draft: &machine::Draft, seen_bytes: &mut HashSet<usize>
     for p in &draft.paths {
         total = total.saturating_add(p.name.capacity()).saturating_add(p.mime.capacity())
             .saturating_add(p.path.capacity())
-            .saturating_add(p.mentions.capacity().saturating_mul(size_of::<opencode_kit::client::Mention>()));
+            .saturating_add(p.mentions.capacity().saturating_mul(size_of::<openplan_kit::client::Mention>()));
         for m in &p.mentions { total = total.saturating_add(m.text.capacity()); }
     }
     for c in &draft.context { total = total.saturating_add(c.path.capacity()); }
@@ -377,12 +377,12 @@ fn shrink_map<K: Eq + Hash, V>(map: &mut FxHashMap<K, V>) {
     }
 }
 
-fn take_stub_snapshot(app: &App, session: &str, has_blobs: bool) -> Vec<(usize, opencode_runtime::DehydratedFile)> {
+fn take_stub_snapshot(app: &App, session: &str, has_blobs: bool) -> Vec<(usize, openplan_runtime::DehydratedFile)> {
     if !has_blobs { return Vec::new(); }
     app.kernel.slots.try_untracked(&crate::restore::RESTORE).map_or_else(Vec::new, |r| r.draft_stub_files(session))
 }
 
-fn hydrate_shifted(app: &mut App, session: &str, mut dehydrated: Vec<(usize, opencode_runtime::DehydratedFile)>, offset: usize) {
+fn hydrate_shifted(app: &mut App, session: &str, mut dehydrated: Vec<(usize, openplan_runtime::DehydratedFile)>, offset: usize) {
     if dehydrated.is_empty() { return; }
     if offset > 0 { for (slot, _) in &mut dehydrated { *slot = slot.saturating_add(offset); } }
     crate::restore::hydrate_draft_files(app, session, dehydrated);
@@ -757,8 +757,8 @@ impl App {
         &self,
         session: &str,
     ) -> Option<(
-        opencode_runtime::SavedDraft,
-        Vec<opencode_runtime::ContextFile>,
+        openplan_runtime::SavedDraft,
+        Vec<openplan_runtime::ContextFile>,
         session_view::composer::mode::Mode,
     )> {
         if !crate::restore::composer_holds(self, session) {
@@ -779,8 +779,8 @@ impl App {
             session_view::composer::mode::Mode::Normal
         };
         Some((
-            opencode_runtime::SavedDraft {
-                entry: opencode_runtime::Entry {
+            openplan_runtime::SavedDraft {
+                entry: openplan_runtime::Entry {
                     text: stash.entry.text.clone(),
                     pills: stash.entry.pills.clone(),
                 },

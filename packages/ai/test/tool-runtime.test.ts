@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { Content } from "@opencode/schema/tool"
+import { Content } from "@openplan/schema/tool"
 import { Effect, Fiber, Schema, Stream } from "effect"
 import { ai, StreamEvent, ToolCallPart } from "../src/effect.js"
 import { responseOf } from "./lib/response.js"

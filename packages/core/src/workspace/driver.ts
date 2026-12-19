@@ -1,6 +1,6 @@
 export * as WorkspaceDriver from "./driver.js"
 
-import type { Workspace } from "@opencode/schema/workspace"
+import type { Workspace } from "@openplan/schema/workspace"
 import { Context, Effect } from "effect"
 import type { Scope } from "effect"
 import type { EnvironmentDriver } from "../environment/driver.js"
@@ -82,7 +82,7 @@ export interface Registry {
 
 /** @deprecated Use `WorkspaceDriver.registryNode` or `WorkspaceProvider.registryNode`. Removed in the next minor. */
 export class RegistryService extends Context.Service<RegistryService, Registry>()(
-  "@opencode/WorkspaceDriverRegistry",
+  "@openplan/WorkspaceDriverRegistry",
 ) {}
 
 /** @deprecated Use `WorkspaceDriver.registryNode` or `WorkspaceProvider.registryNode`. Removed in the next minor. */

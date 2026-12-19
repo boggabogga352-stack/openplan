@@ -44,7 +44,7 @@ pub(in crate::shell::view) fn titlebar_band(
             insets.top.to_bits(),
         ],
         (
-            opencode_i18n::locale().id(),
+            openplan_i18n::locale().id(),
             s.effective_zoom_for(cx.system_text_scale()).to_bits(),
             sidebar_open,
             top.then(|| s.can_tear()),

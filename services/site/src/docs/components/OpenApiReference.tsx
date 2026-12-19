@@ -54,7 +54,7 @@ export function OpenApiReference(props: {
     <DocsLayout
       set={latestDocs}
       title="API"
-      description="OpenCode server HTTP API reference and OpenAPI specification."
+      description="OpenPlan server HTTP API reference and OpenAPI specification."
       currentSlug={apiReferenceSlug}
       headings={[
         ...groups.map((group) => ({ depth: 2, slug: group.id, text: group.title })),

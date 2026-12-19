@@ -3,12 +3,12 @@ title: "API de proveedores"
 description: "Llama a los proveedores conectados a tu espacio de trabajo a través del gateway de Console con una clave de Console."
 ---
 
-Cada [proveedor](/console/providers) conectado a tu espacio de trabajo tiene su propia URL en el gateway de Console. OpenCode usa esa
+Cada [proveedor](/console/providers) conectado a tu espacio de trabajo tiene su propia URL en el gateway de Console. OpenPlan usa esa
 URL automáticamente después de `/connect`; llama a esa URL directamente para usar los mismos proveedores desde tus propias herramientas.
 Console agrega la credencial del proveedor antes de reenviar la solicitud, de modo que el secreto nunca sale del espacio de trabajo.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -22,7 +22,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 Copia la **Console API URL** de la página del proveedor en **Providers**.
 
 ```text
-https://opencode.ai/inference/custom/<connection_id>
+https://openplan.ai/inference/custom/<connection_id>
 ```
 
 ## Autenticación
@@ -56,7 +56,7 @@ Las solicitudes de modelos que no están habilitados en la conexión se rechazan
 ### Chat Completions
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -68,7 +68,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 ### Responses API
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../responses" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -82,7 +82,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
 `max_tokens` es obligatorio.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../messages" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -98,7 +98,7 @@ El modelo y el método forman parte de la ruta. Reemplaza `:generateContent` por
 respuesta.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{

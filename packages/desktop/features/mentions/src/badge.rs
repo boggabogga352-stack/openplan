@@ -5,13 +5,13 @@
 use std::borrow::Cow;
 use std::ops::Range;
 
-use opencode_kit::mention::{self, MentionKind, UserMention};
-use opencode_kit::model::{SessionInfo, SharedStr};
+use openplan_kit::mention::{self, MentionKind, UserMention};
+use openplan_kit::model::{SessionInfo, SharedStr};
 use rune::Tx;
 
 use crate::{MentionsHost, title_of};
 
-pub use opencode_kit::mention::{
+pub use openplan_kit::mention::{
     mention_bubble as bubble, mention_kind_for as kind_for, mention_kind_of as kind_of,
 };
 
@@ -24,7 +24,7 @@ pub fn echo<S: AsRef<str>>(text: &str, pills: &[(Range<usize>, S)]) -> Vec<UserM
 }
 
 pub(crate) fn attached_kind(mime: &str) -> Option<MentionKind> {
-    if mime == opencode_kit::prompt::DIRECTORY_MIME {
+    if mime == openplan_kit::prompt::DIRECTORY_MIME {
         Some(MentionKind::Directory)
     } else if mime.starts_with("image/") {
         Some(MentionKind::Image)

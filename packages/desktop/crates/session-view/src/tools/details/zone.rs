@@ -31,9 +31,9 @@ impl SheetPal {
         let mixer = if p.dark { Color::WHITE } else { Color::BLACK };
         let bg = p.code_bg;
         let chrome = crate::palette::over(bg, mixer, if p.dark { 0.035 } else { 0.03 });
-        let gutter_rule = opencode_ui::palette::flat(if p.forced { p.border } else { p.border_muted }, chrome);
-        let err_bg = opencode_ui::palette::over(bg, p.danger, if p.dark { 0.10 } else { 0.06 });
-        let err_gutter = opencode_ui::palette::over(err_bg, p.danger, if p.dark { 0.08 } else { 0.06 });
+        let gutter_rule = openplan_ui::palette::flat(if p.forced { p.border } else { p.border_muted }, chrome);
+        let err_bg = openplan_ui::palette::over(bg, p.danger, if p.dark { 0.10 } else { 0.06 });
+        let err_gutter = openplan_ui::palette::over(err_bg, p.danger, if p.dark { 0.08 } else { 0.06 });
         let err_rule = p.danger_border.alpha(if p.forced { 0.80 } else { 0.45 });
         Self {
             scrim: p.scrim.alpha((p.scrim.a * 0.65).clamp(0.18, 0.45)),
@@ -42,7 +42,7 @@ impl SheetPal {
             gutter_rule,
             err_bg,
             err_gutter,
-            err_gutter_rule: opencode_ui::palette::flat(err_rule, err_gutter),
+            err_gutter_rule: openplan_ui::palette::flat(err_rule, err_gutter),
             elevation: p.overlay,
         }
     }

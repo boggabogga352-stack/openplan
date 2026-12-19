@@ -1,16 +1,16 @@
 import { describe, expect, test } from "bun:test"
-import { Message, Media, TextPart } from "@opencode/ai/effect"
-import { Model } from "@opencode/core/model"
-import { Provider } from "@opencode/core/provider"
-import { SessionMessage } from "@opencode/core/session/message"
-import { Credential } from "@opencode/schema/credential"
-import { AgentAttachment, Base64, FileAttachment, SkillAttachment } from "@opencode/schema/prompt"
-import { Skill } from "@opencode/schema/skill"
-import { HOSTED_JSON_RESULT_KEY, toLLMMessages } from "@opencode/core/session/runner/to-llm-message"
-import { Agent } from "@opencode/core/agent"
-import { Shell } from "@opencode/schema/shell"
-import { Location } from "@opencode/schema/location"
-import { AbsolutePath } from "@opencode/schema/schema"
+import { Message, Media, TextPart } from "@openplan/ai/effect"
+import { Model } from "@openplan/core/model"
+import { Provider } from "@openplan/core/provider"
+import { SessionMessage } from "@openplan/core/session/message"
+import { Credential } from "@openplan/schema/credential"
+import { AgentAttachment, Base64, FileAttachment, SkillAttachment } from "@openplan/schema/prompt"
+import { Skill } from "@openplan/schema/skill"
+import { HOSTED_JSON_RESULT_KEY, toLLMMessages } from "@openplan/core/session/runner/to-llm-message"
+import { Agent } from "@openplan/core/agent"
+import { Shell } from "@openplan/schema/shell"
+import { Location } from "@openplan/schema/location"
+import { AbsolutePath } from "@openplan/schema/schema"
 import { DateTime } from "effect"
 import path from "path"
 import { pathToFileURL } from "url"
@@ -1065,15 +1065,15 @@ Earlier work
     ])
   })
 
-  test("replays flat state under an OpenCode hosted model's route key", () => {
-    const opencode = Model.Ref.make({ id: Model.ID.make("claude-fable-5"), providerID: Provider.ID.opencode })
+  test("replays flat state under an OpenPlan hosted model's route key", () => {
+    const openplan = Model.Ref.make({ id: Model.ID.make("claude-fable-5"), providerID: Provider.ID.openplan })
     const messages = toLLMMessages(
       [
         SessionMessage.Assistant.make({
-          id: id("assistant-opencode-reasoning"),
+          id: id("assistant-openplan-reasoning"),
           type: "assistant",
           agent: build,
-          model: opencode,
+          model: openplan,
           content: [
             SessionMessage.AssistantReasoning.make({
               type: "reasoning",
@@ -1085,7 +1085,7 @@ Earlier work
           time: { created, completed: created },
         }),
       ],
-      opencode,
+      openplan,
       "anthropic",
     )
 

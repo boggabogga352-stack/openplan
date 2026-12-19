@@ -16,7 +16,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::model::{
+use openplan_kit::model::{
     Assistant, AssistantCold, Attachment, Compaction, Message, Part, TextPhase, ToolPart,
     ToolStatus, Transcript,
 };

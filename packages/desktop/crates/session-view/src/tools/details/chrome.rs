@@ -16,7 +16,7 @@ use crate::focus::FocusExt;
 use crate::palette::{Elevate as _, Pal};
 use crate::scroller::{border_width, device_scale};
 use crate::style::{INSTANT, TOOL_CODE, activity_ring_sized};
-use opencode_kit::model::ToolStatus;
+use openplan_kit::model::ToolStatus;
 
 pub(super) struct SheetSize {
     pub(super) w: f32,
@@ -50,7 +50,7 @@ pub(super) fn clear_char_widths() {
 fn char_widths(code_font: TextStyle, gutter_font: TextStyle) -> (f32, f32, u64) {
     let font_epoch = rune::text::font_epoch();
     let scale_bits = device_scale().to_bits();
-    let readability = opencode_ui::readability::stamp();
+    let readability = openplan_ui::readability::stamp();
     CHAR_WIDTHS.with(|cell| {
         if let Some(hit) = cell.get()
             && hit.font_epoch == font_epoch
@@ -145,9 +145,9 @@ pub(super) fn result_spec<'a>(prep: &'a PreparedDetails, size: &SheetSize, h: &H
         ch: size.metrics.ch,
         id: &prep.details.id,
         part: if is_error { "error" } else { "output" },
-        region_label: if is_error { opencode_i18n::t!("ui.tool.execute.error") } else { opencode_i18n::t!("ui.tool.execute.output") },
+        region_label: if is_error { openplan_i18n::t!("ui.tool.execute.error") } else { openplan_i18n::t!("ui.tool.execute.output") },
         copy_text: prep.copy_text(),
-        copy_label: if is_error { opencode_i18n::t!("ui.toolErrorCard.copyError") } else { opencode_i18n::t!("ui.tool.execute.copyOutput") },
+        copy_label: if is_error { openplan_i18n::t!("ui.toolErrorCard.copyError") } else { openplan_i18n::t!("ui.tool.execute.copyOutput") },
         is_error,
         lines: prep.result_lines(),
     }
@@ -184,9 +184,9 @@ pub(super) fn code_spec<'a>(prep: &'a PreparedDetails, size: &SheetSize, h: &Hei
         ch: size.metrics.ch,
         id: &prep.details.id,
         part: "code",
-        region_label: opencode_i18n::t!("ui.tool.execute.code"),
+        region_label: openplan_i18n::t!("ui.tool.execute.code"),
         copy_text: Rc::clone(&prep.details.code),
-        copy_label: opencode_i18n::t!("ui.tool.execute.copyCode"),
+        copy_label: openplan_i18n::t!("ui.tool.execute.copyCode"),
         is_error: false,
         lines: Some(&prep.code_lines),
     }
@@ -222,8 +222,8 @@ pub(super) fn close_button_face(p: &Pal) -> El {
     row()
         .key("close")
         .role("button")
-        .label_static(opencode_i18n::t!("ui.common.close"))
-        .help(opencode_i18n::t!("ui.common.close"))
+        .label_static(openplan_i18n::t!("ui.common.close"))
+        .help(openplan_i18n::t!("ui.common.close"))
         .size(20.0, 20.0)
         .center()
         .radius(4.0)
@@ -232,7 +232,7 @@ pub(super) fn close_button_face(p: &Pal) -> El {
         .hover(p.hover)
         .press(p.pressed)
         .hover_motion(INSTANT, INSTANT)
-        .child(icon(&rune_theme_opencode::icons::CLOSE, 16.0).color(p.icon_muted).group_color(p.icon))
+        .child(icon(&rune_theme_openplan::icons::CLOSE, 16.0).color(p.icon_muted).group_color(p.icon))
 }
 
 #[inline(never)]
@@ -249,12 +249,12 @@ fn header_frame(p: &Pal, sp: &SheetPal, d: &Details, close_btn: El) -> El {
     let running = (d.error.is_none() && matches!(d.status, ToolStatus::Running | ToolStatus::Pending)).then(|| {
         row().key("status-running").gap(5.0).center_y()
             .child(activity_ring_sized(p, 13.0))
-            .child(text(opencode_i18n::t!("ui.tool.execute.running")).font(STATUS_FONT).color(p.muted))
+            .child(text(openplan_i18n::t!("ui.tool.execute.running")).font(STATUS_FONT).color(p.muted))
     });
 
     row()
         .key("header").w_full().h(HEADER_H).pl(12.0).pr(9.0).gap(10.0).center_y().fill(sp.chrome)
-        .child(text(opencode_i18n::t!("ui.tool.execute")).key("title").font(TITLE_FONT).color(p.text))
+        .child(text(openplan_i18n::t!("ui.tool.execute")).key("title").font(TITLE_FONT).color(p.text))
         .children(named)
         .children(running)
         .child(el().grow(1.0))
@@ -264,7 +264,7 @@ fn header_frame(p: &Pal, sp: &SheetPal, d: &Details, close_btn: El) -> El {
 /// A `Code` or `Calls` row: a chevron and its label. The caller attaches the toggle.
 #[inline(never)]
 pub(super) fn fold_face(p: &Pal, sp: &SheetPal, key: &'static str, label: &'static str, open: bool) -> El {
-    let glyph = if open { &rune_theme_opencode::icons::CHEVRON_DOWN } else { &rune_theme_opencode::icons::CHEVRON_RIGHT };
+    let glyph = if open { &rune_theme_openplan::icons::CHEVRON_DOWN } else { &rune_theme_openplan::icons::CHEVRON_RIGHT };
     row()
         .key(key).role("button").expanded(open).label_static(label)
         .w_full().h(FOLD_H).px(12.0).gap(8.0).center_y().fill(sp.chrome)
@@ -281,7 +281,7 @@ pub(super) fn sheet_frame(sp: &SheetPal, win_w: f32, size: &SheetSize, reduced_m
     let sheet = col()
         .key("execute-dialog")
         .role("dialog")
-        .label_static(opencode_i18n::t!("ui.tool.execute"))
+        .label_static(openplan_i18n::t!("ui.tool.execute"))
         .absolute(((win_w - size.w) * 0.5).max(0.0), size.top)
         .w(size.w)
         .max_h(size.max_dialog_h)

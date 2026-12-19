@@ -42,12 +42,12 @@ const HTML_REPORT_BODY: &str = r#"<!doctype html>
       <tr><th>Crate</th><th>Median</th><th>Status</th></tr>
     </thead>
     <tbody>
-      <tr><td><code>opencode-feature-files</code></td><td>1.4 ms</td><td>Pass</td></tr>
-      <tr><td><code>opencode-ui</code></td><td>2.1 ms</td><td>Pass</td></tr>
+      <tr><td><code>openplan-feature-files</code></td><td>1.4 ms</td><td>Pass</td></tr>
+      <tr><td><code>openplan-ui</code></td><td>2.1 ms</td><td>Pass</td></tr>
     </tbody>
   </table>
   <hr>
-  <pre><code>cargo check -p opencode-feature-files</code></pre>
+  <pre><code>cargo check -p openplan-feature-files</code></pre>
   <script>window.__shouldNeverRun = true;</script>
 </body>
 </html>"#;

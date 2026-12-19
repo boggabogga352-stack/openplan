@@ -1,19 +1,19 @@
 ---
 title: "CLI 主题"
-description: "为 OpenCode 终端界面选择内置主题、使用终端自身的颜色，或添加你自己的主题。"
+description: "为 OpenPlan 终端界面选择内置主题、使用终端自身的颜色，或添加你自己的主题。"
 ---
 
-OpenCode 内置了许多支持浅色和深色模式的主题。你可以在设置中选择一个，也可以自行搭配颜色。
+OpenPlan 内置了许多支持浅色和深色模式的主题。你可以在设置中选择一个，也可以自行搭配颜色。
 
 ## 选择主题
 
-按 `Ctrl+P`，选择 **Open settings**，然后打开 **Theme**。默认主题为 `opencode`，原默认主题仍以 `opencode-classic` 提供。
+按 `Ctrl+P`，选择 **Open settings**，然后打开 **Theme**。默认主题为 `openplan`，原默认主题仍以 `openplan-classic` 提供。
 
 你也可以在全局 [CLI 设置](/cli/config)中设置主题和模式：
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
-  "$schema": "https://opencode.ai/v2/cli.json",
+  "$schema": "https://openplan.ai/v2/cli.json",
   "theme": {
     "name": "tokyonight",
     "mode": "dark"
@@ -25,7 +25,7 @@ OpenCode 内置了许多支持浅色和深色模式的主题。你可以在设�
 
 ## 系统颜色
 
-如果 OpenCode 能读取终端的调色板，主题选择器中会出现 `system` 主题。它会根据终端的前景色、背景色和 ANSI 调色板生成配色。
+如果 OpenPlan 能读取终端的调色板，主题选择器中会出现 `system` 主题。它会根据终端的前景色、背景色和 ANSI 调色板生成配色。
 
 主题名称 `system` 表示使用从终端派生的颜色；模式 `system` 则表示跟随终端的浅色或深色外观。
 
@@ -39,28 +39,28 @@ OpenCode 内置了许多支持浅色和深色模式的主题。你可以在设�
 | `dark` | 始终使用主题的深色配色。 |
 | `light` | 始终使用主题的浅色配色。 |
 
-该设置对应 CLI 配置中 `theme` 下的 `mode` 字段。如果自定义主题只提供了一种模式，请求另一种模式时，OpenCode 会改用已提供的那一种。
+该设置对应 CLI 配置中 `theme` 下的 `mode` 字段。如果自定义主题只提供了一种模式，请求另一种模式时，OpenPlan 会改用已提供的那一种。
 
 ## 添加主题
 
 如果要添加下载的或他人分享的主题，请将其 JSON 文件复制到全局主题目录：
 
 ```bash
-cp theme.json ~/.config/opencode/themes/
+cp theme.json ~/.config/openplan/themes/
 ```
 
-你也可以将主题放到项目的 `.opencode/themes` 目录中，使其仅在该项目中可用。
+你也可以将主题放到项目的 `.openplan/themes` 目录中，使其仅在该项目中可用。
 
-文件名即主题名称。例如，`my-theme.json` 会显示为 `my-theme`。添加文件后重启 OpenCode，然后运行 `/themes` 选择它。
+文件名即主题名称。例如，`my-theme.json` 会显示为 `my-theme`。添加文件后重启 OpenPlan，然后运行 `/themes` 选择它。
 
-OpenCode 只读取 `.json` 文件。离当前目录更近的主题会替换同名的全局主题或上级目录中的主题。
+OpenPlan 只读取 `.json` 文件。离当前目录更近的主题会替换同名的全局主题或上级目录中的主题。
 
 ## 在插件中使用主题
 
 [TUI 插件](/build/plugins/cli)可以通过 `context.theme` 读取解析后的颜色，通过 `context.themeMode` 读取当前模式。请使用语义化 token，让插件跟随所选主题：
 
 ```tsx title="Inside a TUI plugin component"
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -72,7 +72,7 @@ function Status() {
 
 ## 创建主题
 
-使用我们的[主题工具](https://opencode.ai/theme/)创建或编辑主题。借助该工具，可以轻松理解并修改主题结构、定义自定义颜色。以下说明仅供参考。
+使用我们的[主题工具](https://openplan.ai/theme/)创建或编辑主题。借助该工具，可以轻松理解并修改主题结构、定义自定义颜色。以下说明仅供参考。
 
 主题将共享的语义化 token 与各模式专属的调色板分开：
 
@@ -81,7 +81,7 @@ function Status() {
 | `base` | 所有模式共享的完整 token 树。 |
 | `light`、`dark` | 该模式的完整色相调色板，以及可选的 token 覆盖。 |
 
-每个主题都要提供完整的 `base`，并至少定义 `light` 或 `dark` 其中之一。各模式继承自该文件的 `base`，不会继承内置的 OpenCode 主题，模式之间也不会相互继承。
+每个主题都要提供完整的 `base`，并至少定义 `light` 或 `dark` 其中之一。各模式继承自该文件的 `base`，不会继承内置的 OpenPlan 主题，模式之间也不会相互继承。
 
 以下示例只展示与各个概念相关的部分。建议先用主题编辑器生成完整文件，再进行自定义。
 
@@ -91,7 +91,7 @@ function Status() {
 
 ```json title="theme.json (excerpt)"
 {
-  "$schema": "https://opencode.ai/theme.json",
+  "$schema": "https://openplan.ai/theme.json",
   "base": {
     "text": {
       "base": "$hue.neutral.200",

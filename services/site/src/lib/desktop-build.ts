@@ -16,30 +16,30 @@ export function desktopOS(platform: Platform | undefined): OS {
 
 /** Each desktop build's file in the update API's release metadata. */
 export const desktopAssets = {
-  "darwin-aarch64-dmg": "opencode-desktop-mac-arm64.dmg",
-  "darwin-x64-dmg": "opencode-desktop-mac-x64.dmg",
-  "windows-aarch64-nsis": "opencode-desktop-win-arm64.exe",
-  "windows-x64-nsis": "opencode-desktop-win-x64.exe",
-  "linux-x64-deb": "opencode-desktop-linux-amd64.deb",
-  "linux-aarch64-deb": "opencode-desktop-linux-arm64.deb",
-  "linux-x64-rpm": "opencode-desktop-linux-x86_64.rpm",
-  "linux-aarch64-rpm": "opencode-desktop-linux-aarch64.rpm",
-  "linux-x64-appimage": "opencode-desktop-linux-x86_64.AppImage",
-  "linux-aarch64-appimage": "opencode-desktop-linux-arm64.AppImage",
+  "darwin-aarch64-dmg": "openplan-desktop-mac-arm64.dmg",
+  "darwin-x64-dmg": "openplan-desktop-mac-x64.dmg",
+  "windows-aarch64-nsis": "openplan-desktop-win-arm64.exe",
+  "windows-x64-nsis": "openplan-desktop-win-x64.exe",
+  "linux-x64-deb": "openplan-desktop-linux-amd64.deb",
+  "linux-aarch64-deb": "openplan-desktop-linux-arm64.deb",
+  "linux-x64-rpm": "openplan-desktop-linux-x86_64.rpm",
+  "linux-aarch64-rpm": "openplan-desktop-linux-aarch64.rpm",
+  "linux-x64-appimage": "openplan-desktop-linux-x86_64.AppImage",
+  "linux-aarch64-appimage": "openplan-desktop-linux-arm64.AppImage",
 } as const satisfies Record<DownloadPlatform, string>
 
 /**
  * The update API (services/update). Always production's: there is one release service, and it has
- * no route on dev.opencode.ai.
+ * no route on dev.openplan.ai.
  */
-export const updateApi = "https://opencode.ai/update/api"
+export const updateApi = "https://openplan.ai/update/api"
 
 /**
  * A desktop build's download: the update API answers it with a 302 to the file in the files bucket.
  * Absolute, so never pass it through `route()`.
  */
 export function getDownloadHref(platform: DownloadPlatform, channel: "latest" | "beta" = "latest") {
-  return `${updateApi}/${channel}/desktop/opencode/${desktopAssets[platform]}`
+  return `${updateApi}/${channel}/desktop/openplan/${desktopAssets[platform]}`
 }
 
 /**

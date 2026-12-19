@@ -32,20 +32,20 @@ Użyj `auth login`, aby skorzystać z tych samych metod dostawcy bez otwierania 
 otwiera interaktywny wybór dostawcy.
 
 ```bash
-opencode auth login
+openplan auth login
 ```
 
 Podaj ID lub nazwę integracji, aby pominąć pierwszy wybór. Użyj `--method key`, aby jawnie wybrać wprowadzanie klucza API.
 
 ```bash
-opencode auth login anthropic --method key
+openplan auth login anthropic --method key
 ```
 
 Identyfikatory metod są właściwe dla dostawcy. Uruchom polecenie bez `--method`, aby zobaczyć dostępne metody, gdy
 dostawca ma ich więcej.
 
 ```bash
-opencode auth login openai
+openplan auth login openai
 ```
 
 Wprowadzanie klucza API i formularze dostawcy wymagają interaktywnego terminala. Metody OAuth proszące o wklejenie kodu
@@ -53,7 +53,7 @@ autoryzacji również go wymagają.
 
 ## Metody
 
-OpenCode otrzymuje poświadczenia dostawców przez cztery metody integracji:
+OpenPlan otrzymuje poświadczenia dostawców przez cztery metody integracji:
 
 | Metoda | Działanie |
 | --- | --- |
@@ -71,15 +71,15 @@ Ustaw obsługiwaną zmienną środowiskową dostawcy w procesie serwera, który 
 jednorazowego prywatnego serwera przekaż ją przy uruchamianiu w trybie standalone.
 
 ```bash
-ANTHROPIC_API_KEY=sk-ant-... opencode --standalone
+ANTHROPIC_API_KEY=sk-ant-... openplan --standalone
 ```
 
 W przypadku współdzielonego serwera w tle dodaj zmienną do jego zarządzanego środowiska. To zatrzymuje działającą
-usługę; następne polecenie OpenCode uruchomi ją z nową wartością.
+usługę; następne polecenie OpenPlan uruchomi ją z nową wartością.
 
 ```bash
-opencode service set env ANTHROPIC_API_KEY sk-ant-...
-opencode auth list
+openplan service set env ANTHROPIC_API_KEY sk-ant-...
+openplan auth list
 ```
 
 Połączenia środowiskowe pojawiają się w `auth list` z typem `environment`. Nie są kontami: `auth logout` nie może ich
@@ -87,8 +87,8 @@ usunąć, więc usuń zmienną, aby się rozłączyć. Zapisane konto ma pierwsz
 samej integracji.
 
 ```bash
-opencode auth list
-opencode service unset env ANTHROPIC_API_KEY
+openplan auth list
+openplan service unset env ANTHROPIC_API_KEY
 ```
 
 Niektórzy dostawcy mogą też pobierać poświadczenia z własnego łańcucha źródeł, zamiast odczytywać klucz API ze zmiennej środowiskowej:
@@ -102,7 +102,7 @@ Niektórzy dostawcy mogą też pobierać poświadczenia z własnego łańcucha �
 
 ```bash
 gcloud auth application-default login
-GOOGLE_CLOUD_PROJECT=my-project opencode
+GOOGLE_CLOUD_PROJECT=my-project openplan
 ```
 
 Zobacz [Dostawcy](/providers), aby poznać konfigurację właściwą dla dostawcy i po stronie serwera.
@@ -113,15 +113,15 @@ Każde udane logowanie kluczem API, OAuth lub poleceniem tworzy zapisane konto. 
 przełącz aktywne konto według jego etykiety lub ID poświadczenia.
 
 ```bash
-opencode auth list
-opencode auth switch anthropic work
+openplan auth list
+openplan auth switch anthropic work
 ```
 
 Usuń zapisane konto przez `auth logout`. Oba polecenia otwierają wybór, gdy pominiesz argumenty. Bez interaktywnego
 terminala podaj zarówno integrację, jak i etykietę konta lub identyfikator poświadczenia.
 
 ```bash
-opencode auth logout anthropic work
+openplan auth logout anthropic work
 ```
 
 W TUI `/connect` udostępnia te same operacje dodawania, aktywacji, zmiany nazwy i usuwania zapisanych kont.
@@ -132,11 +132,11 @@ Zapisane klucze API i tokeny OAuth znajdują się w bazie SQLite serwera. W przy
 bazy danych:
 
 ```bash
-opencode debug paths db
+openplan debug paths db
 ```
 
-Typowa ścieżka wydania to `~/.local/share/opencode/opencode.db`; mogą ją zmienić `XDG_DATA_HOME`, kanał wydania
-i `OPENCODE_DB`. Nie edytuj bazy danych, aby zarządzać poświadczeniami; używaj `/connect` lub poleceń `auth`.
+Typowa ścieżka wydania to `~/.local/share/openplan/openplan.db`; mogą ją zmienić `XDG_DATA_HOME`, kanał wydania
+i `OPENPLAN_DB`. Nie edytuj bazy danych, aby zarządzać poświadczeniami; używaj `/connect` lub poleceń `auth`.
 
-V2 importuje obsługiwane poświadczenia ze starego pliku `auth.json` w katalogu danych OpenCode podczas migracji bazy
+V2 importuje obsługiwane poświadczenia ze starego pliku `auth.json` w katalogu danych OpenPlan podczas migracji bazy
 danych. Nowe i zaktualizowane poświadczenia są przechowywane w SQLite, a nie zapisywane z powrotem do tego pliku.

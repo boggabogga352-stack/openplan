@@ -48,7 +48,7 @@ pub(crate) struct CachedHyperlinks {
 }
 
 /// Computes `GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_BYTES` to retain ~`scrollback_lines` (official
-/// OpenCode: `scrollback: 10_000` in `packages/gui-plugins/src/terminal/terminal.tsx`) at the
+/// OpenPlan: `scrollback: 10_000` in `packages/gui-plugins/src/terminal/terminal.tsx`) at the
 /// terminal's column width instead of a flat 2,048 B/line ceiling (~20 MiB even at 80-120 cols).
 ///
 /// Ghostty packs each `Row` header and each `Cell` into 8 bytes (`src/terminal/page.zig`). Clamping

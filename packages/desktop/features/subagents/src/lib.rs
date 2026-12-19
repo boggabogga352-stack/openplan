@@ -21,7 +21,7 @@ pub use marks::SubagentFailures;
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use opencode_kit::model::{SessionInfo, Transcript};
+use openplan_kit::model::{SessionInfo, Transcript};
 use rune::{Edge, Effect, El, KeyEvent, Reveal, SpringPair, Transition, Tx, col, el, row, text};
 use rune_knobs::Knobs;
 use session_view::focus::FocusExt;
@@ -51,7 +51,7 @@ pub struct Running {
 }
 
 /// Display labels and provider logo for a subagent's model in `SubagentBar` and activity rows
-/// (`subagent-bar.tsx:16`, `activity-chips.tsx:22`, `opencode#68460`).
+/// (`subagent-bar.tsx:16`, `activity-chips.tsx:22`, `openplan#68460`).
 #[derive(Clone, Debug)]
 pub struct SubagentModel {
     pub provider: Option<String>,
@@ -62,7 +62,7 @@ pub struct SubagentModel {
 
 /// Object-safe host boundary for the subagents activity capsule, background shells, shell output
 /// followers, and subagent reply bar.
-pub trait SubagentsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait SubagentsHost: openplan_kernel::AppEnv + openplan_kernel::AppFeedback {
     /// Background shells state (tracked read).
     fn shells(&self) -> &Shells;
     /// Background shells state (tracked write — callers only invoke when mutating).
@@ -315,18 +315,18 @@ pub fn is_known_child(host: &dyn SubagentsHost, parent: &str, child: &str) -> bo
     }
     let Some(t) = host.transcript(parent) else { return false };
     t.messages.iter().any(|m| match m {
-        opencode_kit::model::Message::Assistant(a) => a.parts.iter().any(|p| {
-            matches!(p, opencode_kit::model::Part::Tool(tool)
+        openplan_kit::model::Message::Assistant(a) => a.parts.iter().any(|p| {
+            matches!(p, openplan_kit::model::Part::Tool(tool)
                 if matches!(tool.name.as_str(), "task" | "subagent")
                     && tool.payload.summary().meta_session_id() == Some(child))
         }),
-        opencode_kit::model::Message::Note { step, .. } => step.parts.iter().any(|p| {
-            matches!(p, opencode_kit::model::Part::Tool(tool)
+        openplan_kit::model::Message::Note { step, .. } => step.parts.iter().any(|p| {
+            matches!(p, openplan_kit::model::Part::Tool(tool)
                 if matches!(tool.name.as_str(), "task" | "subagent")
                     && tool.payload.summary().meta_session_id() == Some(child))
         }),
-        opencode_kit::model::Message::Notice(n) => {
-            matches!(&n.kind, opencode_kit::model::NoticeKind::Finished(f)
+        openplan_kit::model::Message::Notice(n) => {
+            matches!(&n.kind, openplan_kit::model::NoticeKind::Finished(f)
                 if f.subagent && f.child.as_deref() == Some(child))
         }
         _ => false,
@@ -685,7 +685,7 @@ fn subagent_name(it: &Running) -> String {
 
 fn build_subagent_row_shell(p: &Pal, it: &Running, name: String, model: Option<&SubagentModel>, leading: El, end_el: El) -> El {
     // Leading 16x16 glyph is the model's provider logo when known (falling back to the subagent
-    // kind glyph), matching Desktop (`activity-chips.tsx:373-387`, `opencode#68460`), with an
+    // kind glyph), matching Desktop (`activity-chips.tsx:373-387`, `openplan#68460`), with an
     // optional corner status dot for waiting or failed steps.
     let mut r = row()
         .key(format!("sub-{}", it.session))
@@ -709,13 +709,13 @@ fn build_subagent_row_shell(p: &Pal, it: &Running, name: String, model: Option<&
         .child(end_el);
     if let Some(m) = model {
         let mut tip = match &m.variant {
-            Some(v) => format!("{} {}", m.name, opencode_kit::model::capitalize(v)),
+            Some(v) => format!("{} {}", m.name, openplan_kit::model::capitalize(v)),
             None => m.name.clone(),
         };
         if let Some(provider) = m.provider.as_deref().filter(|pr| !pr.is_empty() && !m.name.starts_with(*pr)) {
             tip = format!("{tip} · {provider}");
         }
-        let side = if opencode_i18n::direction() == opencode_i18n::Direction::Rtl { rune::Side::Right } else { rune::Side::Left };
+        let side = if openplan_i18n::direction() == openplan_i18n::Direction::Rtl { rune::Side::Right } else { rune::Side::Left };
         r = r.help(tip).help_side(side);
     }
     r

@@ -15,8 +15,8 @@ use std::path::Path;
 
 use browser_pane::policy::is_raw_unc_href;
 use browser_pane::policy::preview::{is_html_path, preview_path_valid, relative_to_root, root_is_windows};
-use opencode_kit::browser_rpc::{Outcome, failure_code};
-use opencode_kit::servers::ServerKey;
+use openplan_kit::browser_rpc::{Outcome, failure_code};
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 use serde_json::json;
 
@@ -278,7 +278,7 @@ fn resolve_file_preview_path(att: &SessionAttachment, app: &dyn BrowserRpcHost, 
         if clean.is_empty() || is_raw_unc_href(clean) {
             return Err(REFUSED_MSG);
         }
-        if opencode_kit::path::is_absolute(clean) {
+        if openplan_kit::path::is_absolute(clean) {
             let norm = normalize_absolute(clean, win_rules).ok_or(REFUSED_MSG)?;
             match_workspace_root(att, app, &dir, &norm).ok_or(REFUSED_MSG)?
         } else {

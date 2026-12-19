@@ -4,7 +4,7 @@
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
-use opencode_local::cli_config::{AttentionSoundName, AttentionSounds};
+use openplan_local::cli_config::{AttentionSoundName, AttentionSounds};
 use opentui::audio::{Audio, Sound};
 use opentui::native::Context;
 
@@ -213,7 +213,7 @@ mod tests {
     fn a_file_no_longer_configured_is_freed() {
         let context = Context::new(ContextOptions::default()).unwrap();
         let player = Player::default();
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = openplan_util::temp::tempdir().unwrap();
         let files = ["a.mp3", "b.mp3"].map(|name| dir.path().join(name).display().to_string());
         for file in &files {
             std::fs::write(file, BUNDLED[0].1).unwrap();

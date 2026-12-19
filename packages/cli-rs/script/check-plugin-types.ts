@@ -1,5 +1,5 @@
-// Type-checks every script plugin in packages/cli-rs with `tsc` (@typescript/native) against `opencode-plugin.d.ts`
-// and psychoscript's globals, `psychoscript.d.ts` (written by `opencode-native plugin types`), and checks
+// Type-checks every script plugin in packages/cli-rs with `tsc` (@typescript/native) against `openplan-plugin.d.ts`
+// and psychoscript's globals, `psychoscript.d.ts` (written by `openplan-native plugin types`), and checks
 // `script/script-expect/*.ts`.
 //
 // Script plugins are JavaScript: each plugin is checked at its `init.js` (or an `entry` ending in `.js`) with
@@ -12,7 +12,7 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 
 const root = path.resolve(import.meta.dir, "..")
-const stub = path.join(root, "crates", "plugin", "src", "script", "opencode-plugin.d.ts")
+const stub = path.join(root, "crates", "plugin", "src", "script", "openplan-plugin.d.ts")
 
 const compilerOptions = {
   strict: true,
@@ -34,7 +34,7 @@ let failed = false
 try {
   const tsc = await findTsc()
   const version = tscVersion(tsc)
-  work = await mkdtemp(path.join(tmpdir(), "opencode-plugin-types-"))
+  work = await mkdtemp(path.join(tmpdir(), "openplan-plugin-types-"))
   const globals = writeGlobals(work)
   const config = path.join(work, "tsconfig.json")
 
@@ -83,9 +83,9 @@ function writeGlobals(dir: string) {
       "--locked",
       "-q",
       "-p",
-      "opencode-cli",
+      "openplan-cli",
       "--bin",
-      "opencode-native",
+      "openplan-native",
       "--",
       "plugin",
       "types",
@@ -95,7 +95,7 @@ function writeGlobals(dir: string) {
   )
   if (proc.exitCode !== 0) {
     throw new Error(
-      `opencode-native plugin types failed:\n${(proc.stdout.toString() + proc.stderr.toString()).trimEnd()}`,
+      `openplan-native plugin types failed:\n${(proc.stdout.toString() + proc.stderr.toString()).trimEnd()}`,
     )
   }
   return path.join(dir, "psychoscript.d.ts")

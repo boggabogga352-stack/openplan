@@ -31,7 +31,7 @@ test("emits weak ETag, Cache-Control, and Vary on allowlisted GET/HEAD JSON and 
   const etag = first.headers["etag"]
   expect(etag).toMatch(/^W\/"[A-Za-z0-9_-]+"$/)
   expect(first.headers["cache-control"]).toBe("no-cache")
-  expect(first.headers["vary"]).toBe("Accept-Encoding, Authorization, X-OpenCode-Directory")
+  expect(first.headers["vary"]).toBe("Accept-Encoding, Authorization, X-OpenPlan-Directory")
 
   const strong = etag!.slice(2)
   for (const ifNoneMatch of [etag!, strong, "*", `"other", ${etag!}`, `w/${strong}`]) {
@@ -42,7 +42,7 @@ test("emits weak ETag, Cache-Control, and Vary on allowlisted GET/HEAD JSON and 
     expect(hit.body._tag).toBe("Empty")
     expect(hit.headers["etag"]).toBe(etag)
     expect(hit.headers["cache-control"]).toBe("no-cache")
-    expect(hit.headers["vary"]).toBe("Accept-Encoding, Authorization, X-OpenCode-Directory")
+    expect(hit.headers["vary"]).toBe("Accept-Encoding, Authorization, X-OpenPlan-Directory")
   }
 
   const headHit = await runMiddleware("/api/model", HttpServerResponse.jsonUnsafe(payload), {
@@ -77,7 +77,7 @@ test("merges existing Vary tokens without duplicates and preserves wildcard Vary
     "/api/config",
     HttpServerResponse.jsonUnsafe({ ok: true }, { headers: { vary: "Origin, accept-encoding" } }),
   )
-  expect(merged.headers["vary"]).toBe("Origin, accept-encoding, Authorization, X-OpenCode-Directory")
+  expect(merged.headers["vary"]).toBe("Origin, accept-encoding, Authorization, X-OpenPlan-Directory")
 
   const wildcard = await runMiddleware(
     "/api/config",
@@ -117,7 +117,7 @@ test("skips mutations, unallowlisted paths, existing ETag, no-store, streams, en
 
 it.live("distinguishes directories, preserves weak ETag across gzip, skips gzip on 304, exposes CORS headers, and leaves /api/event untouched", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-etag-endpoint-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-etag-endpoint-")))
     const globalDir = path.join(tmp.path, "global")
     const projectA = path.join(tmp.path, "project-a")
     const projectB = path.join(tmp.path, "project-b")
@@ -135,9 +135,9 @@ it.live("distinguishes directories, preserves weak ETag across gzip, skips gzip 
     }))
     yield* Effect.promise(() =>
       Promise.all([
-        fs.writeFile(path.join(projectA, "opencode.json"), JSON.stringify({ permissions })),
+        fs.writeFile(path.join(projectA, "openplan.json"), JSON.stringify({ permissions })),
         fs.writeFile(
-          path.join(projectB, "opencode.json"),
+          path.join(projectB, "openplan.json"),
           JSON.stringify({ permissions: [{ action: "shell", resource: "pwd", effect: "ask" }] }),
         ),
       ]),
@@ -160,7 +160,7 @@ it.live("distinguishes directories, preserves weak ETag across gzip, skips gzip 
     const varyA = resA.headers.get("vary")?.toLowerCase() ?? ""
     expect(varyA).toContain("accept-encoding")
     expect(varyA).toContain("authorization")
-    expect(varyA).toContain("x-opencode-directory")
+    expect(varyA).toContain("x-openplan-directory")
     expect(varyA).toContain("origin")
 
     const resA304 = yield* Effect.promise(() =>
@@ -176,7 +176,7 @@ it.live("distinguishes directories, preserves weak ETag across gzip, skips gzip 
 
     const resB = yield* Effect.promise(() =>
       fetch(new URL("/api/config", server.base), {
-        headers: { ...server.headers, "x-opencode-directory": encodeURIComponent(projectB) },
+        headers: { ...server.headers, "x-openplan-directory": encodeURIComponent(projectB) },
       }),
     )
     expect(resB.status).toBe(200)

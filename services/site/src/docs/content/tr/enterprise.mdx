@@ -1,9 +1,9 @@
 ---
 title: "Kurumsal"
-description: "Kuruluşunuzdaki kişilerin OpenCode'da hangi modelleri, sağlayıcıları ve entegrasyonları kullanabileceğini denetleyin."
+description: "Kuruluşunuzdaki kişilerin OpenPlan'da hangi modelleri, sağlayıcıları ve entegrasyonları kullanabileceğini denetleyin."
 ---
 
-OpenCode'un kuruluşunuzun makinelerinde neleri kullanabileceğini denetlemek için [politikaları](/policies) kullanın. Bunları
+OpenPlan'un kuruluşunuzun makinelerinde neleri kullanabileceğini denetlemek için [politikaları](/policies) kullanın. Bunları
 yönetilen yapılandırmaya koyun; böylece kullanıcılar ve projeler onları değiştiremez.
 
 ## Dağıtım
@@ -12,19 +12,19 @@ Politikaları sistem yapılandırma dosyasına koyun:
 
 | Platform | Dosya                                                 |
 | -------- | ----------------------------------------------------- |
-| macOS    | `/Library/Application Support/opencode/opencode.json` |
-| Linux    | `/etc/opencode/opencode.json`                         |
-| Windows  | `C:\ProgramData\opencode\opencode.json`               |
+| macOS    | `/Library/Application Support/openplan/openplan.json` |
+| Linux    | `/etc/openplan/openplan.json`                         |
+| Windows  | `C:\ProgramData\openplan\openplan.json`               |
 
-macOS'ta bunları MDM ile `ai.opencode.managed` alanı için yönetilen tercihler olarak da dağıtabilirsiniz. Windows'ta
-bunları bunun yerine Intune veya Group Policy ile `HKLM\SOFTWARE\Policies\opencode` anahtarının `Config` dize değeri
+macOS'ta bunları MDM ile `ai.openplan.managed` alanı için yönetilen tercihler olarak da dağıtabilirsiniz. Windows'ta
+bunları bunun yerine Intune veya Group Policy ile `HKLM\SOFTWARE\Policies\openplan` anahtarının `Config` dize değeri
 olarak dağıtın. Bu değeri yalnızca yöneticiler değiştirebilir; izinlerini kısıtlamadığınız sürece her kullanıcı
-`C:\ProgramData\opencode` konumuna yazabilir. Bkz. [yapılandırma konumları](/config#locations).
+`C:\ProgramData\openplan` konumuna yazabilir. Bkz. [yapılandırma konumları](/config#locations).
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "policies": [{ "action": "integration.use", "resource": "opencode", "effect": "deny" }],
+  "$schema": "https://openplan.ai/config.json",
+  "policies": [{ "action": "integration.use", "resource": "openplan", "effect": "deny" }],
 }
 ```
 
@@ -38,18 +38,18 @@ ve hesaplarını bağlayabilir.
 
 ```jsonc
 {
-  "policies": [{ "action": "integration.use", "resource": "opencode", "effect": "deny" }],
+  "policies": [{ "action": "integration.use", "resource": "openplan", "effect": "deny" }],
 }
 ```
 
-Ücretsiz katman, hesap gerektirmeyen `opencode` entegrasyonudur. Oturum açmış Console hesapları `opencode#<account>`
+Ücretsiz katman, hesap gerektirmeyen `openplan` entegrasyonudur. Oturum açmış Console hesapları `openplan#<account>`
 biçimindedir; bu nedenle bu ifade onları etkilemez.
 
 Bir Console çalışma alanı da ücretsiz modeller sunabilir. Bunları engellemek için:
 
 - Kendi çalışma alanınızda Console'un Models sekmesinde **Free models** seçeneğini kapatın. Bkz.
-  [OpenCode modelleri](/console/providers#opencode-models).
-- Ücretsiz modelleri her hesapta gizlemek için OpenCode hizmetinde `OPENCODE_DISABLE_FREE_MODELS=1` ayarlayın. Bkz.
+  [OpenPlan modelleri](/console/providers#openplan-models).
+- Ücretsiz modelleri her hesapta gizlemek için OpenPlan hizmetinde `OPENPLAN_DISABLE_FREE_MODELS=1` ayarlayın. Bkz.
   [ücretsiz modeller](/models#free-models).
 
 ## Console çalışma alanınızı zorunlu kılma
@@ -60,16 +60,16 @@ Yalnızca kuruluşunuzun Console çalışma alanına izin verin. Başka hiçbir 
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
-- `/connect` yalnızca OpenCode Console'u listeler; böylece kişiler oturum açabilir.
+- `/connect` yalnızca OpenPlan Console'u listeler; böylece kişiler oturum açabilir.
 - Yalnızca sizin çalışma alanınız çalışır. Ücretsiz katman, kişisel Console hesapları, diğer kuruluşlar, ortam
-  değişkenlerinden gelen API anahtarları ve `opencode.json` içindeki sağlayıcılar engellenir.
+  değişkenlerinden gelen API anahtarları ve `openplan.json` içindeki sağlayıcılar engellenir.
 - Çalışma alanınızın modelleri, MCP sunucuları ve web araması çalışır. Bunları politikayı yeniden dağıtmadan Console'da
   değiştirin.
 
@@ -85,7 +85,7 @@ izin verir.
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -100,21 +100,21 @@ Bir kullanıcının kimlik bilgileri olsa bile engellenen sağlayıcı kaldırı
 
 ## Yapılandırmayı alan adınızdan sunma
 
-OpenCode Console'u kullanmadan her geliştiricinin OpenCode trafiğini şirketinizin dahili AI ağ geçidinden geçirin.
-`https://<company>/.well-known/opencode` adresinde bir manifest barındırın; her geliştirici bir kez oturum açar.
+OpenPlan Console'u kullanmadan her geliştiricinin OpenPlan trafiğini şirketinizin dahili AI ağ geçidinden geçirin.
+`https://<company>/.well-known/openplan` adresinde bir manifest barındırın; her geliştirici bir kez oturum açar.
 
 ```bash
-opencode auth login https://ai.company.example
+openplan auth login https://ai.company.example
 ```
 
-OpenCode manifesti alır, oturum açma komutunu çalıştırır ve komutun çıktısını geliştiricinin kimlik bilgisi olarak
+OpenPlan manifesti alır, oturum açma komutunu çalıştırır ve komutun çıktısını geliştiricinin kimlik bilgisi olarak
 kaydeder. Geliştirici oturum açmışken manifestin sağladığı yapılandırma makinesinde uygulanır.
 
 ### Manifest
 
 Manifesti 200 durum koduyla JSON olarak sunun.
 
-```json title="https://ai.company.example/.well-known/opencode"
+```json title="https://ai.company.example/.well-known/openplan"
 {
   "auth": {
     "command": ["company-ai", "token"],
@@ -124,7 +124,7 @@ Manifesti 200 durum koduyla JSON olarak sunun.
     "model": "company/coder"
   },
   "remote_config": {
-    "url": "https://ai.company.example/opencode.json",
+    "url": "https://ai.company.example/openplan.json",
     "headers": { "Authorization": "Bearer {env:COMPANY_AI_KEY}" }
   }
 }
@@ -134,24 +134,24 @@ Manifesti 200 durum koduyla JSON olarak sunun.
 | ----------------------- | ------------------------------------------------------------------------------------------------------- |
 | `auth.command`          | Zorunlu. Geliştiricinin kimlik bilgisini yazdıran program ve bağımsız değişkenler.                       |
 | `auth.env`              | Zorunlu. `{env:NAME}` başvurularının kimlik bilgisi için kullandığı ad.                                  |
-| `config`                | `opencode.json` ile aynı biçimdeki OpenCode yapılandırması.                                             |
-| `remote_config.url`     | OpenCode yapılandırmasını doğrudan veya `{ "config": { ... } }` olarak döndüren URL.                     |
+| `config`                | `openplan.json` ile aynı biçimdeki OpenPlan yapılandırması.                                             |
+| `remote_config.url`     | OpenPlan yapılandırmasını doğrudan veya `{ "config": { ... } }` olarak döndüren URL.                     |
 | `remote_config.headers` | Bu istekle gönderilen üstbilgiler.                                                                      |
 
 Hem `config` hem de `remote_config` ayarlandığında uzak yapılandırma eşleşen ayarları geçersiz kılar. `auth` içermeyen
-bir manifest reddedilir ve `opencode auth login`, `No authentication method found` hatasıyla başarısız olur.
+bir manifest reddedilir ve `openplan auth login`, `No authentication method found` hatasıyla başarısız olur.
 
 Manifest herkese açıktır; dolayısıyla herkes `config` içeriğini okuyabilir. Ağ geçidi URL'si ve politikalar gizli
 olmadığından ve `{env:NAME}` her geliştiricinin kimlik bilgisini yerleştirdiğinden çoğu kurulumda yalnızca `config`
 yeterlidir. Yapılandırmanın kendisi gizliyse ya da geliştiriciye veya ekibe göre değişiyorsa `remote_config` kullanın;
 URL'si ve üstbilgileri geliştiricinin kimlik bilgisini taşıyabilir.
 
-Manifest ve uzak yapılandırma, oturum açılan her makinedeki OpenCode yapılandırmasını değiştirir. `remote_config`,
+Manifest ve uzak yapılandırma, oturum açılan her makinedeki OpenPlan yapılandırmasını değiştirir. `remote_config`,
 kimlik bilgisini kendi URL'sine gönderebilir. İkisini de denetiminizdeki sunuculardan HTTPS üzerinden sunun.
 
 ### Kimlik bilgileri
 
-OpenCode, `auth.command` komutunu shell veya terminal olmadan doğrudan çalıştırır; bu nedenle komut kullanıcıdan girdi
+OpenPlan, `auth.command` komutunu shell veya terminal olmadan doğrudan çalıştırır; bu nedenle komut kullanıcıdan girdi
 isteyemez.
 
 - Kırpılmış standart çıktısı kimlik bilgisi olur.
@@ -171,18 +171,18 @@ Bunu sağlayıcının anahtarı için kullanın.
 }
 ```
 
-OpenCode kimlik bilgisini bir kez kaydeder ve komutu yeniden çalıştırmaz. Anahtarın süresi dolduğunda geliştirici
-`opencode auth login` komutunu yeniden çalıştırır.
+OpenPlan kimlik bilgisini bir kez kaydeder ve komutu yeniden çalıştırmaz. Anahtarın süresi dolduğunda geliştirici
+`openplan auth login` komutunu yeniden çalıştırır.
 
 ### Davranış
 
-- Yapılandırma yalnızca geliştirici oturum açmışken uygulanır. `opencode auth logout https://ai.company.example`
+- Yapılandırma yalnızca geliştirici oturum açmışken uygulanır. `openplan auth logout https://ai.company.example`
   yapılandırmayı kaldırır; geliştirici yeniden oturum açtıktan sonraki ilk başarılı alma işleminde geri gelir.
-  Etkileşimli terminal yoksa `opencode auth list` çıktısındaki hesabın etiketini veya kimlik bilgisi kimliğini de verin.
-- OpenCode her oturum açma işleminden sonra uzak yapılandırmayı alır; manifesti ve uzak yapılandırmayı yaklaşık her
+  Etkileşimli terminal yoksa `openplan auth list` çıktısındaki hesabın etiketini veya kimlik bilgisi kimliğini de verin.
+- OpenPlan her oturum açma işleminden sonra uzak yapılandırmayı alır; manifesti ve uzak yapılandırmayı yaklaşık her
   10 dakikada bir yeniden alır.
-- Yenileme başarısız olursa OpenCode'un en son çözümlediği yapılandırma geçerli kalır.
-- Manifeste erişilemiyorsa OpenCode yeniden başlatıldıktan sonra bile en son aldığı manifesti kullanır.
+- Yenileme başarısız olursa OpenPlan'un en son çözümlediği yapılandırma geçerli kalır.
+- Manifeste erişilemiyorsa OpenPlan yeniden başlatıldıktan sonra bile en son aldığı manifesti kullanır.
 
 Ayarlarınız geliştiricinin kendi ayarlarının altında, politikalarınız ise geliştiricinin politikalarının üstünde yer alır.
 
@@ -192,7 +192,7 @@ Ayarlarınız geliştiricinin kendi ayarlarının altında, politikalarınız is
 Ağ geçidinizi tek seçenek yapmak için endpoint'i yönetilen politikalarla birleştirin. Entegrasyon kimliği, geliştiricinin
 oturum açtığı URL'dir.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
@@ -217,10 +217,10 @@ anahtarları tek bir yerden dağıtmak için endpoint'i kullanın.
 
 ### Örnek
 
-Bu manifest, OpenCode trafiğini `ai.company.example` adresindeki şirket içi OpenAI uyumlu ağ geçidinden geçirir.
+Bu manifest, OpenPlan trafiğini `ai.company.example` adresindeki şirket içi OpenAI uyumlu ağ geçidinden geçirir.
 `company-ai token`, geliştiricinin oturumunu açıp anahtarını yazdıran kendi aracınızı temsil eder.
 
-```json title="https://ai.company.example/.well-known/opencode"
+```json title="https://ai.company.example/.well-known/openplan"
 {
   "auth": {
     "command": ["company-ai", "token"],
@@ -231,7 +231,7 @@ Bu manifest, OpenCode trafiğini `ai.company.example` adresindeki şirket içi O
     "providers": {
       "company": {
         "name": "Company AI",
-        "package": "@opencode/ai/providers/openai-compatible",
+        "package": "@openplan/ai/providers/openai-compatible",
         "settings": {
           "baseURL": "https://ai.company.example/v1",
           "apiKey": "{env:COMPANY_AI_KEY}"
@@ -263,9 +263,9 @@ Kişilerin API anahtarlarını yapıştırmak yerine şirketinizin kimlik sağla
 Kimliği belirten sağlayıcılar ve uzak MCP sunucuları her istekte kimliğin token'ını gönderir, ağ geçidiniz de bunu
 denetler. Her OpenID Connect sağlayıcısı çalışır; aşağıdaki [Okta](#okta) kurulumu test edilmiştir.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -299,11 +299,11 @@ bunlarda bir kimlik belirtebilirsiniz.
   kullanan uzak MCP sunucusu `/mcps` içinde aynı oturum açma seçeneğini sunar.
 - Tek bir oturum açma işlemi, kimliği kullanan her sağlayıcıyı ve MCP sunucusunu kapsar. Her biri
   `alice@acme.com · Acme SSO` olarak bağlı görünür.
-- OpenCode token'ın süresi dolmadan onu yeniler. `offline_access` kullanıldığında kişiler yalnızca kimlik sağlayıcısı
+- OpenPlan token'ın süresi dolmadan onu yeniler. `offline_access` kullanıldığında kişiler yalnızca kimlik sağlayıcısı
   istediğinde yeniden oturum açar.
 - Bunlardan herhangi birinden oturumu kaldırmak hepsinin oturumunu kapatır. Biri yeniden oturum açana kadar istekler
   `Sign in to Acme SSO in /connect.` hatasıyla başarısız olur.
-- OpenCode SSH üzerinden, bir container içinde veya uzak bir sunucuda çalışırken oturum açma sonrasındaki sayfa
+- OpenPlan SSH üzerinden, bir container içinde veya uzak bir sunucuda çalışırken oturum açma sonrasındaki sayfa
   yüklenmez. URL'sini kopyalayıp oturum açma istemine yapıştırın. Bkz.
   [başka makinedeki tarayıcı](/mcp-servers#browser-on-another-machine).
 
@@ -315,10 +315,10 @@ code flow kullanarak OpenID Connect üzerinden oturum açar.
 | Alan            | Amaç                                                                                                           |
 | --------------- | -------------------------------------------------------------------------------------------------------------- |
 | `name`          | Zorunlu. **Sign in with Acme SSO** gibi oturum açma seçeneğinde ve iletilerde gösterilir.                       |
-| `issuer`        | Zorunlu. Issuer URL'si. OpenCode endpoint'leri `/.well-known/openid-configuration` konumundan okur.             |
+| `issuer`        | Zorunlu. Issuer URL'si. OpenPlan endpoint'leri `/.well-known/openid-configuration` konumundan okur.             |
 | `client_id`     | Zorunlu. Kimlik sağlayıcısına kayıtlı istemci. Public client kaydedin.                                         |
 | `client_secret` | Yalnızca bunu zorunlu kılan kimlik sağlayıcıları için.                                                         |
-| `scope`         | Varsayılanı `openid` değeridir. OpenCode'un token'ları yenileyebilmesi için `offline_access` ekleyin.           |
+| `scope`         | Varsayılanı `openid` değeridir. OpenPlan'un token'ları yenileyebilmesi için `offline_access` ekleyin.           |
 | `token`         | `access` (varsayılan) access token'ı, `id` ise ID token'ları denetleyen ağ geçitleri için ID token'ı gönderir. |
 | `callback_port` | Sağlayıcının sabit bir port gerektirdiği durumlarda `http://127.0.0.1:<port>/callback` yönlendirmesinin portu.  |
 | `redirect_uri`  | `http://127.0.0.1:<port>/callback` olmadığında kayıtlı redirect URI.                                           |
@@ -335,7 +335,7 @@ code flow kullanarak OpenID Connect üzerinden oturum açar.
 ```
 
 Program yalnızca token'ı veya `token` ile isteğe bağlı `expires_at` (ISO 8601 veya Unix saniyesi) içeren JSON'u
-yazdırır. OpenCode'u çalıştıran makinede shell olmadan çalışır. OpenCode token'ı `expires_at` zamanına kadar,
+yazdırır. OpenPlan'u çalıştıran makinede shell olmadan çalışır. OpenPlan token'ı `expires_at` zamanına kadar,
 bu değer yoksa 5 dakika tutar.
 
 ### Kimlik kullanma
@@ -375,8 +375,8 @@ Uygulamanın client ID'sini `client_id`, `openid profile email offline_access` d
 
 ## AI ağ geçitleri
 
-OpenCode trafiğini şirketinizin AI ağ geçidinden geçirin ve her geliştiricinin kendi oturumuyla erişmesini sağlayın.
-OpenCode, modellerinin limitleri ve yetenekleriyle birlikte [LiteLLM](/providers#litellm) ve
+OpenPlan trafiğini şirketinizin AI ağ geçidinden geçirin ve her geliştiricinin kendi oturumuyla erişmesini sağlayın.
+OpenPlan, modellerinin limitleri ve yetenekleriyle birlikte [LiteLLM](/providers#litellm) ve
 [Kong AI Gateway](/providers#kong-ai-gateway) desteğini doğrudan sunar; LiteLLM ayrıca her kişinin kullanabileceği
 modelleri listeler. Diğer OpenAI uyumlu ağ geçitleri, kimlik belirten [özel sağlayıcılar](/providers#gateways) olarak
 çalışır.
@@ -386,9 +386,9 @@ modelleri listeler. Diğer OpenAI uyumlu ağ geçitleri, kimlik belirten [özel 
 [Şirket oturumu](#company-sign-in) kullanıldığında LiteLLM her kişinin token'ını denetler ve grupları hangi modelleri
 kullanabileceklerini belirler. Bu yapılandırmayı her makineye dağıtın:
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -434,7 +434,7 @@ curl https://ai.company.example/team/new \
   -d '{"team_id": "platform", "models": ["claude-sonnet-5-5", "gpt-6-astra"]}'
 ```
 
-- Oturum açıldıktan sonra OpenCode kişinin ekibine ait modelleri listeler. Birden fazla ekipte olan biri için LiteLLM
+- Oturum açıldıktan sonra OpenPlan kişinin ekibine ait modelleri listeler. Birden fazla ekipte olan biri için LiteLLM
   yalnızca bir ekibin modellerini listeler, ancak istekler kişinin herhangi bir ekibinin modellerini kullanabilir.
   Kişinin hiçbir ekibinde olmayan bir modele yapılan istek LiteLLM'in `team_model_access_denied` hatasıyla başarısız
   olur.
@@ -448,9 +448,9 @@ Bu kurulum Kong Konnect'in AI Gateway 2.x sürümü ve kendi yönettiğiniz bir 
 [Şirket oturumu](#company-sign-in) kullanıldığında Kong her kişinin token'ını denetler ve grupları hangi modelleri
 kullanabileceklerini belirleyebilir. Ağ geçidinizin sunduğu modellerle birlikte bu yapılandırmayı her makineye dağıtın:
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -524,11 +524,11 @@ Konnect'te:
   token'lar ve maliyet bilgileriyle kaydeder.
 - AI Gateway 2.x, modelleri listeleyen bir endpoint sunmaz; bu nedenle modelleri yukarıdaki gibi `models` altında
   listeleyin. Alternatif olarak aynı auth strategy'nin arkasında OpenAI model listesiyle `GET /v1/models` sunan
-  `http` türünde bir AI Agent ekleyin. OpenCode daha sonra oturum açıldıktan sonra bu modelleri listeler. Bu liste
+  `http` türünde bir AI Agent ekleyin. OpenPlan daha sonra oturum açıldıktan sonra bu modelleri listeler. Bu liste
   erişime göre filtrelenmez; kişiler kullanamayacakları modelleri görebilir ve auth strategy varsayılan olarak kişinin
   token'ını agent'ın upstream'ine iletir.
 - Script'ler ve CI için bir route bunun yerine `key-auth` türünde AI Auth Strategy kullanabilir. Kişiler `/connect`
-  içinde anahtarı girer ve OpenCode bunu key-auth'un okuduğu `apikey` üstbilgisinde gönderir; Kong anahtarı bearer
+  içinde anahtarı girer ve OpenPlan bunu key-auth'un okuduğu `apikey` üstbilgisinde gönderir; Kong anahtarı bearer
   token olarak kabul etmez.
 
 ## MCP sunucularını ve araçları kısıtlama
@@ -552,9 +552,9 @@ Bkz. [MCP sunucuları, skill'ler ve eklentiler](/policies#mcp-servers-skills-and
 
 Bu şablonu sistem yapılandırma dosyasına koyun (bkz. [Dağıtım](#deploy)).
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [
     { "action": "tool.use", "resource": "browser:*", "effect": "deny" },
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
@@ -589,16 +589,16 @@ Her shell komutu için kişinin onayını da zorunlu kılmak üzere şu ifadeler
 - `experimental.tool.auto`, agent'ın kuralları izin verse bile her shell komutunun onay istemesini sağlar.
 
 Windows'ta varsayılan olarak her kullanıcı `C:\ProgramData` altındaki klasörlere dosya ekleyebilir. Dosyanızın yanına
-bir kullanıcının eklediği `opencode.jsonc` dosyası veya `plugins` klasörü yönetilen yapılandırma olarak yüklenir.
+bir kullanıcının eklediği `openplan.jsonc` dosyası veya `plugins` klasörü yönetilen yapılandırma olarak yüklenir.
 Yapılandırmanızı kopyalamadan önce bu komutları yükseltilmiş bir Command Prompt'ta çalıştırın. Komutlar klasörü ve
 kullanıcının içine koyduğu her şeyi siler (bağlantı izlenmez, kaldırılır), klasörü yeniden oluşturur, ardından SYSTEM
 ve Administrators için tam denetim, diğer kullanıcılar için okuma erişimi verir. Well-known SID'ler tüm Windows
 dillerinde çalışır.
 
 ```cmd
-rmdir /S /Q "C:\ProgramData\opencode" & mkdir "C:\ProgramData\opencode" ^
-  && icacls "C:\ProgramData\opencode" /setowner "*S-1-5-32-544" /Q ^
-  && icacls "C:\ProgramData\opencode" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)(F)" /grant:r "*S-1-5-32-544:(OI)(CI)(F)" /grant:r "*S-1-5-32-545:(OI)(CI)(RX)" /Q
+rmdir /S /Q "C:\ProgramData\openplan" & mkdir "C:\ProgramData\openplan" ^
+  && icacls "C:\ProgramData\openplan" /setowner "*S-1-5-32-544" /Q ^
+  && icacls "C:\ProgramData\openplan" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)(F)" /grant:r "*S-1-5-32-544:(OI)(CI)(F)" /grant:r "*S-1-5-32-545:(OI)(CI)(RX)" /Q
 ```
 
 İzinler yalnızca bu komutların yeni oluşturduğu klasörde ayarlanır. `mkdir` klasörün zaten var olduğunu bildirirse
@@ -611,8 +611,8 @@ oluşturmasını önlemek için bu komutları çalıştırın.
 ### Uzaktan erişim
 
 Arka plan hizmeti `127.0.0.1` adresini dinler ve ilk başlatmada oluşturduğu bir parola gerektirir. Biri
-`opencode pair --remote` veya `opencode service set remote true` çalıştırana kadar uzaktan erişim kapalıdır. Her iki
-komut da OpenCode'u `opentunnel.xyz` altındaki bir OpenTunnel adresi üzerinden internete sunar.
+`openplan pair --remote` veya `openplan service set remote true` çalıştırana kadar uzaktan erişim kapalıdır. Her iki
+komut da OpenPlan'u `opentunnel.xyz` altındaki bir OpenTunnel adresi üzerinden internete sunar.
 
 Uzaktan erişimi kapatmak için bu ifadeyi sistem yapılandırma dosyasına veya MDM yönetilen tercihlerine ekleyin
 (bkz. [Dağıtım](#deploy)):
@@ -623,26 +623,26 @@ Uzaktan erişimi kapatmak için bu ifadeyi sistem yapılandırma dosyasına veya
 }
 ```
 
-OpenCode bundan sonra eşleştirme bağlantılarını, daha önce eşleştirilmiş cihazları ve diğer makinelerden gelen
+OpenPlan bundan sonra eşleştirme bağlantılarını, daha önce eşleştirilmiş cihazları ve diğer makinelerden gelen
 bağlantıları reddeder; tüneli başlatmaz. Aynı makinedeki CLI, masaüstü uygulaması ve editörler çalışmaya devam eder.
 
 Yönetilen yapılandırma, hizmetin başlatıldığı andan itibaren Console'a bağlanmadan önce geçerli olur ve tünelin
 başlatılmasını önler. Console çalışma alanı politikası başlatmadan sonra eşzamansız yüklenir. Yüklendiğinde eşleştirmeyi,
 eşleştirilmiş oturumları ve loopback dışı bağlantıları engeller ancak yeniden başlatma sırasında tünelin açılmasını
 önlemez; bunun için yönetilen yapılandırmayı kullanın. Yönetilen bir ifadeyi dağıttıktan veya değiştirdikten sonra,
-çalışan tüneli durdurup açık bağlantıları kapatması için her kullanıcı olarak `opencode service restart` çalıştırın.
+çalışan tüneli durdurup açık bağlantıları kapatması için her kullanıcı olarak `openplan service restart` çalıştırın.
 
 Eski istemciler ifadeyi yok sayar ve hizmet ayarları her kullanıcının değiştirebildiği yapılandırma dizininde bulunur.
 Şunları da her kullanıcı olarak çalıştırın:
 
-1. `opencode service get remote` çalıştırın. `true` yazdırırsa `opencode service set remote false` çalıştırın.
-2. `opencode service get hostname` çalıştırın. `127.0.0.1` dışında bir adres yazdırırsa
-   `opencode service unset hostname` çalıştırın. Politika altında ağ adresine bağlanmış bir hizmet kendi yerel
+1. `openplan service get remote` çalıştırın. `true` yazdırırsa `openplan service set remote false` çalıştırın.
+2. `openplan service get hostname` çalıştırın. `127.0.0.1` dışında bir adres yazdırırsa
+   `openplan service unset hostname` çalıştırın. Politika altında ağ adresine bağlanmış bir hizmet kendi yerel
    istemcilerini bile reddeder.
 3. Ağ veya endpoint denetimlerinizde `opentunnel.xyz` ve `*.opentunnel.xyz` adreslerini engelleyin. Kullanıcı uzaktan
    erişimi yeniden açsa bile bu engel geçerli kalır.
 
-ngrok ve Cloudflare Tunnel gibi diğer tünel hizmetlerini de aynı şekilde engelleyin. Bunlar OpenCode'unki dahil her
+ngrok ve Cloudflare Tunnel gibi diğer tünel hizmetlerini de aynı şekilde engelleyin. Bunlar OpenPlan'unki dahil her
 yerel portu internete açabilir.
 
 ### Console çalışma alanı
@@ -664,8 +664,8 @@ Makinede yapılandırılmış sunucular için sistem dosyasında `mcp.use` değe
 - Engellenen araç çağrısı `Blocked by configuration policy` veya kural bir Console çalışma alanından geliyorsa
   `Blocked by <workspace>'s policy` hatasıyla başarısız olur. Tarayıcı engelini denetlemek için masaüstü uygulamasındaki
   bir agent'dan web sayfası açmasını isteyin.
-- OpenCode'un yüklediği her yapılandırma kaynağını `policies` alanlarıyla birlikte yazdırmak için
-  `opencode debug config` çalıştırın.
+- OpenPlan'un yüklediği her yapılandırma kaynağını `policies` alanlarıyla birlikte yazdırmak için
+  `openplan debug config` çalıştırın.
 
 ## Sürümler
 

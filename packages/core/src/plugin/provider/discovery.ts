@@ -1,7 +1,7 @@
-import { AI } from "@opencode/ai/effect"
-import { define } from "@opencode/plugin/effect/plugin"
-import type { ConfigProvider } from "@opencode/schema/config/provider"
-import { Money } from "@opencode/schema/money"
+import { AI } from "@openplan/ai/effect"
+import { define } from "@openplan/plugin/effect/plugin"
+import type { ConfigProvider } from "@openplan/schema/config/provider"
+import { Money } from "@openplan/schema/money"
 import { Effect, FiberHandle, Option, Result, Schema, Stream } from "effect"
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http"
 import { isDeepStrictEqual } from "node:util"
@@ -22,7 +22,7 @@ import { catalogModel, chatAuth, fingerprint } from "./gateway.js"
 
 // These discover their models in their own plugins.
 const owned = new Set(["bifrost", "kong", "litellm", "portkey"])
-const openaiCompatible = "@opencode/ai/providers/openai-compatible"
+const openaiCompatible = "@openplan/ai/providers/openai-compatible"
 // LiteLLM omits `mode` for deployments it has no metadata for, and serves "responses" models through chat completions.
 const chatModes = new Set(["chat", "responses"])
 const maxPages = 50
@@ -148,7 +148,7 @@ const decodeLiteLLMListed = Schema.decodeUnknownOption(
 )
 
 export const GatewayDiscoveryPlugin = define({
-  id: "opencode.provider.discovery",
+  id: "openplan.provider.discovery",
   effect: Effect.fn(function* (ctx) {
     const config = yield* Config.Service
     const bus = yield* Bus.Service
@@ -598,7 +598,7 @@ function positive<K extends "context" | "input" | "output">(key: K, value: numbe
   return typeof value === "number" && value > 0 ? ({ [key]: Math.floor(value) } as Record<K, number>) : {}
 }
 
-// Gateways price per token; OpenCode per million. Rounding drops the float noise of the conversion.
+// Gateways price per token; OpenPlan per million. Rounding drops the float noise of the conversion.
 function perToken(value: number) {
   return Money.USDPerMillionTokens.make(Math.round(value * 1e12) / 1e6)
 }

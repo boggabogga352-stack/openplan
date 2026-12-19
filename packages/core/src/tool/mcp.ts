@@ -1,11 +1,11 @@
 export * as McpTool from "./mcp.js"
 
-import { ToolFailure } from "@opencode/ai/effect"
-import { McpEvent } from "@opencode/schema/mcp-event"
+import { ToolFailure } from "@openplan/ai/effect"
+import { McpEvent } from "@openplan/schema/mcp-event"
 import { Context, Effect, Fiber, type JsonSchema, Layer, Option, PubSub, Schema, Semaphore, Stream } from "effect"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
-import { isRecord } from "@opencode/util/record"
-import type { Session } from "@opencode/schema/session"
+import { makeLocationNode } from "@openplan/util/effect/app-node"
+import { isRecord } from "@openplan/util/record"
+import type { Session } from "@openplan/schema/session"
 import { extension } from "mime-types"
 import { Bus } from "../bus.js"
 import { Flag } from "../flag.js"
@@ -42,7 +42,7 @@ export interface Interface {
   readonly flush: Effect.Effect<void>
   /**
    * Experimental: reads a resource for an MCP App's view in a Session. A view reads its server's `ui://` resources
-   * freely; any other resource asks as `opencode_read_mcp_resource` does.
+   * freely; any other resource asks as `openplan_read_mcp_resource` does.
    */
   readonly appResource: (input: {
     readonly sessionID: Session.ID
@@ -61,7 +61,7 @@ export interface Interface {
   }) => Effect.Effect<Mcp.AppCallResult, AppRefusedError | SessionErrors.NotFoundError>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/McpTool") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/McpTool") {}
 
 export const layer = Layer.effect(
   Service,
@@ -226,7 +226,7 @@ export const layer = Layer.effect(
         yield* enabled
         if (!input.uri.startsWith("ui://"))
           yield* ask({
-            action: "opencode_read_mcp_resource",
+            action: "openplan_read_mcp_resource",
             resources: [`${input.server}:${input.uri}`],
             save: [`${input.server}:*`],
             metadata: { server: input.server, uri: input.uri },

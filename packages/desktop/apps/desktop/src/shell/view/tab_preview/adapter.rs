@@ -1,17 +1,17 @@
 //! Desktop host adapter implementing [`TabPreviewHost`], kernel slot ownership, `Feature<App>`
-//! registration, and concrete `App` entry-point wrappers for `opencode-feature-tab-preview`
+//! registration, and concrete `App` entry-point wrappers for `openplan-feature-tab-preview`
 //! (`features/tab-preview`).
 
 #![forbid(unsafe_code)]
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_tab_preview::floating::PopupBridge;
-use opencode_feature_tab_preview::floating::{self, TabPreviewPopup};
-use opencode_feature_tab_preview::host::{TabCard, TabPreviewHost};
+use openplan_feature_tab_preview::floating::PopupBridge;
+use openplan_feature_tab_preview::floating::{self, TabPreviewPopup};
+use openplan_feature_tab_preview::host::{TabCard, TabPreviewHost};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_tab_preview::preview::TAB_PREVIEW_SURFACE;
-use opencode_feature_tab_preview::preview::{self, Preview};
-use opencode_kernel::{Feature, KernelBuilder, OverlayRegistration, Slot};
+use openplan_feature_tab_preview::preview::TAB_PREVIEW_SURFACE;
+use openplan_feature_tab_preview::preview::{self, Preview};
+use openplan_kernel::{Feature, KernelBuilder, OverlayRegistration, Slot};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{Direction, WindowHandle};
 use rune::{Tracked, Tx};

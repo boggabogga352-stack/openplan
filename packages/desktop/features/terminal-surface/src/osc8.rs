@@ -3,12 +3,12 @@
 //! in the terminal (or uses a non-web scheme), the user confirms the real target before anything
 //! opens — preventing ANSI hyperlink spoofing.
 
-use opencode_i18n::t;
-use opencode_ui::dialog::TITLE;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{UI, UI_SMALL};
-use opencode_ui::widgets::{DialogKind, DialogSize, Fit, button, dialog_card, dialog_window, sized_modal};
+use openplan_i18n::t;
+use openplan_ui::dialog::TITLE;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::style::{UI, UI_SMALL};
+use openplan_ui::widgets::{DialogKind, DialogSize, Fit, button, dialog_card, dialog_window, sized_modal};
 use rune::{Cx, Direction, El, TextStyle, Tx, col, row, text};
 use rune_kit::ButtonVariant;
 

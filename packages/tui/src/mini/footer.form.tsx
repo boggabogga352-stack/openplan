@@ -230,7 +230,7 @@ export function RunFormBody(props: {
     try {
       if (props.openExternal) await props.openExternal(field.url)
       else {
-        const { openUrl } = await import("@opencode/util/open")
+        const { openUrl } = await import("@openplan/util/open")
         await openUrl(field.url)
       }
       setState((previous) => formSetExternalReady(previous, field.key))

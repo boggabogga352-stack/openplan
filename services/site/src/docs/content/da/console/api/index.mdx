@@ -1,30 +1,30 @@
 ---
 title: "API-oversigt"
-description: "Autentificér med OpenCode Console-API'et ved hjælp af personlige API-nøgler eller nøgler til tjenestekonti, og afgræns, hvad hver nøgle kan gøre."
+description: "Autentificér med OpenPlan Console-API'et ved hjælp af personlige API-nøgler eller nøgler til tjenestekonti, og afgræns, hvad hver nøgle kan gøre."
 ---
 
 Console-API'et lader dine scripts og integrationer kalde modeller, eksportere forbrug og administrere medlemmer, tags,
 roller og invitationer i arbejdsområdet. Hver anmodning autentificeres med en API-nøgle.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/inference/v1/models" \
+curl --fail-with-body "https://openplan.ai/inference/v1/models" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
 | API                                                     | Endpoints                                                                                                                      |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [Modeller](/console/api/models)                         | `https://opencode.ai/console/api/v1/models`                                                                                    |
-| [Inferens](/console/api/inference)                      | `https://opencode.ai/inference/...`                                                                                            |
-| [Responses WebSocket](/console/api/responses-websocket) | OpenCode Models `wss://opencode.ai/inference/openai/v1/responses`<br />Go `wss://opencode.ai/inference/go/openai/v1/responses` |
+| [Modeller](/console/api/models)                         | `https://openplan.ai/console/api/v1/models`                                                                                    |
+| [Inferens](/console/api/inference)                      | `https://openplan.ai/inference/...`                                                                                            |
+| [Responses WebSocket](/console/api/responses-websocket) | OpenPlan Models `wss://openplan.ai/inference/openai/v1/responses`<br />Go `wss://openplan.ai/inference/go/openai/v1/responses` |
 | [Billeder](/console/api/images)                         | Udbyderspecifikke native API'er                                                                                                |
 | [Videoer](/console/api/videos)                          | Udbyderspecifikke native API'er                                                                                                |
-| [Batch-API](/console/api/batches)                       | `https://opencode.ai/inference/v1/batches`                                                                                     |
-| [AI SDK](/console/api/ai-sdk)                           | `@opencode/ai-sdk-provider`                                                                                                    |
-| [Udbydere](/console/api/providers)                      | `https://opencode.ai/inference/custom/...`                                                                                     |
-| [Websøgning](/console/websearch#http-api)               | `https://opencode.ai/console/api/websearch`                                                                                    |
-| [Forbrugseksport](/console/api/usage-export)            | `https://opencode.ai/console/api/v2/usage/export`                                                                              |
-| [Budgetpolitikker](/console/api/budget-policies)        | `https://opencode.ai/console/api/v2/budget-policies`                                                                           |
-| [Administration](/console/api/management)               | `https://opencode.ai/console/api/v2/...`                                                                                       |
+| [Batch-API](/console/api/batches)                       | `https://openplan.ai/inference/v1/batches`                                                                                     |
+| [AI SDK](/console/api/ai-sdk)                           | `@openplan/ai-sdk-provider`                                                                                                    |
+| [Udbydere](/console/api/providers)                      | `https://openplan.ai/inference/custom/...`                                                                                     |
+| [Websøgning](/console/websearch#http-api)               | `https://openplan.ai/console/api/websearch`                                                                                    |
+| [Forbrugseksport](/console/api/usage-export)            | `https://openplan.ai/console/api/v2/usage/export`                                                                              |
+| [Budgetpolitikker](/console/api/budget-policies)        | `https://openplan.ai/console/api/v2/budget-policies`                                                                           |
+| [Administration](/console/api/management)               | `https://openplan.ai/console/api/v2/...`                                                                                       |
 
 ## Opdagelse
 
@@ -32,9 +32,9 @@ Tre offentlige URL'er beskriver API'et, og ingen af dem kræver en nøgle:
 
 | URL                                               | Hvad den returnerer                                                                                                       |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `https://opencode.ai/console/api/v2`              | Et JSON-indeks over hvert endpoint, en nøgle kan nå, med dets `access` og `conditional_access` samt udrulningens `links`. |
-| `https://opencode.ai/console/api/v2/llms.txt`     | Agentreferencen i Markdown, som også findes på `https://opencode.ai/console/llms.txt`.                                    |
-| `https://opencode.ai/console/api/v2/openapi.json` | OpenAPI 3.1-dokumentet.                                                                                                   |
+| `https://openplan.ai/console/api/v2`              | Et JSON-indeks over hvert endpoint, en nøgle kan nå, med dets `access` og `conditional_access` samt udrulningens `links`. |
+| `https://openplan.ai/console/api/v2/llms.txt`     | Agentreferencen i Markdown, som også findes på `https://openplan.ai/console/llms.txt`.                                    |
+| `https://openplan.ai/console/api/v2/openapi.json` | OpenAPI 3.1-dokumentet.                                                                                                   |
 
 Indekset og OpenAPI-dokumentet angiver, hvad en nøgle skal have for hver operation, som `access` i indekset og
 `x-required-access` i dokumentet. Et tilgangsomfang, som en operation kun kræver i visse anmodninger, har
@@ -73,7 +73,7 @@ Authorization: Bearer oc_sk_...
 En personlig nøgle handler som dig. Din rolle, dine [budgetter](/console/budgets#member-budgets) og modelreglerne gælder
 for den.
 
-1. Vælg dit arbejdsområde i [Console](https://opencode.ai/console), og vælg **API keys** i kontomenuen. Ejere og
+1. Vælg dit arbejdsområde i [Console](https://openplan.ai/console), og vælg **API keys** i kontomenuen. Ejere og
    administratorer kan også åbne **API › API keys** i sidepanelet.
 2. Klik på **Create API key**, og angiv et navn. Hvis du ser **For**, så lad **Me** være valgt.
 3. Klik på **Change** for at justere udløb eller tilladelser, hvis det er nødvendigt.

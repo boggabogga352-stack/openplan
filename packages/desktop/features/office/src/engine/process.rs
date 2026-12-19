@@ -1,4 +1,4 @@
-//! Spawns and communicates with the standalone `opencode-office-engine --stdio` sidecar process.
+//! Spawns and communicates with the standalone `openplan-office-engine --stdio` sidecar process.
 //!
 //! Uses binary-framed stdio (`office-protocol`) with a 10-second `Hello` handshake deadline, RAII
 //! child cleanup on any early failure, lock-free `kill()`/`wait()`, and lossy non-UTF-8 stderr
@@ -180,7 +180,7 @@ impl Sidecar {
                     match write_frame(&mut writer, &req, bytes) {
                         Ok(()) => {}
                         Err(e) if e.kind() == io::ErrorKind::InvalidData => {
-                            opencode_kernel::diag_eprintln!("office: dropped oversized request to sidecar: {e}");
+                            openplan_kernel::diag_eprintln!("office: dropped oversized request to sidecar: {e}");
                         }
                         Err(_) => break,
                     }

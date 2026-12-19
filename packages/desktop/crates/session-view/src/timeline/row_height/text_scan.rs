@@ -6,7 +6,7 @@
 //! - One fused byte pass over `body` for cold/settled rows (cached in a 512-entry LRU keyed by
 //!   `Assistant::part_gen`),
 //! - An explicit `LiveState` machine (`step_live`) that consumes verified `(append_epoch, prev_len)`
-//!   proofs from `opencode_kit::model::Transcript::{text,reasoning}_append_proof` to advance
+//!   proofs from `openplan_kit::model::Transcript::{text,reasoning}_append_proof` to advance
 //!   strictly over `&body[cursor.scanned_len..]` in `O(delta)` with `0 B` prefix copy, zero
 //!   `starts_with` verification, and no `128 KiB` cliff (falling back cleanly to exact prefix
 //!   comparison / full scan whenever no proof is available, an epoch advances, or the text shrinks),
@@ -24,7 +24,7 @@ use std::cell::RefCell;
 use std::hash::DefaultHasher;
 use std::num::NonZeroU64;
 
-use opencode_kit::model::TextAppendProof;
+use openplan_kit::model::TextAppendProof;
 
 use super::super::lru::{SessionLru, ensure_rest_hook};
 use super::text_scan_bytes::{LineState, advance_incremental, compute_full, compute_full_parts};
@@ -212,12 +212,12 @@ pub(in crate::timeline) fn text_scan(
     TEXT_SCANS.with_borrow_mut(|m| *m.get_or_insert_with(g, || compute_full(body)).0)
 }
 
-/// Like [`text_scan`], avoiding decompressing settled [`opencode_kit::model::ProseText`] on
+/// Like [`text_scan`], avoiding decompressing settled [`openplan_kit::model::ProseText`] on
 /// `TEXT_SCANS` cache hits.
 pub(in crate::timeline) fn text_scan_prose(
     part_gen: Option<NonZeroU64>,
     proof: Option<TextAppendProof>,
-    body: &opencode_kit::model::ProseText,
+    body: &openplan_kit::model::ProseText,
     live: bool,
 ) -> TextScan {
     if !live

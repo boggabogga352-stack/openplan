@@ -1,13 +1,13 @@
 //! Multi-server Automations polling, /automation capability check, and pause/resume/edit/delete
-//! mutations (packages/app/src/automations/source.ts, model.ts, opencode#66393).
+//! mutations (packages/app/src/automations/source.ts, model.ts, openplan#66393).
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::client::{AutomationEndpoint, Server};
-use opencode_kit::model::AutomationInfo;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::client::{AutomationEndpoint, Server};
+use openplan_kit::model::AutomationInfo;
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 
 mod entries;
@@ -96,9 +96,9 @@ fn spawn_bg(
     results: Arc<Mutex<Vec<BgResult>>>,
     has_results: Arc<AtomicBool>,
     waker: Option<rune::Waker>,
-    run: opencode_kit::async_task::BoxFuture<'static, BgResult>,
+    run: openplan_kit::async_task::BoxFuture<'static, BgResult>,
 ) -> bool {
-    opencode_kit::async_task::spawn_async(name, async move {
+    openplan_kit::async_task::spawn_async(name, async move {
         let msg = run.await;
         if let Ok(mut q) = results.lock() { q.push(msg); }
         has_results.store(true, Ordering::Release);
@@ -284,7 +284,7 @@ pub fn poll(s: &mut dyn AutomationsHost, now: f64, tx: &mut Tx) -> bool {
     let stamp_now = |s: &dyn AutomationsHost| PollStamp {
         open,
         inputs: s.poll_inputs(open),
-        locale: opencode_i18n::I18N.locale_untracked(),
+        locale: openplan_i18n::I18N.locale_untracked(),
     };
     let stamp = stamp_now(s);
     let (refresh_selection, check_sessions, fixture_mode, revalidate) = {
@@ -332,7 +332,7 @@ pub fn poll(s: &mut dyn AutomationsHost, now: f64, tx: &mut Tx) -> bool {
         changed = true;
     }
     let listed = listed.unwrap_or_else(|| s.listed_servers());
-    // Poll faster while a run is in progress so its output appears soon after it finishes (`opencode#68521`).
+    // Poll faster while a run is in progress so its output appears soon after it finishes (`openplan#68521`).
     // In the background, leave zero-row servers quiet until `/automation` is confirmed offered.
     let refresh_window = |srv: &ServerState| -> Option<(f64, f64)> {
         let offered = srv.commands.values().any(|c| *c == CmdOffer::Offered);

@@ -1,4 +1,4 @@
-//! Each session's line comments, kept in the app's database (`opencode.comments`, one row per
+//! Each session's line comments, kept in the app's database (`openplan.comments`, one row per
 //! session, Desktop's `CommentStore` shape: `{ comments: Record<file, LineComment[]> }`), so the
 //! comments under a file's lines come back after a restart with their cards in the composer
 //! (`restore::draft_doc`). Written behind when a session's list changes, never per keystroke in a
@@ -7,14 +7,14 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::servers::ServerKey;
-use opencode_kit::servers::key::SCOPE_SEPARATOR;
+use openplan_kit::servers::ServerKey;
+use openplan_kit::servers::key::SCOPE_SEPARATOR;
 use rune_kit::diff::Side;
 use serde_json::{Value, json};
 
 use super::{LineComment, LineCommentsHost, Range, resolve_bucket};
 
-pub const NAMESPACE: &str = "opencode.comments";
+pub const NAMESPACE: &str = "openplan.comments";
 pub const KEY_PREFIX: &str = "comments:";
 
 pub fn key(server: &ServerKey, session: &str) -> String {

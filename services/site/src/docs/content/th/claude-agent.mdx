@@ -1,6 +1,6 @@
 ---
 title: "Claude Agent"
-description: "ใช้แพ็กเกจ Claude หรือการลงชื่อเข้าใช้ Claude Code ใน OpenCode ผ่าน Claude Agent ซึ่งรัน Claude Code บนเครื่องของคุณ"
+description: "ใช้แพ็กเกจ Claude หรือการลงชื่อเข้าใช้ Claude Code ใน OpenPlan ผ่าน Claude Agent ซึ่งรัน Claude Code บนเครื่องของคุณ"
 noindex: true
 ---
 
@@ -22,20 +22,20 @@ claude auth login
 
 คุณยังเชื่อมต่อจาก CLI ด้วย `auth login claude-agent` ได้
 
-OpenCode ค้นหา `claude` ใน `PATH` ของคุณ หากต้องการใช้สำเนาอื่น ให้ตั้ง `OPENCODE_CLAUDE_PATH` ในเซิร์ฟเวอร์
+OpenPlan ค้นหา `claude` ใน `PATH` ของคุณ หากต้องการใช้สำเนาอื่น ให้ตั้ง `OPENPLAN_CLAUDE_PATH` ในเซิร์ฟเวอร์
 
 ```bash
-opencode service set env OPENCODE_CLAUDE_PATH /opt/claude/bin/claude
+openplan service set env OPENPLAN_CLAUDE_PATH /opt/claude/bin/claude
 ```
 
 ## วิธีการทำงาน
 
-Claude Code เรียกโมเดล และ OpenCode ทำทุกอย่างที่เหลือ
+Claude Code เรียกโมเดล และ OpenPlan ทำทุกอย่างที่เหลือ
 
 - Claude ได้รับพรอมต์ระบบของ Claude Code บวกพรอมต์ของเอเจนต์คุณ ไฟล์ `AGENTS.md` สกิล และคำแนะนำ MCP
-- Claude ใช้เครื่องมือและสิทธิ์ของ OpenCode แทนเครื่องมือในตัวของ Claude Code
+- Claude ใช้เครื่องมือและสิทธิ์ของ OpenPlan แทนเครื่องมือในตัวของ Claude Code
 - การตั้งค่า Claude Code ไฟล์ `CLAUDE.md` ฮุก เซิร์ฟเวอร์ MCP สกิล และหน่วยความจำของคุณจะไม่ถูกโหลด
-- OpenCode จัดการทั้งการบีบอัดและการรันซับเอเจนต์
+- OpenPlan จัดการทั้งการบีบอัดและการรันซับเอเจนต์
 - คุณสลับระหว่าง Claude Agent และโมเดลอื่นในเซสชันเดียวกันได้
 
 ## ค่าใช้จ่าย
@@ -56,9 +56,9 @@ Claude Code เรียกโมเดล และ OpenCode ทำทุกอ
 การตั้งค่าการเชื่อมต่อในผู้ให้บริการ `claude-agent` จะถูกส่งให้ Claude Code และแทนที่ตัวแปรเดียวกันที่ตั้งใน
 เชลล์ของคุณ
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "settings": {
@@ -101,9 +101,9 @@ $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-2"; claude auth login
 
 จากนั้นเพิ่มโมเดลที่ใช้โฟลเดอร์นั้น
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "models": {
@@ -123,7 +123,7 @@ $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-2"; claude auth login
 
 ## หมุนเวียนระหว่างบัญชี
 
-หากคุณมีหลายบัญชีที่ใช้แทนกันได้ OpenCode จะย้ายไปบัญชีถัดไปเมื่อบัญชีหนึ่งถึงขีดจำกัดการใช้งาน
+หากคุณมีหลายบัญชีที่ใช้แทนกันได้ OpenPlan จะย้ายไปบัญชีถัดไปเมื่อบัญชีหนึ่งถึงขีดจำกัดการใช้งาน
 ลงชื่อเข้าใช้บัญชีเพิ่มเติมแต่ละบัญชีในโฟลเดอร์ของตัวเอง การลงชื่อเข้าใช้เดิมใน `~/.claude` คงไว้ได้
 
 ```bash
@@ -132,9 +132,9 @@ CLAUDE_CONFIG_DIR="$HOME/.claude-1" claude auth login
 
 จากนั้นระบุโฟลเดอร์
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "settings": { "configDir": ["~/.claude", "~/.claude-1"] },
@@ -147,12 +147,12 @@ CLAUDE_CONFIG_DIR="$HOME/.claude-1" claude auth login
 
 ## การค้นหาเว็บ
 
-Claude Agent ยังให้บริการค้นหาเว็บของ OpenCode ด้วย WebSearch ของ Claude Code การค้นหาจึงนับในแพ็กเกจ Claude
-ของคุณแทนการต้องใช้คีย์ API ค้นหา ทุกโมเดลใช้ได้ เลือกใน `opencode.jsonc`
+Claude Agent ยังให้บริการค้นหาเว็บของ OpenPlan ด้วย WebSearch ของ Claude Code การค้นหาจึงนับในแพ็กเกจ Claude
+ของคุณแทนการต้องใช้คีย์ API ค้นหา ทุกโมเดลใช้ได้ เลือกใน `openplan.jsonc`
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "claude-agent",
   },
@@ -163,8 +163,8 @@ Claude Agent ยังให้บริการค้นหาเว็บข�
 
 ## ข้อจำกัด
 
-- Claude Code ต้องติดตั้งบนเครื่องเดียวกับเซิร์ฟเวอร์ OpenCode Claude Agent ใช้ไม่ได้ในเวิร์กสเปซระยะไกล
-- พรอมต์ระบบของ Claude Code แทนพรอมต์ในตัวของ OpenCode พรอมต์เอเจนต์กำหนดเองยังมีผล
+- Claude Code ต้องติดตั้งบนเครื่องเดียวกับเซิร์ฟเวอร์ OpenPlan Claude Agent ใช้ไม่ได้ในเวิร์กสเปซระยะไกล
+- พรอมต์ระบบของ Claude Code แทนพรอมต์ในตัวของ OpenPlan พรอมต์เอเจนต์กำหนดเองยังมีผล
 - ไม่รองรับ temperature, top-p, top-k, seed และ stop sequence
 - ฮุก `http.request` และ `http.response` ของปลั๊กอินไม่ทำงาน เพราะ Claude Code เป็นผู้เรียก API
 - ฟีเจอร์ของ Claude Code เช่น `/usage`, `/loop`, โหมดอัตโนมัติ และ agent teams ใช้ไม่ได้
@@ -173,6 +173,6 @@ Claude Agent ยังให้บริการค้นหาเว็บข�
 
 | ข้อผิดพลาดหรืออาการ | สิ่งที่ตรวจสอบ |
 | --- | --- |
-| `Claude Code is not installed` | ติดตั้ง Claude Code หรือตั้ง `OPENCODE_CLAUDE_PATH` เป็นพาธของมัน |
+| `Claude Code is not installed` | ติดตั้ง Claude Code หรือตั้ง `OPENPLAN_CLAUDE_PATH` เป็นพาธของมัน |
 | `Claude Code is not logged in` | รัน `claude auth login` แล้วเชื่อมต่อ Claude Agent อีกครั้ง เมื่อใช้ `configDir` ให้รันคำสั่งที่ข้อผิดพลาดแสดงสำหรับโฟลเดอร์นั้น |
 | `Claude Code ... is too old` | รัน `claude update` |

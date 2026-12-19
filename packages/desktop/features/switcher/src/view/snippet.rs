@@ -2,10 +2,10 @@
 
 use std::collections::HashMap;
 
-use opencode_i18n::t;
-use opencode_search::fulltext::{Kind as FullTextKind, Snippet};
-use opencode_ui::palette::Pal;
-use opencode_ui::style::UI_SMALL;
+use openplan_i18n::t;
+use openplan_search::fulltext::{Kind as FullTextKind, Snippet};
+use openplan_ui::palette::Pal;
+use openplan_ui::style::UI_SMALL;
 use rune::{Direction, El, Span, row, text};
 
 use super::META;
@@ -21,7 +21,7 @@ pub(super) const LINE_H: f32 = 16.0;
 /// Precomputed query folding and session index for [`snippet`], constructed once per dialog or
 /// section pass (`None` when full-text is empty or the query is blank).
 pub(super) struct SnippetQuery<'a> {
-    fold: opencode_search::SearchFold,
+    fold: openplan_search::SearchFold,
     folded: String,
     by_session: HashMap<&'a str, usize>,
 }
@@ -32,7 +32,7 @@ impl<'a> SnippetQuery<'a> {
         if fulltext.is_empty() || trimmed.is_empty() {
             return None;
         }
-        let fold = opencode_search::SearchFold::for_query(trimmed);
+        let fold = openplan_search::SearchFold::for_query(trimmed);
         let folded = fold.fold(trimmed);
         let mut by_session = HashMap::with_capacity(fulltext.len());
         for (idx, item) in fulltext.iter().enumerate() {

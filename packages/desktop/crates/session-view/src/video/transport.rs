@@ -3,7 +3,7 @@
 //! keyboard focus, without a timer or Tab stop for each individual button.
 use std::rc::Rc;
 
-use opencode_ui::video_overlay::{Event, speed};
+use openplan_ui::video_overlay::{Event, speed};
 use rune::{Align, Color, El, Icon, SurfaceFit, TextStyle, Tx, col, el, icon, row, text};
 
 use super::{Clip, seek};
@@ -45,20 +45,20 @@ fn button<S: TimelineHost>(key: &'static str, label: String, content: El, width:
 }
 
 fn expand<S: TimelineHost>(c: &Rc<Clip>, name: &str) -> El {
-    let label = opencode_i18n::t!("plugin.file.view.fullscreen");
+    let label = openplan_i18n::t!("plugin.file.view.fullscreen");
     let clip = c.clone();
     let name = name.to_owned();
     el().key("clip-fullscreen").size(40.0, 44.0).center()
         .role("button").label_static(label).help(label)
         .focusable(true).focus_ring(1.0, -3.0, Color::WHITE.alpha(0.9)).radius(20.0)
         .hover(Color::WHITE.alpha(0.10)).press(Color::WHITE.alpha(0.16)).press_scale(0.96)
-        .child(icon(&rune_theme_opencode::icons::OUTLINE_EXPAND, 20.0).color(Color::WHITE))
+        .child(icon(&rune_theme_openplan::icons::OUTLINE_EXPAND, 20.0).color(Color::WHITE))
         .on_press(move |s: &mut S, tx: &mut Tx| s.fullscreen_reply_video(&name, clip.clone(), tx))
 }
 
 fn controls<S: TimelineHost>(c: &Rc<Clip>, name: &str) -> El {
     let playing = c.track.continuing(&c.player);
-    let action = if playing { opencode_i18n::t!("lab.pause") } else { opencode_i18n::t!("lab.play") };
+    let action = if playing { openplan_i18n::t!("lab.pause") } else { openplan_i18n::t!("lab.play") };
     let long = c.player.duration().is_some_and(|d| d >= 3600.0);
     let compact = c.track.compact(&c.player);
     let time_w = if compact { 52.0 } else if long { 102.0 } else { 75.0 };
@@ -82,9 +82,9 @@ fn controls<S: TimelineHost>(c: &Rc<Clip>, name: &str) -> El {
         // Keep the scrubber, speed and expand available even on very narrow portrait tiles.
         buttons.px(if compact { 2.0 } else { 8.0 })
             .child(row().w(0.0).grow(1.0).min_w(46.0).center_y().child(speed))
-            .children((!compact).then(|| button::<S>("back-15", opencode_i18n::t!("rune.video.back15").into(), skip_glyph(&BACK), 44.0, c, Some(-SKIP))))
+            .children((!compact).then(|| button::<S>("back-15", openplan_i18n::t!("rune.video.back15").into(), skip_glyph(&BACK), 44.0, c, Some(-SKIP))))
             .child(button::<S>("transport", format!("{action}: {name}"), icon(if playing { &PAUSE_ICON } else { &PLAY_ICON }, 25.0).color(Color::WHITE), 52.0, c, None))
-            .children((!compact).then(|| button::<S>("forward-15", opencode_i18n::t!("rune.video.forward15").into(), skip_glyph(&AHEAD), 44.0, c, Some(SKIP))))
+            .children((!compact).then(|| button::<S>("forward-15", openplan_i18n::t!("rune.video.forward15").into(), skip_glyph(&AHEAD), 44.0, c, Some(SKIP))))
             .child(row().w(0.0).grow(1.0).min_w(time_w + 40.0).justify_end().center_y()
                 .child(readout).child(expand::<S>(c, name)))
     };

@@ -1,5 +1,5 @@
-import { AI, ai } from "@opencode/ai/effect"
-import { openaiCompatible } from "@opencode/ai/providers/openai-compatible"
+import { AI, ai } from "@openplan/ai/effect"
+import { openaiCompatible } from "@openplan/ai/providers/openai-compatible"
 import { Effect, Layer } from "effect"
 import { HttpClient, HttpClientResponse } from "effect/http"
 

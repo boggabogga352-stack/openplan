@@ -25,7 +25,7 @@ worktrees and a usage update on each switch reproduces an 80 ms / 174 MB frame.
 
 ```sh
 bun perf/tab-switch.mjs /tmp/tab-switch.json 2016 300
-cargo run --profile perf --features frame-profile --bin opencode-desktop -- \
+cargo run --profile perf --features frame-profile --bin openplan-desktop -- \
   --profile-tabs --profile-plugins --profile-events --snap unused.png \
   --fixture /tmp/tab-switch.json --tab-layout horizontal
 ```
@@ -126,7 +126,7 @@ key; it does not change transcript, Markdown or page-cache retention policy.
 
 ## Verification
 
-- `cargo check --bin opencode-desktop`: passed.
+- `cargo check --bin openplan-desktop`: passed.
 - `cargo check -p session-view --examples`: passed.
 - `bash scripts/guardrails.sh`: all 11 passed.
 - Both fixture sizes ran through the real app's diagnostic frame loop; no automated tests

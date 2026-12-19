@@ -1,7 +1,7 @@
 //! Ranking of what storage found: its rows as the surfaces' [`Row`]s, one line of context each.
 
-use opencode_kit::model::{SessionInfo, SharedStr, intern_directory};
-use opencode_search::fulltext::{self, Kind};
+use openplan_kit::model::{SessionInfo, SharedStr, intern_directory};
+use openplan_search::fulltext::{self, Kind};
 
 use super::plain::plain;
 use super::{FulltextHost, QueryScope, ROWS, Row};

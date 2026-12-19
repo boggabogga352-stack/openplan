@@ -82,7 +82,7 @@ impl App {
         }
         if ty == "command.updated" {
             // Refresh composer slash commands on both location-scoped and locationless deferred
-            // plugin registrations (`packages/client/src/solid/data.ts:1522-1540`, `opencode#66813`).
+            // plugin registrations (`packages/client/src/solid/data.ts:1522-1540`, `openplan#66813`).
             self.kernel.slots.get_mut(&crate::add_menu::ADD_MENU).slash.invalidate(&server, loc);
             crate::automations::source::invalidate_commands(self, &server, loc, false);
             changed = true;

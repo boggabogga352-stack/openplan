@@ -1,4 +1,4 @@
-import type { Plugin } from "@opencode/plugin/tui"
+import type { Plugin } from "@openplan/plugin/tui"
 import { useTerminalDimensions } from "../../../util/terminal-dimensions"
 import { readdirSync, statSync } from "node:fs"
 import path from "node:path"
@@ -29,7 +29,7 @@ export function parseStoryMedia(value: string): MediaItem[] {
   })
 }
 
-// Without OPENCODE_STORY_MEDIA: the test fixtures in a repository checkout, and a WebM it can't play.
+// Without OPENPLAN_STORY_MEDIA: the test fixtures in a repository checkout, and a WebM it can't play.
 const builtIn = path.resolve(import.meta.dirname, "../../../../test/fixture/media")
 const webm: MediaItem = { id: "webm", kind: "video", mime: "video/webm", uri: "", name: "screen-recording.webm" }
 const widths = [44, 80, Infinity]
@@ -38,7 +38,7 @@ function MediaStory(props: { context: Plugin.Context }) {
   const dimensions = useTerminalDimensions()
   const media = useMedia()
   const theme = props.context.theme
-  const items = parseStoryMedia(process.env.OPENCODE_STORY_MEDIA || builtIn).concat(webm)
+  const items = parseStoryMedia(process.env.OPENPLAN_STORY_MEDIA || builtIn).concat(webm)
   const video = items.find(isPlayableVideo)
   const [width, setWidth] = createSignal(0)
   const stripWidth = () => Math.min(widths[width()]!, dimensions().width - 4)

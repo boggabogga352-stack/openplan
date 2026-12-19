@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Zero-thought feature scaffolder for anomalyco/opencode-rune (Lane A JS plugin or Lane B Rust feature).
+  Zero-thought feature scaffolder for anomalyco/openplan-rune (Lane A JS plugin or Lane B Rust feature).
 
 .DESCRIPTION
   Creates a ready-to-run Lane A Psychoscript JS plugin under plugins/<id>/ (default) or a decoupled
@@ -174,8 +174,8 @@ description = "__TITLE_ESC__ panel and command"
   $initJs = @'
 // __TITLE__ plugin (`plugins/__ID__`): Lane A UI feature hot-reloaded under `--plugin-hot`.
 
-const plugin = require("@opencode/plugin");
-const ui = require("@opencode/ui");
+const plugin = require("@openplan/plugin");
+const ui = require("@openplan/ui");
 
 const PANEL = "main";
 
@@ -273,8 +273,8 @@ if ((Test-Path -LiteralPath $rootToml) -and ([System.IO.File]::ReadAllText($root
   [Console]::Error.WriteLine("error: 'features/$Id' is already listed in Cargo.toml")
   exit 1
 }
-if ((Test-Path -LiteralPath $desktopToml) -and ([regex]::IsMatch([System.IO.File]::ReadAllText($desktopToml), "(?m)^opencode-feature-$([regex]::Escape($Id))\s*="))) {
-  [Console]::Error.WriteLine("error: 'opencode-feature-$Id' is already listed in apps/desktop/Cargo.toml")
+if ((Test-Path -LiteralPath $desktopToml) -and ([regex]::IsMatch([System.IO.File]::ReadAllText($desktopToml), "(?m)^openplan-feature-$([regex]::Escape($Id))\s*="))) {
+  [Console]::Error.WriteLine("error: 'openplan-feature-$Id' is already listed in apps/desktop/Cargo.toml")
   exit 1
 }
 
@@ -283,15 +283,15 @@ $srcDir = Join-Path $target 'src'
 
 $cargoToml = @'
 [package]
-name = "opencode-feature-__ID__"
+name = "openplan-feature-__ID__"
 version = "0.0.1"
-description = "__TITLE_ESC__ feature crate for OpenCode (Rune)"
+description = "__TITLE_ESC__ feature crate for OpenPlan (Rune)"
 edition.workspace = true
 license.workspace = true
 publish = false
 
 [dependencies]
-opencode-kernel = { path = "../../crates/opencode-kernel" }
+openplan-kernel = { path = "../../crates/openplan-kernel" }
 rune.workspace = true
 
 [lints]
@@ -303,7 +303,7 @@ $libRs = @'
 //!
 //! Keep the host boundary object-safe (`dyn __PASCAL__Host`) so `apps/desktop` does not
 //! re-monomorphize this crate's codegen, and keep per-window state in
-//! `opencode_kernel::StateSlots` instead of adding fields to `struct App`.
+//! `openplan_kernel::StateSlots` instead of adding fields to `struct App`.
 //! Desktop wires `__PASCAL__Host` and `Feature<App>` in `apps/desktop/src/surfaces/__SNAKE__.rs`.
 
 #![forbid(unsafe_code)]
@@ -344,19 +344,19 @@ pub fn step(phase: &mut __PASCAL__Phase, event: __PASCAL__Event) -> Option<__PAS
     }
 }
 
-/// Per-window tracked state stored in `opencode_kernel::StateSlots`.
+/// Per-window tracked state stored in `openplan_kernel::StateSlots`.
 #[derive(Debug, Default)]
 pub struct __PASCAL__State {
     pub phase: __PASCAL__Phase,
 }
 
 /// Object-safe host boundary implemented by the desktop adapter (`apps/desktop/src/surfaces/__SNAKE__.rs`).
-pub trait __PASCAL__Host: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + opencode_kernel::AppOverlays {
+pub trait __PASCAL__Host: openplan_kernel::AppEnv + openplan_kernel::AppFeedback + openplan_kernel::AppOverlays {
     fn state(&self) -> &__PASCAL__State;
     fn state_mut(&mut self) -> &mut __PASCAL__State;
 }
 
-/// Non-generic per-frame poll wired into `opencode_kernel::Phase::Ingest`.
+/// Non-generic per-frame poll wired into `openplan_kernel::Phase::Ingest`.
 ///
 /// Returns `true` when state changed and the window should redraw.
 pub fn poll(host: &mut dyn __PASCAL__Host, tx: &mut rune::Tx) -> bool {
@@ -371,11 +371,11 @@ pub fn poll(host: &mut dyn __PASCAL__Host, tx: &mut rune::Tx) -> bool {
 '@
 
 $adapterRs = @'
-//! Desktop host adapter for `opencode-feature-__ID__` (`features/__ID__`).
+//! Desktop host adapter for `openplan-feature-__ID__` (`features/__ID__`).
 
-pub use opencode_feature___SNAKE__::*;
+pub use openplan_feature___SNAKE__::*;
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
+use openplan_kernel::{Feature, KernelBuilder, Slot};
 
 use crate::App;
 
@@ -405,9 +405,9 @@ impl Feature<App> for __PASCAL__Feature {
         // shares state with another system in the same stage.
         builder.schedule(crate::tick::stage::INGEST_LOCAL, "__ID__.poll", |s, _, tx| poll(s, tx));
         // Register commands, modal overlays, or Escape layers here without editing central switchboards:
-        // builder.add_command(opencode_kernel::CommandEntry::<App>::from_key(...));
-        // builder.register_overlay(opencode_kernel::OverlayRegistration::<App>::dialog("dialog.$Id", crate::overlays::layer::DIALOG, ...));
-        // builder.register_escape_layer(opencode_kernel::EscapeLayer::new("escape.$Id", crate::overlays::escape_band::PAGE_POPOVER, ...));
+        // builder.add_command(openplan_kernel::CommandEntry::<App>::from_key(...));
+        // builder.register_overlay(openplan_kernel::OverlayRegistration::<App>::dialog("dialog.$Id", crate::overlays::layer::DIALOG, ...));
+        // builder.register_escape_layer(openplan_kernel::EscapeLayer::new("escape.$Id", crate::overlays::escape_band::PAGE_POPOVER, ...));
     }
 }
 '@
@@ -469,9 +469,9 @@ if (Test-Path -LiteralPath $desktopToml) {
   $out = [System.Collections.Generic.List[string]]::new()
   $seenFeat = $false
   $inserted = $false
-  $entry = "opencode-feature-$Id = { path = `"../../features/$Id`" }"
+  $entry = "openplan-feature-$Id = { path = `"../../features/$Id`" }"
   foreach ($line in $lines) {
-    if ($line -cmatch '^opencode-feature-([a-z0-9-]+)[ \t]*=[ \t]*\{[ \t]*path[ \t]*=[ \t]*"\.\./\.\./features/') {
+    if ($line -cmatch '^openplan-feature-([a-z0-9-]+)[ \t]*=[ \t]*\{[ \t]*path[ \t]*=[ \t]*"\.\./\.\./features/') {
       $cur = $Matches[1]
       if (-not $inserted -and ($ord.Compare($cur, $Id) -gt 0)) {
         $out.Add($entry)
@@ -491,10 +491,10 @@ if (Test-Path -LiteralPath $desktopToml) {
     Write-Utf8Lf -Path $desktopToml -Content ($out -join "`n")
     $updated.Add('apps/desktop/Cargo.toml')
   } else {
-    $manual.Add("apps/desktop/Cargo.toml ([dependencies]): add ``opencode-feature-$Id = { path = `"../../features/$Id`" }``")
+    $manual.Add("apps/desktop/Cargo.toml ([dependencies]): add ``openplan-feature-$Id = { path = `"../../features/$Id`" }``")
   }
 } else {
-  $manual.Add("apps/desktop/Cargo.toml ([dependencies]): add ``opencode-feature-$Id = { path = `"../../features/$Id`" }``")
+  $manual.Add("apps/desktop/Cargo.toml ([dependencies]): add ``openplan-feature-$Id = { path = `"../../features/$Id`" }``")
 }
 
 # 3. apps/desktop/src/surfaces/mod.rs

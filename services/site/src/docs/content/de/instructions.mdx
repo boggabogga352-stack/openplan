@@ -1,9 +1,9 @@
 ---
 title: "Anweisungen"
-description: "Gib OpenCode mit AGENTS.md-Dateien dauerhafte Projektanweisungen, und erfahre, wo sie gelten, in welcher Reihenfolge sie geladen werden und wie der CLAUDE.md-Fallback funktioniert."
+description: "Gib OpenPlan mit AGENTS.md-Dateien dauerhafte Projektanweisungen, und erfahre, wo sie gelten, in welcher Reihenfolge sie geladen werden und wie der CLAUDE.md-Fallback funktioniert."
 ---
 
-Füge eine `AGENTS.md`-Datei hinzu, um OpenCode dauerhafte Projektanweisungen zu geben. Nutze sie für Build-Befehle, Architekturnotizen, Code-Konventionen und Verifikationsanforderungen.
+Füge eine `AGENTS.md`-Datei hinzu, um OpenPlan dauerhafte Projektanweisungen zu geben. Nutze sie für Build-Befehle, Architekturnotizen, Code-Konventionen und Verifikationsanforderungen.
 
 ```md title="AGENTS.md"
 # Project instructions
@@ -17,12 +17,12 @@ Nimm Anweisungsdateien für das Projekt ins Repository auf, damit alle, die dara
 
 ## Geltungsbereich
 
-Lege `AGENTS.md` in das Verzeichnis, in dem seine Anweisungen gelten sollen. OpenCode lädt die globale Datei und dann
+Lege `AGENTS.md` in das Verzeichnis, in dem seine Anweisungen gelten sollen. OpenPlan lädt die globale Datei und dann
 jede `AGENTS.md` vom aktuellen Workspace-Verzeichnis in Richtung Home-Verzeichnis. Bei Workspaces außerhalb des
 Home-Verzeichnisses endet es an der Projektwurzel.
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 ~/code/my-project/AGENTS.md
 ~/code/my-project/packages/AGENTS.md
 ~/code/my-project/packages/web/AGENTS.md  ← current workspace
@@ -31,34 +31,34 @@ Home-Verzeichnisses endet es an der Projektwurzel.
 In diesem Beispiel werden alle vier Dateien geladen. Sie werden in dieser Reihenfolge kombiniert:
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 packages/web/AGENTS.md
 packages/AGENTS.md
 AGENTS.md
 ```
 
 Halte Anweisungen, die überall gelten, in der globalen Datei. Lege repositoryweite Anweisungen in die Projektwurzel und
-spezifischere Anweisungen näher am Code, den sie betreffen. OpenCode kombiniert die Dateien und löst keine Konflikte
+spezifischere Anweisungen näher am Code, den sie betreffen. OpenPlan kombiniert die Dateien und löst keine Konflikte
 zwischen ihnen.
 
 Wenn der Workspace außerhalb der Projektwurzel liegt, wird nur die globale Datei geladen. Setze
-`OPENCODE_DISABLE_PROJECT_CONFIG=1`, um die Suche nach Projekt-`AGENTS.md` zu überspringen, ohne die globale Datei zu
+`OPENPLAN_DISABLE_PROJECT_CONFIG=1`, um die Suche nach Projekt-`AGENTS.md` zu überspringen, ohne die globale Datei zu
 deaktivieren.
 
 ### CLAUDE.md-Fallback
 
-In jedem Verzeichnis ohne `AGENTS.md` liest OpenCode stattdessen `CLAUDE.md`. Ohne globale
-`~/.config/opencode/AGENTS.md` liest es `~/.claude/CLAUDE.md`. Die `AGENTS.md` eines Verzeichnisses gewinnt immer
+In jedem Verzeichnis ohne `AGENTS.md` liest OpenPlan stattdessen `CLAUDE.md`. Ohne globale
+`~/.config/openplan/AGENTS.md` liest es `~/.claude/CLAUDE.md`. Die `AGENTS.md` eines Verzeichnisses gewinnt immer
 gegenüber seiner `CLAUDE.md`, daher wird ein Symlink zwischen beiden nur einmal geladen.
 
-Setze `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`, um jede `CLAUDE.md` zu überspringen, oder
-`OPENCODE_DISABLE_CLAUDE_CODE=1`, um zusätzlich `.claude`-Skills zu überspringen. Der Server liest beide beim Start. Für
-den Hintergrunddienst speichere sie mit `opencode service set env` und führe `opencode service restart` aus.
+Setze `OPENPLAN_DISABLE_CLAUDE_CODE_PROMPT=1`, um jede `CLAUDE.md` zu überspringen, oder
+`OPENPLAN_DISABLE_CLAUDE_CODE=1`, um zusätzlich `.claude`-Skills zu überspringen. Der Server liest beide beim Start. Für
+den Hintergrunddienst speichere sie mit `openplan service set env` und führe `openplan service restart` aus.
 
 ## Automatische Suche
 
-OpenCode findet Anweisungsdateien unterhalb des Workspace, während der Agent das Projekt erkundet. Wenn er eine Datei
-liest oder ein Verzeichnis auflistet, lädt OpenCode alle `AGENTS.md`-Dateien zwischen diesem Ziel und dem Workspace.
+OpenPlan findet Anweisungsdateien unterhalb des Workspace, während der Agent das Projekt erkundet. Wenn er eine Datei
+liest oder ein Verzeichnis auflistet, lädt OpenPlan alle `AGENTS.md`-Dateien zwischen diesem Ziel und dem Workspace.
 
 ```text
 my-project/                         ← current workspace
@@ -80,7 +80,7 @@ wenn aktualisierter Text sofort gelten muss.
 
 ## Reihenfolge
 
-Der System-Prompt des gewählten Agenten oder Anbieters wird zuerst gesendet. OpenCode stellt dann die anfänglichen
+Der System-Prompt des gewählten Agenten oder Anbieters wird zuerst gesendet. OpenPlan stellt dann die anfänglichen
 Anweisungen in dieser Reihenfolge zusammen:
 
 ```text
@@ -92,7 +92,7 @@ Anweisungen in dieser Reihenfolge zusammen:
 6. Session-specific instruction entries supplied through the API
 ```
 
-OpenCode führt die Quellen zusammen, statt sie zu überschreiben. Findet es später weitere `AGENTS.md`-Dateien in
+OpenPlan führt die Quellen zusammen, statt sie zu überschreiben. Findet es später weitere `AGENTS.md`-Dateien in
 Unterverzeichnissen, fügt es sie in der Reihenfolge, in der es sie findet, zum Session-Verlauf hinzu.
 
 ## Aktualisierungen
@@ -104,7 +104,7 @@ um die Anweisungen zu aktualisieren.
 $ printf '\n- Run the integration suite before committing.\n' >> AGENTS.md
 ```
 
-Vor der nächsten Modellanfrage erkennt OpenCode die Änderung und fügt eine Anweisungsaktualisierung hinzu, bevor
+Vor der nächsten Modellanfrage erkennt OpenPlan die Änderung und fügt eine Anweisungsaktualisierung hinzu, bevor
 ausstehende Eingaben zugestellt werden:
 
 ```text
@@ -127,13 +127,13 @@ Anweisungswerte bleiben privilegiert. Clients können sehen, welche Quellen sich
 Nutze das Array `instructions`, um neben entdeckten `AGENTS.md`-Dateien Dateien, Glob-Muster oder HTTP(S)-URLs
 hinzuzufügen:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "instructions": [
     "CONTRIBUTING.md",
     "docs/guidelines/*.md",
-    "~/rules/opencode.md",
+    "~/rules/openplan.md",
     "https://example.com/instructions.md",
   ],
 }
@@ -153,9 +153,9 @@ Einträge aus jedem Konfigurationsdokument werden kombiniert.
   werden bei der nächsten Konfigurationsänderung geladen.
 - Fehlende Dateien werden übersprungen. Eine URL, die nicht abgerufen werden kann, wird übersprungen oder behält ihren
   zuletzt abgerufenen Inhalt.
-- Mit `OPENCODE_DISABLE_PROJECT_CONFIG=1` oder wenn der Workspace außerhalb des Projekts liegt, werden relative Einträge
+- Mit `OPENPLAN_DISABLE_PROJECT_CONFIG=1` oder wenn der Workspace außerhalb des Projekts liegt, werden relative Einträge
   relativ zum globalen Konfigurationsverzeichnis aufgelöst.
 
-Ein verbundener [OpenCode Console](/console)-Workspace kann ebenfalls Anweisungen teilen.
+Ein verbundener [OpenPlan Console](/console)-Workspace kann ebenfalls Anweisungen teilen.
 
 Siehe [Konfiguration](/config) für Speicherorte und Rangfolge der Konfiguration.

@@ -1,13 +1,13 @@
-import { BlobStore } from "@opencode/core/blob-store"
-import { Session } from "@opencode/core/session"
+import { BlobStore } from "@openplan/core/blob-store"
+import { Session } from "@openplan/core/session"
 import {
   BlobNotFoundError,
   ConflictError,
   InvalidCursorError,
   InvalidRequestError,
   ServiceUnavailableError,
-} from "@opencode/protocol/errors"
-import type { CreateQuery, ListQuery, UpdatePayload } from "@opencode/protocol/groups/blob"
+} from "@openplan/protocol/errors"
+import type { CreateQuery, ListQuery, UpdatePayload } from "@openplan/protocol/groups/blob"
 import { Effect } from "effect"
 import { type HttpServerRequest, HttpServerResponse } from "effect/http"
 import { ContentHeaders } from "../content-headers"

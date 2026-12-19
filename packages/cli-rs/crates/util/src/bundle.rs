@@ -6,7 +6,7 @@ use std::sync::OnceLock;
 use crate::path::realpath;
 
 /// The bundled TypeScript binary's file name.
-pub const SERVER: &str = if cfg!(windows) { "opencode.exe" } else { "opencode" };
+pub const SERVER: &str = if cfg!(windows) { "openplan.exe" } else { "openplan" };
 
 /// This executable's real path, as it was when first asked (at startup). An upgrade moves the running file away, and
 /// Linux's `current_exe` follows it there, so a client already open keeps the folder it was installed in.
@@ -40,7 +40,7 @@ mod tests {
         let real = |path: &Path| realpath(path).unwrap();
         let install = dir.path().join("lib");
         std::fs::create_dir_all(&install).unwrap();
-        let client = install.join(if cfg!(windows) { "opencode-native.exe" } else { "opencode-native" });
+        let client = install.join(if cfg!(windows) { "openplan-native.exe" } else { "openplan-native" });
         std::fs::write(&client, "client").unwrap();
         assert_eq!(beside(&client), None, "no server yet");
         std::fs::create_dir(install.join(SERVER)).unwrap();
@@ -48,15 +48,15 @@ mod tests {
         std::fs::remove_dir(install.join(SERVER)).unwrap();
         std::fs::write(install.join(SERVER), "server").unwrap();
         assert_eq!(beside(&client), Some(real(&install.join(SERVER))));
-        assert_eq!(beside(&install.join(SERVER)), None, "the client named opencode");
+        assert_eq!(beside(&install.join(SERVER)), None, "the client named openplan");
         assert_eq!(beside(&dir.path().join("missing")), None);
         #[cfg(unix)]
         {
             let bin = dir.path().join("bin");
             std::fs::create_dir_all(&bin).unwrap();
-            std::os::unix::fs::symlink(&client, bin.join("opencode-native")).unwrap();
+            std::os::unix::fs::symlink(&client, bin.join("openplan-native")).unwrap();
             std::fs::write(bin.join(SERVER), "someone else's").unwrap();
-            assert_eq!(beside(&bin.join("opencode-native")), Some(real(&install.join(SERVER))), "through the link");
+            assert_eq!(beside(&bin.join("openplan-native")), Some(real(&install.join(SERVER))), "through the link");
         }
     }
 }

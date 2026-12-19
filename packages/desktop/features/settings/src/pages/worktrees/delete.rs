@@ -7,7 +7,7 @@
 
 use std::collections::BTreeSet;
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 
 /// How long a deleted row takes to collapse (`WORKSPACE_COLLAPSE_MS`).
 pub const COLLAPSE_MS: i64 = 150;
@@ -24,7 +24,7 @@ pub struct Target {
     pub directory: String,
     /// Project ID used for `remove_worktree_force` and `list_worktrees`.
     pub project: String,
-    /// Project checkout directory path used to check whether the main checkout still exists (`opencode#67891`).
+    /// Project checkout directory path used to check whether the main checkout still exists (`openplan#67891`).
     pub project_worktree: String,
     /// Whether any non-archived session was linked to this worktree when targeted.
     pub linked: bool,
@@ -44,7 +44,7 @@ pub struct Inspection {
     pub active: bool,
     pub linked: bool,
     pub dirty: bool,
-    /// Git couldn't check for changes because the project's checkout is gone (`paths.ts:72`, `opencode#67891`).
+    /// Git couldn't check for changes because the project's checkout is gone (`paths.ts:72`, `openplan#67891`).
     pub unchecked: bool,
 }
 

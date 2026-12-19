@@ -1,32 +1,32 @@
 import { expect, test } from "bun:test"
 import { Schema } from "effect"
-import { Agent } from "@opencode/core/agent"
-import { Session } from "@opencode/core/session"
-import { SessionStore } from "@opencode/core/session/store"
-import { Location } from "@opencode/schema/location"
-import { Model } from "@opencode/schema/model"
-import { Provider } from "@opencode/schema/provider"
-import { Project } from "@opencode/schema/project"
-import { Worktree } from "@opencode/schema/worktree"
-import { Prompt } from "@opencode/schema/prompt"
-import { SessionInbox } from "@opencode/schema/session-inbox"
-import { SessionMessage } from "@opencode/schema/session-message"
-import { Workspace } from "@opencode/schema/workspace"
-import { Command } from "@opencode/schema/command"
-import { Connection } from "@opencode/schema/connection"
-import { Credential } from "@opencode/schema/credential"
-import { FileSystem } from "@opencode/schema/filesystem"
-import { Integration } from "@opencode/schema/integration"
-import { LLM } from "@opencode/schema/llm"
-import { Permission } from "@opencode/schema/permission"
-import { Pty } from "@opencode/schema/pty"
-import { Reference } from "@opencode/schema/reference"
-import { Skill } from "@opencode/schema/skill"
-import { AbsolutePath, optional, statics } from "@opencode/schema/schema"
+import { Agent } from "@openplan/core/agent"
+import { Session } from "@openplan/core/session"
+import { SessionStore } from "@openplan/core/session/store"
+import { Location } from "@openplan/schema/location"
+import { Model } from "@openplan/schema/model"
+import { Provider } from "@openplan/schema/provider"
+import { Project } from "@openplan/schema/project"
+import { Worktree } from "@openplan/schema/worktree"
+import { Prompt } from "@openplan/schema/prompt"
+import { SessionInbox } from "@openplan/schema/session-inbox"
+import { SessionMessage } from "@openplan/schema/session-message"
+import { Workspace } from "@openplan/schema/workspace"
+import { Command } from "@openplan/schema/command"
+import { Connection } from "@openplan/schema/connection"
+import { Credential } from "@openplan/schema/credential"
+import { FileSystem } from "@openplan/schema/filesystem"
+import { Integration } from "@openplan/schema/integration"
+import { LLM } from "@openplan/schema/llm"
+import { Permission } from "@openplan/schema/permission"
+import { Pty } from "@openplan/schema/pty"
+import { Reference } from "@openplan/schema/reference"
+import { Skill } from "@openplan/schema/skill"
+import { AbsolutePath, optional, statics } from "@openplan/schema/schema"
 
 test("Core reuses the canonical shared schemas", async () => {
-  const schemaAgent = await import("@opencode/schema/agent")
-  const schemaSession = await import("@opencode/schema/session")
+  const schemaAgent = await import("@openplan/schema/agent")
+  const schemaSession = await import("@openplan/schema/session")
   const [
     coreCommand,
     coreConnection,
@@ -48,25 +48,25 @@ test("Core reuses the canonical shared schemas", async () => {
     coreSchema,
     coreWorkspace,
   ] = await Promise.all([
-    import("@opencode/core/command"),
-    import("@opencode/core/integration/connection"),
-    import("@opencode/core/credential"),
-    import("@opencode/core/filesystem"),
-    import("@opencode/core/integration"),
-    import("@opencode/core/location"),
-    import("@opencode/ai/effect"),
-    import("@opencode/core/model"),
-    import("@opencode/core/permission"),
-    import("@opencode/core/worktree"),
-    import("@opencode/core/pty"),
-    import("@opencode/core/project/schema"),
-    import("@opencode/core/provider"),
-    import("@opencode/core/reference"),
-    import("@opencode/core/session/inbox"),
-    import("@opencode/core/session/message"),
-    import("@opencode/core/skill"),
-    import("@opencode/core/schema"),
-    import("@opencode/core/workspace"),
+    import("@openplan/core/command"),
+    import("@openplan/core/integration/connection"),
+    import("@openplan/core/credential"),
+    import("@openplan/core/filesystem"),
+    import("@openplan/core/integration"),
+    import("@openplan/core/location"),
+    import("@openplan/ai/effect"),
+    import("@openplan/core/model"),
+    import("@openplan/core/permission"),
+    import("@openplan/core/worktree"),
+    import("@openplan/core/pty"),
+    import("@openplan/core/project/schema"),
+    import("@openplan/core/provider"),
+    import("@openplan/core/reference"),
+    import("@openplan/core/session/inbox"),
+    import("@openplan/core/session/message"),
+    import("@openplan/core/skill"),
+    import("@openplan/core/schema"),
+    import("@openplan/core/workspace"),
   ])
 
   const schemas = [

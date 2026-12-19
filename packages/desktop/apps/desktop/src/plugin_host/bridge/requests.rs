@@ -182,8 +182,8 @@ pub fn step_flyout(app: &mut App, plugin: Option<&std::rc::Rc<str>>, event: Flyo
 /// (yielding to any focus move the close handler itself makes).
 fn close_dialog_overlay(app: &mut App, tx: &mut Tx) {
     for overlay_id in ["plugin.dialog", "plugin.dialog.standard"] {
-        for effect in app.kernel.step_overlay(opencode_kernel::OverlayEvent::Close(overlay_id)) {
-            if let opencode_kernel::OverlayEffect::Dismissed { restore_focus: Some(focus), .. } = effect {
+        for effect in app.kernel.step_overlay(openplan_kernel::OverlayEvent::Close(overlay_id)) {
+            if let openplan_kernel::OverlayEffect::Dismissed { restore_focus: Some(focus), .. } = effect {
                 tx.return_focus(focus, tx.focus_visible());
             }
         }

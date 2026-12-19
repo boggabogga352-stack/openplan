@@ -4,7 +4,7 @@
 // it runs, then the answer as a reply, or why it failed with Retry. Each tab's chat is kept in
 // the session's store until the tab closes.
 
-const plugin = require("@opencode/plugin");
+const plugin = require("@openplan/plugin");
 const machine = require("./machine");
 
 let _panel = null;
@@ -62,7 +62,7 @@ module.exports = plugin.defineWindow((ctx) => {
 
     function generate(session, id, attempt, question) {
         // No client deadline: the server ends a stalled request with the provider's timeouts and
-        // answers it as a failure (`packages/gui-plugins/src/btw/model.ts`, `opencode#67674`).
+        // answers it as a failure (`packages/gui-plugins/src/btw/model.ts`, `openplan#67674`).
         task.spawn(async () => {
             const res = await Server.RequestAsync("POST", `/api/session/${session}/generate`, {
                 prompt: `${INSTRUCTIONS}\n\n${question}`,

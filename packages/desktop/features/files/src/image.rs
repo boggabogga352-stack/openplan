@@ -1,12 +1,12 @@
-//! An image file open in the Files panel: Desktop's `ImageStage` (`@opencode/plugin` file
+//! An image file open in the Files panel: Desktop's `ImageStage` (`@openplan/plugin` file
 //! `artifact-view.tsx:281-506`), fitted with room to spare, zoomed with a click, a pinch or its
 //! `PreviewControls`, and panned once zoomed (rune-kit's `Stage`). An SVG previews this way too
 //! and switches to its source, as Markdown does.
 
 use rune::{El, Image, ImageCache, SurfaceFit, el};
 use rune_kit::{Stage, StageZoom};
-use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Pal, kit};
+use rune_theme_openplan::icons as ic;
+use openplan_ui::palette::{Pal, kit};
 
 use crate::{FilesHost, FilesPane, SessionFiles};
 
@@ -89,10 +89,10 @@ impl Decode {
                     && !next.is_ready()
                 {
                     if let Some(old) = std::mem::replace(previous, prev) {
-                        opencode_code_view::drop_off_ui(old);
+                        openplan_code_view::drop_off_ui(old);
                     }
                 } else if let Some(old) = prev {
-                    opencode_code_view::drop_off_ui(old);
+                    openplan_code_view::drop_off_ui(old);
                 }
                 DecodeEffect::None
             }
@@ -105,7 +105,7 @@ impl Decode {
                     if let Self::Decoding { previous: Some(old), .. } =
                         std::mem::replace(self, Self::Landed(image))
                     {
-                        opencode_code_view::drop_off_ui(old);
+                        openplan_code_view::drop_off_ui(old);
                     }
                     DecodeEffect::Landed
                 } else {
@@ -146,7 +146,7 @@ fn format_meta(natural: Option<[f32; 2]>, bytes: u64) -> Vec<String> {
     let dimensions = natural
         .filter(|[w, h]| *w > 0.0 && *h > 0.0)
         .map(|[w, h]| format!("{} x {}", w.round(), h.round()));
-    dimensions.into_iter().chain([opencode_i18n::bytes(bytes)]).collect()
+    dimensions.into_iter().chain([openplan_i18n::bytes(bytes)]).collect()
 }
 
 /// A picture file's decoded image and its zoom.
@@ -176,7 +176,7 @@ pub fn is_svg(path: &str) -> bool {
 }
 
 fn extension(path: &str) -> Option<String> {
-    let name = opencode_kit::path::basename(path);
+    let name = openplan_kit::path::basename(path);
     name.rsplit_once('.')
         .filter(|(stem, _)| !stem.is_empty())
         .map(|(_, e)| e.to_ascii_lowercase())
@@ -205,7 +205,7 @@ impl FileImage {
         let zoom = old.zoom;
         let dropped = old.decode.into_images();
         self.decode.step(DecodeEvent::CarryPrevious(prev));
-        opencode_code_view::drop_off_ui(dropped);
+        openplan_code_view::drop_off_ui(dropped);
         self.zoom = zoom;
     }
 
@@ -239,13 +239,13 @@ impl FileImage {
     pub(crate) fn into_evicted(self) -> EvictedImage {
         let natural = self.natural();
         let evicted = EvictedImage { zoom: self.zoom, natural, bytes: self.bytes, svg: self.svg };
-        opencode_code_view::drop_off_ui(self.decode.into_images());
+        openplan_code_view::drop_off_ui(self.decode.into_images());
         evicted
     }
 
     /// Drops decoded pixel buffer handle(s) off the UI thread when closing a file tab.
     pub(crate) fn drop_pixels_off_ui(self) {
-        opencode_code_view::drop_off_ui(self.decode.into_images());
+        openplan_code_view::drop_off_ui(self.decode.into_images());
     }
 
     /// The decoded handle currently shown (the new one once ready, else the previous revision's).
@@ -310,10 +310,10 @@ pub fn stage<H: FilesHost + 'static>(s: &H, p: &Pal, img: &FileImage) -> El {
         .grows(img.svg)
         .icons(&ic::OUTLINE_MAGNIFIER_PLUS, &ic::OUTLINE_MAGNIFIER_MINUS, &ic::OUTLINE_EXPAND)
         .labels(
-            opencode_i18n::t!("ui.preview.zoomIn"),
-            opencode_i18n::t!("ui.preview.zoomOut"),
-            opencode_i18n::t!("ui.preview.fit"),
-            opencode_i18n::t!("ui.preview.controls"),
+            openplan_i18n::t!("ui.preview.zoomIn"),
+            openplan_i18n::t!("ui.preview.zoomOut"),
+            openplan_i18n::t!("ui.preview.fit"),
+            openplan_i18n::t!("ui.preview.controls"),
         )
         .build(&img.zoom, k, size);
     let sizer = s.files().stage_size.clone();

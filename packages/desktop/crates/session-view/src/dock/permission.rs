@@ -7,11 +7,11 @@
 //! goes and the next queued request (or the composer with its draft) takes its place
 //! (`permission-machine.ts`).
 
-use opencode_i18n::t;
-use opencode_kit::model::Pending;
-use opencode_ui::focus::split_half;
+use openplan_i18n::t;
+use openplan_kit::model::Pending;
+use openplan_ui::focus::split_half;
 use rune::{Direction, El, TextStyle, Tx, col, el, icon, row, text};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::{DockHost, Variant, button, face_transition, ops};
 use crate::palette::{Elevate as _, Pal};
@@ -30,7 +30,7 @@ const PATTERNS_MAX_H: f32 = 240.0;
 /// Intentional divergence from official Desktop's `sessionPermissionRequest`
 /// (`packages/app/src/session/requests/session-request-tree.ts:57-64`), which walks
 /// `[sessionID, ...descendants]` on every read and lets a later main-session request replace an
-/// unanswered subagent request mid-read (`anomalyco/opencode#63838`, `#64010`). Pinning the open
+/// unanswered subagent request mid-read (`anomalyco/openplan#63838`, `#64010`). Pinning the open
 /// request here keeps it stable until resolved, cancelled, or switched away from, and drains
 /// concurrent requests strictly in FIFO arrival order.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -95,22 +95,22 @@ pub fn step(state: &mut QueueState, event: QueueEvent<'_>) -> bool {
 /// Desktop has none for `shell` (its key is still `bash`), so a command shows the tool's name.
 pub fn description(action: &str) -> Option<&'static str> {
     Some(match action {
-        "read" => opencode_i18n::t!("settings.permissions.tool.read.description"),
-        "edit" => opencode_i18n::t!("settings.permissions.tool.edit.description"),
-        "glob" => opencode_i18n::t!("settings.permissions.tool.glob.description"),
-        "grep" => opencode_i18n::t!("settings.permissions.tool.grep.description"),
-        "list" => opencode_i18n::t!("settings.permissions.tool.list.description"),
-        "bash" => opencode_i18n::t!("settings.permissions.tool.bash.description"),
-        "task" => opencode_i18n::t!("settings.permissions.tool.task.description"),
-        "skill" => opencode_i18n::t!("settings.permissions.tool.skill.description"),
-        "lsp" => opencode_i18n::t!("settings.permissions.tool.lsp.description"),
-        "todowrite" => opencode_i18n::t!("settings.permissions.tool.todowrite.description"),
-        "webfetch" => opencode_i18n::t!("settings.permissions.tool.webfetch.description"),
-        "websearch" => opencode_i18n::t!("settings.permissions.tool.websearch.description"),
+        "read" => openplan_i18n::t!("settings.permissions.tool.read.description"),
+        "edit" => openplan_i18n::t!("settings.permissions.tool.edit.description"),
+        "glob" => openplan_i18n::t!("settings.permissions.tool.glob.description"),
+        "grep" => openplan_i18n::t!("settings.permissions.tool.grep.description"),
+        "list" => openplan_i18n::t!("settings.permissions.tool.list.description"),
+        "bash" => openplan_i18n::t!("settings.permissions.tool.bash.description"),
+        "task" => openplan_i18n::t!("settings.permissions.tool.task.description"),
+        "skill" => openplan_i18n::t!("settings.permissions.tool.skill.description"),
+        "lsp" => openplan_i18n::t!("settings.permissions.tool.lsp.description"),
+        "todowrite" => openplan_i18n::t!("settings.permissions.tool.todowrite.description"),
+        "webfetch" => openplan_i18n::t!("settings.permissions.tool.webfetch.description"),
+        "websearch" => openplan_i18n::t!("settings.permissions.tool.websearch.description"),
         "external_directory" => {
-            opencode_i18n::t!("settings.permissions.tool.external_directory.description")
+            openplan_i18n::t!("settings.permissions.tool.external_directory.description")
         }
-        "doom_loop" => opencode_i18n::t!("settings.permissions.tool.doom_loop.description"),
+        "doom_loop" => openplan_i18n::t!("settings.permissions.tool.doom_loop.description"),
         _ => return None,
     })
 }
@@ -270,7 +270,7 @@ fn permission_card_frame(
     fade: rune::Transition,
 ) -> El {
     let queue_counter = (total > 1)
-        .then(|| opencode_i18n::t!("rune.permission.queue", current = 1, total = total));
+        .then(|| openplan_i18n::t!("rune.permission.queue", current = 1, total = total));
     let mut prompt = row()
         .key("permission-prompt")
         .grow(1.0)

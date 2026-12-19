@@ -1,6 +1,6 @@
 ---
 title: "SSO"
-description: "通过 OIDC 或 SAML，使用你的身份提供商登录 OpenCode 控制台工作区。"
+description: "通过 OIDC 或 SAML，使用你的身份提供商登录 OpenPlan 控制台工作区。"
 ---
 
 单点登录（SSO）会让工作区成员在登录时跳转到你公司的身份提供商。所有者可以在 **Settings › Security** 中设置，所有工作区都包含此功能。
@@ -20,7 +20,7 @@ description: "通过 OIDC 或 SAML，使用你的身份提供商登录 OpenCode 
 4. 从连接中复制 **Callback URL**，将其添加到身份提供商允许的重定向 URI 中。
 
 ```text
-https://opencode.ai/console/auth/sso/ssoconn_.../callback
+https://openplan.ai/console/auth/sso/ssoconn_.../callback
 ```
 
 保存时，控制台会检查颁发者是否可访问。连接保存后，SSO 立即生效。
@@ -33,18 +33,18 @@ https://opencode.ai/console/auth/sso/ssoconn_.../callback
 4. 检查各项信息，然后点击 **Activate SSO**。
 
 ```text
-ACS URL:       https://opencode.ai/console/auth/sso/ssoconn_.../callback
-SP Entity ID:  https://opencode.ai/console/auth/sso/ssoconn_.../metadata
+ACS URL:       https://openplan.ai/console/auth/sso/ssoconn_.../callback
+SP Entity ID:  https://openplan.ai/console/auth/sso/ssoconn_.../metadata
 ```
 
 身份提供商必须为响应或断言签名，并通过 `email` 属性或 NameID 发送用户的电子邮件地址。
 
 ## 验证邮箱域名
 
-使用已验证域名下的邮箱登录 [控制台](https://opencode.ai/console) 的用户，会被转到你的身份提供商。SSO 生效后，在 **Email domains** 下点击 **Add domain**，输入你的域名，然后发布页面上显示的 TXT 记录。
+使用已验证域名下的邮箱登录 [控制台](https://openplan.ai/console) 的用户，会被转到你的身份提供商。SSO 生效后，在 **Email domains** 下点击 **Add domain**，输入你的域名，然后发布页面上显示的 TXT 记录。
 
 ```text
-Name:   _opencode-console-challenge.example.com
+Name:   _openplan-console-challenge.example.com
 Type:   TXT
 Value:  oc-verify=...
 ```
@@ -53,7 +53,7 @@ Value:  oc-verify=...
 
 ## 强制使用 SSO
 
-工作区启用 SSO 后，管理员和成员必须通过 SSO 登录才能打开该工作区，控制台会自动将他们重定向到身份提供商。使用 `/connect` 连接 OpenCode 时也遵循同样的规则。
+工作区启用 SSO 后，管理员和成员必须通过 SSO 登录才能打开该工作区，控制台会自动将他们重定向到身份提供商。使用 `/connect` 连接 OpenPlan 时也遵循同样的规则。
 
 所有者也可以不通过 SSO 登录，这样即使身份提供商配置有误，也不会导致无法进入工作区设置。
 

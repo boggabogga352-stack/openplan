@@ -1,11 +1,11 @@
 //! Host plugin dialogs and panels. A matching key updates a panel in place.
 
-use opencode_plugin::abi;
-use opencode_plugin::node::{self, Act};
-use opencode_tui_ui::alert::AlertProps;
-use opencode_tui_ui::confirm::ConfirmProps;
-use opencode_tui_ui::dialog::{self, DIALOG_INSET, DialogCx, FooterAction, FooterProps, HeaderProps, MODAL_MODE};
-use opencode_tui_ui::prompt::{PromptProps, prompt};
+use openplan_plugin::abi;
+use openplan_plugin::node::{self, Act};
+use openplan_tui_ui::alert::AlertProps;
+use openplan_tui_ui::confirm::ConfirmProps;
+use openplan_tui_ui::dialog::{self, DIALOG_INSET, DialogCx, FooterAction, FooterProps, HeaderProps, MODAL_MODE};
+use openplan_tui_ui::prompt::{PromptProps, prompt};
 
 use crate::features::session_links::{self, Links};
 use crate::prelude::*;
@@ -86,7 +86,7 @@ pub fn show(tui: &Tui, id: &str, generation: u64, dialog: abi::Dialog) {
                 .into_iter()
                 .filter(|image| {
                     let decodes = abi::base64::decode(&image.data)
-                        .is_some_and(|bytes| opencode_plugin::surface::within_bounds(&bytes));
+                        .is_some_and(|bytes| openplan_plugin::surface::within_bounds(&bytes));
                     if !decodes {
                         log::warn!("plugin {id}: an image of its preview is not one the host decodes");
                     }
@@ -165,7 +165,7 @@ fn ask(tui: &Tui, owner: Owner, asked: abi::Prompt) {
                 let description = description.clone().map(|text| {
                     Rc::new(move |cx: &DialogCx| {
                         Text::new(&cx.app, &*text).fg(cx.theme.text.muted).max_height(DESCRIPTION_ROWS).as_any()
-                    }) as opencode_tui_ui::prompt::Description
+                    }) as openplan_tui_ui::prompt::Description
                 });
                 let (view, _) = prompt(
                     cx,
@@ -190,7 +190,7 @@ fn ask(tui: &Tui, owner: Owner, asked: abi::Prompt) {
 const DESCRIPTION_ROWS: u32 = 8;
 
 fn bounded(text: &str) -> &str {
-    &text[..text.floor_char_boundary(opencode_plugin::limits::get().text as usize)]
+    &text[..text.floor_char_boundary(openplan_plugin::limits::get().text as usize)]
 }
 
 /// Update a select with the same key in place so the filter and selection survive.
@@ -198,7 +198,7 @@ pub struct Picker {
     key: String,
     owner: RefCell<Owner>,
     shown: RefCell<abi::Select>,
-    handle: RefCell<Option<opencode_tui_ui::select::Select<String>>>,
+    handle: RefCell<Option<openplan_tui_ui::select::Select<String>>>,
 }
 
 fn pick(tui: &Tui, owner: Owner, select: abi::Select) {
@@ -232,7 +232,7 @@ fn pick(tui: &Tui, owner: Owner, select: abi::Select) {
                 *picker.shown.borrow_mut() = select;
                 *picker.owner.borrow_mut() = owner.clone();
                 *tui.reads.owner.borrow_mut() = Some(owner);
-                let theme = opencode_tui_ui::theme::Theme::clone(&tui.page());
+                let theme = openplan_tui_ui::theme::Theme::clone(&tui.page());
                 // The footer draws again only if what it shows changed, so a press on it is not lost to a rebuild.
                 handle.set_options(options(&theme, &picker.shown.borrow()));
                 tui.app.request_redraw();
@@ -299,7 +299,7 @@ fn list(tui: &Tui, owner: Owner, select: abi::Select, kept: Option<(String, Opti
                     let view: Rc<dyn Fn() -> AnyWidget> = Rc::new(move || {
                         let span = empty.upgrade().and_then(|picker| picker.shown.borrow().empty.clone());
                         let text = span.map(|span| styled(&app, &theme, &span)).unwrap_or_else(|| Text::new(&app, ""));
-                        View::new(&app).padding_x(opencode_tui_ui::dialog::DIALOG_LIST_INSET).child(&text).as_any()
+                        View::new(&app).padding_x(openplan_tui_ui::dialog::DIALOG_LIST_INSET).child(&text).as_any()
                     });
                     props.empty_view = Some(view.clone());
                     props.no_match_view = Some(view);
@@ -318,7 +318,7 @@ fn list(tui: &Tui, owner: Owner, select: abi::Select, kept: Option<(String, Opti
                             shown.options.iter().filter(|option| !option.disabled).cloned().collect();
                         let host = super::host::host(&tui);
                         let values = tui.plugins.search(&*host, &owner.0, &name, query, &enabled);
-                        let theme = opencode_tui_ui::theme::Theme::clone(&tui.page());
+                        let theme = openplan_tui_ui::theme::Theme::clone(&tui.page());
                         let rows = options(&theme, &shown);
                         values
                             .unwrap_or_default()
@@ -336,7 +336,7 @@ fn list(tui: &Tui, owner: Owner, select: abi::Select, kept: Option<(String, Opti
                 props.actions = actions(&tui, &picker);
                 props.actions.push(toggle(&tui, &picker));
                 props.bindings = binds(&tui, &picker);
-                let (view, handle) = opencode_tui_ui::select::select(cx, props);
+                let (view, handle) = openplan_tui_ui::select::select(cx, props);
                 *picker.handle.borrow_mut() = Some(handle.clone());
                 if let Some((filter, selected)) = kept.borrow_mut().take() {
                     handle.set_filter(&filter);
@@ -356,7 +356,7 @@ fn list(tui: &Tui, owner: Owner, select: abi::Select, kept: Option<(String, Opti
 }
 
 /// A text of `span` in `theme`, its color `text.base` unless it names one.
-fn styled(app: &App, theme: &opencode_tui_ui::theme::Theme, span: &abi::Span) -> Text {
+fn styled(app: &App, theme: &openplan_tui_ui::theme::Theme, span: &abi::Span) -> Text {
     let fg = span.fg.as_ref().and_then(|fg| node::color_of(theme, fg)).unwrap_or(theme.text.base);
     Text::new(app, span.text.clone()).fg(fg)
 }
@@ -385,11 +385,11 @@ fn query(tui: &Tui, picker: &Rc<Picker>) -> Rc<dyn Fn(&str)> {
     }))
 }
 
-fn toggle(tui: &Tui, picker: &Rc<Picker>) -> opencode_tui_ui::select::SelectAction<String> {
-    use opencode_tui_ui::select::{Group, SelectAction};
+fn toggle(tui: &Tui, picker: &Rc<Picker>) -> openplan_tui_ui::select::SelectAction<String> {
+    use openplan_tui_ui::select::{Group, SelectAction};
     let target = {
         let (tui, picker) = (tui.weak(), Rc::downgrade(picker));
-        move |option: Option<&SelectOption<String>>| -> Option<(opencode_plugin::Entry, Toggle, String)> {
+        move |option: Option<&SelectOption<String>>| -> Option<(openplan_plugin::Entry, Toggle, String)> {
             let (tui, picker, option) = (tui.upgrade()?, picker.upgrade()?, option?);
             let plugin = picker
                 .shown
@@ -537,9 +537,9 @@ enum Toggle {
 /// What a toggle of the entry `name` does for plugin `caller`'s select: `name` is an entry's key, or the ID of a plugin
 /// of the registry. `None` for an entry it cannot toggle, one that never loaded, and any entry of the caller's ID or
 /// the plugin manager's.
-fn toggled(tui: &Tui, caller: &str, name: &str) -> Option<(opencode_plugin::Entry, Toggle)> {
+fn toggled(tui: &Tui, caller: &str, name: &str) -> Option<(openplan_plugin::Entry, Toggle)> {
     let entries = tui.plugins.entries();
-    let plugin = opencode_plugin::Entry::plugin_key(name);
+    let plugin = openplan_plugin::Entry::plugin_key(name);
     // Resolve the current entry by target across approval.
     let entry = entries
         .iter()
@@ -547,18 +547,18 @@ fn toggled(tui: &Tui, caller: &str, name: &str) -> Option<(opencode_plugin::Entr
         .or_else(|| entries.iter().find(|entry| entry.key == plugin))
         .or_else(|| entries.iter().find(|entry| entry.target.as_deref() == Some(name)))?;
     // Reject the active caller and manager, not unrelated held builds with the same ID.
-    let refused = [opencode_plugin::Entry::plugin_key(caller), opencode_plugin::Entry::plugin_key(super::manager::ID)];
+    let refused = [openplan_plugin::Entry::plugin_key(caller), openplan_plugin::Entry::plugin_key(super::manager::ID)];
     if refused.contains(&entry.key) {
         return None;
     }
-    if matches!(entry.status, opencode_plugin::Status::Pending | opencode_plugin::Status::Declined) {
+    if matches!(entry.status, openplan_plugin::Status::Pending | openplan_plugin::Status::Declined) {
         let target = entry.target.clone().unwrap_or_else(|| entry.id.clone());
         return Some((entry.clone(), Toggle::Ask(target)));
     }
-    (entry.source != opencode_plugin::Source::Configured).then(|| (entry.clone(), Toggle::Switch(entry.active)))
+    (entry.source != openplan_plugin::Source::Configured).then(|| (entry.clone(), Toggle::Switch(entry.active)))
 }
 
-fn options(theme: &opencode_tui_ui::theme::Theme, select: &abi::Select) -> Vec<SelectOption<String>> {
+fn options(theme: &openplan_tui_ui::theme::Theme, select: &abi::Select) -> Vec<SelectOption<String>> {
     select
         .options
         .iter()
@@ -570,10 +570,10 @@ fn options(theme: &opencode_tui_ui::theme::Theme, select: &abi::Select) -> Vec<S
             item.disabled = option.disabled;
             item.search_text = option.search_text.clone();
             item.footer_color = option.footer_color.as_ref().and_then(|color| node::color_of(theme, color));
-            item.gutter = option.gutter.as_ref().map(|gutter| -> opencode_tui_ui::select::Gutter {
+            item.gutter = option.gutter.as_ref().map(|gutter| -> openplan_tui_ui::select::Gutter {
                 match gutter {
                     abi::Gutter::Spinner => Rc::new(|app: &App, color: Color| {
-                        opencode_tui_ui::motion::Spinner::new(app).color(color).as_any()
+                        openplan_tui_ui::motion::Spinner::new(app).color(color).as_any()
                     }),
                     abi::Gutter::Span(span) => {
                         let (text, fg) = (span.text.clone(), span.fg.as_ref().and_then(|fg| node::color_of(theme, fg)));
@@ -590,8 +590,8 @@ fn options(theme: &opencode_tui_ui::theme::Theme, select: &abi::Select) -> Vec<S
 
 /// The select's footer actions on the selected row. Each reads its title, the rows it hides on, whether it is disabled
 /// and what it runs from the select as last shown, so a select shown again with only those changed stays in place.
-fn actions(tui: &Tui, picker: &Rc<Picker>) -> Vec<opencode_tui_ui::select::SelectAction<String>> {
-    use opencode_tui_ui::select::{ActionRun, Group, SelectAction};
+fn actions(tui: &Tui, picker: &Rc<Picker>) -> Vec<openplan_tui_ui::select::SelectAction<String>> {
+    use openplan_tui_ui::select::{ActionRun, Group, SelectAction};
     let shown = picker.shown.borrow().clone();
     shown
         .actions
@@ -634,7 +634,7 @@ fn actions(tui: &Tui, picker: &Rc<Picker>) -> Vec<opencode_tui_ui::select::Selec
             // A keybind name the config knows takes only the config's keys, so the user's `none` turns it off; `key`
             // is for a name of the plugin's own.
             let known = action.command.as_deref().is_some_and(|name| {
-                opencode_tui_ui::keymap::DEFINITIONS.iter().any(|definition| definition.name == name)
+                openplan_tui_ui::keymap::DEFINITIONS.iter().any(|definition| definition.name == name)
             });
             item.bind = if known { None } else { action.key.clone() };
             item.group = Some(group);
@@ -676,7 +676,7 @@ fn usable_action(tui: &Tui, action: &abi::SelectAction) -> bool {
 /// Reject Escape and the reserved chord so a plugin cannot trap the user in a dialog.
 fn usable_key(tui: &Tui, key: &str) -> bool {
     let keymap = tui.keymap.keymap();
-    let closing: Vec<_> = ["escape", opencode_plugin::abi::interact::RESERVED]
+    let closing: Vec<_> = ["escape", openplan_plugin::abi::interact::RESERVED]
         .into_iter()
         .filter_map(|key| keymap.parse_key(key).ok().map(|chord| chord.stroke))
         .collect();
@@ -751,7 +751,7 @@ fn detail(tui: &Tui, owner: Owner, details: abi::ErrorDetails) {
 fn plugin_error(tui: &Tui, key: &str) -> Option<String> {
     let entry = tui.plugins.entries().into_iter().find(|entry| entry.key == key)?;
     match entry.status {
-        opencode_plugin::Status::Failed(error) | opencode_plugin::Status::Skipped(error) => Some(error),
+        openplan_plugin::Status::Failed(error) | openplan_plugin::Status::Skipped(error) => Some(error),
         _ => None,
     }
 }
@@ -766,7 +766,7 @@ fn ask_yes(tui: &Tui, owner: Owner, confirm: abi::Confirm) {
                     let (owner, action) = (answered.clone(), confirm.action.clone());
                     Rc::new(bind!(weak, |tui| run(&tui, &owner, &action, Some(value))))
                 };
-                opencode_tui_ui::confirm::confirm(
+                openplan_tui_ui::confirm::confirm(
                     cx,
                     ConfirmProps {
                         title: confirm.title.clone(),
@@ -799,7 +799,7 @@ fn tell(tui: &Tui, owner: Owner, alert: abi::Alert) {
             }
         });
         tui.dialogs.replace(
-            move |cx| opencode_tui_ui::alert::alert(cx, props.clone()),
+            move |cx| openplan_tui_ui::alert::alert(cx, props.clone()),
             Some(on_close),
             DialogOptions::new(size),
         )
@@ -825,7 +825,7 @@ pub struct Body {
     body: View,
     /// The build of the moment, which the header is drawn in.
     cx: RefCell<Option<Rc<DialogCx>>>,
-    mount: RefCell<Option<opencode_plugin::PanelMount>>,
+    mount: RefCell<Option<openplan_plugin::PanelMount>>,
     /// What runs as the dialog closes for the requests that changed it in place (`abi::Dialog::Dismissable`).
     dismissed: RefCell<Vec<(Owner, abi::Action)>>,
     /// A node that took the focus before a solve laid it out, which the scroll brings into view once one does.
@@ -915,7 +915,7 @@ fn surface(tui: &Tui, owner: Owner, shown: abi::DialogSurface) {
             // End the mount before dispatching its close callback so stale requests cannot escape.
             let body = closed.upgrade();
             let mount = body.as_ref().and_then(|body| body.mount.borrow_mut().take());
-            if let Some(tell) = mount.and_then(opencode_plugin::PanelMount::close) {
+            if let Some(tell) = mount.and_then(openplan_plugin::PanelMount::close) {
                 tui.app.defer(bind!(tui, |tui, _| tell(&*super::host::host(&tui))));
             }
             let dismissed = body.map(|body| body.dismissed.take()).unwrap_or_default();
@@ -1320,7 +1320,7 @@ impl Live {
     }
 
     fn fill_body(&self, tui: &Tui, body: &abi::Node) {
-        use opencode_plugin::Host;
+        use openplan_plugin::Host;
         self.content.clear();
         if !node::fits(body) {
             log::error!("plugin {}: its panel's body nests too deep or has a size OpenTUI refuses", self.owner.0);

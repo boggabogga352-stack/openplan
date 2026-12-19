@@ -1,11 +1,11 @@
 ---
 title: "原則"
-description: "允許或拒絕 OpenCode 對具名資源執行的動作；受管理與組織原則的優先順序高於使用者與專案設定。"
+description: "允許或拒絕 OpenPlan 對具名資源執行的動作；受管理與組織原則的優先順序高於使用者與專案設定。"
 ---
 
-原則決定 OpenCode 是否能對具名資源執行某個動作。原則撰寫於
+原則決定 OpenPlan 是否能對具名資源執行某個動作。原則撰寫於
 `policies` 下，也可以由已連接的
-[OpenCode 控制台](/console)工作區提供。
+[OpenPlan 控制台](/console)工作區提供。
 
 原則與[權限](/permissions)不同。權限是每個 agent 的工具
 規則，可以 `allow`、`deny` 或 `ask`。原則只有二選一，永不提示，且只會
@@ -13,11 +13,11 @@ description: "允許或拒絕 OpenCode 對具名資源執行的動作；受管�
 
 ## 設定
 
-在 `opencode.jsonc` 新增陳述式，即可全面拒絕某個供應商：
+在 `openplan.jsonc` 新增陳述式，即可全面拒絕某個供應商：
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
@@ -80,14 +80,14 @@ description: "允許或拒絕 OpenCode 對具名資源執行的動作；受管�
 ## 供應商
 
 `provider.use` 控制供應商是否可以使用。資源是
-供應商 ID：`anthropic`、`openai`、`opencode`，或來自
+供應商 ID：`anthropic`、`openai`、`openplan`，或來自
 [`providers`](/providers) 的自訂 ID。
 
 ```jsonc
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -98,7 +98,7 @@ description: "允許或拒絕 OpenCode 對具名資源執行的動作；受管�
 }
 ```
 
-`providers` 項目會設定端點；這些陳述式則限制 OpenCode 只能使用這個供應商。無論供應商是從目錄資料、環境變數、已儲存的帳號、內建外掛或設定載入，原則都適用。
+`providers` 項目會設定端點；這些陳述式則限制 OpenPlan 只能使用這個供應商。無論供應商是從目錄資料、環境變數、已儲存的帳號、內建外掛或設定載入，原則都適用。
 
 請使用 `provider.use`，而不要使用 V1 的 `enabled_providers` 與 `disabled_providers`
 清單。V1 檔案仍會載入；請參閱
@@ -148,8 +148,8 @@ description: "允許或拒絕 OpenCode 對具名資源執行的動作；受管�
 
 ## 整合
 
-整合是指你在 `/connect` 中連接的任何項目：OpenCode 控制台
-（`opencode`）、`anthropic` 等供應商、`exa` 等網路搜尋服務，
+整合是指你在 `/connect` 中連接的任何項目：OpenPlan 控制台
+（`openplan`）、`anthropic` 等供應商、`exa` 等網路搜尋服務，
 或 `https://ai.acme.com` 等 well-known 設定來源。登入 MCP
 伺服器不受整合原則影響；請使用 `mcp.use` 控制 MCP
 伺服器。
@@ -161,9 +161,9 @@ description: "允許或拒絕 OpenCode 對具名資源執行的動作；受管�
 模型、網路搜尋，以及控制台工作區或
 well-known 來源所提供的 MCP 伺服器與設定。資源是 `<integration>#<account>`，其中
 account 是已連接的組織或帳號 ID，例如
-`opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1`。沒有已連接的帳號時，則是
-單純的整合 ID：未登入即可使用的免費方案是 `opencode`，`ANTHROPIC_API_KEY`
-環境變數是 `anthropic`，而來自 `opencode.json` 的供應商則是其
+`openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1`。沒有已連接的帳號時，則是
+單純的整合 ID：未登入即可使用的免費方案是 `openplan`，`ANTHROPIC_API_KEY`
+環境變數是 `anthropic`，而來自 `openplan.json` 的供應商則是其
 供應商 ID。
 
 這項 MDM 原則只允許一個控制台工作區，其他一律不允許。更多範例請參閱[企業](/enterprise)：
@@ -172,16 +172,16 @@ account 是已連接的組織或帳號 ID，例如
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
 `/connect` 只提供控制台，讓成員可以登入。免費方案、個人
 控制台帳號、其他組織、環境 API 金鑰，以及來自
-`opencode.json` 的供應商，全都無法使用。該工作區的供應商、MCP 伺服器與
+`openplan.json` 的供應商，全都無法使用。該工作區的供應商、MCP 伺服器與
 網路搜尋仍可運作，而在控制台中變更它們不需要新的 MDM 描述檔。
 
 只有受管理原則可以攔阻整合提供的 MCP 伺服器與設定；
@@ -200,7 +200,7 @@ account 是已連接的組織或帳號 ID，例如
   "policies": [
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
     { "action": "mcp.use", "resource": "github", "effect": "allow" },
-    { "action": "plugin.use", "resource": "opencode-acme-cli", "effect": "deny" },
+    { "action": "plugin.use", "resource": "openplan-acme-cli", "effect": "deny" },
   ],
 }
 ```
@@ -210,7 +210,7 @@ account 是已連接的組織或帳號 ID，例如
 
 ### 從 `integration.use` 升級
 
-在 OpenCode 2.2.3 之前，`integration.use` 會透過 `mcp:`、`skill:` 或 `plugin:` 前綴涵蓋 MCP 伺服器、技能與外掛。帶前綴的陳述式仍會載入，並
+在 OpenPlan 2.2.3 之前，`integration.use` 會透過 `mcp:`、`skill:` 或 `plugin:` 前綴涵蓋 MCP 伺服器、技能與外掛。帶前綴的陳述式仍會載入，並
 轉換為 `mcp.use`、`skill.use` 或 `plugin.use`。
 
 沒有這些前綴的陳述式（包括單獨的 `*`）現在改為套用至
@@ -243,7 +243,7 @@ account 是已連接的組織或帳號 ID，例如
 ## 網路搜尋
 
 `websearch.use` 控制 `websearch` 工具可以使用的網路搜尋供應商。資源是
-供應商 ID：控制台提供的 OpenCode Web Search 為 `opencode`；
+供應商 ID：控制台提供的 OpenPlan Web Search 為 `openplan`；
 內建供應商例如 `exa`、`firecrawl`、`parallel`、`tavily` 或 `tinyfish`；或
 外掛新增的供應商 ID。
 
@@ -251,7 +251,7 @@ account 是已連接的組織或帳號 ID，例如
 {
   "policies": [
     { "action": "websearch.use", "resource": "*", "effect": "deny" },
-    { "action": "websearch.use", "resource": "opencode", "effect": "allow" },
+    { "action": "websearch.use", "resource": "openplan", "effect": "allow" },
   ],
 }
 ```
@@ -268,22 +268,22 @@ TinyFish）。當所有供應商都被拒絕時，`websearch` 工具就不再提
 
 | 優先權 | 來源 |
 | --- | --- |
-| 1（最高） | macOS 受管理偏好設定（`/Library/Managed Preferences/ai.opencode.managed.plist`） |
-| 2 | 系統 `opencode.json(c)`（`/Library/Application Support/opencode`、`/etc/opencode`、`%ProgramData%\opencode`） |
-| 3 | 已連接的 OpenCode 控制台工作區 |
-| 4 | 全域 `~/.config/opencode/opencode.json(c)` |
-| 5 | 直接的 `opencode.json(c)`；外層目錄優先於內層 |
-| 6（最低） | `.opencode/opencode.json(c)`；外層目錄優先於內層 |
+| 1（最高） | macOS 受管理偏好設定（`/Library/Managed Preferences/ai.openplan.managed.plist`） |
+| 2 | 系統 `openplan.json(c)`（`/Library/Application Support/openplan`、`/etc/openplan`、`%ProgramData%\openplan`） |
+| 3 | 已連接的 OpenPlan 控制台工作區 |
+| 4 | 全域 `~/.config/openplan/openplan.json(c)` |
+| 5 | 直接的 `openplan.json(c)`；外層目錄優先於內層 |
+| 6（最低） | `.openplan/openplan.json(c)`；外層目錄優先於內層 |
 
 儲存庫無法重新啟用你在全域拒絕的供應商：
 
-```jsonc title="~/.config/opencode/opencode.jsonc"
+```jsonc title="~/.config/openplan/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
 
-```jsonc title="project/opencode.jsonc"
+```jsonc title="project/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "allow" }],
 }
@@ -293,8 +293,8 @@ TinyFish）。當所有供應商都被拒絕時，`websearch` 工具就不再提
 
 ## 控制台
 
-[OpenCode 控制台](/console)上的工作區會將其「供應商」與「工具」
-原則編譯成工作區設定中的一般 `policies` 陳述式。OpenCode
+[OpenPlan 控制台](/console)上的工作區會將其「供應商」與「工具」
+原則編譯成工作區設定中的一般 `policies` 陳述式。OpenPlan
 會把該設定當成優先順序僅次於受管理偏好設定與系統檔案的設定檔來合併，
 因此組織的 `deny` 無法被儲存庫或使用者的 `allow` 解除，而組織的
 `allow` 則會解除優先權較低的 `deny`。受管理偏好設定與系統檔案仍會覆寫

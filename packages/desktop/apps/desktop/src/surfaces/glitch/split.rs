@@ -11,11 +11,11 @@ use std::any::Any;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use opencode_i18n::t;
-use opencode_kernel::Slot;
-use opencode_kit::model::{Message, Transcript};
+use openplan_i18n::t;
+use openplan_kernel::Slot;
+use openplan_kit::model::{Message, Transcript};
 #[cfg(target_arch = "wasm32")]
-use opencode_kit::prompt::Prompt;
+use openplan_kit::prompt::Prompt;
 use rune::lazy::{LazyError, LazyView};
 use rune::rewind::{Clip, Keyed, Scrub, Sent};
 use rune::split::{SplitError, SplitSlot, slot};
@@ -317,12 +317,12 @@ fn retry_load(s: &mut App, tx: &mut Tx) {
     if ready_module(s).is_some() { poll(s, tx); }
 }
 
-/// Where a bundle goes: `<data dir>/rune-opencode/glitches/<ms>`, or the temp folder in tests
+/// Where a bundle goes: `<data dir>/rune-openplan/glitches/<ms>`, or the temp folder in tests
 /// and headless runs.
 #[cfg(not(target_arch = "wasm32"))]
 fn bundle_dir(s: &App) -> PathBuf {
     let base = if s.persists() { crate::dirs::data() } else { None };
-    base.unwrap_or_else(|| std::env::temp_dir().join("rune-opencode")).join("glitches").join(crate::wall_ms().to_string())
+    base.unwrap_or_else(|| std::env::temp_dir().join("rune-openplan")).join("glitches").join(crate::wall_ms().to_string())
 }
 
 /// On the web there is no local filesystem for path attachments: build the rewind summary in
@@ -355,7 +355,7 @@ fn web_prompt(sent: &Sent) -> Prompt {
     }
     let summary = out.trim_end().to_owned();
     Prompt {
-        id: Some(opencode_kit::client::message_id()),
+        id: Some(openplan_kit::client::message_id()),
         text: summary.clone(),
         display_text: Some(summary),
         ..Default::default()

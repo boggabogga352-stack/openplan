@@ -1,7 +1,7 @@
 //! Keep a session's stored line comments, focus, and composer cards in sync.
 
-use opencode_kit::model::{CommentOrigin, DiffSide, FileComment, PromptComment};
-use opencode_kit::servers::ServerKey;
+use openplan_kit::model::{CommentOrigin, DiffSide, FileComment, PromptComment};
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 use rune_kit::diff::Side;
 

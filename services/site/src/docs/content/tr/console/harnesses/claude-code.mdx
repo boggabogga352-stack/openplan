@@ -7,12 +7,12 @@ Claude Code, Anthropic Messages API'sini kullanır. İki ortam değişkeniyle Cl
 
 <Callout>
   [Console CLI](/console/harnesses#console-cli) Claude Code'u tek komutla, çalışma alanının politikaları, MCP sunucuları,
-  skill'leri ve talimatları dahil kurar. `npx @opencode/console setup claude-code` çalıştırın. Aşağıdaki adımlar elle
+  skill'leri ve talimatları dahil kurar. `npx @openplan/console setup claude-code` çalıştırın. Aşağıdaki adımlar elle
   kurulum içindir.
 </Callout>
 
 ```bash
-export ANTHROPIC_BASE_URL="https://opencode.ai/inference/anthropic"
+export ANTHROPIC_BASE_URL="https://openplan.ai/inference/anthropic"
 export ANTHROPIC_AUTH_TOKEN="oc_sk_..."
 claude --model claude-sonnet-5-5
 ```
@@ -27,7 +27,7 @@ görevlerinin onları kullanması için `opus`, `sonnet` ve `haiku` takma adlar�
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
@@ -50,7 +50,7 @@ Go base URL'sini ve [Go](/console/go) aboneliği olan bir çalışma alanından 
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/go/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/go/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "minimax-m3",
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-5-5"
@@ -72,7 +72,7 @@ claude --model gpt-6.1-sol
 Tüm projeleriniz için [Console MCP](/console/harnesses#console-mcp) sunucusunu ekleyin.
 
 ```bash
-claude mcp add --transport http --scope user opencode-console https://opencode.ai/console/mcp
+claude mcp add --transport http --scope user openplan-console https://openplan.ai/console/mcp
 ```
 
-Claude Code'da `/mcp` çalıştırın, `opencode-console` seçin ve tarayıcıdan oturum açın.
+Claude Code'da `/mcp` çalıştırın, `openplan-console` seçin ve tarayıcıdan oturum açın.

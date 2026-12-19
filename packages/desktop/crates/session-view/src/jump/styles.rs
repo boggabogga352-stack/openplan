@@ -162,7 +162,7 @@ fn live_halo_cycle() -> Cycle {
 }
 
 fn attach_button(node: El, p: &Pal, inset_focus: bool) -> El {
-    let node = node.key("jump-latest").role("button").label_static(opencode_i18n::t!("session.messages.jumpToLatest"));
+    let node = node.key("jump-latest").role("button").label_static(openplan_i18n::t!("session.messages.jumpToLatest"));
     let node = if inset_focus { node.focus_inset(p) } else { node.focus_default(p) };
     node.hover(p.hover).press(p.pressed).hover_motion(Anim::INSTANT, Anim::INSTANT)
 }
@@ -176,8 +176,8 @@ fn elevated_box(node: El, p: &Pal) -> El {
 }
 
 fn latest_pill_row(p: &Pal, font: TextStyle, arrow_ink: Color, label_ink: Color, pl: f32, pr: f32, radius: f32) -> El {
-    let label = opencode_ui::style::align_baseline(
-        text(opencode_i18n::t!("model.tag.latest")).dir(Direction::Auto).font(font).color(label_ink),
+    let label = openplan_ui::style::align_baseline(
+        text(openplan_i18n::t!("model.tag.latest")).dir(Direction::Auto).font(font).color(label_ink),
         UI,
         font,
     );

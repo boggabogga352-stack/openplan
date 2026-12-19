@@ -1,7 +1,7 @@
 # Every place the app sets the pointer's cursor, a text link (the hand, unless a `.cursor` follows), or selectable
 # text (the I-beam): `path | kind | count | the official line that justifies it`.
 # scripts/guardrails/cursor-allow.mjs fails on a call that is not here, on a count that differs, and on a line whose
-# calls are gone. Official paths are in github.com/anomalyco/opencode. "Desktop's reset" is
+# calls are gone. Official paths are in github.com/boggabogga352-stack/openplan. "Desktop's reset" is
 # packages/desktop/src/renderer/styles.css:1-45: controls and drag handles use the default cursor; the pointer
 # cursor is reserved for links. A plain `<a>` is the arrow too (packages/ui/src/styles/base.css:84), and the shell
 # is `select-none` outside inputs (packages/app/src/shell/shell.tsx:216), so text is the arrow unless a rule gives
@@ -38,7 +38,7 @@ crates/session-view/src/images/mod.rs | Pointer | 1 | a failed tool-result image
 crates/session-view/src/media/tools.rs | Pointer | 1 | a failed tool-result image retry tile (gallery_for_tool): packages/session-ui/src/components/message-part.css:821 pointer
 
 # Other cursors official has
-crates/opencode-ui/src/widgets.rs | ZoomIn | 1 | reply and file Mermaid cards and rendered Markdown file images opening the lightbox: packages/session-ui/src/components/markdown.css:604 zoom-in
+crates/openplan-ui/src/widgets.rs | ZoomIn | 1 | reply and file Mermaid cards and rendered Markdown file images opening the lightbox: packages/session-ui/src/components/markdown.css:604 zoom-in
 crates/session-view/src/images/mod.rs | ZoomIn | 1 | a Markdown image: packages/session-ui/src/components/markdown.css:604 zoom-in
 crates/session-view/src/images/viewer.rs | ZoomIn | 1 | image thumbnails opening the lightbox (tool results, user attachments, composer attachments): packages/session-ui/src/components/message-part.css:772 zoom-in
 crates/session-view/src/media/gallery.rs | ZoomIn | 1 | reply and turn media gallery image tiles: packages/session-ui/src/media/media-gallery.css:23 zoom-in
@@ -54,7 +54,7 @@ crates/browser-pane/src/surface.rs | dynamic | 1 | the web page's own cursor, as
 features/browser/src/comment.rs | Default | 1 | a page note's editor, over the page's cursor
 
 # not-allowed on a disabled control: Desktop's reset is `:not(:disabled)`, so official's `cursor: not-allowed` stays
-crates/opencode-ui/src/widgets.rs | NotAllowed | 1 | `not_allowed`, for a disabled button-v2 that is not loading: packages/ui/src/actions/button/button.css:112-344, submit.css:79 (a loading one keeps the arrow, button.css:232)
+crates/openplan-ui/src/widgets.rs | NotAllowed | 1 | `not_allowed`, for a disabled button-v2 that is not loading: packages/ui/src/actions/button/button.css:112-344, submit.css:79 (a loading one keeps the arrow, button.css:232)
 crates/session-view/src/dock/mod.rs | NotAllowed | 1 | a dock's disabled button (button-v2): packages/ui/src/actions/button/button.css:112-344, submit.css:79
 apps/desktop/src/session/composer/location_missing/view.rs | NotAllowed | 1 | the disabled moving button in the location dock footer (matching session_view::dock::button): packages/app/src/session/composer/location-missing.tsx:165,176 disabled
 crates/session-view/src/dock/question/shared.rs | NotAllowed | 1 | a progress segment while sending (a disabled button): packages/session-ui/src/components/question-prompt.css:140
@@ -73,7 +73,7 @@ features/settings/src/pages/about/notices.rs | Default | 2 | a notice's name: an
 features/settings/src/pages/providers.rs | Default | 1 | View all providers: Desktop's reset names .settings-providers-view-all (styles.css:15)
 
 # Text links (`.link`)
-crates/opencode-ui/src/style.rs | link | 1 | not a text link: the Markdown style's link ink
+crates/openplan-ui/src/style.rs | link | 1 | not a text link: the Markdown style's link ink
 crates/session-view/src/timeline/parts.rs | link | 1 | a link in a user message: packages/session-ui/src/components/message-part.css:200 [data-slot=user-message-link] pointer
 crates/session-view/src/tools/plain.rs | link | 1 | a URL in a tool's text: official's linked-text-link is a plain <a>, the arrow (packages/ui/src/styles/base.css:84): link_cursor(Cursor::Default) follows it
 crates/session-view/src/turn_errors.rs | link | 1 | Switch model or Go next-step/upgrade link, with the arrow (see its Default above)
@@ -87,12 +87,12 @@ features/settings/src/pages/console_link.rs | link | 1 | .settings-extension-lin
 features/settings/src/pages/providers.rs | link | 1 | View all providers, with the arrow (see its Default above)
 
 # Selectable text (`.selectable`): the I-beam, as over `user-select: text` in official
-crates/opencode-ui/src/style.rs | selectable | 1 | the transcript's readable text: packages/session-ui/src/components/markdown.css:72 and message-part.css:1536-1547 user-select: text
+crates/openplan-ui/src/style.rs | selectable | 1 | the transcript's readable text: packages/session-ui/src/components/markdown.css:72 and message-part.css:1536-1547 user-select: text
 crates/session-view/src/style.rs | selectable | 1 | a code block's text: inside Markdown, packages/session-ui/src/components/markdown.css:72
 crates/session-view/src/timeline/wrap.rs | selectable | 1 | visually hidden 1x1 assistive-only turn-heading text child: needs selectable(true) so rune-runtime-a11y emits a TextRun under Role::Heading (UIA StyleId_Heading2)
-crates/opencode-code-view/src/diff/view.rs | selectable | 1 | a diff's text: packages/session-ui/src/components/session-review.css:71 user-select: text
-crates/opencode-code-view/src/file/view.rs | selectable | 1 | a file's text: packages/gui-plugins/src/file/view.tsx:525 select-text
-crates/opencode-pickers/src/manage.rs | Pointer | 1 | paintable model visibility rows: packages/app/src/settings/settings.css:1822-1825 cursor: pointer
+crates/openplan-code-view/src/diff/view.rs | selectable | 1 | a diff's text: packages/session-ui/src/components/session-review.css:71 user-select: text
+crates/openplan-code-view/src/file/view.rs | selectable | 1 | a file's text: packages/gui-plugins/src/file/view.tsx:525 select-text
+crates/openplan-pickers/src/manage.rs | Pointer | 1 | paintable model visibility rows: packages/app/src/settings/settings.css:1822-1825 cursor: pointer
 features/files/src/frontmatter.rs | Pointer | 1 | a long frontmatter's Show all: packages/gui-plugins/src/file/artifact-view.css:296 cursor: pointer
 features/settings/src/pages/models.rs | Pointer | 1 | paintable model visibility rows: packages/app/src/settings/settings.css:1822-1825 cursor: pointer
 features/settings/src/pages/theme_picker.rs | Pointer | 2 | theme picker trigger and clear button: packages/app/src/settings/appearance/theme-picker.css:20,155 cursor: pointer
@@ -105,7 +105,7 @@ apps/desktop/src/plugin_host/ui/office_nodes.rs | selectable | 1 | an Office fil
 apps/desktop/src/shell/view/move_recovery.rs | selectable | 1 | an error's text: packages/ui/src/components/error-details.css:23 user-select: text
 features/mcp/src/view.rs | selectable | 1 | a server's error text: packages/ui/src/components/error-details.css:23 user-select: text
 features/connect/src/steps/auth.rs | selectable | 2 | the code and the command's output a person copies: packages/app/src/servers/connect/screen.css:106 user-select: all
-apps/desktop/src/workspace/servers/connect_screen/view.rs | selectable | 1 | the `opencode pair` command a person copies: packages/app/src/servers/connect/screen.css:106 user-select: all
+apps/desktop/src/workspace/servers/connect_screen/view.rs | selectable | 1 | the `openplan pair` command a person copies: packages/app/src/servers/connect/screen.css:106 user-select: all
 features/connect/src/usage_limit.rs | selectable | 1 | the usage limit's detail: packages/app/src/providers/connect/chatgpt-usage-limit.tsx:73 select-text
 apps/desktop/src/plugin_host/runtime/trust.rs | selectable | 1 | a plugin's origin in the trust prompt: ours only (no official counterpart); kept so the path can be copied
 features/browser/src/prompts/view.rs | selectable | 1 | a page prompt's message: packages/gui-plugins/src/browser/refusal-bar.tsx:102 select-text

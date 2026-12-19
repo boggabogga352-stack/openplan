@@ -3,9 +3,9 @@ export * as Watcher from "./watcher.js"
 // @ts-ignore
 import { createWrapper } from "@parcel/watcher/wrapper.js"
 import type ParcelWatcher from "@parcel/watcher"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
-import { FSUtil } from "@opencode/util/fs-util"
-import { isRecord } from "@opencode/util/record"
+import { makeGlobalNode } from "@openplan/util/effect/app-node"
+import { FSUtil } from "@openplan/util/fs-util"
+import { isRecord } from "@openplan/util/record"
 import { Cause, Context, Deferred, Effect, Exit, FiberSet, Layer, PubSub, RcMap, Scope, Stream } from "effect"
 import { lazy } from "../util/lazy.js"
 import { realpathSync, statSync, watch } from "node:fs"
@@ -75,7 +75,7 @@ export interface NativeInterface {
 }
 
 /** Uses fs.watch for immediate entries and Parcel for recursive directories. */
-export class Native extends Context.Service<Native, NativeInterface>()("@opencode/Watcher/Native") {}
+export class Native extends Context.Service<Native, NativeInterface>()("@openplan/Watcher/Native") {}
 
 export interface Interface {
   /** onReady runs after native acquisition and listener registration, when the stream is consumed. */
@@ -86,7 +86,7 @@ export interface Options {
   readonly enabled?: boolean
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/Watcher") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/Watcher") {}
 
 interface TestInterface extends Interface {
   /** Delivers one update to every active watch whose target covers `update.path`. */
@@ -95,7 +95,7 @@ interface TestInterface extends Interface {
   readonly subscriptions: () => Effect.Effect<readonly WatchInput[]>
 }
 
-export class Test extends Context.Service<Test, TestInterface>()("@opencode/Watcher/Test") {}
+export class Test extends Context.Service<Test, TestInterface>()("@openplan/Watcher/Test") {}
 
 export const layer = (options?: Options) =>
   Layer.effect(

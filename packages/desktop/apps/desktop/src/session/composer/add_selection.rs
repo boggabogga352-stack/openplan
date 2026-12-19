@@ -5,14 +5,14 @@
 
 use std::fmt::Write as _;
 
-use opencode_ui::virtual_key::{format_u64, with_stack_key_parts};
+use openplan_ui::virtual_key::{format_u64, with_stack_key_parts};
 use rune::{El, Tx, el, icon};
 
 use crate::App;
 use crate::attachments::remove_button;
 use crate::palette::Pal;
 
-pub use opencode_runtime::ContextFile;
+pub use openplan_runtime::ContextFile;
 
 impl App {
     /// The side panel's open file, its tab's session, and the lines selected in it (`activeFile`,
@@ -48,7 +48,7 @@ impl App {
             return;
         }
         if selected.is_some() {
-            crate::status_toast::say(self, opencode_i18n::t!("toast.context.noLineSelection.title"), opencode_i18n::t!("toast.context.noLineSelection.description"));
+            crate::status_toast::say(self, openplan_i18n::t!("toast.context.noLineSelection.title"), openplan_i18n::t!("toast.context.noLineSelection.description"));
         }
     }
 }
@@ -59,7 +59,7 @@ pub fn chips(s: &App, p: &Pal) -> Vec<El> {
 }
 
 fn chip(p: &Pal, f: &ContextFile) -> El {
-    let name = opencode_kit::path::basename(&f.path);
+    let name = openplan_kit::path::basename(&f.path);
     // One buffer: the type label, then the line range written straight onto it.
     let mut label = session_view::composer::attachments::type_label(name);
     if f.start == f.end {
@@ -67,7 +67,7 @@ fn chip(p: &Pal, f: &ContextFile) -> El {
     } else {
         write!(label, ":{}-{}", f.start, f.end).ok();
     }
-    let card = session_view::composer::attachments::context_card(p, name, icon(rune_theme_opencode::file_icons::file(&f.path), 12.0), label).help(f.path.clone());
+    let card = session_view::composer::attachments::context_card(p, name, icon(rune_theme_openplan::file_icons::file(&f.path), 12.0), label).help(f.path.clone());
     let gone = f.clone();
     let remove = remove_button(p, name, 160.0, move |s: &mut App| s.composer_ext.attach.context.retain(|c| *c != gone));
     let (mut start_buf, mut end_buf) = ([0u8; 20], [0u8; 20]);
@@ -88,7 +88,7 @@ fn chip(p: &Pal, f: &ContextFile) -> El {
 }
 
 /// The cards as the next prompt's files, leaving the composer without them.
-pub fn take(s: &mut App) -> Vec<opencode_kit::client::FileInput> {
+pub fn take(s: &mut App) -> Vec<openplan_kit::client::FileInput> {
     let directory = s.composer_directory();
     std::mem::take(&mut s.composer_ext.attach.context).iter().map(|f| crate::mentions::context_input(&directory, &f.path, f.start, f.end)).collect()
 }

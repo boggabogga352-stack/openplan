@@ -3,7 +3,7 @@
 //! Undo, Redo, Paste as plain text, platform keyboard shortcut hints, and localized labels across
 //! every platform (native macOS/Windows menus, Linux in-window fallback, and web).
 
-use opencode_i18n::t;
+use openplan_i18n::t;
 use rune::{FieldMenuContext, PopupEntry, PopupItem, PopupMenu, Shortcut, Tx};
 
 use super::ComposerHost;
@@ -30,7 +30,7 @@ fn redo_shortcut() -> Option<Shortcut> {
 }
 
 fn paste_plain_shortcut() -> Option<Shortcut> {
-    opencode_ui::keymap::Bind::PastePlain.shortcut().or_else(|| shortcut("mod+shift+v"))
+    openplan_ui::keymap::Bind::PastePlain.shortcut().or_else(|| shortcut("mod+shift+v"))
 }
 
 /// Customizes Rune's built-in field menu for the session composer while preserving spelling

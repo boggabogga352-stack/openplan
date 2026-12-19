@@ -12,7 +12,7 @@ pub(super) fn reveal_reply_file(host: &mut dyn FilesHost, sid: &str, href: &str)
     // A `file:` URL names a local file only with no host, as the link menu checks
     // (`reply::target`): a foreign or UNC host is refused before anything touches disk.
     if browser_policy::is_file_scheme(href) && browser_policy::local_file_path(href).is_none() {
-        host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), href.trim().to_owned());
+        host.toast_say(openplan_i18n::t!("rune.files.link.outside").to_owned(), href.trim().to_owned());
         return true;
     }
     let dir = link_directory(host, sid);
@@ -31,7 +31,7 @@ pub(super) fn reveal_reply_file(host: &mut dyn FilesHost, sid: &str, href: &str)
     match classified {
         Link::Inside { path, .. } => {
             if !host.can_reveal_outside() {
-                host.toast_fail(opencode_i18n::t!("rune.openIn.failed").to_owned(), path);
+                host.toast_fail(openplan_i18n::t!("rune.openIn.failed").to_owned(), path);
                 return true;
             }
             // `session_physical_directory` is `None` where the pin refused a broad folder such as
@@ -40,7 +40,7 @@ pub(super) fn reveal_reply_file(host: &mut dyn FilesHost, sid: &str, href: &str)
             // (`verify_local_path`: `O_NOFOLLOW`, local fixed drive), so a symlinked, UNC or
             // network root stays refused.
             let root = phys.unwrap_or(dir);
-            reveal_outside_file(host, &opencode_kit::path::absolute(&root, &path));
+            reveal_outside_file(host, &openplan_kit::path::absolute(&root, &path));
             true
         }
         Link::Outside { path, .. } => {
@@ -57,11 +57,11 @@ pub(super) fn reveal_reply_file(host: &mut dyn FilesHost, sid: &str, href: &str)
 /// `open -R`).
 pub fn reveal_outside_file(host: &mut dyn FilesHost, path: &str) {
     let Some(clean) = browser_policy::safe_local_reveal_path(path) else {
-        host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), path.to_owned());
+        host.toast_say(openplan_i18n::t!("rune.files.link.outside").to_owned(), path.to_owned());
         return;
     };
     if !host.can_reveal_outside() {
-        host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), clean);
+        host.toast_say(openplan_i18n::t!("rune.files.link.outside").to_owned(), clean);
         return;
     }
     host.open_in_reveal_abs(&clean);

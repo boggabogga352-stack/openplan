@@ -1,14 +1,14 @@
 //! Page downloads for both human users and agent-driven tabs (`notes/review-rd-engine.md` §4):
 //!
 //! - **Human downloads** (`!agent_driven`) and explicit right-click **"Save image as…"**
-//!   (`SaveImage`) NEVER write to `opencode-page-downloads` and NEVER enter `BrowserTab.files`.
+//!   (`SaveImage`) NEVER write to `openplan-page-downloads` and NEVER enter `BrowserTab.files`.
 //!   Instead, the engine holds CEF's `BeforeDownloadCallback` and asks the host app
 //!   (`EngineMsg::DownloadSaveRequest`) to present a native OS Save dialog (`HostMsg::AnswerDownloadSave`),
 //!   rejecting any destination inside the engine profile or download staging directories.
 //! - **Agent downloads** (`agent_driven && !SaveImage`) go into private staging folders (`0o700` on
 //!   Unix), capped at 5 MiB (`MAX_FILE_BYTES`) and 64 per tab (`MAX_TAB_FILES`), deleted on tab
 //!   close and engine exit:
-//!   - `Default` context -> `<profile>/opencode-page-downloads/<tab>/<file_id>/<safe_name>`
+//!   - `Default` context -> `<profile>/openplan-page-downloads/<tab>/<file_id>/<safe_name>`
 //!   - Isolated contexts (`RemoteServer`, `Private`) -> `<lasting-profile>-isolated-downloads/pid-<pid>/<tab>/<file_id>/<safe_name>`
 //!     (strictly off the shared profile disk; lazily created, locked, and swept on exit/restart).
 //! - **`Preview` and `Artifact` tabs** are completely blocked from downloading.
@@ -40,11 +40,11 @@ use crate::prompts::TabPrompts;
 use crate::wire::{DownloadFile, DownloadState, EngineMsg};
 
 /// The default-context agent downloads folder name in the engine's profile.
-pub const DIR_NAME: &str = "opencode-page-downloads";
-/// Marker proving the engine created `opencode-page-downloads`.
-const MARKER: &str = ".opencode-page-downloads";
+pub const DIR_NAME: &str = "openplan-page-downloads";
+/// Marker proving the engine created `openplan-page-downloads`.
+const MARKER: &str = ".openplan-page-downloads";
 /// Marker proving the engine created an isolated downloads `pid-<pid>` folder.
-const ISOLATED_MARKER: &str = ".opencode-isolated-downloads";
+const ISOLATED_MARKER: &str = ".openplan-isolated-downloads";
 /// Desktop's limit on a file the agent's tools take (`plugin-browser/src/rpc.ts`).
 pub const MAX_FILE_BYTES: u64 = 5 * 1024 * 1024;
 /// A tab's agent files at most: a page that keeps starting downloads stops at this many.
@@ -83,7 +83,7 @@ struct PendingSave {
 pub struct Downloads {
     /// Forbidden root directories that human `AnswerDownloadSave` paths must never land inside.
     forbidden_roots: Vec<PathBuf>,
-    /// `None` when `opencode-page-downloads` exists without our marker or cannot be created.
+    /// `None` when `openplan-page-downloads` exists without our marker or cannot be created.
     default_dir: Option<PathBuf>,
     /// Lazily initialized sibling directory `<lasting>-isolated-downloads/pid-<pid>` for isolated
     /// agent tabs (`RemoteServer`, `Private`) so isolated downloads never touch `<profile>`.
@@ -352,7 +352,7 @@ impl Downloads {
     }
 }
 
-/// Removes `profile`'s `opencode-page-downloads` folder only when it is not a symlink/reparse
+/// Removes `profile`'s `openplan-page-downloads` folder only when it is not a symlink/reparse
 /// point and holds our marker.
 pub fn remove_owned(profile: &Path) {
     let dir = profile.join(DIR_NAME);

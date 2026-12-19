@@ -4,7 +4,7 @@ import { forHumansRows } from "./source-logo-nav"
 // The comment at the top of every page's source: the wordmark with a drop shadow (▓ open, █ code,
 // ░ shadow), then pointers for people and agents, each section's rows on a ├── / └── tree under its
 // title. Concept 1 "Manifest", option 13, list style 2, from
-// /Users/davidhill/.local/share/opencode/worktree/012780/source-concepts. It must not contain "--".
+// /Users/davidhill/.local/share/openplan/worktree/012780/source-concepts. It must not contain "--".
 // The build line under the tagline, from src/lib/build-stamp.json (script/build-stamp.ts, run by the
 // build and dev scripts). A glob, so a checkout that never ran the script still renders. FOR HUMANS
 // starts with the main nav, from the nav data (source-logo-nav.ts), so it follows the header.
@@ -59,14 +59,14 @@ ${installRows}
 
   DEVTOOLS
   ├── Open           Cmd+Opt+J or Ctrl+Shift+J in Chrome
-  ├── Run            opencode.help() in the DevTools console
-  └── Try            opencode.try() for OpenCode Lite, nothing to install
+  ├── Run            openplan.help() in the DevTools console
+  └── Try            openplan.try() for OpenPlan Lite, nothing to install
 
   BUGS
-  ├── Report         github.com/anomalyco/opencode/issues/new
+  ├── Report         github.com/boggabogga352-stack/openplan/issues/new
   ├── Include        what you saw, the steps, your OS and terminal
-  ├── Version        opencode -v
-  ├── Logs           opencode debug paths log
+  ├── Version        openplan -v
+  ├── Logs           openplan debug paths log
   └── Security       /.well-known/security.txt for vulnerabilities
 
 -->`

@@ -32,8 +32,8 @@
 
 pub(crate) mod sweep;
 
-use opencode_kit::servers::ServerKey;
-use opencode_runtime::machines::tab_hibernate::{
+use openplan_kit::servers::ServerKey;
+use openplan_runtime::machines::tab_hibernate::{
     PhaseEffect, PhaseEvent, SessionKey, SweepPhase, SweepPolicy, TabWarmth, step_phase,
 };
 use rune::Tracked;
@@ -132,7 +132,7 @@ struct TabHibernateInner {
 #[derive(Default)]
 pub(crate) struct TabHibernate(std::cell::RefCell<TabHibernateInner>);
 
-pub(crate) static HIBERNATE: opencode_kernel::Slot<TabHibernate> = opencode_kernel::Slot::new();
+pub(crate) static HIBERNATE: openplan_kernel::Slot<TabHibernate> = openplan_kernel::Slot::new();
 
 /// Scheduled hook (`stage::PERSIST_FLUSH`): zero allocations, zero `DerefMut` bumps, and zero
 /// wakeups on steady-state frames. Always returns `false` (offscreen eviction alters no pixels).

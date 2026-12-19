@@ -30,7 +30,7 @@ pub fn agent_key_refusal(key: &str, modifiers: u32, virtual_code: u32) -> Option
     }
 }
 
-/// Parses a Playwright/OpenCode key or chord (`"Enter"`, `"ArrowDown"`, `"Control+A"`,
+/// Parses a Playwright/OpenPlan key or chord (`"Enter"`, `"ArrowDown"`, `"Control+A"`,
 /// `"Meta+Shift+Z"`) into CDP `Input.dispatchKeyEvent` fields and validates against
 /// [`agent_key_refusal`].
 pub fn parse_key_chord(raw: &str) -> Result<CdpKeySpec, String> {

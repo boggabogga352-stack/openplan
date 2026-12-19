@@ -7,7 +7,7 @@
 #[cfg(not(target_arch = "wasm32"))]
 use std::cell::Cell;
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 
 #[cfg(not(target_arch = "wasm32"))]
 use super::host::ShownContent;

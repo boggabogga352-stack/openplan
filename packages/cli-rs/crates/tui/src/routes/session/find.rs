@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use opencode_api::generated::{SessionMessageAssistantContentItem, SessionMessageCompaction, SessionMessageInfo};
-use opencode_tui_ui::theme::Theme;
+use openplan_api::generated::{SessionMessageAssistantContentItem, SessionMessageCompaction, SessionMessageInfo};
+use openplan_tui_ui::theme::Theme;
 use opentui::style::Span;
 use opentui::widget::InlineSpan;
 use regex::{Regex, RegexBuilder};
@@ -13,7 +13,7 @@ use super::messages::list::{Messages, Part, Spec};
 
 /// Synthetic fence language tagged onto untagged code blocks (plain fences and indented code)
 /// while Find is open, so `Markdown::code_block_renderer` receives them without changing code text.
-pub const PLAIN_FENCE_LANG: &str = "_opencode_find_plain";
+pub const PLAIN_FENCE_LANG: &str = "_openplan_find_plain";
 
 /// Which part of a message a match belongs to, keyed like its transcript anchor.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -405,8 +405,8 @@ fn char_width(ch: char) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use opencode_store::MessageKey;
-    use opencode_tui_ui::theme::{Catalog, ThemeMode};
+    use openplan_store::MessageKey;
+    use openplan_tui_ui::theme::{Catalog, ThemeMode};
     use opentui::style::Style;
     use serde_json::json;
 
@@ -516,7 +516,7 @@ mod tests {
 
     #[test]
     fn paints_ranges_across_span_boundaries() {
-        let theme = Catalog::default().load("opencode", ThemeMode::Dark).unwrap().theme;
+        let theme = Catalog::default().load("openplan", ThemeMode::Dark).unwrap().theme;
         let spans = vec![Span::raw("Hello "), Span::styled("world", Style::new().bold())];
         let painted = paint_spans(spans, &[FindRange { start: 4, end: 8 }], 0, None, &theme);
         let summary: Vec<(&str, bool, bool)> = painted

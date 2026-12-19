@@ -1,4 +1,4 @@
-// Checks that dialogs take one of Desktop's three DialogSize presets (`opencode_ui::dialog::DialogSize`,
+// Checks that dialogs take one of Desktop's three DialogSize presets (`openplan_ui::dialog::DialogSize`,
 // re-exported as `session_view::dialog::DialogSize`) instead of hardcoding dialog-scale dimensions.
 // Runs on Bun or Node >= 18. Usage: scripts/dialog-size.sh
 import { existsSync, readFileSync } from "node:fs";
@@ -20,7 +20,7 @@ const files = gitLsFiles(root, "apps/*.rs", "crates/*.rs", "features/*.rs");
 let found = 0;
 
 for (const f of files) {
-  if (f === "crates/opencode-ui/src/dialog.rs") continue;
+  if (f === "crates/openplan-ui/src/dialog.rs") continue;
   const full = join(root, f);
   if (!existsSync(full)) continue;
   const text = readFileSync(full, "utf8");

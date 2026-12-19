@@ -8,8 +8,8 @@
 
 use std::cell::Cell;
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::servers::ServerKey;
+use openplan_kernel::{Feature, KernelBuilder, Slot};
+use openplan_kit::servers::ServerKey;
 use rune::{AnimExt as _, Spring, Tx};
 
 use crate::App;

@@ -1,9 +1,9 @@
 ---
 title: "基础"
-description: "创建、切换、重命名和删除 OpenCode 控制台工作区，并了解成员角色。"
+description: "创建、切换、重命名和删除 OpenPlan 控制台工作区，并了解成员角色。"
 ---
 
-一个工作区包含 [控制台](https://opencode.ai/console) 中的一切：成员、额度、预算、提供商、策略和服务账号。用量和计费都按工作区统计。
+一个工作区包含 [控制台](https://openplan.ai/console) 中的一切：成员、额度、预算、提供商、策略和服务账号。用量和计费都按工作区统计。
 
 工作区可以只有一名成员。你完全可以一个人使用额度、[自有提供商](/console/providers)、预算和 [Go](/console/go)，需要时再[邀请成员](/console/members)。
 
@@ -25,15 +25,15 @@ description: "创建、切换、重命名和删除 OpenCode 控制台工作区�
 
 待处理的邀请显示在同一菜单的顶部。请参阅[成员](/console/members#accept-an-invitation)。
 
-## 连接 OpenCode
+## 连接 OpenPlan
 
-在 OpenCode 中运行 `/connect`，然后在浏览器中选择工作区。之后 OpenCode 就会使用该工作区的模型、策略和预算。
+在 OpenPlan 中运行 `/connect`，然后在浏览器中选择工作区。之后 OpenPlan 就会使用该工作区的模型、策略和预算。
 
 ```text
 /connect
 ```
 
-再次运行 `/connect` 可以将 OpenCode 切换到另一个工作区。工作区的[策略](/policies#console)会替换为新工作区的策略，断开连接时则会被清除。
+再次运行 `/connect` 可以将 OpenPlan 切换到另一个工作区。工作区的[策略](/policies#console)会替换为新工作区的策略，断开连接时则会被清除。
 
 ## 角色
 
@@ -41,7 +41,7 @@ description: "创建、切换、重命名和删除 OpenCode 控制台工作区�
 
 | 角色   | 权限                                                                                   |
 | ------ | -------------------------------------------------------------------------------------- |
-| Member | 使用 OpenCode，查看自己的用量、日志和预算。                                            |
+| Member | 使用 OpenPlan，查看自己的用量、日志和预算。                                            |
 | Admin  | 拥有 Member 的所有权限，还可以管理成员、账单、预算、提供商、策略、服务账号和设置。     |
 | Owner  | 拥有 Admin 的所有权限，还可以管理 SSO 和目录同步、授予 Owner 角色以及删除工作区。       |
 

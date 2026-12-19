@@ -1,22 +1,22 @@
 ---
 title: "นโยบาย"
-description: "อนุญาตหรือปฏิเสธการกระทำของ OpenCode บนทรัพยากรที่มีชื่อ โดยนโยบายแบบมีการจัดการและขององค์กรมีลำดับเหนือกว่าการกำหนดค่าผู้ใช้และโปรเจกต์"
+description: "อนุญาตหรือปฏิเสธการกระทำของ OpenPlan บนทรัพยากรที่มีชื่อ โดยนโยบายแบบมีการจัดการและขององค์กรมีลำดับเหนือกว่าการกำหนดค่าผู้ใช้และโปรเจกต์"
 ---
 
-นโยบายตัดสินว่า OpenCode ทำการกระทำกับทรัพยากรที่มีชื่อได้หรือไม่ เขียนไว้
+นโยบายตัดสินว่า OpenPlan ทำการกระทำกับทรัพยากรที่มีชื่อได้หรือไม่ เขียนไว้
 ภายใต้ `policies` และยังส่งได้จากเวิร์กสเปซของ
-[OpenCode Console](/console) ที่เชื่อมต่ออยู่
+[OpenPlan Console](/console) ที่เชื่อมต่ออยู่
 
 นโยบายแยกจาก [สิทธิ์](/permissions) สิทธิ์เป็นกฎการใช้เครื่องมือของเอเจนต์แต่ละตัว โดยใช้ `allow`, `deny` หรือ `ask` ได้
 ส่วนนโยบายมีเพียงสองผลลัพธ์คืออนุญาตหรือปฏิเสธ ไม่ขออนุมัติ และทำได้เพียงจำกัดสิ่งที่สิทธิ์และผู้ให้บริการอนุญาตอยู่แล้วให้แคบลง
 
 ## การกำหนดค่า
 
-ปฏิเสธผู้ให้บริการหนึ่งทุกที่ด้วยการเพิ่มข้อกำหนดใน `opencode.jsonc`
+ปฏิเสธผู้ให้บริการหนึ่งทุกที่ด้วยการเพิ่มข้อกำหนดใน `openplan.jsonc`
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
@@ -81,14 +81,14 @@ description: "อนุญาตหรือปฏิเสธการกระ
 ## ผู้ให้บริการ
 
 `provider.use` ควบคุมว่าผู้ให้บริการใช้ได้หรือไม่เลย ทรัพยากรคือ
-ID ผู้ให้บริการ: `anthropic`, `openai`, `opencode` หรือ ID กำหนดเองจาก
+ID ผู้ให้บริการ: `anthropic`, `openai`, `openplan` หรือ ID กำหนดเองจาก
 [`providers`](/providers)
 
 ```jsonc
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -100,7 +100,7 @@ ID ผู้ให้บริการ: `anthropic`, `openai`, `opencode` ห�
 ```
 
 รายการ `providers` กำหนดค่าเอนด์พอยต์ ส่วนข้อกำหนดทำให้เป็นผู้ให้บริการเดียว
-ที่ OpenCode ใช้ นโยบายมีผลไม่ว่าผู้ให้บริการจะรู้จักมาทางใด: ข้อมูลแคตตาล็อก
+ที่ OpenPlan ใช้ นโยบายมีผลไม่ว่าผู้ให้บริการจะรู้จักมาทางใด: ข้อมูลแคตตาล็อก
 ตัวแปรสภาพแวดล้อม บัญชีที่บันทึกไว้ ปลั๊กอินในตัว หรือการกำหนดค่า
 
 ใช้ `provider.use` แทนรายการ `enabled_providers` และ `disabled_providers`
@@ -151,8 +151,8 @@ ID ผู้ให้บริการ: `anthropic`, `openai`, `opencode` ห�
 
 ## การเชื่อมต่อ
 
-การเชื่อมต่อคือสิ่งที่คุณเชื่อมต่อใน `/connect`: OpenCode Console
-(`opencode`), ผู้ให้บริการเช่น `anthropic`, บริการค้นหาเว็บเช่น `exa`
+การเชื่อมต่อคือสิ่งที่คุณเชื่อมต่อใน `/connect`: OpenPlan Console
+(`openplan`), ผู้ให้บริการเช่น `anthropic`, บริการค้นหาเว็บเช่น `exa`
 หรือต้นทางการกำหนดค่าที่รู้จักเช่น `https://ai.acme.com` การลงชื่อเข้าใช้เซิร์ฟเวอร์ MCP
 ไม่ได้รับผลจากนโยบายการเชื่อมต่อ ให้ใช้ `mcp.use` ควบคุมเซิร์ฟเวอร์ MCP
 
@@ -162,9 +162,9 @@ ID ผู้ให้บริการ: `anthropic`, `openai`, `opencode` ห�
 `integration.use` ควบคุมทุกอย่างที่การเชื่อมต่อจัดหา: ผู้ให้บริการและโมเดล
 การค้นหาเว็บ และเซิร์ฟเวอร์ MCP กับการกำหนดค่าที่เวิร์กสเปซ Console หรือต้นทางที่รู้จักส่งมา
 ทรัพยากรคือ `<integration>#<account>` โดย account คือ ID องค์กรหรือบัญชีที่เชื่อมต่อ เช่น
-`opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1` หากไม่มีบัญชีที่เชื่อมต่อ จะเป็น
-ID การเชื่อมต่อเปล่าๆ: ระดับฟรีที่ไม่ได้ลงชื่อเข้าใช้คือ `opencode`, ตัวแปรสภาพแวดล้อม `ANTHROPIC_API_KEY`
-คือ `anthropic` และผู้ให้บริการจาก `opencode.json` คือ ID ผู้ให้บริการของมัน
+`openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1` หากไม่มีบัญชีที่เชื่อมต่อ จะเป็น
+ID การเชื่อมต่อเปล่าๆ: ระดับฟรีที่ไม่ได้ลงชื่อเข้าใช้คือ `openplan`, ตัวแปรสภาพแวดล้อม `ANTHROPIC_API_KEY`
+คือ `anthropic` และผู้ให้บริการจาก `openplan.json` คือ ID ผู้ให้บริการของมัน
 
 นโยบาย MDM นี้กำหนดให้ใช้เวิร์กสเปซ Console หนึ่งแห่งและไม่มีอย่างอื่น ดู[องค์กร](/enterprise)สำหรับตัวอย่างเพิ่มเติม
 
@@ -172,16 +172,16 @@ ID การเชื่อมต่อเปล่าๆ: ระดับฟร
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
 `/connect` เสนอเฉพาะ Console เพื่อให้สมาชิกลงชื่อเข้าใช้ ระดับฟรี บัญชี
 Console ส่วนตัว องค์กรอื่น คีย์ API จากสภาพแวดล้อม และผู้ให้บริการจาก
-`opencode.json` ใช้ไม่ได้ทั้งหมด ผู้ให้บริการ เซิร์ฟเวอร์ MCP และ
+`openplan.json` ใช้ไม่ได้ทั้งหมด ผู้ให้บริการ เซิร์ฟเวอร์ MCP และ
 การค้นหาเว็บของเวิร์กสเปซทำงานได้ และการเปลี่ยนใน Console ไม่ต้องมีโปรไฟล์ MDM ใหม่
 
 เฉพาะนโยบายแบบมีการจัดการเท่านั้นที่ยับยั้งเซิร์ฟเวอร์ MCP และการกำหนดค่าที่การเชื่อมต่อ
@@ -200,7 +200,7 @@ Console ส่วนตัว องค์กรอื่น คีย์ API �
   "policies": [
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
     { "action": "mcp.use", "resource": "github", "effect": "allow" },
-    { "action": "plugin.use", "resource": "opencode-acme-cli", "effect": "deny" },
+    { "action": "plugin.use", "resource": "openplan-acme-cli", "effect": "deny" },
   ],
 }
 ```
@@ -210,7 +210,7 @@ Console ส่วนตัว องค์กรอื่น คีย์ API �
 
 ### การอัปเกรดจาก `integration.use`
 
-ก่อน OpenCode 2.2.3 `integration.use` ครอบคลุมเซิร์ฟเวอร์ MCP สกิล และปลั๊กอิน
+ก่อน OpenPlan 2.2.3 `integration.use` ครอบคลุมเซิร์ฟเวอร์ MCP สกิล และปลั๊กอิน
 ผ่านคำนำหน้า `mcp:`, `skill:` หรือ `plugin:` ข้อกำหนดที่มีคำนำหน้ายังโหลดได้และ
 ถูกแปลงเป็น `mcp.use`, `skill.use` หรือ `plugin.use`
 
@@ -245,7 +245,7 @@ Console ส่วนตัว องค์กรอื่น คีย์ API �
 ## การค้นหาเว็บ
 
 `websearch.use` ควบคุมผู้ให้บริการค้นหาเว็บที่เครื่องมือ `websearch` ใช้ได้
-ทรัพยากรคือ ID ผู้ให้บริการ: `opencode` สำหรับ OpenCode Web Search จาก Console,
+ทรัพยากรคือ ID ผู้ให้บริการ: `openplan` สำหรับ OpenPlan Web Search จาก Console,
 ผู้ให้บริการในตัวเช่น `exa`, `firecrawl`, `parallel`, `tavily` หรือ `tinyfish` หรือ
 ID ของผู้ให้บริการที่ปลั๊กอินเพิ่ม
 
@@ -253,7 +253,7 @@ ID ของผู้ให้บริการที่ปลั๊กอิ�
 {
   "policies": [
     { "action": "websearch.use", "resource": "*", "effect": "deny" },
-    { "action": "websearch.use", "resource": "opencode", "effect": "allow" },
+    { "action": "websearch.use", "resource": "openplan", "effect": "allow" },
   ],
 }
 ```
@@ -269,22 +269,22 @@ TinyFish เมื่อผู้ให้บริการทุกราย�
 
 | อำนาจ   | แหล่ง                                                                                                         |
 | ----------- | -------------------------------------------------------------------------------------------------------------- |
-| 1 (สูงสุด) | การตั้งค่าแบบมีการจัดการของ macOS (`/Library/Managed Preferences/ai.opencode.managed.plist`)                           |
-| 2           | ระบบ `opencode.json(c)` (`/Library/Application Support/opencode`, `/etc/opencode`, `%ProgramData%\opencode`) |
-| 3           | เวิร์กสเปซ OpenCode Console ที่เชื่อมต่อ                                                                           |
-| 4           | ส่วนกลาง `~/.config/opencode/opencode.json(c)`                                                                   |
-| 5           | `opencode.json(c)` โดยตรง ไดเรกทอรีชั้นนอกชนะชั้นใน                                                   |
-| 6 (ต่ำสุด)  | `.opencode/opencode.json(c)` ไดเรกทอรีชั้นนอกชนะชั้นใน                                                |
+| 1 (สูงสุด) | การตั้งค่าแบบมีการจัดการของ macOS (`/Library/Managed Preferences/ai.openplan.managed.plist`)                           |
+| 2           | ระบบ `openplan.json(c)` (`/Library/Application Support/openplan`, `/etc/openplan`, `%ProgramData%\openplan`) |
+| 3           | เวิร์กสเปซ OpenPlan Console ที่เชื่อมต่อ                                                                           |
+| 4           | ส่วนกลาง `~/.config/openplan/openplan.json(c)`                                                                   |
+| 5           | `openplan.json(c)` โดยตรง ไดเรกทอรีชั้นนอกชนะชั้นใน                                                   |
+| 6 (ต่ำสุด)  | `.openplan/openplan.json(c)` ไดเรกทอรีชั้นนอกชนะชั้นใน                                                |
 
 รีโพเปิดผู้ให้บริการที่คุณปฏิเสธทั่วโลกอีกครั้งไม่ได้
 
-```jsonc title="~/.config/opencode/opencode.jsonc"
+```jsonc title="~/.config/openplan/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
 
-```jsonc title="project/opencode.jsonc"
+```jsonc title="project/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "allow" }],
 }
@@ -294,8 +294,8 @@ TinyFish เมื่อผู้ให้บริการทุกราย�
 
 ## Console
 
-เวิร์กสเปซบน [OpenCode Console](/console) จะคอมไพล์นโยบาย Providers และ Tools
-เป็นข้อกำหนด `policies` ปกติในการกำหนดค่าเวิร์กสเปซ OpenCode
+เวิร์กสเปซบน [OpenPlan Console](/console) จะคอมไพล์นโยบาย Providers และ Tools
+เป็นข้อกำหนด `policies` ปกติในการกำหนดค่าเวิร์กสเปซ OpenPlan
 รวมการกำหนดค่านั้นเหมือนไฟล์กำหนดค่าที่มีลำดับต่ำกว่าการตั้งค่าแบบมีการจัดการ
 และไฟล์ระบบทันที `deny` ขององค์กรจึงถูกยกเลิกด้วย `allow` ของรีโพหรือผู้ใช้ไม่ได้
 และ `allow` ขององค์กรยกเลิก `deny` ที่ลำดับต่ำกว่า

@@ -1,19 +1,19 @@
 ---
 title: "Nettsøk"
-description: "La OpenCode søke på nettet med Exa, Firecrawl, Parallel, Tavily, TinyFish eller Claude-abonnementet ditt, og velg leverandør og tillatelser for søk."
+description: "La OpenPlan søke på nettet med Exa, Firecrawl, Parallel, Tavily, TinyFish eller Claude-abonnementet ditt, og velg leverandør og tillatelser for søk."
 ---
 
-Be OpenCode om oppdatert informasjon, så kan den søke på nettet, lese resultatene og ta med kildelenker i svaret.
+Be OpenPlan om oppdatert informasjon, så kan den søke på nettet, lese resultatene og ta med kildelenker i svaret.
 
 ```text
 Find the latest Bun release and summarize the changes.
 ```
 
-Første gang du søker, ber OpenCode deg om å tillate nettsøk og velge leverandør. OpenCode husker valget ditt til senere økter.
+Første gang du søker, ber OpenPlan deg om å tillate nettsøk og velge leverandør. OpenPlan husker valget ditt til senere økter.
 
 ## Leverandører
 
-OpenCode inkluderer fem søkeleverandører:
+OpenPlan inkluderer fem søkeleverandører:
 
 | Leverandør | ID | Miljøvariabel |
 | --- | --- | --- |
@@ -23,21 +23,21 @@ OpenCode inkluderer fem søkeleverandører:
 | Tavily | `tavily` | `TAVILY_API_KEY` |
 | TinyFish | `tinyfish` | `TINYFISH_API_KEY` (valgfri) |
 
-Koble til en konto fra TUI-en med `/connect`, eller angi leverandørens miljøvariabel før du starter OpenCode.
+Koble til en konto fra TUI-en med `/connect`, eller angi leverandørens miljøvariabel før du starter OpenPlan.
 
 ```bash
-$ TAVILY_API_KEY=your-key opencode
+$ TAVILY_API_KEY=your-key openplan
 ```
 
 ### Claude Agent
 
 Når [Claude Agent](/claude-agent) er tilkoblet, tilbyr den også en søkeleverandør med ID-en `claude-agent`. Den bruker Claude Codes WebSearch, så søkene går av kvoten i Claude-abonnementet, og du trenger ingen egen API-nøkkel for søk. Alle modeller kan bruke den, ikke bare Claude.
 
-Claude Agent velges aldri automatisk. Velg den i `opencode.jsonc`:
+Claude Agent velges aldri automatisk. Velg den i `openplan.jsonc`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "claude-agent",
   },
@@ -48,11 +48,11 @@ WebSearch returnerer sideinnhold kryptert, så en Claude-modell må kjøre hvert
 
 ## Valg
 
-Angi en leverandør i `opencode.jsonc` for å hoppe over valgspørsmålet.
+Angi en leverandør i `openplan.jsonc` for å hoppe over valgspørsmålet.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "tavily",
   },
@@ -61,9 +61,9 @@ Angi en leverandør i `opencode.jsonc` for å hoppe over valgspørsmålet.
 
 Bruk `"random"` for å velge en tilgjengelig leverandør automatisk. Hver økt fortsetter å bruke den valgte leverandøren til den leverandøren blir hastighetsbegrenset.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "random",
   },
@@ -72,12 +72,12 @@ Bruk `"random"` for å velge en tilgjengelig leverandør automatisk. Hver økt f
 
 ## Grenser
 
-Når en leverandør returnerer HTTP 429, prøver OpenCode ved tilfeldig leverandørvalg igjen med en annen tilgjengelig leverandør. Leverandøren som har nådd hastighetsgrensen, brukes ikke igjen før det har gått så lang tid som angitt i `Retry-After`, eller 60 sekunder hvis svaret ikke angir en gyldig ventetid.
+Når en leverandør returnerer HTTP 429, prøver OpenPlan ved tilfeldig leverandørvalg igjen med en annen tilgjengelig leverandør. Leverandøren som har nådd hastighetsgrensen, brukes ikke igjen før det har gått så lang tid som angitt i `Retry-After`, eller 60 sekunder hvis svaret ikke angir en gyldig ventetid.
 
 ```text
 Exa returns HTTP 429
 → Exa enters cooldown
-→ OpenCode retries with another provider
+→ OpenPlan retries with another provider
 ```
 
 Hvis alle leverandørene er midlertidig utilgjengelige etter å ha nådd hastighetsgrensen, mislykkes søket med én gang. Hvis du flytter en økt eller starter øktens server på nytt, nullstilles leverandørvalget. Ventetiden gjelder på tvers av økter i samme arbeidsområde.
@@ -86,9 +86,9 @@ Hvis alle leverandørene er midlertidig utilgjengelige etter å ha nådd hastigh
 
 Nettsøk bruker tillatelseshandlingen `websearch` og søkespørringen som ressurs. Spør før søk som ikke er eksplisitt tillatt.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     {
       "action": "websearch",
@@ -105,9 +105,9 @@ Se [Tillatelser](/permissions) for regelrekkefølge og samsvar.
 
 Angi `websearch` til `false` for å fjerne nettsøkverktøyet fra modellforespørsler.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": false,
 }
 ```

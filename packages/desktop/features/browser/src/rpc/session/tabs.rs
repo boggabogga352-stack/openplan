@@ -5,7 +5,7 @@ use std::collections::hash_map::Entry;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 use browser_pane::tools::diagnostics::TabDiagnostics;
-use opencode_kit::browser_rpc::{BrowserState, Tab, new_file_id, new_tab_id};
+use openplan_kit::browser_rpc::{BrowserState, Tab, new_file_id, new_tab_id};
 
 use super::{SessionAttachment, captures};
 use super::super::super::host::BrowserRpcHost;

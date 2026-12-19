@@ -3,29 +3,29 @@ title: "TUI"
 description: "Rozpocznij sesję i poznaj najczęstsze czynności w interfejsie terminalowym."
 ---
 
-Uruchom OpenCode w katalogu projektu, wpisz, co chcesz zrobić, i naciśnij **Enter**.
+Uruchom OpenPlan w katalogu projektu, wpisz, co chcesz zrobić, i naciśnij **Enter**.
 
 ```bash
 cd ~/code/my-project
-opencode
+openplan
 ```
 
 ```text
 Explain how authentication works in this project
 ```
 
-Naciśnij **Shift+Enter**, **Ctrl+Enter**, **Alt+Enter** lub **Ctrl+J**, aby przejść do nowej linii. Gdy OpenCode pracuje,
+Naciśnij **Shift+Enter**, **Ctrl+Enter**, **Alt+Enter** lub **Ctrl+J**, aby przejść do nowej linii. Gdy OpenPlan pracuje,
 **Enter** steruje aktywną sesją; naciśnij **Ctrl+X**, a następnie **Enter**, aby dodać prompt do kolejki na później.
 
 ## Projekty i katalogi
 
-OpenCode szuka plików i wykonuje polecenia powłoki w katalogu, z którego go uruchomisz. Katalogi w tym samym
+OpenPlan szuka plików i wykonuje polecenia powłoki w katalogu, z którego go uruchomisz. Katalogi w tym samym
 repozytorium Git, w tym jego worktree, należą do jednego projektu. Katalog bez kontroli wersji stanowi osobny projekt.
 
-Podaj katalog, aby uruchomić OpenCode w innym projekcie:
+Podaj katalog, aby uruchomić OpenPlan w innym projekcie:
 
 ```bash
-opencode ~/code/another-project
+openplan ~/code/another-project
 ```
 
 Naciśnij **Ctrl+O**, aby otworzyć listę ostatnich sesji i projektów. Podświetl projekt i naciśnij **Right**, aby
@@ -68,7 +68,7 @@ uruchomić wybrane polecenie.
 Typowe polecenia to `/new`, `/sessions`, `/models`, `/agents`, `/undo`, `/redo` i `/editor`. Naciśnij **Ctrl+P**, aby
 otworzyć paletę poleceń ze wszystkimi akcjami dostępnymi w bieżącym widoku.
 
-Po aktualizacji OpenCode raz pokazuje na ekranie głównym nowości w wydaniu. Uruchom `/highlights`, aby zobaczyć je
+Po aktualizacji OpenPlan raz pokazuje na ekranie głównym nowości w wydaniu. Uruchom `/highlights`, aby zobaczyć je
 ponownie, lub ustaw `"highlights": false` w [`cli.json`](/cli/config#alerts), aby nie otwierały się automatycznie.
 
 ## Pytania poboczne
@@ -93,7 +93,7 @@ między agentami.
 
 Każda sesja to osobna rozmowa z własną historią i katalogiem. Aby rozpocząć sesję do osobnego zadania, uruchom `/new`
 lub naciśnij **Ctrl+X**, a następnie **N**. Wcześniejsze sesje pozostaną dostępne. Nowe sesje zaczynają się w katalogu,
-z którego uruchomiono OpenCode. Ustaw [`session.new_location`](/cli/config#sessions) na `inherit`, aby używać katalogu
+z którego uruchomiono OpenPlan. Ustaw [`session.new_location`](/cli/config#sessions) na `inherit`, aby używać katalogu
 bieżącej sesji.
 
 Naciśnij **Ctrl+X**, a następnie **L** lub uruchom `/sessions`, aby wrócić do istniejącej sesji. Na tej liście
@@ -118,7 +118,7 @@ prompt w tym edytorze. Zapisz i wyjdź, aby tekst wrócił do kompozytora, a nas
 
 ```bash
 export EDITOR="nvim"
-opencode
+openplan
 ```
 
 Klawisz lidera to domyślnie **Ctrl+X**. Zobacz [Skróty klawiszowe](/cli/keybinds), aby zmienić te skróty.

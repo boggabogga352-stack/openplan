@@ -2,7 +2,7 @@
 // SSH badge, its version (or Authentication required), Authenticate while it waits for a
 // sign-in, and its menu (Connect or Authenticate, Delete).
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 const command = require("./command");
 
 const row = {};

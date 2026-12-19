@@ -1,7 +1,7 @@
 //! Opt-in measurement of plugin dependency stamps: how often each existing stamp path hashes
 //! each `cx::Dep` kind, how long it spends there, and how often the cache lookup that stamp
 //! decides hits. Off by default; launch with `--plugin-dep-stamps` or
-//! `OPENCODE_PLUGIN_DEP_STAMPS=1`, then read the `pluginDepStamps` block of a perf export
+//! `OPENPLAN_PLUGIN_DEP_STAMPS=1`, then read the `pluginDepStamps` block of a perf export
 //! (`Clear` in the perf panel resets it).
 //!
 //! This is measurement only. It changes no stamp, no lookup key and no `Tracked` read: every
@@ -33,7 +33,7 @@ mod imp {
     const SITES: usize = 64;
     /// Distinct `(site, dep kind)` cells tracked; later pairs count in `dropped`.
     const PAIRS: usize = 512;
-    const ENV: &str = "OPENCODE_PLUGIN_DEP_STAMPS";
+    const ENV: &str = "OPENPLAN_PLUGIN_DEP_STAMPS";
     const FLAG: &str = "--plugin-dep-stamps";
 
     /// The collector's gate: resolved once from the launch flag or environment, then fixed.

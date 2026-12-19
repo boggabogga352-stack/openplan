@@ -6,7 +6,7 @@
 
 use std::rc::Rc;
 
-use opencode_kit::integration::{Authorization, Integration, Method, MethodKind};
+use openplan_kit::integration::{Authorization, Integration, Method, MethodKind};
 
 use crate::form::{self, Answer};
 
@@ -444,7 +444,7 @@ fn started(s: &Sel, event: Event) -> Transition {
         (Event::ExternalSaved { .. }, MethodKind::External) => refresh(s, Signin::External(method)),
         (Event::CommandStarted { id, .. }, MethodKind::Command) => poll(s, Signin::Command { method, attempt: id, output: String::new() }),
         (Event::OauthStarted { auth, .. }, MethodKind::Oauth) => {
-            // As `opencode auth login`: straight to the browser, no link to click first.
+            // As `openplan auth login`: straight to the browser, no link to click first.
             let open = Effect::OpenBrowser { attempt_id: auth.attempt.clone(), url: auth.url.clone() };
             if auth.code {
                 return (State::Entering(s.clone(), Signin::Code { method, auth }, None), vec![open]);

@@ -165,7 +165,7 @@ pub(super) fn prepare_slot(
             animate,
             dragging,
             session,
-            reduced: host.reduced_motion() || opencode_ui::style::settled_software(),
+            reduced: host.reduced_motion() || openplan_ui::style::settled_software(),
         },
     );
     let token = match next {

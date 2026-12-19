@@ -1,11 +1,11 @@
 ---
 title: "Policies"
-description: "Erlaube oder verweigere OpenCode-Aktionen auf benannten Ressourcen, wobei verwaltete und Organisations-Policies die Benutzer- und Projektkonfiguration übersteuern."
+description: "Erlaube oder verweigere OpenPlan-Aktionen auf benannten Ressourcen, wobei verwaltete und Organisations-Policies die Benutzer- und Projektkonfiguration übersteuern."
 ---
 
-Policies entscheiden, ob OpenCode eine Aktion an einer benannten Ressource ausführen darf. Sie werden
+Policies entscheiden, ob OpenPlan eine Aktion an einer benannten Ressource ausführen darf. Sie werden
 unter `policies` verfasst und können auch von einem verbundenen
-[OpenCode Console](/console)-Workspace bereitgestellt werden.
+[OpenPlan Console](/console)-Workspace bereitgestellt werden.
 
 Policies sind getrennt von [Berechtigungen](/permissions). Berechtigungen sind Tool-Regeln pro
 Agent, die `allow`, `deny` oder `ask` sein können. Policies sind binär, fragen nie und
@@ -13,11 +13,11 @@ verschärfen nur, was Berechtigungen und Anbieter sonst erlauben würden.
 
 ## Konfigurieren
 
-Verweigere einen Anbieter überall, indem du `opencode.jsonc` eine Anweisung hinzufügst:
+Verweigere einen Anbieter überall, indem du `openplan.jsonc` eine Anweisung hinzufügst:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
@@ -83,14 +83,14 @@ Nur Anthropic bleibt verfügbar.
 ## Anbieter
 
 `provider.use` steuert, ob ein Anbieter überhaupt nutzbar ist. Die Ressource ist die
-Anbieter-ID: `anthropic`, `openai`, `opencode` oder eine eigene ID aus
+Anbieter-ID: `anthropic`, `openai`, `openplan` oder eine eigene ID aus
 [`providers`](/providers).
 
 ```jsonc
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -102,7 +102,7 @@ Anbieter-ID: `anthropic`, `openai`, `opencode` oder eine eigene ID aus
 ```
 
 Der `providers`-Eintrag konfiguriert den Endpunkt; die Anweisungen machen ihn zum einzigen
-Anbieter, den OpenCode verwendet. Die Policy gilt unabhängig davon, wie ein Anbieter bekannt wurde: Katalogdaten,
+Anbieter, den OpenPlan verwendet. Die Policy gilt unabhängig davon, wie ein Anbieter bekannt wurde: Katalogdaten,
 Umgebungsvariablen, gespeicherte Konten, eingebaute Plugins oder Konfiguration.
 
 Nutze `provider.use` statt der V1-Listen `enabled_providers` und `disabled_providers`.
@@ -112,7 +112,7 @@ V1-Dateien werden weiterhin geladen; siehe
 ## Tools
 
 Mit `tool.use`-Anweisungen kannst du einen Tool-Aufruf unabhängig vom Ergebnis der [Berechtigungsprüfung](/permissions)
-sperren. Die Ressource hat die Form `<action>:<value>`. OpenCode vergleicht sie mit jeder Ressource, die das Tool prüft.
+sperren. Die Ressource hat die Form `<action>:<value>`. OpenPlan vergleicht sie mit jeder Ressource, die das Tool prüft.
 
 ```jsonc
 {
@@ -153,8 +153,8 @@ breiteres `deny` auf, danach entscheiden die Regeln des Agenten.
 
 ## Integrationen
 
-Eine Integration ist alles, was du in `/connect` verbindest: die OpenCode Console
-(`opencode`), ein Anbieter wie `anthropic`, ein Web-Suchdienst wie `exa`
+Eine Integration ist alles, was du in `/connect` verbindest: die OpenPlan Console
+(`openplan`), ein Anbieter wie `anthropic`, ein Web-Suchdienst wie `exa`
 oder ein Well-known-Konfigurationsursprung wie `https://ai.acme.com`. Die Anmeldung an einem MCP-
 Server ist von Integrations-Policies nicht betroffen; nutze `mcp.use`, um MCP-
 Server zu steuern.
@@ -166,9 +166,9 @@ Die Ressource ist die Integrations-ID.
 Modelle, ihre Websuche sowie die MCP-Server und die Konfiguration, die ein Console-Workspace oder
 ein Well-known-Ursprung liefert. Die Ressource ist `<integration>#<account>`, wobei das
 Konto die verbundene Organisation oder Konto-ID ist, etwa
-`opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1`. Ohne verbundenes Konto ist es die
-reine Integrations-ID: Für den Free-Tarif ohne Anmeldung gilt `opencode`, für eine `ANTHROPIC_API_KEY`-
-Umgebungsvariable `anthropic` und für einen Anbieter aus `opencode.json` dessen Anbieter-ID.
+`openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1`. Ohne verbundenes Konto ist es die
+reine Integrations-ID: Für den Free-Tarif ohne Anmeldung gilt `openplan`, für eine `ANTHROPIC_API_KEY`-
+Umgebungsvariable `anthropic` und für einen Anbieter aus `openplan.json` dessen Anbieter-ID.
 
 Diese MDM-Policy verlangt einen Console-Workspace und nichts anderes. Siehe [Enterprise](/enterprise) für weitere Beispiele:
 
@@ -176,16 +176,16 @@ Diese MDM-Policy verlangt einen Console-Workspace und nichts anderes. Siehe [Ent
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
 `/connect` bietet nur die Console an, damit sich Mitglieder anmelden können. Der Free-Tarif, persönliche
 Console-Konten, andere Organisationen, API-Schlüssel aus der Umgebung und Anbieter aus
-`opencode.json` sind alle nicht verfügbar. Die Anbieter, MCP-Server und
+`openplan.json` sind alle nicht verfügbar. Die Anbieter, MCP-Server und
 Websuche des Workspace funktionieren, und ihre Änderung in der Console braucht kein neues MDM-
 Profil.
 
@@ -205,7 +205,7 @@ liefert; ihre eigenen Policies gelten in beiden Fällen weiter.
   "policies": [
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
     { "action": "mcp.use", "resource": "github", "effect": "allow" },
-    { "action": "plugin.use", "resource": "opencode-acme-cli", "effect": "deny" },
+    { "action": "plugin.use", "resource": "openplan-acme-cli", "effect": "deny" },
   ],
 }
 ```
@@ -215,7 +215,7 @@ egal wie es konfiguriert wurde.
 
 ### Upgrade von `integration.use`
 
-Vor OpenCode 2.2.3 umfasste `integration.use` MCP-Server, Skills und Plugins
+Vor OpenPlan 2.2.3 umfasste `integration.use` MCP-Server, Skills und Plugins
 über ein Präfix `mcp:`, `skill:` oder `plugin:`. Präfigierte Anweisungen werden weiterhin geladen und
 in `mcp.use`, `skill.use` oder `plugin.use` umgewandelt.
 
@@ -250,7 +250,7 @@ wo immer du dich darauf verlässt.
 ## Websuche
 
 `websearch.use` steuert die Web-Suchanbieter, die das `websearch`-Tool nutzen kann. Die
-Ressource ist die Anbieter-ID: `opencode` für OpenCode Web Search aus der Console, ein
+Ressource ist die Anbieter-ID: `openplan` für OpenPlan Web Search aus der Console, ein
 eingebauter Anbieter wie `exa`, `firecrawl`, `parallel`, `tavily` oder `tinyfish`, oder
 die ID eines Anbieters, den ein Plugin hinzufügt.
 
@@ -258,7 +258,7 @@ die ID eines Anbieters, den ein Plugin hinzufügt.
 {
   "policies": [
     { "action": "websearch.use", "resource": "*", "effect": "deny" },
-    { "action": "websearch.use", "resource": "opencode", "effect": "allow" },
+    { "action": "websearch.use", "resource": "openplan", "effect": "allow" },
   ],
 }
 ```
@@ -275,22 +275,22 @@ Konfiguration und die verbundene Console stehen immer über Benutzer- und Projek
 
 | Autorität   | Quelle                                                                                                         |
 | ----------- | -------------------------------------------------------------------------------------------------------------- |
-| 1 (höchste) | Verwaltete macOS-Einstellungen (`/Library/Managed Preferences/ai.opencode.managed.plist`)                      |
-| 2           | System-`opencode.json(c)` (`/Library/Application Support/opencode`, `/etc/opencode`, `%ProgramData%\opencode`)  |
-| 3           | Verbundener OpenCode Console-Workspace                                                                         |
-| 4           | Globale `~/.config/opencode/opencode.json(c)`                                                                  |
-| 5           | Direkte `opencode.json(c)`; äußere Verzeichnisse schlagen innere                                           |
-| 6 (niedrigste) | `.opencode/opencode.json(c)`; äußere Verzeichnisse schlagen innere                                          |
+| 1 (höchste) | Verwaltete macOS-Einstellungen (`/Library/Managed Preferences/ai.openplan.managed.plist`)                      |
+| 2           | System-`openplan.json(c)` (`/Library/Application Support/openplan`, `/etc/openplan`, `%ProgramData%\openplan`)  |
+| 3           | Verbundener OpenPlan Console-Workspace                                                                         |
+| 4           | Globale `~/.config/openplan/openplan.json(c)`                                                                  |
+| 5           | Direkte `openplan.json(c)`; äußere Verzeichnisse schlagen innere                                           |
+| 6 (niedrigste) | `.openplan/openplan.json(c)`; äußere Verzeichnisse schlagen innere                                          |
 
 Ein Repository kann einen Anbieter nicht wieder aktivieren, den du global verweigerst:
 
-```jsonc title="~/.config/opencode/opencode.jsonc"
+```jsonc title="~/.config/openplan/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
 
-```jsonc title="project/opencode.jsonc"
+```jsonc title="project/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "allow" }],
 }
@@ -300,8 +300,8 @@ Ein Repository kann einen Anbieter nicht wieder aktivieren, den du global verwei
 
 ## Console
 
-Ein Workspace in der [OpenCode Console](/console) kompiliert seine Anbieter- und Tool-
-Policies in reguläre `policies`-Anweisungen in der Workspace-Konfiguration. OpenCode
+Ein Workspace in der [OpenPlan Console](/console) kompiliert seine Anbieter- und Tool-
+Policies in reguläre `policies`-Anweisungen in der Workspace-Konfiguration. OpenPlan
 führt diese Konfiguration wie eine Konfigurationsdatei zusammen, die direkt unter verwalteten
 Einstellungen und der Systemdatei rangiert, sodass ein `deny` einer Organisation nicht durch ein
 `allow` eines Repositorys oder Benutzers aufgehoben werden kann und ein `allow` der Organisation ein `deny` mit

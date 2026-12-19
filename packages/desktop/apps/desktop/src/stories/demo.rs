@@ -7,7 +7,7 @@
 use rune::{Key, KeyEvent, Mods, Tx};
 use serde_json::Value;
 
-use opencode_kit::model::{SessionInfo, Transcript};
+use openplan_kit::model::{SessionInfo, Transcript};
 
 use crate::stories::demo_script::{self, Ids};
 use crate::tabs::Tab;
@@ -46,7 +46,7 @@ pub fn start(s: &mut App) {
         directory: from.directory.share(),
         title: "New session".into(),
         model: from.model,
-        agent: opencode_kit::model::intern_agent_opt("build"),
+        agent: openplan_kit::model::intern_agent_opt("build"),
         created: *s.now_ms,
         updated: *s.now_ms,
         ..Default::default()
@@ -89,12 +89,12 @@ pub fn apply(s: &mut App, ty: &str, data: &Value, tx: &mut Tx) {
             let from = s.session(&parent).cloned().unwrap_or_default();
             s.sessions.push(SessionInfo {
                 id: id.as_str().into(),
-                parent: opencode_kit::model::intern_parent(&parent),
+                parent: openplan_kit::model::intern_parent(&parent),
                 project: from.project,
                 directory: from.directory,
                 title: data["title"].as_str().unwrap_or("").into(),
                 model: from.model,
-                agent: opencode_kit::model::intern_agent_opt("general"),
+                agent: openplan_kit::model::intern_agent_opt("general"),
                 created: *s.now_ms,
                 updated: *s.now_ms,
                 ..Default::default()
@@ -121,7 +121,7 @@ pub fn apply(s: &mut App, ty: &str, data: &Value, tx: &mut Tx) {
             if let Some(idx) = s.session_index(data["sessionID"].as_str().unwrap_or("")) {
                 s.write_session_meta_at(idx, |info| {
                     info.updated = at;
-                    info.idle = opencode_kit::model::OptTimestamp::some(at);
+                    info.idle = openplan_kit::model::OptTimestamp::some(at);
                 });
             }
         }

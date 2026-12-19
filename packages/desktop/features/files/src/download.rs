@@ -10,9 +10,9 @@ use std::collections::HashSet;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::client::save_download_file;
-use opencode_kit::client::{DownloadError, MAX_DOWNLOAD_BYTES, Server, save_download_bytes};
-use opencode_kit::wire_error::{WireError, WireKind};
+use openplan_kit::client::save_download_file;
+use openplan_kit::client::{DownloadError, MAX_DOWNLOAD_BYTES, Server, save_download_bytes};
+use openplan_kit::wire_error::{WireError, WireKind};
 use rune::{Tx, Waker};
 
 use crate::FilesHost;
@@ -128,7 +128,7 @@ fn is_safe_path(path: &str) -> bool {
     if path.is_empty() || path.contains('\0') {
         return false;
     }
-    let body = opencode_kit::machine_path::parse(path).map_or(path, |mp| mp.path);
+    let body = openplan_kit::machine_path::parse(path).map_or(path, |mp| mp.path);
     !body.split(['/', '\\']).any(|seg| seg == "." || seg == "..")
 }
 
@@ -185,9 +185,9 @@ pub(crate) fn can_download(host: &dyn FilesHost, sid: &str, path: &str) -> bool 
         let Some(root) = local_workspace_root(host, sid, &directory) else {
             return false;
         };
-        if opencode_kit::path::is_absolute(path)
-            && opencode_kit::path::strip_dir(path, &root).is_none()
-            && opencode_kit::path::strip_dir(path, &directory).is_none()
+        if openplan_kit::path::is_absolute(path)
+            && openplan_kit::path::strip_dir(path, &root).is_none()
+            && openplan_kit::path::strip_dir(path, &directory).is_none()
         {
             return false;
         }
@@ -339,9 +339,9 @@ fn copy_verified_local(
             "Refusing unsafe download path".to_owned(),
         ));
     }
-    let candidate = if let Some(rel) = opencode_kit::path::strip_dir(path, directory) {
+    let candidate = if let Some(rel) = openplan_kit::path::strip_dir(path, directory) {
         std::path::Path::new(root).join(rel)
-    } else if opencode_kit::path::is_absolute(path) {
+    } else if openplan_kit::path::is_absolute(path) {
         std::path::PathBuf::from(path)
     } else {
         std::path::Path::new(root).join(path)
@@ -415,7 +415,7 @@ fn reserve_slot(
         Reserve::Full => {
             tx.instant();
             host.toast_say(
-                opencode_i18n::t!("plugin.file.view.download").to_owned(),
+                openplan_i18n::t!("plugin.file.view.download").to_owned(),
                 format!(
                     "At most {MAX_CONCURRENT_DOWNLOADS} downloads can run at once. Wait for one to finish."
                 ),
@@ -437,7 +437,7 @@ fn spawn_native(
     };
     let guard_key = key.clone();
     let spawned = std::thread::Builder::new()
-        .name("opencode-file-download".into())
+        .name("openplan-file-download".into())
         .spawn(move || {
             let guard = DownloadGuard::new(sender, waker, guard_key);
             guard.finish(work());
@@ -462,7 +462,7 @@ fn spawn_wasm(
         return;
     };
     let guard_key = key.clone();
-    let spawned = opencode_kit::async_task::spawn_async("file-download", async move {
+    let spawned = openplan_kit::async_task::spawn_async("file-download", async move {
         let guard = DownloadGuard::new(sender, waker, guard_key);
         let bytes = if crate::data::is_virtual_skill(&path) {
             fetch_skill_wasm(&server, &directory, &path).await
@@ -494,10 +494,10 @@ fn download_skill_native(
             other => return other,
         }
     }
-    let bytes = opencode_kit::async_task::block_on_fast(
+    let bytes = openplan_kit::async_task::block_on_fast(
         server.download_bytes(&list, MAX_SKILL_LIST_BYTES),
     )?;
-    let body = opencode_kit::servers::fs::find_skill_content_bytes(&bytes, path)
+    let body = openplan_kit::servers::fs::find_skill_content_bytes(&bytes, path)
         .map(String::into_bytes)
         .ok_or_else(|| skill_not_found(path))?;
     save_download_bytes(save_name, &body).map_err(DownloadError::Local)
@@ -517,7 +517,7 @@ async fn fetch_skill_wasm(
         }
     }
     let bytes = server.download_bytes(&list, MAX_SKILL_LIST_BYTES).await?;
-    opencode_kit::servers::fs::find_skill_content_bytes(&bytes, path)
+    openplan_kit::servers::fs::find_skill_content_bytes(&bytes, path)
         .map(String::into_bytes)
         .ok_or_else(|| skill_not_found(path))
 }
@@ -548,22 +548,22 @@ fn report(host: &mut dyn FilesHost, outcome: DownloadOutcome, tx: &mut Tx) {
     tx.instant();
     match outcome {
         Ok(saved) => {
-            let label = opencode_kit::path::basename(&saved);
+            let label = openplan_kit::path::basename(&saved);
             let desc = if label.is_empty() {
                 saved
             } else {
                 label.to_owned()
             };
-            host.toast_succeed(opencode_i18n::t!("rune.mediaTool.saved").to_owned(), desc);
+            host.toast_succeed(openplan_i18n::t!("rune.mediaTool.saved").to_owned(), desc);
         }
         Err(DownloadError::Wire(err)) => {
-            let what = opencode_i18n::t!("common.requestFailed").to_owned();
+            let what = openplan_i18n::t!("common.requestFailed").to_owned();
             let why = host.format_wire_error(&what, &err);
             host.toast_fail(what, why);
         }
         Err(DownloadError::Local(msg)) => {
             host.toast_fail(
-                opencode_i18n::t!("common.requestFailed").to_owned(),
+                openplan_i18n::t!("common.requestFailed").to_owned(),
                 plain_error(&msg),
             );
         }
@@ -578,5 +578,5 @@ fn plain_error(raw: &str) -> String {
         Some(i) if e.ends_with(')') => &e[..i],
         _ => e,
     };
-    opencode_kit::plain_error::plain_error(e)
+    openplan_kit::plain_error::plain_error(e)
 }

@@ -9,17 +9,17 @@ mod typeahead;
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::client::{Prompt, Request, Write};
-use opencode_kit::model::{Project, project_git, project_sandboxes, set_project_sandboxes};
-use opencode_kit::path;
-use opencode_search::query::{Highlight, HighlightEvent};
-use opencode_ui::dialog as dlg;
-use opencode_ui::focus::FocusExt as _;
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::style::UI;
+use openplan_kit::client::{Prompt, Request, Write};
+use openplan_kit::model::{Project, project_git, project_sandboxes, set_project_sandboxes};
+use openplan_kit::path;
+use openplan_search::query::{Highlight, HighlightEvent};
+use openplan_ui::dialog as dlg;
+use openplan_ui::focus::FocusExt as _;
+use openplan_ui::keymap::Bind;
+use openplan_ui::palette::{Elevate as _, Pal};
+use openplan_ui::style::UI;
 use rune::{Align, Color, El, Key, KeyEvent, Side, TextEdit, Transition, Tx, col, el, icon, row, text};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 /// Which checkout Settings › Worktree says a new draft of the current project uses
 /// (`workspaces.worktree`); a draft in the server's default directory uses its folder.
@@ -76,7 +76,7 @@ pub struct NewWorktree {
     drafts: HashMap<String, Option<String>>,
     /// Each project's worktree inventory (`/api/worktree`), its own checkout left out.
     listed: HashMap<String, path::Directories>,
-    /// Those of them OpenCode made, with a `strategy` (`managedWorkspaceDirectories`).
+    /// Those of them OpenPlan made, with a `strategy` (`managedWorkspaceDirectories`).
     managed: HashMap<String, Vec<String>>,
     /// The existing worktree a draft of each project last ran in, where Cycle session location
     /// goes after New worktree (`state.existing` in `workspace/controller.ts`).
@@ -429,7 +429,7 @@ pub fn project_worktrees(host: &dyn NewWorktreeHost, project: &str, root: &str) 
     out
 }
 
-/// The worktrees OpenCode made for `project`, as last listed.
+/// The worktrees OpenPlan made for `project`, as last listed.
 pub fn managed_worktrees(host: &dyn NewWorktreeHost, project: &str) -> Vec<String> {
     host.new_worktree().managed.get(project).cloned().unwrap_or_default()
 }
@@ -437,7 +437,7 @@ pub fn managed_worktrees(host: &dyn NewWorktreeHost, project: &str) -> Vec<Strin
 /// An exact worktree in inventory order and server spelling, without building the picker.
 pub fn worktree_at(host: &dyn NewWorktreeHost, project: &str, dir: &str) -> Option<String> {
     host.new_worktree().listed.get(project).and_then(|dirs| dirs.get(dir)).map(str::to_owned)
-        .or_else(|| opencode_kit::project::project_sandbox_at(project, dir))
+        .or_else(|| openplan_kit::project::project_sandbox_at(project, dir))
 }
 
 /// Membership doesn't need the picker's owned, deduplicated list.
@@ -448,7 +448,7 @@ pub fn has_worktree_at(host: &dyn NewWorktreeHost, project: &Project, dir: &str)
     // (packages/app/src/workspaces/paths.ts), without cloning it for every session watcher.
     if path::same(dir, root) { return false; }
     host.new_worktree().listed.get(&project.id).is_some_and(|dirs| dirs.contains(dir))
-        || opencode_kit::project::project_has_sandbox(&project.id, dir)
+        || openplan_kit::project::project_has_sandbox(&project.id, dir)
 }
 
 /// Asks the server for `project`'s worktrees (the worktree step opening, or one changing).
@@ -664,14 +664,14 @@ fn trigger_shell(host: &dyn NewWorktreeHost, p: &Pal, current: TriggerBranch<'_>
     let open = host.new_worktree().picker.is_open();
     let display = draft_base(host).map_or(current, TriggerBranch::Branch);
     let label = match display {
-        TriggerBranch::Branch(branch) => Some(opencode_i18n::t!("session.new.workspace.fromBranch", branch = branch)),
-        TriggerBranch::Unresolved => Some(opencode_i18n::t!("rune.branch.choose").to_owned()),
+        TriggerBranch::Branch(branch) => Some(openplan_i18n::t!("session.new.workspace.fromBranch", branch = branch)),
+        TriggerBranch::Unresolved => Some(openplan_i18n::t!("rune.branch.choose").to_owned()),
         TriggerBranch::Pending | TriggerBranch::Skeleton => None,
     };
     let skeleton = matches!(display, TriggerBranch::Skeleton)
         .then(|| el().key("branch-skeleton").size(48.0, 8.0).radius(4.0).fill(p.layer2).a11y_hidden());
     let el = row()
-        .key(TRIGGER).role("button").label_static(opencode_i18n::t!("rune.branch.choose")).expanded(open)
+        .key(TRIGGER).role("button").label_static(openplan_i18n::t!("rune.branch.choose")).expanded(open)
         .focus_inset(p)
         .hover_group().h(28.0).max_w(220.0).shrink().min_w(0.0).px(6.0).gap(6.0).center_y().radius(4.0)
         .fill(if open { p.pressed } else { Color::TRANSPARENT })
@@ -685,9 +685,9 @@ fn trigger_shell(host: &dyn NewWorktreeHost, p: &Pal, current: TriggerBranch<'_>
         return el;
     }
     // Two commands, each with its shortcut: Choose worktree, then Choose branch (official
-    // `new-session/workspace/selector.tsx` `BaseBranchPicker`, opencode#66097).
-    el.help(opencode_i18n::t!("session.location.worktree")).help_keys(Bind::LocationSelect.keycaps())
-        .help_row(opencode_i18n::t!("command.session.branch.choose")).help_keys(Bind::BranchChoose.keycaps())
+    // `new-session/workspace/selector.tsx` `BaseBranchPicker`, openplan#66097).
+    el.help(openplan_i18n::t!("session.location.worktree")).help_keys(Bind::LocationSelect.keycaps())
+        .help_row(openplan_i18n::t!("command.session.branch.choose")).help_keys(Bind::BranchChoose.keycaps())
 }
 
 /// The branch beside a new worktree (`selector.tsx:159-176`): `from <branch>` after the
@@ -699,7 +699,7 @@ pub fn trigger<H: NewWorktreeHost + 'static>(s: &H, p: &Pal, current: TriggerBra
 
 fn picker_row_shell(p: &Pal, b: &str, active: Option<&str>, stale: bool, selected: Option<&str>, checkout_branch: &str) -> El {
     let checkout = b == CHECKOUT;
-    let title = if checkout { opencode_i18n::t!("session.new.workspace.useMainCheckout") } else { b };
+    let title = if checkout { openplan_i18n::t!("session.new.workspace.useMainCheckout") } else { b };
     row()
         .key(format!("branch-{b}")).role("option").label(title.to_owned())
         .w_full().h(28.0).px(8.0).gap(8.0).center_y().radius(4.0)
@@ -727,12 +727,12 @@ pub fn picker<H: NewWorktreeHost + 'static>(s: &H, p: &Pal) -> Option<[El; 2]> {
     let checkout_branch = host.checkout_branch(source).unwrap_or("");
     let selected = draft_base(host).map(str::to_owned).or_else(|| host.checkout_branch(source).map(str::to_owned));
     // The search row: 32 tall, 12 in and 8 from the end, the glyph 8 before the field.
-    let input = dlg::compact_search_field_colored(&picker.search, p, "branch-picker-input", opencode_i18n::t!("session.new.workspace.branch.search.placeholder"), p.faint)
+    let input = dlg::compact_search_field_colored(&picker.search, p, "branch-picker-input", openplan_i18n::t!("session.new.workspace.branch.search.placeholder"), p.faint)
         .on_edit(|s: &mut H| &mut s.new_worktree_mut().picker.search)
         .on_input_change(|s: &mut H, tx: &mut Tx| branch_search_changed(s, tx))
         .on_input_key(|s: &mut H, ev, tx| branch_picker_key(s, ev, tx));
     let clear = (!picker.search.text.is_empty()).then(|| {
-        dlg::compact_icon_button(p, "branch-picker-clear", opencode_i18n::t!("ui.list.clearFilter"), icon(&ic::CIRCLE_XMARK, 14.0).color(p.icon_faint))
+        dlg::compact_icon_button(p, "branch-picker-clear", openplan_i18n::t!("ui.list.clearFilter"), icon(&ic::CIRCLE_XMARK, 14.0).color(p.icon_faint))
             .focus_inset(p)
             .on_press(|s: &mut H, tx: &mut Tx| clear_branch_search(s, tx))
     });
@@ -740,7 +740,7 @@ pub fn picker<H: NewWorktreeHost + 'static>(s: &H, p: &Pal) -> Option<[El; 2]> {
     let mut list = col().key("branch-picker-rows").w_full().padding(4.0);
     let list_h = 8.0 + if rows.is_empty() { 36.0 } else { 28.0 * rows.len() as f32 };
     if rows.is_empty() {
-        let words = if picker.typeahead.failed() { opencode_i18n::t!("rune.branch.loadFailed") } else { opencode_i18n::t!("palette.empty") };
+        let words = if picker.typeahead.failed() { openplan_i18n::t!("rune.branch.loadFailed") } else { openplan_i18n::t!("palette.empty") };
         list = list.child(row().key("branch-picker-empty").h(36.0).mx(4.0).px(8.0).py(4.0).center_y().child(text(words).font(UI).color(p.faint)));
     }
     for b in &rows {
@@ -755,7 +755,7 @@ pub fn picker<H: NewWorktreeHost + 'static>(s: &H, p: &Pal) -> Option<[El; 2]> {
     let surface = col()
         .key("branch-picker")
         .role("dialog")
-        .label_static(opencode_i18n::t!("rune.branch.choose"))
+        .label_static(openplan_i18n::t!("rune.branch.choose"))
         .focus_return(TRIGGER)
         .on_escape(|s: &mut H, tx: &mut Tx| close_branch_picker(s, tx))
         .modal_tx(true, |s: &mut H, tx: &mut Tx| {
@@ -767,7 +767,7 @@ pub fn picker<H: NewWorktreeHost + 'static>(s: &H, p: &Pal) -> Option<[El; 2]> {
         .child(search)
         .child(el().key("branch-picker-divider").h(0.5).w_full().fill(p.border))
         // The location dialog's `MenuScroll` (`new-session/location/dialog.tsx:335`).
-        .child(opencode_ui::scroller::scroller("branch-picker-scroll").bar(opencode_ui::scroller::Bar::MenuScroll).build::<H>(p, col().w_full().h(list_h.min(224.0)), list));
+        .child(openplan_ui::scroller::scroller("branch-picker-scroll").bar(openplan_ui::scroller::Bar::MenuScroll).build::<H>(p, col().w_full().h(list_h.min(224.0)), list));
     let scrim = el()
         .key("branch-picker-scrim").a11y_hidden().absolute(0.0, 0.0).w_full().h_full().transition(Transition::none())
         .on_background_press(|s: &mut H, tx: &mut Tx| close_branch_picker_outside(s, tx));

@@ -1,10 +1,10 @@
 //! Live look-and-feel sliders: ⌥⇧⌘K, pick a region, drag a knob, and Copy puts the values on the
 //! clipboard to paste back to an agent.
 
-use opencode_feature_settings::Settings;
-use opencode_feature_settings::pages::experimental;
-use opencode_feature_settings::preferences::{PreferenceControl, PreferenceRow, SwitchControl, SwitchWrite};
-use opencode_ui::keymap::{Bind, is_bare_escape};
+use openplan_feature_settings::Settings;
+use openplan_feature_settings::pages::experimental;
+use openplan_feature_settings::preferences::{PreferenceControl, PreferenceRow, SwitchControl, SwitchWrite};
+use openplan_ui::keymap::{Bind, is_bare_escape};
 use rune::{KeyEvent, Tx};
 use rune_knobs::{Group, Knob};
 
@@ -167,7 +167,7 @@ pub(crate) struct SavedKnobs {
     cli: Vec<(&'static str, &'static str, f32)>,
 }
 
-pub(crate) static SAVED_KNOBS: opencode_kernel::Slot<SavedKnobs> = opencode_kernel::Slot::new();
+pub(crate) static SAVED_KNOBS: openplan_kernel::Slot<SavedKnobs> = openplan_kernel::Slot::new();
 
 const STORAGE_KEY: &str = "knobs";
 
@@ -187,7 +187,7 @@ const TILES_GROUP: Group =
 const BASE_GROUPS: &[Group] = &[
     Group::new("Global", "window", &[SPEED, SLOW]),
     session_view::jump::GROUP,
-    opencode_pickers::knobs::CHROME,
+    openplan_pickers::knobs::CHROME,
     TABLES_GROUP,
     TILES_GROUP,
     session_view::media::knobs::GROUP,
@@ -527,14 +527,14 @@ pub(super) fn persist_host(host: &dyn AppearanceHost) {
 
 /// Applies `--table-look <name>` at launch without persisting the one-shot CLI choice.
 pub(super) fn apply_table_look_host(host: &mut dyn AppearanceHost, name: &str) {
-    use opencode_ui::readability::TableLook;
+    use openplan_ui::readability::TableLook;
     let idx = match TableLook::parse(name) {
         TableLook::Flat => 0.0,
         TableLook::ConsoleV2 => 1.0,
         TableLook::TonalTray => 2.0,
         TableLook::Hairline => 3.0,
         TableLook::LegacyTray => {
-            opencode_ui::readability::set_default_table_look(TableLook::LegacyTray);
+            openplan_ui::readability::set_default_table_look(TableLook::LegacyTray);
             return;
         }
     };

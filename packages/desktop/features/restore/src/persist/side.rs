@@ -38,7 +38,7 @@ pub const SIDE_REST_MAX_SESSIONS: usize = 150;
 
 /// Extended host boundary for zero-`Value` native `SideState` stamping, top-`N` selection,
 /// off-UI `SideSnapshot` JSON serialization, and liveness-cached preview polling, keeping
-/// `opencode-feature-restore` free of any cross-feature dependency on `opencode-feature-panels`.
+/// `openplan-feature-restore` free of any cross-feature dependency on `openplan-feature-panels`.
 pub trait RestoreSideHost: RestoreHost {
     fn as_restore_host(&self) -> &dyn RestoreHost;
     fn as_restore_host_mut(&mut self) -> &mut dyn RestoreHost;

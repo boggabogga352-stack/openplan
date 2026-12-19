@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::servers::{ServerKey, TabKey};
-use opencode_runtime::composer_mode::Mode;
+use openplan_kit::servers::{ServerKey, TabKey};
+use openplan_runtime::composer_mode::Mode;
 
 use crate::draft_stamp::drafts_stamp;
 use crate::state::{ActiveDraftKey, Digest, digest_str};
@@ -143,7 +143,7 @@ pub fn draft_document_of(host: &dyn RestoreHost, key: &str) -> Option<String> {
     } else {
         draft_tab_key(host, key)
     };
-    Some(opencode_storage::draft_document(id, &tab.encode()))
+    Some(openplan_storage::draft_document(id, &tab.encode()))
 }
 
 /// The tab key draft `key` is kept under: a draft tab's, or its session's on its server.
@@ -153,7 +153,7 @@ pub fn draft_tab_key(host: &dyn RestoreHost, key: &str) -> TabKey {
     TabKey::session(parked::owner_server_for_draft(host, key), key)
 }
 
-fn tab_key_for_server(server: opencode_kit::servers::ServerKey, key: &str) -> TabKey {
+fn tab_key_for_server(server: openplan_kit::servers::ServerKey, key: &str) -> TabKey {
     if key.starts_with("draft_") { TabKey::draft(key) } else { TabKey::session(server, key) }
 }
 
@@ -222,7 +222,7 @@ fn check_active_draft(
 fn sync_active_draft_for(
     host: &mut dyn RestoreHost,
     key_ver: (u64, u64, u64),
-    server_override: Option<&opencode_kit::servers::ServerKey>,
+    server_override: Option<&openplan_kit::servers::ServerKey>,
 ) {
     let action = if let Some(srv) = server_override {
         let Some(k) = host.restore().shown.as_deref() else { return };
@@ -306,7 +306,7 @@ pub fn prepare_shown_draft_for_handoff(host: &dyn RestoreHost) -> Option<(String
         encode_shown_draft(host, k).and_then(|draft| {
             let digest = digest_str(&draft);
             (r.written.borrow().drafts.get(&encoded) != Some(&digest))
-                .then(|| (opencode_storage::draft_document(window_id, &encoded), draft))
+                .then(|| (openplan_storage::draft_document(window_id, &encoded), draft))
         })
     } else {
         None

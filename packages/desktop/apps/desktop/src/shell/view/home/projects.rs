@@ -3,9 +3,9 @@ use std::rc::Rc;
 use super::*;
 use crate::popup::MenuButton as _;
 use crate::popup::{self, Item, Menu};
-use opencode_ui::virtual_key::with_stack_key_parts;
-use opencode_kit::servers::ServerKey;
-use opencode_i18n::t;
+use openplan_ui::virtual_key::with_stack_key_parts;
+use openplan_kit::servers::ServerKey;
+use openplan_i18n::t;
 
 // ---------------------------------------------------------------------------------------------
 // Home's projects (`home/projects/view.tsx`, `view.css`, `menu.tsx`): the column beside the
@@ -53,7 +53,7 @@ pub(super) fn column(s: &App, p: &Pal, selected: Option<&model::Project>, wide: 
         });
     } else {
         for proj in used {
-            let active = selected.is_some_and(|sel| opencode_servers::home::same_directory_key(&sel.directory) == opencode_servers::home::same_directory_key(&proj.directory));
+            let active = selected.is_some_and(|sel| openplan_servers::home::same_directory_key(&sel.directory) == openplan_servers::home::same_directory_key(&proj.directory));
             rows = rows.child(project_row_inner(s, p, server, proj, active, failed, row_w));
         }
     }
@@ -82,7 +82,7 @@ pub(super) fn utility(p: &Pal, stacked: bool) -> El {
         }
     });
     let help = nav_row(p, "home-help", &ic::HELP, t!("sidebar.help")).on_press(|_: &mut App, tx: &mut Tx| {
-        crate::open_in::open_external(tx, "https://opencode.ai/desktop-feedback");
+        crate::open_in::open_external(tx, "https://openplan.ai/desktop-feedback");
     });
     if stacked {
         return col()
@@ -146,8 +146,8 @@ fn project_row_inner(s: &App, p: &Pal, server: &ServerKey, proj: &model::Project
         use std::hash::{DefaultHasher, Hash, Hasher};
         let mut h = DefaultHasher::new();
         (
-            (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-            opencode_i18n::locale().id(),
+            (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp()),
+            openplan_i18n::locale().id(),
             session_view::scroller::device_scale().to_bits(),
             hover_none,
             icons_ver,
@@ -266,8 +266,8 @@ fn open_menu(s: &mut App, server: &ServerKey, id: &str, dir: &str, tx: &mut Tx) 
 fn open_project_menu_in(s: &mut App, id: &str, dir: Option<&str>, anchor: String, tx: &mut Tx) {
     let proj = dir
         .and_then(|d| {
-            let key = opencode_servers::home::same_directory_key(d);
-            s.projects.iter().find(|p| p.id == id && opencode_servers::home::same_directory_key(&p.directory) == key)
+            let key = openplan_servers::home::same_directory_key(d);
+            s.projects.iter().find(|p| p.id == id && openplan_servers::home::same_directory_key(&p.directory) == key)
         })
         .or_else(|| s.project(id))
         .cloned();
@@ -346,7 +346,7 @@ impl App {
 }
 
 /// The focused server's name, when the picker names it in place of "All projects": under
-/// Consolidated, with several servers and no project chosen (`scopedServer`, opencode#66265).
+/// Consolidated, with several servers and no project chosen (`scopedServer`, openplan#66265).
 fn scoped_server(s: &App, selected: Option<&model::Project>) -> Option<String> {
     if selected.is_some() || !s.settings.home_search() {
         return None;
@@ -456,7 +456,7 @@ pub(crate) fn home_projects_popover(s: &App, p: &Pal) -> Option<[El; 2]> {
     if s.route != Route::Home || !s.project_state.home_menu_open {
         return None;
     }
-    let selected_dir = s.home_selected().map(|p| opencode_servers::home::same_directory_key(&p.directory));
+    let selected_dir = s.home_selected().map(|p| openplan_servers::home::same_directory_key(&p.directory));
     let scope = super::scoped();
     let width = if scope { 280.0 } else { s.project_state.trigger_w.max(160.0) };
     let server = crate::servers::runtime::active(s);
@@ -481,7 +481,7 @@ pub(crate) fn home_projects_popover(s: &App, p: &Pal) -> Option<[El; 2]> {
         }
         let mut list = col().key("home-projects-options").w_full().gap(4.0);
         for proj in s.used_projects() {
-            let active = selected_dir.as_deref() == Some(opencode_servers::home::same_directory_key(&proj.directory).as_str());
+            let active = selected_dir.as_deref() == Some(openplan_servers::home::same_directory_key(&proj.directory).as_str());
             list = list.child(project_row_inner(s, p, server, proj, active, failed, row_w));
         }
         let add = nav_row(p, "hpm-add", &ic::FOLDER_ADD_LEFT, t!("home.project.add")).w_full().mt(4.0);

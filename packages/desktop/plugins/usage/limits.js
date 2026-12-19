@@ -196,7 +196,7 @@ function budgetAction(b) {
     };
 }
 
-// `modelUsage` (anomalyco/opencode#64409): the tightest applicable budget wins.
+// `modelUsage` (anomalyco/openplan#64409): the tightest applicable budget wins.
 limits.modelLeft = function (info, provider, model, served) {
     let best = null;
     for (const b of info.budgets) {
@@ -331,7 +331,7 @@ limits.view = function (info, model, credits) {
     };
 };
 
-// `goRows` (`packages/app/src/usage/limits.ts`, `opencode#66849`): shortest window first.
+// `goRows` (`packages/app/src/usage/limits.ts`, `openplan#66849`): shortest window first.
 limits.goRows = function (go) {
     return [
         { window: "rolling", meter: go.rolling },
@@ -340,7 +340,7 @@ limits.goRows = function (go) {
     ];
 };
 
-// `goMeter` (`packages/app/src/usage/limits.ts`, `opencode#66849`): highest window percent, or
+// `goMeter` (`packages/app/src/usage/limits.ts`, `openplan#66849`): highest window percent, or
 // the latest reset among rate-limited windows.
 limits.goMeter = function (go) {
     const rows = limits.goRows(go);
@@ -362,7 +362,7 @@ limits.goMeter = function (go) {
     return { kind: "used", percent: maxPercent };
 };
 
-// `format.money` (`packages/app/src/usage/format.ts`, `opencode#66845`): US dollars in the
+// `format.money` (`packages/app/src/usage/format.ts`, `openplan#66845`): US dollars in the
 // locale's currency pattern, cents always or (`auto`) only off a whole amount; a sliver
 // below a cent reads `<$0.01` rather than `$0.00`.
 limits.money = function (I18n, value, auto) {

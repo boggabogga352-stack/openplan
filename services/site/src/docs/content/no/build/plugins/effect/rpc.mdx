@@ -10,7 +10,7 @@ Effect-plugins kan gjøre metoder og hendelser tilgjengelige som Effects og Stre
 Bruk `Rpc.define` med Effect Schema for å definere RPC-en.
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@openplan/plugin/rpc"
 import { Schema } from "effect"
 
 export const Acme = Rpc.define({
@@ -83,7 +83,7 @@ events: {
 Registrer implementasjonen fra Effect-koden i pluginen:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 import { Acme } from "./rpc.js"
 
@@ -122,13 +122,13 @@ Når RPC-en er registrert, kan den kalles over HTTP eller fra en annen plugin.
 Lag Effect-klienten, og lag deretter RPC-subklienten:
 
 ```ts
-import { OpenCode } from "@opencode/client/effect"
+import { OpenPlan } from "@openplan/client/effect"
 import { Effect } from "effect"
 import { FetchHttpClient } from "effect/http"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 const program = Effect.gen(function* () {
-  const client = yield* OpenCode.make({ baseUrl: "http://localhost:4096" })
+  const client = yield* OpenPlan.make({ baseUrl: "http://localhost:4096" })
   const acme = client.rpc(Acme)
   return yield* acme.search({ query: "hello" })
 })

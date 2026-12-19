@@ -26,7 +26,7 @@
   "memory.env": "ENV",
   "memory.label": "MEMLOG",
   "memory.tip": "Ýat diagnostikasy: her 30 sekuntda programmanyň ýadyny iş stoly žurnallaryna ýazýar. Öçürilýänçä täzeden açylanda-da açyk galýar; ol işleýän wagty zolak açyk durýar.",
-  "memory.tipEnv": "Ýat diagnostikasy bu açylyş üçin açyk: OPENCODE_DESKTOP_MEMORY_LOG bellenen.",
+  "memory.tipEnv": "Ýat diagnostikasy bu açylyş üçin açyk: OPENPLAN_DESKTOP_MEMORY_LOG bellenen.",
   "motion.close": "Sazlaýjylary ýapyň",
   "motion.enabled": "Açyk",
   "motion.focus": "Fokus",

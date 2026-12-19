@@ -1,11 +1,11 @@
 ---
 title: "Ekler"
-description: "Dosyaları, dizinleri ve görselleri OpenCode promptlarına ekleyin; her biçimde modelin ne aldığını görün."
+description: "Dosyaları, dizinleri ve görselleri OpenPlan promptlarına ekleyin; her biçimde modelin ne aldığını görün."
 ---
 
 ## Ekleme
 
-Yerel bir dosya ekleyin, ardından OpenCode'dan bunu promptunuzda kullanmasını isteyin. Masaüstü veya web istemcisinde
+Yerel bir dosya ekleyin, ardından OpenPlan'dan bunu promptunuzda kullanmasını isteyin. Masaüstü veya web istemcisinde
 **Attach file** seçeneğini seçin, bir dosya yapıştırın ya da dosyayı promptun içine sürükleyin.
 
 ```text
@@ -16,7 +16,7 @@ Masaüstü dosya seçiciyle yapılan seçimler toplamda 20 MiB'a kadar olabilir.
 sınırlar uygulayabilir.
 
 <Callout type="warning">
-  Bir görsel eklemeden önce görsel girdisi olan bir model seçin. OpenCode desteklenen görselleri sağlayıcıya iletebilir, ancak
+  Bir görsel eklemeden önce görsel girdisi olan bir model seçin. OpenPlan desteklenen görselleri sağlayıcıya iletebilir, ancak
   sağlayıcı ve model kendi biçim, boyut, dosya sayısı ve dosya boyutu kurallarını uygulamaya devam eder. Yalnızca metin
   destekleyen bir model isteği reddedebilir.
 </Callout>
@@ -63,24 +63,24 @@ Güncel V2 oturumları şu ek türlerini modele görünür kılar:
 | PNG, JPEG, GIF veya WebP | Görsel medya                                            | `diagram.png`      |
 | PDF                     | Belge medyası                                            | `report.pdf`       |
 
-PDF'ler için PDF girdisi olan bir model gerekir. Model bir ekin türünü desteklemiyorsa OpenCode onun yerine kısa bir not
+PDF'ler için PDF girdisi olan bir model gerekir. Model bir ekin türünü desteklemiyorsa OpenPlan onun yerine kısa bir not
 gönderir.
 
 SVG metin olarak işlenir. AVIF, BMP, ses, video ve diğer ikili prompt ekleri model isteğine dahil edilmez. Desteklenmeyen
 bir ikili dosyayı önce metne veya desteklenen bir görsele dönüştürün; örneğin bir BMP görselini eklemeden önce PNG'ye
 dönüştürün.
 
-OpenCode, promptu kabul etmeden önce her eki okur. Geçersiz URL'leri, okunamayan yolları, dosya veya dizin olmayan yolları
+OpenPlan, promptu kabul etmeden önce her eki okur. Geçersiz URL'leri, okunamayan yolları, dosya veya dizin olmayan yolları
 ve çözüldüğünde 20 MiB'ı aşan ekleri reddeder. Medya türü baytlardan algılanır; bu nedenle dosya adını veya `data:`
 URL'sinin medya türünü değiştirmek desteklenmeyen bir ikili dosyayı görünür kılmaz.
 
 ## Görseller
 
-Görsel normalleştirmeyi `opencode.json` veya `opencode.jsonc` içinde yapılandırın:
+Görsel normalleştirmeyi `openplan.json` veya `openplan.jsonc` içinde yapılandırın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "media": {
     "image": {
       "auto_resize": true,
@@ -103,7 +103,7 @@ Tüm alanlar isteğe bağlıdır:
 
 Örneğin bu ayar, 1200 pikselden geniş bir görseli yeniden boyutlandırmak yerine reddeder:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "media": {
     "image": {
@@ -121,7 +121,7 @@ Bu ayarlar hem promptlara eklenen desteklenen görseller hem de yerleşik `read`
 `read` aracı PNG, JPEG, GIF ve WebP dosyalarını içeriklerinden tanır ve 20 MiB'a kadar kaynak görsel verisi okur. Genişliği,
 yüksekliği ve Base64 uzunluğunu yapılandırılmış görsel sınırlarına göre denetler.
 
-`auto_resize: true` olduğunda OpenCode en-boy oranını korur ve görseli boyut sınırlarına göre küçültür. Ardından Base64
+`auto_resize: true` olduğunda OpenPlan en-boy oranını korur ve görseli boyut sınırlarına göre küçültür. Ardından Base64
 sınırına ulaşana kadar gitgide küçülen PNG ve JPEG kodlamaları dener; bu nedenle çıktının medya türü değişebilir.
 
 ```text
@@ -139,7 +139,7 @@ Limit:  max_width = 2000, auto_resize = false
 Result: Image processing fails
 ```
 
-Görsel yeniden boyutlandırıcı kullanılamıyorsa OpenCode özgün görseli değiştirmeden iletir. Bu nedenle görsel ayarları bir
+Görsel yeniden boyutlandırıcı kullanılamıyorsa OpenPlan özgün görseli değiştirmeden iletir. Bu nedenle görsel ayarları bir
 yükleme veya güvenlik sınırı değil, işleme sınırıdır.
 
 ## Sınırlar
@@ -149,9 +149,9 @@ yükleme veya güvenlik sınırı değil, işleme sınırıdır.
 | Doğrudan ek                    | Öğe başına 20 MiB, kod çözme sonrası; istemciler daha düşük sınır koyabilir | 12 MiB boyutunda iki dosya, öğe başına sınırı aşmaz |
 | Masaüstünde dosya seçimi       | Toplam 20 MiB                                                  | 12 MiB boyutunda iki dosya, seçim sınırını aşar |
 | `max_base64_bytes`             | Yalnızca kodlanmış Base64, tam `data:` URL'si hariç            | `SGVsbG8=` 8 bayt sayılır                     |
-| Sağlayıcı görsel sınırları     | OpenCode işlemesinden sonra uygulanır                          | Sağlayıcı, kabul edilmiş bir görseli reddedebilir |
+| Sağlayıcı görsel sınırları     | OpenPlan işlemesinden sonra uygulanır                          | Sağlayıcı, kabul edilmiş bir görseli reddedebilir |
 | Metin eki model desteği        | Çok kipli bir model gerektirmez                                | `notes.txt` prompt metni olarak eklenir       |
 | `read` metin sınırları         | Ayrı sayfalama ve kısaltma sınırları kullanır                  | Büyük bir günlüğü sayfalar halinde okuyun     |
 
 Bir istemcinin dosyayı kabul etmesi, içeriğinin modele ulaşacağını garanti etmez. Ek, modelin görebildiği bir biçimde olmalı
-ve hem OpenCode hem de sağlayıcı sınırlarını karşılamalıdır.
+ve hem OpenPlan hem de sağlayıcı sınırlarını karşılamalıdır.

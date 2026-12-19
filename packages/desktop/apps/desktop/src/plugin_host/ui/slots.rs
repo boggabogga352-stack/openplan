@@ -8,8 +8,8 @@
 use std::borrow::Cow;
 use std::hash::{Hash, Hasher};
 
-use opencode_plugin_spec::SlotName;
-use opencode_ui::virtual_key::with_stack_key_parts;
+use openplan_plugin_spec::SlotName;
+use openplan_ui::virtual_key::with_stack_key_parts;
 use rune::{El, el};
 use rune_psychoscript::{Data, JsFn};
 
@@ -41,11 +41,11 @@ pub(crate) struct CachedView<T> {
     pub(crate) value: Option<T>,
 }
 
-pub(crate) type TitlebarAnswerCache = Vec<(&'static str, CachedView<opencode_plugin_spec::TitlebarItemView>)>;
+pub(crate) type TitlebarAnswerCache = Vec<(&'static str, CachedView<openplan_plugin_spec::TitlebarItemView>)>;
 /// Decoded `ComposerPillView` plus pinned `row.run` callbacks (empty when `renderMenu` is set).
 #[derive(Clone)]
 pub(crate) struct CachedPillView {
-    pub(crate) view: opencode_plugin_spec::ComposerPillView,
+    pub(crate) view: openplan_plugin_spec::ComposerPillView,
     pub(crate) row_runs: Vec<Option<JsFn>>,
 }
 
@@ -116,7 +116,7 @@ pub(crate) fn slot_surfaces_version(app: &App, at: SlotName) -> u64 {
     let plugins = rune::Tracked::untracked(&app.plugins);
     with_slot_prefix(at, |prefix| {
         let mut h = std::hash::DefaultHasher::new();
-        (slot_scope_epoch(at), opencode_i18n::locale().id(), *app.appearance_state.reduced_motion, super::tooltip::slot_version(app, prefix)).hash(&mut h);
+        (slot_scope_epoch(at), openplan_i18n::locale().id(), *app.appearance_state.reduced_motion, super::tooltip::slot_version(app, prefix)).hash(&mut h);
         for (_, pl) in plugins.listed() {
             if !pl.half.contribs.borrow().slots.iter().any(|s| s.spec.at == at) { continue; }
             (pl.half.id.as_ref(), pl.running(), pl.half.adopted_vm.get(), pl.half.surface_version(pl.script())).hash(&mut h);
@@ -152,7 +152,7 @@ pub fn message_footer_version(app: &App) -> u64 {
     if !any {
         return 0;
     }
-    (scope_epoch(SurfaceScope::Session), opencode_i18n::locale().id()).hash(&mut h);
+    (scope_epoch(SurfaceScope::Session), openplan_i18n::locale().id()).hash(&mut h);
     (*app.appearance_state.reduced_motion).hash(&mut h);
     super::tooltip::slot_version(app, "slot:session.message.footer:").hash(&mut h);
     h.finish().max(1)

@@ -1,7 +1,7 @@
 export * as SessionBackground from "./background.js"
 
-import type { Kind, Status } from "@opencode/schema/job"
-import { ShellPersistent } from "@opencode/schema/shell-persistent"
+import type { Kind, Status } from "@openplan/schema/job"
+import { ShellPersistent } from "@openplan/schema/shell-persistent"
 import { DateTime, Effect } from "effect"
 import { CodeModeAgents } from "../codemode/agents.js"
 import type { Database } from "../database/database.js"

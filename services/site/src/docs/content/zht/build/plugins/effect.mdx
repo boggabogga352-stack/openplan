@@ -3,20 +3,20 @@ title: "Effect 外掛"
 description: "使用 Effect 原生外掛 API 撰寫伺服器外掛。"
 ---
 
-`@opencode/plugin/effect` 是 OpenCode 外掛 API 的 Effect 原生版本。其上下文操作會回傳
+`@openplan/plugin/effect` 是 OpenPlan 外掛 API 的 Effect 原生版本。其上下文操作會回傳
 Effect 或 Stream，回呼會回傳 Effect，外掛生命週期則以 `Scope` 表示。
 
-OpenCode 會在載入外掛及其 `node_modules` 相依性時，於執行階段提供 `effect`（包括匯出的 `effect/*` 子路徑）與 `@opencode/plugin`。請將它們安裝為對等／開發相依性，以供本機型別檢查與測試，
+OpenPlan 會在載入外掛及其 `node_modules` 相依性時，於執行階段提供 `effect`（包括匯出的 `effect/*` 子路徑）與 `@openplan/plugin`。請將它們安裝為對等／開發相依性，以供本機型別檢查與測試，
 而不要將它們打包進外掛。
 
 ```sh
-bun add --peer @opencode/plugin effect@4.0.1
+bun add --peer @openplan/plugin effect@4.0.1
 ```
 
-從 `.opencode/plugins/` 匯出 Effect 外掛即可自動載入。
+從 `.openplan/plugins/` 匯出 Effect 外掛即可自動載入。
 
-```ts title=".opencode/plugins/concise/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+```ts title=".openplan/plugins/concise/index.ts"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -29,18 +29,18 @@ export default Plugin.define({
 })
 ```
 
-已發布套件與 `.opencode/plugins/` 以外的外掛目錄，會使用與其他伺服器外掛相同的 `plugins` 設定。
+已發布套件與 `.openplan/plugins/` 以外的外掛目錄，會使用與其他伺服器外掛相同的 `plugins` 設定。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "plugins": [
-    "opencode-acme-effect-plugin",
-    "opencode-acme-effect-plugin@1.2.0",
-    "@acme/opencode-effect-plugin",
+    "openplan-acme-effect-plugin",
+    "openplan-acme-effect-plugin@1.2.0",
+    "@acme/openplan-effect-plugin",
     "./plugins/local-effect",
     {
-      "package": "@acme/opencode-effect-plugin",
+      "package": "@acme/openplan-effect-plugin",
       "options": { "agent": "reviewer", "strict": true },
     },
   ],
@@ -50,7 +50,7 @@ export default Plugin.define({
 啟用、套件解析與設定優先順序請參閱[設定外掛](/plugins)。
 
 ```ts title="plugins/local-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -68,7 +68,7 @@ export default Plugin.define({
 作用域內的 fiber 和清理函式。
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -96,8 +96,8 @@ effect: (ctx) =>
 
 ### 上下文
 
-上下文會公開已連接 OpenCode 伺服器的 Effect 用戶端，以及外掛專屬的轉換、掛鉤、儲存、
-重新載入與選項。它不會公開 OpenCode 的私有 Core 服務。
+上下文會公開已連接 OpenPlan 伺服器的 Effect 用戶端，以及外掛專屬的轉換、掛鉤、儲存、
+重新載入與選項。它不會公開 OpenPlan 的私有 Core 服務。
 
 ```ts
 effect: (ctx) =>
@@ -151,9 +151,9 @@ interface Plugin<R = Scope.Scope> {
 
 ### 選項
 
-在 `opencode.json(c)` 中以物件形式傳遞選項。
+在 `openplan.json(c)` 中以物件形式傳遞選項。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": [
     {
@@ -167,7 +167,7 @@ interface Plugin<R = Scope.Scope> {
 從 `ctx.options` 讀取選項。使用前請先縮窄未知值。
 
 ```ts title="plugins/company-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -182,11 +182,11 @@ export default Plugin.define({
 
 ## 轉換
 
-轉換會透過編輯器同步編輯狀態。OpenCode 會在各功能領域內依註冊順序套用轉換。
+轉換會透過編輯器同步編輯狀態。OpenPlan 會在各功能領域內依註冊順序套用轉換。
 各來源先提供供應商及不可變的模型定義，再由模型轉換編輯目前啟用供應商的候選模型。以 yield 取得註冊項目，讓它由外掛作用域管理。
 
 ```ts title="plugins/models-effect/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin/effect"
+import { Model, Plugin, Provider } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -201,7 +201,7 @@ export default Plugin.define({
             ...Provider.Info.empty(providerID),
             name: "Acme",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@openplan/ai/providers/openai-compatible",
             settings: { baseURL: "http://127.0.0.1:8000/v1" },
           },
           models,
@@ -346,7 +346,7 @@ effect: (ctx) =>
 ```
 
 若要依帳號探索，請將用來載入清單的連線作為 `sourceConnection` 傳入。當選取另一個連線時，
-OpenCode 會排除該供應商，直到你的外掛發布其更新後的清單。
+OpenPlan 會排除該供應商，直到你的外掛發布其更新後的清單。
 
 {/* prettier-ignore */}
 ```ts
@@ -418,7 +418,7 @@ effect: (ctx) =>
   }),
 ```
 
-回呼會編輯原始模型覆寫。OpenCode 在確認結果時會合併一次供應商預設值；未變更的讀取
+回呼會編輯原始模型覆寫。OpenPlan 在確認結果時會合併一次供應商預設值；未變更的讀取
 會重用該結果。`editor.provider` 會讀取不可變的來源定義（包括未啟用的範本），而不是
 模型轉換的輸出。
 
@@ -670,7 +670,7 @@ effect: (ctx) =>
 ```
 
 在轉換中設定 `disabled: true` 可停用伺服器並中斷連接，或設定 `disabled: false` 啟用它並允許
-OpenCode 連接。OpenCode 會從轉換後的設定協調伺服器生命週期。
+OpenPlan 連接。OpenPlan 會從轉換後的設定協調伺服器生命週期。
 
 當轉換使用的外部狀態變更時，請呼叫 `reload()` 以重新套用轉換並協調伺服器。
 
@@ -925,7 +925,7 @@ effect: (ctx) =>
         id: Skill.ID.make("review"),
         name: Skill.Name.make("Review"),
         description: "Review the current changes",
-        path: Skill.Info.fields.path.make("/workspace/.opencode/skills/review/SKILL.md"),
+        path: Skill.Info.fields.path.make("/workspace/.openplan/skills/review/SKILL.md"),
         content: "Review the current changes for correctness and missing tests.",
       }))
       const review = editor.get("review")
@@ -999,7 +999,7 @@ interface StorageDomain {
 輸出、顯示內容或中繼資料的 Effect。
 
 編輯器支援 `add`、`update` 與 `remove`。轉換回呼是同步的：它不得回傳 Effect 或 Promise。請在註冊或重新載入前
-載入外部資料。OpenCode 會在新的編輯器上依註冊順序重播作用中的轉換；
+載入外部資料。OpenPlan 會在新的編輯器上依註冊順序重播作用中的轉換；
 對於相同的有效工具名稱，較晚的有效註冊會覆寫先前的註冊。
 
 ```ts
@@ -1118,11 +1118,11 @@ effect: (ctx) =>
 
 提供者回呼會收到目前位置、工作副本根目錄、標準專案根目錄與選用的儲存庫
 存放區。差異回呼也會收到所選模式、要求的上下文與輸出位元組額度。儲存庫探索
-仍會使用 OpenCode 內建的 Git 與 Mercurial 偵測器。
+仍會使用 OpenPlan 內建的 Git 與 Mercurial 偵測器。
 
 提供者可以選擇性實作 `init(scope)`，以在 `scope.worktree` 中建立儲存庫。初始化會依 ID
 選取提供者（預設為 Git），而不是依偵測到的儲存庫類型。即使位置尚無儲存庫，也請註冊具有 `init` 的提供者；
-OpenCode 會在呼叫它之前檢查目錄存在且沒有儲存庫，然後重新探索專案。新的儲存庫格式仍需要此回呼以外的探索支援。
+OpenPlan 會在呼叫它之前檢查目錄存在且沒有儲存庫，然後重新探索專案。新的儲存庫格式仍需要此回呼以外的探索支援。
 
 Schema：[`Vcs.Info`](/build/api#schema-Vcs.Info)、[`Vcs.FileStatus`](/build/api#schema-Vcs.FileStatus)、
 [`FileDiff.Info`](/build/api#schema-FileDiff.Info)。
@@ -1157,7 +1157,7 @@ effect: (ctx) =>
     const websearch = ctx.websearch
     const providers = yield* websearch.providers().pipe(Effect.orDie)
     const results = yield* websearch
-      .query({ query: "OpenCode plugins", providerID: WebSearch.ID.make("internal") })
+      .query({ query: "OpenPlan plugins", providerID: WebSearch.ID.make("internal") })
       .pipe(Effect.orDie)
     yield* Effect.logInfo("websearch", { providers: providers.data.length, results: results.data.results.length })
   }),
@@ -1215,7 +1215,7 @@ effect: (ctx) =>
   Effect.gen(function* () {
     const event = ctx.event
     yield* event.subscribe().pipe(
-      Stream.tap((item) => Effect.logDebug("OpenCode event", { type: item.type })),
+      Stream.tap((item) => Effect.logDebug("OpenPlan event", { type: item.type })),
       Stream.runDrain,
       Effect.forkScoped,
     )
@@ -1238,18 +1238,18 @@ effect: (ctx) =>
 Schema：[`V2EventEncoded`](/build/api#schema-V2EventEncoded)。
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<OpenPlanEvent["type"], "server.connected">
 
 interface EventDomain {
   readonly subscribe: <Type extends EventType = EventType>(input?: {
     readonly types?: ReadonlyArray<Type>
-  }) => Stream.Stream<Extract<OpenCodeEvent, { type: Type }>, unknown>
+  }) => Stream.Stream<Extract<OpenPlanEvent, { type: Type }>, unknown>
 }
 ```
 
 ## 掛鉤
 
-掛鉤會攔截即時操作。多個外掛可以註冊相同的掛鉤；OpenCode 會依外掛順序執行它們，讓
+掛鉤會攔截即時操作。多個外掛可以註冊相同的掛鉤；OpenPlan 會依外掛順序執行它們，讓
 較晚的掛鉤看到先前的變更。註冊會在外掛 scope 中保持作用。
 
 ```ts
@@ -1287,7 +1287,7 @@ effect: (ctx) =>
 `context`、`compaction` 與 `generate` 掛鉤中的訊息會攜帶其儲存訊息的 `metadata`，為唯讀
 （例如 `prompt` 掛鉤設定的內容）。它不會傳送給模型。
 
-持有 OpenCode 指示的 `system` 部分也會在 `metadata.experimental.instructions` 中列出每個來源為
+持有 OpenPlan 指示的 `system` 部分也會在 `metadata.experimental.instructions` 中列出每個來源為
 `{ key, text }`，例如 `core/date` 或 `core/environment`，讓掛鉤能區分來源。此清單是複本：
 編輯該部分的 `text` 不會更新它。這是實驗性功能，可能會變更。
 
@@ -1352,7 +1352,7 @@ effect: (ctx) =>
 
 `experimental.ws.send` 與 `experimental.ws.receive` 會公開訊框本身：`send` 會在供應商
 驅動程式建立對外訊框後執行，`receive` 則會在每個傳入訊框被驅動程式觀察前執行。掛鉤傳回時 `frame` 的內容，就是跨越網路或抵達驅動程式的內容；
-OpenCode 不會驗證它。
+OpenPlan 不會驗證它。
 
 ```ts
 effect: (ctx) =>
@@ -1370,8 +1370,8 @@ effect: (ctx) =>
   }),
 ```
 
-供應商請求失敗時，你可以覆寫是否重試的決定，或另設重試前的等待時間（毫秒）。OpenCode 會先
-判定錯誤類型、依原則提出處理方式，再執行掛鉤，最後才排程重試。掛鉤不提供 OpenCode
+供應商請求失敗時，你可以覆寫是否重試的決定，或另設重試前的等待時間（毫秒）。OpenPlan 會先
+判定錯誤類型、依原則提出處理方式，再執行掛鉤，最後才排程重試。掛鉤不提供 OpenPlan
 在內部如何執行下一次嘗試的資訊。
 
 ```ts
@@ -1393,7 +1393,7 @@ effect: (ctx) =>
   }),
 ```
 
-初始 `decision` 是 OpenCode 的原則，因此掛鉤可以讓通常為終止性的供應商失敗變成可重試，或否決
+初始 `decision` 是 OpenPlan 的原則，因此掛鉤可以讓通常為終止性的供應商失敗變成可重試，或否決
 建議的重試。多個掛鉤會依註冊順序執行，較晚的掛鉤會看到目前的決定。內建的最大
 嘗試次數仍是硬性限制。`attempt` 是建議的實際嘗試；初始請求是嘗試 `1`，
 因此第一次重試是嘗試 `2`。無效的延遲（`NaN`、無限或負值）會退回計算出的延遲。
@@ -1537,12 +1537,12 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 ## 發布
 
 套件外掛使用與本機 Effect 外掛相同的預設匯出。從主要
-進入點匯出 Effect 實作，並將 `effect` 宣告為 `peerDependency`。在 `devDependencies` 下固定 `@opencode/plugin` 使用的版本，
+進入點匯出 Effect 實作，並將 `effect` 宣告為 `peerDependency`。在 `devDependencies` 下固定 `@openplan/plugin` 使用的版本，
 讓開發安裝只有一份複本。
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-effect-plugin",
+  "name": "openplan-acme-effect-plugin",
   "version": "1.0.0",
   "type": "module",
   "exports": {
@@ -1560,24 +1560,24 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 }
 ```
 
-OpenCode 會將 `effect`、匯出的 `effect/*` 子路徑與 `@opencode/plugin` 的匯入（包括外掛 `node_modules` 中相依性的匯入）
+OpenPlan 會將 `effect`、匯出的 `effect/*` 子路徑與 `@openplan/plugin` 的匯入（包括外掛 `node_modules` 中相依性的匯入）
 重新導向至主機的執行階段執行個體，讓 fiber、記錄器與 `Schema` 解析器
 共用同一份執行階段複本。
 
 - 請勿將 `effect` 打包進已發布的外掛產物。若使用打包工具，請將 `effect` 與 `effect/*`
   標記為外部。
-- 外掛及其 `node_modules` 相依性一律會對主機 OpenCode 版本的 `effect` 執行個體執行。
-  請使用與目標 OpenCode 版本相容的 `effect` API 與模組路徑；以另一個
+- 外掛及其 `node_modules` 相依性一律會對主機 OpenPlan 版本的 `effect` 執行個體執行。
+  請使用與目標 OpenPlan 版本相容的 `effect` API 與模組路徑；以另一個
   `effect` 主版本（例如 Effect 3）建置的相依性也會收到主機的 `effect`，且不受支援。
 - 只會提供公開的 `effect` 子路徑。匯入 Effect 私有 `internal` 模組之一的外掛會在
   載入時失敗，並在錯誤中指明路徑。
-- 編譯後的 OpenCode 二進位檔不包含 Effect HTTP API 文件頁面使用的 Scalar 與 Swagger UI 資產；
+- 編譯後的 OpenPlan 二進位檔不包含 Effect HTTP API 文件頁面使用的 Scalar 與 Swagger UI 資產；
   從外掛提供那些頁面時會改為顯示提示。
 
 套件進入點會匯出帶有 `effect` 函式的 `Plugin.define`。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -1590,10 +1590,10 @@ export default Plugin.define({
 })
 ```
 
-請使用與你目標 OpenCode 版本相容的版本，並測試已安裝的套件，而不只是
+請使用與你目標 OpenPlan 版本相容的版本，並測試已安裝的套件，而不只是
 工作區連結的複本。
 
 ```sh
 bun pm pack
-bun add ./opencode-acme-effect-plugin-1.0.0.tgz
+bun add ./openplan-acme-effect-plugin-1.0.0.tgz
 ```

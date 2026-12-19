@@ -1,10 +1,10 @@
 ---
 title: "Przegląd SDK"
-description: "Osadź OpenCode w swojej aplikacji przez @opencode/sdk, który udostępnia API w pamięci bez nasłuchu HTTP."
+description: "Osadź OpenPlan w swojej aplikacji przez @openplan/sdk, który udostępnia API w pamięci bez nasłuchu HTTP."
 ---
 
-`@opencode/sdk` osadza OpenCode bezpośrednio w Twojej aplikacji. W przeciwieństwie do
-[klienta sieciowego](/build/client) składa serwer OpenCode i kieruje wywołania API przez jego router HTTP w pamięci.
+`@openplan/sdk` osadza OpenPlan bezpośrednio w Twojej aplikacji. W przeciwieństwie do
+[klienta sieciowego](/build/client) składa serwer OpenPlan i kieruje wywołania API przez jego router HTTP w pamięci.
 Nie otwiera nasłuchu HTTP, a wywołania między klientem a serwerem nie przechodzą przez sieć.
 
 W przypadku Cloudflare Durable Objects zobacz [przewodnik po Cloudflare](/build/sdk/cloudflare).
@@ -12,32 +12,32 @@ W przypadku Cloudflare Durable Objects zobacz [przewodnik po Cloudflare](/build/
 Zainstaluj SDK:
 
 ```sh
-bun add @opencode/sdk
+bun add @openplan/sdk
 ```
 
 ## Tworzenie hosta
 
-`OpenCode.create()` zwraca host, za którego cykl życia odpowiada kod wywołujący. Użyj `await using`, aby zwolnić jego
+`OpenPlan.create()` zwraca host, za którego cykl życia odpowiada kod wywołujący. Użyj `await using`, aby zwolnić jego
 router, usługi Location, fibry i rejestracje pluginów związane z jego zakresem:
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenPlan } from "@openplan/sdk"
 
-await using opencode = await OpenCode.create()
-const session = await opencode.sessions.create({
+await using openplan = await OpenPlan.create()
+const session = await openplan.sessions.create({
   location: { directory: "/workspace" },
 })
 
-await opencode.sessions.prompt({
+await openplan.sessions.prompt({
   sessionID: session.id,
   text: "Review the current changes",
 })
 ```
 
-Wywołaj jawnie `await opencode.close()`, gdy jawne zarządzanie zasobami nie jest dostępne.
+Wywołaj jawnie `await openplan.close()`, gdy jawne zarządzanie zasobami nie jest dostępne.
 
 Osadzony host używa tych samych wartości Promise, deklarowanych błędów, opcji żądań i strumieni `AsyncIterable` co
-`@opencode/client`. Udostępnia pełny wygenerowany klient i dodaje wygodne aliasy `sessions` i `events` dla grup sesji
+`@openplan/client`. Udostępnia pełny wygenerowany klient i dodaje wygodne aliasy `sessions` i `events` dla grup sesji
 i zdarzeń.
 
 ## Worktree
@@ -48,9 +48,9 @@ zapisanej strategii, kończąc się błędem, jeśli strategia jest niedostępna
 
 ```ts
 const projectID = session.projectID
-const worktree = await opencode.worktree.create({ projectID, name: "task" })
-await opencode.worktree.refresh({ projectID })
-await opencode.worktree.remove({ projectID, directory: worktree.directory, force: false })
+const worktree = await openplan.worktree.create({ projectID, name: "task" })
+await openplan.worktree.refresh({ projectID })
+await openplan.worktree.remove({ projectID, directory: worktree.directory, force: false })
 ```
 
 Odświeżanie odkrywa worktree we znanych korzeniach checkoutów, używając wszystkich dostępnych strategii. Zarejestruj
@@ -59,7 +59,7 @@ własną strategię przez [transformację worktree pluginu](/build/plugins/serve
 ## Strumień zdarzeń
 
 ```ts
-for await (const event of opencode.events.subscribe()) {
+for await (const event of openplan.events.subscribe()) {
   console.log(event.type)
 }
 ```
@@ -68,12 +68,12 @@ Przekaż `AbortSignal` przez wygenerowane opcje żądania albo opuść iterację
 
 ## Dostosowywanie
 
-Dostosuj instancję OpenCode, rejestrując pluginy. Przekaż pluginy do `OpenCode.create()`, aby dostosować agentów,
+Dostosuj instancję OpenPlan, rejestrując pluginy. Przekaż pluginy do `OpenPlan.create()`, aby dostosować agentów,
 modele, narzędzia i inne zachowania przy starcie osadzonego hosta:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@openplan/plugin"
+import { OpenPlan } from "@openplan/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",
@@ -86,10 +86,10 @@ const plugin = Plugin.define({
   },
 })
 
-await using opencode = await OpenCode.create({ plugins: [plugin] })
+await using openplan = await OpenPlan.create({ plugins: [plugin] })
 ```
 
-Wywołaj `await opencode.plugin(plugin)`, aby zarejestrować kolejny plugin po starcie.
+Wywołaj `await openplan.plugin(plugin)`, aby zarejestrować kolejny plugin po starcie.
 
 Pełną dokumentację hooków, transformacji, narzędzi i kontekstu pluginów znajdziesz w
 [dokumentacji pluginów](/build/plugins/server).

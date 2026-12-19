@@ -1,12 +1,12 @@
 //! Click-to-load inline audio players for reply and turn media galleries
-//! (`opencode#68464`). No audio file ever loads into OS decoders without a user click:
+//! (`openplan#68464`). No audio file ever loads into OS decoders without a user click:
 //! before clicking Play, each entry renders a compact control disclosing the sanitized path;
 //! clicking Play verifies the target through `TimelineHost::load_reply_media` and starts
 //! `rune::Player`.
 
 use std::cell::Cell;
 
-use opencode_kit::path::basename;
+use openplan_kit::path::basename;
 use rune::{El, Player, TextStyle, Tx, el, icon, row, text};
 
 use super::{
@@ -112,7 +112,7 @@ impl AudioClips {
             }
             let pres = clip.presentation();
             let playing = pres.face == ClipFace::Playing;
-            let action = if playing { opencode_i18n::t!("lab.pause") } else { opencode_i18n::t!("lab.play") };
+            let action = if playing { openplan_i18n::t!("lab.pause") } else { openplan_i18n::t!("lab.play") };
             let time_label = match pres.total {
                 Some(total) => format!("{} / {}", format_clock(pres.second), format_clock(total)),
                 None => format_clock(pres.second),
@@ -181,7 +181,7 @@ impl AudioClips {
         }
 
         let loading = self.slots.is_loading(&key, path);
-        let play = opencode_i18n::t!("lab.play");
+        let play = openplan_i18n::t!("lab.play");
         let shown_path = middle_truncate(display_path, 56);
         let click_path = path.to_owned();
         let click_folder = folder_hint.map(str::to_owned);

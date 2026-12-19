@@ -9,9 +9,9 @@ use std::sync::Arc;
 
 use rune::{El, GrowthSpec, ScrollSpec, TextHighlight, TextStyle, Tx, col, el, icon, row, text};
 use rune_kit::ScrollBar;
-use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI, UI_MED, UI_SMALL};
+use rune_theme_openplan::icons as ic;
+use openplan_ui::palette::Pal;
+use openplan_ui::style::{UI, UI_MED, UI_SMALL};
 
 use super::delimited::{Table, format_cell_key, scroll_key};
 
@@ -94,9 +94,9 @@ pub(crate) fn view<H: 'static>(
             doc.total_rows,
             doc.columns,
             (pal.theme, pal.generation, pal.dark, pal.readable),
-            opencode_ui::readability::stamp(),
+            openplan_ui::readability::stamp(),
             rune::text::font_epoch(),
-            opencode_i18n::locale().id(),
+            openplan_i18n::locale().id(),
             find_stamp,
         )
             .hash(&mut h);
@@ -112,14 +112,14 @@ pub(crate) fn view<H: 'static>(
         .virtual_rows_key_with(
             doc.shown() + usize::from(truncated),
             ROW_H,
-            |_: &H, n, emit| opencode_ui::virtual_key::emit_index_key("tr-", n, emit),
+            |_: &H, n, emit| openplan_ui::virtual_key::emit_index_key("tr-", n, emit),
             move |_: &H, n| {
                 let mut memo_key_buf = [0u8; 48];
                 let memo_key = format_memo_key(scope, n, &mut memo_key_buf);
                 rune::memo(memo_key, (row_ver_base, n), || {
                     if n == doc.shown() {
                         return row().role("note").h(ROW_H).px(16.0).center_y().child(
-                            text(opencode_i18n::t!(
+                            text(openplan_i18n::t!(
                                 "plugin.file.view.table.truncated",
                                 shown = doc.shown().saturating_sub(1),
                                 total = doc.total_rows.saturating_sub(1)
@@ -138,8 +138,8 @@ pub(crate) fn view<H: 'static>(
                             let copy = el()
                                 .key("copy")
                                 .role("button")
-                                .label_static(opencode_i18n::t!("plugin.file.view.table.copyCell"))
-                                .help(opencode_i18n::t!("plugin.file.view.table.copyCell"))
+                                .label_static(openplan_i18n::t!("plugin.file.view.table.copyCell"))
+                                .help(openplan_i18n::t!("plugin.file.view.table.copyCell"))
                                 .size(24.0, 24.0)
                                 .radius(4.0)
                                 .center()
@@ -211,5 +211,5 @@ pub(crate) fn view<H: 'static>(
         .scroll(ScrollSpec { stick_bottom: false })
         .scroll_xy()
         .child(rows)
-        .scroll_bar_styled(opencode_ui::scroller::native_bar(p))
+        .scroll_bar_styled(openplan_ui::scroller::native_bar(p))
 }

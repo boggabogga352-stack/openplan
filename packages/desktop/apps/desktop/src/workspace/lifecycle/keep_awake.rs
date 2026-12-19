@@ -2,7 +2,7 @@
 //! sessions or local browser RPC work are running.
 //!
 //! Only sessions executing on this machine (the built-in local sidecar, an independent direct HTTP
-//! server bound to loopback such as a local `opencode serve` on another port, or a Windows WSL
+//! server bound to loopback such as a local `openplan serve` on another port, or a Windows WSL
 //! distro server) acquire the assertion; remote HTTP servers and managed/remote plugin servers
 //! (such as `ssh:` loopback tunnels) continue executing independently when the client sleeps.
 //! Manual `ssh -L` port forwards on loopback cannot be distinguished from local processes without
@@ -26,7 +26,7 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_kernel::Slot;
+use openplan_kernel::Slot;
 
 pub static KEEP_AWAKE: Slot<ActivityKeepAwake> = Slot::new();
 
@@ -34,14 +34,14 @@ pub static KEEP_AWAKE: Slot<ActivityKeepAwake> = Slot::new();
 mod imp {
     use std::cell::{Cell, RefCell};
 
-    use opencode_kit::servers::ServerKey;
-    use opencode_servers::ServerConn;
+    use openplan_kit::servers::ServerKey;
+    use openplan_servers::ServerConn;
     use rune::{KeepAwakeError, KeepAwakeGuard, Tracked};
 
     use super::KEEP_AWAKE;
     use crate::{App, Source};
 
-    const REASON: &str = "OpenCode active sessions";
+    const REASON: &str = "OpenPlan active sessions";
 
     /// Explicit lifecycle state machine for one window's system-only activity keep-awake lease.
     #[derive(Default)]
@@ -138,7 +138,7 @@ mod imp {
     /// - the built-in local sidecar (when enabled and bound to loopback),
     /// - any server where `Server::is_local()` is `true` (sidecar and same-endpoint aliases),
     /// - any manually added direct HTTP server on a loopback host (including an independent local
-    ///   `opencode serve` on another port or `127.0.0.0/8` / `[::1]` address), or
+    ///   `openplan serve` on another port or `127.0.0.0/8` / `[::1]` address), or
     /// - on Windows, a loopback `wsl:` plugin server (WSL suspends with the host).
     ///
     /// Remote HTTP/LAN/tailnet servers and managed/remote plugin servers (such as `ssh:<id>`
@@ -147,7 +147,7 @@ mod imp {
     /// **Known limitation:** A user-managed manual SSH port forward (e.g.
     /// `ssh -L 5000:127.0.0.1:4096` added as `http://localhost:5000` or passed via
     /// `--server http://localhost:5000`) is indistinguishable from an independent local
-    /// `opencode serve` because `/api/info` exposes no server-side execution-locality or machine
+    /// `openplan serve` because `/api/info` exposes no server-side execution-locality or machine
     /// identity field (`ServerInfo` carries only `version`, `pid`, `hostname`, `urls`, `tmp`,
     /// and `persistent_pty`). Such manual loopback tunnels are treated as local until the server
     /// exposes an execution-locality field.

@@ -110,7 +110,7 @@ struct ActionOutcome {
 
 /// Runs one `VmGcAction` on `script` without holding any external state-map borrow across JS GC.
 fn execute_vm_action(
-    script: &dyn opencode_plugin_runtime::machines::LiveVm,
+    script: &dyn openplan_plugin_runtime::machines::LiveVm,
     half: &super::plugin::Half,
     prev: VmGcState,
     turn: Option<OversizedGcGate>,
@@ -345,7 +345,7 @@ fn store_gc_slot(app: &mut crate::App, prev: &GcSlot, next: GcSlot) {
 }
 
 fn collected_vm_state(
-    script: &dyn opencode_plugin_runtime::machines::LiveVm,
+    script: &dyn openplan_plugin_runtime::machines::LiveVm,
     half: &super::plugin::Half,
 ) -> Option<(u64, VmGcState)> {
     if script.is_entered() {
@@ -360,7 +360,7 @@ fn collected_vm_state(
     Some((vm_id, st))
 }
 
-pub(crate) static GC_CURSOR: opencode_kernel::Slot<GcSlot> = opencode_kernel::Slot::new();
+pub(crate) static GC_CURSOR: openplan_kernel::Slot<GcSlot> = openplan_kernel::Slot::new();
 
 /// Active 30-second sweep: skips completely when `input_waiting` is true; when quiet (not busy,
 /// scrolling/dragging, or within [`ACTIVE_FULL_GC_INPUT_QUIET`]), shrinks at most
@@ -400,7 +400,7 @@ fn collect_garbage_sweep(
     let live_win: Vec<u64> = plugins
         .list
         .iter()
-        .filter_map(|p| p.script().and_then(opencode_plugin_runtime::machines::LiveVm::vm_id))
+        .filter_map(|p| p.script().and_then(openplan_plugin_runtime::machines::LiveVm::vm_id))
         .collect();
     let live_app: Vec<u64> = super::app_half::each(|a| a.script.vm_id());
     let (window_vms, app_vms) = (live_win.len(), live_app.len());
@@ -599,13 +599,13 @@ pub fn publish_vms(app: &crate::App) {
 /// and SQLite's own heap, which the allocator sites can't name by plugin or see at all.
 #[cfg(all(feature = "alloc-sites", not(target_arch = "wasm32")))]
 pub fn register_reports() {
-    opencode_storage::count_sqlite_memory();
+    openplan_storage::count_sqlite_memory();
     procwatch::alloc::sites::contribute("plugin-vms", || {
         let guard = VMS.lock();
         guard.map(|v| v.iter().map(|(id, bytes)| format!("vm {bytes} {id}\n")).collect()).unwrap_or_default()
     });
     procwatch::alloc::sites::contribute("sqlite", || {
-        let (used, high) = opencode_storage::sqlite_memory();
+        let (used, high) = openplan_storage::sqlite_memory();
         format!("sqlite {used} {high}\n")
     });
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]

@@ -1,5 +1,5 @@
-import { EnvSecret } from "@opencode/schema/env-secret"
-import { ProjectID } from "@opencode/schema/project-id"
+import { EnvSecret } from "@openplan/schema/env-secret"
+import { ProjectID } from "@openplan/schema/project-id"
 import { Schema } from "effect"
 import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api"
 import { ForbiddenError, InvalidRequestError } from "../errors.js"

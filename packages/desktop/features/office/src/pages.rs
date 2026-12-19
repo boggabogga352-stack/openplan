@@ -6,8 +6,8 @@
 //! (`compositor.rs`); only pages a viewport either side of the screen ask for theirs.
 
 use rune::{El, ScrollPos, TextStyle, Tx, col, el, row, text};
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::virtual_key::with_u64_key;
+use openplan_ui::palette::{Elevate as _, Pal};
+use openplan_ui::virtual_key::with_u64_key;
 
 use super::registry::{self, Snapshot};
 
@@ -90,11 +90,11 @@ pub fn view<H: 'static>(p: &Pal, id: u64, labels: &Labels) -> El {
         .radius(8.0)
         .fill(p.bg_base)
         .elevate(p.raised)
-        .child(control::<H>(p, id, "office-zoom-in", &labels.zoom_in, &rune_theme_opencode::icons::OUTLINE_MAGNIFIER_PLUS, disabled || zoom >= MAX_ZOOM, |z| (z * ZOOM_STEP).min(MAX_ZOOM)))
+        .child(control::<H>(p, id, "office-zoom-in", &labels.zoom_in, &rune_theme_openplan::icons::OUTLINE_MAGNIFIER_PLUS, disabled || zoom >= MAX_ZOOM, |z| (z * ZOOM_STEP).min(MAX_ZOOM)))
         .child(divider(p))
-        .child(control::<H>(p, id, "office-zoom-out", &labels.zoom_out, &rune_theme_opencode::icons::OUTLINE_MAGNIFIER_MINUS, disabled || zoom <= MIN_ZOOM, |z| (z / ZOOM_STEP).max(MIN_ZOOM)))
+        .child(control::<H>(p, id, "office-zoom-out", &labels.zoom_out, &rune_theme_openplan::icons::OUTLINE_MAGNIFIER_MINUS, disabled || zoom <= MIN_ZOOM, |z| (z / ZOOM_STEP).max(MIN_ZOOM)))
         .child(divider(p))
-        .child(control::<H>(p, id, "office-zoom-fit", &labels.fit, &rune_theme_opencode::icons::OUTLINE_EXPAND, disabled, |_| 1.0));
+        .child(control::<H>(p, id, "office-zoom-fit", &labels.fit, &rune_theme_openplan::icons::OUTLINE_EXPAND, disabled, |_| 1.0));
     // `artifact-stage`: the pages sit on the layer under the pane.
     el().key("office-stage").w_full().grow(1.0).min_h(0.0).fill(p.layer1).child(scroller).child(controls)
 }
@@ -171,7 +171,7 @@ fn near(id: u64, offset_y: f32, viewport_h: f32) {
 
 /// A large ghost-muted `IconButton` with its tooltip above (`preview-controls.tsx`).
 fn control<H: 'static>(p: &Pal, id: u64, key: &'static str, label: &str, icon: &'static rune::Icon, disabled: bool, to: fn(f32) -> f32) -> El {
-    let target = if opencode_ui::style::touch_controls() { 44.0 } else { 28.0 };
+    let target = if openplan_ui::style::touch_controls() { 44.0 } else { 28.0 };
     let b = row().key(key).role("button").label(label.to_owned()).help(label.to_owned()).help_above().size(target, target).radius(6.0).center().child(rune::icon(icon, 16.0).color(p.icon_muted));
     if disabled {
         return b.layer_opacity(0.5).disabled(true).hit().cursor(rune::Cursor::NotAllowed);

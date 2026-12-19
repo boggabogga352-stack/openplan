@@ -4,7 +4,7 @@
 use std::ops::ControlFlow;
 use std::rc::Rc;
 
-use opencode_kit::model::Pending;
+use openplan_kit::model::Pending;
 use rune::{KeyEvent, TextEdit, Tx};
 use rune_knobs::Knobs;
 
@@ -291,7 +291,7 @@ fn perm_scan_active(s: &dyn DockOps, id: &str) -> Option<(usize, usize)> {
                 blocked = true;
                 return ControlFlow::Break(());
             }
-            // `model.ts:154-156` (`opencode#67687`): requests with `metadata.required === true` bypass auto-accept.
+            // `model.ts:154-156` (`openplan#67687`): requests with `metadata.required === true` bypass auto-accept.
             Pending::Permission {
                 id: req_id,
                 session,
@@ -395,7 +395,7 @@ pub(super) fn perm_origin(s: &dyn DockOps, request_session: &str) -> Option<Stri
     Some(
         s.dock_session_label(request_session)
             .filter(|label| !label.trim().is_empty())
-            .unwrap_or_else(|| opencode_i18n::t!("rune.session.chip.subagent").to_owned()),
+            .unwrap_or_else(|| openplan_i18n::t!("rune.session.chip.subagent").to_owned()),
     )
 }
 

@@ -6,7 +6,7 @@
 // It drives the real session runner and instruction sources (harness.ts) through seeded sequences of steps and
 // changes to everything instructions read, and checks the provider request bytes after each step.
 import { assert, choice, host, test, type Choice } from "@anomaly/tear/mbt"
-import { Session } from "@opencode/core/session"
+import { Session } from "@openplan/core/session"
 import { App, agents, type AgentName, type Recorded } from "./harness"
 
 const topTools = ["alpha", "beta"] as const

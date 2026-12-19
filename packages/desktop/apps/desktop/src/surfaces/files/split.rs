@@ -1,6 +1,6 @@
 //! Lazy WebAssembly code-splitting boundary (`#[rune::split("workspace_code")]`) for
-//! `opencode-feature-files` (UI/viewer/markdown/html/video), `opencode-feature-review`
-//! (including `#72027` retained Review cooling), `opencode-code-view`, and
+//! `openplan-feature-files` (UI/viewer/markdown/html/video), `openplan-feature-review`
+//! (including `#72027` retained Review cooling), `openplan-code-view`, and
 //! `rune_kit::diff::{DiffView, DiffState, PreparedDiff}`.
 //!
 //! Lightweight timeline helpers (`links::classify`, `code_paths::{path_line_suffix, reads_as_path}`,
@@ -44,10 +44,10 @@ use std::collections::{HashMap, VecDeque};
 use std::rc::Rc;
 use std::sync::OnceLock;
 
-use opencode_code_view::ExpandMode;
-use opencode_feature_files::{self as files_feat, FilesHost};
-use opencode_kernel::Slot;
-use opencode_kit::servers::ServerKey;
+use openplan_code_view::ExpandMode;
+use openplan_feature_files::{self as files_feat, FilesHost};
+use openplan_kernel::Slot;
+use openplan_kit::servers::ServerKey;
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 use rune::lazy::LazyView;
 use rune::split::{SplitSlot, slot};
@@ -127,7 +127,7 @@ pub(crate) struct FileTreeArgs {
     pub(crate) pick: Option<TreePickAttach>,
 }
 
-/// Plain custom-diff file row returned across the split boundary without pulling `opencode_plugin_runtime`.
+/// Plain custom-diff file row returned across the split boundary without pulling `openplan_plugin_runtime`.
 pub(crate) struct CustomDiffFileRow {
     pub(crate) path: String,
     pub(crate) status: FileStatus,
@@ -486,7 +486,7 @@ pub(crate) fn render_lazy(s: &App, p: &Pal, key: &str, label: &'static str, comp
 
 pub(crate) fn prepare_link_tip(s: &App) {
     if let Some(m) = ready_module(s) { (m.link_tip_prepare)(s); return; }
-    let sid = opencode_kernel::AppEnv::active_session_id(s);
+    let sid = openplan_kernel::AppEnv::active_session_id(s);
     let dir = sid.map_or_else(|| s.draft_dir().to_owned(), |id| app_link_directory(s, id));
     let home = FilesHost::home_directory(s);
     BASIC_TIP_SCOPE.with_borrow_mut(|sc| {

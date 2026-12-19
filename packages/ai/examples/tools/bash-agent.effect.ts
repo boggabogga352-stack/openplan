@@ -5,8 +5,8 @@ import { NodeServices } from "@effect/platform-node"
 // #region hero
 import { Effect, Schema } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/process"
-import { AI, ai, Message, tool, ToolFailure } from "@opencode/ai/effect"
-import { anthropic } from "@opencode/ai/providers"
+import { AI, ai, Message, tool, ToolFailure } from "@openplan/ai/effect"
+import { anthropic } from "@openplan/ai/providers"
 // #endregion hero
 
 const FIXTURE_FILES = [
@@ -80,7 +80,7 @@ const runInFixture = (command: string, cwd: string) =>
 // #region bash-agent
 export const program = Effect.acquireUseRelease(
   Effect.sync(() => {
-    const dir = mkdtempSync(path.join(tmpdir(), "opencode-ai-bash-"))
+    const dir = mkdtempSync(path.join(tmpdir(), "openplan-ai-bash-"))
     mkdirSync(path.join(dir, "src"))
     writeFileSync(path.join(dir, "package.json"), '{"name":"demo"}\n')
     for (const name of FIXTURE_FILES) writeFileSync(path.join(dir, "src", name), "")

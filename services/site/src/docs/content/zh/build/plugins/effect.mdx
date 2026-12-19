@@ -3,18 +3,18 @@ title: "Effect 插件"
 description: "使用 Effect 原生的插件 API 编写服务器插件。"
 ---
 
-`@opencode/plugin/effect` 是 OpenCode 插件 API 的 Effect 原生版本。它的上下文操作返回 Effect 或 Stream，回调返回 Effect，插件的生命周期则由 `Scope` 表示。
+`@openplan/plugin/effect` 是 OpenPlan 插件 API 的 Effect 原生版本。它的上下文操作返回 Effect 或 Stream，回调返回 Effect，插件的生命周期则由 `Scope` 表示。
 
-OpenCode 在加载插件及其 `node_modules` 依赖时，会在运行时提供 `effect`（包括其导出的 `effect/*` 子路径）和 `@opencode/plugin`。请把它们安装为 peer 依赖或开发依赖，仅用于本地类型检查和测试，不要打包进插件。
+OpenPlan 在加载插件及其 `node_modules` 依赖时，会在运行时提供 `effect`（包括其导出的 `effect/*` 子路径）和 `@openplan/plugin`。请把它们安装为 peer 依赖或开发依赖，仅用于本地类型检查和测试，不要打包进插件。
 
 ```sh
-bun add --peer @opencode/plugin effect@4.0.1
+bun add --peer @openplan/plugin effect@4.0.1
 ```
 
-从 `.opencode/plugins/` 导出 Effect 插件，OpenCode 就会自动加载它。
+从 `.openplan/plugins/` 导出 Effect 插件，OpenPlan 就会自动加载它。
 
-```ts title=".opencode/plugins/concise/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+```ts title=".openplan/plugins/concise/index.ts"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -27,18 +27,18 @@ export default Plugin.define({
 })
 ```
 
-已发布的包，以及位于 `.opencode/plugins/` 之外的插件目录，与其他服务器插件一样通过 `plugins` 配置加载。
+已发布的包，以及位于 `.openplan/plugins/` 之外的插件目录，与其他服务器插件一样通过 `plugins` 配置加载。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "plugins": [
-    "opencode-acme-effect-plugin",
-    "opencode-acme-effect-plugin@1.2.0",
-    "@acme/opencode-effect-plugin",
+    "openplan-acme-effect-plugin",
+    "openplan-acme-effect-plugin@1.2.0",
+    "@acme/openplan-effect-plugin",
     "./plugins/local-effect",
     {
-      "package": "@acme/opencode-effect-plugin",
+      "package": "@acme/openplan-effect-plugin",
       "options": { "agent": "reviewer", "strict": true },
     },
   ],
@@ -48,7 +48,7 @@ export default Plugin.define({
 启用方式、包解析和配置优先级请参阅[配置插件](/plugins)。
 
 ```ts title="plugins/local-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -65,7 +65,7 @@ export default Plugin.define({
 插件加载时会运行 `effect`。插件重新加载或卸载时，它的作用域随之关闭，注册项、作用域内的 fiber 和终结器（finalizer）会一并释放。
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -93,7 +93,7 @@ effect: (ctx) =>
 
 ### 上下文
 
-上下文提供连接到当前 OpenCode 服务器的 Effect 客户端，以及插件专用的转换、钩子、存储、重新加载和选项。它不会公开 OpenCode 私有的 Core 服务。
+上下文提供连接到当前 OpenPlan 服务器的 Effect 客户端，以及插件专用的转换、钩子、存储、重新加载和选项。它不会公开 OpenPlan 私有的 Core 服务。
 
 ```ts
 effect: (ctx) =>
@@ -147,9 +147,9 @@ interface Plugin<R = Scope.Scope> {
 
 ### 选项
 
-在 `opencode.json(c)` 中使用对象形式传入选项。
+在 `openplan.json(c)` 中使用对象形式传入选项。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": [
     {
@@ -163,7 +163,7 @@ interface Plugin<R = Scope.Scope> {
 从 `ctx.options` 读取选项。选项值的类型未知，使用前请先收窄类型。
 
 ```ts title="plugins/company-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -178,10 +178,10 @@ export default Plugin.define({
 
 ## 转换
 
-转换（transform）通过编辑器同步修改状态。在每个领域内，OpenCode 按注册顺序应用转换。来源先提供提供商和不可变的模型定义，随后模型转换再编辑活跃提供商的候选模型。像下面这样在 Effect 生成器中执行注册，即可将其保留在插件作用域内。
+转换（transform）通过编辑器同步修改状态。在每个领域内，OpenPlan 按注册顺序应用转换。来源先提供提供商和不可变的模型定义，随后模型转换再编辑活跃提供商的候选模型。像下面这样在 Effect 生成器中执行注册，即可将其保留在插件作用域内。
 
 ```ts title="plugins/models-effect/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin/effect"
+import { Model, Plugin, Provider } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -196,7 +196,7 @@ export default Plugin.define({
             ...Provider.Info.empty(providerID),
             name: "Acme",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@openplan/ai/providers/openai-compatible",
             settings: { baseURL: "http://127.0.0.1:8000/v1" },
           },
           models,
@@ -338,7 +338,7 @@ effect: (ctx) =>
   }),
 ```
 
-如需按账号进行发现，请把加载清单时使用的连接作为 `sourceConnection` 传入。当用户选中其他连接时，OpenCode 会排除该提供商，直到你的插件发布刷新后的清单。
+如需按账号进行发现，请把加载清单时使用的连接作为 `sourceConnection` 传入。当用户选中其他连接时，OpenPlan 会排除该提供商，直到你的插件发布刷新后的清单。
 
 {/* prettier-ignore */}
 ```ts
@@ -409,7 +409,7 @@ effect: (ctx) =>
   }),
 ```
 
-回调编辑的是原始的模型覆盖值。OpenCode 提交结果时会合并一次提供商默认值，没有变化时的读取会复用这个结果。`editor.provider` 读取的是不可变的来源定义（包括未激活的模板），而不是模型转换的输出。
+回调编辑的是原始的模型覆盖值。OpenPlan 提交结果时会合并一次提供商默认值，没有变化时的读取会复用这个结果。`editor.provider` 读取的是不可变的来源定义（包括未激活的模板），而不是模型转换的输出。
 
 ```ts
 effect: (ctx) =>
@@ -654,7 +654,7 @@ effect: (ctx) =>
   }),
 ```
 
-在转换中设置 `disabled: true` 可以禁用服务器并断开连接，设置 `disabled: false` 则会启用服务器并允许 OpenCode 连接。OpenCode 会根据转换后的配置协调服务器的生命周期。
+在转换中设置 `disabled: true` 可以禁用服务器并断开连接，设置 `disabled: false` 则会启用服务器并允许 OpenPlan 连接。OpenPlan 会根据转换后的配置协调服务器的生命周期。
 
 当转换所依赖的外部状态发生变化后，调用 `reload()` 重新应用转换并协调服务器。
 
@@ -900,7 +900,7 @@ effect: (ctx) =>
         id: Skill.ID.make("review"),
         name: Skill.Name.make("Review"),
         description: "Review the current changes",
-        path: Skill.Info.fields.path.make("/workspace/.opencode/skills/review/SKILL.md"),
+        path: Skill.Info.fields.path.make("/workspace/.openplan/skills/review/SKILL.md"),
         content: "Review the current changes for correctness and missing tests.",
       }))
       const review = editor.get("review")
@@ -972,7 +972,7 @@ interface StorageDomain {
 
 使用 Effect `Schema` 注册带类型的工具。执行函数接收解码后的输入，返回一个 Effect，其结果包含带类型的输出、展示内容或元数据。
 
-编辑器支持 `add`、`update` 和 `remove`。转换回调是同步的，不能返回 Effect 或 Promise。请在注册或重新加载之前加载好外部数据。OpenCode 会在一个全新的编辑器上按注册顺序重放所有活跃的转换；对于同一个最终工具名，后注册的有效定义会覆盖先注册的定义。
+编辑器支持 `add`、`update` 和 `remove`。转换回调是同步的，不能返回 Effect 或 Promise。请在注册或重新加载之前加载好外部数据。OpenPlan 会在一个全新的编辑器上按注册顺序重放所有活跃的转换；对于同一个最终工具名，后注册的有效定义会覆盖先注册的定义。
 
 ```ts
 effect: (ctx) =>
@@ -1078,9 +1078,9 @@ effect: (ctx) =>
   }),
 ```
 
-提供商回调会收到当前 Location、工作副本根目录、规范的项目根目录，以及可选的仓库存储。差异回调还会收到所选模式、请求的上下文行数和输出字节预算。仓库发现仍然使用 OpenCode 内置的 Git 和 Mercurial 检测器。
+提供商回调会收到当前 Location、工作副本根目录、规范的项目根目录，以及可选的仓库存储。差异回调还会收到所选模式、请求的上下文行数和输出字节预算。仓库发现仍然使用 OpenPlan 内置的 Git 和 Mercurial 检测器。
 
-提供商可以选择实现 `init(scope)`，用于在 `scope.worktree` 中创建仓库。初始化时按 ID 选择提供商（默认为 Git），而不是按检测到的仓库类型选择。即使当前 Location 还没有仓库，也可以注册带 `init` 的提供商；OpenCode 会在调用前确认目录存在且尚无仓库，调用后再重新发现项目。新的仓库格式除了这个回调之外，仍需要仓库发现机制的支持。
+提供商可以选择实现 `init(scope)`，用于在 `scope.worktree` 中创建仓库。初始化时按 ID 选择提供商（默认为 Git），而不是按检测到的仓库类型选择。即使当前 Location 还没有仓库，也可以注册带 `init` 的提供商；OpenPlan 会在调用前确认目录存在且尚无仓库，调用后再重新发现项目。新的仓库格式除了这个回调之外，仍需要仓库发现机制的支持。
 
 Schema：[`Vcs.Info`](/build/api#schema-Vcs.Info)、[`Vcs.FileStatus`](/build/api#schema-Vcs.FileStatus)、[`FileDiff.Info`](/build/api#schema-FileDiff.Info)。
 
@@ -1114,7 +1114,7 @@ effect: (ctx) =>
     const websearch = ctx.websearch
     const providers = yield* websearch.providers().pipe(Effect.orDie)
     const results = yield* websearch
-      .query({ query: "OpenCode plugins", providerID: WebSearch.ID.make("internal") })
+      .query({ query: "OpenPlan plugins", providerID: WebSearch.ID.make("internal") })
       .pipe(Effect.orDie)
     yield* Effect.logInfo("websearch", { providers: providers.data.length, results: results.data.results.length })
   }),
@@ -1170,7 +1170,7 @@ effect: (ctx) =>
   Effect.gen(function* () {
     const event = ctx.event
     yield* event.subscribe().pipe(
-      Stream.tap((item) => Effect.logDebug("OpenCode event", { type: item.type })),
+      Stream.tap((item) => Effect.logDebug("OpenPlan event", { type: item.type })),
       Stream.runDrain,
       Effect.forkScoped,
     )
@@ -1193,18 +1193,18 @@ effect: (ctx) =>
 Schema：[`V2EventEncoded`](/build/api#schema-V2EventEncoded)。
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<OpenPlanEvent["type"], "server.connected">
 
 interface EventDomain {
   readonly subscribe: <Type extends EventType = EventType>(input?: {
     readonly types?: ReadonlyArray<Type>
-  }) => Stream.Stream<Extract<OpenCodeEvent, { type: Type }>, unknown>
+  }) => Stream.Stream<Extract<OpenPlanEvent, { type: Type }>, unknown>
 }
 ```
 
 ## 钩子
 
-钩子用于拦截正在进行的操作。多个插件可以注册同一个钩子；OpenCode 按插件顺序运行它们，后面的钩子能看到前面钩子所做的修改。注册在插件作用域存续期间一直有效。
+钩子用于拦截正在进行的操作。多个插件可以注册同一个钩子；OpenPlan 按插件顺序运行它们，后面的钩子能看到前面钩子所做的修改。注册在插件作用域存续期间一直有效。
 
 ```ts
 effect: (ctx) =>
@@ -1238,7 +1238,7 @@ effect: (ctx) =>
 
 `context`、`compaction` 和 `generate` 钩子中的消息会携带其存储消息的 `metadata`（只读，例如 `prompt` 钩子设置的内容）。它不会发送给模型。
 
-存放 OpenCode 指令的 `system` 部分还会在 `metadata.experimental.instructions` 中以 `{ key, text }` 列出每个来源，例如 `core/date` 或 `core/environment`，以便钩子区分来源。该列表是副本：编辑该部分的 `text` 不会更新它。这是实验性功能，可能会变化。
+存放 OpenPlan 指令的 `system` 部分还会在 `metadata.experimental.instructions` 中以 `{ key, text }` 列出每个来源，例如 `core/date` 或 `core/environment`，以便钩子区分来源。该列表是副本：编辑该部分的 `text` 不会更新它。这是实验性功能，可能会变化。
 
 修改模型请求设置，还可以把钩子限定于某个提供商。事件携带的 `kind` 与下文的 HTTP 钩子相同。
 
@@ -1294,7 +1294,7 @@ effect: (ctx) =>
   }),
 ```
 
-`experimental.ws.send` 和 `experimental.ws.receive` 会直接提供帧本身：`send` 在提供商驱动程序构建出站帧之后运行，`receive` 在驱动程序处理每个入站帧之前运行。钩子返回时 `frame` 中的内容，就是实际发送出去或交给驱动程序的内容；OpenCode 不会校验它。
+`experimental.ws.send` 和 `experimental.ws.receive` 会直接提供帧本身：`send` 在提供商驱动程序构建出站帧之后运行，`receive` 在驱动程序处理每个入站帧之前运行。钩子返回时 `frame` 中的内容，就是实际发送出去或交给驱动程序的内容；OpenPlan 不会校验它。
 
 ```ts
 effect: (ctx) =>
@@ -1312,7 +1312,7 @@ effect: (ctx) =>
   }),
 ```
 
-针对提供商故障覆盖重试决策，或替换以毫秒为单位的延迟。该钩子在 OpenCode 对故障分类并给出重试策略之后、安排任何重试之前运行。它不会透露 OpenCode 内部如何执行下一次尝试。
+针对提供商故障覆盖重试决策，或替换以毫秒为单位的延迟。该钩子在 OpenPlan 对故障分类并给出重试策略之后、安排任何重试之前运行。它不会透露 OpenPlan 内部如何执行下一次尝试。
 
 ```ts
 effect: (ctx) =>
@@ -1333,7 +1333,7 @@ effect: (ctx) =>
   }),
 ```
 
-初始的 `decision` 就是 OpenCode 的策略，因此钩子既可以让通常不会重试的提供商故障变为可重试，也可以否决拟定的重试。多个钩子按注册顺序运行，后面的钩子能看到当前的决策。内置的最大尝试次数仍是硬性上限。`attempt` 是拟进行的实际尝试序号：初始请求是第 `1` 次尝试，因此第一次重试是第 `2` 次尝试。无效的延迟（`NaN`、无穷大或负值）会回退到计算出的延迟。上下文溢出的恢复机制与此无关，因为它会压缩对话，而不是重试同一个请求。
+初始的 `decision` 就是 OpenPlan 的策略，因此钩子既可以让通常不会重试的提供商故障变为可重试，也可以否决拟定的重试。多个钩子按注册顺序运行，后面的钩子能看到当前的决策。内置的最大尝试次数仍是硬性上限。`attempt` 是拟进行的实际尝试序号：初始请求是第 `1` 次尝试，因此第一次重试是第 `2` 次尝试。无效的延迟（`NaN`、无穷大或负值）会回退到计算出的延迟。上下文溢出的恢复机制与此无关，因为它会压缩对话，而不是重试同一个请求。
 
 #### 参考
 
@@ -1472,11 +1472,11 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 
 ## 发布
 
-以包形式发布的插件使用与本地 Effect 插件相同的默认导出。从主入口导出 Effect 实现，并将 `effect` 声明为 `peerDependency`。在 `devDependencies` 中固定 `@opencode/plugin` 所用的版本，让开发环境只安装一份副本。
+以包形式发布的插件使用与本地 Effect 插件相同的默认导出。从主入口导出 Effect 实现，并将 `effect` 声明为 `peerDependency`。在 `devDependencies` 中固定 `@openplan/plugin` 所用的版本，让开发环境只安装一份副本。
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-effect-plugin",
+  "name": "openplan-acme-effect-plugin",
   "version": "1.0.0",
   "type": "module",
   "exports": {
@@ -1494,17 +1494,17 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 }
 ```
 
-OpenCode 会把对 `effect`、其导出的 `effect/*` 子路径以及 `@opencode/plugin` 的导入（包括插件 `node_modules` 中依赖的导入）重定向到宿主的运行时实例，让 fiber、日志记录器和 `Schema` 解析器共享同一份运行时副本。
+OpenPlan 会把对 `effect`、其导出的 `effect/*` 子路径以及 `@openplan/plugin` 的导入（包括插件 `node_modules` 中依赖的导入）重定向到宿主的运行时实例，让 fiber、日志记录器和 `Schema` 解析器共享同一份运行时副本。
 
 - 不要把 `effect` 打包进发布的插件产物。如果使用打包工具构建，请将 `effect` 和 `effect/*` 标记为 external。
-- 插件及其 `node_modules` 依赖始终使用宿主 OpenCode 版本的 `effect` 实例运行。请使用与目标 OpenCode 版本兼容的 `effect` API 和模块路径；基于其他 `effect` 主版本（例如 Effect 3）构建的依赖同样会拿到宿主的 `effect`，因此不受支持。
+- 插件及其 `node_modules` 依赖始终使用宿主 OpenPlan 版本的 `effect` 实例运行。请使用与目标 OpenPlan 版本兼容的 `effect` API 和模块路径；基于其他 `effect` 主版本（例如 Effect 3）构建的依赖同样会拿到宿主的 `effect`，因此不受支持。
 - 只提供公开的 `effect` 子路径。如果插件导入了 Effect 私有的 `internal` 模块，加载会失败，错误信息会指出该路径。
-- 编译后的 OpenCode 二进制文件不包含 Effect HTTP API 文档页面所用的 Scalar 和 Swagger UI 资源；从插件提供这些页面时，只会显示一条提示。
+- 编译后的 OpenPlan 二进制文件不包含 Effect HTTP API 文档页面所用的 Scalar 和 Swagger UI 资源；从插件提供这些页面时，只会显示一条提示。
 
 包入口导出带有 `effect` 函数的 `Plugin.define`。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -1517,9 +1517,9 @@ export default Plugin.define({
 })
 ```
 
-请使用与目标 OpenCode 版本兼容的依赖版本，并测试实际安装后的包，而不只是测试通过工作区链接的副本。
+请使用与目标 OpenPlan 版本兼容的依赖版本，并测试实际安装后的包，而不只是测试通过工作区链接的副本。
 
 ```sh
 bun pm pack
-bun add ./opencode-acme-effect-plugin-1.0.0.tgz
+bun add ./openplan-acme-effect-plugin-1.0.0.tgz
 ```

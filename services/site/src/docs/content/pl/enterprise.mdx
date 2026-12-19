@@ -1,9 +1,9 @@
 ---
 title: "Enterprise"
-description: "Kontroluj, z których modeli, dostawców i integracji osoby w Twojej organizacji mogą korzystać w OpenCode."
+description: "Kontroluj, z których modeli, dostawców i integracji osoby w Twojej organizacji mogą korzystać w OpenPlan."
 ---
 
-Używaj [zasad](/policies), aby kontrolować, czego OpenCode może używać na maszynach Twojej organizacji. Umieść je
+Używaj [zasad](/policies), aby kontrolować, czego OpenPlan może używać na maszynach Twojej organizacji. Umieść je
 w konfiguracji zarządzanej, aby użytkownicy i projekty nie mogli ich zmienić.
 
 ## Wdrażanie
@@ -12,19 +12,19 @@ Umieść zasady w systemowym pliku konfiguracji:
 
 | Platforma | Plik                                                  |
 | --------- | ----------------------------------------------------- |
-| macOS     | `/Library/Application Support/opencode/opencode.json` |
-| Linux     | `/etc/opencode/opencode.json`                         |
-| Windows   | `C:\ProgramData\opencode\opencode.json`               |
+| macOS     | `/Library/Application Support/openplan/openplan.json` |
+| Linux     | `/etc/openplan/openplan.json`                         |
+| Windows   | `C:\ProgramData\openplan\openplan.json`               |
 
-W macOS możesz też wdrożyć je przez MDM jako preferencje zarządzane dla domeny `ai.opencode.managed`. W Windows
-wdrażaj je przez Intune lub Group Policy jako wartość ciągu `Config` klucza `HKLM\SOFTWARE\Policies\opencode`: tylko
-administratorzy mogą ją zmieniać, podczas gdy każdy użytkownik może zapisywać w `C:\ProgramData\opencode`, jeśli nie
+W macOS możesz też wdrożyć je przez MDM jako preferencje zarządzane dla domeny `ai.openplan.managed`. W Windows
+wdrażaj je przez Intune lub Group Policy jako wartość ciągu `Config` klucza `HKLM\SOFTWARE\Policies\openplan`: tylko
+administratorzy mogą ją zmieniać, podczas gdy każdy użytkownik może zapisywać w `C:\ProgramData\openplan`, jeśli nie
 ograniczysz uprawnień. Zobacz [lokalizacje konfiguracji](/config#locations).
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "policies": [{ "action": "integration.use", "resource": "opencode", "effect": "deny" }],
+  "$schema": "https://openplan.ai/config.json",
+  "policies": [{ "action": "integration.use", "resource": "openplan", "effect": "deny" }],
 }
 ```
 
@@ -37,18 +37,18 @@ Zablokuj dostęp do darmowego planu bez logowania. Pozostałe funkcje nadal dzia
 
 ```jsonc
 {
-  "policies": [{ "action": "integration.use", "resource": "opencode", "effect": "deny" }],
+  "policies": [{ "action": "integration.use", "resource": "openplan", "effect": "deny" }],
 }
 ```
 
-Darmowy plan to integracja `opencode` bez konta. Zalogowane konta Console to `opencode#<account>`, więc ta instrukcja
+Darmowy plan to integracja `openplan` bez konta. Zalogowane konta Console to `openplan#<account>`, więc ta instrukcja
 ich nie dotyczy.
 
 Obszar roboczy Console może też oferować darmowe modele. Aby je zablokować:
 
 - W swoim obszarze roboczym wyłącz **Free models** na karcie Models w Console. Zobacz
-  [Modele OpenCode](/console/providers#opencode-models).
-- Aby ukryć darmowe modele we wszystkich kontach, ustaw `OPENCODE_DISABLE_FREE_MODELS=1` w usłudze OpenCode. Zobacz
+  [Modele OpenPlan](/console/providers#openplan-models).
+- Aby ukryć darmowe modele we wszystkich kontach, ustaw `OPENPLAN_DISABLE_FREE_MODELS=1` w usłudze OpenPlan. Zobacz
   [darmowe modele](/models#free-models).
 
 ## Wymaganie własnego obszaru roboczego Console
@@ -59,16 +59,16 @@ Zezwalaj tylko na obszar roboczy Console Twojej organizacji. Nic innego nie moż
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
-- `/connect` wyświetla tylko OpenCode Console, więc osoby mogą się zalogować.
+- `/connect` wyświetla tylko OpenPlan Console, więc osoby mogą się zalogować.
 - Działa tylko Twój obszar roboczy. Darmowy plan, osobiste konta Console, inne organizacje, klucze API ze zmiennych
-  środowiskowych i dostawcy z `opencode.json` są zablokowani.
+  środowiskowych i dostawcy z `openplan.json` są zablokowani.
 - Modele, serwery MCP i wyszukiwanie w internecie Twojego obszaru roboczego działają. Zmieniaj je w Console bez
   ponownego wdrażania zasady.
 
@@ -84,7 +84,7 @@ zgodną z OpenAI.
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -99,21 +99,21 @@ Zabroniony dostawca jest usuwany, nawet gdy ktoś ma do niego poświadczenia. Zo
 
 ## Udostępnianie konfiguracji z własnej domeny
 
-Kieruj OpenCode każdego programisty przez wewnętrzną bramkę AI Twojej firmy bez używania OpenCode Console. Udostępnij
-manifest pod adresem `https://<company>/.well-known/opencode`, a każdy programista zaloguje się tylko raz.
+Kieruj OpenPlan każdego programisty przez wewnętrzną bramkę AI Twojej firmy bez używania OpenPlan Console. Udostępnij
+manifest pod adresem `https://<company>/.well-known/openplan`, a każdy programista zaloguje się tylko raz.
 
 ```bash
-opencode auth login https://ai.company.example
+openplan auth login https://ai.company.example
 ```
 
-OpenCode pobiera manifest, uruchamia jego polecenie logowania i zapisuje wynik tego polecenia jako poświadczenie
+OpenPlan pobiera manifest, uruchamia jego polecenie logowania i zapisuje wynik tego polecenia jako poświadczenie
 programisty. Dopóki programista jest zalogowany, konfiguracja dostarczona przez manifest obowiązuje na jego maszynie.
 
 ### Manifest
 
 Udostępnij manifest jako JSON ze statusem 200.
 
-```json title="https://ai.company.example/.well-known/opencode"
+```json title="https://ai.company.example/.well-known/openplan"
 {
   "auth": {
     "command": ["company-ai", "token"],
@@ -123,7 +123,7 @@ Udostępnij manifest jako JSON ze statusem 200.
     "model": "company/coder"
   },
   "remote_config": {
-    "url": "https://ai.company.example/opencode.json",
+    "url": "https://ai.company.example/openplan.json",
     "headers": { "Authorization": "Bearer {env:COMPANY_AI_KEY}" }
   }
 }
@@ -133,24 +133,24 @@ Udostępnij manifest jako JSON ze statusem 200.
 | ----------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `auth.command`          | Wymagane. Program i argumenty, które wypisują poświadczenie programisty.                                    |
 | `auth.env`              | Wymagane. Nazwa używana przez odwołania `{env:NAME}` do poświadczenia.                                      |
-| `config`                | Konfiguracja OpenCode w takim samym formacie jak `opencode.json`.                                          |
-| `remote_config.url`     | URL zwracający konfigurację OpenCode bezpośrednio lub jako `{ "config": { ... } }`.                         |
+| `config`                | Konfiguracja OpenPlan w takim samym formacie jak `openplan.json`.                                          |
+| `remote_config.url`     | URL zwracający konfigurację OpenPlan bezpośrednio lub jako `{ "config": { ... } }`.                         |
 | `remote_config.headers` | Nagłówki wysyłane z tym żądaniem.                                                                          |
 
 Gdy ustawione są zarówno `config`, jak i `remote_config`, konfiguracja zdalna zastępuje odpowiadające jej ustawienia.
-Manifest bez `auth` zostaje odrzucony, a `opencode auth login` kończy się błędem `No authentication method found`.
+Manifest bez `auth` zostaje odrzucony, a `openplan auth login` kończy się błędem `No authentication method found`.
 
 Manifest jest publiczny, więc każdy może odczytać `config`. W większości konfiguracji wystarczy `config`, ponieważ URL
 bramki i zasady nie są tajne, a `{env:NAME}` wstawia poświadczenie każdego programisty. Użyj `remote_config`, gdy sama
 konfiguracja jest prywatna lub różni się zależnie od programisty albo zespołu, ponieważ jej URL i nagłówki mogą
 przenosić poświadczenie programisty.
 
-Manifest i konfiguracja zdalna zmieniają konfigurację OpenCode na każdej logującej się maszynie, a `remote_config` może
+Manifest i konfiguracja zdalna zmieniają konfigurację OpenPlan na każdej logującej się maszynie, a `remote_config` może
 wysłać poświadczenie pod swój URL. Udostępniaj oba przez HTTPS z kontrolowanych przez Ciebie serwerów.
 
 ### Poświadczenia
 
-OpenCode uruchamia `auth.command` bezpośrednio, bez powłoki ani terminala, dlatego polecenie nie może prosić o dane
+OpenPlan uruchamia `auth.command` bezpośrednio, bez powłoki ani terminala, dlatego polecenie nie może prosić o dane
 wejściowe.
 
 - Jego przycięte standardowe wyjście staje się poświadczeniem.
@@ -170,19 +170,19 @@ konfiguracjach. Użyj go jako klucza dostawcy.
 }
 ```
 
-OpenCode zapisuje poświadczenie raz i nie uruchamia ponownie polecenia. Po wygaśnięciu klucza programista ponownie
-uruchamia `opencode auth login`.
+OpenPlan zapisuje poświadczenie raz i nie uruchamia ponownie polecenia. Po wygaśnięciu klucza programista ponownie
+uruchamia `openplan auth login`.
 
 ### Działanie
 
 - Konfiguracja obowiązuje tylko wtedy, gdy programista jest zalogowany. Polecenie
-  `opencode auth logout https://ai.company.example` ją usuwa, a konfiguracja wraca po pierwszym udanym pobraniu po
+  `openplan auth logout https://ai.company.example` ją usuwa, a konfiguracja wraca po pierwszym udanym pobraniu po
   ponownym zalogowaniu. Bez interaktywnego terminala podaj też etykietę konta lub identyfikator poświadczenia z
-  `opencode auth list`.
-- OpenCode pobiera konfigurację zdalną po każdym logowaniu, a następnie ponownie pobiera manifest i konfigurację zdalną
+  `openplan auth list`.
+- OpenPlan pobiera konfigurację zdalną po każdym logowaniu, a następnie ponownie pobiera manifest i konfigurację zdalną
   mniej więcej co 10 minut.
-- Jeśli odświeżenie się nie powiedzie, ostatnia konfiguracja rozwiązana przez OpenCode pozostaje aktywna.
-- Jeśli manifest jest niedostępny, OpenCode używa ostatnio pobranego manifestu, nawet po ponownym uruchomieniu.
+- Jeśli odświeżenie się nie powiedzie, ostatnia konfiguracja rozwiązana przez OpenPlan pozostaje aktywna.
+- Jeśli manifest jest niedostępny, OpenPlan używa ostatnio pobranego manifestu, nawet po ponownym uruchomieniu.
 
 Twoje ustawienia mają niższy priorytet niż ustawienia programisty, a Twoje zasady — wyższy.
 
@@ -192,7 +192,7 @@ Twoje ustawienia mają niższy priorytet niż ustawienia programisty, a Twoje za
 Aby Twoja bramka była jedyną opcją, połącz endpoint z zasadami zarządzanymi. Identyfikatorem integracji jest URL, pod
 którym loguje się programista.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
@@ -217,10 +217,10 @@ miejsca ustawień bramki i kluczy poszczególnych programistów.
 
 ### Przykład
 
-Ten manifest kieruje OpenCode przez wewnętrzną, zgodną z OpenAI bramkę firmy pod adresem `ai.company.example`.
+Ten manifest kieruje OpenPlan przez wewnętrzną, zgodną z OpenAI bramkę firmy pod adresem `ai.company.example`.
 `company-ai token` zastępuje Twoje własne narzędzie, które loguje programistę i wypisuje jego klucz.
 
-```json title="https://ai.company.example/.well-known/opencode"
+```json title="https://ai.company.example/.well-known/openplan"
 {
   "auth": {
     "command": ["company-ai", "token"],
@@ -231,7 +231,7 @@ Ten manifest kieruje OpenCode przez wewnętrzną, zgodną z OpenAI bramkę firmy
     "providers": {
       "company": {
         "name": "Company AI",
-        "package": "@opencode/ai/providers/openai-compatible",
+        "package": "@openplan/ai/providers/openai-compatible",
         "settings": {
           "baseURL": "https://ai.company.example/v1",
           "apiKey": "{env:COMPANY_AI_KEY}"
@@ -264,9 +264,9 @@ Pozwól użytkownikom logować się raz za pomocą firmowego dostawcy tożsamoś
 zdalne serwery MCP, które wskazują tę tożsamość, wysyłają jej token z każdym żądaniem, a Twoja bramka go sprawdza.
 Działa każdy dostawca OpenID Connect; poniższa konfiguracja [Okta](#okta) została przetestowana.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -301,11 +301,11 @@ Nadal możesz wskazać tożsamość w każdym z nich.
   który jej używa, oferuje to samo logowanie w `/mcps`.
 - Jedno logowanie obejmuje każdego dostawcę i serwer MCP używający tej tożsamości. Każdy jest wyświetlany jako połączony
   pod nazwą `alice@acme.com · Acme SSO`.
-- OpenCode odnawia token przed jego wygaśnięciem. Przy `offline_access` użytkownicy logują się ponownie tylko wtedy, gdy
+- OpenPlan odnawia token przed jego wygaśnięciem. Przy `offline_access` użytkownicy logują się ponownie tylko wtedy, gdy
   wymaga tego dostawca tożsamości.
 - Usunięcie logowania z dowolnego z nich wylogowuje ze wszystkich. Dopóki ktoś nie zaloguje się ponownie, żądania kończą
   się błędem `Sign in to Acme SSO in /connect.`
-- Gdy OpenCode działa przez SSH, w kontenerze lub na zdalnym serwerze, strona po zalogowaniu się nie wczytuje. Skopiuj
+- Gdy OpenPlan działa przez SSH, w kontenerze lub na zdalnym serwerze, strona po zalogowaniu się nie wczytuje. Skopiuj
   jej URL i wklej go w prompcie logowania. Zobacz [przeglądarka na innej maszynie](/mcp-servers#browser-on-another-machine).
 
 ### Tożsamości
@@ -316,10 +316,10 @@ korzystając z przepływu authorization code z PKCE.
 | Pole            | Przeznaczenie                                                                                                   |
 | --------------- | --------------------------------------------------------------------------------------------------------------- |
 | `name`          | Wymagane. Wyświetlane podczas logowania, np. **Sign in with Acme SSO**, oraz w komunikatach.                     |
-| `issuer`        | Wymagane. URL wystawcy. OpenCode odczytuje jego endpointy z `/.well-known/openid-configuration`.                 |
+| `issuer`        | Wymagane. URL wystawcy. OpenPlan odczytuje jego endpointy z `/.well-known/openid-configuration`.                 |
 | `client_id`     | Wymagane. Klient zarejestrowany u dostawcy tożsamości. Zarejestruj klienta publicznego.                          |
 | `client_secret` | Tylko dla dostawców tożsamości, którzy go wymagają.                                                             |
-| `scope`         | Domyślnie `openid`. Dodaj `offline_access`, aby OpenCode mógł odnawiać tokeny.                                   |
+| `scope`         | Domyślnie `openid`. Dodaj `offline_access`, aby OpenPlan mógł odnawiać tokeny.                                   |
 | `token`         | `access` (domyślnie) wysyła token dostępu, a `id` token ID — dla bramek sprawdzających tokeny ID.                |
 | `callback_port` | Port przekierowania `http://127.0.0.1:<port>/callback`, gdy dostawca wymaga stałego portu.                       |
 | `redirect_uri`  | Zarejestrowany URI przekierowania, gdy nie jest nim `http://127.0.0.1:<port>/callback`.                          |
@@ -336,7 +336,7 @@ Nie wymaga logowania w `/connect`.
 ```
 
 Program wypisuje sam token albo JSON z `token` i opcjonalnym `expires_at` (ISO 8601 lub sekundy uniksowe). Działa bez
-powłoki na maszynie, na której działa OpenCode. OpenCode zachowuje token do czasu `expires_at`, a bez tej wartości przez
+powłoki na maszynie, na której działa OpenPlan. OpenPlan zachowuje token do czasu `expires_at`, a bez tej wartości przez
 5 minut.
 
 ### Używanie tożsamości
@@ -375,8 +375,8 @@ Użyj identyfikatora klienta aplikacji jako `client_id`, a `openid profile email
 
 ## Bramki AI
 
-Kieruj OpenCode przez firmową bramkę AI i pozwól każdemu programiście uzyskiwać do niej dostęp za pomocą własnego
-logowania. OpenCode obsługuje bezpośrednio [LiteLLM](/providers#litellm) i
+Kieruj OpenPlan przez firmową bramkę AI i pozwól każdemu programiście uzyskiwać do niej dostęp za pomocą własnego
+logowania. OpenPlan obsługuje bezpośrednio [LiteLLM](/providers#litellm) i
 [Kong AI Gateway](/providers#kong-ai-gateway), wraz z limitami i możliwościami ich modeli; LiteLLM wyświetla też modele,
 których może używać dana osoba. Inne bramki zgodne z OpenAI działają jako [własni dostawcy](/providers#gateways)
 wskazujący tożsamość.
@@ -386,9 +386,9 @@ wskazujący tożsamość.
 Przy [logowaniu firmowym](#company-sign-in) LiteLLM sprawdza token każdej osoby, a jej grupy określają modele, z których
 może korzystać. Dostarcz tę konfigurację na każdą maszynę:
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -435,7 +435,7 @@ curl https://ai.company.example/team/new \
   -d '{"team_id": "platform", "models": ["claude-sonnet-5-5", "gpt-6-astra"]}'
 ```
 
-- Po zalogowaniu OpenCode wyświetla modele zespołu danej osoby. Gdy osoba należy do kilku zespołów, LiteLLM wyświetla
+- Po zalogowaniu OpenPlan wyświetla modele zespołu danej osoby. Gdy osoba należy do kilku zespołów, LiteLLM wyświetla
   modele tylko jednego z nich, ale żądania mogą korzystać z modeli dowolnego z jej zespołów. Żądanie modelu, którego nie
   ma żaden z jej zespołów, kończy się błędem LiteLLM `team_model_access_denied`.
 - LiteLLM tworzy użytkownika przy pierwszym użyciu i zlicza wydatki użytkownika oraz zespołu.
@@ -448,9 +448,9 @@ Tę konfigurację przetestowano z Kong Konnect AI Gateway 2.x i samodzielnie zar
 [logowaniu firmowym](#company-sign-in) Kong sprawdza token każdej osoby, a jej grupy mogą określać modele, z których może
 korzystać. Dostarcz tę konfigurację na każdą maszynę, uwzględniając modele udostępniane przez Twoją bramkę:
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -524,11 +524,11 @@ W Konnect:
   AI Consumer, modelem, tokenami oraz kosztem.
 - AI Gateway 2.x nie ma endpointu wyświetlającego modele, dlatego wymień je w `models` jak powyżej. Możesz też dodać
   AI Agent typu `http`, który udostępnia `GET /v1/models` z listą modeli OpenAI za tą samą strategią uwierzytelniania;
-  OpenCode wyświetli wtedy te modele po zalogowaniu. Lista nie jest filtrowana według dostępu, więc użytkownicy mogą
+  OpenPlan wyświetli wtedy te modele po zalogowaniu. Lista nie jest filtrowana według dostępu, więc użytkownicy mogą
   widzieć modele, z których nie mogą korzystać, a strategia uwierzytelniania domyślnie przekazuje token danej osoby do
   źródła agenta.
 - W przypadku skryptów i CI trasa może zamiast tego używać AI Auth Strategy typu `key-auth`. W `/connect` użytkownicy
-  podają klucz, a OpenCode wysyła go w nagłówku `apikey` odczytywanym przez key-auth; Kong nie akceptuje go jako tokenu
+  podają klucz, a OpenPlan wysyła go w nagłówku `apikey` odczytywanym przez key-auth; Kong nie akceptuje go jako tokenu
   bearer.
 
 ## Ograniczanie serwerów MCP i narzędzi
@@ -552,9 +552,9 @@ Zobacz [Serwery MCP, skille i pluginy](/policies#mcp-servers-skills-and-plugins)
 
 Umieść ten szablon w systemowym pliku konfiguracji (zobacz [Wdrażanie](#deploy)).
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [
     { "action": "tool.use", "resource": "browser:*", "effect": "deny" },
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
@@ -588,16 +588,16 @@ Aby wymagać również zatwierdzenia przez użytkownika każdego polecenia powł
 - `experimental.tool.auto` wymaga potwierdzenia każdego polecenia powłoki, nawet jeśli zezwalają na nie reguły agenta.
 
 W Windows każdy użytkownik może domyślnie dodawać pliki do folderów w `C:\ProgramData`. Dodany przez użytkownika obok
-Twojego pliku plik `opencode.jsonc` lub folder `plugins` zostałby wczytany jako konfiguracja zarządzana. Przed
+Twojego pliku plik `openplan.jsonc` lub folder `plugins` zostałby wczytany jako konfiguracja zarządzana. Przed
 skopiowaniem konfiguracji uruchom poniższe polecenia w Command Prompt z podwyższonymi uprawnieniami. Usuwają one folder
 i wszystko, co umieścił w nim użytkownik (link jest usuwany, a nie śledzony), tworzą go ponownie, a następnie przyznają
 SYSTEM i Administrators pełną kontrolę, a pozostałym użytkownikom dostęp do odczytu. Identyfikatory SID well-known
 działają w każdej wersji językowej Windows.
 
 ```cmd
-rmdir /S /Q "C:\ProgramData\opencode" & mkdir "C:\ProgramData\opencode" ^
-  && icacls "C:\ProgramData\opencode" /setowner "*S-1-5-32-544" /Q ^
-  && icacls "C:\ProgramData\opencode" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)(F)" /grant:r "*S-1-5-32-544:(OI)(CI)(F)" /grant:r "*S-1-5-32-545:(OI)(CI)(RX)" /Q
+rmdir /S /Q "C:\ProgramData\openplan" & mkdir "C:\ProgramData\openplan" ^
+  && icacls "C:\ProgramData\openplan" /setowner "*S-1-5-32-544" /Q ^
+  && icacls "C:\ProgramData\openplan" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)(F)" /grant:r "*S-1-5-32-544:(OI)(CI)(F)" /grant:r "*S-1-5-32-545:(OI)(CI)(RX)" /Q
 ```
 
 Uprawnienia są ustawiane tylko dla folderu utworzonego właśnie przez te polecenia. Jeśli `mkdir` informuje, że folder
@@ -610,8 +610,8 @@ utworzyć tego folderu.
 ### Dostęp zdalny
 
 Usługa działająca w tle nasłuchuje na `127.0.0.1` i wymaga hasła generowanego przy pierwszym uruchomieniu. Dostęp zdalny
-jest wyłączony, dopóki ktoś nie uruchomi `opencode pair --remote` lub `opencode service set remote true`. Każde z tych
-poleceń udostępnia OpenCode w internecie przez adres OpenTunnel w domenie `opentunnel.xyz`.
+jest wyłączony, dopóki ktoś nie uruchomi `openplan pair --remote` lub `openplan service set remote true`. Każde z tych
+poleceń udostępnia OpenPlan w internecie przez adres OpenTunnel w domenie `opentunnel.xyz`.
 
 Aby wyłączyć dostęp zdalny, dodaj tę instrukcję do systemowego pliku konfiguracji lub preferencji zarządzanych MDM
 (zobacz [Wdrażanie](#deploy)):
@@ -622,28 +622,28 @@ Aby wyłączyć dostęp zdalny, dodaj tę instrukcję do systemowego pliku konfi
 }
 ```
 
-OpenCode odrzuca wtedy linki parowania, wcześniej sparowane urządzenia i połączenia z innych maszyn oraz nie uruchamia
+OpenPlan odrzuca wtedy linki parowania, wcześniej sparowane urządzenia i połączenia z innych maszyn oraz nie uruchamia
 tunelu. CLI, aplikacja desktopowa i edytory na tej samej maszynie nadal działają.
 
 Konfiguracja zarządzana obowiązuje od chwili uruchomienia usługi, zanim połączy się ona z Console, i zapobiega
 uruchomieniu tunelu. Zasada obszaru roboczego Console jest wczytywana asynchronicznie po uruchomieniu: po wczytaniu
 blokuje parowanie, sparowane sesje i połączenia spoza loopback, ale nie zapobiegnie uruchomieniu tunelu po ponownym
 uruchomieniu — w tym celu użyj konfiguracji zarządzanej. Po wdrożeniu lub zmianie instrukcji zarządzanej uruchom
-`opencode service restart` jako każdy użytkownik, aby zatrzymać działający tunel i zamknąć otwarte połączenia.
+`openplan service restart` jako każdy użytkownik, aby zatrzymać działający tunel i zamknąć otwarte połączenia.
 
 Starsze klienty ignorują tę instrukcję, a ustawienia usługi znajdują się w katalogu konfiguracji każdego użytkownika,
 gdzie mogą być przez niego zmieniane. Uruchom również poniższe polecenia jako każdy użytkownik:
 
-1. Uruchom `opencode service get remote`. Jeśli polecenie wypisze `true`, uruchom
-   `opencode service set remote false`.
-2. Uruchom `opencode service get hostname`. Jeśli polecenie wypisze adres inny niż `127.0.0.1`, uruchom
-   `opencode service unset hostname`. Przy tej zasadzie usługa powiązana z adresem sieciowym odrzuca nawet własnych
+1. Uruchom `openplan service get remote`. Jeśli polecenie wypisze `true`, uruchom
+   `openplan service set remote false`.
+2. Uruchom `openplan service get hostname`. Jeśli polecenie wypisze adres inny niż `127.0.0.1`, uruchom
+   `openplan service unset hostname`. Przy tej zasadzie usługa powiązana z adresem sieciowym odrzuca nawet własnych
    klientów lokalnych.
 3. Zablokuj `opentunnel.xyz` i `*.opentunnel.xyz` w zabezpieczeniach sieci lub endpointów. Blokada działa nawet wtedy,
    gdy użytkownik ponownie włączy dostęp zdalny.
 
 W ten sam sposób zablokuj inne usługi tunelowania, takie jak ngrok i Cloudflare Tunnel. Mogą one udostępnić dowolny port
-lokalny, w tym port OpenCode.
+lokalny, w tym port OpenPlan.
 
 ### Obszar roboczy Console
 
@@ -665,7 +665,7 @@ roboczy. Zachowaj `mcp.use` w pliku systemowym dla serwerów skonfigurowanych na
 - Zablokowane wywołanie narzędzia kończy się błędem `Blocked by configuration policy` lub
   `Blocked by <workspace>'s policy`, gdy reguła pochodzi z obszaru roboczego Console. Aby sprawdzić blokadę
   przeglądarki, poproś agenta w aplikacji desktopowej o otwarcie strony internetowej.
-- Uruchom `opencode debug config`, aby wyświetlić każde źródło konfiguracji wczytane przez OpenCode wraz z jego
+- Uruchom `openplan debug config`, aby wyświetlić każde źródło konfiguracji wczytane przez OpenPlan wraz z jego
   `policies`.
 
 ## Wersje

@@ -6,8 +6,8 @@ description: "OpenAI, Google, xAI, OpenRouter 모델로 Console 추론에서 이
 Console은 각 제공자의 네이티브 이미지 API로 이미지 모델을 제공합니다. 이미지 생성은 비동기 작업이 아닙니다. 기본적으로 이미지 요청에 대해 base64 이미지 바이트를 담은 JSON 응답 하나가 반환됩니다. OpenAI는 `stream: true`로, Google은 `:streamGenerateContent`로 스트리밍할 수 있으며, 두 방식 모두 같은 응답 안에서 끝납니다. 동영상 생성은 비동기 작업이므로 출력이 동영상이라면 [동영상 API](/console/api/videos)부터 시작하세요.
 
 ```bash
-curl https://opencode.ai/inference/openai/v1/images/generations \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/openai/v1/images/generations \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -18,7 +18,7 @@ curl https://opencode.ai/inference/openai/v1/images/generations \
 
 ## 인증
 
-[개인 API 키](/console/api#personal-api-keys) 또는 [서비스 계정 키](/console/api#service-accounts)를 베어러 토큰으로 보내세요. 이미지 모델은 OpenCode Models의 유료 모델이며 워크스페이스 잔액에서 요금이 청구됩니다. Go 구독이나 무료 등급은 이 모델을 포함하지 않습니다.
+[개인 API 키](/console/api#personal-api-keys) 또는 [서비스 계정 키](/console/api#service-accounts)를 베어러 토큰으로 보내세요. 이미지 모델은 OpenPlan Models의 유료 모델이며 워크스페이스 잔액에서 요금이 청구됩니다. Go 구독이나 무료 등급은 이 모델을 포함하지 않습니다.
 
 ```text
 Authorization: Bearer oc_sk_...
@@ -37,7 +37,7 @@ Google은 대안으로 자체 `x-goog-api-key` 헤더를 받습니다. 이 페�
 | xAI 이미지    | `grok-imagine-image-2.0`                         | `POST /inference/xai/v1/images/generations` 및 `/edits`        |
 | OpenRouter    | `seedream-5.5`                                   | `POST /inference/openrouter/api/v1/images`                     |
 
-모든 경로는 `https://opencode.ai`로 시작합니다. [실시간 모델 목록](/console/api/models#inference-model-lists)을 가져오세요.
+모든 경로는 `https://openplan.ai`로 시작합니다. [실시간 모델 목록](/console/api/models#inference-model-lists)을 가져오세요.
 
 ## 응답 스트리밍
 
@@ -46,8 +46,8 @@ OpenAI와 Google은 이미지 응답을 Server-Sent Events로 스트리밍할 �
 OpenAI에서는 `stream: true`를 설정하고 선택적으로 `partial_images`를 0에서 3 사이로 지정하세요. 각 이벤트에는 base64 바이트가 포함되고, 완료 이벤트에는 사용량이 포함됩니다.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -62,7 +62,7 @@ event: image_generation.partial_image
 data: {"type":"image_generation.partial_image","partial_image_index":0,"b64_json":"..."}
 
 event: image_generation.completed
-data: {"type":"image_generation.completed","b64_json":"...","output_format":"png","usage":{"input_tokens":20,"output_tokens":10,"total_tokens":30,"cost":1.00046,"opencode":{"billing_source":"balance","list_cost":1.00046,"tokens":{"input":20,"output":10,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"type":"image_generation.completed","b64_json":"...","output_format":"png","usage":{"input_tokens":20,"output_tokens":10,"total_tokens":30,"cost":1.00046,"openplan":{"billing_source":"balance","list_cost":1.00046,"tokens":{"input":20,"output":10,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 편집은 대신 `image_edit.partial_image`와 `image_edit.completed`를 스트리밍합니다.
@@ -70,8 +70,8 @@ data: {"type":"image_generation.completed","b64_json":"...","output_format":"png
 Google에서는 모델 경로에 `:streamGenerateContent`를 붙여 호출하세요. Console은 SSE `data:` 라인에 네이티브 후보 청크로 응답합니다. 인라인 데이터와 마지막 `usageMetadata`를 읽으세요.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:streamGenerateContent" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:streamGenerateContent" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "contents": [{ "role": "user", "parts": [{ "text": "A paper-plane icon on a blue background" }] }],
@@ -82,7 +82,7 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-ban
 ```text
 data: {"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"..."}}]}}]}
 data: {"candidates":[{"finishReason":"STOP","content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"..."}}]}}]}
-data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalTokenCount":1674,"candidatesTokensDetails":[{"modality":"IMAGE","tokenCount":1667}],"cost":0.0500205,"opencode":{"billing_source":"balance","list_cost":0.0500205,"tokens":{"input":7,"output":1667,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalTokenCount":1674,"candidatesTokensDetails":[{"modality":"IMAGE","tokenCount":1667}],"cost":0.0500205,"openplan":{"billing_source":"balance","list_cost":0.0500205,"tokens":{"input":7,"output":1667,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 완료 이벤트나 마지막 Google 청크에는 [결제](#billing)에서 설명하는 결제 필드도 포함됩니다. 이미지 청크의 `inlineData.mimeType`이 출력 형식입니다.
@@ -94,8 +94,8 @@ OpenAI 이미지 모델은 `b64_json` 바이트를 반환합니다. Console은 �
 ### OpenAI 이미지 생성
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -131,7 +131,7 @@ curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
     "output_tokens": 4160,
     "total_tokens": 4172,
     "cost": 1.124896,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 1.124896,
       "tokens": {
@@ -154,8 +154,8 @@ curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
 편집 요청은 원본 이미지를 multipart 폼 데이터로 업로드합니다. `image[]`에 참조 이미지를 1~16개 보내고, `mask`에는 선택 사항인 PNG 마스크를 최대 하나 보냅니다.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/edits" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/edits" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -F model=gpt-image-2.5-sunburst \
   -F "image[]=@living-room.png" \
   -F "mask=@window-mask.png" \
@@ -172,8 +172,8 @@ Google 이미지 모델은 Gemini의 기본 `generateContent` 요청과 응답�
 ### Gemini 이미지 생성
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "contents": [{ "role": "user", "parts": [{ "text": "A paper-plane icon on a blue background" }] }],
@@ -220,7 +220,7 @@ Gemini 이미지 모델은 보통 요청당 이미지 하나를 반환하지만 
     "totalTokenCount": 1674,
     "candidatesTokensDetails": [{ "modality": "IMAGE", "tokenCount": 1667 }],
     "cost": 0.0500205,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.0500205,
       "tokens": {
@@ -240,7 +240,7 @@ Gemini 이미지 모델은 보통 요청당 이미지 하나를 반환하지만 
 
 ### Gemini 이미지 편집
 
-원본 이미지를 프롬프트 옆에 `inlineData` 파트로 추가하세요. 데이터는 data URL이 아니라 base64입니다. 이 JSON을 `https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent`로 POST하고 같은 베어러 헤더를 보내세요.
+원본 이미지를 프롬프트 옆에 `inlineData` 파트로 추가하세요. 데이터는 data URL이 아니라 base64입니다. 이 JSON을 `https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent`로 POST하고 같은 베어러 헤더를 보내세요.
 
 ```json
 {
@@ -266,8 +266,8 @@ xAI 모델은 요청한 출력 형식과 관계없이 base64 행이 담긴 JSON�
 ### xAI 이미지 생성
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-image-2.0",
@@ -299,7 +299,7 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
   "usage": {
     "cost_in_usd_ticks": 800000000,
     "cost": 0.08,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.08,
       "tokens": { "input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cache_write_5m": 0, "cache_write_1h": 0 }
@@ -308,15 +308,15 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
 }
 ```
 
-xAI는 모더레이션을 위해 이미지를 보류할 수 있습니다. 보류된 행은 `respect_moderation: false`이고 바이트가 없습니다. 실제로 전달된 행만 청구됩니다. `cost_in_usd_ticks`는 xAI가 보고한 자체 청구 메타데이터이며 Console이 청구하는 금액이 아닙니다. `cost`와 `opencode` 필드가 Console 결제 필드입니다.
+xAI는 모더레이션을 위해 이미지를 보류할 수 있습니다. 보류된 행은 `respect_moderation: false`이고 바이트가 없습니다. 실제로 전달된 행만 청구됩니다. `cost_in_usd_ticks`는 xAI가 보고한 자체 청구 메타데이터이며 Console이 청구하는 금액이 아닙니다. `cost`와 `openplan` 필드가 Console 결제 필드입니다.
 
 ### xAI 이미지 편집
 
 xAI 편집 요청은 JSON 본문을 사용합니다. 참조 이미지 하나는 `image`에, 여러 개는 `images`에 보내세요. 참조는 공개 HTTPS URL 또는 base64 data URL입니다.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/images/edits" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/images/edits" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-image-2.0",
@@ -335,8 +335,8 @@ OpenRouter 이미지 API는 Seedream 이미지를 생성하고 base64 행을 인
 ### Seedream 이미지 생성
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/images" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "seedream-5.5",
@@ -367,7 +367,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
     "completion_tokens": 4096,
     "total_tokens": 4108,
     "cost": 0.02,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.02,
       "tokens": {
@@ -383,7 +383,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
 }
 ```
 
-참조 이미지를 보내면 편집이 되므로 같은 엔드포인트에 `input_references`로 보내세요. 이 JSON을 `https://opencode.ai/inference/openrouter/api/v1/images`로 POST하고 같은 베어러 헤더를 보내세요.
+참조 이미지를 보내면 편집이 되므로 같은 엔드포인트에 `input_references`로 보내세요. 이 JSON을 `https://openplan.ai/inference/openrouter/api/v1/images`로 POST하고 같은 베어러 헤더를 보내세요.
 
 ```json
 {
@@ -395,7 +395,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
 
 ### Seedream 이미지를 레이어로 분해
 
-Seedream은 레이어 분해를 반환할 수 있습니다. 입력 참조가 정확히 하나 필요하고, `n`은 1로 설정하거나 생략하며, `max_images`는 2에서 16 사이로 필수로 지정합니다. `background`는 생략하세요. 레이어 분해에서는 허용되지 않습니다. 이 JSON을 `https://opencode.ai/inference/openrouter/api/v1/images`로 POST하고 같은 베어러 헤더를 보내세요.
+Seedream은 레이어 분해를 반환할 수 있습니다. 입력 참조가 정확히 하나 필요하고, `n`은 1로 설정하거나 생략하며, `max_images`는 2에서 16 사이로 필수로 지정합니다. `background`는 생략하세요. 레이어 분해에서는 허용되지 않습니다. 이 JSON을 `https://openplan.ai/inference/openrouter/api/v1/images`로 POST하고 같은 베어러 헤더를 보내세요.
 
 ```json
 {
@@ -432,7 +432,7 @@ Seedream은 레이어 분해를 반환할 수 있습니다. 입력 참조가 정
 
 ## 결제
 
-이미지 모델은 완성된 이미지 또는 이미지 토큰 단위로 청구됩니다. 결제 필드는 OpenAI, xAI, OpenRouter의 경우 `usage`에, Gemini의 경우 `usageMetadata`에 있습니다. `opencode.tokens`는 같은 응답의 토큰 수를 그대로 반영합니다. OpenAI는 이미지당 요금을 입력 및 출력 토큰 요금에 더하며, xAI 예제는 토큰 수를 보고하지 않으므로 카운터는 0입니다. 토큰 수와 금액은 예시입니다. [비용](/console/api/inference#cost)을 참고하세요.
+이미지 모델은 완성된 이미지 또는 이미지 토큰 단위로 청구됩니다. 결제 필드는 OpenAI, xAI, OpenRouter의 경우 `usage`에, Gemini의 경우 `usageMetadata`에 있습니다. `openplan.tokens`는 같은 응답의 토큰 수를 그대로 반영합니다. OpenAI는 이미지당 요금을 입력 및 출력 토큰 요금에 더하며, xAI 예제는 토큰 수를 보고하지 않으므로 카운터는 0입니다. 토큰 수와 금액은 예시입니다. [비용](/console/api/inference#cost)을 참고하세요.
 
 ## 오류
 
@@ -466,5 +466,5 @@ Google은 자체 봉투를 사용합니다.
 ## 관련 문서
 
 - [Batch API](/console/api/batches#generate-images)는 배치를 지원하는 이미지 모델에서 프롬프트로 이미지를 배치 가격에 생성합니다.
-- [`generate_image`](/tools#image-generate)는 OpenCode 세션에서 이미지 모델을 사용합니다.
+- [`generate_image`](/tools#image-generate)는 OpenPlan 세션에서 이미지 모델을 사용합니다.
 - [동영상 API](/console/api/videos)는 비동기 동영상 작업을 만듭니다.

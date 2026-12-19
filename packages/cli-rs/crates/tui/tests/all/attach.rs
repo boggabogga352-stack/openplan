@@ -7,9 +7,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use base64::Engine;
-use opencode_local::cli_config::{Info, Prompt, PromptPaste};
-use opencode_tui::features::links::testing;
-use opencode_tui::features::startup::Args;
+use openplan_local::cli_config::{Info, Prompt, PromptPaste};
+use openplan_tui::features::links::testing;
+use openplan_tui::features::startup::Args;
 use opentui::native::ClipboardOutcome;
 use opentui::testing::TestApp;
 use serde_json::{Value, json};
@@ -32,26 +32,26 @@ fn fake() -> Fake {
 struct Setup {
     harness: Harness,
     seen: Log,
-    home: opencode_util::temp::TempDir,
+    home: openplan_util::temp::TempDir,
 }
 
 deref_harness!(Setup);
 
 impl Setup {
     fn new() -> Self {
-        Self::with(opencode_util::temp::tempdir().unwrap(), Info::default(), false)
+        Self::with(openplan_util::temp::tempdir().unwrap(), Info::default(), false)
     }
 
     /// Enable copy-on-select explicitly across platforms.
     fn copying_on_select() -> Self {
-        let info = opencode_local::cli_config::merge(&[Some(json!({ "terminal": { "copy": "select" } }))]);
-        Self::with(opencode_util::temp::tempdir().unwrap(), info, false)
+        let info = openplan_local::cli_config::merge(&[Some(json!({ "terminal": { "copy": "select" } }))]);
+        Self::with(openplan_util::temp::tempdir().unwrap(), info, false)
     }
 
-    fn with(home: opencode_util::temp::TempDir, info: Info, local: bool) -> Self {
+    fn with(home: openplan_util::temp::TempDir, info: Info, local: bool) -> Self {
         let fake = fake();
         let seen = fake.log();
-        let deps = opencode_tui::Deps {
+        let deps = openplan_tui::Deps {
             config: support::config(info),
             roots: support::roots(support::paths(home.path()), "latest"),
             ..support::deps(Arc::new(fake))
@@ -254,7 +254,7 @@ fn short_pastes_go_in_as_they_are_and_full_turns_compaction_off() {
     setup.wait_text("short red\npaste");
 
     let full =
-        Setup::with(opencode_util::temp::tempdir().unwrap(), prompt_config(Some(PromptPaste::Full), false), false);
+        Setup::with(openplan_util::temp::tempdir().unwrap(), prompt_config(Some(PromptPaste::Full), false), false);
     full.app.paste("a\nb\nc\nd");
     full.wait_text("a\nb\nc\nd");
 }
@@ -263,7 +263,7 @@ fn short_pastes_go_in_as_they_are_and_full_turns_compaction_off() {
 fn clipboard_images_attach_preview_and_open_in_the_dialog() {
     let capture = testing::capture();
     let png = base64::engine::general_purpose::STANDARD.decode(PNG).unwrap();
-    let setup = Setup::with(opencode_util::temp::tempdir().unwrap(), prompt_config(None, true), false);
+    let setup = Setup::with(openplan_util::temp::tempdir().unwrap(), prompt_config(None, true), false);
     let read = || ClipboardOutcome::Read { mime_type: "image/png".into(), data: png.clone() };
     // Another picture: the same image with a byte after its end, which decoders skip.
     let other = [png.clone(), vec![0]].concat();
@@ -326,12 +326,12 @@ fn clipboard_text_pastes_and_read_errors_toast() {
 
 #[test]
 fn pasted_paths_attach_files_and_svgs_paste_their_text() {
-    let files = opencode_util::temp::tempdir().unwrap();
+    let files = openplan_util::temp::tempdir().unwrap();
     let png = files.path().join("shot one.png");
     std::fs::write(&png, base64::engine::general_purpose::STANDARD.decode(PNG).unwrap()).unwrap();
     let svg = files.path().join("logo.svg");
     std::fs::write(&svg, "<svg/>").unwrap();
-    let setup = Setup::with(opencode_util::temp::tempdir().unwrap(), prompt_config(None, true), true);
+    let setup = Setup::with(openplan_util::temp::tempdir().unwrap(), prompt_config(None, true), true);
     // A dragged path arrives quoted or escaped; both attach. Windows has no escapes: `\` separates.
     let quoted = format!("'{}'", png.display());
     setup.app.paste(&if cfg!(windows) { quoted } else { quoted.replace(' ', "\\ ") });
@@ -360,10 +360,10 @@ fn pasted_paths_attach_files_and_svgs_paste_their_text() {
 
 #[test]
 fn previews_show_above_the_prompt_and_a_click_opens_the_dialog() {
-    let files = opencode_util::temp::tempdir().unwrap();
+    let files = openplan_util::temp::tempdir().unwrap();
     let bad = files.path().join("bad.png");
     std::fs::write(&bad, b"not a png").unwrap();
-    let setup = Setup::with(opencode_util::temp::tempdir().unwrap(), prompt_config(None, true), false);
+    let setup = Setup::with(openplan_util::temp::tempdir().unwrap(), prompt_config(None, true), false);
     setup.app.paste(&bad.display().to_string());
     setup.wait_text("[Image 1] ");
     let (x, y) = setup.find("No preview");
@@ -463,7 +463,7 @@ fn stash_file_is_shared_with_typescript() {
     assert_eq!(lines[0], rust.lines().next().unwrap());
     assert_eq!(lines.len(), 2);
 
-    let home = opencode_util::temp::TempDir::new().unwrap();
+    let home = openplan_util::temp::TempDir::new().unwrap();
     std::fs::create_dir_all(home.path().join("state")).unwrap();
     std::fs::copy(state.join("prompt-stash.jsonl"), home.path().join("state/prompt-stash.jsonl")).unwrap();
     let again = Setup::with(home, Info::default(), false);
@@ -521,16 +521,16 @@ fn a_pop_whose_prompt_went_meanwhile_stashes_the_entry_again() {
     let stashed = setup.wait_stash_file(|file| file.contains("\"kept\""));
     let state = setup.home.path().join("state");
     let file = state.join("prompt-stash.jsonl").to_string_lossy().into_owned();
-    let lock = opencode_local::lock::acquire(&state.join("locks"), &file, &Default::default()).unwrap();
+    let lock = openplan_local::lock::acquire(&state.join("locks"), &file, &Default::default()).unwrap();
     setup.dispatch("prompt.stash.pop");
-    setup.tui.navigate(opencode_tui::Route::Home);
+    setup.tui.navigate(openplan_tui::Route::Home);
     lock.release().unwrap();
     setup.wait_stash_file(|file| file != stashed && file.contains("\"kept\""));
 }
 
 #[test]
 fn a_stash_made_while_the_stash_loads_is_kept() {
-    let home = opencode_util::temp::TempDir::new().unwrap();
+    let home = openplan_util::temp::TempDir::new().unwrap();
     let state = home.path().join("state");
     ts_stash(&state, "old");
     // Broken lines keep the load busy past the first frames; it heals them away.

@@ -165,7 +165,7 @@ pub const TIMELINE: &[Knob] = &[
 
 pub const TIMELINE_GROUP: Group = Group::new("Timeline", "timeline", TIMELINE);
 
-/// Markdown table card surface in assistant replies (`opencode_ui::style::markdown_style`).
+/// Markdown table card surface in assistant replies (`openplan_ui::style::markdown_style`).
 /// Defaults to `Console Tray v2` (`1`), matching current `dev` (`#2695`).
 pub const TABLE_SURFACE: Knob = Knob::choice(
     "Surface",
@@ -225,10 +225,10 @@ pub const TABLES: Group = Group::new(
 )
 .under("Timeline");
 
-/// Pushes the 5 `Tables` knobs into [`opencode_ui::readability`] for this frame's Markdown builds
+/// Pushes the 5 `Tables` knobs into [`openplan_ui::readability`] for this frame's Markdown builds
 /// and row memo stamps.
 pub fn sync_tables(k: &Knobs) {
-    use opencode_ui::readability::{
+    use openplan_ui::readability::{
         TableColumns, TableFade, TableLook, TableWidth, sync_table_knobs,
     };
     let look = match k.get(&TABLE_SURFACE).round() as usize {
@@ -253,7 +253,7 @@ pub fn sync_tables(k: &Knobs) {
         _ => TableFade::Pt56,
     };
     sync_table_knobs(look, width, hug, fade, columns);
-    opencode_ui::readability::set_user_markdown(k.get(&USER_MARKDOWN) > 0.5);
+    openplan_ui::readability::set_user_markdown(k.get(&USER_MARKDOWN) > 0.5);
 }
 
 /// The Working row's sweep (`working.rs`): a wide soft band at a steady speed.

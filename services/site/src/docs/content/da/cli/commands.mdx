@@ -1,17 +1,17 @@
 ---
 title: "CLI-kommandoer"
-description: "Reference for opencode-kommandolinjen."
+description: "Reference for openplan-kommandolinjen."
 ---
 
 Brug `--help` for at se alle flag for en kommando,
-f.eks. `opencode run --help`. Nogle kommandoer med serverforbindelse understøtter `--standalone` for at køre en privat server eller `--server <url>` for at bruge en bestemt server; se kommandoens hjælp for at se, hvilke flag den understøtter.
+f.eks. `openplan run --help`. Nogle kommandoer med serverforbindelse understøtter `--standalone` for at køre en privat server eller `--server <url>` for at bruge en bestemt server; se kommandoens hjælp for at se, hvilke flag den understøtter.
 
 ## run
 
 Sender en besked og udskriver svaret uden at åbne den interaktive brugerflade.
 
 ```bash
-$ opencode run "Explain this repository"
+$ openplan run "Explain this repository"
 ```
 
 ### CI
@@ -19,7 +19,7 @@ $ opencode run "Explain this repository"
 I CI skal du sende en udbyder-API-nøgle som en secret og bruge standalone-tilstand, så den private server modtager den. Denne GitHub Actions-job gennemgår f.eks. det udtjekkede repository:
 
 ```yaml
-name: OpenCode review
+name: OpenPlan review
 on: [pull_request]
 
 jobs:
@@ -27,8 +27,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: npm install --global @opencode/cli
-      - run: opencode run --standalone --model anthropic/claude-sonnet-5-5 "Review this repository for correctness and summarize any issues."
+      - run: npm install --global @openplan/cli
+      - run: openplan run --standalone --model anthropic/claude-sonnet-5-5 "Review this repository for correctness and summarize any issues."
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
@@ -36,55 +36,55 @@ jobs:
 Vælg en model.
 
 ```bash
-$ opencode run --model anthropic/claude-sonnet-5-5 "Refactor parseToken"
+$ openplan run --model anthropic/claude-sonnet-5-5 "Refactor parseToken"
 ```
 
 Fortsæt den seneste session.
 
 ```bash
-$ opencode run --continue "Now handle the expired case"
+$ openplan run --continue "Now handle the expired case"
 ```
 
 Udskriv adskilte JSON-poster med én pr. linje til brug i scripts.
 
 ```bash
-$ opencode run --format json "List the TODO comments"
+$ openplan run --format json "List the TODO comments"
 ```
 
 Vedhæft filer til beskeden.
 
 ```bash
-$ opencode run --file src/server.ts --file src/client.ts "Review these for bugs"
+$ openplan run --file src/server.ts --file src/client.ts "Review these for bugs"
 ```
 
 Kør med en bestemt agent.
 
 ```bash
-$ opencode run --agent build "Fix the failing test"
+$ openplan run --agent build "Fix the failing test"
 ```
 
 Fortsæt en bestemt session.
 
 ```bash
-$ opencode run --session ses_4f2a1c "Check edge cases"
+$ openplan run --session ses_4f2a1c "Check edge cases"
 ```
 
 Godkend automatisk tilladelser, der ikke eksplicit er afvist.
 
 ```bash
-$ opencode run --auto "Fix the failing test"
+$ openplan run --auto "Fix the failing test"
 ```
 
-Opret sessionen arkiveret, så scriptede eller CI-kørsler holdes ude af sessionslister og indbakken. Sessionen findes stadig: `opencode session list` omfatter den, og du kan åbne den efter ID.
+Opret sessionen arkiveret, så scriptede eller CI-kørsler holdes ude af sessionslister og indbakken. Sessionen findes stadig: `openplan session list` omfatter den, og du kan åbne den efter ID.
 
 ```bash
-$ opencode run --archived "Review this diff"
+$ openplan run --archived "Review this diff"
 ```
 
 Vis alle underkommandoer og flags.
 
 ```bash
-$ opencode run --help
+$ openplan run --help
 ```
 
 ## mini
@@ -92,31 +92,31 @@ $ opencode run --help
 Starter den minimale interaktive brugerflade i stedet for TUI'en i fuld skærm.
 
 ```bash
-$ opencode mini
+$ openplan mini
 ```
 
 Fortsæt den seneste session.
 
 ```bash
-$ opencode mini --continue
+$ openplan mini --continue
 ```
 
 Start med en model og en indledende prompt.
 
 ```bash
-$ opencode mini --model anthropic/claude-sonnet-5-5 --prompt "Summarize this repository"
+$ openplan mini --model anthropic/claude-sonnet-5-5 --prompt "Summarize this repository"
 ```
 
 Fortsæt en bestemt session.
 
 ```bash
-$ opencode mini --session ses_4f2a1c
+$ openplan mini --session ses_4f2a1c
 ```
 
 Vis alle underkommandoer og flags.
 
 ```bash
-$ opencode mini --help
+$ openplan mini --help
 ```
 
 ## session
@@ -124,49 +124,49 @@ $ opencode mini --help
 Administrerer sessioner.
 
 ```bash
-$ opencode session list
+$ openplan session list
 ```
 
 Begræns listen, og udskriv JSON.
 
 ```bash
-$ opencode session list --max-count 20 --format json
+$ openplan session list --max-count 20 --format json
 ```
 
 Slet en session og dens undersessioner.
 
 ```bash
-$ opencode session delete ses_9c1b08
+$ openplan session delete ses_9c1b08
 ```
 
 Eksportér sessionsdata som JSON.
 
 ```bash
-$ opencode session export ses_4f2a1c
+$ openplan session export ses_4f2a1c
 ```
 
 Maskér følsomme oplysninger fra samtaleloggen og filer ved eksport.
 
 ```bash
-$ opencode session export ses_4f2a1c --sanitize
+$ openplan session export ses_4f2a1c --sanitize
 ```
 
 Importér sessionsdata fra en JSON-fil eller URL.
 
 ```bash
-$ opencode session import session.json
+$ openplan session import session.json
 ```
 
 Importér til en bestemt mappe.
 
 ```bash
-$ opencode session import session.json --directory ~/code/project
+$ openplan session import session.json --directory ~/code/project
 ```
 
 Vis alle underkommandoer og flags.
 
 ```bash
-$ opencode session --help
+$ openplan session --help
 ```
 
 ## auth
@@ -174,50 +174,50 @@ $ opencode session --help
 Administrerer AI-udbydere og legitimationsoplysninger.
 
 ```bash
-$ opencode auth list
+$ openplan auth list
 ```
 
 Vis dem som JSON.
 
 ```bash
-$ opencode auth list --format json
+$ openplan auth list --format json
 ```
 
 Log ind på en udbyder.
 
 ```bash
-$ opencode auth login anthropic
+$ openplan auth login anthropic
 ```
 
 Log ind med en bestemt autentificeringsmetode.
 
 ```bash
-$ opencode auth login anthropic --method key
+$ openplan auth login anthropic --method key
 ```
 
 Log ud af en gemt konto.
 
 ```bash
-$ opencode auth logout anthropic work
+$ openplan auth logout anthropic work
 ```
 
 Skift den aktive konto for en integration.
 
 ```bash
-$ opencode auth switch anthropic work
+$ openplan auth switch anthropic work
 ```
 
 Eksportér gemte legitimationsoplysninger, og importér dem på en anden maskine. Filen indeholder hemmeligheder.
 
 ```bash
-$ opencode auth export anthropic > credentials.json
-$ opencode auth import credentials.json
+$ openplan auth export anthropic > credentials.json
+$ openplan auth import credentials.json
 ```
 
 Vis alle underkommandoer og flags.
 
 ```bash
-$ opencode auth --help
+$ openplan auth --help
 ```
 
 ## models
@@ -225,13 +225,13 @@ $ opencode auth --help
 Viser hver tilgængelig model.
 
 ```bash
-$ opencode models
+$ openplan models
 ```
 
 Vis alle underkommandoer og flags.
 
 ```bash
-$ opencode models --help
+$ openplan models --help
 ```
 
 ## mcp
@@ -239,49 +239,49 @@ $ opencode models --help
 Administrerer MCP-servere (Model Context Protocol).
 
 ```bash
-$ opencode mcp list
+$ openplan mcp list
 ```
 
 Tilføj en ekstern server.
 
 ```bash
-$ opencode mcp add context7 --url https://mcp.context7.com/mcp
+$ openplan mcp add context7 --url https://mcp.context7.com/mcp
 ```
 
 Tilføj en lokal server til den globale konfiguration.
 
 ```bash
-$ opencode mcp add everything --global -- npx -y @modelcontextprotocol/server-everything
+$ openplan mcp add everything --global -- npx -y @modelcontextprotocol/server-everything
 ```
 
 Tilføj en lokal server med en miljøvariabel.
 
 ```bash
-$ opencode mcp add everything --env LOG_LEVEL=debug -- npx -y @modelcontextprotocol/server-everything
+$ openplan mcp add everything --env LOG_LEVEL=debug -- npx -y @modelcontextprotocol/server-everything
 ```
 
 Tilføj en ekstern server med en header.
 
 ```bash
-$ opencode mcp add context7 --url https://mcp.context7.com/mcp --header CONTEXT7_API_KEY=secret
+$ openplan mcp add context7 --url https://mcp.context7.com/mcp --header CONTEXT7_API_KEY=secret
 ```
 
 Autentificér med en ekstern server, der understøtter OAuth.
 
 ```bash
-$ opencode mcp auth sentry
+$ openplan mcp auth sentry
 ```
 
 Fjern gemte OAuth-legitimationsoplysninger for en server.
 
 ```bash
-$ opencode mcp logout sentry
+$ openplan mcp logout sentry
 ```
 
 Vis alle underkommandoer og flags.
 
 ```bash
-$ opencode mcp --help
+$ openplan mcp --help
 ```
 
 ## plugin
@@ -289,43 +289,43 @@ $ opencode mcp --help
 Administrerer plugins.
 
 ```bash
-$ opencode plugin list
+$ openplan plugin list
 ```
 
 Medtag indbyggede serverplugins.
 
 ```bash
-$ opencode plugin list --builtin
+$ openplan plugin list --builtin
 ```
 
 Installér et plugin, og føj det til den globale konfiguration.
 
 ```bash
-$ opencode plugin add @example/opencode-tui
+$ openplan plugin add @example/openplan-tui
 ```
 
 Kontrollér pakkeplugins for opdateringer.
 
 ```bash
-$ opencode plugin check
+$ openplan plugin check
 ```
 
 Opdater pakkeplugins.
 
 ```bash
-$ opencode plugin update
+$ openplan plugin update
 ```
 
 Fjern et plugin fra den globale konfiguration.
 
 ```bash
-$ opencode plugin remove @example/opencode-tui
+$ openplan plugin remove @example/openplan-tui
 ```
 
 Vis alle underkommandoer og flags.
 
 ```bash
-$ opencode plugin --help
+$ openplan plugin --help
 ```
 
 ## stats
@@ -333,43 +333,43 @@ $ opencode plugin --help
 Viser delelig forbrugsstatistik.
 
 ```bash
-$ opencode stats
+$ openplan stats
 ```
 
 Vis de seneste 7 dage.
 
 ```bash
-$ opencode stats --days 7
+$ openplan stats --days 7
 ```
 
 Vis modelforbrug.
 
 ```bash
-$ opencode stats --models
+$ openplan stats --models
 ```
 
 Vis omkostnings- og tokendetaljer.
 
 ```bash
-$ opencode stats --cost
+$ openplan stats --cost
 ```
 
 Udskriv JSON i stedet for en rapport.
 
 ```bash
-$ opencode stats --json
+$ openplan stats --json
 ```
 
 Vis kun det aktuelle projekt.
 
 ```bash
-$ opencode stats --project .
+$ openplan stats --project .
 ```
 
 Vis alle underkommandoer og flags.
 
 ```bash
-$ opencode stats --help
+$ openplan stats --help
 ```
 
 ## serve
@@ -377,25 +377,25 @@ $ opencode stats --help
 Starter API- og webserveren. Se [Web](/cli/web).
 
 ```bash
-$ opencode serve
+$ openplan serve
 ```
 
 Bind til alle grænseflader på en fast port.
 
 ```bash
-$ opencode serve --hostname 0.0.0.0 --port 4096
+$ openplan serve --hostname 0.0.0.0 --port 4096
 ```
 
 Tillad en browserklient fra en anden origin.
 
 ```bash
-$ opencode serve --cors https://app.example.com
+$ openplan serve --cors https://app.example.com
 ```
 
 Vis alle underkommandoer og flags.
 
 ```bash
-$ opencode serve --help
+$ openplan serve --help
 ```
 
 ## pair
@@ -404,13 +404,13 @@ Udskriver engangslink samt en QR-kode til det første, som logger en browser ell
 app ind på serveren. Linkene udløber efter 5 minutter og virker én gang.
 
 ```bash
-$ opencode pair
+$ openplan pair
 ```
 
 Brug en ekstern URL i linkene.
 
 ```bash
-$ opencode pair --url https://dev.example.com
+$ openplan pair --url https://dev.example.com
 ```
 
 Tilslut en klient fra hvor som helst via en ekstern OpenTunnel-adresse. Det gør
@@ -418,19 +418,19 @@ serveren tilgængelig på internettet, så første gang fjernadgang aktiveres, f
 en forklaring og bliver bedt om at acceptere. Se [Fjernadgang](/cli/web#remote-access).
 
 ```bash
-$ opencode pair --remote
+$ openplan pair --remote
 ```
 
 Acceptér uden en prompt, f.eks. i et script uden en terminal.
 
 ```bash
-$ opencode pair --remote --yes
+$ openplan pair --remote --yes
 ```
 
 Vis alle underkommandoer og flags.
 
 ```bash
-$ opencode pair --help
+$ openplan pair --help
 ```
 
 ## service
@@ -438,61 +438,61 @@ $ opencode pair --help
 Administrerer baggrundsserveren. Se [Web](/cli/web).
 
 ```bash
-$ opencode service start
+$ openplan service start
 ```
 
 Genstart den.
 
 ```bash
-$ opencode service restart
+$ openplan service restart
 ```
 
 Vis dens status.
 
 ```bash
-$ opencode service status
+$ openplan service status
 ```
 
 Stop den.
 
 ```bash
-$ opencode service stop
+$ openplan service stop
 ```
 
 Læs en indstilling.
 
 ```bash
-$ opencode service get hostname
+$ openplan service get hostname
 ```
 
 Angiv en indstilling.
 
 ```bash
-$ opencode service set hostname 0.0.0.0
+$ openplan service set hostname 0.0.0.0
 ```
 
 Tillad en ekstra CORS-origin.
 
 ```bash
-$ opencode service set cors https://app.example.com
+$ openplan service set cors https://app.example.com
 ```
 
 Send en miljøvariabel til serverprocessen.
 
 ```bash
-$ opencode service set env OPENCODE_LOG_LEVEL DEBUG
+$ openplan service set env OPENPLAN_LOG_LEVEL DEBUG
 ```
 
 Nulstil en indstilling til dens standard.
 
 ```bash
-$ opencode service unset hostname
+$ openplan service unset hostname
 ```
 
 Vis alle underkommandoer og flags.
 
 ```bash
-$ opencode service --help
+$ openplan service --help
 ```
 
 ## reload
@@ -500,7 +500,7 @@ $ opencode service --help
 Genindlæser konfigurationen uden at genstarte serveren. Kørende sessioner fortsætter med de genindlæste tjenester, når det næste trin begynder.
 
 ```bash
-$ opencode reload
+$ openplan reload
 ```
 
 ## api
@@ -508,31 +508,31 @@ $ opencode reload
 Sender en anmodning til den kørende server.
 
 ```bash
-$ opencode api GET /api/session
+$ openplan api GET /api/session
 ```
 
 Kald et handlings-ID med en query-parameter.
 
 ```bash
-$ opencode api session.list --param limit=10
+$ openplan api session.list --param limit=10
 ```
 
 Send en JSON-body.
 
 ```bash
-$ opencode api session.create --data '{"title": "New session"}'
+$ openplan api session.create --data '{"title": "New session"}'
 ```
 
 Tilføj en request-header.
 
 ```bash
-$ opencode api GET /api/session -H "accept: application/json"
+$ openplan api GET /api/session -H "accept: application/json"
 ```
 
 Vis alle underkommandoer og flags.
 
 ```bash
-$ opencode api --help
+$ openplan api --help
 ```
 
 ## acp
@@ -540,13 +540,13 @@ $ opencode api --help
 Starter en Agent Client Protocol-server over stdin og stdout til editorintegrationer. Den kører, indtil klienten lukker forbindelsen.
 
 ```bash
-$ opencode acp
+$ openplan acp
 ```
 
 Vis alle underkommandoer og flags.
 
 ```bash
-$ opencode acp --help
+$ openplan acp --help
 ```
 
 ## debug
@@ -554,82 +554,82 @@ $ opencode acp --help
 Tilbyder debug- og fejlfindingsværktøjer.
 
 ```bash
-$ opencode debug agents
+$ openplan debug agents
 ```
 
 Vis konfigurationskilder.
 
 ```bash
-$ opencode debug config
+$ openplan debug config
 ```
 
 Skriv et heap-snapshot af den kørende baggrundsserver, og udskriv dets sti.
 
 ```bash
-$ opencode debug heap-dump
+$ openplan debug heap-dump
 ```
 
 Skriv snapshottet i en mappe efter eget valg.
 
 ```bash
-$ opencode debug heap-dump --directory ./snapshots
+$ openplan debug heap-dump --directory ./snapshots
 ```
 
 Vis globale stier.
 
 ```bash
-$ opencode debug paths
+$ openplan debug paths
 ```
 
 Udskriv en enkelt sti.
 
 ```bash
-$ opencode debug paths db
+$ openplan debug paths db
 ```
 
 Vis alle underkommandoer og flags.
 
 ```bash
-$ opencode debug --help
+$ openplan debug --help
 ```
 
 ## upgrade
 
-Opgraderer OpenCode til den nyeste eller en bestemt version. Alias: `update`.
+Opgraderer OpenPlan til den nyeste eller en bestemt version. Alias: `update`.
 
 ```bash
-$ opencode upgrade
+$ openplan upgrade
 ```
 
 Opgrader til en bestemt version med en bestemt pakkehåndtering.
 
 ```bash
-$ opencode upgrade 2.0.21 --method bun
+$ openplan upgrade 2.0.21 --method bun
 ```
 
 Vis alle underkommandoer og flags.
 
 ```bash
-$ opencode upgrade --help
+$ openplan upgrade --help
 ```
 
 ## uninstall
 
-Stopper baggrundstjenester, fjerner den globale cache og afinstallerer OpenCode. Sessionsdata, konfiguration og
+Stopper baggrundstjenester, fjerner den globale cache og afinstallerer OpenPlan. Sessionsdata, konfiguration og
 tilstand fjernes ikke.
 
 ```bash
-$ opencode uninstall
+$ openplan uninstall
 ```
 
 Forhåndsvis, hvad der ville blive fjernet.
 
 ```bash
-$ opencode uninstall --dry-run
+$ openplan uninstall --dry-run
 ```
 
 Vis alle underkommandoer og flags.
 
 ```bash
-$ opencode uninstall --help
+$ openplan uninstall --help
 ```

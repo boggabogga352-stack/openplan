@@ -2,7 +2,7 @@ import type { Auth } from "./route/auth.js"
 import type { Secret } from "./secret.js"
 
 // Package-private: a custom source keeps its signing, OAuth or bearer handler behind this key, out of public types.
-const HANDLER = Symbol("opencode.ai.auth")
+const HANDLER = Symbol("openplan.ai.auth")
 
 /**
  * Where a provider's credential comes from, as plain data. A provider makes one when it is called and every model it

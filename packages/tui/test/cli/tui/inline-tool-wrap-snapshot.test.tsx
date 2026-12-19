@@ -27,25 +27,25 @@ const tools: readonly ToolFixture[] = [
   {
     icon: "✱",
     label:
-      'Grep "OPENCODE.*DB|database|sqlite|drizzle|dev.*db|data.*dir|xdg|APPDATA" in packages/opencode/src (151 matches)',
+      'Grep "OPENPLAN.*DB|database|sqlite|drizzle|dev.*db|data.*dir|xdg|APPDATA" in packages/openplan/src (151 matches)',
   },
   {
     icon: "✱",
-    label: 'Glob "**/*db*" in packages/opencode (6 matches)',
+    label: 'Glob "**/*db*" in packages/openplan (6 matches)',
   },
   {
     icon: "→",
-    label: "Read packages/opencode/src/storage/db.ts [offset=1, limit=130]",
+    label: "Read packages/openplan/src/storage/db.ts [offset=1, limit=130]",
   },
   {
     icon: "→",
-    label: "Read packages/opencode/src/index.ts [offset=1, limit=100]",
+    label: "Read packages/openplan/src/index.ts [offset=1, limit=100]",
     error: "No LSP server available for this file type.",
   },
   {
     icon: "✱",
     label:
-      'Grep "export const OPENCODE_DB|OPENCODE_DB|OPENCODE_DEV|Global\\.Path\\.data|data =" in packages/opencode/src (115 matches)',
+      'Grep "export const OPENPLAN_DB|OPENPLAN_DB|OPENPLAN_DEV|Global\\.Path\\.data|data =" in packages/openplan/src (115 matches)',
   },
 ] as const
 
@@ -207,7 +207,7 @@ describe("TUI inline tool wrapping", () => {
       status: "completed" as const,
       input: {
         method: "GET",
-        url: "https://raw.githubusercontent.com/opencode-ai/opencode/v1.0.0/code/lib/cli/src/generate.ts",
+        url: "https://raw.githubusercontent.com/openplan-ai/openplan/v1.0.0/code/lib/cli/src/generate.ts",
       },
     }
     const row = (expanded = false) => (
@@ -223,7 +223,7 @@ describe("TUI inline tool wrapping", () => {
     await testSetup!.renderOnce()
     await testSetup!.renderOnce()
     expect(testSetup!.captureCharFrame().split("\n")[0]!.trimEnd()).toBe(
-      "   › fetch [method=GET, url=https://raw.githubusercontent.com/opencode-ai/opencode/v1.0.0/code/lib/cli/src/generate.ts]",
+      "   › fetch [method=GET, url=https://raw.githubusercontent.com/openplan-ai/openplan/v1.0.0/code/lib/cli/src/generate.ts]",
     )
     expect(await renderFrame(() => row(true), { width: 76, height: 2 })).toBe("   › fetch")
   })

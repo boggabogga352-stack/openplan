@@ -4,9 +4,9 @@
 set -eu
 OUT=${1:-captures/stop}
 mkdir -p "$OUT"
-cargo build --release -p opencode-desktop
+cargo build --release -p openplan-desktop
 TARGET=$(cargo metadata --format-version 1 --no-deps | python3 -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])')
-"$TARGET/release/opencode-desktop" --fixture apps/desktop/assets/fixture.json \
+"$TARGET/release/openplan-desktop" --fixture apps/desktop/assets/fixture.json \
   --scene streaming --zoom 1.6 --script apps/desktop/scripts/stop.json --pointer \
   --size 1280x820 --scale 2 --theme dark --frames 360 --fps 60 \
   --video "$OUT/stop.mp4" --trace "$OUT/stop.jsonl" --trace-all

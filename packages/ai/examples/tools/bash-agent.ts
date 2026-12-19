@@ -1,13 +1,13 @@
 // #region hero
 import { execSync } from "node:child_process"
 import { z } from "zod"
-import { ai, Message, tool } from "@opencode/ai"
-import { anthropic } from "@opencode/ai/providers"
+import { ai, Message, tool } from "@openplan/ai"
+import { anthropic } from "@openplan/ai/providers"
 // #endregion hero
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import * as path from "node:path"
-import { AI } from "@opencode/ai"
+import { AI } from "@openplan/ai"
 
 const FIXTURE_FILES = [
   "index.ts",
@@ -70,7 +70,7 @@ function runInFixture(command: string, cwd: string) {
 
 export async function main(fetch?: typeof globalThis.fetch) {
   const client = fetch ? AI.make({ fetch }) : ai
-  const dir = mkdtempSync(path.join(tmpdir(), "opencode-ai-bash-"))
+  const dir = mkdtempSync(path.join(tmpdir(), "openplan-ai-bash-"))
   mkdirSync(path.join(dir, "src"))
   writeFileSync(path.join(dir, "package.json"), '{"name":"demo"}\n')
   for (const name of FIXTURE_FILES) writeFileSync(path.join(dir, "src", name), "")

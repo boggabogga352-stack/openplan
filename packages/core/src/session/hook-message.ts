@@ -1,14 +1,14 @@
 export * as SessionHookMessage from "./hook-message.js"
 
-import type { Message } from "@opencode/ai/effect"
-import type { SessionRequestMessage } from "@opencode/plugin/effect/session"
+import type { Message } from "@openplan/ai/effect"
+import type { SessionRequestMessage } from "@openplan/plugin/effect/session"
 
 /** A request message as core builds it. `metadata` is the stored Session message's, for hooks to read. */
 export type RequestMessage = Message & { readonly metadata?: Record<string, unknown> }
 
 type Metadata = { readonly native?: unknown; readonly providerMetadata?: unknown }
 
-/** Hooks see provider metadata as `providerMetadata`, its name before `@opencode/ai` called it `native`. */
+/** Hooks see provider metadata as `providerMetadata`, its name before `@openplan/ai` called it `native`. */
 export const toHook = (message: RequestMessage | SessionRequestMessage) =>
   move(message, toProviderMetadata) as SessionRequestMessage
 

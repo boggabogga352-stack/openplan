@@ -5,9 +5,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
-use opencode_local::cli_config::{Grouping, Info, Session, Verbosity};
-use opencode_store::{MAX_MESSAGES, PAGE_SIZE};
-use opencode_tui::{Deps, Route};
+use openplan_local::cli_config::{Grouping, Info, Session, Verbosity};
+use openplan_store::{MAX_MESSAGES, PAGE_SIZE};
+use openplan_tui::{Deps, Route};
 use opentui::widget::Widget;
 use serde_json::{Value, json};
 
@@ -332,7 +332,7 @@ fn a_failed_timeline_listing_keeps_the_loaded_prompts() {
 #[test]
 fn a_prompt_admitted_while_reattaching_shows_once_in_the_timeline() {
     let h = open_until(turns(150), Info::default(), "Answer 150 three.", 25);
-    let session = opencode_api::generated::SessionID::from("ses_n");
+    let session = openplan_api::generated::SessionID::from("ses_n");
     h.dispatch("session.first");
     h.wait_for("Question 1\n");
     // Every read fails, so the Timeline keeps the prompts it opened with.
@@ -756,7 +756,7 @@ fn the_history_window_pages_home_to_end_and_back_bounded() {
     let messages = turns(300);
     let ids: Vec<&str> = messages.iter().map(|message| message["id"].as_str().unwrap()).collect();
     let h = open(messages.clone(), Info::default());
-    let id = opencode_api::generated::SessionID::from("ses_n");
+    let id = openplan_api::generated::SessionID::from("ses_n");
     let check = || {
         let (loaded, detached) = h.tui.data.read(|state| {
             let loaded: Vec<String> = state.messages(&id).iter().map(|message| message.id().to_owned()).collect();
@@ -1073,7 +1073,7 @@ fn a_resize_in_the_frame_of_a_key_never_skips_rows() {
 
 #[test]
 fn freed_rows_go_back_to_the_system_once_the_reader_stops() {
-    let runs = opencode_tui::features::release::runs;
+    let runs = openplan_tui::features::release::runs;
     let h = open(turns(LONG), Info::default());
     h.press("ctrl+g");
     h.wait_for("┃  Question 1\n");

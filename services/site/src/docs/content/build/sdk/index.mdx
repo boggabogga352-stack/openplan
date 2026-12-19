@@ -1,10 +1,10 @@
 ---
 title: "SDK overview"
-description: "Host OpenCode inside your application with @opencode/sdk, which serves the API in memory with no HTTP listener."
+description: "Host OpenPlan inside your application with @openplan/sdk, which serves the API in memory with no HTTP listener."
 ---
 
-`@opencode/sdk` hosts OpenCode directly inside your application. Unlike the
-[network client](/build/client), it assembles the OpenCode server and routes API
+`@openplan/sdk` hosts OpenPlan directly inside your application. Unlike the
+[network client](/build/client), it assembles the OpenPlan server and routes API
 calls through its HTTP router in memory. It opens no HTTP listener and adds no
 network hop between the client and server.
 
@@ -13,33 +13,33 @@ For Cloudflare Durable Objects, see the [Cloudflare guide](/build/sdk/cloudflare
 Install the SDK:
 
 ```sh
-bun add @opencode/sdk
+bun add @openplan/sdk
 ```
 
 ## Create a host
 
-`OpenCode.create()` returns an explicitly owned host. Use `await using` to
+`OpenPlan.create()` returns an explicitly owned host. Use `await using` to
 release its router, Location services, fibers, and scoped plugin registrations:
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenPlan } from "@openplan/sdk"
 
-await using opencode = await OpenCode.create()
-const session = await opencode.sessions.create({
+await using openplan = await OpenPlan.create()
+const session = await openplan.sessions.create({
   location: { directory: "/workspace" },
 })
 
-await opencode.sessions.prompt({
+await openplan.sessions.prompt({
   sessionID: session.id,
   text: "Review the current changes",
 })
 ```
 
-Call `await opencode.close()` explicitly when explicit resource management is
+Call `await openplan.close()` explicitly when explicit resource management is
 not available.
 
 The embedded host uses the same Promise values, declared errors, request
-options, and `AsyncIterable` streams as `@opencode/client`. It exposes the
+options, and `AsyncIterable` streams as `@openplan/client`. It exposes the
 full generated client and adds the convenience aliases `sessions` and `events`
 for the session and event groups.
 
@@ -51,9 +51,9 @@ failing if that strategy is unavailable.
 
 ```ts
 const projectID = session.projectID
-const worktree = await opencode.worktree.create({ projectID, name: "task" })
-await opencode.worktree.refresh({ projectID })
-await opencode.worktree.remove({ projectID, directory: worktree.directory, force: false })
+const worktree = await openplan.worktree.create({ projectID, name: "task" })
+await openplan.worktree.refresh({ projectID })
+await openplan.worktree.remove({ projectID, directory: worktree.directory, force: false })
 ```
 
 Refresh discovers worktrees across known checkout roots using all available strategies. Register a custom strategy
@@ -62,7 +62,7 @@ through a [plugin's worktree transform](/build/plugins/server#worktrees).
 ## Stream events
 
 ```ts
-for await (const event of opencode.events.subscribe()) {
+for await (const event of openplan.events.subscribe()) {
   console.log(event.type)
 }
 ```
@@ -72,13 +72,13 @@ iteration to cancel its response body.
 
 ## Customize
 
-Customize your OpenCode instance by registering plugins. Pass plugins to
-`OpenCode.create()` to customize agents, models, tools, and other behavior when
+Customize your OpenPlan instance by registering plugins. Pass plugins to
+`OpenPlan.create()` to customize agents, models, tools, and other behavior when
 the embedded host starts:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@openplan/plugin"
+import { OpenPlan } from "@openplan/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",
@@ -91,10 +91,10 @@ const plugin = Plugin.define({
   },
 })
 
-await using opencode = await OpenCode.create({ plugins: [plugin] })
+await using openplan = await OpenPlan.create({ plugins: [plugin] })
 ```
 
-Call `await opencode.plugin(plugin)` to register another plugin after startup.
+Call `await openplan.plugin(plugin)` to register another plugin after startup.
 
 See the [full plugins documentation](/build/plugins/server) for plugin hooks,
 transforms, tools, and the complete plugin context.

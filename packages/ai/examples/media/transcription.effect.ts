@@ -1,8 +1,8 @@
 import { NodeFileSystem } from "@effect/platform-node"
 import { Effect, Stream } from "effect"
 import { fileURLToPath } from "node:url"
-import { AI, ai } from "@opencode/ai/effect"
-import { openai } from "@opencode/ai/providers"
+import { AI, ai } from "@openplan/ai/effect"
+import { openai } from "@openplan/ai/providers"
 
 // #region transcription
 const model = openai().transcription("gpt-4o-mini-transcribe")

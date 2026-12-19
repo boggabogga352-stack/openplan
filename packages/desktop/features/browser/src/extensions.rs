@@ -1,5 +1,5 @@
 //! Desktop-side MV3 browser extension lifecycle, verified startup spec sync, and monotonic
-//! [`InstallMachine`] state stored in an `opencode_kernel::Slot` (zero `struct App` fields).
+//! [`InstallMachine`] state stored in an `openplan_kernel::Slot` (zero `struct App` fields).
 //!
 //! Security invariants (`notes/review-rd274.md` & `notes/review-rd280.md`):
 //! - Always constructs [`ExtensionManager`] via [`ExtensionManager::in_user_data`] anchored at the
@@ -7,7 +7,7 @@
 //! - Never writes profile files during unattended runs without `RUNE_DIRS_ROOT`.
 //! - Drives install/review/swap transitions strictly through [`InstallMachine::step`] with a
 //!   monotonic [`Instant`]-derived millisecond clock (never wall-clock `SystemTime`).
-//! - Persisted [`StoredExtension`] records live in `opencode-storage` (`plugin.browser/extensions`),
+//! - Persisted [`StoredExtension`] records live in `openplan-storage` (`plugin.browser/extensions`),
 //!   updated ONLY after disk swap + verification succeed.
 
 #![forbid(unsafe_code)]
@@ -27,7 +27,7 @@ use browser_extensions::{
     StoredExtension,
 };
 use browser_pane::StartupExtensionSpec;
-use opencode_kernel::Slot;
+use openplan_kernel::Slot;
 use rune::time::Instant;
 
 use super::host::BrowserSurfaceHost;
@@ -251,7 +251,7 @@ pub fn configure_dirs(rooted: RootedFn, data: DataDirFn) {
 
 pub fn manager() -> Result<ExtensionManager, String> {
     let rooted = DIR_HOOKS.get().is_some_and(|(r, _)| r());
-    if !opencode_platform::storage::attended() && !rooted {
+    if !openplan_platform::storage::attended() && !rooted {
         return Err("Browser extensions are unavailable in unattended fixture runs.".into());
     }
     let user_data = DIR_HOOKS
@@ -269,7 +269,7 @@ pub fn manager() -> Result<ExtensionManager, String> {
 pub fn platform_dirs() -> PlatformDirs {
     #[allow(clippy::disallowed_methods)]
     let env_path = |key: &str| std::env::var_os(key).filter(|v| !v.is_empty()).map(PathBuf::from);
-    if let Some(root) = env_path("OPENCODE_BROWSER_IMPORT_ROOT") {
+    if let Some(root) = env_path("OPENPLAN_BROWSER_IMPORT_ROOT") {
         return PlatformDirs {
             home: Some(root.clone()),
             local_app_data: Some(root.clone()),
@@ -315,7 +315,7 @@ pub fn invalidate_cache(app: &dyn BrowserSurfaceHost) {
 /// Non-blocking UI-thread read for `Browser:ExtList` and `Browser:ExtActions` inside `render()`.
 ///
 /// Security invariant: this cache is strictly for Settings/toolbar display and non-blocking spec
-/// preparation. The real integrity gate always runs inside `opencode-browser-engine` before every
+/// preparation. The real integrity gate always runs inside `openplan-browser-engine` before every
 /// `Extensions.loadUnpacked` (both startup in `extensions/integrity.rs` and runtime reload in
 /// `extensions/mod.rs::reload_extension`), which independently re-hashes every file against the
 /// approved SHA-256 and reports `EngineMsg::ExtensionIntegrityFailed` on mismatch.
@@ -553,7 +553,7 @@ pub fn poll(app: &mut dyn BrowserSurfaceHost, mut engine_ready: bool) -> bool {
 }
 
 /// Syncs app notification settings to the browser engine and delivers extension OS notifications
-/// (`chrome.notifications`, `extension-api/notifications.ts:18-92`) via `opencode-feature-notifications`.
+/// (`chrome.notifications`, `extension-api/notifications.ts:18-92`) via `openplan-feature-notifications`.
 fn poll_extension_notifications(app: &mut dyn BrowserSurfaceHost, engine_ready: bool) {
     let allowed = app.extension_notifications_allowed();
     if app.browser_untracked().host.extension_notifications_enabled() != Some(allowed) {
@@ -586,7 +586,7 @@ fn poll_extension_notifications(app: &mut dyn BrowserSurfaceHost, engine_ready: 
                 let title = if ext_id.starts_with("page:") {
                     ext_name
                 } else {
-                    opencode_i18n::t!("rune.browser.extension.notification.title", name = ext_name).to_string()
+                    openplan_i18n::t!("rune.browser.extension.notification.title", name = ext_name).to_string()
                 };
                 if !app.post_extension_notification(&os_id, &title, &body, &ext_id, &notif_id) {
                     app.browser_mut().host.send_extension_notification_event(ext_id, notif_id, false, false);

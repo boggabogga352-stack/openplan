@@ -1,4 +1,4 @@
-//! Address bar input resolution and canonical host display matching OpenCode Desktop
+//! Address bar input resolution and canonical host display matching OpenPlan Desktop
 //! (`packages/gui-plugins/src/browser/address.ts`, `host-display.ts`).
 
 use crate::BrowserTab;
@@ -187,7 +187,7 @@ impl BrowserTab {
         if !self.title.is_empty() && self.title != "New tab" {
             return self.title.clone();
         }
-        if self.url.is_empty() || self.url == "about:blank" { opencode_i18n::t!("plugin.browser.tab.new").into() } else { bare_url(&self.url) }
+        if self.url.is_empty() || self.url == "about:blank" { openplan_i18n::t!("plugin.browser.tab.new").into() } else { bare_url(&self.url) }
     }
 
 }

@@ -85,8 +85,8 @@ jobs:
 
       - name: Configure git identity
         run: |
-          git config --global user.email "bot@opencode.ai"
-          git config --global user.name "opencode"
+          git config --global user.email "bot@openplan.ai"
+          git config --global user.name "openplan"
 
       - name: Run unit tests
         timeout-minutes: 20
@@ -119,7 +119,7 @@ jobs:
           fi
           GITHUB_ACTIONS=false bun turbo test --concurrency=3
         env:
-          OPENCODE_EXPERIMENTAL_DISABLE_FILEWATCHER: ${{ runner.os == 'Windows' && 'true' || 'false' }}
+          OPENPLAN_EXPERIMENTAL_DISABLE_FILEWATCHER: ${{ runner.os == 'Windows' && 'true' || 'false' }}
           PACKAGES: ${{ inputs.packages }}
 
       - name: Run model-based tests
@@ -142,10 +142,10 @@ jobs:
         timeout-minutes: 15
         run: |
           if [ "$AFFECTED" = "true" ]; then
-            bun turbo verify:package --affected --filter=@opencode/sdk
+            bun turbo verify:package --affected --filter=@openplan/sdk
             exit 0
           fi
-          bun turbo verify:package --filter=@opencode/sdk
+          bun turbo verify:package --filter=@openplan/sdk
 
       - name: Install Rust toolchain
         if: runner.os == 'Linux' && !inputs.packages
@@ -258,7 +258,7 @@ jobs:
         working-directory: packages/cli
         env:
           NODE_OPTIONS: ${{ runner.os == 'Windows' && '--max-old-space-size=4096' || '' }}
-          OPENCODE_WEB_DIR: ${{ runner.temp }}/in/check-web
+          OPENPLAN_WEB_DIR: ${{ runner.temp }}/in/check-web
         run: |
           bun run script/build.ts --single --skip-install
           bun run script/service-smoke.ts
@@ -271,10 +271,10 @@ jobs:
         timeout-minutes: 10
         run: |
           if [ "$AFFECTED" = "true" ]; then
-            bun turbo build --affected --concurrency=3 --filter='@opencode/cli^...'
+            bun turbo build --affected --concurrency=3 --filter='@openplan/cli^...'
             exit 0
           fi
-          bun turbo build --concurrency=3 --filter='@opencode/cli^...'
+          bun turbo build --concurrency=3 --filter='@openplan/cli^...'
 
       - name: Setup Node build runtime
         if: ${{ !cancelled() }}
@@ -288,7 +288,7 @@ jobs:
         working-directory: packages/cli
         env:
           NODE_OPTIONS: ${{ runner.os == 'Windows' && '--max-old-space-size=4096' || '' }}
-          OPENCODE_WEB_DIR: ${{ runner.temp }}/in/check-web
+          OPENPLAN_WEB_DIR: ${{ runner.temp }}/in/check-web
         run: |
           bun run script/build-node.ts --single --skip-install --outdir=dist/node
           bun run script/service-smoke.ts --node

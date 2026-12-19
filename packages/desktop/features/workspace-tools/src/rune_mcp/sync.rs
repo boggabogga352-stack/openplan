@@ -4,9 +4,9 @@
 use std::collections::BTreeMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::client::{DEFAULT_SERVER, Server};
-use opencode_kit::path;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::client::{DEFAULT_SERVER, Server};
+use openplan_kit::path;
+use openplan_kit::servers::ServerKey;
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use super::router::close_later;

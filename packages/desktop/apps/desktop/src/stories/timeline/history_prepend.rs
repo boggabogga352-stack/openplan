@@ -2,7 +2,7 @@
 //! scrolled mid-transcript (`u-msg_anchor_mid`) alongside side-panel springs (live split width,
 //! `row_height` column bucketing, and `fold::viewport_for` on a 12-line prompt).
 
-use opencode_kit::model::{Assistant, Message, ModelRef, Part};
+use openplan_kit::model::{Assistant, Message, ModelRef, Part};
 use rune::Play;
 
 use crate::App;
@@ -34,7 +34,7 @@ const KEYS: &[Trigger] = &[
 ];
 
 fn model() -> Option<std::sync::Arc<ModelRef>> {
-    Some(opencode_kit::model::intern_model(ModelRef { provider: "anthropic".into(), id: "claude-opus-5-5".into(), variant: String::new() }))
+    Some(openplan_kit::model::intern_model(ModelRef { provider: "anthropic".into(), id: "claude-opus-5-5".into(), variant: String::new() }))
 }
 
 fn assistant_msg(id: String, created: i64, text: &str) -> Message {

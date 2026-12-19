@@ -1,5 +1,5 @@
-import { getStatsHomeData, getStatsModelUpdates } from "@opencode/data-core/domain/home"
-import { runtime } from "@opencode/data-core/runtime"
+import { getStatsHomeData, getStatsModelUpdates } from "@openplan/data-core/domain/home"
+import { runtime } from "@openplan/data-core/runtime"
 import {
   canonicalFamilyComparisonPath,
   canonicalModelComparisonPath,

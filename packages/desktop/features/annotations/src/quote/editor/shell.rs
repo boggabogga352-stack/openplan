@@ -1,10 +1,10 @@
 //! Quote-specific widgets for the floating comment editor; shared compact comment widgets live in
-//! [`opencode_ui::compact_comment`].
+//! [`openplan_ui::compact_comment`].
 
 use rune::{El, TextStyle, row, text};
 use session_view::palette::Pal;
 
-pub use opencode_ui::compact_comment::{
+pub use openplan_ui::compact_comment::{
     CHECK, CompactAction, FieldAct, compact_action_shell, compact_field_scroller,
     compact_input_field, mention_rows, preview_bar,
 };
@@ -24,7 +24,7 @@ pub(super) fn alert_shell(p: &Pal, failed: bool) -> Option<El> {
             .px(12.0)
             .pb(12.0)
             .child(
-                text(opencode_i18n::t!("session.quote.sendFailed"))
+                text(openplan_i18n::t!("session.quote.sendFailed"))
                     .font(ALERT)
                     .color(p.text)
                     .wrap(),
@@ -41,11 +41,11 @@ pub(super) fn action_shell(
     key: u64,
 ) -> (El, bool) {
     let primary_label = if !saved(host, key).trim().is_empty() {
-        opencode_i18n::t!("common.save")
+        openplan_i18n::t!("common.save")
     } else if !empty {
-        opencode_i18n::t!("session.quote.addComment")
+        openplan_i18n::t!("session.quote.addComment")
     } else {
-        opencode_i18n::t!("session.quote.done")
+        openplan_i18n::t!("session.quote.done")
     };
     compact_action_shell(
         p,
@@ -58,7 +58,7 @@ pub(super) fn action_shell(
             primary_label,
             alt_label: delivery(host),
             alt_keys: [
-                opencode_i18n::t!("common.key.ctrl").to_owned(),
+                openplan_i18n::t!("common.key.ctrl").to_owned(),
                 "⏎".to_owned(),
             ],
         },

@@ -6,7 +6,7 @@
 // carry their notes, and What's New after an update. The host's updater does the work
 // (`Updater`); this window's own requests follow `machine.js` (`window-machine.ts`).
 
-const plugin = require("@opencode/plugin");
+const plugin = require("@openplan/plugin");
 const machine = require("./machine");
 let _action = null;
 function getAction() {
@@ -71,7 +71,7 @@ module.exports = plugin.defineWindow((ctx) => {
     }
 
     // Update Ready (Restart / Later) or, for a download this install can't put in place by itself
-    // (Linux), Update Available (Download OpenCode / Later). One at a time: a newer one replaces it.
+    // (Linux), Update Available (Download OpenPlan / Later). One at a time: a newer one replaces it.
     let offer = null;
     function showOffer(version, ready) {
         if (offer) {

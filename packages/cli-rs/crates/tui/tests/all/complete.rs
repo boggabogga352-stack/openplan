@@ -8,11 +8,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use opencode_api::transport::{BoxFuture, Request, Response, Transport};
-use opencode_store::Location;
-use opencode_store::location::Catalog;
-use opencode_tui::Deps;
-use opencode_tui_ui::path::Flavor;
+use openplan_api::transport::{BoxFuture, Request, Response, Transport};
+use openplan_store::Location;
+use openplan_store::location::Catalog;
+use openplan_tui::Deps;
+use openplan_tui_ui::path::Flavor;
 use serde_json::{Value, json};
 use tokio::sync::Semaphore;
 
@@ -85,17 +85,17 @@ fn fake() -> Fake {
 struct Setup {
     harness: Harness,
     seen: Log,
-    home: opencode_util::temp::TempDir,
+    home: openplan_util::temp::TempDir,
 }
 
 deref_harness!(Setup);
 
 impl Setup {
     fn new() -> Self {
-        Self::with_home(opencode_util::temp::tempdir().unwrap())
+        Self::with_home(openplan_util::temp::tempdir().unwrap())
     }
 
-    fn with_home(home: opencode_util::temp::TempDir) -> Self {
+    fn with_home(home: openplan_util::temp::TempDir) -> Self {
         let fake = fake();
         let seen = fake.log();
         Self::mount(Arc::new(fake), seen, home)
@@ -103,10 +103,10 @@ impl Setup {
 
     /// The prompt over `server`'s configured references.
     fn over(server: &Held) -> Self {
-        Self::mount(Arc::new(server.clone()), server.fake.log(), opencode_util::temp::tempdir().unwrap())
+        Self::mount(Arc::new(server.clone()), server.fake.log(), openplan_util::temp::tempdir().unwrap())
     }
 
-    fn mount(transport: Arc<dyn Transport>, seen: Log, home: opencode_util::temp::TempDir) -> Self {
+    fn mount(transport: Arc<dyn Transport>, seen: Log, home: openplan_util::temp::TempDir) -> Self {
         let deps = Deps { roots: support::roots(support::paths(home.path()), "latest"), ..support::deps(transport) };
         let setup = Self { harness: support::mount(90, 30, deps), seen, home };
         setup.wait_for("Model M");
@@ -365,7 +365,7 @@ fn a_mention_keeps_its_part_through_a_theme_switch() {
     assert_eq!(after.len(), 1);
     assert_eq!(after[0].range(), before.range());
     assert!(after[0].options.atomic);
-    let style = opencode_tui_ui::code::syntax_theme(&setup.tui.page()).get("extmark.agent");
+    let style = openplan_tui_ui::code::syntax_theme(&setup.tui.page()).get("extmark.agent");
     assert_eq!(after[0].options.style, style);
     assert_ne!(after[0].options.style, before.options.style);
     setup.app.type_text("now");
@@ -521,9 +521,9 @@ fn cd_completes_directories_moves_the_session_and_keeps_recents() {
 
 #[test]
 fn an_open_cd_picker_shows_the_recents_a_write_merges_back() {
-    use opencode_local::lock;
+    use openplan_local::lock;
 
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let state = home.path().join("state");
     std::fs::create_dir_all(state.join("latest/tui")).unwrap();
     std::fs::write(
@@ -598,7 +598,7 @@ fn an_open_list_stays_open_when_the_route_mounts_again() {
     setup.wait_for("/sessions");
     setup.app.press("down");
     let before = setup.app.render().text();
-    opencode_plugin::Host::remount(&*opencode_tui::plugins::host::host(&setup.tui));
+    openplan_plugin::Host::remount(&*openplan_tui::plugins::host::host(&setup.tui));
     assert_eq!(setup.app.render().text(), before);
     setup.app.type_text("ssions");
     setup.wait_for("/sessions");
@@ -613,7 +613,7 @@ fn a_list_typed_before_a_remounted_composer_lays_out_shows_every_row() {
         let setup = Setup::new();
         setup.app.render();
         if remount {
-            opencode_plugin::Host::remount(&*opencode_tui::plugins::host::host(&setup.tui));
+            openplan_plugin::Host::remount(&*openplan_tui::plugins::host::host(&setup.tui));
         }
         setup.app.type_text("/se");
         setup.wait_for("Open settings");
@@ -632,7 +632,7 @@ fn the_replay_settles_a_list_typed_before_its_composer_laid_out() {
         let setup = Setup::new();
         setup.app.render();
         if remount {
-            opencode_plugin::Host::remount(&*opencode_tui::plugins::host::host(&setup.tui));
+            openplan_plugin::Host::remount(&*openplan_tui::plugins::host::host(&setup.tui));
         }
         setup.app.type_text("/se");
         setup.wait_for("Open settings");
@@ -652,16 +652,16 @@ fn an_open_list_keeps_its_height_across_two_remounts_in_one_turn() {
     setup.wait_for("/sessions");
     setup.app.press("down");
     let before = setup.app.render().text();
-    let host = opencode_tui::plugins::host::host(&setup.tui);
-    opencode_plugin::Host::remount(&*host);
-    opencode_plugin::Host::remount(&*host);
+    let host = openplan_tui::plugins::host::host(&setup.tui);
+    openplan_plugin::Host::remount(&*host);
+    openplan_plugin::Host::remount(&*host);
     assert_eq!(setup.app.render().text(), before);
 }
 
 #[test]
 fn a_dialog_over_an_open_list_keeps_its_keys_across_a_remount() {
     let setup = Setup::new();
-    let remount = || opencode_plugin::Host::remount(&*opencode_tui::plugins::host::host(&setup.tui));
+    let remount = || openplan_plugin::Host::remount(&*openplan_tui::plugins::host::host(&setup.tui));
     setup.app.type_text("/se");
     setup.wait_for("/sessions");
     for close in ["escape", "ctrl+c"] {
@@ -690,7 +690,7 @@ fn a_file_list_keeps_its_results_and_selection_across_a_remount() {
         let searches = setup.requests("GET", "/api/fs/find").len();
         setup.app.press("down");
         if remount {
-            opencode_plugin::Host::remount(&*opencode_tui::plugins::host::host(&setup.tui));
+            openplan_plugin::Host::remount(&*openplan_tui::plugins::host::host(&setup.tui));
         }
         let again =
             setup.app.wait_until(Duration::from_millis(200), || setup.requests("GET", "/api/fs/find").len() > searches);
@@ -732,7 +732,7 @@ fn frecency_file_is_shared_with_typescript() {
     assert_eq!(typescript.lines().next(), rust.lines().nth(1));
     assert_eq!(typescript.lines().count(), 3, "{typescript}");
 
-    let home = opencode_util::temp::TempDir::new().unwrap();
+    let home = openplan_util::temp::TempDir::new().unwrap();
     std::fs::create_dir_all(home.path().join("state")).unwrap();
     std::fs::copy(state.join("frecency.jsonl"), home.path().join("state/frecency.jsonl")).unwrap();
     let again = Setup::with_home(home);

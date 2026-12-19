@@ -1,5 +1,5 @@
 //! Aspect-ratio-aware bento layout for reply and turn media galleries
-//! (`packages/session-ui/src/components/media-bento.ts`, `opencode#68464`).
+//! (`packages/session-ui/src/components/media-bento.ts`, `openplan#68464`).
 //!
 //! Arranges media by their aspect ratios (`width / height`): one file full width up to
 //! `lone_max_height`; two side by side or stacked when both are wide; three or four as a hero

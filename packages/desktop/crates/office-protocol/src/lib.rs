@@ -1,5 +1,5 @@
-//! Versioned binary-framed stdio protocol shared between `opencode-feature-office` and the
-//! standalone `opencode-office-engine` sidecar process.
+//! Versioned binary-framed stdio protocol shared between `openplan-feature-office` and the
+//! standalone `openplan-office-engine` sidecar process.
 //!
 //! Because all values cross an explicit JSON + raw-bytes framing boundary instead of a Rust ABI,
 //! the installed office engine survives across desktop updates unless `PROTOCOL_VERSION` or
@@ -120,7 +120,7 @@ pub struct Opened {
     pub wants_cjk: bool,
 }
 
-/// Requests sent from desktop (`features/office`) to `opencode-office-engine`.
+/// Requests sent from desktop (`features/office`) to `openplan-office-engine`.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Request {
@@ -155,7 +155,7 @@ pub enum Request {
     Shutdown,
 }
 
-/// Responses sent from `opencode-office-engine` to desktop (`features/office`).
+/// Responses sent from `openplan-office-engine` to desktop (`features/office`).
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Response {

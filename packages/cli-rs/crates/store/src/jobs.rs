@@ -3,7 +3,7 @@
 use std::collections::{HashMap, HashSet};
 
 use indexmap::IndexMap;
-use opencode_api::generated::*;
+use openplan_api::generated::*;
 
 use crate::changes::Touched;
 use crate::core::{Effect, Jobs, Ticket};

@@ -8,7 +8,7 @@ mas mantenha commits no Git ou backups do que for importante.
 
 ## Fluxo de trabalho
 
-Execute `/undo` depois de uma resposta que você quer revisar. O OpenCode prepara a reversão, restaura os arquivos afetados e devolve
+Execute `/undo` depois de uma resposta que você quer revisar. O OpenPlan prepara a reversão, restaura os arquivos afetados e devolve
 o prompt removido ao composer para você editá-lo.
 
 ```text
@@ -36,7 +36,7 @@ Você também pode selecionar uma mensagem anterior e escolher **Revert** para p
 
 ## Captura
 
-Em cada etapa do modelo, o OpenCode tenta capturar um snapshot logo antes da chamada e outro quando registra o sucesso ou a falha
+Em cada etapa do modelo, o OpenPlan tenta capturar um snapshot logo antes da chamada e outro quando registra o sucesso ou a falha
 da etapa. A mensagem do assistente registra quais caminhos mudaram entre esses snapshots.
 
 ```text
@@ -86,7 +86,7 @@ git diff
 
 ## Armazenamento
 
-O OpenCode armazena snapshots localmente em um banco de objetos Git interno separado, no diretório de dados dele. A captura de snapshots
+O OpenPlan armazena snapshots localmente em um banco de objetos Git interno separado, no diretório de dados dele. A captura de snapshots
 não cria commits, não move branches nem faz alterações deliberadas no índice do seu repositório.
 
 ```sh
@@ -95,16 +95,16 @@ git status --short
 ```
 
 Os objetos de snapshot podem conter o conteúdo completo de arquivos rastreados e de arquivos não rastreados elegíveis. Trate o diretório de dados
-do OpenCode como dado local sensível.
+do OpenPlan como dado local sensível.
 
 ## Configurações
 
 Os snapshots vêm ativados por padrão. Defina `snapshots` como `false` na sua [configuração](/config#snapshots) para interromper a captura
 futura do sistema de arquivos.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "snapshots": false,
 }
 ```
@@ -120,7 +120,7 @@ Snapshots facilitam a reversão, mas não funcionam como transações nem como b
   do diretório ativo. Restaurar um snapshot não reverte esses efeitos.
 - Trabalho interrompido ou com falha pode deixar mudanças quando a captura falha ou não existe um par de snapshots utilizável.
 - Restaurar caminhos afetados sobrescreve o conteúdo atual deles. Cancelar uma reversão preparada também pode sobrescrever edições posteriores.
-- O OpenCode rejeita operações de reversão enquanto a sessão roda, mas editores e comandos externos ainda podem alterar
+- O OpenPlan rejeita operações de reversão enquanto a sessão roda, mas editores e comandos externos ainda podem alterar
   a worktree entre a captura e a restauração.
 - Confirmar uma reversão remove mensagens da visualização da conversa ativa, não do histórico durável da sessão nem do armazenamento
   de snapshots existente. Não é apagamento seguro.

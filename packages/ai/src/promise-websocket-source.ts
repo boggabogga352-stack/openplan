@@ -35,7 +35,7 @@ export interface Pool {
   readonly [poolKey]: unknown
 }
 
-export const poolKey = Symbol.for("@opencode/ai/WebSocket.pool")
+export const poolKey = Symbol.for("@openplan/ai/WebSocket.pool")
 
 export const makePool = (settings: Settings = {}): Pool => {
   const pool = Effect.runSync(

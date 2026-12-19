@@ -20,7 +20,7 @@ const MAX_ISO_DAYS: u64 = 2_932_896;
 
 /// Known static ASCII worker-thread prefixes safe to emit in `thread=worker(<name>)`.
 const SAFE_THREAD_PREFIXES: &[&str] = &[
-    "opencode-",
+    "openplan-",
     "rune-",
     "sidecar",
     "storage",
@@ -310,9 +310,9 @@ pub(super) fn write_panic(info: &std::panic::PanicHookInfo<'_>, on_main: bool) {
         ("other", None)
     };
     let mut out = FixedBuf::new();
-    // Keep the leading `opencode-rune <ver>: ` prefix intact for downstream parsers, and avoid
+    // Keep the leading `openplan-rune <ver>: ` prefix intact for downstream parsers, and avoid
     // keys scrubbed by `Export Logs` (`pid=`, `user=`, `host=`, `token=`).
-    out.push_str("opencode-rune ");
+    out.push_str("openplan-rune ");
     out.push_str(crate::updater::build_version());
     out.push_str(": panic");
     let mut iso = [0u8; 20];

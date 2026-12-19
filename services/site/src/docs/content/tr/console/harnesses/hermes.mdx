@@ -3,22 +3,22 @@ title: "Hermes"
 description: "Console ve Go modellerini Hermes Agent'tan kullanın."
 ---
 
-[Hermes Agent](https://hermes-agent.nousresearch.com), OpenCode'un kullandıkça öde ve Go sağlayıcılarını hazır olarak sunar. Her ücretli model veya Go modeli için uygun API'yi otomatik olarak seçer. Ücretsiz sohbet modelleri yalnızca OpenCode'da kullanılabilir. Hermes'te bu modellere yapılan istekler HTTP `403` ile reddedilir.
+[Hermes Agent](https://hermes-agent.nousresearch.com), OpenPlan'un kullandıkça öde ve Go sağlayıcılarını hazır olarak sunar. Her ücretli model veya Go modeli için uygun API'yi otomatik olarak seçer. Ücretsiz sohbet modelleri yalnızca OpenPlan'da kullanılabilir. Hermes'te bu modellere yapılan istekler HTTP `403` ile reddedilir.
 
 <Callout>
   [Console CLI](/console/harnesses#console-cli) Hermes'i tek komutla, çalışma alanının politikaları, MCP sunucuları,
-  skill'leri ve talimatları dahil kurar. `npx @opencode/console setup hermes` çalıştırın. Aşağıdaki adımlar elle
+  skill'leri ve talimatları dahil kurar. `npx @openplan/console setup hermes` çalıştırın. Aşağıdaki adımlar elle
   kurulum içindir.
 </Callout>
 
 | Sağlayıcı      | Plan           | Anahtar değişkeni      |
 | -------------- | -------------- | ---------------------- |
-| `opencode-zen` | Kullandıkça öde | `OPENCODE_ZEN_API_KEY` |
-| `opencode-go`  | Go             | `OPENCODE_GO_API_KEY`  |
+| `openplan-zen` | Kullandıkça öde | `OPENPLAN_ZEN_API_KEY` |
+| `openplan-go`  | Go             | `OPENPLAN_GO_API_KEY`  |
 
 ## Yapılandırma
 
-Model kurulumunu çalıştırın ve kullandıkça öde için **OpenCode Zen**, Go için **OpenCode Go** seçin.
+Model kurulumunu çalıştırın ve kullandıkça öde için **OpenPlan Zen**, Go için **OpenPlan Go** seçin.
 
 ```bash
 hermes model
@@ -29,7 +29,7 @@ Bir [kişisel API anahtarı](/console/harnesses#get-an-api-key) yapıştırın, 
 
 ```yaml title="~/.hermes/config.yaml"
 model:
-  provider: opencode-go
+  provider: openplan-go
   default: kimi-k3
 ```
 
@@ -41,7 +41,7 @@ model:
 Bir oturumda `/model` ile model değiştirin ya da tek bir çalıştırma için bir tane seçin.
 
 ```bash
-hermes chat --provider opencode-zen --model claude-sonnet-5-5
+hermes chat --provider openplan-zen --model claude-sonnet-5-5
 ```
 
 ## Console MCP
@@ -49,15 +49,15 @@ hermes chat --provider opencode-zen --model claude-sonnet-5-5
 [Console MCP](/console/harnesses#console-mcp) sunucusunu OAuth ile ekleyin, ardından tarayıcıdan oturum açın.
 
 ```bash
-hermes mcp add opencode-console --url https://opencode.ai/console/mcp --auth oauth
-hermes mcp login opencode-console
+hermes mcp add openplan-console --url https://openplan.ai/console/mcp --auth oauth
+hermes mcp login openplan-console
 ```
 
 Veya `~/.hermes/config.yaml` dosyasına ekleyin ve bir oturumda `/reload-mcp` çalıştırın.
 
 ```yaml title="~/.hermes/config.yaml"
 mcp_servers:
-  opencode-console:
-    url: https://opencode.ai/console/mcp
+  openplan-console:
+    url: https://openplan.ai/console/mcp
     auth: oauth
 ```

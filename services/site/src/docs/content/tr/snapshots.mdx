@@ -8,7 +8,7 @@ onları kullanın, ancak önemli her şey için Git commit'lerini veya yedekleri
 
 ## İş akışı
 
-Gözden geçirmek istediğiniz bir yanıttan sonra `/undo` çalıştırın. OpenCode geri almayı hazırlar, etkilenen dosyaları geri
+Gözden geçirmek istediğiniz bir yanıttan sonra `/undo` çalıştırın. OpenPlan geri almayı hazırlar, etkilenen dosyaları geri
 yükler ve kaldırılan promptu düzenleyebilmeniz için giriş alanına geri koyar.
 
 ```text
@@ -36,7 +36,7 @@ Daha eski bir mesajı seçip **Revert** seçeneğiyle o noktaya geri alma da haz
 
 ## Yakalama
 
-OpenCode her model adımında iki anlık görüntü almaya çalışır: biri model çağrısından hemen önce, diğeri adımın başarısı veya
+OpenPlan her model adımında iki anlık görüntü almaya çalışır: biri model çağrısından hemen önce, diğeri adımın başarısı veya
 başarısızlığı kayda geçtiğinde. Asistan mesajı, bu anlık görüntüler arasında hangi yolların değiştiğini kaydeder.
 
 ```text
@@ -86,7 +86,7 @@ git diff
 
 ## Depolama
 
-OpenCode anlık görüntüleri veri dizini altındaki ayrı bir iç Git nesne veritabanında yerel olarak saklar. Anlık görüntü
+OpenPlan anlık görüntüleri veri dizini altındaki ayrı bir iç Git nesne veritabanında yerel olarak saklar. Anlık görüntü
 yakalama commit oluşturmaz, dalları taşımaz ve deponuzun indeksini kasıtlı olarak değiştirmez.
 
 ```sh
@@ -94,7 +94,7 @@ yakalama commit oluşturmaz, dalları taşımaz ve deponuzun indeksini kasıtlı
 git status --short
 ```
 
-Anlık görüntü nesneleri izlenen ve uygun izlenmeyen dosyaların tam içeriğini barındırabilir. OpenCode veri dizinini hassas
+Anlık görüntü nesneleri izlenen ve uygun izlenmeyen dosyaların tam içeriğini barındırabilir. OpenPlan veri dizinini hassas
 yerel veri olarak değerlendirin.
 
 ## Ayarlar
@@ -102,9 +102,9 @@ yerel veri olarak değerlendirin.
 Anlık görüntüler varsayılan olarak açıktır. Gelecekteki dosya sistemi yakalamayı durdurmak için
 [yapılandırmanızda](/config#snapshots) `snapshots` değerini `false` yapın.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "snapshots": false,
 }
 ```
@@ -122,7 +122,7 @@ Anlık görüntüler bir işlem veya yedek değil, bir kolaylıktır:
   olmadığında değişiklikler bırakabilir.
 - Etkilenen yolları geri yüklemek mevcut içeriklerinin üzerine yazar. Hazırlanan bir geri almayı iptal etmek de sonraki
   düzenlemelerin üzerine yazabilir.
-- OpenCode oturum çalışırken geri alma işlemlerini reddeder, ancak harici düzenleyiciler ve komutlar yakalama ile geri
+- OpenPlan oturum çalışırken geri alma işlemlerini reddeder, ancak harici düzenleyiciler ve komutlar yakalama ile geri
   yükleme arasında çalışma ağacını yine de değiştirebilir.
 - Bir geri almayı işlemek mesajları etkin konuşma görünümünden kaldırır; kalıcı oturum geçmişinden veya mevcut anlık
   görüntü depolamasından kaldırmaz. Güvenli silme değildir.

@@ -1,4 +1,4 @@
-//! Pure-Rust desktop driver for the OpenCode server's `experimental.browser` v4 RPC protocol
+//! Pure-Rust desktop driver for the OpenPlan server's `experimental.browser` v4 RPC protocol
 //! (`packages/gui-plugins/src/browser/{pane,pane-machine,machine,model}.ts`, `PRE-08` `#63500`).
 //!
 //! Lives in `StateSlots` (`BROWSER_RPC`, zero fields on `struct App`), wakes zero plugin VMs, and
@@ -27,13 +27,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::mpsc::{self, Receiver, Sender};
 
 use super::host::BrowserRpcHost;
-use opencode_kit::browser_rpc::{
+use openplan_kit::browser_rpc::{
     AttachEffect, AttachEvent, AttachOutcome, Command, Outcome, RpcCallError, RpcCallErrorKind,
     decode_control,
     failure_code,
 };
-use opencode_kit::client::Server;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::client::Server;
+use openplan_kit::servers::ServerKey;
 use rune::{Tx, Waker, time::Instant};
 use serde_json::Value;
 
@@ -76,11 +76,11 @@ pub(super) enum WorkerMsg {
         outcome: AttachOutcome,
     },
     /// The session's Location answered its plugin list (`AttachEffect::ListPlugins`): `any` when
-    /// it names a plugin, and `browser_active` when `opencode.browser` is listed active.
+    /// it names a plugin, and `browser_active` when `openplan.browser` is listed active.
     PluginsListed { server_key: ServerKey, session_id: String, generation: u64, attempt: u64, any: bool, browser_active: bool },
-    /// Prewarmed binary WebSocket stream connected and now owns attachment liveness (`opencode#66217`).
+    /// Prewarmed binary WebSocket stream connected and now owns attachment liveness (`openplan#66217`).
     StreamActivated { server_key: ServerKey, session_id: String, attempt: u64 },
-    /// Liveness-owning binary WebSocket stream closed or was replaced (`opencode#66217`).
+    /// Liveness-owning binary WebSocket stream closed or was replaced (`openplan#66217`).
     StreamEnded { server_key: ServerKey, session_id: String, attempt: u64, replaced: bool, reason: String },
     CommandFetched {
         server_key: ServerKey,

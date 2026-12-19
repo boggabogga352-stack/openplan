@@ -1,26 +1,26 @@
 ---
 title: "الإعدادات"
-description: "اضبط OpenCode في opencode.json أو opencode.jsonc، واعرف أين تعيش ملفات الإعدادات وكيف تتقدم على بعضها وكيف تستبدل المتغيّرات."
+description: "اضبط OpenPlan في openplan.json أو openplan.jsonc، واعرف أين تعيش ملفات الإعدادات وكيف تتقدم على بعضها وكيف تستبدل المتغيّرات."
 ---
 
-أنشئ `opencode.jsonc` في مشروعك لإعداد OpenCode. أضف المخطط ليتحقق المحرّر من الإعدادات، ثم اضبط الخيارات التي تحتاجها فقط.
+أنشئ `openplan.jsonc` في مشروعك لإعداد OpenPlan. أضف المخطط ليتحقق المحرّر من الإعدادات، ثم اضبط الخيارات التي تحتاجها فقط.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "anthropic/claude-sonnet-5-5",
 }
 ```
 
-يمكنك أيضًا أن تطلب من OpenCode تحديث هذا الملف لك.
+يمكنك أيضًا أن تطلب من OpenPlan تحديث هذا الملف لك.
 
 ## الصيغة
 
-يدعم OpenCode صيغتي JSON وJSONC. استخدم JSONC عندما تريد تعليقات أو فواصل لاحقة.
+يدعم OpenPlan صيغتي JSON وJSONC. استخدم JSONC عندما تريد تعليقات أو فواصل لاحقة.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   // Use this model by default.
   "model": "anthropic/claude-sonnet-5-5",
 }
@@ -32,29 +32,29 @@ description: "اضبط OpenCode في opencode.json أو opencode.jsonc، واع�
 
 | المنصة   | المجلد                                  |
 | -------- | --------------------------------------- |
-| macOS    | `/Library/Application Support/opencode` |
-| Linux    | `/etc/opencode`                         |
-| Windows  | `%ProgramData%\opencode`                |
+| macOS    | `/Library/Application Support/openplan` |
+| Linux    | `/etc/openplan`                         |
+| Windows  | `%ProgramData%\openplan`                |
 
 يعمل مجلد النظام كالمجلد العام. فإلى جانب
-`opencode.json(c)`، يحمّل `agents/` و`commands/` و`skills/` و`plugins/`
+`openplan.json(c)`، يحمّل `agents/` و`commands/` و`skills/` و`plugins/`
 لكل مستخدم على الجهاز:
 
 ```text
-/etc/opencode/
-├── opencode.json
+/etc/openplan/
+├── openplan.json
 ├── agents/review.md
 ├── commands/release.md
 └── skills/deploy/SKILL.md
 ```
 
-على macOS، يقرأ OpenCode أيضًا التفضيلات المُدارة التي تنشرها أدوات MDM لنطاق
-`ai.opencode.managed`. ويحل ملف تعريف خاص بالمستخدم محل
+على macOS، يقرأ OpenPlan أيضًا التفضيلات المُدارة التي تنشرها أدوات MDM لنطاق
+`ai.openplan.managed`. ويحل ملف تعريف خاص بالمستخدم محل
 ملف تعريف الجهاز:
 
 ```text
-/Library/Managed Preferences/<user>/ai.opencode.managed.plist
-/Library/Managed Preferences/ai.opencode.managed.plist
+/Library/Managed Preferences/<user>/ai.openplan.managed.plist
+/Library/Managed Preferences/ai.openplan.managed.plist
 ```
 
 للإعدادات المُدارة الأولوية القصوى، فلا يستطيع المستخدمون أو المشاريع تغيير القيم التي تحدّدها. وللتفضيلات المُدارة أولوية على إعدادات
@@ -65,41 +65,41 @@ description: "اضبط OpenCode في opencode.json أو opencode.jsonc، واع�
 ضع إعدادات المستخدم لكل المشاريع في الإعداد العام:
 
 ```text
-~/.config/opencode/opencode.json(c)
+~/.config/openplan/openplan.json(c)
 ```
 
 ضع إعدادات المشروع في أي من هذين الملفين:
 
 ```text
-/home/user/projects/my-app/opencode.json(c)
-/home/user/projects/my-app/.opencode/opencode.json(c)
+/home/user/projects/my-app/openplan.json(c)
+/home/user/projects/my-app/.openplan/openplan.json(c)
 ```
 
-يبحث OpenCode من المجلد الحالي إلى جذر نظام الملفات. ويضم أولًا
-ملفات `opencode.json(c)` المباشرة من المجلد الأبعد إلى الأقرب، ثم يضم الملفات داخل مجلدات `.opencode` بالترتيب نفسه.
-وهذا يعني أن كل إعداد `.opencode` مكتشف يتجاوز كل إعداد مباشر.
+يبحث OpenPlan من المجلد الحالي إلى جذر نظام الملفات. ويضم أولًا
+ملفات `openplan.json(c)` المباشرة من المجلد الأبعد إلى الأقرب، ثم يضم الملفات داخل مجلدات `.openplan` بالترتيب نفسه.
+وهذا يعني أن كل إعداد `.openplan` مكتشف يتجاوز كل إعداد مباشر.
 واستخدم صيغة واحدة في شجرة المجلدات كلها إلا إذا كنت تحتاج هذا السلوك.
 
-مثلًا، ابدأ OpenCode من `/home/user/projects/acme/packages/web`:
+مثلًا، ابدأ OpenPlan من `/home/user/projects/acme/packages/web`:
 
 ```text
-/etc/opencode/opencode.json
-~/.config/opencode/opencode.json
+/etc/openplan/openplan.json
+~/.config/openplan/openplan.json
 
 /home/user/projects/acme/
-├── opencode.json
+├── openplan.json
 └── packages/
     └── web/
-        ├── opencode.json
+        ├── openplan.json
         └── src/
 ```
 
-يطبّق OpenCode هذه الملفات من الأقل أسبقية إلى الأعلى:
+يطبّق OpenPlan هذه الملفات من الأقل أسبقية إلى الأعلى:
 
-1. `~/.config/opencode/opencode.json`
-2. `/home/user/projects/acme/opencode.json`
-3. `/home/user/projects/acme/packages/web/opencode.json`
-4. `/etc/opencode/opencode.json`
+1. `~/.config/openplan/openplan.json`
+2. `/home/user/projects/acme/openplan.json`
+3. `/home/user/projects/acme/packages/web/openplan.json`
+4. `/etc/openplan/openplan.json`
 
 يتجاوز إعداد الحزمة الإعدادات المطابقة في إعداد المستودع،
 الذي يتجاوز الإعداد العام. ويتجاوز إعداد النظام جميعها.
@@ -109,14 +109,14 @@ description: "اضبط OpenCode في opencode.json أو opencode.jsonc، واع�
 
 ## المخطط
 
-مخطط إعدادات OpenCode الكامل متاح على
-[opencode.ai/config.json](https://opencode.ai/config.json).
+مخطط إعدادات OpenPlan الكامل متاح على
+[openplan.ai/config.json](https://openplan.ai/config.json).
 
 أضف حقل `$schema` إلى ملف إعداداتك لتفعيل التحقق والإكمال التلقائي في المحررات التي تدعم JSON Schema:
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json"
+  "$schema": "https://openplan.ai/config.json"
 }
 ```
 
@@ -175,7 +175,7 @@ description: "اضبط OpenCode في opencode.json أو opencode.jsonc، واع�
 
 ### اسم المستخدم
 
-اضبط اسم مستخدم. ويقبل OpenCode هذا الحقل لكنه لا يعرضه في
+اضبط اسم مستخدم. ويقبل OpenPlan هذا الحقل لكنه لا يعرضه في
 المحادثات.
 
 ```jsonc
@@ -314,7 +314,7 @@ MCP أو مهارة أو ملحقًا، بعبارات مرتّبة يمكن ل�
 
 ### البحث
 
-اختر كيف يبحث OpenCode على الويب. استخدم `"random"` لاختيار مزوّد
+اختر كيف يبحث OpenPlan على الويب. استخدم `"random"` لاختيار مزوّد
 متاح تلقائيًا.
 
 ```jsonc
@@ -413,7 +413,7 @@ MCP أو مهارة أو ملحقًا، بعبارات مرتّبة يمكن ل�
 
 ### المهارات
 
-أضف مجلدات أو عناوين URL ينبغي أن يبحث فيها OpenCode عن مهارات الوكلاء.
+أضف مجلدات أو عناوين URL ينبغي أن يبحث فيها OpenPlan عن مهارات الوكلاء.
 
 ```jsonc
 {
@@ -421,7 +421,7 @@ MCP أو مهارة أو ملحقًا، بعبارات مرتّبة يمكن ل�
 }
 ```
 
-راجع [دليل المهارات](/skills) لبنية المهارات والاكتشاف التلقائي تحت `.opencode/skills/`.
+راجع [دليل المهارات](/skills) لبنية المهارات والاكتشاف التلقائي تحت `.openplan/skills/`.
 
 ### الأوامر
 
@@ -442,7 +442,7 @@ MCP أو مهارة أو ملحقًا، بعبارات مرتّبة يمكن ل�
 
 ### التعليمات
 
-أعلن ملفات تعليمات إضافية أو أنماط glob أو عناوين URL بصيغة HTTP(S). ويحمّلها OpenCode
+أعلن ملفات تعليمات إضافية أو أنماط glob أو عناوين URL بصيغة HTTP(S). ويحمّلها OpenPlan
 إلى جانب ملفات `AGENTS.md` المكتشفة.
 
 ```jsonc
@@ -476,7 +476,7 @@ MCP أو مهارة أو ملحقًا، بعبارات مرتّبة يمكن ل�
 
 ### Worktrees
 
-اضبط المجلد الأب لـworktrees المحلية الجديدة. ويضيف OpenCode اسم worktree المطلوب أو المولّد.
+اضبط المجلد الأب لـworktrees المحلية الجديدة. ويضيف OpenPlan اسم worktree المطلوب أو المولّد.
 
 ```jsonc
 {
@@ -516,7 +516,7 @@ MCP أو مهارة أو ملحقًا، بعبارات مرتّبة يمكن ل�
 ```jsonc
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugins/local",
       "options": {
@@ -565,10 +565,10 @@ MCP أو مهارة أو ملحقًا، بعبارات مرتّبة يمكن ل�
 
 استخدم `{env:VARIABLE_NAME}` لاستبدال متغيّرات البيئة:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "model": "{env:OPENCODE_MODEL}",
+  "$schema": "https://openplan.ai/config.json",
+  "model": "{env:OPENPLAN_MODEL}",
   "providers": {
     "anthropic": {
       "settings": {
@@ -585,9 +585,9 @@ MCP أو مهارة أو ملحقًا، بعبارات مرتّبة يمكن ل�
 
 استخدم `{file:path/to/file}` لاستبدال محتويات ملف:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": {
@@ -619,9 +619,9 @@ MCP أو مهارة أو ملحقًا، بعبارات مرتّبة يمكن ل�
 
 تعيش جميع الإعدادات التجريبية تحت المفتاح `experimental`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "todo": true,
     "subagent_depth": 2,
@@ -644,7 +644,7 @@ MCP أو مهارة أو ملحقًا، بعبارات مرتّبة يمكن ل�
 
 يضبط `image_generate` النموذج الافتراضي لأداة [`generate_image`](/tools#image-generate)، بصيغة
 `providerID/modelID`، مع `#variant` اختياريًا. وعندما لا يكون ذلك النموذج متاحًا أو لا يستطيع معالجة طلب،
-يختار OpenCode نموذج صور آخر تلقائيًا.
+يختار OpenPlan نموذج صور آخر تلقائيًا.
 
 ```jsonc
 {
@@ -658,7 +658,7 @@ MCP أو مهارة أو ملحقًا، بعبارات مرتّبة يمكن ل�
 
 ### مهلة خمول الموقع
 
-يتحكم `location_idle_timeout` في المدة التي يمكن أن يمضيها موقع مشروع دون نشاط جلسات قبل أن يفرّغ OpenCode
+يتحكم `location_idle_timeout` في المدة التي يمكن أن يمضيها موقع مشروع دون نشاط جلسات قبل أن يفرّغ OpenPlan
 خدماته. ويأخذ مدة مثل `"2 hours"`، والافتراضي `"60 minutes"`. وتبقي الجلسات الجارية والمهام الخلفية
 الموقع محمّلًا. واضبطه على `false` لعدم تفريغ المواقع الخاملة أبدًا. ويمكن لإعداد المشروع أن يتجاوز القيمة
 العامة.

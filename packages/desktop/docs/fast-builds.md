@@ -11,10 +11,10 @@ Most UI features belong in `plugins/*` (Psychoscript JS).
 
 ```sh
 # Debug build (or use scripts/dev-fast.{sh,ps1}, which pass --live --plugin-hot)
-opencode-desktop --live --plugin-hot
+openplan-desktop --live --plugin-hot
 
 # Prebuilt release binary watching a local plugins/ folder
-opencode-desktop --live --plugin-dir ./plugins --plugin-hot
+openplan-desktop --live --plugin-dir ./plugins --plugin-hot
 ```
 
 **Across multiple machines:** build once (or pull a dev build), sync only `plugins/` across machines, and launch with `--live --plugin-dir <path> --plugin-hot`. Zero Rust compiles on remote machines.
@@ -27,8 +27,8 @@ Skip Vello, BetterOffice, ~6 MB of Office font packs (`office`), and the standal
 # macOS / Linux
 scripts/dev-fast.sh
 scripts/dev-fast.sh --server http://127.0.0.1:4096
-OPENCODE_DEV_SCCACHE=1 scripts/dev-fast.sh         # cross-worktree sccache remap (/w)
-OPENCODE_DEV_OFFICE=1 scripts/dev-fast.sh          # opt back into Word/Excel/PPT previews
+OPENPLAN_DEV_SCCACHE=1 scripts/dev-fast.sh         # cross-worktree sccache remap (/w)
+OPENPLAN_DEV_OFFICE=1 scripts/dev-fast.sh          # opt back into Word/Excel/PPT previews
 ```
 
 ```powershell
@@ -39,11 +39,11 @@ pwsh scripts/dev-fast.ps1 --server http://127.0.0.1:4096
 pwsh scripts/dev-fast.ps1 -Office                  # opt back into Word/Excel/PPT previews
 ```
 
-Workspace `dev` builds default to `debug = "line-tables-only"` (preserving `file:line` backtraces without full local-variable/type debuginfo; pass `--config profile.dev.debug=2` when stepping through locals in a debugger). In Cargo, `[profile.dev.package."*"]` takes precedence over `build-override` for external crates, so `[profile.dev.build-override]` (`opt-level = 0`, `debug = false`) keeps **workspace build scripts** and workspace host build-deps (`opencode-i18n`, `apps/desktop/build.rs`, `crates/terminal/build.rs`, `opencode-ui`, `opencode-plugin-spec`) unoptimized, while `[profile.dev.package."*"]` sets `opt-level = 2`, `debug = false`, and `codegen-units = 32` (unifying host and target external deps in `dev-fast` instead of splitting them at `16` vs `64`; `opt-level = 1` is avoided until the toolchain moves past `rustc 1.99.1`, which miscompiles a safe `#[derive(PartialEq)]` comparison on AArch64 at `-O1`; `0` and `2` are both safe). Explicit `opt-level = 0` overrides drop external proc-macros/build-deps, cold tooling/OS-shell/non-streaming target crates (`rune-devtools`, `rune-shell`, `rune-headless`, `rune-wgsl`, `rune-update`), and the background-worker `wasmi*`/`wasmparser`/`libm`/`spin` LaTeX sandbox out of `-O2` in `dev` (`rune-mermaid` stays at `-O2` for live streaming Markdown; release profiles are unchanged). Full `opt-level = 3` in `dev` stays only on the frame-hot crates (`project-icon`, `rune-cpu-boot`, `rune-paint`, `rune-text`, `rune-image`, `opencode-search`, `memchr`); the `rune` re-export facade inherits `opt-level = 2`.
+Workspace `dev` builds default to `debug = "line-tables-only"` (preserving `file:line` backtraces without full local-variable/type debuginfo; pass `--config profile.dev.debug=2` when stepping through locals in a debugger). In Cargo, `[profile.dev.package."*"]` takes precedence over `build-override` for external crates, so `[profile.dev.build-override]` (`opt-level = 0`, `debug = false`) keeps **workspace build scripts** and workspace host build-deps (`openplan-i18n`, `apps/desktop/build.rs`, `crates/terminal/build.rs`, `openplan-ui`, `openplan-plugin-spec`) unoptimized, while `[profile.dev.package."*"]` sets `opt-level = 2`, `debug = false`, and `codegen-units = 32` (unifying host and target external deps in `dev-fast` instead of splitting them at `16` vs `64`; `opt-level = 1` is avoided until the toolchain moves past `rustc 1.99.1`, which miscompiles a safe `#[derive(PartialEq)]` comparison on AArch64 at `-O1`; `0` and `2` are both safe). Explicit `opt-level = 0` overrides drop external proc-macros/build-deps, cold tooling/OS-shell/non-streaming target crates (`rune-devtools`, `rune-shell`, `rune-headless`, `rune-wgsl`, `rune-update`), and the background-worker `wasmi*`/`wasmparser`/`libm`/`spin` LaTeX sandbox out of `-O2` in `dev` (`rune-mermaid` stays at `-O2` for live streaming Markdown; release profiles are unchanged). Full `opt-level = 3` in `dev` stays only on the frame-hot crates (`project-icon`, `rune-cpu-boot`, `rune-paint`, `rune-text`, `rune-image`, `openplan-search`, `memchr`); the `rune` re-export facade inherits `opt-level = 2`.
 
-On macOS, non-`--release` `apps/desktop/scripts/dev.sh` uses `--profile dev-fast` (omitting `embed-plugins` on local builds unless `OPENCODE_RUNE_EMBED_PLUGINS=1`) and defaults `OPENCODE_RUNE_BUNDLE_I18N=1` on local builds (skipped when `OPENCODE_RUNE_PACKAGED=1`, `OPENCODE_RUNE_BUILD_CHANNEL` is set to a value other than `local`, or `OPENCODE_RUNE_BUNDLE_ASSETS=1`; set `OPENCODE_RUNE_BUNDLE_I18N=0` to embed all locales). Because `dev-fast` sets `debug = 0`, it omits workspace `file:line` panic backtraces compared to `dev` (`debug = "line-tables-only"`).
+On macOS, non-`--release` `apps/desktop/scripts/dev.sh` uses `--profile dev-fast` (omitting `embed-plugins` on local builds unless `OPENPLAN_RUNE_EMBED_PLUGINS=1`) and defaults `OPENPLAN_RUNE_BUNDLE_I18N=1` on local builds (skipped when `OPENPLAN_RUNE_PACKAGED=1`, `OPENPLAN_RUNE_BUILD_CHANNEL` is set to a value other than `local`, or `OPENPLAN_RUNE_BUNDLE_ASSETS=1`; set `OPENPLAN_RUNE_BUNDLE_I18N=0` to embed all locales). Because `dev-fast` sets `debug = 0`, it omits workspace `file:line` panic backtraces compared to `dev` (`debug = "line-tables-only"`).
 
-`apps/desktop/build.rs` no longer watches or reads `CI`, so toggling `CI` between interactive and runner shells does not rerun the build script or recompile `opencode-desktop`. It runs `git rev-parse HEAD` and watches `.git/HEAD` and `.git/logs/HEAD` only for packaged builds (`OPENCODE_RUNE_BUILD_CHANNEL` set to a value other than `local`, or `OPENCODE_RUNE_PACKAGED=1`) or explicit `OPENCODE_RUNE_TRACK_GIT_HEAD=1` (an explicit `OPENCODE_RUNE_COMMIT` is still always honored).
+`apps/desktop/build.rs` no longer watches or reads `CI`, so toggling `CI` between interactive and runner shells does not rerun the build script or recompile `openplan-desktop`. It runs `git rev-parse HEAD` and watches `.git/HEAD` and `.git/logs/HEAD` only for packaged builds (`OPENPLAN_RUNE_BUILD_CHANNEL` set to a value other than `local`, or `OPENPLAN_RUNE_PACKAGED=1`) or explicit `OPENPLAN_RUNE_TRACK_GIT_HEAD=1` (an explicit `OPENPLAN_RUNE_COMMIT` is still always honored).
 
 ## 3. Profile matrix
 
@@ -52,7 +52,7 @@ All profiles defined in `packages/desktop/Cargo.toml` (`dev` and `dev-fast` shar
 | Profile | Key settings | Peak RAM (`rustc`) | Clean build | Use case / scripts |
 | --- | --- | --- | --- | --- |
 | `dev` | `opt-level=0` workspace, `debug="line-tables-only"`, `opt-level=0` / `debug=false` workspace build scripts, host proc-macros/build-deps, cold tooling/OS-shell/non-streaming target crates (`rune-devtools`, `rune-shell`, `rune-headless`, `rune-wgsl`, `rune-update`) & `wasmi*`, `opt-level=2` / `debug=false` / `codegen-units=32` other external deps (`opt-level=3` on hot crates) | ~2–4 GB | ~1–3 min | `file:line` panic backtraces (use `--config profile.dev.debug=2` for full debugger locals) |
-| `dev-fast` | `inherits = "dev"`, `debug=0` (omits workspace `file:line` panic backtraces), `codegen-units=64` workspace (external deps inherit `codegen-units=32`) | ~1.5–3 GB | ~1–2 min (fast relink) | Default local Rust iteration (`scripts/dev-fast.sh`, `scripts/dev-fast.ps1`, and non-`--release` `apps/desktop/scripts/dev.sh` with `OPENCODE_RUNE_BUNDLE_I18N=1`) |
+| `dev-fast` | `inherits = "dev"`, `debug=0` (omits workspace `file:line` panic backtraces), `codegen-units=64` workspace (external deps inherit `codegen-units=32`) | ~1.5–3 GB | ~1–2 min (fast relink) | Default local Rust iteration (`scripts/dev-fast.sh`, `scripts/dev-fast.ps1`, and non-`--release` `apps/desktop/scripts/dev.sh` with `OPENPLAN_RUNE_BUNDLE_I18N=1`) |
 | `release-quick` | `inherits = "release"`, `lto=false`, `codegen-units=16` (`opt-level=3`, `incremental=false`) | ~3–5 GB | ~2–5 min | Fast optimized iteration, quick perf checks, Linux release packaging (`.github/workflows/release.yml` + `apps/desktop/scripts/package-linux.sh`) |
 | `release-thin` | `inherits = "release"`, `lto="thin"`, `codegen-units=16` (`opt-level=3`, `incremental=false`) | ~4–6 GB | ~4–10 min | Near-release speed for perf checks and daily dogfooding |
 | `perf` | `inherits = "release-quick"`, `incremental=false`, `debug=1` | ~3–5 GB | ~2–5 min | Native profiler symbols without fat-LTO cost |
@@ -95,7 +95,7 @@ Fast linkers are enabled automatically out of the box when installed on `$PATH`;
 | **Linux** | `ld.lld`, `ld.mold`, or `wild` | `sudo apt install lld` / `mold` or `cargo install --locked wild-linker` | Auto-detected by `apps/desktop/scripts/link-order-linux.sh` (`ld.lld` → `ld.mold` on Clang/GCC 12+ → `wild` on Clang, falling back to default `cc` if absent or if the auto-selected linker fails). Override in `~/.cargo/config.toml` with `[target.'cfg(target_os = "linux")']` and `rustflags = ["-C", "link-arg=-fuse-ld=..."]` |
 | **macOS** | `ld_prime` (default) / `lld` | Built into Xcode 15+ (`brew install lld` optional) | Default is fast; optional `[target.'cfg(target_os = "macos")']`<br>`rustflags = ["-C", "link-arg=-fuse-ld=lld"]` |
 
-For an explicit `wild` override on Linux with Clang, use `rustflags = ["-C", "link-arg=--ld-path=wild"]`. On Windows, **never** set a global `RUSTFLAGS` env var — it overrides `.cargo/config.toml`'s `+crt-static` flags (use `-Sccache` / `OPENCODE_DEV_SCCACHE=1` with `scripts/dev-fast`, which passes `--remap-path-prefix` via a target-triple `--config` array that concatenates with `[target.'cfg(...)']`).
+For an explicit `wild` override on Linux with Clang, use `rustflags = ["-C", "link-arg=--ld-path=wild"]`. On Windows, **never** set a global `RUSTFLAGS` env var — it overrides `.cargo/config.toml`'s `+crt-static` flags (use `-Sccache` / `OPENPLAN_DEV_SCCACHE=1` with `scripts/dev-fast`, which passes `--remap-path-prefix` via a target-triple `--config` array that concatenates with `[target.'cfg(...)']`).
 
 ### Reclaim `target/` disk space
 

@@ -1,18 +1,18 @@
 //! Where the preferences are kept: what Desktop has too in Desktop's `settings.v3` shape
-//! (`packages/app/src/settings/model.tsx`, the `opencode.global.dat` namespace) and the language
+//! (`packages/app/src/settings/model.tsx`, the `openplan.global.dat` namespace) and the language
 //! in Desktop's `language` (`runtime/i18n/language.tsx`), so a profile seeded from Desktop, and
 //! Desktop's plugins reading `settings.v3`, see the same values; the rest, Rune's own, under
 //! `rune.settings`. `Settings::{to_json, from_json}` stay the one flat form in memory; this
 //! translates it. Fields of `settings.v3` the app doesn't know (`general.releaseNotes`,
 //! `sessionSummary`, …) are kept as they are.
 
-use opencode_platform::storage;
+use openplan_platform::storage;
 use serde_json::{Map, Value, json};
 
 use crate::Settings;
 use crate::types::{CODE_FONTS, UI_FONTS};
 
-pub(crate) const GLOBAL: &str = "opencode.global.dat";
+pub(crate) const GLOBAL: &str = "openplan.global.dat";
 const V3: &str = "settings.v3";
 const RUNE: &str = "rune.settings";
 const LANGUAGE: &str = "language";

@@ -1,6 +1,6 @@
-import type { IntegrationOAuthMethodRegistration } from "@opencode/plugin/effect/integration"
-import { define } from "@opencode/plugin/effect/plugin"
-import { Form } from "@opencode/schema/form"
+import type { IntegrationOAuthMethodRegistration } from "@openplan/plugin/effect/integration"
+import { define } from "@openplan/plugin/effect/plugin"
+import { Form } from "@openplan/schema/form"
 import { Cause, Clock, Deferred, Effect, Exit, Option, Result, Schema, Stream } from "effect"
 import { FetchHttpClient, HttpClient, HttpClientError, HttpClientRequest, HttpClientResponse } from "effect/http"
 import type { ServerResponse } from "node:http"
@@ -27,7 +27,7 @@ import { ProviderRefresh } from "./refresh.js"
 const providerID = Provider.ID.make("litellm")
 const integrationID = Integration.ID.make("litellm")
 const methodID = Integration.MethodID.make("browser")
-const modelPackage = "@opencode/ai/providers/openai-compatible"
+const modelPackage = "@openplan/ai/providers/openai-compatible"
 // LiteLLM's dashboard documents LITELLM_API_KEY; its own CLI and SDK read the LITELLM_PROXY_* names.
 const keyEnv = ["LITELLM_API_KEY", "LITELLM_PROXY_API_KEY"]
 const baseURLEnv = ["LITELLM_BASE_URL", "LITELLM_PROXY_URL"]
@@ -110,7 +110,7 @@ const baseURLField = Form.StringField.make({
 })
 
 export const LiteLLMPlugin = define({
-  id: "opencode.provider.litellm",
+  id: "openplan.provider.litellm",
   effect: Effect.fn(function* (ctx) {
     const config = yield* Effect.serviceOption(Config.Service)
     const bus = yield* Bus.Service
@@ -432,7 +432,7 @@ function signIn(http: HttpClient.HttpClient, app: App.Info, root: string | undef
     const redirect = `http://127.0.0.1:${port}/callback`
     const clientID = yield* post(http, app, contract.registration_endpoint, {
       json: {
-        client_name: "opencode",
+        client_name: "openplan",
         redirect_uris: [redirect],
         grant_types: ["authorization_code", "refresh_token"],
         response_types: ["code"],
@@ -453,7 +453,7 @@ function signIn(http: HttpClient.HttpClient, app: App.Info, root: string | undef
         code_challenge_method: "S256",
         resource: contract.resource,
       }).toString()}`,
-      instructions: "Sign in to LiteLLM in your browser and approve OpenCode. This window will close automatically.",
+      instructions: "Sign in to LiteLLM in your browser and approve OpenPlan. This window will close automatically.",
       callback: Effect.gen(function* () {
         const received = yield* Deferred.await(callback)
         const respond = (error?: string) => OauthLoopback.answer(received.response, "LiteLLM", error)

@@ -1,6 +1,6 @@
 /** @jsxImportSource @opentui/solid */
 import { expect, spyOn, test } from "bun:test"
-import type { OpenCodeEvent } from "@opencode/client"
+import type { OpenPlanEvent } from "@openplan/client"
 import { testRender } from "@opentui/solid"
 import { mkdirSync, watch } from "fs"
 import path from "path"
@@ -206,7 +206,7 @@ async function renderSessionTabs(
     setSessionTime(sessionID: string, time: { idle?: number; viewed?: number }) {
       sessionTimes[sessionID] = time
     },
-    emit: (event: OpenCodeEvent) => events.emit({ ...event, location: { directory } }),
+    emit: (event: OpenPlanEvent) => events.emit({ ...event, location: { directory } }),
     focus: () => app.renderer.emit("focus"),
     blur: () => app.renderer.emit("blur"),
     flush: () => storage.flush(),
@@ -223,7 +223,7 @@ async function renderSessionTabs(
   }
 }
 
-function admitted(sessionID: string, inboxID: string): OpenCodeEvent {
+function admitted(sessionID: string, inboxID: string): OpenPlanEvent {
   return {
     id: `evt_${inboxID}`,
     created: Date.now(),
@@ -547,10 +547,10 @@ test.each([
     using send = spyOn(setup.renderer, "setProgramStatus").mockReturnValue(true)
     await setup.data.session.sync("first")
     setup.blur()
-    expect(send).toHaveBeenCalledWith({ state, app: "opencode", id: "first", title: "Build" })
+    expect(send).toHaveBeenCalledWith({ state, app: "openplan", id: "first", title: "Build" })
     setup.focus()
     expect(send).toHaveBeenCalledWith({ state: "clear", id: "first" })
-    expect(send).toHaveBeenLastCalledWith({ state: "idle", app: "opencode" })
+    expect(send).toHaveBeenLastCalledWith({ state: "idle", app: "openplan" })
   } finally {
     await setup.destroy()
   }

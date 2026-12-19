@@ -3,7 +3,7 @@ title: "Harnesses"
 description: "استخدم نماذج Console وGo من وكلاء برمجة وتطبيقات AI أخرى."
 ---
 
-تعمل Console مع وكلاء برمجة غير OpenCode. اربط أداة harness ببوابة Console باستخدام مفتاح API لتتمكّن من استخدام أي
+تعمل Console مع وكلاء برمجة غير OpenPlan. اربط أداة harness ببوابة Console باستخدام مفتاح API لتتمكّن من استخدام أي
 نموذج مدفوع أو نموذج Go. وتُحتسب تكلفة الاستخدام على مساحة عملك شأنها شأن أي طلب آخر.
 
 | Harness                                       | الدفع حسب الاستخدام | Go        | MCP |
@@ -15,22 +15,22 @@ description: "استخدم نماذج Console وGo من وكلاء برمجة و
 | [Pi](/console/harnesses/pi)                   | مدمج      | مدمج  | نعم |
 | [Raycast](/console/harnesses/raycast)         | امتداد     | امتداد | نعم |
 
-لا تتاح نماذج المحادثة في الخطة المجانية إلا من داخل OpenCode. وتتلقى أدوات harness الأخرى HTTP `403` لهذه النماذج،
+لا تتاح نماذج المحادثة في الخطة المجانية إلا من داخل OpenPlan. وتتلقى أدوات harness الأخرى HTTP `403` لهذه النماذج،
 حتى مع مفتاح API من Console. فاستخدم النماذج المدفوعة أو اشتراك Go.
 
 ## Console CLI
 
-يربط [Console CLI](https://github.com/anomalyco/opencode-console-cli) أداة harness بمساحة عملك بأمر
+يربط [Console CLI](https://github.com/boggabogga352-stack/openplan-console-cli) أداة harness بمساحة عملك بأمر
 واحد. ويحتاج إلى Node.js 22 أو أحدث.
 
 | Harness          | الأمر                                        |
 | ---------------- | ---------------------------------------------- |
-| Claude Code      | `npx @opencode/console setup claude-code`      |
-| Codex            | `npx @opencode/console setup codex`            |
-| Hermes           | `npx @opencode/console setup hermes`           |
-| OpenClaw         | `npx @opencode/console setup openclaw`         |
-| Pi               | `npx @opencode/console setup pi`               |
-| DeepSeek Harness | `npx @opencode/console setup deepseek-harness` |
+| Claude Code      | `npx @openplan/console setup claude-code`      |
+| Codex            | `npx @openplan/console setup codex`            |
+| Hermes           | `npx @openplan/console setup hermes`           |
+| OpenClaw         | `npx @openplan/console setup openclaw`         |
+| Pi               | `npx @openplan/console setup pi`               |
+| DeepSeek Harness | `npx @openplan/console setup deepseek-harness` |
 
 يفتح متصفحك Console، حيث توافق على تسجيل الدخول وتختار مساحة العمل. ثم تحصل أداة harness على
 
@@ -44,7 +44,7 @@ description: "استخدم نماذج Console وGo من وكلاء برمجة و
 مع ذلك على سياسات مساحة العمل وخوادم MCP والمهارات والتعليمات. ويتوفّر هذا الخيار مع Claude Code وCodex وHermes وOpenClaw.
 
 ```bash
-npx @opencode/console setup codex --keep-provider
+npx @openplan/console setup codex --keep-provider
 ```
 
 ولإعداد أداة harness يدويًا، أو أداة لا يغطيها CLI، استخدم مفتاح API وعناوين URL الأساسية أدناه.
@@ -54,7 +54,7 @@ npx @opencode/console setup codex --keep-provider
 تصادق أدوات harness بمفتاح API من Console. والخيار الأسرع هو
 [مفتاح API شخصي](/console/api#personal-api-keys)، يستدعي النماذج باسمك.
 
-1. افتح **Account** من قائمة الحساب في [Console](https://opencode.ai/console).
+1. افتح **Account** من قائمة الحساب في [Console](https://openplan.ai/console).
 2. تحت **Personal API keys**، انقر **Add API key**.
 3. اختر مساحة العمل، وسمّ المفتاح، وانقر **Create**.
 4. انسخ المفتاح. فهو يُعرض مرة واحدة فقط.
@@ -75,8 +75,8 @@ oc_sk_1a2b3c4d5e6f_...
 
 | الخطة          | عنوان URL الأساسي                  |
 | ------------- | ---------------------------------- |
-| الدفع حسب الاستخدام | `https://opencode.ai/inference`    |
-| Go            | `https://opencode.ai/inference/go` |
+| الدفع حسب الاستخدام | `https://openplan.ai/inference`    |
+| Go            | `https://openplan.ai/inference/go` |
 
 أضف مسار API التي تدعمها أداة harness. تتيح كل API جميع النماذج النصية المدفوعة ونماذج Go. ترسل Console الطلب
 إلى نقطة النهاية الأصلية للنموذج إن كانت تدعم تلك API، وإلا حوّلت الطلب إلى الصيغة المناسبة.
@@ -89,7 +89,7 @@ oc_sk_1a2b3c4d5e6f_...
 | Gemini                  | `/google/v1beta/models/<model>:generateContent` |
 
 ```text
-https://opencode.ai/inference/go/openai/v1/chat/completions
+https://openplan.ai/inference/go/openai/v1/chat/completions
 ```
 
 ## الجلسات
@@ -98,11 +98,11 @@ https://opencode.ai/inference/go/openai/v1/chat/completions
 مطالباتها المؤقتة. وهذا المعرّف [إلزامي في Go](/console/go#where-can-i-use-it).
 
 ```text
-x-opencode-session: ses_...
+x-openplan-session: ses_...
 ```
 
 وتتعرّف Console أيضًا على ترويسات الجلسة الأصلية التي ترسلها Claude Code وCodex وHermes وPi، وترسل OpenClaw
-`x-opencode-session` بنفسها، فلا تحتاج أي منها إلى إعداد إضافي.
+`x-openplan-session` بنفسها، فلا تحتاج أي منها إلى إعداد إضافي.
 
 ## Console MCP
 
@@ -110,8 +110,8 @@ x-opencode-session: ses_...
 ديناميكي، فتسجّل الدخول من المتصفح بدل لصق مفتاح.
 
 ```text
-https://opencode.ai/console/mcp
+https://openplan.ai/console/mcp
 ```
 
-وتوضّح صفحة كل أداة كيفية إضافته. ويضيف OpenCode الخادم تلقائيًا باسم `opencode_console` عندما تفعّله مساحة عملك،
+وتوضّح صفحة كل أداة كيفية إضافته. ويضيف OpenPlan الخادم تلقائيًا باسم `openplan_console` عندما تفعّله مساحة عملك،
 ويطلب منك تسجيل الدخول من المتصفح عند أول استخدام له.

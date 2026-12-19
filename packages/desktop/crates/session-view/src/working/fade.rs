@@ -105,7 +105,7 @@ impl Fades {
             prompt: prompt.into(),
             // The read precedes first paint. Retain the tracks through the launch
             // so a commit near 120 ms cannot strip the last frame of live scale.
-            until: now + duration(f64::from(opencode_ui::roll::SLIDE.duration)).as_secs_f64(),
+            until: now + duration(f64::from(openplan_ui::roll::SLIDE.duration)).as_secs_f64(),
             // Opacity is clamped to 0..1. Keep the count legible for 30 ms,
             // then pass it to the caption (45–90 ms) on one moving surface.
             count: Tween::linear(2.0, 0.0, exit),

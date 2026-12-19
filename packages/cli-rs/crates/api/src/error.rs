@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-pub use opencode_api_types::TaggedError;
+pub use openplan_api_types::TaggedError;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {

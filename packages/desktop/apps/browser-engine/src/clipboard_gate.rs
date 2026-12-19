@@ -287,7 +287,7 @@ pub fn clipboard_gate_script(
   // property of each window (no prototype copy to recover), redefined non-writable and
   // non-configurable before page JS runs. Extension pages keep printing. The browser's own print
   // command is refused in the engine (`tab_client::TabCommandHandler`). Tabs born gated were locked
-  // already in the renderer (`opencode_browser_engine_helper::lock_print`, no longer configurable):
+  // already in the renderer (`openplan_browser_engine_helper::lock_print`, no longer configurable):
   // this covers a tab that becomes gated later.
   const origPrint = globalThis.print
   const printDesc = Object.getOwnPropertyDescriptor(globalThis, "print")

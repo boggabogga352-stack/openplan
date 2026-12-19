@@ -1,5 +1,5 @@
 [package]
-name = "opencode-tui-ui"
+name = "openplan-tui-ui"
 description = "UI kit on opentui: themes, keymap, dialogs, and content widgets."
 version.workspace = true
 edition.workspace = true
@@ -11,8 +11,8 @@ workspace = true
 
 [dependencies]
 opentui.workspace = true
-opencode-api-types.workspace = true
-opencode-util.workspace = true
+openplan-api-types.workspace = true
+openplan-util.workspace = true
 base64.workspace = true
 indexmap.workspace = true
 log.workspace = true
@@ -94,4 +94,4 @@ grammars = [
 ]
 
 [dev-dependencies]
-opencode-parity.workspace = true
+openplan-parity.workspace = true

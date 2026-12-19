@@ -7,16 +7,16 @@ Il warming della sessione invia richieste periodiche al modello per preservare l
 lato provider o altro stato di breve durata mentre fai una pausa tra i prompt. È
 disattivato per impostazione predefinita.
 
-Abilita il warming in qualsiasi [file di configurazione di OpenCode](/config):
+Abilita il warming in qualsiasi [file di configurazione di OpenPlan](/config):
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": true,
 }
 ```
 
-Con questa configurazione, OpenCode scalda una sessione attiva di recente appena prima
+Con questa configurazione, OpenPlan scalda una sessione attiva di recente appena prima
 che la sua cache dei prompt scada: al 90% del
 [`cache.ttl`](/models#cache-lifetime) del modello, o ogni quattro minuti quando il modello
 non ne ha uno. Continua finché non sono passati 30 minuti dall'ultima
@@ -27,9 +27,9 @@ richiesta non di warming.
 Usa la forma a oggetto per cambiare il prompt di warming, l'intervallo di inattività o la finestra
 attiva:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": {
     "prompt": "Do not perform any work. Reply with exactly: OK",
     "interval": "5 minutes",
@@ -47,7 +47,7 @@ attiva:
 I campi omessi dell'oggetto mantengono i valori predefiniti. Ad esempio, questo cambia solo
 l'intervallo:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "2 minutes",
@@ -58,10 +58,10 @@ l'intervallo:
 ## Intervallo automatico
 
 Per impostazione predefinita, `interval` è `"auto"`, che scalda appena prima che la cache dei prompt di ogni modello
-scada. OpenCode usa il 90% dell'impostazione [`cache.ttl`](/models#cache-lifetime) del modello, quindi una cache `"5m"` viene scaldata
+scada. OpenPlan usa il 90% dell'impostazione [`cache.ttl`](/models#cache-lifetime) del modello, quindi una cache `"5m"` viene scaldata
 ogni 4,5 minuti. I modelli senza `cache.ttl` vengono scaldati ogni quattro minuti.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": { "duration": "2 hours" },
   "providers": {
@@ -71,7 +71,7 @@ ogni 4,5 minuti. I modelli senza `cache.ttl` vengono scaldati ogni quattro minut
 ```
 
 Una cache che dura più di `duration`, ad esempio `"1h"` con i 30 minuti
-predefiniti, non viene scaldata, visto che sopravvive comunque alla finestra di warming. OpenCode
+predefiniti, non viene scaldata, visto che sopravvive comunque alla finestra di warming. OpenPlan
 lo registra nel log una volta per sessione. Aumenta `duration` per scaldarla.
 
 ## Per provider e modello
@@ -80,7 +80,7 @@ Imposta `settings.cache.warming` su un provider o modello per scaldare solo le s
 o per dare loro tempi propri. Accetta gli stessi valori del `warming` di primo livello, tranne `prompt`,
 e lo sovrascrive. Un'impostazione del modello sovrascrive quella del provider.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "anthropic": {
@@ -102,9 +102,9 @@ avviso e ricade sul `warming` di primo livello.
 
 `interval` e `duration` accettano stringhe di durata. Entrambe devono risolversi in valori finiti
 maggiori di zero, e `interval` deve essere più corto di `duration`;
-altrimenti OpenCode salta il warming e registra un avviso.
+altrimenti OpenPlan salta il warming e registra un avviso.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "30 seconds",
@@ -141,7 +141,7 @@ sopravvive alla finestra.
 00:50  warming stops
 ```
 
-OpenCode non invia mai una richiesta di warming mentre è in esecuzione una richiesta al modello, compresa una
+OpenPlan non invia mai una richiesta di warming mentre è in esecuzione una richiesta al modello, compresa una
 compattazione. Se una è ancora in esecuzione quando l'intervallo scade,
 il warming aspetta che finisca e poi invia subito, purché la cache
 di quella richiesta non sia scaduta. Se è scaduta, il warming si ferma fino alla prossima
@@ -157,7 +157,7 @@ richiesta normale.
 ## Richieste
 
 Una richiesta di warming usa il modello, l'agente, le istruzioni e il contesto
-della conversazione correnti della sessione. OpenCode aggiunge temporaneamente il prompt configurato,
+della conversazione correnti della sessione. OpenPlan aggiunge temporaneamente il prompt configurato,
 fa una chiamata al modello e scarta la risposta.
 
 ```text
@@ -167,12 +167,12 @@ fa una chiamata al modello e scarta la risposta.
 ```
 
 La richiesta non ammette input, non aggiunge messaggi alla cronologia e non modifica lo stato durevole
-della sessione. OpenCode non invia chiamate locali agli strumenti né continua un ciclo di strumenti;
+della sessione. OpenPlan non invia chiamate locali agli strumenti né continua un ciclo di strumenti;
 il prompt predefinito dice anche al modello di non usare strumenti.
 
 ## Fallimenti
 
-I fallimenti del warming vengono registrati senza far fallire o cambiare la sessione. OpenCode
+I fallimenti del warming vengono registrati senza far fallire o cambiare la sessione. OpenPlan
 aspetta il prossimo intervallo prima di riprovare, mentre la finestra attiva originale continua il conto alla rovescia.
 
 ```text
@@ -180,7 +180,7 @@ aspetta il prossimo intervallo prima di riprovare, mentre la finestra attiva ori
 00:08  next warming attempt
 ```
 
-Se una richiesta di warming legge dalla cache meno di quanto vi scrive, il warming si interrompe per quella sessione fino alla successiva richiesta ordinaria. Se il provider non indica l'utilizzo della cache, OpenCode non considera mai la richiesta come un cache miss.
+Se una richiesta di warming legge dalla cache meno di quanto vi scrive, il warming si interrompe per quella sessione fino alla successiva richiesta ordinaria. Se il provider non indica l'utilizzo della cache, OpenPlan non considera mai la richiesta come un cache miss.
 
 ```text
 00:04  warming request misses the cache; warming stops
@@ -206,7 +206,7 @@ tentativi di warming in una finestra ininterrotta di 30 minuti: ai minuti 4, 8,
 Imposta `warming` su `false` per disattivarlo esplicitamente. Omettere il campo
 lascia comunque il warming disattivato.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": false,
 }

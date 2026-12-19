@@ -1,26 +1,26 @@
 ---
 title: "Formatters"
-description: "Formatér filer, efter at OpenCode har redigeret dem, med indbyggede formattere som Prettier, Biome, gofmt og Ruff eller dine egne kommandoer."
+description: "Formatér filer, efter at OpenPlan har redigeret dem, med indbyggede formattere som Prettier, Biome, gofmt og Ruff eller dine egne kommandoer."
 ---
 
-OpenCode kan formatere filer, efter at værktøjerne `write`, `edit` eller `patch` har ændret
+OpenPlan kan formatere filer, efter at værktøjerne `write`, `edit` eller `patch` har ændret
 dem. Formattere er deaktiveret som standard, så aktivér dem i din konfiguration:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
 
 ## Aktivér
 
-Sæt `formatter` til `true` for at aktivere alle indbyggede formattere. OpenCode kører kun en
+Sæt `formatter` til `true` for at aktivere alle indbyggede formattere. OpenPlan kører kun en
 indbygget formatter, hvis programfilen er tilgængelig, og eventuelle projektspecifikke krav er opfyldt.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
@@ -29,16 +29,16 @@ Et objekt aktiverer også de indbyggede formattere og lader dig tilsidesætte de
 formattere. Et tomt objekt bevarer nedarvede formatterindstillinger, mens `true`
 nulstiller dem til de indbyggede.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {},
 }
 ```
 
 ## Indbyggede formattere
 
-OpenCode indeholder disse formatterdefinitioner. De fleste kræver, at den angivne kommando
+OpenPlan indeholder disse formatterdefinitioner. De fleste kræver, at den angivne kommando
 er tilgængelig; definitioner med ekstra registreringsregler angiver dem nedenfor.
 
 | Formatter | Filendelser | Krav |
@@ -70,10 +70,10 @@ er tilgængelig; definitioner med ekstra registreringsregler angiver dem nedenfo
 | `cljfmt` | `.clj`, `.cljs`, `.cljc`, `.edn` | `cljfmt`-kommando |
 | `dfmt` | `.d` | `dfmt`-kommando |
 
-Når de indbyggede formattere er aktiveret, kan OpenCode f.eks. finde og køre en projektlokal
+Når de indbyggede formattere er aktiveret, kan OpenPlan f.eks. finde og køre en projektlokal
 Prettier-afhængighed for matchende filer:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": true,
 }
@@ -84,9 +84,9 @@ Prettier-afhængighed for matchende filer:
 Tilføj en navngivet post for at ændre en indbygget formatter eller definere en brugerdefineret. En brugerdefineret
 formatter kræver både `command` og `extensions` for at køre.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {
     "prettier": {
       "environment": {
@@ -112,7 +112,7 @@ formatter kræver både `command` og `extensions` for at køre.
 Alle felter er valgfrie. En indbygget post arver udeladte værdier, mens en ny
 post uden kommando eller filendelser ikke kan køre.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {
@@ -124,10 +124,10 @@ post uden kommando eller filendelser ikke kan køre.
 
 ## Kommandoer
 
-`command` er et array af argumenter, ikke en shellkommando i form af en streng. OpenCode erstatter
+`command` er et array af argumenter, ikke en shellkommando i form af en streng. OpenPlan erstatter
 `$FILE` med filens absolutte sti og kører kommandoen fra den aktive projektmappe.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "custom": {
@@ -140,11 +140,11 @@ post uden kommando eller filendelser ikke kan køre.
 
 ## Matchning
 
-OpenCode sammenligner filens sidste filendelse med `extensions`. Matchning er
+OpenPlan sammenligner filens sidste filendelse med `extensions`. Matchning er
 case-sensitiv, og sammensatte poster som `.part.md` matcher ikke
 `notes.part.md`, fordi dens sidste filendelse er `.md`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "markdown": {
@@ -155,12 +155,12 @@ case-sensitiv, og sammensatte poster som `.part.md` matcher ikke
 }
 ```
 
-Når flere formattere matcher, prøver OpenCode dem i registreret rækkefølge og
+Når flere formattere matcher, prøver OpenPlan dem i registreret rækkefølge og
 stopper efter den første vellykkede kommando. Indbyggede formattere beholder deres indbyggede
 rækkefølge; brugerdefinerede poster følger i objektets rækkefølge. Hvis en afsluttes uden succes,
-logger OpenCode fejlen og prøver den næste match.
+logger OpenPlan fejlen og prøver den næste match.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "preferred": {
@@ -180,9 +180,9 @@ logger OpenCode fejlen og prøver den næste match.
 Formatering er deaktiveret, når ingen konfigurationsfil angiver `formatter`. Hvis du vil deaktivere
 formatering, som en fil med lavere prioritet har aktiveret, skal du angive den til `false`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": false,
 }
 ```
@@ -190,7 +190,7 @@ formatering, som en fil med lavere prioritet har aktiveret, skal du angive den t
 Hvis du vil deaktivere én indbygget formatter og beholde de øvrige aktiveret, skal du markere dens navngivne post
 som deaktiveret.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {

@@ -8,17 +8,17 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use browser_pane::PickedElement;
-use opencode_ui::compact_comment::{
+use openplan_ui::compact_comment::{
     CompactAction, Field, FieldAct, FieldEvent, FollowUp, compact_action_shell, compact_field_scroller,
     compact_input_field, mention_rows, preview_bar,
 };
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use openplan_ui::palette::{Elevate as _, Pal, kit};
 use rune::machine::{Attempt, Seq};
 use rune::{
     Cursor, El, Spring, TextEdit, TextStyle, Transition, Tx, Waker, col, el,
     icon, row, text,
 };
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::host::BrowserSurfaceHost;
 
@@ -69,7 +69,7 @@ pub struct BrowserOverlay {
     pub state: Overlay,
     pub(super) describe: super::comment_describe::PendingDescribe,
     seq: Seq,
-    mention_fetch: opencode_kit::async_task::AsyncLatest<(Attempt, Option<Vec<String>>)>,
+    mention_fetch: openplan_kit::async_task::AsyncLatest<(Attempt, Option<Vec<String>>)>,
     spare: TextEdit,
     pane_size: Cell<[f32; 2]>,
 }
@@ -174,14 +174,14 @@ fn delivery_label(app: &dyn BrowserSurfaceHost) -> &'static str {
     // Matches official `host-apis.ts:690-693` (`UP-137` `#65264`): browser comments follow Enter's
     // delivery (`send` when idle, user's follow-up setting `steer` or `queue` when working).
     match (app.quote_session_busy(), app.quote_follow_up()) {
-        (false, _) => opencode_i18n::t!("rune.browser.comment.send"),
-        (true, FollowUp::Steer) => opencode_i18n::t!("rune.browser.comment.steer"),
-        (true, FollowUp::Queue) => opencode_i18n::t!("rune.browser.comment.queue"),
+        (false, _) => openplan_i18n::t!("rune.browser.comment.send"),
+        (true, FollowUp::Steer) => openplan_i18n::t!("rune.browser.comment.steer"),
+        (true, FollowUp::Queue) => openplan_i18n::t!("rune.browser.comment.queue"),
     }
 }
 
 fn mod_enter_keys() -> [String; 2] {
-    let mod_key = if cfg!(target_os = "macos") { "⌘".to_owned() } else { opencode_i18n::t!("common.key.ctrl").to_owned() };
+    let mod_key = if cfg!(target_os = "macos") { "⌘".to_owned() } else { openplan_i18n::t!("common.key.ctrl").to_owned() };
     [mod_key, "⏎".to_owned()]
 }
 
@@ -268,8 +268,8 @@ pub fn view<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_id: u64) -> Opt
                     .help(selector).help_above(),
             );
             let input_field = compact_input_field(
-                draft, FIELD, "browser-comment-field", opencode_i18n::t!("rune.browser.comment.label"),
-                opencode_i18n::t!("plugin.browser.comment.placeholder"), 20.0, s.spellcheck(), p,
+                draft, FIELD, "browser-comment-field", openplan_i18n::t!("rune.browser.comment.label"),
+                openplan_i18n::t!("plugin.browser.comment.placeholder"), 20.0, s.spellcheck(), p,
             )
             .on_edit(|app: &mut H| on_edit_draft(app))
             .on_input_change(|app: &mut H, tx: &mut Tx| on_input_change(app, tx))
@@ -278,7 +278,7 @@ pub fn view<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_id: u64) -> Opt
             let field_col = col().grow(1.0).shrink().min_w(0.0).gap(8.0).child(input).children(mention_rows::<H>(p, &field.mention, act));
 
             let empty = draft.text.trim().is_empty();
-            let primary_label = if empty { opencode_i18n::t!("rune.browser.comment.attach") } else { opencode_i18n::t!("rune.browser.comment.submit") };
+            let primary_label = if empty { openplan_i18n::t!("rune.browser.comment.attach") } else { openplan_i18n::t!("rune.browser.comment.submit") };
             let (action_el, enabled) = compact_action_shell(p, CompactAction {
                 key: "browser-comment-submit", empty, alternate: field.alternate, sending: false,
                 available: s.can_send_comment(), primary_label, alt_label: delivery_label(s), alt_keys: mod_enter_keys(),
@@ -321,8 +321,8 @@ pub fn view<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_id: u64) -> Opt
                 .child(text(heading).font(META).color(p.faint).truncate().grow(1.0).shrink().min_w(0.0));
 
             let input_field = compact_input_field(
-                draft, NOTE_FIELD, "browser-note-field", opencode_i18n::t!("plugin.browser.page.add"),
-                opencode_i18n::t!("rune.browser.page.placeholder"), 64.0, s.spellcheck(), p,
+                draft, NOTE_FIELD, "browser-note-field", openplan_i18n::t!("plugin.browser.page.add"),
+                openplan_i18n::t!("rune.browser.page.placeholder"), 64.0, s.spellcheck(), p,
             )
             .on_edit(|app: &mut H| on_edit_draft(app))
             .on_input_change(|app: &mut H, tx: &mut Tx| on_input_change(app, tx))
@@ -333,18 +333,18 @@ pub fn view<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_id: u64) -> Opt
             let k = &kit(p);
             let empty = draft.text.trim().is_empty();
             let alternate = field.alternate;
-            let primary_label = opencode_i18n::t!("ui.lineComment.submit");
+            let primary_label = openplan_i18n::t!("ui.lineComment.submit");
             let alt_label = delivery_label(s);
             let submit_label = if alternate { alt_label } else { primary_label };
             let submit_disabled = empty || (alternate && !s.can_send_comment());
             #[allow(deprecated)]
-            let cancel_btn = opencode_ui::widgets::button(opencode_i18n::t!("ui.lineComment.cancel"), rune_kit::ButtonVariant::Ghost)
+            let cancel_btn = openplan_ui::widgets::button(openplan_i18n::t!("ui.lineComment.cancel"), rune_kit::ButtonVariant::Ghost)
                 .size(rune_kit::ButtonSize::Small)
                 .on_press(|app: &mut H| close_browser_overlay(app))
                 .build(k)
                 .key("browser-note-cancel");
             #[allow(deprecated)]
-            let submit_btn = opencode_ui::widgets::button(submit_label, rune_kit::ButtonVariant::Contrast)
+            let submit_btn = openplan_ui::widgets::button(submit_label, rune_kit::ButtonVariant::Contrast)
                 .size(rune_kit::ButtonSize::Small)
                 .disabled(submit_disabled)
                 .on_press(|app: &mut H, tx: &mut Tx| on_action_press(app, tx))
@@ -374,8 +374,8 @@ fn overlay_card<H: 'static>(
     p: &Pal, key: &'static str, scroll_key: &'static str, width: f32, max_h: f32,
     radius: f32, elevation: [rune::Shadow; 4], shell: El,
 ) -> El {
-    let body = opencode_ui::scroller::scroller(scroll_key)
-        .bar(opencode_ui::scroller::Bar::MenuScroll)
+    let body = openplan_ui::scroller::scroller(scroll_key)
+        .bar(openplan_ui::scroller::Bar::MenuScroll)
         .build::<H>(p, col().w_full().max_h(max_h), shell);
     col()
         .key(key).paint_contained_self().w(width).radius(radius).fill(p.layer1)

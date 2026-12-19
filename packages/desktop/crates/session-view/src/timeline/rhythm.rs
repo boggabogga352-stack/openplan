@@ -22,7 +22,7 @@
 
 use std::cell::RefCell;
 
-use opencode_kit::model::{Message, Part, ProseText, Transcript};
+use openplan_kit::model::{Message, Part, ProseText, Transcript};
 
 use super::lru::{SessionLru, ensure_rest_hook};
 use super::{RowContent, RowSpec};
@@ -69,7 +69,7 @@ enum Item {
 const FLAG_WHO_MASK: u8 = 0b0000_0011;
 const FLAG_ITEM_LINE: u8 = 1 << 2;
 const FLAG_REPORTS: u8 = 1 << 3;
-/// An `AssistantPart` activity row (`timeline-next/row.tsx:808-830`, `opencode#67434`):
+/// An `AssistantPart` activity row (`timeline-next/row.tsx:808-830`, `openplan#67434`):
 /// blocks stand `M` (20 pt) apart except between a standalone `execute` part row and its own
 /// immediately following script file changes, which keep `S` (16 pt).
 const FLAG_ASSISTANT_PART: u8 = 1 << 4;
@@ -228,7 +228,7 @@ const REPLY_TAIL_KEPT: usize = 2048;
 
 /// Last-line Markdown classification for bottom half-leading trim, kept free of font metrics and
 /// display scale so settled entries stay valid across readability and DPI changes (matching
-/// [`opencode_kit::model::ProseTopKind`] for the leading edge).
+/// [`openplan_kit::model::ProseTopKind`] for the leading edge).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
 pub(super) enum TailKind {
@@ -358,10 +358,10 @@ pub(super) fn thought_tail_trim(kind: TailKind) -> f32 {
 /// (`timeline-next.css:425-428`, `text-box: trim-both text`), so `whole_rows()` rounds the
 /// trimmed height just as Blink + TanStack Virtual (`virtualizer.tsx:369`) do; the footer under
 /// it moves down by the same trim (`parts::footer_top`), which its tail's room counts.
-/// Like [`prose_top_inset`], reading [`opencode_kit::model::ProseText::top_kind`] in O(1) with
+/// Like [`prose_top_inset`], reading [`openplan_kit::model::ProseText::top_kind`] in O(1) with
 /// zero decompression on settled prose.
-pub(crate) fn prose_top_inset_prose(body: &opencode_kit::model::ProseText) -> f32 {
-    use opencode_kit::model::ProseTopKind;
+pub(crate) fn prose_top_inset_prose(body: &openplan_kit::model::ProseText) -> f32 {
+    use openplan_kit::model::ProseTopKind;
     let style = match body.top_kind() {
         ProseTopKind::Fence => return 0.0,
         ProseTopKind::Body => crate::style::md_font(true),
@@ -377,7 +377,7 @@ fn prose(body: &str) -> Edges {
     edges(Who::Agent, Item::Prose, 0.0).with_top(prose_top_inset(body))
 }
 
-fn prose_edges(body: &opencode_kit::model::ProseText) -> Edges {
+fn prose_edges(body: &openplan_kit::model::ProseText) -> Edges {
     edges(Who::Agent, Item::Prose, 0.0).with_top(prose_top_inset_prose(body))
 }
 
@@ -437,8 +437,8 @@ fn edges_of(t: &Transcript, tiles: bool, row: &RowContent) -> Option<Edges> {
         RowContent::User { .. } | RowContent::Pending { .. } | RowContent::UserImages { .. } => edges(Who::User, Item::Line, 0.0),
         RowContent::Notice { message, .. } => match &t.messages[*message as usize] {
             Message::Notice(n) if tiles && !crate::turn_errors::is_divider(n) => TILE_EDGES,
-            Message::Notice(n) if matches!(n.kind, opencode_kit::model::NoticeKind::Finished(ref f) if f.subagent) => part,
-            Message::Notice(n) if matches!(n.kind, opencode_kit::model::NoticeKind::Finished(_)) => part.with_flag(FLAG_REPORTS),
+            Message::Notice(n) if matches!(n.kind, openplan_kit::model::NoticeKind::Finished(ref f) if f.subagent) => part,
+            Message::Notice(n) if matches!(n.kind, openplan_kit::model::NoticeKind::Finished(_)) => part.with_flag(FLAG_REPORTS),
             _ => edges(Who::Event, Item::Line, 0.0),
         },
         RowContent::Compaction { piece, .. } => {

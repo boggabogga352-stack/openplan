@@ -78,12 +78,12 @@ impl TabRefs {
     }
 
     pub fn frame_of(&self, raw: &str) -> Option<String> {
-        let norm = opencode_kit::browser_rpc::normalize_ref(raw)?;
+        let norm = openplan_kit::browser_rpc::normalize_ref(raw)?;
         self.ref_frames.get(&norm).cloned()
     }
 
     pub fn resolve(&self, raw: &str) -> Option<(i64, Option<String>)> {
-        let norm = opencode_kit::browser_rpc::normalize_ref(raw)?;
+        let norm = openplan_kit::browser_rpc::normalize_ref(raw)?;
         self.ref_to_target.get(&norm).cloned()
     }
 }

@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_feature_files::{FilesHost, data};
+use openplan_feature_files::{FilesHost, data};
 use rune::Tx;
 
 use super::{app_link_directory, reply, split};
@@ -136,7 +136,7 @@ impl App {
                 if !is_http {
                     if !agent && browser_policy::classify_app_link(&url, browser_policy::AppSchemeSource::Conversation).is_some() {
                         tx.copy(url.clone());
-                        crate::status_toast::say(self, opencode_i18n::t!("common.copied").to_owned(), String::new());
+                        crate::status_toast::say(self, openplan_i18n::t!("common.copied").to_owned(), String::new());
                     }
                     return;
                 }

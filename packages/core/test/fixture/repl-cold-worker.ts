@@ -1,11 +1,11 @@
 // Runs one Code Mode REPL cell over an existing database in a fresh process, as the first execute after a restart:
 // nothing warmed, no interpreter cached, the session restored from SQLite.
-import { CodeMode } from "@opencode/codemode"
-import { Global } from "@opencode/util/global"
+import { CodeMode } from "@openplan/codemode"
+import { Global } from "@openplan/util/global"
 import { Context, Effect, Layer } from "effect"
-import { CodeModeRepl } from "@opencode/core/codemode/repl"
-import { Database } from "@opencode/core/database/database"
-import { SessionSchema } from "@opencode/core/session/schema"
+import { CodeModeRepl } from "@openplan/core/codemode/repl"
+import { Database } from "@openplan/core/database/database"
+import { SessionSchema } from "@openplan/core/session/schema"
 
 const input: { readonly db: string; readonly sessionID: string; readonly code: string } = JSON.parse(process.argv[2]!)
 

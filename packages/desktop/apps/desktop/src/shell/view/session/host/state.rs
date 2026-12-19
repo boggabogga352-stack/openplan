@@ -11,7 +11,7 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_kit::model::{Inbox, Transcript};
+use openplan_kit::model::{Inbox, Transcript};
 use rune::Tx;
 
 use crate::app::{AGENT_HOVER, CODE_WRAP};
@@ -242,13 +242,13 @@ pub(super) fn session_waiting(app: &App, session: &str) -> Option<session_view::
     let family = app.pending_for(session);
     if family
         .iter()
-        .any(|p| matches!(p, opencode_kit::model::Pending::Permission { .. }))
+        .any(|p| matches!(p, openplan_kit::model::Pending::Permission { .. }))
     {
         return Some(session_view::working::Waiting::Approval);
     }
     if family
         .iter()
-        .any(|p| matches!(p, opencode_kit::model::Pending::Form { .. }))
+        .any(|p| matches!(p, openplan_kit::model::Pending::Form { .. }))
     {
         return Some(session_view::working::Waiting::Answer);
     }
@@ -335,7 +335,7 @@ pub(super) fn subagent_run(
     parent: &str,
     call: &str,
     child: Option<&str>,
-    status: &opencode_kit::model::ToolStatus,
+    status: &openplan_kit::model::ToolStatus,
 ) -> agent_rows::Run {
     let _paused = rune::tracked::Paused::new();
     app.agent_run(parent, call, child, status)
@@ -350,7 +350,7 @@ pub(super) fn subagent_waiting(app: &App, child: &str) -> bool {
 }
 
 pub(super) fn shell_running(app: &App, shell: &str) -> bool {
-    use opencode_feature_subagents::SubagentsHost;
+    use openplan_feature_subagents::SubagentsHost;
     let _paused = rune::tracked::Paused::new();
     let shells = app.kernel.slots.untracked(&crate::subagents::SHELLS);
     let scope = SubagentsHost::server_scope(app);
@@ -405,7 +405,7 @@ pub(super) fn more_above(app: &App, session: &str) -> bool {
     rune::Tracked::untracked(&app.pages).more_above(session)
         || rune::Tracked::untracked(&app.transcripts)
             .get(session)
-            .is_some_and(opencode_kit::model::Transcript::has_cold)
+            .is_some_and(openplan_kit::model::Transcript::has_cold)
         || rune::Tracked::untracked(&app.launch)
             .cold_transcripts
             .get(session)
@@ -560,7 +560,7 @@ pub(super) fn script_file_fallback<'a>(
 }
 
 pub(crate) fn script_file_fallback_impl<'a>(app: &'a App, session: &str, dir: Option<&str>, key: &str, request_load: bool) -> session_view::ScriptFileFallback<'a> {
-    use opencode_code_view::Content;
+    use openplan_code_view::Content;
     use session_view::ScriptFileFallback;
     let pane = app.kernel.slots.untracked(&crate::files::FILES);
     let origin = script_origin(app);
@@ -645,19 +645,19 @@ fn turn_prompt_for_msg<'a>(t: &'a Transcript, msg: &str) -> Option<&'a str> {
         .rposition(|m| {
             matches!(
                 m,
-                opencode_kit::model::Message::Notice(n)
-                    if matches!(n.kind, opencode_kit::model::NoticeKind::Idle(_))
+                openplan_kit::model::Message::Notice(n)
+                    if matches!(n.kind, openplan_kit::model::NoticeKind::Idle(_))
             )
         })
         .map_or(0, |i| i + 1);
     t.messages[run_begin..pos].iter().find_map(|m| match m {
-        opencode_kit::model::Message::User { id, .. } => Some(id.as_str()),
+        openplan_kit::model::Message::User { id, .. } => Some(id.as_str()),
         _ => None,
     })
 }
 
 /// Normalizes a script-reported file path into the exact `SessionFiles::docs` key used by
-/// `opencode-feature-files` for both workspace-relative files and outside absolute paths.
+/// `openplan-feature-files` for both workspace-relative files and outside absolute paths.
 fn script_doc_path(path: &str, directory: Option<&str>) -> Option<String> {
     let trimmed = path.trim();
     if trimmed.is_empty() || browser_policy::is_raw_unc_href(trimmed) {
@@ -667,7 +667,7 @@ fn script_doc_path(path: &str, directory: Option<&str>) -> Option<String> {
         let key = crate::files::data::document_path(trimmed);
         return (!key.is_empty()).then_some(key);
     }
-    if opencode_kit::path::is_absolute(trimmed) {
+    if openplan_kit::path::is_absolute(trimmed) {
         if let Some(dir) = directory.filter(|d| !d.is_empty())
             && let Some(rel) = crate::files::data::relative_path(trimmed, dir)
         {
@@ -691,7 +691,7 @@ fn script_origin(app: &App) -> Option<&str> {
 fn can_auto_read_script_file(app: &App, dir: Option<&str>, key: &str) -> bool {
     match &*rune::Tracked::untracked(&app.source) {
         Source::Live { .. } => dir.is_some_and(|d| {
-            !d.is_empty() || (!crate::files::data::is_virtual(key) && opencode_kit::path::is_absolute(key))
+            !d.is_empty() || (!crate::files::data::is_virtual(key) && openplan_kit::path::is_absolute(key))
         }),
         Source::Fixture => !rune::Tracked::untracked(&app.fixture_run.fixture).is_null(),
     }
@@ -699,9 +699,9 @@ fn can_auto_read_script_file(app: &App, dir: Option<&str>, key: &str) -> bool {
 
 fn script_change_in_transcript(t: &Transcript, change: &str) -> bool {
     t.messages.iter().any(|m| {
-        let a: &opencode_kit::model::Assistant = match m {
-            opencode_kit::model::Message::Assistant(a) => a,
-            opencode_kit::model::Message::Note { step, .. } => step,
+        let a: &openplan_kit::model::Assistant = match m {
+            openplan_kit::model::Message::Assistant(a) => a,
+            openplan_kit::model::Message::Note { step, .. } => step,
             _ => return false,
         };
         let Some(rest) = change.strip_prefix(a.id.as_str()).and_then(|r| r.strip_prefix('-')) else {
@@ -710,7 +710,7 @@ fn script_change_in_transcript(t: &Transcript, change: &str) -> bool {
         a.parts.iter().any(|p| {
             matches!(
                 p,
-                opencode_kit::model::Part::Tool(tp)
+                openplan_kit::model::Part::Tool(tp)
                     if rest.strip_prefix(&*tp.id).is_some_and(|tail| tail.starts_with("-file-"))
             )
         })
@@ -746,9 +746,9 @@ fn has_open_script_disclosure(app: &App, session: &str, dir: Option<&str>, key: 
         })
     };
     for m in &t.messages {
-        let a: &opencode_kit::model::Assistant = match m {
-            opencode_kit::model::Message::Assistant(a) => a,
-            opencode_kit::model::Message::Note { step, .. } => step,
+        let a: &openplan_kit::model::Assistant = match m {
+            openplan_kit::model::Message::Assistant(a) => a,
+            openplan_kit::model::Message::Note { step, .. } => step,
             _ => {
                 if flush(&mut run_discs) {
                     return true;
@@ -757,7 +757,7 @@ fn has_open_script_disclosure(app: &App, session: &str, dir: Option<&str>, key: 
             }
         };
         for p in &a.parts {
-            let opencode_kit::model::Part::Tool(tp) = p else {
+            let openplan_kit::model::Part::Tool(tp) = p else {
                 if flush(&mut run_discs) {
                     return true;
                 }
@@ -771,7 +771,7 @@ fn has_open_script_disclosure(app: &App, session: &str, dir: Option<&str>, key: 
             ) {
                 had_change = true;
                 let expandable = file.is_card()
-                    || file.status != Some(opencode_kit::model::FileChangeStatus::Deleted);
+                    || file.status != Some(openplan_kit::model::FileChangeStatus::Deleted);
                 if expandable && script_doc_path(&file.file, dir).as_deref() == Some(key) {
                     let is_lazy = !file.is_card();
                     match run_discs.iter_mut().find(|entry| entry.0 == &*file.file) {

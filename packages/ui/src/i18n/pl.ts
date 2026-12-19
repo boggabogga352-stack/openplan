@@ -76,7 +76,7 @@ export const dict = {
 
   "dialog.usageExceeded.freeTier.title": "Osiągnięto limit darmowy",
   "dialog.usageExceeded.freeTier.description":
-    "Subskrybuj OpenCode Go za $10/miesiąc, aby uzyskać niezawodny dostęp do najlepszych modeli open source.",
+    "Subskrybuj OpenPlan Go za $10/miesiąc, aby uzyskać niezawodny dostęp do najlepszych modeli open source.",
   "dialog.usageExceeded.freeTier.actionLabel": "Subskrybuj",
 
   "ui.sessionTurn.status.delegating": "Delegowanie pracy",
@@ -314,8 +314,8 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Osiągnięto budżet modelu · ten model jest wstrzymany do resetu",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Użyj darmowego modelu",
   "ui.sessionTurn.budgetLimit.switchModel": "Zmień model",
-  "ui.sessionTurn.goLimit.title": "Osiągnięto limit użycia OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Osiągnięto limit użycia OpenCode Go. Odnowi się o {{time}}.",
+  "ui.sessionTurn.goLimit.title": "Osiągnięto limit użycia OpenPlan Go.",
+  "ui.sessionTurn.goLimit.lineReset": "Osiągnięto limit użycia OpenPlan Go. Odnowi się o {{time}}.",
   "ui.sessionTurn.goLimit.titleWindow": "Osiągnięto limit użycia {{product}} ({{window}}).",
   "ui.sessionTurn.goLimit.lineWindowReset": "Osiągnięto limit użycia {{product}} ({{window}}). Odnowi się o {{time}}.",
   "ui.sessionTurn.goLimit.window.fiveHour": "5-godzinny",
@@ -332,7 +332,7 @@ export const dict = {
   "ui.sessionTurn.goAccess.paused": "{{product}} jest wstrzymany do {{date}}.",
   "ui.sessionTurn.goAccess.pausedUndated": "{{product}} jest wstrzymany.",
   "ui.sessionTurn.goAction.addBalance": "Doładuj saldo",
-  "ui.sessionTurn.goBalance.goTitle": "Limit OpenCode Go wykorzystany.",
+  "ui.sessionTurn.goBalance.goTitle": "Limit OpenPlan Go wykorzystany.",
   "ui.sessionTurn.goBalance.empty": "Twoje saldo się wyczerpało.",
   "ui.sessionTurn.goBalance.title": "Twoje saldo jest puste.",
   "ui.sessionTurn.goBalance.ownerOrAdmin": "Właściciel lub administrator może doładować saldo.",

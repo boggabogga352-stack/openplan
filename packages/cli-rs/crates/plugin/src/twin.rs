@@ -7,7 +7,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_plugin_abi::{self as abi, interact, v2};
+use openplan_plugin_abi::{self as abi, interact, v2};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -939,7 +939,7 @@ mod tests {
     }
 
     /// Drops the static hidden `*.task.answer.*` / `*.task.closed` prelude commands from bundled fixture traces so
-    /// fixtures stay compact; external port traces (`OPENCODE_PORTS_DIR`) keep the full `Trace::normalized()` output.
+    /// fixtures stay compact; external port traces (`OPENPLAN_PORTS_DIR`) keep the full `Trace::normalized()` output.
     fn without_task_commands(mut value: Value) -> Value {
         if let Some(commands) = value["manifest"]["commands"].as_array_mut() {
             commands.retain(|cmd| {
@@ -1027,7 +1027,7 @@ mod tests {
 
     fn discover_ports(root: &Path, only: Option<&str>) -> Result<Vec<(String, PathBuf)>, String> {
         if !root.is_dir() {
-            return Err(format!("OPENCODE_PORTS_DIR {} is not a directory", root.display()));
+            return Err(format!("OPENPLAN_PORTS_DIR {} is not a directory", root.display()));
         }
         let filter: Option<HashSet<&str>> =
             only.map(|list| list.split(',').map(str::trim).filter(|name| !name.is_empty()).collect());
@@ -1102,12 +1102,12 @@ mod tests {
 
     #[test]
     fn ports_twins_produce_equal_traces() {
-        let Some(root) = std::env::var_os("OPENCODE_PORTS_DIR").filter(|value| !value.is_empty()).map(PathBuf::from)
+        let Some(root) = std::env::var_os("OPENPLAN_PORTS_DIR").filter(|value| !value.is_empty()).map(PathBuf::from)
         else {
-            eprintln!("skipped: OPENCODE_PORTS_DIR is not set");
+            eprintln!("skipped: OPENPLAN_PORTS_DIR is not set");
             return;
         };
-        let only = std::env::var("OPENCODE_PORTS_ONLY").ok().filter(|value| !value.is_empty());
+        let only = std::env::var("OPENPLAN_PORTS_ONLY").ok().filter(|value| !value.is_empty());
         let checked = run_ports_dir(&root, only.as_deref()).unwrap_or_else(|err| panic!("{err}"));
         eprintln!("ports-twin: {checked} plugin(s) passed");
     }
@@ -1121,14 +1121,14 @@ mod tests {
         assert!(TwinFile::parse(r#"{"steps":[{"type":"timer","id":1}],"cases":[{"name":"c","steps":[]}]}"#).is_err());
         assert!(TwinFile::parse(r#"{"steps":[{"type":"reply","id":1,"ok":1,"error":"no"}]}"#).is_err());
 
-        let root = opencode_util::temp::tempdir().unwrap();
+        let root = openplan_util::temp::tempdir().unwrap();
         let plugin = root.path().join("mini");
         std::fs::create_dir_all(plugin.join("script")).unwrap();
         let toml = "id = \"test.mini\"\nname = \"Mini\"\nversion = \"0.1.0\"\ncontract = \"2.0\"\n";
         std::fs::write(plugin.join("script/plugin.toml"), toml).unwrap();
         std::fs::write(
             plugin.join("script/init.js"),
-            r#"import { define } from "opencode:plugin"
+            r#"import { define } from "openplan:plugin"
 export default define((setup) => {
   setup.command({ name: "mini.ping" }, (host) => {
     host.toast({ variant: "info", message: "script" })

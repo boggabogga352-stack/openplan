@@ -1,7 +1,7 @@
 import { describe, expect } from "bun:test"
 import { Effect, Exit, Fiber, Scope } from "effect"
 import { TestClock } from "effect/testing"
-import { ClaudeSessions } from "@opencode/core/plugin/provider/claude-agent/claude/sessions"
+import { ClaudeSessions } from "@openplan/core/plugin/provider/claude-agent/claude/sessions"
 import { it } from "../../../../lib/effect"
 import { FakeClaude } from "../lib/fake-claude"
 import { TestSessions } from "../lib/sessions"
@@ -9,7 +9,7 @@ import { TestTools } from "../lib/tools"
 import { Recorder } from "../lib/recorder"
 
 describe("Claude tool steps", () => {
-  it.effect("a bare tool name and its MCP name both reach OpenCode once", () =>
+  it.effect("a bare tool name and its MCP name both reach OpenPlan once", () =>
     Effect.gen(function* () {
       const script = FakeClaude.replay("tools")
       // Claude keeps the model's spelling in the assistant message but resolves it for hooks and MCP.
@@ -26,7 +26,7 @@ describe("Claude tool steps", () => {
       expect(calls[0]!.toolCallId).toBe(first.message.content[0].id)
       const received = claude.runs[0]!.received
       const init = received.find((message) => message.request?.subtype === "initialize").request
-      expect(init.toolAliases).toEqual({ lookup: "mcp__opencode__lookup", confirm: "mcp__opencode__confirm" })
+      expect(init.toolAliases).toEqual({ lookup: "mcp__openplan__lookup", confirm: "mcp__openplan__confirm" })
       TestTools.append(prompt, parts, TestTools.output)
       TestTools.append(prompt, yield* TestTools.step(test.model, prompt), TestTools.output)
       expect(TestSessions.text(yield* TestTools.step(test.model, prompt))).toBe("COPPER-OTTER")
@@ -42,7 +42,7 @@ describe("Claude tool steps", () => {
       const prompt = TestTools.prompt()
       const steps = []
       for (let i = 0; i < 3; i++) {
-        // Subagents and unanswered permission prompts can keep OpenCode's tools running this long.
+        // Subagents and unanswered permission prompts can keep OpenPlan's tools running this long.
         yield* TestClock.adjust(ClaudeSessions.IDLE_MS * 2)
         const parts = yield* TestTools.step(test.model, prompt)
         steps.push(parts)
@@ -147,7 +147,7 @@ describe("Claude tool steps", () => {
     }),
   )
 
-  it.effect("a turn left waiting for tool results stops IDLE_MS after OpenCode stops running the session", () =>
+  it.effect("a turn left waiting for tool results stops IDLE_MS after OpenPlan stops running the session", () =>
     Effect.gen(function* () {
       const cancel = FakeClaude.replay("tools-waiting-cancel")
       const nextUser = cancel.findIndex(
@@ -163,7 +163,7 @@ describe("Claude tool steps", () => {
     }),
   )
 
-  it.effect("a process exit while OpenCode runs tools resumes with their saved results", () =>
+  it.effect("a process exit while OpenPlan runs tools resumes with their saved results", () =>
     Effect.gen(function* () {
       const steps = FakeClaude.replay("tools-cancel")
       const interrupt = steps.findIndex(
@@ -387,11 +387,11 @@ describe("Claude tool steps", () => {
     }),
   )
 
-  it.effect("an unavailable OpenCode server fails closed", () =>
+  it.effect("an unavailable OpenPlan server fails closed", () =>
     Effect.gen(function* () {
       const turn = FakeClaude.expectTurn()
       const init = turn.replies.find((message) => message.type === "system" && message.subtype === "init")
-      init.mcp_servers = [{ name: "opencode", status: "failed" }]
+      init.mcp_servers = [{ name: "openplan", status: "failed" }]
       const claude = FakeClaude.make([
         FakeClaude.expectStartup(),
         turn,
@@ -400,7 +400,7 @@ describe("Claude tool steps", () => {
       ])
       const test = yield* TestSessions.start(claude)
       const error = yield* TestTools.step(test.model, TestTools.prompt()).pipe(Effect.flip)
-      expect(String(error.cause)).toContain("OpenCode tool server did not connect")
+      expect(String(error.cause)).toContain("OpenPlan tool server did not connect")
       expect(claude.runs).toHaveLength(1)
       yield* test.registry.close()
       claude.check()

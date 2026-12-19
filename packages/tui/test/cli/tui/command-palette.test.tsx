@@ -93,7 +93,7 @@ test("searches settings globally and opens the matching setting", async () => {
 
 test("navigates to a session looked up by its ID", async () => {
   const sessionID = "ses_dc99b02a4ffewLjRLvd2CpSsmr"
-  const remote = { directory: "/tmp/opencode/remote", workspaceID: "ws_remote" }
+  const remote = { directory: "/tmp/openplan/remote", workspaceID: "ws_remote" }
   const events = createEventStream()
   const calls = createFetch((url) => {
     if (url.pathname !== `/api/session/${sessionID}`) return undefined
@@ -180,7 +180,7 @@ test("navigates to a session looked up by its ID", async () => {
 
 test("navigates to a locally known session by its ID without refetching", async () => {
   const sessionID = "ses_dc99b02a4ffewLjRLvd2CpSsmr"
-  const sessionLocation = { directory: "/tmp/opencode/local" }
+  const sessionLocation = { directory: "/tmp/openplan/local" }
   const events = createEventStream()
   let fetched = 0
   const calls = createFetch((url) => {

@@ -3,31 +3,31 @@ title: "TUI"
 description: "Terminal arayüzünde oturum başlatın ve sık kullandığınız işlemleri yapın."
 ---
 
-OpenCode'u proje dizininizde çalıştırın, bir istek yazın ve **Enter** tuşuna basın.
+OpenPlan'u proje dizininizde çalıştırın, bir istek yazın ve **Enter** tuşuna basın.
 
 ```bash
 cd ~/code/my-project
-opencode
+openplan
 ```
 
 ```text
 Explain how authentication works in this project
 ```
 
-Yeni satır açmak için **Shift+Enter**, **Ctrl+Enter**, **Alt+Enter** veya **Ctrl+J** tuşlarına basın. OpenCode çalışırken
+Yeni satır açmak için **Shift+Enter**, **Ctrl+Enter**, **Alt+Enter** veya **Ctrl+J** tuşlarına basın. OpenPlan çalışırken
 **Enter** tuşuyla promptu gönderip devam eden oturumu yönlendirebilirsiniz. Promptu daha sonra işlenmek üzere kuyruğa
 almak için önce **Ctrl+X**, ardından **Enter** tuşuna basın.
 
 ## Projeler ve dizinler
 
-OpenCode'u hangi dizinde başlatırsanız dosyaları o dizinde arar ve kabuk komutlarını orada çalıştırır. Worktree'ler
+OpenPlan'u hangi dizinde başlatırsanız dosyaları o dizinde arar ve kabuk komutlarını orada çalıştırır. Worktree'ler
 dahil, aynı Git deposundaki tüm dizinler tek bir projeye aittir. Sürüm denetimi altında olmayan bir dizin başlı başına
 bir projedir.
 
 Başka bir projede başlamak için dizin yolunu belirtin:
 
 ```bash
-opencode ~/code/another-project
+openplan ~/code/another-project
 ```
 
 Son oturumları ve projeleri açmak için **Ctrl+O** tuşlarına basın. Bir projenin worktree'lerini listelemek için proje
@@ -71,13 +71,13 @@ Eğik çizgiyle başlayan komutları listelemek için `/` yazın. Listeyi filtre
 Sık kullanılan komutlar arasında `/new`, `/sessions`, `/models`, `/agents`, `/undo`, `/redo` ve `/editor` bulunur.
 Geçerli ekranda yapabileceğiniz tüm işlemleri görmek için **Ctrl+P** ile komut paletini açın.
 
-Bir güncellemeden sonra OpenCode, sürümdeki yenilikleri ana ekranda bir kez gösterir. Yeniden görmek için `/highlights`
+Bir güncellemeden sonra OpenPlan, sürümdeki yenilikleri ana ekranda bir kez gösterir. Yeniden görmek için `/highlights`
 komutunu çalıştırın. Yeniliklerin otomatik olarak açılmasını istemiyorsanız [`cli.json`](/cli/config#alerts) dosyasında
 `"highlights": false` ayarını kullanın.
 
 ## Yan sorular
 
-Şimdiye kadarki konuşma hakkında kısa bir soru sormak için `/btw <question>` çalıştırın. OpenCode, oturumun bağlamı ve
+Şimdiye kadarki konuşma hakkında kısa bir soru sormak için `/btw <question>` çalıştırın. OpenPlan, oturumun bağlamı ve
 geçerli modeliyle yanıt verir. Yanıt konuşmaya eklenmediği için sonraki promptları etkilemez. Yanıt hazırlanırken giriş
 alanının altında `/btw` göstergesi görünür. Yanıt bir iletişim kutusunda açılır; kopyalamak için **C** tuşuna basın.
 
@@ -96,7 +96,7 @@ geçiş yapmak için **Shift+Tab** tuşlarına basın.
 ## Oturumlar
 
 Her oturum kendi geçmişi ve dizini olan ayrı bir konuşmadır. Başka bir görev için `/new` komutunu çalıştırın ya da
-**Ctrl+X** ardından **N** tuşlarına basın. Önceki oturumlar erişilebilir kalır. Yeni oturumlar OpenCode'u başlattığınız
+**Ctrl+X** ardından **N** tuşlarına basın. Önceki oturumlar erişilebilir kalır. Yeni oturumlar OpenPlan'u başlattığınız
 dizinde açılır. [`session.new_location`](/cli/config#sessions) değerini `inherit` olarak ayarlarsanız geçerli oturumun
 dizininde açılır.
 
@@ -123,7 +123,7 @@ göndermek için **Enter** tuşuna basın.
 
 ```bash
 export EDITOR="nvim"
-opencode
+openplan
 ```
 
 Kısayol dizilerini başlatan tuş birleşimi varsayılan olarak **Ctrl+X**'tir. Bu kısayolları değiştirmek için

@@ -6,7 +6,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use opencode_kit::model::{Assistant, Attachment, Message, Part, ToolStatus};
+use openplan_kit::model::{Assistant, Attachment, Message, Part, ToolStatus};
 use rune::{El, Key, KeyEvent, Mods, Play};
 use serde_json::json;
 
@@ -78,7 +78,7 @@ fn setup(s: &mut App) {
             "screenshot",
             ToolStatus::Completed,
             pictures().to_vec(),
-            opencode_kit::model::ToolPayload::new("screenshot", input, json!({})),
+            openplan_kit::model::ToolPayload::new("screenshot", input, json!({})),
         )].into(),
         ..Default::default()
     };
@@ -139,7 +139,7 @@ fn setup_tool_result_images(s: &mut App) {
             "screenshot",
             ToolStatus::Completed,
             files,
-            opencode_kit::model::ToolPayload::new("screenshot", json!({ "app": "Launcher" }), json!({})),
+            openplan_kit::model::ToolPayload::new("screenshot", json!({ "app": "Launcher" }), json!({})),
         )].into(),
         ..Default::default()
     };

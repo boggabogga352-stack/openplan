@@ -1,15 +1,15 @@
 //! Per-plugin bounded FIFO wake queues keyed by activation generation, originating
-//! server/session/tab context validation, cold MCP and `opencode-sources:` link retention,
+//! server/session/tab context validation, cold MCP and `openplan-sources:` link retention,
 //! and bounded server-event buffering while a plugin stays in `Life::Loading`.
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::Arc;
 
-use opencode_kit::client_mcp::{McpCall, McpResult};
-use opencode_kit::servers::ServerKey;
-use opencode_plugin_runtime::dormant::Entry;
-use opencode_plugin_spec::CommandSpec;
+use openplan_kit::client_mcp::{McpCall, McpResult};
+use openplan_kit::servers::ServerKey;
+use openplan_plugin_runtime::dormant::Entry;
+use openplan_plugin_spec::CommandSpec;
 use rune::{Keybind, Tx};
 use serde::Deserialize;
 use serde_json::Value;
@@ -24,7 +24,7 @@ const MAX_PENDING_PER_PLUGIN: usize = 16;
 /// Hard bound on server events buffered per `Life::Loading` plugin (matches `dormant::KEPT_EVENTS`).
 const MAX_LOADING_EVENTS: usize = 256;
 /// Link scheme handled exclusively by the bundled `sources` plugin.
-const SOURCES_LINK_PREFIX: &str = "opencode-sources:";
+const SOURCES_LINK_PREFIX: &str = "openplan-sources:";
 
 /// Snapshot of the originating UI location when a cold-wake action was triggered, used to ensure
 /// session-scoped actions never replay into a different server, session, or tab after navigation.
@@ -534,7 +534,7 @@ pub(crate) fn queue_menu_item_if_loading(
     enqueue_for_loading(app, &plugin, action).is_none()
 }
 
-/// Queues an `opencode-sources:` link when the bundled `sources` plugin is currently `Life::Loading`
+/// Queues an `openplan-sources:` link when the bundled `sources` plugin is currently `Life::Loading`
 /// so the first click does not fall through to ordinary link handling.
 pub(crate) fn queue_link_if_loading(app: &mut App, href: &str) -> bool {
     if !href.starts_with(SOURCES_LINK_PREFIX) || !app.settings.sources() {

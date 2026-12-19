@@ -297,7 +297,7 @@ impl TabFrames {
         Self {
             gpu,
             tab_id,
-            tag: format!("Local\\opencode-browser-{}-{tab_id}", std::process::id()),
+            tag: format!("Local\\openplan-browser-{}-{tab_id}", std::process::id()),
             generation: 0,
             ring: RingSlots::Empty,
             retired: RetiredSlots::Empty,

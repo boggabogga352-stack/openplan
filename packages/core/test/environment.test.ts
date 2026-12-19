@@ -4,8 +4,8 @@ import { describe, expect } from "bun:test"
 import { Effect, Fiber, Layer, Sink, Stream } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/process"
 import { ExitCode, makeHandle, ProcessId } from "effect/process/ChildProcessSpawner"
-import { CrossSpawnSpawner } from "@opencode/util/cross-spawn-spawner"
-import { LayerNode } from "@opencode/util/effect/layer-node"
+import { CrossSpawnSpawner } from "@openplan/util/cross-spawn-spawner"
+import { LayerNode } from "@openplan/util/effect/layer-node"
 import { AppNodeBuilder } from "../src/effect/app-node-builder"
 import { EnvironmentHost } from "../src/environment/host"
 import { Location } from "../src/location"
@@ -13,7 +13,7 @@ import { AbsolutePath } from "../src/schema"
 import { location } from "./fixture/location"
 import { Ripgrep } from "../src/ripgrep"
 import { RipgrepBinary } from "../src/ripgrep/binary"
-import { ProviderError } from "@opencode/schema/workspace"
+import { ProviderError } from "@openplan/schema/workspace"
 import { Link } from "../src/machine/link"
 import { Workspace } from "../src/workspace"
 import {
@@ -458,7 +458,7 @@ describe("localFiles", () => {
   it.live("removes a staged copy whose handle cannot be closed", () =>
     Effect.gen(function* () {
       const tmp = yield* tmpdirScoped()
-      const staged = path.join(tmp.path, ".opencode-copy-test.tmp")
+      const staged = path.join(tmp.path, ".openplan-copy-test.tmp")
       yield* Effect.promise(() => fs.writeFile(staged, "staged"))
       const closing = { close: () => Promise.reject(new Error("I/O error")) }
       yield* closeStagedFile(closing, staged, false)
@@ -467,7 +467,7 @@ describe("localFiles", () => {
       // A staged copy already moved into place is never removed.
       yield* Effect.promise(() => fs.writeFile(staged, "moved"))
       yield* closeStagedFile(closing, staged, true)
-      expect(yield* Effect.promise(() => fs.readdir(tmp.path))).toEqual([".opencode-copy-test.tmp"])
+      expect(yield* Effect.promise(() => fs.readdir(tmp.path))).toEqual([".openplan-copy-test.tmp"])
     }),
   )
 
@@ -635,7 +635,7 @@ environmentConformance("memory environment", () =>
 environmentConformance("local environment", () =>
   Effect.gen(function* () {
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner
-    const tmp = yield* Effect.promise(() => tmpdir("opencode-local-environment-"))
+    const tmp = yield* Effect.promise(() => tmpdir("openplan-local-environment-"))
     return {
       files: makeFiles(makeLocalDriver(spawner)),
       root: tmp.path,
@@ -658,7 +658,7 @@ environmentConformance(
   () =>
     Effect.gen(function* () {
       const spawner = yield* ChildProcessSpawner.ChildProcessSpawner
-      const tmp = yield* Effect.promise(() => tmpdir("opencode-environment-"))
+      const tmp = yield* Effect.promise(() => tmpdir("openplan-environment-"))
       return {
         files: execDefaults(spawner),
         root: tmp.path,

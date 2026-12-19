@@ -4,7 +4,7 @@
 // binary placeholder with why; the rest open in the host (`Office.OpenAsync`), whose engines lay
 // them out on a thread of their own and draw their pages as vectors at the display's scale.
 
-const plugin = require("@opencode/plugin");
+const plugin = require("@openplan/plugin");
 
 let _machine = null;
 function getMachine() {

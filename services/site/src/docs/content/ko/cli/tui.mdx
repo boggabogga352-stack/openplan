@@ -1,30 +1,30 @@
 ---
 title: "TUI"
-description: "터미널에서 세션을 시작하고 OpenCode의 주요 기능을 사용하는 방법을 알아보세요."
+description: "터미널에서 세션을 시작하고 OpenPlan의 주요 기능을 사용하는 방법을 알아보세요."
 ---
 
-프로젝트에서 OpenCode를 실행하고 요청을 입력한 뒤 **Enter**를 누르세요.
+프로젝트에서 OpenPlan를 실행하고 요청을 입력한 뒤 **Enter**를 누르세요.
 
 ```bash
 cd ~/code/my-project
-opencode
+openplan
 ```
 
 ```text
 Explain how authentication works in this project
 ```
 
-줄을 바꾸려면 **Shift+Enter**, **Ctrl+Enter**, **Alt+Enter**, **Ctrl+J** 중 하나를 누르세요. OpenCode가 작업 중일 때 **Enter**를 누르면 프롬프트를 보내 진행 중인 작업의 방향을 바꿀 수 있습니다. 나중에 처리하려면 **Ctrl+X**를 누른 뒤 **Enter**를 눌러 프롬프트를 대기열에 넣으세요.
+줄을 바꾸려면 **Shift+Enter**, **Ctrl+Enter**, **Alt+Enter**, **Ctrl+J** 중 하나를 누르세요. OpenPlan가 작업 중일 때 **Enter**를 누르면 프롬프트를 보내 진행 중인 작업의 방향을 바꿀 수 있습니다. 나중에 처리하려면 **Ctrl+X**를 누른 뒤 **Enter**를 눌러 프롬프트를 대기열에 넣으세요.
 
 ## 프로젝트와 디렉터리
 
-OpenCode는 실행한 디렉터리를 기준으로 파일을 검색하고 셸 명령어를 실행합니다. 워크트리를 포함해 같은 Git 저장소에
+OpenPlan는 실행한 디렉터리를 기준으로 파일을 검색하고 셸 명령어를 실행합니다. 워크트리를 포함해 같은 Git 저장소에
 속한 디렉터리는 하나의 프로젝트로 묶입니다. 버전 관리 대상이 아닌 디렉터리는 그 자체로 하나의 프로젝트입니다.
 
 다른 프로젝트에서 시작하려면 디렉터리를 지정하세요.
 
 ```bash
-opencode ~/code/another-project
+openplan ~/code/another-project
 ```
 
 최근 세션과 프로젝트를 열려면 **Ctrl+O**를 누르세요. 프로젝트에서 **Right**를 누르면 워크트리 목록이 열립니다.
@@ -64,7 +64,7 @@ Explain @src/auth.ts#20-45
 
 자주 쓰는 명령어로 `/new`, `/sessions`, `/models`, `/agents`, `/undo`, `/redo`, `/editor`가 있습니다. **Ctrl+P**를 누르면 현재 화면에서 사용할 수 있는 모든 작업이 담긴 명령어 팔레트가 열립니다.
 
-업데이트 후 OpenCode는 홈 화면에서 새 버전의 변경 사항을 한 번 보여 줍니다. 다시 보려면 `/highlights`를 실행하고, 자동으로 열리지 않게 하려면 `"highlights": false`를 [`cli.json`](/cli/config#alerts)에 설정하세요.
+업데이트 후 OpenPlan는 홈 화면에서 새 버전의 변경 사항을 한 번 보여 줍니다. 다시 보려면 `/highlights`를 실행하고, 자동으로 열리지 않게 하려면 `"highlights": false`를 [`cli.json`](/cli/config#alerts)에 설정하세요.
 
 ## 별도 질문
 
@@ -83,7 +83,7 @@ Explain @src/auth.ts#20-45
 ## 세션
 
 각 세션은 자체 대화 기록과 디렉터리를 갖는 별도의 대화입니다. 다른 작업을 시작하려면 `/new`를 실행하거나
-**Ctrl+X**를 누른 뒤 **N**을 누르세요. 이전 세션은 계속 사용할 수 있습니다. 새 세션은 OpenCode를 실행한
+**Ctrl+X**를 누른 뒤 **N**을 누르세요. 이전 세션은 계속 사용할 수 있습니다. 새 세션은 OpenPlan를 실행한
 디렉터리에서 시작합니다. [`session.new_location`](/cli/config#sessions)을 `inherit`으로 설정하면 현재 세션의
 디렉터리에서 시작합니다.
 
@@ -105,7 +105,7 @@ Explain @src/auth.ts#20-45
 
 ```bash
 export EDITOR="nvim"
-opencode
+openplan
 ```
 
 리더 키는 기본적으로 **Ctrl+X**입니다. 단축키를 바꾸려면 [키바인드](/cli/keybinds)를 참고하세요.

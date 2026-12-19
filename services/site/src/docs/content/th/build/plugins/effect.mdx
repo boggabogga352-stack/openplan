@@ -3,21 +3,21 @@ title: "ปลั๊กอิน Effect"
 description: "เขียนปลั๊กอินเซิร์ฟเวอร์ด้วย API ปลั๊กอินที่ใช้ Effect โดยตรง"
 ---
 
-`@opencode/plugin/effect` เป็น API ปลั๊กอิน OpenCode เวอร์ชันที่ใช้ Effect โดยตรง การดำเนินการในบริบทคืน
+`@openplan/plugin/effect` เป็น API ปลั๊กอิน OpenPlan เวอร์ชันที่ใช้ Effect โดยตรง การดำเนินการในบริบทคืน
 Effect หรือ Stream คอลแบ็กคืน Effect และอายุปลั๊กอินแสดงด้วย `Scope`
 
-OpenCode ให้ `effect` (รวมพาธย่อย `effect/*` ที่ส่งออก) และ `@opencode/plugin` ขณะรันเมื่อโหลด
+OpenPlan ให้ `effect` (รวมพาธย่อย `effect/*` ที่ส่งออก) และ `@openplan/plugin` ขณะรันเมื่อโหลด
 ปลั๊กอินและ Dependency ใน `node_modules` ให้ติดตั้งเป็น peer/dev dependency สำหรับการตรวจชนิดและการทดสอบในเครื่อง
 แทนการรวมเข้าในปลั๊กอิน
 
 ```sh
-bun add --peer @opencode/plugin effect@4.0.1
+bun add --peer @openplan/plugin effect@4.0.1
 ```
 
-ส่งออกปลั๊กอิน Effect จาก `.opencode/plugins/` เพื่อโหลดอัตโนมัติ
+ส่งออกปลั๊กอิน Effect จาก `.openplan/plugins/` เพื่อโหลดอัตโนมัติ
 
-```ts title=".opencode/plugins/concise/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+```ts title=".openplan/plugins/concise/index.ts"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -30,19 +30,19 @@ export default Plugin.define({
 })
 ```
 
-แพ็กเกจที่เผยแพร่และไดเรกทอรีปลั๊กอินนอก `.opencode/plugins/` ใช้การกำหนดค่า `plugins` เดียวกับปลั๊กอินเซิร์ฟเวอร์
+แพ็กเกจที่เผยแพร่และไดเรกทอรีปลั๊กอินนอก `.openplan/plugins/` ใช้การกำหนดค่า `plugins` เดียวกับปลั๊กอินเซิร์ฟเวอร์
 อื่น
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "plugins": [
-    "opencode-acme-effect-plugin",
-    "opencode-acme-effect-plugin@1.2.0",
-    "@acme/opencode-effect-plugin",
+    "openplan-acme-effect-plugin",
+    "openplan-acme-effect-plugin@1.2.0",
+    "@acme/openplan-effect-plugin",
     "./plugins/local-effect",
     {
-      "package": "@acme/opencode-effect-plugin",
+      "package": "@acme/openplan-effect-plugin",
       "options": { "agent": "reviewer", "strict": true },
     },
   ],
@@ -52,7 +52,7 @@ export default Plugin.define({
 ดู[การกำหนดค่าปลั๊กอิน](/plugins)สำหรับวิธีเปิดใช้งาน วิธีค้นหาแพ็กเกจ และลำดับความสำคัญของการกำหนดค่า
 
 ```ts title="plugins/local-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -70,7 +70,7 @@ export default Plugin.define({
 แบบมีขอบเขต และ finalizer จึงถูกปล่อยพร้อมกัน
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -98,8 +98,8 @@ effect: (ctx) =>
 
 ### บริบท
 
-บริบทเปิดไคลเอนต์ Effect สำหรับเซิร์ฟเวอร์ OpenCode ที่เชื่อมต่อ พร้อมการแปลง ฮุก ที่เก็บข้อมูล
-การโหลดใหม่ และตัวเลือกเฉพาะปลั๊กอิน ไม่เปิดบริการ Core ภายในของ OpenCode
+บริบทเปิดไคลเอนต์ Effect สำหรับเซิร์ฟเวอร์ OpenPlan ที่เชื่อมต่อ พร้อมการแปลง ฮุก ที่เก็บข้อมูล
+การโหลดใหม่ และตัวเลือกเฉพาะปลั๊กอิน ไม่เปิดบริการ Core ภายในของ OpenPlan
 
 ```ts
 effect: (ctx) =>
@@ -153,9 +153,9 @@ interface Plugin<R = Scope.Scope> {
 
 ### ตัวเลือก
 
-ส่งตัวเลือกด้วยรูปแบบออบเจกต์ใน `opencode.json(c)`
+ส่งตัวเลือกด้วยรูปแบบออบเจกต์ใน `openplan.json(c)`
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": [
     {
@@ -169,7 +169,7 @@ interface Plugin<R = Scope.Scope> {
 อ่านตัวเลือกจาก `ctx.options` จำกัดชนิดค่าที่ไม่รู้จักก่อนใช้
 
 ```ts title="plugins/company-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -184,12 +184,12 @@ export default Plugin.define({
 
 ## การแปลง
 
-การแปลงแก้ไขสถานะแบบซิงโครนัสผ่านตัวแก้ไข OpenCode ใช้การแปลงตามลำดับการลงทะเบียนภายในแต่ละ
+การแปลงแก้ไขสถานะแบบซิงโครนัสผ่านตัวแก้ไข OpenPlan ใช้การแปลงตามลำดับการลงทะเบียนภายในแต่ละ
 โดเมน แหล่งให้ผู้ให้บริการและคำจำกัดความโมเดลที่ไม่เปลี่ยนรูปก่อน จากนั้นการแปลงโมเดลจึงแก้ไข
 ตัวเลือกของผู้ให้บริการที่ใช้งาน การ yield การลงทะเบียนจะเก็บไว้ใน Scope ของปลั๊กอิน
 
 ```ts title="plugins/models-effect/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin/effect"
+import { Model, Plugin, Provider } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -204,7 +204,7 @@ export default Plugin.define({
             ...Provider.Info.empty(providerID),
             name: "Acme",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@openplan/ai/providers/openai-compatible",
             settings: { baseURL: "http://127.0.0.1:8000/v1" },
           },
           models,
@@ -347,7 +347,7 @@ effect: (ctx) =>
   }),
 ```
 
-สำหรับการค้นพบเฉพาะบัญชี ให้ส่งการเชื่อมต่อที่ใช้โหลดรายการเป็น `sourceConnection` OpenCode จะตัด
+สำหรับการค้นพบเฉพาะบัญชี ให้ส่งการเชื่อมต่อที่ใช้โหลดรายการเป็น `sourceConnection` OpenPlan จะตัด
 ผู้ให้บริการนั้นออกขณะเลือกการเชื่อมต่ออื่น จนกว่าปลั๊กอินของคุณจะเผยแพร่รายการที่รีเฟรชแล้ว
 
 {/* prettier-ignore */}
@@ -420,7 +420,7 @@ effect: (ctx) =>
   }),
 ```
 
-คอลแบ็กแก้ไขการแทนที่โมเดลดิบ ค่าเริ่มต้นของผู้ให้บริการถูกรวมครั้งเดียวเมื่อ OpenCode ยืนยันผล การอ่านที่ไม่เปลี่ยน
+คอลแบ็กแก้ไขการแทนที่โมเดลดิบ ค่าเริ่มต้นของผู้ให้บริการถูกรวมครั้งเดียวเมื่อ OpenPlan ยืนยันผล การอ่านที่ไม่เปลี่ยน
 ใช้ผลนั้นซ้ำ `editor.provider` อ่านคำจำกัดความแหล่งที่ไม่เปลี่ยนรูป รวมถึงเทมเพลตที่ไม่ใช้งาน แทน
 ผลของการแปลงโมเดล
 
@@ -672,7 +672,7 @@ effect: (ctx) =>
 ```
 
 ตั้ง `disabled: true` ในการแปลงเพื่อปิดเซิร์ฟเวอร์และยกเลิกการเชื่อมต่อ หรือ `disabled: false` เพื่อเปิดและให้
-OpenCode เชื่อมต่อ OpenCode ปรับวงจรชีวิตเซิร์ฟเวอร์จากการกำหนดค่าที่แปลงแล้ว
+OpenPlan เชื่อมต่อ OpenPlan ปรับวงจรชีวิตเซิร์ฟเวอร์จากการกำหนดค่าที่แปลงแล้ว
 
 เรียก `reload()` หลังสถานะภายนอกที่การแปลงใช้เปลี่ยน เพื่อใช้การแปลงซ้ำและปรับเซิร์ฟเวอร์
 
@@ -928,7 +928,7 @@ effect: (ctx) =>
         id: Skill.ID.make("review"),
         name: Skill.Name.make("Review"),
         description: "Review the current changes",
-        path: Skill.Info.fields.path.make("/workspace/.opencode/skills/review/SKILL.md"),
+        path: Skill.Info.fields.path.make("/workspace/.openplan/skills/review/SKILL.md"),
         content: "Review the current changes for correctness and missing tests.",
       }))
       const review = editor.get("review")
@@ -1001,7 +1001,7 @@ interface StorageDomain {
 ใช้ `Schema` ของ Effect เพื่อลงทะเบียนเครื่องมือที่ระบุชนิดข้อมูล ตัวเรียกใช้จะได้รับอินพุตที่ถอดรหัสแล้วและคืน Effect ที่มีเอาต์พุตที่ระบุชนิดข้อมูล เนื้อหาสำหรับแสดงผล หรือข้อมูลเมตา
 
 ตัวแก้ไขรองรับ `add`, `update` และ `remove` คอลแบ็กการแปลงเป็นซิงโครนัส: ต้องไม่คืน Effect หรือ Promise โหลด
-ข้อมูลภายนอกก่อนลงทะเบียนหรือโหลดใหม่ OpenCode เล่นการแปลงที่ใช้งานตามลำดับการลงทะเบียนบน
+ข้อมูลภายนอกก่อนลงทะเบียนหรือโหลดใหม่ OpenPlan เล่นการแปลงที่ใช้งานตามลำดับการลงทะเบียนบน
 ตัวแก้ไขใหม่ สำหรับชื่อเครื่องมือที่มีผลเดียวกัน การลงทะเบียนที่ถูกต้องภายหลังจะแทนที่ก่อนหน้า
 
 ```ts
@@ -1118,11 +1118,11 @@ effect: (ctx) =>
 
 คอลแบ็กผู้ให้บริการได้รับ location ปัจจุบัน รากสำเนาทำงาน รากโปรเจกต์มาตรฐาน และที่เก็บรีโพ
 ที่ไม่บังคับ คอลแบ็ก diff ยังได้รับโหมดที่เลือก บริบทที่ขอ และงบไบต์เอาต์พุต การค้นพบรีโพ
-ยังใช้ตัวตรวจ Git และ Mercurial ในตัวของ OpenCode
+ยังใช้ตัวตรวจ Git และ Mercurial ในตัวของ OpenPlan
 
 ผู้ให้บริการเลือกใช้ `init(scope)` เพื่อสร้างรีโพใน `scope.worktree` ได้ การเริ่มต้นเลือก
 ผู้ให้บริการตาม ID (Git โดยค่าเริ่มต้น) ไม่ใช่ตามชนิดรีโพที่ตรวจพบ ลงทะเบียนผู้ให้บริการที่มี `init` แม้
-location ยังไม่มีรีโพ OpenCode จะตรวจว่าไดเรกทอรีมีอยู่และไม่มีรีโพก่อนเรียก
+location ยังไม่มีรีโพ OpenPlan จะตรวจว่าไดเรกทอรีมีอยู่และไม่มีรีโพก่อนเรียก
 แล้วจึงค้นพบโปรเจกต์ใหม่ รูปแบบรีโพใหม่ยังต้องมีการรองรับการค้นพบนอกเหนือจากคอลแบ็กนี้
 
 Schemas: [`Vcs.Info`](/build/api#schema-Vcs.Info), [`Vcs.FileStatus`](/build/api#schema-Vcs.FileStatus),
@@ -1158,7 +1158,7 @@ effect: (ctx) =>
     const websearch = ctx.websearch
     const providers = yield* websearch.providers().pipe(Effect.orDie)
     const results = yield* websearch
-      .query({ query: "OpenCode plugins", providerID: WebSearch.ID.make("internal") })
+      .query({ query: "OpenPlan plugins", providerID: WebSearch.ID.make("internal") })
       .pipe(Effect.orDie)
     yield* Effect.logInfo("websearch", { providers: providers.data.length, results: results.data.results.length })
   }),
@@ -1215,7 +1215,7 @@ effect: (ctx) =>
   Effect.gen(function* () {
     const event = ctx.event
     yield* event.subscribe().pipe(
-      Stream.tap((item) => Effect.logDebug("OpenCode event", { type: item.type })),
+      Stream.tap((item) => Effect.logDebug("OpenPlan event", { type: item.type })),
       Stream.runDrain,
       Effect.forkScoped,
     )
@@ -1238,18 +1238,18 @@ effect: (ctx) =>
 Schema: [`V2EventEncoded`](/build/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<OpenPlanEvent["type"], "server.connected">
 
 interface EventDomain {
   readonly subscribe: <Type extends EventType = EventType>(input?: {
     readonly types?: ReadonlyArray<Type>
-  }) => Stream.Stream<Extract<OpenCodeEvent, { type: Type }>, unknown>
+  }) => Stream.Stream<Extract<OpenPlanEvent, { type: Type }>, unknown>
 }
 ```
 
 ## ฮุก
 
-ฮุกดักการดำเนินการสด ปลั๊กอินหลายตัวลงทะเบียนฮุกเดียวกันได้ OpenCode รันตามลำดับปลั๊กอิน
+ฮุกดักการดำเนินการสด ปลั๊กอินหลายตัวลงทะเบียนฮุกเดียวกันได้ OpenPlan รันตามลำดับปลั๊กอิน
 ฮุกภายหลังจึงเห็นการเปลี่ยนแปลงก่อนหน้า การลงทะเบียนคงอยู่ตลอด Scope ของปลั๊กอิน
 
 ```ts
@@ -1287,7 +1287,7 @@ effect: (ctx) =>
 ข้อความในฮุก `context`, `compaction` และ `generate` มี `metadata` ของข้อความที่จัดเก็บไว้อ่านอย่างเดียว
 (เช่นสิ่งที่ฮุก `prompt` ตั้งไว้) ไม่ได้ส่งถึงโมเดล
 
-ส่วน `system` ที่เก็บคำแนะนำของ OpenCode ยังแสดงแต่ละแหล่งใน `metadata.experimental.instructions` เป็น
+ส่วน `system` ที่เก็บคำแนะนำของ OpenPlan ยังแสดงแต่ละแหล่งใน `metadata.experimental.instructions` เป็น
 `{ key, text }` เช่น `core/date` หรือ `core/environment` ฮุกจึงแยกแหล่งได้ รายการเป็นสำเนา:
 การแก้ `text` ของส่วนนั้นไม่อัปเดตรายการ นี่เป็นฟีเจอร์ทดลองและอาจเปลี่ยน
 
@@ -1353,7 +1353,7 @@ effect: (ctx) =>
 
 `experimental.ws.send` และ `experimental.ws.receive` เปิดเฟรมเอง: `send` ทำงานหลังไดรเวอร์ผู้ให้บริการ
 สร้างเฟรมขาออก ส่วน `receive` ทำงานทุกเฟรมขาเข้าก่อนไดรเวอร์เห็น สิ่งที่ `frame` เก็บเมื่อฮุกคืนคือสิ่งที่ส่งผ่านสายหรือถึงไดรเวอร์
-OpenCode ไม่ตรวจสอบ
+OpenPlan ไม่ตรวจสอบ
 
 ```ts
 effect: (ctx) =>
@@ -1371,8 +1371,8 @@ effect: (ctx) =>
   }),
 ```
 
-แทนที่การตัดสินใจลองใหม่สำหรับความล้มเหลวของผู้ให้บริการหรือแทนที่เวลาหน่วงเป็นมิลลิวินาที ฮุกทำงานหลัง OpenCode
-จำแนกความล้มเหลวและเสนอ นโยบาย แต่ก่อนกำหนดเวลาลองใหม่ ไม่เปิดเผยว่า OpenCode
+แทนที่การตัดสินใจลองใหม่สำหรับความล้มเหลวของผู้ให้บริการหรือแทนที่เวลาหน่วงเป็นมิลลิวินาที ฮุกทำงานหลัง OpenPlan
+จำแนกความล้มเหลวและเสนอ นโยบาย แต่ก่อนกำหนดเวลาลองใหม่ ไม่เปิดเผยว่า OpenPlan
 ดำเนินการพยายามครั้งถัดไปภายในอย่างไร
 
 ```ts
@@ -1394,7 +1394,7 @@ effect: (ctx) =>
   }),
 ```
 
-ค่า `decision` เริ่มต้นมาจากนโยบายของ OpenCode ฮุกจึงเลือกให้ลองใหม่แม้ปกติจะหยุดเมื่อพบข้อผิดพลาดแบบนั้น หรือยกเลิกการลองใหม่ที่ระบบเสนอได้ ฮุกทำงานตามลำดับการลงทะเบียน โดยฮุกถัดไปจะเห็นผลการตัดสินใจล่าสุด และยังเกินจำนวนครั้งสูงสุดที่ระบบกำหนดไม่ได้
+ค่า `decision` เริ่มต้นมาจากนโยบายของ OpenPlan ฮุกจึงเลือกให้ลองใหม่แม้ปกติจะหยุดเมื่อพบข้อผิดพลาดแบบนั้น หรือยกเลิกการลองใหม่ที่ระบบเสนอได้ ฮุกทำงานตามลำดับการลงทะเบียน โดยฮุกถัดไปจะเห็นผลการตัดสินใจล่าสุด และยังเกินจำนวนครั้งสูงสุดที่ระบบกำหนดไม่ได้
 `attempt` คือลำดับการส่งคำขอจริงที่ระบบกำลังเสนอ คำขอแรกคือครั้งที่ `1` การลองใหม่ครั้งแรกจึงเป็นครั้งที่ `2` หากเวลาหน่วงไม่ถูกต้อง (`NaN`, ค่าอนันต์ หรือค่าลบ) ระบบจะใช้เวลาหน่วงที่คำนวณไว้
 การกู้คืนเมื่อบริบทล้นใช้กลไกแยกต่างหาก เพราะเป็นการบีบอัดบทสนทนาแทนการส่งคำขอเดิมซ้ำ
 
@@ -1536,12 +1536,12 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 ## การเผยแพร่
 
 ปลั๊กอินแพ็กเกจใช้ default export เดียวกับปลั๊กอิน Effect ในเครื่อง ส่งออกการใช้งาน Effect จากจุดเข้า
-หลักและประกาศ `effect` เป็น `peerDependency` ภายใต้ `devDependencies` ให้ปักหมุดเวอร์ชันที่ `@opencode/plugin` ใช้
+หลักและประกาศ `effect` เป็น `peerDependency` ภายใต้ `devDependencies` ให้ปักหมุดเวอร์ชันที่ `@openplan/plugin` ใช้
 เพื่อให้การติดตั้งสำหรับพัฒนามีเพียงสำเนาเดียว
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-effect-plugin",
+  "name": "openplan-acme-effect-plugin",
   "version": "1.0.0",
   "type": "module",
   "exports": {
@@ -1559,24 +1559,24 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 }
 ```
 
-OpenCode เปลี่ยนเส้นทางการนำเข้า `effect` พาธย่อย `effect/*` ที่ส่งออก และ `@opencode/plugin` (รวมการนำเข้าจาก
+OpenPlan เปลี่ยนเส้นทางการนำเข้า `effect` พาธย่อย `effect/*` ที่ส่งออก และ `@openplan/plugin` (รวมการนำเข้าจาก
 แพ็กเกจที่ปลั๊กอินใช้ใน `node_modules`) ไปยังอินสแตนซ์รันไทม์ของโฮสต์ เพื่อให้ Fiber ตัวเขียนบันทึก และตัวแยกวิเคราะห์ `Schema`
 ใช้สำเนารันไทม์เดียว
 
 - อย่าใส่ `effect` ไว้ในบันเดิลปลั๊กอินที่เผยแพร่ หากใช้บันเดิลเลอร์ ให้ตั้งค่า `effect` และ `effect/*`
   เป็น external
-- ปลั๊กอินและ Dependency ใน `node_modules` รันกับอินสแตนซ์ `effect` ของรุ่น OpenCode โฮสต์เสมอ
-  ใช้ API และพาธโมดูลของ `effect` ที่เข้ากันได้กับรุ่น OpenCode ที่กำหนดเป้าหมาย Dependency ที่สร้างบน
+- ปลั๊กอินและ Dependency ใน `node_modules` รันกับอินสแตนซ์ `effect` ของรุ่น OpenPlan โฮสต์เสมอ
+  ใช้ API และพาธโมดูลของ `effect` ที่เข้ากันได้กับรุ่น OpenPlan ที่กำหนดเป้าหมาย Dependency ที่สร้างบน
   `effect` เมเจอร์อื่น (เช่น Effect 3) ก็ได้รับ `effect` ของโฮสต์และไม่รองรับ
 - ให้เฉพาะพาธย่อย `effect` สาธารณะ ปลั๊กอินที่นำเข้าโมดูล `internal` ส่วนตัวของ Effect จะโหลดไม่สำเร็จ
   พร้อมข้อผิดพลาดที่ระบุพาธ
-- ไบนารี OpenCode ที่คอมไพล์แล้วไม่รวมแอสเซท Scalar และ Swagger UI ที่หน้าเอกสาร HTTP API ของ Effect ใช้
+- ไบนารี OpenPlan ที่คอมไพล์แล้วไม่รวมแอสเซท Scalar และ Swagger UI ที่หน้าเอกสาร HTTP API ของ Effect ใช้
   การให้บริการหน้าเหล่านั้นจากปลั๊กอินจะแสดงประกาศแทน
 
 จุดเข้าแพ็กเกจส่งออก `Plugin.define` พร้อมฟังก์ชัน `effect`
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -1589,10 +1589,10 @@ export default Plugin.define({
 })
 ```
 
-ใช้เวอร์ชันที่เข้ากันได้กับรุ่น OpenCode ที่กำหนดเป้าหมาย และทดสอบแพ็กเกจที่ติดตั้ง ไม่ใช่เฉพาะ
+ใช้เวอร์ชันที่เข้ากันได้กับรุ่น OpenPlan ที่กำหนดเป้าหมาย และทดสอบแพ็กเกจที่ติดตั้ง ไม่ใช่เฉพาะ
 สำเนาที่ลิงก์กับเวิร์กสเปซ
 
 ```sh
 bun pm pack
-bun add ./opencode-acme-effect-plugin-1.0.0.tgz
+bun add ./openplan-acme-effect-plugin-1.0.0.tgz
 ```

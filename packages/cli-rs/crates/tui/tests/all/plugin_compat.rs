@@ -4,11 +4,11 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_plugin::Status;
-use opencode_plugin::loader::approval::Decision;
-use opencode_plugin::pipe::{Config, Fault};
-use opencode_tui::plugins::host::{External, external_with};
-use opencode_tui::{Deps, Route};
+use openplan_plugin::Status;
+use openplan_plugin::loader::approval::Decision;
+use openplan_plugin::pipe::{Config, Fault};
+use openplan_tui::plugins::host::{External, external_with};
+use openplan_tui::{Deps, Route};
 use opentui::input::{MouseButton, MouseEventKind};
 use serde_json::{Value, json};
 
@@ -154,7 +154,7 @@ fn an_intrinsic_without_a_node_is_reported_as_a_crash() {
     assert_eq!(
         toasts(&pipe),
         [
-            "Plugin: example.v2probe crashed in slot home.footer: <tab_select> is not supported by opencode-native's JS host"
+            "Plugin: example.v2probe crashed in slot home.footer: <tab_select> is not supported by openplan-native's JS host"
         ]
     );
     assert_eq!(pipe.status(PROBE), Some(Status::Active));
@@ -219,7 +219,7 @@ fn a_field_shown_and_focused_in_one_handler_takes_the_focus_once_shown() {
     tui.keymap.dispatch("v2probe.findpage", None);
     pipe.harness.wait_for("no field");
     pipe.settle();
-    pipe.scripts().tamper(opencode_plugin::pipe::Tamper::Hold);
+    pipe.scripts().tamper(openplan_plugin::pipe::Tamper::Hold);
     tui.keymap.dispatch("v2probe.find", None);
     // The call answered, with its focus; a settle would wait for the held revision.
     pipe.until("the call answered", || pipe.scripts().idle());
@@ -244,7 +244,7 @@ fn a_batch_of_a_closed_mount_moves_nothing_where_the_activations_would() {
     let Some(config) = config() else { return };
     let pipe = raw(config, "closed", CLOSED);
     let (app, tui) = (&pipe.harness.app, &pipe.harness.tui);
-    let mounts = || opencode_plugin::behave::mounts(app.app(), "example.closed", "pf");
+    let mounts = || openplan_plugin::behave::mounts(app.app(), "example.closed", "pf");
     let route = Route::Plugin { id: "example.closed".into(), name: "pf".into() };
     for _ in 0..2 {
         tui.navigate(route.clone());
@@ -273,7 +273,7 @@ fn a_slot_claim_that_draws_nothing_moves_no_row_while_it_loads() {
     let Some(config) = config() else { return };
     let footer = |screen: &str| screen.lines().position(|line| line.contains("ctrl+p commands"));
     for route in [Route::Home, support::session_route("ses_a")] {
-        let root = opencode_util::temp::tempdir().unwrap();
+        let root = openplan_util::temp::tempdir().unwrap();
         let plugin = root.path().join("config/plugins/keys");
         std::fs::create_dir_all(&plugin).unwrap();
         std::fs::write(plugin.join("tui.ts"), KEYS).unwrap();
@@ -312,7 +312,7 @@ const KEYS: &str = r#"export default { id: "example.keys", setup(api) {
 "#;
 
 fn raw(config: Config, name: &str, source: &str) -> Pipe {
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = openplan_util::temp::tempdir().unwrap();
     let plugin = root.path().join("config").join("plugins").join(name);
     std::fs::create_dir_all(&plugin).unwrap();
     std::fs::write(plugin.join("tui.ts"), source).unwrap();
@@ -337,7 +337,7 @@ fn a_calls_effects_keep_their_order() {
     tui.keymap.dispatch("pf.close", None);
     pipe.settle();
     let focused =
-        opencode_plugin::behave::mounts(app.app(), "example.ordered", "pf").pop().and_then(|mount| mount.focused);
+        openplan_plugin::behave::mounts(app.app(), "example.ordered", "pf").pop().and_then(|mount| mount.focused);
     assert_eq!((tui.dialogs.is_open(), focused.as_deref()), (false, Some("same")), "{}", app.text());
 }
 
@@ -368,14 +368,14 @@ fn a_pending_focus_goes_when_the_user_takes_the_focus_back() {
     let pipe = raw(config, "pending", PENDING);
     let (app, tui) = (&pipe.harness.app, &pipe.harness.tui);
     let focused =
-        || opencode_plugin::behave::mounts(app.app(), "example.pending", "sp").pop().and_then(|mount| mount.focused);
+        || openplan_plugin::behave::mounts(app.app(), "example.pending", "sp").pop().and_then(|mount| mount.focused);
     pipe.harness.wait_for("other field");
     pipe.settle();
     for (moved, by) in [("the reserved chord", "ctrl+c"), ("a click into another field", "click")] {
         tui.keymap.dispatch("sp.hide", None);
-        opencode_plugin::Host::focus_composer(&**tui);
+        openplan_plugin::Host::focus_composer(&**tui);
         pipe.settle();
-        pipe.scripts().tamper(opencode_plugin::pipe::Tamper::Hold);
+        pipe.scripts().tamper(openplan_plugin::pipe::Tamper::Hold);
         tui.keymap.dispatch("sp.show", None);
         pipe.until("the call answered", || pipe.scripts().idle());
         assert!(!app.text().contains("sp field"), "{moved}: the revision was not held:\n{}", app.text());
@@ -404,7 +404,7 @@ fn a_reload_gives_the_focus_back_only_to_a_field_that_held_it() {
     let pipe = raw(config, "refocus", REFOCUS);
     let (app, tui) = (&pipe.harness.app, &pipe.harness.tui);
     let focused = || {
-        opencode_plugin::behave::mounts(app.app(), "example.refocus", "slot#0").pop().and_then(|mount| mount.focused)
+        openplan_plugin::behave::mounts(app.app(), "example.refocus", "slot#0").pop().and_then(|mount| mount.focused)
     };
     // Each run adds a layer of a command `rf.more-<n>`: the registrations change, and the run is taken once the keymap
     // lists the new command.
@@ -422,7 +422,7 @@ fn a_reload_gives_the_focus_back_only_to_a_field_that_held_it() {
     assert!(focused().is_some(), "the field took no focus");
     reload();
     assert!(focused().is_some(), "the reload took the focus from the field that held it");
-    opencode_plugin::Host::focus_composer(&**tui);
+    openplan_plugin::Host::focus_composer(&**tui);
     app.render();
     assert_eq!(focused(), None, "the composer took no focus");
     reload();
@@ -453,7 +453,7 @@ export default { id: "example.refocus", setup(api) {
 /// The raw probe of the pending-focus row: a slot of the home footer with the field `other`, and `sp`, which `sp.show`
 /// shows and focuses in one call and `sp.hide` hides.
 const PENDING: &str = r#"export default { id: "example.pending", setup(api) {
-  const carrier = api[Symbol.for("opencode.carrier")]
+  const carrier = api[Symbol.for("openplan.carrier")]
   const mounts = []
   let shown = false
   const view = () => ({ type: "box", children: [
@@ -480,7 +480,7 @@ const PENDING: &str = r#"export default { id: "example.pending", setup(api) {
 /// plugin's dialog and then focuses `same` as the route's, and `pf.throw` opens the command palette as the route's and
 /// throws.
 const ORDERED: &str = r#"export default { id: "example.ordered", setup(api) {
-  const carrier = api[Symbol.for("opencode.carrier")]
+  const carrier = api[Symbol.for("openplan.carrier")]
   const mounts = []
   const page = { type: "box", children: [{ type: "text", spans: [{ text: "ordered page" }] }, { type: "input", id: "same" }] }
   carrier.surface("pf", { type: "route", name: "pf" }, () => page, {
@@ -507,7 +507,7 @@ const ORDERED: &str = r#"export default { id: "example.ordered", setup(api) {
 /// begins; `pf.guard` focuses `guard` as the newest mount's, and `pf.old`, `pf.untagged` and `pf.new` focus `same` as
 /// the first mount's, the activation's and the newest mount's.
 const CLOSED: &str = r#"export default { id: "example.closed", setup(api) {
-  const carrier = api[Symbol.for("opencode.carrier")]
+  const carrier = api[Symbol.for("openplan.carrier")]
   const mounts = []
   const page = { type: "box", children: [
     { type: "text", spans: [{ text: "closed page" }] },
@@ -550,7 +550,7 @@ fn a_fields_focus_after_its_mount_closed_moves_nothing() {
     }
     pipe.scripts().hold_answers(false);
     pipe.settle();
-    assert!(opencode_plugin::Host::composer_focused(&**tui), "the closed mount's focus moved it:\n{}", app.text());
+    assert!(openplan_plugin::Host::composer_focused(&**tui), "the closed mount's focus moved it:\n{}", app.text());
     app.type_text("ab");
     pipe.settle();
     let typed = tui.textarea.borrow().as_ref().map(|area| area.text()).unwrap_or_default();
@@ -564,7 +564,7 @@ fn a_dialog_set_right_after_sizes_and_centers_the_dialog() {
     let (pipe, log) = probe(config);
     let (app, tui) = (&pipe.harness.app, &pipe.harness.tui);
     let presented = || (tui.dialogs.size(), tui.dialogs.centered());
-    let xlarge = (opencode_tui_ui::dialog::DialogSize::XLarge, true);
+    let xlarge = (openplan_tui_ui::dialog::DialogSize::XLarge, true);
     tui.keymap.dispatch("v2probe.centered", None);
     pipe.harness.wait_for("Turn 1");
     assert_eq!(presented(), xlarge);
@@ -705,12 +705,12 @@ fn a_components_command_lives_with_its_mount_across_a_reload() {
     });
     // The change the page's command made settles once the command it replaced retired.
     pipe.retired();
-    let quiet = opencode_plugin::pipe::crossed();
+    let quiet = openplan_plugin::pipe::crossed();
     std::thread::sleep(Duration::from_millis(400));
     for _ in 0..5 {
         pipe.harness.app.advance(Duration::from_millis(16));
     }
-    let after = opencode_plugin::pipe::crossed();
+    let after = openplan_plugin::pipe::crossed();
     assert_eq!(
         (after.received, after.trees),
         (quiet.received, quiet.trees),
@@ -746,11 +746,11 @@ fn a_page_whose_commands_have_no_id_draws_and_settles() {
     // baseline waits for a round that crosses nothing else (flakes-z: what the JS host wrote after an answer crossed
     // during a 400 ms sleep).
     pipe.quiet();
-    let quiet = opencode_plugin::pipe::crossed();
+    let quiet = openplan_plugin::pipe::crossed();
     for _ in 0..5 {
         pipe.harness.app.advance(Duration::from_millis(16));
     }
-    let after = opencode_plugin::pipe::crossed();
+    let after = openplan_plugin::pipe::crossed();
     assert_eq!((after.received, after.trees), (quiet.received, quiet.trees), "the page did not settle");
     assert_eq!(pipe.status(PROBE), Some(Status::Active));
     assert!(pipe.harness.app.text().contains("inline page"), "{}", pipe.harness.app.text());
@@ -775,21 +775,21 @@ fn a_page_that_names_its_commands_anew_each_mount_settles() {
             .filter_map(|command| command.id.strip_prefix("v2probe.churn-")?.parse::<u32>().ok())
             .max()
     };
-    let mut settled = (opencode_plugin::pipe::crossed().trees, churn());
+    let mut settled = (openplan_plugin::pipe::crossed().trees, churn());
     for _ in 0..200 {
         app.advance(Duration::from_millis(16));
         pipe.settle();
-        let now = opencode_plugin::pipe::crossed();
+        let now = openplan_plugin::pipe::crossed();
         if (now.trees, churn()) == settled && pipe.scripts().idle() {
             break;
         }
         settled = (now.trees, churn());
     }
-    let quiet = opencode_plugin::pipe::crossed();
+    let quiet = openplan_plugin::pipe::crossed();
     for _ in 0..5 {
         app.advance(Duration::from_millis(16));
     }
-    let after = opencode_plugin::pipe::crossed();
+    let after = openplan_plugin::pipe::crossed();
     assert_eq!((after.received, after.trees), (quiet.received, quiet.trees), "the page did not settle");
     assert_eq!(pipe.status(PROBE), Some(Status::Active));
     assert!(app.text().contains("churn page"), "{}", app.text());
@@ -838,7 +838,7 @@ fn a_session_panel_stays_open_across_a_reload() {
     let server = Arc::new(support::Fake::new(|seen| support::base(seen, support::DIRECTORY)));
     let pipe = crate::plugin_pipe::open_on(&[("v2probe", Some(options))], config, (120, 30), Vec::new(), server);
     pipe.active(PROBE);
-    pipe.harness.tui.navigate(Route::Session { id: opencode_api::generated::SessionID("ses_a".into()) });
+    pipe.harness.tui.navigate(Route::Session { id: openplan_api::generated::SessionID("ses_a".into()) });
     pipe.until("the session shows", || matches!(&*pipe.harness.tui.route(), Route::Session { .. }));
     pipe.settle();
     pipe.harness.tui.keymap.dispatch("v2probe.panel", None);
@@ -858,7 +858,7 @@ fn a_session_panel_toggles_focuses_and_closes_itself() {
     let server = Arc::new(support::Fake::new(|seen| support::base(seen, support::DIRECTORY)));
     let pipe = crate::plugin_pipe::open_on(&[("v2probe", Some(options))], config, (120, 30), Vec::new(), server);
     pipe.active(PROBE);
-    pipe.harness.tui.navigate(Route::Session { id: opencode_api::generated::SessionID("ses_a".into()) });
+    pipe.harness.tui.navigate(Route::Session { id: openplan_api::generated::SessionID("ses_a".into()) });
     pipe.until("the session shows", || matches!(&*pipe.harness.tui.route(), Route::Session { .. }));
     pipe.settle();
     pipe.harness.tui.keymap.dispatch("v2probe.panel", None);
@@ -871,9 +871,9 @@ fn a_session_panel_toggles_focuses_and_closes_itself() {
     };
     let presentation = || pipe.harness.tui.panels.presentation();
     run("v2probe.panel-full");
-    assert_eq!(presentation(), opencode_tui::panel::Presentation::Fullscreen);
+    assert_eq!(presentation(), openplan_tui::panel::Presentation::Fullscreen);
     run("v2probe.panel-full");
-    assert_eq!(presentation(), opencode_tui::panel::Presentation::Panel);
+    assert_eq!(presentation(), openplan_tui::panel::Presentation::Panel);
     run("pane.focus.left");
     run("v2probe.panel-focus");
     pipe.harness.app.type_text("zq");
@@ -1089,8 +1089,8 @@ thread_local! {
     static HEARD: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
-fn hearing(setup: &mut opencode_plugin::abi::Setup) -> Result<(), String> {
-    use opencode_plugin::abi::interact::{Event, Handled, Layer, LayerScope};
+fn hearing(setup: &mut openplan_plugin::abi::Setup) -> Result<(), String> {
+    use openplan_plugin::abi::interact::{Event, Handled, Layer, LayerScope};
     for (priority, name) in [(10, "above"), (-10, "below")] {
         let layer = Layer::default().scope(LayerScope::Global).any().priority(priority);
         setup.layer(layer, move |_, event| {
@@ -1108,7 +1108,7 @@ fn a_key_a_js_listener_lets_go_is_heard_once_by_each_native_listener() {
     let Some(config) = config() else { return };
     let log = log_file();
     let options = json!({ "log": log.to_string_lossy() });
-    let plugin = opencode_plugin::abi::Plugin { id: "example.hearing", setup: hearing };
+    let plugin = openplan_plugin::abi::Plugin { id: "example.hearing", setup: hearing };
     let builtin = plugin.into();
     let pipe = crate::plugin_pipe::open_with(&[("v2probe", Some(options))], config, (80, 30), vec![builtin]);
     pipe.active(PROBE);
@@ -1191,7 +1191,7 @@ fn a_fresh_activation_owns_only_its_own_dialogs() {
     reloaded(&pipe, before);
     let chain = owned();
     assert!(chain.len() >= 2, "the reload handed nothing on: {chain:?}");
-    let host = opencode_tui::plugins::host::host(tui);
+    let host = openplan_tui::plugins::host::host(tui);
     tui.plugins.set_active(&host, PROBE, false);
     pipe.settle();
     tui.plugins.set_active(&host, PROBE, true);
@@ -1215,7 +1215,7 @@ fn a_late_rejection_of_a_reloaded_plugin_fails_nothing() {
     let source = std::fs::read_to_string(&file).unwrap();
     let before = generation(&pipe);
     save(&file, format!("{source}\n// reloaded\n"));
-    opencode_tui::plugins::host::reconcile(tui);
+    openplan_tui::plugins::host::reconcile(tui);
     // The new build loads and takes over; the old activation's late rejection comes as it ends.
     reloaded(&pipe, before);
     assert_eq!(pipe.status(PROBE), Some(Status::Active));
@@ -1227,8 +1227,8 @@ fn a_store_made_after_setup_takes_its_first_write() {
     let (pipe, log) = probe(config);
     pipe.harness.tui.keymap.dispatch("v2probe.late", None);
     assert_eq!(logged(&pipe, &log, 1), [json!({ "stored": true })]);
-    let host = opencode_tui::plugins::host::host(&pipe.harness.tui);
-    let stored = opencode_plugin::Host::storage_read(&*host, "plugin.example.v2probe.late");
+    let host = openplan_tui::plugins::host::host(&pipe.harness.tui);
+    let stored = openplan_plugin::Host::storage_read(&*host, "plugin.example.v2probe.late");
     assert_eq!(stored.and_then(|text| serde_json::from_str::<Value>(&text).ok()), Some(json!({ "count": 42 })));
 }
 
@@ -1315,7 +1315,7 @@ fn a_save_after_approval_runs_nothing_unapproved() {
     let source = std::fs::read_to_string(&file).unwrap();
     save(&file, source.replace("const MODULE = true", "const MODULE = \"saved\""));
     pipe.settle();
-    opencode_tui::plugins::host::reconcile(tui);
+    openplan_tui::plugins::host::reconcile(tui);
     pipe.settle();
     let ran = std::fs::read_to_string(&marker).unwrap_or_default();
     let ran: Vec<&str> = ran.lines().collect();
@@ -1331,7 +1331,7 @@ fn a_save_before_the_approved_copy_runs_nothing() {
     let (pipe, dir, marker) = project(&[], config);
     let tui = &pipe.harness.tui;
     let target = dir.to_string_lossy().into_owned();
-    let Some((Ok(shown), _)) = opencode_tui::plugins::host::held(tui, &target) else { panic!("nothing is held") };
+    let Some((Ok(shown), _)) = openplan_tui::plugins::host::held(tui, &target) else { panic!("nothing is held") };
     pipe.scripts().pause_stages(true);
     assert_eq!(crate::plugin_pipe::decide(&pipe.harness, &target, &shown, Decision::Approved), Ok(true));
     let file = dir.join("tui.tsx");
@@ -1340,7 +1340,7 @@ fn a_save_before_the_approved_copy_runs_nothing() {
     pipe.scripts().pause_stages(false);
     pipe.harness.wait("the saved build is held", || {
         pipe.settle();
-        matches!(opencode_tui::plugins::host::held(tui, &target), Some((Ok(held), _)) if held.sha256 != shown.sha256)
+        matches!(openplan_tui::plugins::host::held(tui, &target), Some((Ok(held), _)) if held.sha256 != shown.sha256)
     });
     assert_eq!(std::fs::read_to_string(&marker).unwrap_or_default(), "", "a module ran before its approval");
     assert_eq!(listed(&pipe, &dir, PROBE), Some(Status::Pending));
@@ -1354,21 +1354,21 @@ fn a_save_before_the_approved_copy_runs_nothing() {
 fn listed(pipe: &Pipe, dir: &Path, id: &str) -> Option<Status> {
     let target = dir.to_string_lossy();
     let entries = pipe.harness.tui.plugins.entries().into_iter();
-    let unloaded = |entry: &opencode_plugin::Entry| entry.key == format!("target:{target}");
+    let unloaded = |entry: &openplan_plugin::Entry| entry.key == format!("target:{target}");
     entries.filter(|entry| entry.id == target || unloaded(entry) || entry.id == id).map(|entry| entry.status).next()
 }
 
 #[test]
 fn a_project_plugin_imports_nothing_outside_its_approved_files() {
     let Some(config) = config() else { return };
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = openplan_util::temp::tempdir().unwrap();
     let work = root.path().join("work");
-    let dir = work.join(".opencode").join("plugins").join("reach");
+    let dir = work.join(".openplan").join("plugins").join("reach");
     std::fs::create_dir_all(work.join(".git")).unwrap();
     std::fs::create_dir_all(&dir).unwrap();
     let marker = root.path().join("outside.ran");
     let shared = format!("require(\"node:fs\").writeFileSync({:?}, \"ran\")\nexport const note = 1\n", marker);
-    let outside = work.join(".opencode/shared.ts");
+    let outside = work.join(".openplan/shared.ts");
     std::fs::write(&outside, shared).unwrap();
     let module = format!(
         "import {{ note }} from {outside:?}\nexport default {{ id: \"example.reach\", setup() {{ void note }} }}\n"
@@ -1392,7 +1392,7 @@ fn a_project_plugin_imports_nothing_outside_its_approved_files() {
 #[test]
 fn a_project_plugins_package_name_cannot_lead_out_of_its_approved_files() {
     let Some(config) = config() else { return };
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = openplan_util::temp::tempdir().unwrap();
     let work = root.path().join("work");
     std::fs::create_dir_all(work.join(".git")).unwrap();
     let unapproved = work.join("unapproved");
@@ -1404,7 +1404,7 @@ fn a_project_plugins_package_name_cannot_lead_out_of_its_approved_files() {
     std::fs::write(unapproved.join("tui.ts"), &module).unwrap();
     std::fs::write(unapproved.join("helper.ts"), "export const helper = 1\n").unwrap();
     let climb = format!("{}{}", "../".repeat(40), unapproved.to_string_lossy().trim_start_matches('/'));
-    let plugins = work.join(".opencode").join("plugins");
+    let plugins = work.join(".openplan").join("plugins");
     let named = |name: &str, folder: &str| {
         let dir = plugins.join(folder);
         std::fs::create_dir_all(&dir).unwrap();
@@ -1450,7 +1450,7 @@ fn a_project_plugins_package_name_cannot_lead_out_of_its_approved_files() {
 #[test]
 fn a_global_plugins_package_name_cannot_lead_out_of_its_directory() {
     let Some(config) = config() else { return };
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = openplan_util::temp::tempdir().unwrap();
     let elsewhere = root.path().join("elsewhere");
     std::fs::create_dir_all(&elsewhere).unwrap();
     let marker = root.path().join("elsewhere.ran");
@@ -1481,9 +1481,9 @@ fn a_global_plugins_package_name_cannot_lead_out_of_its_directory() {
 #[test]
 fn a_project_plugin_imports_its_own_files_by_relative_paths() {
     let Some(config) = config() else { return };
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = openplan_util::temp::tempdir().unwrap();
     let work = root.path().join("work");
-    let dir = work.join(".opencode").join("plugins").join("near");
+    let dir = work.join(".openplan").join("plugins").join("near");
     std::fs::create_dir_all(work.join(".git")).unwrap();
     std::fs::create_dir_all(dir.join("dist/lib")).unwrap();
     std::fs::write(
@@ -1512,9 +1512,9 @@ fn a_project_plugin_imports_its_own_files_by_relative_paths() {
 #[test]
 fn a_dependency_changed_after_approval_runs_nothing_unapproved() {
     let Some(config) = config() else { return };
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = openplan_util::temp::tempdir().unwrap();
     let work = root.path().join("work");
-    let dir = work.join(".opencode").join("plugins").join("deps");
+    let dir = work.join(".openplan").join("plugins").join("deps");
     std::fs::create_dir_all(work.join(".git")).unwrap();
     std::fs::create_dir_all(dir.join("node_modules/dep")).unwrap();
     std::fs::write(dir.join("node_modules/dep/package.json"), r#"{ "name": "dep", "main": "index.js" }"#).unwrap();
@@ -1537,7 +1537,7 @@ fn a_dependency_changed_after_approval_runs_nothing_unapproved() {
     let modified = std::fs::metadata(&dep).unwrap().modified().unwrap();
     std::fs::write(&dep, "export const made = \"replaced\"\n").unwrap();
     std::fs::File::options().write(true).open(&dep).unwrap().set_modified(modified).unwrap();
-    opencode_tui::plugins::host::reconcile(&pipe.harness.tui);
+    openplan_tui::plugins::host::reconcile(&pipe.harness.tui);
     pipe.settle();
     pipe.scripts().kill();
     pipe.until("the plugin was set up again", || {
@@ -1549,7 +1549,7 @@ fn a_dependency_changed_after_approval_runs_nothing_unapproved() {
 #[test]
 fn a_plugin_importing_opentuis_classes_links_and_sets_up() {
     let Some(config) = config() else { return };
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = openplan_util::temp::tempdir().unwrap();
     let dir = root.path().join("config/plugins/linked");
     std::fs::create_dir_all(&dir).unwrap();
     let marker = root.path().join("linked.ran");
@@ -1576,15 +1576,15 @@ fn a_plugin_importing_opentuis_classes_links_and_sets_up() {
 #[test]
 fn a_plugin_imports_runtime_modules_and_calls_its_own_rpc() {
     let Some(config) = config() else { return };
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = openplan_util::temp::tempdir().unwrap();
     let dir = root.path().join("config/plugins/rpc");
     std::fs::create_dir_all(&dir).unwrap();
     let log = root.path().join("rpc.log");
     let module = format!(
         "import {{ createSignal }} from \"opentui:runtime-module:solid-js\"\n\
          import {{ jsx }} from \"opentui:runtime-module:%40opentui%2Fsolid%2Fjsx-runtime\"\n\
-         import {{ Rpc }} from \"opentui:runtime-module:@opencode/plugin/rpc\"\n\
-         import {{ Plugin }} from \"@opencode/plugin/tui\"\n\
+         import {{ Rpc }} from \"opentui:runtime-module:@openplan/plugin/rpc\"\n\
+         import {{ Plugin }} from \"@openplan/plugin/tui\"\n\
          import {{ appendFileSync }} from \"node:fs\"\n\
          const Echo = Rpc.define({{ id: \"echo\", methods: {{ say: {{ input: {{}}, output: {{}} }} }}, events: {{}} }})\n\
          export default Plugin.define({{ id: \"example.rpc\", setup(context) {{\n\
@@ -1621,10 +1621,10 @@ fn a_plugin_imports_runtime_modules_and_calls_its_own_rpc() {
 #[test]
 fn a_local_plugin_that_fails_is_listed_by_its_package() {
     let Some(config) = config() else { return };
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = openplan_util::temp::tempdir().unwrap();
     let dir = root.path().join("config/plugins/broken");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("package.json"), r#"{ "name": "opencode-broken-thing" }"#).unwrap();
+    std::fs::write(dir.join("package.json"), r#"{ "name": "openplan-broken-thing" }"#).unwrap();
     std::fs::write(dir.join("tui.ts"), "throw new Error(\"boom\")\n").unwrap();
     let harness = support::mount(80, 30, Deps { route: Route::Home, ..support::deps(Arc::new(support::empty())) });
     let external = External { config_dir: root.path().join("config"), cwd: root.path().to_path_buf() };
@@ -1636,13 +1636,13 @@ fn a_local_plugin_that_fails_is_listed_by_its_package() {
     };
     pipe.until("the load failed", || entry().is_some_and(|entry| matches!(entry.status, Status::Failed(_))));
     let entry = entry().unwrap();
-    assert_eq!(entry.id, "opencode-broken-thing", "{entry:?}");
+    assert_eq!(entry.id, "openplan-broken-thing", "{entry:?}");
 }
 
 #[test]
 fn a_plugin_with_eighty_stores_reads_each() {
     let Some(config) = config() else { return };
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = openplan_util::temp::tempdir().unwrap();
     let dir = root.path().join("config/plugins/shards");
     std::fs::create_dir_all(&dir).unwrap();
     let marker = root.path().join("shards.sum");
@@ -1656,32 +1656,32 @@ fn a_plugin_with_eighty_stores_reads_each() {
     );
     std::fs::write(dir.join("tui.ts"), module).unwrap();
     let harness = support::mount(80, 30, Deps { route: Route::Home, ..support::deps(Arc::new(support::empty())) });
-    let host = opencode_tui::plugins::host::host(&harness.tui);
+    let host = openplan_tui::plugins::host::host(&harness.tui);
     for index in 0..80 {
-        opencode_plugin::Host::storage_write(&*host, &format!("plugin.example.shards.shard{index}"), r#"{"n":1}"#)
+        openplan_plugin::Host::storage_write(&*host, &format!("plugin.example.shards.shard{index}"), r#"{"n":1}"#)
             .unwrap();
     }
     let external = External { config_dir: root.path().join("config"), cwd: root.path().to_path_buf() };
-    let (received, sent) = (opencode_plugin::pipe::crossed().received, opencode_plugin::pipe::crossed().sent);
+    let (received, sent) = (openplan_plugin::pipe::crossed().received, openplan_plugin::pipe::crossed().sent);
     external_with(&harness.tui, external, Some(config));
     let pipe = Pipe { harness, root };
     // The UI thread takes nothing while the setup runs, as when it is busy at startup: once the hello, the load and
     // the setup went, what the setup sends waits for it.
-    pipe.until("the setup went to the JS host", || opencode_plugin::pipe::crossed().sent - sent >= 3);
+    pipe.until("the setup went to the JS host", || openplan_plugin::pipe::crossed().sent - sent >= 3);
     std::thread::sleep(Duration::from_millis(1500));
     pipe.active("example.shards");
     pipe.settle();
-    let sent = opencode_plugin::pipe::crossed().received - received;
+    let sent = openplan_plugin::pipe::crossed().received - received;
     assert!(sent < 1000, "the setup sent {sent} messages");
     pipe.harness.tui.keymap.dispatch("shards.sum", None);
     pipe.settle();
     assert_eq!(pipe.status("example.shards"), Some(Status::Active));
     assert_eq!(std::fs::read_to_string(&marker).ok().as_deref(), Some("80"));
     for index in 0..80 {
-        opencode_plugin::Host::storage_write(&*host, &format!("plugin.example.shards.shard{index}"), r#"{"n":2}"#)
+        openplan_plugin::Host::storage_write(&*host, &format!("plugin.example.shards.shard{index}"), r#"{"n":2}"#)
             .unwrap();
     }
-    opencode_plugin::Host::storage_changed(&*host);
+    openplan_plugin::Host::storage_changed(&*host);
     pipe.settle();
     pipe.harness.tui.keymap.dispatch("shards.sum", None);
     pipe.settle();
@@ -1691,7 +1691,7 @@ fn a_plugin_with_eighty_stores_reads_each() {
 #[test]
 fn a_plugin_past_the_stored_values_bound_goes_on_and_follows_a_large_value() {
     let Some(config) = config() else { return };
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = openplan_util::temp::tempdir().unwrap();
     let dir = root.path().join("config/plugins/big");
     std::fs::create_dir_all(&dir).unwrap();
     let marker = root.path().join("big.count");
@@ -1712,7 +1712,7 @@ fn a_plugin_past_the_stored_values_bound_goes_on_and_follows_a_large_value() {
     );
     std::fs::write(dir.join("tui.ts"), module).unwrap();
     let harness = support::mount(80, 30, Deps { route: Route::Home, ..support::deps(Arc::new(support::empty())) });
-    let host = opencode_tui::plugins::host::host(&harness.tui);
+    let host = openplan_tui::plugins::host::host(&harness.tui);
     let external = External { config_dir: root.path().join("config"), cwd: root.path().to_path_buf() };
     external_with(&harness.tui, external, Some(config));
     let pipe = Pipe { harness, root };
@@ -1726,8 +1726,8 @@ fn a_plugin_past_the_stored_values_bound_goes_on_and_follows_a_large_value() {
     pipe.harness.tui.keymap.dispatch("big.save", None);
     marked("the large value was refused", &|text| text.starts_with("refused"));
     let key = "plugin.example.big.prices";
-    opencode_tui::plugins::host::flush_storage(&pipe.harness.tui);
-    let stored = opencode_plugin::Host::storage_read(&*host, key).unwrap_or_default();
+    openplan_tui::plugins::host::flush_storage(&pipe.harness.tui);
+    let stored = openplan_plugin::Host::storage_read(&*host, key).unwrap_or_default();
     let entries = |json: &str| {
         serde_json::from_str::<Value>(json).ok().map(|value| value["entries"].as_object().map_or(0, |map| map.len()))
     };
@@ -1739,8 +1739,8 @@ fn a_plugin_past_the_stored_values_bound_goes_on_and_follows_a_large_value() {
         .map(|index| (format!("other/model-{index}"), serde_json::json!({ "input": index, "note": "y".repeat(80) })))
         .collect();
     let theirs = serde_json::json!({ "entries": others }).to_string();
-    opencode_plugin::Host::storage_write(&*host, key, &theirs).unwrap();
-    opencode_plugin::Host::storage_changed(&*host);
+    openplan_plugin::Host::storage_write(&*host, key, &theirs).unwrap();
+    openplan_plugin::Host::storage_changed(&*host);
     pipe.settle();
     pipe.harness.tui.keymap.dispatch("big.count", None);
     marked("the store follows the other client's value", &|text| text == "12000");
@@ -1750,7 +1750,7 @@ fn a_plugin_past_the_stored_values_bound_goes_on_and_follows_a_large_value() {
 #[test]
 fn a_store_update_of_a_value_answered_past_a_frame_keeps_it() {
     let Some(config) = config() else { return };
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = openplan_util::temp::tempdir().unwrap();
     let dir = root.path().join("config/plugins/notes");
     std::fs::create_dir_all(&dir).unwrap();
     let (marker, part) = (root.path().join("notes.lengths"), root.path().join("notes.lengths.part"));
@@ -1766,11 +1766,11 @@ fn a_store_update_of_a_value_answered_past_a_frame_keeps_it() {
     );
     std::fs::write(dir.join("tui.ts"), module).unwrap();
     let harness = support::mount(80, 30, Deps { route: Route::Home, ..support::deps(Arc::new(support::empty())) });
-    let host = opencode_tui::plugins::host::host(&harness.tui);
+    let host = openplan_tui::plugins::host::host(&harness.tui);
     let key = "plugin.example.notes.notes";
     let quotes = serde_json::json!({ "items": ["\"".repeat(110_000)] }).to_string();
-    assert!(quotes.len() < opencode_plugin::storage::VALUE_BYTES);
-    opencode_plugin::Host::storage_write(&*host, key, &quotes).unwrap();
+    assert!(quotes.len() < openplan_plugin::storage::VALUE_BYTES);
+    openplan_plugin::Host::storage_write(&*host, key, &quotes).unwrap();
     let external = External { config_dir: root.path().join("config"), cwd: root.path().to_path_buf() };
     external_with(&harness.tui, external, Some(config));
     let pipe = Pipe { harness, root };
@@ -1780,8 +1780,8 @@ fn a_store_update_of_a_value_answered_past_a_frame_keeps_it() {
     // The plugin writes the marker whole, then renames it into place: it shows only with its text (compat-harness).
     pipe.until("the update ended", || marker.exists());
     assert_eq!(std::fs::read_to_string(&marker).unwrap(), "[110000,4]");
-    opencode_tui::plugins::host::flush_storage(&pipe.harness.tui);
-    let stored: Value = serde_json::from_str(&opencode_plugin::Host::storage_read(&*host, key).unwrap()).unwrap();
+    openplan_tui::plugins::host::flush_storage(&pipe.harness.tui);
+    let stored: Value = serde_json::from_str(&openplan_plugin::Host::storage_read(&*host, key).unwrap()).unwrap();
     let lengths: Vec<usize> =
         stored["items"].as_array().unwrap().iter().map(|item| item.as_str().unwrap().len()).collect();
     assert_eq!(lengths, [110_000, 4]);
@@ -1789,10 +1789,10 @@ fn a_store_update_of_a_value_answered_past_a_frame_keeps_it() {
 
 /// Unapproved project fixture with a marker written at module evaluation.
 fn project(globals: &[&str], config: Config) -> (Pipe, PathBuf, PathBuf) {
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = openplan_util::temp::tempdir().unwrap();
     let work = root.path().join("work");
     std::fs::create_dir_all(work.join(".git")).unwrap();
-    let dir = work.join(".opencode").join("plugins").join("v2probe");
+    let dir = work.join(".openplan").join("plugins").join("v2probe");
     copy(&Path::new(EXAMPLES).join("v2probe"), &dir);
     let marker = root.path().join("module.jsonl");
     std::fs::write(dir.join("marker.txt"), marker.to_string_lossy().as_bytes()).unwrap();
@@ -1811,7 +1811,7 @@ fn project(globals: &[&str], config: Config) -> (Pipe, PathBuf, PathBuf) {
 fn approve(pipe: &Pipe, dir: &Path) {
     let tui = &pipe.harness.tui;
     let target = dir.to_string_lossy().into_owned();
-    let Some((Ok(artifact), _)) = opencode_tui::plugins::host::held(tui, &target) else { panic!("nothing is held") };
+    let Some((Ok(artifact), _)) = openplan_tui::plugins::host::held(tui, &target) else { panic!("nothing is held") };
     assert_eq!(crate::plugin_pipe::decide(&pipe.harness, &target, &artifact, Decision::Approved), Ok(true));
 }
 
@@ -1849,7 +1849,7 @@ impl Registry {
 
 fn missing_package(config: Config) -> (Option<Status>, Option<String>, usize) {
     let registry = Registry::start();
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = openplan_util::temp::tempdir().unwrap();
     let dir = root.path().join("config").join("plugins").join("needs");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(
@@ -1877,7 +1877,7 @@ fn assert_installs_nothing((status, toast, asked): (Option<Status>, Option<Strin
     assert!(
         error.contains("'is-number-js-no-install-probe'")
             && error.contains("not installed")
-            && error.contains("opencode-native installs nothing"),
+            && error.contains("openplan-native installs nothing"),
         "{error}"
     );
     assert!(toast.as_deref().is_some_and(|title| title.starts_with("Plugin failed")), "{toast:?}");
@@ -1891,12 +1891,12 @@ fn a_plugin_importing_a_package_nobody_installed_fails_and_nothing_is_fetched() 
 }
 
 #[test]
-fn the_bundled_opencode_as_bun_installs_nothing_either() {
+fn the_bundled_openplan_as_bun_installs_nothing_either() {
     if config().is_none() {
         return;
     }
-    let Some(opencode) = opencode_plugin::pipe::find("opencode") else {
-        assert!(std::env::var_os("OPENCODE_RS_REQUIRE_TS").is_none(), "OPENCODE_RS_REQUIRE_TS is set: needs opencode");
+    let Some(openplan) = openplan_plugin::pipe::find("openplan") else {
+        assert!(std::env::var_os("OPENPLAN_RS_REQUIRE_TS").is_none(), "OPENPLAN_RS_REQUIRE_TS is set: needs openplan");
         return;
     };
     let home = std::env::var_os("HOME");
@@ -1904,16 +1904,16 @@ fn the_bundled_opencode_as_bun_installs_nothing_either() {
         "HOME" => home.clone(),
         _ => None,
     };
-    let work = opencode_util::temp::tempdir().unwrap();
+    let work = openplan_util::temp::tempdir().unwrap();
     let Some(found) =
-        Config::find(var, work.path().to_path_buf(), &opencode_plugin::pipe::Server::Remote, Some(opencode.clone()))
+        Config::find(var, work.path().to_path_buf(), &openplan_plugin::pipe::Server::Remote, Some(openplan.clone()))
     else {
-        panic!("{} does not run as Bun", opencode.display())
+        panic!("{} does not run as Bun", openplan.display())
     };
-    assert!(found.opencode, "{found:?}");
+    assert!(found.openplan, "{found:?}");
     let mut config = config().unwrap();
     config.bun = found.bun;
-    config.opencode = true;
+    config.openplan = true;
     config.bun_version = found.bun_version;
     assert_installs_nothing(missing_package(config));
 }
@@ -1926,7 +1926,7 @@ fn a_dialog_field_keeps_its_draft_across_a_reload() {
     pipe.harness.tui.keymap.dispatch("v2probe.draft", None);
     pipe.harness.wait("the field has the focus", || {
         pipe.settle();
-        opencode_plugin::behave::mounts(pipe.harness.app.app(), PROBE, "compat.dialog")
+        openplan_plugin::behave::mounts(pipe.harness.app.app(), PROBE, "compat.dialog")
             .pop()
             .is_some_and(|mount| mount.focused.as_deref() == Some("draft"))
     });
@@ -1942,7 +1942,7 @@ fn a_dialog_field_keeps_its_draft_across_a_reload() {
     std::thread::sleep(Duration::from_millis(400));
     pipe.harness.wait("the field has the focus again", || {
         pipe.settle();
-        opencode_plugin::behave::mounts(pipe.harness.app.app(), PROBE, "compat.dialog")
+        openplan_plugin::behave::mounts(pipe.harness.app.app(), PROBE, "compat.dialog")
             .pop()
             .is_some_and(|mount| mount.focused.as_deref() == Some("draft"))
     });

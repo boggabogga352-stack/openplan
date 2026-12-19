@@ -1,13 +1,13 @@
 ---
 title: 上下文压缩
-description: "压缩会自动或按需概括较早的对话，让 OpenCode 会话越过模型的上下文上限继续运行。"
+description: "压缩会自动或按需概括较早的对话，让 OpenPlan 会话越过模型的上下文上限继续运行。"
 ---
 
 上下文压缩会用一份摘要替换较早的对话，从而在长会话中腾出空间，让会话在超出模型上下文上限后仍能继续。
 
 ## 工作原理
 
-当会话接近模型的上下文上限时，OpenCode 会概括当前的全部对话。同时还会保留最近的一段对话（默认约 15,000 个 token），与摘要放在一起，以便最近的精确细节仍然可用。
+当会话接近模型的上下文上限时，OpenPlan 会概括当前的全部对话。同时还会保留最近的一段对话（默认约 15,000 个 token），与摘要放在一起，以便最近的精确细节仍然可用。
 
 ```text
 before   [ system prompt ][ older conversation ............ ][ recent 15k ][ pending work ]
@@ -21,9 +21,9 @@ after    [ system prompt ][ summary of older + recent ][ recent 15k ][ pending w
 
 自动压缩默认开启：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": true,
     "keep": { "tokens": 15000 },
@@ -38,7 +38,7 @@ after    [ system prompt ][ summary of older + recent ][ recent 15k ][ pending w
 你可以随时请求压缩，即使历史很短也可以：
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{}'
+openplan api post /api/session/ses_example/compact --data '{}'
 ```
 
 `api` 命令会自动发现后台服务并完成认证。它的响应只确认请求已被接受，不会等待摘要生成。订阅 `session.compaction.*` 事件即可得知压缩何时完成。完整的操作说明请参阅 [API 参考](/build/api)。
@@ -52,16 +52,16 @@ opencode api post /api/session/ses_example/compact --data '{}'
 传入 `id` 可以让完全相同的重试具有幂等性。将同一个 ID 用于不同的请求会返回冲突。
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
+openplan api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
 ```
 
 ## 设置
 
-在任意 [OpenCode 配置文件](/config)中添加 `compaction`：
+在任意 [OpenPlan 配置文件](/config)中添加 `compaction`：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": false,
     "keep": { "tokens": 24000 },
@@ -95,11 +95,11 @@ opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_on
 
 ### 窗口
 
-窗口大小取模型的输入上限（`limit.input`），但不超过上下文上限（`limit.context`）。如果模型只设了其中一项，就用那一项。如果两项都没设，OpenCode 不会自动压缩；只有提供商因请求过长而拒绝时，才会压缩一次。
+窗口大小取模型的输入上限（`limit.input`），但不超过上下文上限（`limit.context`）。如果模型只设了其中一项，就用那一项。如果两项都没设，OpenPlan 不会自动压缩；只有提供商因请求过长而拒绝时，才会压缩一次。
 
 配置中的上限按字段分别覆盖。如果模型目录同时指定了两项上限，仅调高 `limit.context`，窗口仍受目录给定的输入上限约束。此时也要设置 `limit.input`：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -115,22 +115,22 @@ opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_on
 
 ## 模型
 
-默认情况下，OpenCode 使用会话的模型自行生成摘要。设置 `agents.compaction.model` 可以用另一个模型生成摘要：
+默认情况下，OpenPlan 使用会话的模型自行生成摘要。设置 `agents.compaction.model` 可以用另一个模型生成摘要：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "compaction": { "model": "anthropic/claude-sonnet-5-5" },
   },
 }
 ```
 
-如果无法解析该模型，OpenCode 会回退到会话的模型。
+如果无法解析该模型，OpenPlan 会回退到会话的模型。
 
 ## 后台压缩
 
-OpenCode 会在会话继续运行的同时提前写好摘要，并在需要压缩时换上它。这样自动压缩就不必为了写摘要而暂停会话：
+OpenPlan 会在会话继续运行的同时提前写好摘要，并在需要压缩时换上它。这样自动压缩就不必为了写摘要而暂停会话：
 
 ```text
 60k tokens before the threshold   summary of the conversation so far starts in the background
@@ -150,9 +150,9 @@ threshold                         the held summary is swapped in; everything sin
 
 关闭后，只在压缩到期时才生成摘要：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "background": false,
   },
@@ -163,9 +163,9 @@ threshold                         the held summary is swapped in; everything sin
 
 有些提供商可以改为在其服务端压缩对话。使用 `settings.compaction` 可以按提供商或模型启用此功能：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "compaction": { "type": "native" } },
@@ -177,9 +177,9 @@ threshold                         the held summary is swapped in; everything sin
 }
 ```
 
-模型级设置会覆盖提供商级设置。`native` 使用提供商的压缩功能；`summary` 使用 OpenCode 自己的压缩。
+模型级设置会覆盖提供商级设置。`native` 使用提供商的压缩功能；`summary` 使用 OpenPlan 自己的压缩。
 
-使用原生压缩时，OpenCode 会把对话发送到提供商的压缩端点。提供商会返回一个不透明的加密条目，用来代替较早的对话。你最近的消息和附件（最多 `keep.tokens`）会与它一起保留：
+使用原生压缩时，OpenPlan 会把对话发送到提供商的压缩端点。提供商会返回一个不透明的加密条目，用来代替较早的对话。你最近的消息和附件（最多 `keep.tokens`）会与它一起保留：
 
 ```text
 before   [ older conversation ........................ ][ recent user messages ]
@@ -191,7 +191,7 @@ after    [ encrypted checkpoint + recent user messages ]
 | 支持范围 | OpenAI Responses 模型。具体支持情况因部署和模型而异。 |
 | 触发阈值 | 与摘要压缩使用相同的 `auto` 和 `buffer` 设置。手动请求同样可用。 |
 | 可移植性 | 加密检查点只能用于相同的提供商和模型。如果切换模型，会话会改为从原始对话继续。 |
-| 过长 | 如果提供商以过长为由拒绝压缩请求，OpenCode 会用更小的请求重试，而不会改用摘要。 |
+| 过长 | 如果提供商以过长为由拒绝压缩请求，OpenPlan 会用更小的请求重试，而不会改用摘要。 |
 
 ## 摘要
 
@@ -216,7 +216,7 @@ Finish the authentication migration.
 | --- | --- |
 | 模型 | 摘要压缩遵循 `agents.compaction.model`，否则使用会话的模型。原生压缩始终使用会话的模型。 |
 | 历史 | 压缩需要有较早的对话可供替换。如果请求的大部分内容是固定的指令和工具 schema，压缩就无法腾出空间。 |
-| 大小 | 如果待压缩的对话本身过长，OpenCode 会发送截短后的文本版本，并可能省略最早的几轮交流。 |
+| 大小 | 如果待压缩的对话本身过长，OpenPlan 会发送截短后的文本版本，并可能省略最早的几轮交流。 |
 | 恢复 | 因过长而被拒绝的请求会被压缩并重试一次。如果再次被拒绝，则会返回错误。 |
 | 存储 | 较早的消息即使不再发送给模型，也仍会被保存。 |
 

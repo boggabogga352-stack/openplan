@@ -1,14 +1,14 @@
-//! First-quit notice that the OpenCode background service keeps running, plus the quit-policy
+//! First-quit notice that the OpenPlan background service keeps running, plus the quit-policy
 //! check that stops the local service when "Keep running in the background" is turned off
 //! (packages/desktop/src/main/lifecycle/background-notice-machine.ts, background-notice.ts,
-//! packages/desktop/src/main/service/keep-running.ts, lifecycle/machine.ts:107, opencode#66499).
+//! packages/desktop/src/main/service/keep-running.ts, lifecycle/machine.ts:107, openplan#66499).
 
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 
-use opencode_i18n::t;
-use opencode_kernel::{Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_ui::palette::{Elevate as _, Pal, kit};
-use opencode_ui::widgets::{self, DialogSize, Fit, dialog_window, sized};
+use openplan_i18n::t;
+use openplan_kernel::{Feature, KernelBuilder, OverlayRegistration, Slot};
+use openplan_ui::palette::{Elevate as _, Pal, kit};
+use openplan_ui::widgets::{self, DialogSize, Fit, dialog_window, sized};
 use rune::{Cx, El, Key, KeyEvent, TextStyle, Tx, col, row, spacer, text};
 use rune_kit::ButtonVariant;
 

@@ -9,7 +9,7 @@ export function parseServerURL(value: string) {
 }
 
 // A bare host gets https://, except loopback hosts, which get http:// because local servers rarely have TLS.
-// Guessing http:// for remote hosts would send OPENCODE_PASSWORD in cleartext.
+// Guessing http:// for remote hosts would send OPENPLAN_PASSWORD in cleartext.
 // Checks for "://" because URL.parse reads "localhost:4096" as the scheme "localhost:".
 export function inferServerURL(value: string) {
   if (value.includes("://")) {

@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::layout_state::PeekEvent;
-use opencode_i18n::t;
+use openplan_i18n::t;
 
 /// The peek's edge zone starts this far below the sidebar's top, clear of the traffic lights
 /// and the toggle (`sidebar-peek.ts`); the corridor reaches this far past the sidebar.
@@ -89,7 +89,7 @@ fn in_start_band(x: f32, w: f32, band_w: f32, rtl: bool) -> bool {
 
 fn update_peek_pointer(s: &mut App, ev: rune::PointerEvent, tx: &mut Tx) {
     let ch = chrome();
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = openplan_i18n::direction() == openplan_i18n::Direction::Rtl;
     let in_edge = in_start_band(ev.x, ev.w, PEEK_EDGE, rtl) && ev.y >= ch.top() + EDGE_TOP && ev.y < ev.h;
     let peek_gap = if s.peek_state_untracked().shown() { GAP_ROOM } else { 0.0 };
     let corridor_w = effective_w_untracked(s) + peek_gap + CORRIDOR;
@@ -179,7 +179,7 @@ pub(crate) fn toggle_button(s: &App, p: &Pal, open: bool, handoff: bool) -> El {
             s.toggle_sidebar(tx);
         });
     if handoff {
-        let icon_fade: rune::Anim = if opencode_ui::style::settled_software() {
+        let icon_fade: rune::Anim = if openplan_ui::style::settled_software() {
             INSTANT
         } else {
             SIDEBAR_SPRING.into()
@@ -260,7 +260,7 @@ pub(crate) fn collapsed_width(s: &App) -> f32 {
 }
 
 pub(crate) fn collapsed_slot(s: &App) -> El {
-    let slot_spring = if opencode_ui::style::settled_software() {
+    let slot_spring = if openplan_ui::style::settled_software() {
         Spring::NONE
     } else {
         SIDEBAR_SPRING

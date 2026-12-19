@@ -1,14 +1,14 @@
 ---
 title: "Sorun giderme"
-description: "Arka plan hizmetini denetleyerek, API'yi inceleyerek, günlükleri okuyarak ve profiller alarak OpenCode sorunlarını teşhis edin."
+description: "Arka plan hizmetini denetleyerek, API'yi inceleyerek, günlükleri okuyarak ve profiller alarak OpenPlan sorunlarını teşhis edin."
 ---
 
 <Callout type="tip">
-  OpenCode'dan kendisinde hata ayıklamasını isteyebilirsiniz. Sorunu açıklayın ve bu sorun giderme sayfasını kullanmasını
+  OpenPlan'dan kendisinde hata ayıklamasını isteyebilirsiniz. Sorunu açıklayın ve bu sorun giderme sayfasını kullanmasını
   isteyin; aşağıdaki adımları okuyabilir, hizmetini ve günlüklerini inceleyebilir ve sorunu belirlemeye yardımcı olabilir.
 </Callout>
 
-OpenCode istemci-sunucu mimarisi kullanır. Arka plandaki bir sunucu oturumları, eklentileri, izinleri ve diğer uygulama
+OpenPlan istemci-sunucu mimarisi kullanır. Arka plandaki bir sunucu oturumları, eklentileri, izinleri ve diğer uygulama
 durumunu yönetir. Bir sorunun istemcide, paylaşılan sunucuda mı yoksa belirli bir projede mi olduğunu belirleyerek başlayın.
 
 ## Arka plan hizmetini denetleme
@@ -16,30 +16,30 @@ durumunu yönetir. Bir sorunun istemcide, paylaşılan sunucuda mı yoksa belirl
 Geçerli sunucu bilgilerini gösterin:
 
 ```bash
-opencode service status
+openplan service status
 ```
 
 API'sinin düzgün çalıştığını doğrulayın:
 
 ```bash
-opencode api get /api/info
+openplan api get /api/info
 ```
 
 Hizmet takılmışsa veya sağlıksızsa yeniden başlatın:
 
 ```bash
-opencode service restart
+openplan service restart
 ```
 
 Açıkça da durdurup başlatabilirsiniz:
 
 ```bash
-opencode service stop
-opencode service start
+openplan service stop
+openplan service start
 ```
 
 <Callout type="note">
-  OpenCode normalde paylaşılan arka plan hizmetini otomatik olarak bulur veya başlatır. Hizmet komutlarına yalnızca
+  OpenPlan normalde paylaşılan arka plan hizmetini otomatik olarak bulur veya başlatır. Hizmet komutlarına yalnızca
   yaşam döngüsünü teşhis ederken ihtiyaç duyulur.
 </Callout>
 
@@ -48,8 +48,8 @@ opencode service start
 Başka bir kaynaktaki bir tarayıcı istemcisi CORS nedeniyle bağlanamıyorsa istemcinin kaynağını hizmet yapılandırmasına ekleyin:
 
 ```bash
-opencode service set cors http://192.168.1.10:3001
-opencode service get cors
+openplan service set cors http://192.168.1.10:3001
+openplan service get cors
 ```
 
 Yol ve sondaki eğik çizgi olmadan, gerektiğinde bağlantı noktası dahil tam bir HTTP veya HTTPS kaynağı kullanın. Birden
@@ -57,22 +57,22 @@ fazla kaynağa izin vermek için virgülle ayrılmış listeyi tek argüman olar
 kırpılır:
 
 ```bash
-opencode service set cors "http://192.168.1.10:3001, https://app.example.com"
+openplan service set cors "http://192.168.1.10:3001, https://app.example.com"
 ```
 
 `service get cors` bir JSON dizisi yazdırır. Yapılandırılmış listeyi şu komutla kaldırın:
 
 ```bash
-opencode service unset cors
+openplan service unset cors
 ```
 
 Hizmet yapılandırmasını ayarlamak veya kaldırmak arka plan hizmetini durdurur. Sonraki başlatması yeni yapılandırmayı alır;
-açıkça başlatmak için `opencode service start` kullanın.
+açıkça başlatmak için `openplan service start` kullanın.
 
 Ön planda çalışan bir sunucu için izin verilen her ek kaynak için `--cors` bayrağını yineleyin:
 
 ```bash
-opencode serve --cors http://192.168.1.10:3001 --cors https://app.example.com
+openplan serve --cors http://192.168.1.10:3001 --cors https://app.example.com
 ```
 
 `serve --service` ile verilen `--cors` bayrakları o süreç için kalıcı listeyi geçersiz kılar. Bu bayraklar yoksa hizmet modu
@@ -88,7 +88,7 @@ Tüm endpoint'ler ve işlem kimlikleri için [API referansına](/build/api) bak�
 JSON istek gövdesini `--data` veya `-d` ile, başlıkları `--header` veya `-H` ile iletin.
 
 <Callout type="warning">
-  `opencode api` çalıştırmak, uyumlu ve sağlıklı bir hizmet yoksa arka plan hizmetini başlatabilir.
+  `openplan api` çalıştırmak, uyumlu ve sağlıklı bir hizmet yoksa arka plan hizmetini başlatabilir.
 </Callout>
 
 ## Günlükleri okuma
@@ -96,33 +96,33 @@ JSON istek gövdesini `--data` veya `-d` ile, başlıkları `--header` veya `-H`
 Kurulu derlemeler günlükleri şuraya yazar:
 
 ```text
-~/.local/share/opencode/log/opencode.log
+~/.local/share/openplan/log/openplan.log
 ```
 
 Sorunu yeniden üretirken günlüğü izleyin:
 
 ```bash
-tail -f ~/.local/share/opencode/log/opencode.log
+tail -f ~/.local/share/openplan/log/openplan.log
 ```
 
 Her satır bir süreç `run` kimliği ve bir `role` alanı içerir. Oturum, sağlayıcı, eklenti, izin ve araç etkinliği için
 `role=server` kullanın.
 
 ```bash
-grep 'role=server' ~/.local/share/opencode/log/opencode.log
-grep 'run=8fc3b1d5' ~/.local/share/opencode/log/opencode.log
+grep 'role=server' ~/.local/share/openplan/log/openplan.log
+grep 'run=8fc3b1d5' ~/.local/share/openplan/log/openplan.log
 ```
 
 ## Telemetriyi dışa aktarma
 
-OpenCode, günlüklerini ve izlerini bir OpenTelemetry toplayıcısına veya HTTP üzerinden OTLP kabul eden bir APM
+OpenPlan, günlüklerini ve izlerini bir OpenTelemetry toplayıcısına veya HTTP üzerinden OTLP kabul eden bir APM
 arka ucuna gönderebilir. Toplayıcının base URL'sini yol eklemeden ayarlayın:
 
 ```bash
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 export OTEL_EXPORTER_OTLP_HEADERS="authorization=Bearer example-token"
 export OTEL_RESOURCE_ATTRIBUTES="team=platform,host.name=dev-laptop"
-opencode
+openplan
 ```
 
 | Değişken | Davranış |
@@ -131,16 +131,16 @@ opencode
 | `OTEL_EXPORTER_OTLP_HEADERS` | Her dışa aktarmada gönderilen, virgülle ayrılmış `key=value` başlıkları. Örneğin bir API anahtarı gönderebilirsiniz. |
 | `OTEL_RESOURCE_ATTRIBUTES` | Her kayda eklenen, virgülle ayrılmış ve URL kodlaması uygulanmış `key=value` öznitelikleri. Tek bir giriş bile hatalı biçimlendirilmişse özniteliklerin hiçbiri eklenmez. |
 
-Her kayıtta ayrıca `service.name` (`opencode`), `service.version`, `deployment.environment.name` (sürüm kanalı),
-`opencode.client` ve günlük dosyasındakiyle aynı çalıştırma kimliğini taşıyan `opencode.run` bulunur.
+Her kayıtta ayrıca `service.name` (`openplan`), `service.version`, `deployment.environment.name` (sürüm kanalı),
+`openplan.client` ve günlük dosyasındakiyle aynı çalıştırma kimliğini taşıyan `openplan.run` bulunur.
 
 Arka plan hizmeti ayrı bir süreçtir ve kabuğunuzdaki ortam değişkenlerini devralmaz. Model çağrılarının ve araç
 çalıştırmalarının izlenmesi için değişkenleri hizmette de ayarlayın:
 
 ```bash
-opencode service set env OTEL_EXPORTER_OTLP_ENDPOINT http://localhost:4318
-opencode service set env OTEL_EXPORTER_OTLP_HEADERS "authorization=Bearer example-token"
-opencode service start
+openplan service set env OTEL_EXPORTER_OTLP_ENDPOINT http://localhost:4318
+openplan service set env OTEL_EXPORTER_OTLP_HEADERS "authorization=Bearer example-token"
+openplan service start
 ```
 
 ## Heap anlık görüntüsü alma
@@ -148,24 +148,24 @@ opencode service start
 Çalışan arka plan sunucusunun bellek (heap) anlık görüntüsünü her platformda yazın:
 
 ```bash
-opencode debug heap-dump
+openplan debug heap-dump
 ```
 
 Komut anlık görüntü tamamlanana kadar bekler, ardından yolunu yazdırır:
 
 ```text
-/home/me/.local/share/opencode/log/heap-48213-2026-10-23T013012345Z.heapsnapshot
+/home/me/.local/share/openplan/log/heap-48213-2026-10-23T013012345Z.heapsnapshot
 ```
 
 `--directory` ile başka bir yere yazın. Sunucu dizin yoksa oluşturur:
 
 ```bash
-opencode debug heap-dump --directory ./snapshots
+openplan debug heap-dump --directory ./snapshots
 ```
 
 - Yalnızca zaten çalışan bir sunucu kullanır. Asla bir sunucu başlatmaz, değiştirmez veya yeniden başlatmaz.
-- `opencode serve` ile başlattığınız bir sunucuyu yakalamak için `--server <url>` kullanın. Parolası varsa
-  `OPENCODE_PASSWORD` ayarlayın. `--directory` bu durumda sunucunun makinesindeki bir yoldur.
+- `openplan serve` ile başlattığınız bir sunucuyu yakalamak için `--server <url>` kullanın. Parolası varsa
+  `OPENPLAN_PASSWORD` ayarlayın. `--directory` bu durumda sunucunun makinesindeki bir yoldur.
 - Dosyayı Chrome DevTools'un Memory panelinde açın.
 
 <Callout type="warning">
@@ -179,7 +179,7 @@ Komut paletinden **Capture heap snapshots** komutunu çalıştırın. İndirilen
 anlık görüntüsünü ve anlık görüntünün gösteremediği belleğin dökümünü içeren bir klasör yazar:
 
 ```text
-opencode-heap-2026-10-23T013012345Z/
+openplan-heap-2026-10-23T013012345Z/
   memory.json                  where the memory is, per process, in MiB: start here
   memory-infra.json            Chromium's memory dump trace; open it in https://ui.perfetto.dev
   heap-48213-….heapsnapshot    the desktop's own server
@@ -191,17 +191,17 @@ opencode-heap-2026-10-23T013012345Z/
 
 - Bir heap anlık görüntüsü yalnızca JavaScript nesnelerini ve sayfayı tutar. Görseller, yerleşim, birleştirici katmanları
   ve GPU belleği bunun yerine `memory.json` ve `memory-infra.json` içindedir.
-- Uzak sunucular yakalanmaz. Bunun yerine o makinede `opencode debug heap-dump` kullanın.
+- Uzak sunucular yakalanmaz. Bunun yerine o makinede `openplan debug heap-dump` kullanın.
 - Sunucu anlık görüntüsünü doğrudan klasöre yazar; bu nedenle büyük bir şey taşınmaz veya kopyalanmaz.
 - Ziyaret ettiğiniz sayfaların içeriğini barındırdıkları için tarayıcı sekmeleri dahil edilmez.
 
 ## CPU ve bellek profilleri alma
 
-macOS ve Linux'ta tanılama verisi toplamak için çalışan bir OpenCode sürecine sinyal gönderebilirsiniz. Arka plan
+macOS ve Linux'ta tanılama verisi toplamak için çalışan bir OpenPlan sürecine sinyal gönderebilirsiniz. Arka plan
 sunucusunun PID değerini durum kontrolü endpoint'inden alın:
 
 ```bash
-opencode api get /api/info
+openplan api get /api/info
 ```
 
 Yanıttaki `pid` değerini şu sinyallerden biriyle kullanın:
@@ -222,12 +222,12 @@ Yanıttaki `pid` değerini şu sinyallerden biriyle kullanın:
 
   Sonuç günlük dizinine `heap-<pid>-<timestamp>.heapsnapshot` olarak yazılır.
 
-Dosyayı açmadan önce `opencode.log` içinde `CPU profile written` veya `heap snapshot written` ifadesini bekleyin. İlgili
+Dosyayı açmadan önce `openplan.log` içinde `CPU profile written` veya `heap snapshot written` ifadesini bekleyin. İlgili
 günlük girdisi tam yolunu içerir. Her iki dosya türünü de Chrome DevTools'ta inceleyebilirsiniz.
 
 <Callout type="note">
   Sinyalle tetiklenen profiller Windows'ta kullanılamaz. Heap anlık görüntüleri için bunun yerine
-  `opencode debug heap-dump` kullanın. Heap anlık görüntüsü yazmak süreci duraklatabilir ve bellek kullanımını geçici
+  `openplan debug heap-dump` kullanın. Heap anlık görüntüsü yazmak süreci duraklatabilir ve bellek kullanımını geçici
   olarak artırabilir.
 </Callout>
 
@@ -236,22 +236,22 @@ günlük girdisi tam yolunu içerir. Her iki dosya türünü de Chrome DevTools'
 Paylaşılan sunucu kendisini şurada kaydeder:
 
 ```text
-~/.local/state/opencode/service.json
+~/.local/state/openplan/service.json
 ```
 
 Özel hizmet yapılandırması ayrı olarak şurada saklanır:
 
 ```text
-~/.config/opencode/service.json
+~/.config/openplan/service.json
 ```
 
 Veritabanı normalde şurada bulunur:
 
 ```text
-~/.local/share/opencode/opencode.db
+~/.local/share/openplan/openplan.db
 ```
 
-`OPENCODE_DB` veritabanı konumunu geçersiz kılabilir.
+`OPENPLAN_DB` veritabanı konumunu geçersiz kılabilir.
 
 <Callout type="warning">
   Sorun giderirken hizmet dosyalarını veya veritabanını silmeyin ya da düzenlemeyin. Daemon'ı yönetmek için hizmet
@@ -262,8 +262,8 @@ Veritabanı normalde şurada bulunur:
 
 Yeniden üretilebilir bir sorunu bildirirken şunları ekleyin:
 
-- `opencode --version` çıktısı
-- `opencode service status` çıktısı
+- `openplan --version` çıktısı
+- `openplan service status` çıktısı
 - Sorunu yeniden üreten en küçük adım dizisi
 - Sorunun paylaşılan hizmeti, belirli bir istemciyi mi yoksa tek bir projeyi mi etkilediği
 - İlgili günlük satırları ve bunların `run` ve `role` alanları
@@ -271,4 +271,4 @@ Yeniden üretilebilir bir sorunu bildirirken şunları ekleyin:
 Günlükleri paylaşmadan önce API anahtarlarını, yetkilendirme başlıklarını, promptları, dosya içeriklerini ve diğer hassas
 verileri kaldırın.
 
-Yeniden üretilebilir sorunları [GitHub Issues](https://github.com/anomalyco/opencode/issues) üzerinde bildirin.
+Yeniden üretilebilir sorunları [GitHub Issues](https://github.com/boggabogga352-stack/openplan/issues) üzerinde bildirin.

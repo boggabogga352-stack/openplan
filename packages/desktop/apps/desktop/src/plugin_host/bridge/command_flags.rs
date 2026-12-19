@@ -6,8 +6,8 @@ use crate::App;
 use crate::keymap::Section;
 
 /// Maps a plugin manifest/registration command section onto the host keymap section.
-pub fn section(s: opencode_plugin_spec::CommandSection) -> Section {
-    use opencode_plugin_spec::CommandSection as C;
+pub fn section(s: openplan_plugin_spec::CommandSection) -> Section {
+    use openplan_plugin_spec::CommandSection as C;
     match s {
         C::General => Section::General,
         C::Session => Section::Session,
@@ -75,7 +75,7 @@ pub(crate) fn record_needs_wake(
     id: &str,
     bundled: bool,
     kind: &str,
-    record: &opencode_plugin_runtime::dormant::Record,
+    record: &openplan_plugin_runtime::dormant::Record,
     fns: &[&str],
 ) -> bool {
     record.window.get(kind).is_some_and(|es| {

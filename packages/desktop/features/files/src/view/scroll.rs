@@ -1,6 +1,6 @@
 //! The Files and review trees' scrolling: each tree's high-water width, its scroller and paging.
 
-use opencode_ui::palette::Pal;
+use openplan_ui::palette::Pal;
 use rune::{col, El, ScrollPos, Tx};
 use rustc_hash::FxHashMap;
 
@@ -43,7 +43,7 @@ impl TreeWidthState {
                 TreeWidthEvent::LaidOut { version: v, list_w, viewport_w },
             ) if version == v
                 && viewport_w > 0.0
-                && list_w > (viewport_w - opencode_ui::scroller::TREE_GUTTER).max(0.0) + 0.5
+                && list_w > (viewport_w - openplan_ui::scroller::TREE_GUTTER).max(0.0) + 0.5
                 && list_w > widest + 0.5 =>
             {
                 *self = Self::Measured { version, widest: list_w };
@@ -129,9 +129,9 @@ pub fn tree_scroll<H: 'static>(p: &Pal, key: &str, sid: &str, rows: El) -> El {
                 let _ = m.insert(watched.clone(), [at.offset[1], at.viewport[1], at.max[1]]);
             });
         });
-    let scroll = opencode_ui::scroller::scroller(key)
+    let scroll = openplan_ui::scroller::scroller(key)
         .scroll_xy()
-        .bar(opencode_ui::scroller::Bar::Tree { fg: p.muted, bg: p.bg_base })
+        .bar(openplan_ui::scroller::Bar::Tree { fg: p.muted, bg: p.bg_base })
         .build::<H>(p, viewport, rows);
     col().w_full().grow(1.0).min_h(0.0).child(scroll)
 }

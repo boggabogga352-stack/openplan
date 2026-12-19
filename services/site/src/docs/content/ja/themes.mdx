@@ -1,11 +1,11 @@
 ---
 title: "テーマ"
-description: "ライトモードとダークモード、色相、状態別の色、トークンを指定し、OpenCode のカスタムターミナルテーマを JSON ファイルで作成します。"
+description: "ライトモードとダークモード、色相、状態別の色、トークンを指定し、OpenPlan のカスタムターミナルテーマを JSON ファイルで作成します。"
 ---
 
 ターミナル UI で `Ctrl+P` を押し、**Open settings** を選択して **Theme** を開くとテーマを選べます。グローバルの CLI 設定で直接設定することもできます。
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "tokyonight",
@@ -14,16 +14,16 @@ description: "ライトモードとダークモード、色相、状態別の色
 }
 ```
 
-テーマはターミナルクライアントに属します。テーマの選択は `opencode.json` ではなく `cli.json` に置きます。設定の場所とその他のターミナル設定については [CLI の設定](/cli/config)を参照してください。
+テーマはターミナルクライアントに属します。テーマの選択は `openplan.json` ではなく `cli.json` に置きます。設定の場所とその他のターミナル設定については [CLI の設定](/cli/config)を参照してください。
 
 ## モード
 
 ターミナルの外観に合わせるには `system` を使用し、テーマを 1 つのモードに固定することもできます。
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
-    "name": "opencode",
+    "name": "openplan",
     "mode": "dark"
   }
 }
@@ -41,7 +41,7 @@ description: "ライトモードとダークモード、色相、状態別の色
 
 組み込みテーマは名前で選択します。
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "catppuccin"
@@ -54,16 +54,16 @@ description: "ライトモードとダークモード、色相、状態別の色
 - `aura`, `ayu`, `carbonfox`, `cobalt2`, `cursor`, `dracula`, `everforest`, `flexoki`
 - `catppuccin`, `catppuccin-frappe`, `catppuccin-macchiato`
 - `github`, `gruvbox`, `kanagawa`, `material`, `matrix`, `mercury`, `monokai`, `nightowl`, `nord`
-- `one-dark`, `opencode`, `opencode-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
+- `one-dark`, `openplan`, `openplan-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
 - `solarized`, `synthwave84`, `tokyonight`, `vercel`, `vesper`, `zenburn`
 
-`system` テーマは、OpenCode がターミナルのパレットを読み取れる場合に利用できます。
+`system` テーマは、OpenPlan がターミナルのパレットを読み取れる場合に利用できます。
 
 ## ファイル
 
 `ocean` という名前のグローバルテーマを作成するには、テーマツールを使ってグローバルのテーマディレクトリに完全なファイルを生成します。関連する構造は次のとおりです。
 
-```json title="~/.config/opencode/themes/ocean.json (excerpt)"
+```json title="~/.config/openplan/themes/ocean.json (excerpt)"
 {
   "base": {
     "text": {
@@ -82,14 +82,14 @@ description: "ライトモードとダークモード、色相、状態別の色
 
 | スコープ | ディレクトリ                             |
 | -------- | ---------------------------------------- |
-| グローバル | `~/.config/opencode/themes/`           |
-| プロジェクト | プロジェクトツリー内の `.opencode/themes/` |
+| グローバル | `~/.config/openplan/themes/`           |
+| プロジェクト | プロジェクトツリー内の `.openplan/themes/` |
 
-OpenCode は `.json` ファイルだけを読み取ります。カレントディレクトリに近いテーマは、同じ名前のグローバルテーマまたは親テーマを置き換えます。
+OpenPlan は `.json` ファイルだけを読み取ります。カレントディレクトリに近いテーマは、同じ名前のグローバルテーマまたは親テーマを置き換えます。
 
 ## 形式
 
-すべての V2 テーマは、1 つの完全な `base` トークンツリーと、少なくとも 1 つの `light` または `dark` の色相パレットを宣言します。モードはそのファイルの base からのみ継承し、組み込みの OpenCode テーマや他のモードからは継承しません。カスタマイズする前に、テーマツールで完全な base を生成してください。
+すべての V2 テーマは、1 つの完全な `base` トークンツリーと、少なくとも 1 つの `light` または `dark` の色相パレットを宣言します。モードはそのファイルの base からのみ継承し、組み込みの OpenPlan テーマや他のモードからは継承しません。カスタマイズする前に、テーマツールで完全な base を生成してください。
 
 以下の例は各概念に関連するセクションのみを示しており、完全なテーマファイルではありません。
 

@@ -20,7 +20,7 @@ describe("Z.ai Images recorded", () => {
         model,
         prompt: "A simple flat red circle centered on a plain white background.",
         aspect: "1:1",
-        native: { quality: "standard", userID: "opencode-image-test" },
+        native: { quality: "standard", userID: "openplan-image-test" },
       })
 
       expect(response.images).toHaveLength(1)

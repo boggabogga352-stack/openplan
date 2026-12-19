@@ -1,7 +1,7 @@
-//! Isolated macOS `IOSurface`, Metal, and Mach-port IPC helpers for `opencode-office-engine`.
+//! Isolated macOS `IOSurface`, Metal, and Mach-port IPC helpers for `openplan-office-engine`.
 //!
 //! Transfers owned `IOSurface` Mach send rights (`IOSurfaceCreateMachPort`) via `mach_msg` over
-//! the host's session-scoped bootstrap service (`co.anomaly.opencode.office.<nonce>.e<epoch>`);
+//! the host's session-scoped bootstrap service (`co.anomaly.openplan.office.<nonce>.e<epoch>`);
 //! never uses global guessable `IOSurfaceID`s (`IOSurfaceLookup`).
 
 use std::ffi::{CString, c_char, c_void};

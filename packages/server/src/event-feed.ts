@@ -1,8 +1,8 @@
 export * as EventFeed from "./event-feed"
 
-import { Bus } from "@opencode/core/bus"
-import { Event } from "@opencode/schema/event"
-import { isOpenCodeEvent, type OpenCodeEvent } from "@opencode/protocol/groups/event"
+import { Bus } from "@openplan/core/bus"
+import { Event } from "@openplan/schema/event"
+import { isOpenPlanEvent, type OpenPlanEvent } from "@openplan/protocol/groups/event"
 import { Cause, Context, Effect, Exit, Layer, Queue, Schema, Scope, Stream } from "effect"
 
 export const SubscriberCapacity = 4_096
@@ -34,13 +34,13 @@ export interface Interface {
 export interface Extension {
   readonly open: (
     stream: string,
-    send: (event: OpenCodeEvent) => Effect.Effect<void>,
+    send: (event: OpenPlanEvent) => Effect.Effect<void>,
   ) => Effect.Effect<void, never, Scope.Scope>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/server/EventFeed") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/server/EventFeed") {}
 
-export function frame(event: OpenCodeEvent) {
+export function frame(event: OpenPlanEvent) {
   return `data: ${JSON.stringify(event)}\n\n`
 }
 
@@ -48,7 +48,7 @@ export const make = Effect.fn("EventFeed.make")(function* (
   observe: (subscriber: Bus.Subscriber) => Effect.Effect<Bus.Unsubscribe>,
   options?: {
     readonly capacity?: number
-    readonly encode?: (event: OpenCodeEvent) => string
+    readonly encode?: (event: OpenPlanEvent) => string
     readonly extensions?: ReadonlyArray<Extension>
   },
 ) {
@@ -70,7 +70,7 @@ export const make = Effect.fn("EventFeed.make")(function* (
   }
 
   const publish = Effect.fnUntraced(function* (event: Event.Payload) {
-    if (!isOpenCodeEvent(event)) return
+    if (!isOpenPlanEvent(event)) return
     let encoded: string | undefined
     for (const [subscriber, types] of subscribers) {
       if (types && !types.has(event.type)) continue
@@ -109,7 +109,7 @@ export const make = Effect.fn("EventFeed.make")(function* (
         const id = crypto.randomUUID()
         // An extension never fails the stream: an event it cannot encode is dropped, and a failed `open` only loses
         // that extension's events for this stream.
-        const send = (event: OpenCodeEvent) =>
+        const send = (event: OpenPlanEvent) =>
           Effect.suspend(() => {
             if (!subscribers.has(queue)) return Effect.void
             return Effect.try(() => render(event)).pipe(

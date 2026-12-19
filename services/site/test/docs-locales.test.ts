@@ -50,7 +50,7 @@ describe("latest docs languages", () => {
 })
 
 describe("docs sitemap", () => {
-  const site = new URL("https://opencode.ai")
+  const site = new URL("https://openplan.ai")
   const xml = renderSitemap(site, new Map([["instructions", ["zh"] as const]]))
   const urls = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>(.*?)<\/url>/g)].map((match) => ({
     loc: match[1],
@@ -63,9 +63,9 @@ describe("docs sitemap", () => {
 
   test("lists each page in every language that has a translation, with the shared alternates", () => {
     expect(at("/docs/instructions/")?.links).toEqual([
-      { hreflang: "en", href: "https://opencode.ai/docs/instructions/" },
-      { hreflang: "zh-Hans", href: "https://opencode.ai/zh/docs/instructions/" },
-      { hreflang: "x-default", href: "https://opencode.ai/docs/instructions/" },
+      { hreflang: "en", href: "https://openplan.ai/docs/instructions/" },
+      { hreflang: "zh-Hans", href: "https://openplan.ai/zh/docs/instructions/" },
+      { hreflang: "x-default", href: "https://openplan.ai/docs/instructions/" },
     ])
     expect(at("/zh/docs/instructions/")?.links).toEqual(at("/docs/instructions/")?.links)
   })
@@ -73,8 +73,8 @@ describe("docs sitemap", () => {
   test("leaves fallback pages and untranslated languages out", () => {
     expect(at("/zh/docs/config/")).toBeUndefined()
     expect(at("/docs/config/")?.links).toEqual([
-      { hreflang: "en", href: "https://opencode.ai/docs/config/" },
-      { hreflang: "x-default", href: "https://opencode.ai/docs/config/" },
+      { hreflang: "en", href: "https://openplan.ai/docs/config/" },
+      { hreflang: "x-default", href: "https://openplan.ai/docs/config/" },
     ])
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"')
   })

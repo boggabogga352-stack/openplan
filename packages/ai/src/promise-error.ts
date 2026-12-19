@@ -54,7 +54,7 @@ export type PromiseAIErrorConstructor = {
   readonly [K in ReasonTag]: ReasonConstructor<K>
 }
 
-// Same runtime class as `@opencode/ai/effect`'s `AIError` so `instanceof AIError` works across both entry points,
+// Same runtime class as `@openplan/ai/effect`'s `AIError` so `instanceof AIError` works across both entry points,
 // typed without Effect's `YieldableError` or `Schema` statics on the Promise surface.
 export const PromiseAIError: PromiseAIErrorConstructor = AIError as unknown as PromiseAIErrorConstructor
 

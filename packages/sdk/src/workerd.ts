@@ -1,9 +1,9 @@
-export * as OpenCodeWorkerd from "./workerd"
+export * as OpenPlanWorkerd from "./workerd"
 
 import { PromiseSdk } from "./internal/promise"
 import { WorkerdProfile } from "./internal/workerd"
 import type { LogOptions } from "./logging"
-import { OpenCode } from "./opencode"
+import { OpenPlan } from "./openplan"
 
 export type {
   Configuration,
@@ -15,8 +15,8 @@ export type {
 
 export interface CreateOptions extends WorkerdProfile.Options {
   readonly log?: LogOptions
-  readonly plugins?: OpenCode.CreateOptions["plugins"]
-  readonly instances?: OpenCode.CreateOptions["instances"]
+  readonly plugins?: OpenPlan.CreateOptions["plugins"]
+  readonly instances?: OpenPlan.CreateOptions["instances"]
 }
 
 /**
@@ -28,7 +28,7 @@ export interface CreateOptions extends WorkerdProfile.Options {
  */
 export type Hibernation = WorkerdProfile.Hibernation
 
-export type Interface = OpenCode.Interface &
+export type Interface = OpenPlan.Interface &
   Hibernation & {
     /**
      * Serves a request from outside the Durable Object, as `ServerWorkerd.create`'s handler does: `/api/*` and the
@@ -41,7 +41,7 @@ export type Interface = OpenCode.Interface &
   }
 
 /**
- * Boots the embedded opencode SDK on the workerd runtime profile: the full
+ * Boots the embedded openplan SDK on the workerd runtime profile: the full
  * application graph inside a Cloudflare Durable Object, with the database on
  * the injected `DurableObjectStorage` SQLite and every intentionally-local
  * service replaced or disabled (see `ServerWorkerd.replacements`).
@@ -50,14 +50,14 @@ export type Interface = OpenCode.Interface &
  * Object can be evicted mid-turn with no teardown; the write-ahead execution
  * claim marks the turn and the boot-time sweep replays it.
  *
- * Forward the Durable Object's `fetch()` to `opencode.fetch(request)` to serve
- * the HTTP API and machine links, and its `alarm()` to `opencode.alarm()` so
+ * Forward the Durable Object's `fetch()` to `openplan.fetch(request)` to serve
+ * the HTTP API and machine links, and its `alarm()` to `openplan.alarm()` so
  * idle remote workspaces suspend while the Durable Object hibernates at zero
  * idle cost. Pass `state: ctx` and forward `webSocketMessage`,
  * `webSocketClose` and `webSocketError` too, so idle machine links let it
  * hibernate and carry on unchanged when it wakes.
  *
- * Returns the same typed `OpenCode.Interface` as `OpenCode.create` plus
+ * Returns the same typed `OpenPlan.Interface` as `OpenPlan.create` plus
  * `fetch()` and `alarm()` — typed session operations plus the live
  * `events.subscribe()` stream — served over an in-process fetch transport, so
  * no request leaves the isolate.

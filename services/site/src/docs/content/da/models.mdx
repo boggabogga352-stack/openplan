@@ -9,7 +9,7 @@ Vælg en model til den aktuelle session med `/models`:
 /models
 ```
 
-OpenCode viser modeller fra [models.dev](https://models.dev), udbyderintegrationer og din konfiguration. Modelvælgeren
+OpenPlan viser modeller fra [models.dev](https://models.dev), udbyderintegrationer og din konfiguration. Modelvælgeren
 viser kun aktiverede modeller fra udbydere, der er tilgængelige i det aktuelle projekt. Se, hvordan du tilslutter udbydere, under
 [Udbydere](/providers).
 
@@ -33,23 +33,23 @@ Tilgængeligheden er projektspecifik:
 Brug `--model` til at vælge en model for én kommandolinjekørsel uden at ændre den konfigurerede standard:
 
 ```bash
-opencode run --model anthropic/claude-sonnet-5-5 "Refactor parseToken"
+openplan run --model anthropic/claude-sonnet-5-5 "Refactor parseToken"
 ```
 
 Agenter og kommandoer kan også vælge deres egen model. Se [Agenter](/agents) og [Kommandoer](/commands).
 
 ## Standardmodel
 
-Angiv `model` i `opencode.json` eller `opencode.jsonc` for at vælge standardmodellen til nye opgaver:
+Angiv `model` i `openplan.json` eller `openplan.jsonc` for at vælge standardmodellen til nye opgaver:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "anthropic/claude-sonnet-5-5",
 }
 ```
 
-Den konfigurerede model bliver standard i kataloget, hvis den er aktiveret, og udbyderen er tilgængelig. Ellers vælger OpenCode
+Den konfigurerede model bliver standard i kataloget, hvis den er aktiveret, og udbyderen er tilgængelig. Ellers vælger OpenPlan
 den nyeste af de modeller, der både er understøttet og tilgængelige.
 
 - Har du allerede valgt en model til en session, har den forrang for standardmodellen.
@@ -60,21 +60,21 @@ Se [Konfiguration](/config) for placeringer og prioritet.
 
 ## Gratis modeller
 
-Sæt `OPENCODE_DISABLE_FREE_MODELS=1` (eller `true`) på serverprocessen for at skjule [gratis OpenCode-modeller](/console/models#free-models):
+Sæt `OPENPLAN_DISABLE_FREE_MODELS=1` (eller `true`) på serverprocessen for at skjule [gratis OpenPlan-modeller](/console/models#free-models):
 
 ```bash
-OPENCODE_DISABLE_FREE_MODELS=1 opencode serve
+OPENPLAN_DISABLE_FREE_MODELS=1 openplan serve
 ```
 
 For den delte baggrundsserver:
 
 ```bash
-opencode service set env OPENCODE_DISABLE_FREE_MODELS 1
+openplan service set env OPENPLAN_DISABLE_FREE_MODELS 1
 ```
 
-En gratis model er en `opencode`- eller `opencode-go`-model uden inputpris. De modeller fjernes fra kataloget og kan ikke længere bruges som standard.
-Hvis du vælger en af dem eksplicit, får du fejlen `Model unavailable`. Hvis du ikke er logget ind, vises `opencode`-udbyderen ikke. For at få adgang til de betalte modeller igen skal du tilknytte
-en OpenCode Console-konto eller angive `OPENCODE_API_KEY`.
+En gratis model er en `openplan`- eller `openplan-go`-model uden inputpris. De modeller fjernes fra kataloget og kan ikke længere bruges som standard.
+Hvis du vælger en af dem eksplicit, får du fejlen `Model unavailable`. Hvis du ikke er logget ind, vises `openplan`-udbyderen ikke. For at få adgang til de betalte modeller igen skal du tilknytte
+en OpenPlan Console-konto eller angive `OPENPLAN_API_KEY`.
 
 Hvis du vil blokere gratis modeller for alle i en organisation, skal du i stedet bruge en politik. Se [Enterprise](/enterprise#block-free-models).
 
@@ -84,17 +84,17 @@ Varianter er navngivne indstillinger for én model, ofte brugt til ræsonnerings
 en til en kørsel, session, agent eller kommando:
 
 ```bash
-opencode run --model openai/gpt-6.1-sol#high "Review this migration plan"
+openplan run --model openai/gpt-6.1-sol#high "Review this migration plan"
 ```
 
 Variantnavne kommer fra den valgte models aktuelle katalogmetadata. Navne som `low`, `high` og `max` er ikke
-tilgængelige for alle modeller, og du får en fejl, hvis OpenCode ikke kan finde modellen med den angivne variant.
+tilgængelige for alle modeller, og du får en fejl, hvis OpenPlan ikke kan finde modellen med den angivne variant.
 
 Definér nye varianter, eller erstat katalogvarianter med samme ID, i modellens `variants`-array:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "models": {
@@ -127,9 +127,9 @@ Definér nye varianter, eller erstat katalogvarianter med samme ID, i modellens 
 Hver variant kan indeholde `settings`, `headers` og `body`. Variantens værdier anvendes efter udbyderens og modellens.
 
 Hvis du vil erstatte en models ræsonneringsvarianter, skal du angive modellens ræsonneringsindstillinger i `capabilities.reasoning` i v2-formatet fra
-[models.dev](https://models.dev). OpenCode bruger dem til at bygge varianterne til modellens pakke:
+[models.dev](https://models.dev). OpenPlan bruger dem til at bygge varianterne til modellens pakke:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -155,13 +155,13 @@ Hvis du vil erstatte en models ræsonneringsvarianter, skal du angive modellens 
 | `effort`    | Ræsonneringsniveauer, der tilbydes. `default` beholder udbyderens standard og tilføjer ingen variant. |
 | `budget`    | Valgfri nedre og øvre grænse for ræsonneringstokens, `min` og `max`. Ignoreres, når `effort` er angivet. |
 
-OpenCode anvender varianterne fra `variants` efter dem, der er bygget ud fra `capabilities.reasoning`.
+OpenPlan anvender varianterne fra `variants` efter dem, der er bygget ud fra `capabilities.reasoning`.
 
 ## Indstillinger
 
 Udbyder- og modelposter kan tilpasse anmodninger med `settings`, `headers` og `body`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -192,7 +192,7 @@ Udbyder- og modelposter kan tilpasse anmodninger med `settings`, `headers` og `b
 | `headers`  | Ekstra HTTP-headere til anmodningen.                               |
 | `body`     | Udbyderspecifikke felter i anmodningens indhold.                    |
 
-OpenCode anvender udbyderens værdier først, modellens værdier derefter og den valgte variant sidst.
+OpenPlan anvender udbyderens værdier først, modellens værdier derefter og den valgte variant sidst.
 
 - Indlejrede `settings`- og `body`-objekter flettes.
 - Senere arrays og skalarværdier erstatter tidligere værdier.
@@ -203,9 +203,9 @@ OpenCode anvender udbyderens værdier først, modellens værdier derefter og den
 
 Brug `modelID` til at give en API-model et katalog-ID, der er nemmere at bruge:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "openai/coding-default",
   "providers": {
     "openai": {
@@ -231,19 +231,19 @@ Brug `modelID` til at give en API-model et katalog-ID, der er nemmere at bruge:
 ```
 
 Her kan du vælge `openai/coding-default`, mens `gpt-6.1-sol` sendes til udbyderen. Hvis modellen ikke allerede
-findes i kataloget, gør OpenCode sig følgende antagelser:
+findes i kataloget, gør OpenPlan sig følgende antagelser:
 
 - JSON-værktøjsunderstøttelse, tekst- og billedinput og tekstoutput. Intet freeform-værktøjsinput, medmindre `capabilities.freeform` angiver formatet.
 - En kontekstgrænse på 200.000 tokens og en outputgrænse på 32.000 tokens.
 - En uspecificeret inputgrænse.
 
-OpenCode genkender `text`, `regex` og `lark`. Andre formatnavne fra models.dev ignoreres uden at droppe modellen eller dens værktøjer. Hvis en proxy foran en katalogmodel afviser freeform-værktøjer, skal du sætte `capabilities.freeform` til `[]` på den model.
+OpenPlan genkender `text`, `regex` og `lark`. Andre formatnavne fra models.dev ignoreres uden at droppe modellen eller dens værktøjer. Hvis en proxy foran en katalogmodel afviser freeform-værktøjer, skal du sætte `capabilities.freeform` til `[]` på den model.
 
-Disse værdier er antagelser, ikke egenskaber, OpenCode selv har registreret. Angiv de korrekte værdier for `capabilities` og
-`limit`, hvis du kender dem. De erstatter de værdier, OpenCode ellers antager. Automatisk komprimering bruger `limit.input`,
+Disse værdier er antagelser, ikke egenskaber, OpenPlan selv har registreret. Angiv de korrekte værdier for `capabilities` og
+`limit`, hvis du kender dem. De erstatter de værdier, OpenPlan ellers antager. Automatisk komprimering bruger `limit.input`,
 dog højst `limit.context`. Se [Kontekstvindue](/compaction#window). Tilføj `disabled: true` for at skjule en model fra det tilgængelige katalog:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -262,7 +262,7 @@ dog højst `limit.context`. Se [Kontekstvindue](/compaction#window). Tilføj `di
 For en OpenAI-kompatibel model, der streamer ræsonnering i et brugerdefineret felt i assistentbeskeden, skal du angive
 `compatibility.reasoningField`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "local": {
@@ -278,21 +278,21 @@ For en OpenAI-kompatibel model, der streamer ræsonnering i et brugerdefineret f
 }
 ```
 
-OpenCode genkender `reasoning`, `reasoning_content` og `reasoning_text` og accepterer også en anden udbyderspecifik
-streng. OpenCode læser den streamede ræsonnering fra feltet og gendanner feltet, når tidligere assistentbeskeder sendes tilbage til
+OpenPlan genkender `reasoning`, `reasoning_content` og `reasoning_text` og accepterer også en anden udbyderspecifik
+streng. OpenPlan læser den streamede ræsonnering fra feltet og gendanner feltet, når tidligere assistentbeskeder sendes tilbage til
 modellen. Se [Kompatibilitet](#compatibility) for det relaterede `requireReasoning`-felt.
 
 ## Prompt-caching
 
-OpenCode indsætter automatisk markører til promptcaching på ruter, der kræver dem, f.eks. hos Anthropic. Når
-Claude-modeller leveres gennem en OpenAI-kompatibel proxy som LiteLLM, kan OpenCode ikke se, at de har brug for
+OpenPlan indsætter automatisk markører til promptcaching på ruter, der kræver dem, f.eks. hos Anthropic. Når
+Claude-modeller leveres gennem en OpenAI-kompatibel proxy som LiteLLM, kan OpenPlan ikke se, at de har brug for
 Anthropics `cache_control`-markører. Angiv `compatibility.cacheFormat` for disse Claude-modeller:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "litellm": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://litellm.example.com/v1" },
       "models": {
         "claude-sonnet-5-5": {
@@ -309,7 +309,7 @@ Anthropics `cache_control`-markører. Angiv `compatibility.cacheFormat` for diss
 }
 ```
 
-OpenCode markerer derefter den seneste værktøjsdefinition, systemprompten og den nyeste besked med
+OpenPlan markerer derefter den seneste værktøjsdefinition, systemprompten og den nyeste besked med
 `cache_control: { "type": "ephemeral" }`, så endpointets standardlevetid på fem minutter bruges. Brug `"alibaba"`
 til Alibaba Model Studio-modeller, som accepterer samme markører, men ignorerer dem på værktøjsdefinitioner. Angiv
 `compatibility.cacheFormat` på udbyderen i stedet, når alle modeller, den leverer, accepterer samme format. Se
@@ -317,11 +317,11 @@ til Alibaba Model Studio-modeller, som accepterer samme markører, men ignorerer
 
 ### Cachelevetid
 
-OpenCode sender ikke en cachelevetid som standard, så hver udbyder bruger sin egen standard, f.eks. fem minutter på
+OpenPlan sender ikke en cachelevetid som standard, så hver udbyder bruger sin egen standard, f.eks. fem minutter på
 Anthropic. Angiv `settings.cache.ttl` på en udbyder eller model for at anmode om en anden. En modelindstilling tilsidesætter
 udbyderindstillingen.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "anthropic": {
@@ -334,7 +334,7 @@ udbyderindstillingen.
 }
 ```
 
-`ttl` tager et tal og en enhed: `ms`, `s`, `m`, `h` eller `d`, f.eks. `"5m"`, `"1h"` eller `"24h"`. OpenCode sender den som
+`ttl` tager et tal og en enhed: `ms`, `s`, `m`, `h` eller `d`, f.eks. `"5m"`, `"1h"` eller `"24h"`. OpenPlan sender den som
 angivet, så brug en værdi, som udbyderen accepterer:
 
 | API | Hvor levetiden angives |
@@ -354,7 +354,7 @@ levetid: Hos Anthropic koster en cacheskrivning 2× inputprisen ved en levetid p
 ræsonnering, eller om endpointet accepterer `prompt_cache_key`. Hver model bruger ét API, og et felt har kun
 virkning, hvis det læses af det pågældende API. Andre felter ignoreres.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "local": {
@@ -370,30 +370,30 @@ virkning, hvis det læses af det pågældende API. Andre felter ignoreres.
 ```
 
 Udbyderens `compatibility` gælder for hver model hos den udbyder. En models egen `compatibility` tilsidesætter den felt for
-felt: OpenCode starter med de værdier, [models.dev](https://models.dev) publicerer for modellens API (`reasoningField`,
+felt: OpenPlan starter med de værdier, [models.dev](https://models.dev) publicerer for modellens API (`reasoningField`,
 `maxTokensField` og `mediaInput` samt `supportsEffortUpdates` og `supportsSystemUpdates`, når models.dev markerer
-API'et som kompatibelt med disse felter), og anvender derefter modellens konfiguration. For felter uden en angivet værdi bruger OpenCode udbyderpakkens indbyggede
+API'et som kompatibelt med disse felter), og anvender derefter modellens konfiguration. For felter uden en angivet værdi bruger OpenPlan udbyderpakkens indbyggede
 standard eller automatiske registrering. `supportsThinkingBlockBinding`, `supportsEffortUpdates` og `supportsSystemUpdates` er
 kun for modeller.
 
 | Felt | Hvad det gør | Læses af | Værdier og standard |
 | --- | --- | --- | --- |
-| `reasoningField` | Det felt i assistentbeskeden, der indeholder ræsonnering. OpenCode tjekker først dette felt, når det læser streamet ræsonnering, og bruger det, når tidligere ræsonnering sendes tilbage. | OpenAI Chat | Ethvert feltnavn undtagen `role`, `content`, `refusal` eller `tool_calls`. Hvis feltet ikke er angivet, bruges feltet fra streamen, hvis der er et, ellers `reasoning_content`. |
+| `reasoningField` | Det felt i assistentbeskeden, der indeholder ræsonnering. OpenPlan tjekker først dette felt, når det læser streamet ræsonnering, og bruger det, når tidligere ræsonnering sendes tilbage. | OpenAI Chat | Ethvert feltnavn undtagen `role`, `content`, `refusal` eller `tool_calls`. Hvis feltet ikke er angivet, bruges feltet fra streamen, hvis der er et, ellers `reasoning_content`. |
 | `requireReasoning` | Sender ræsonneringsfeltet for hver tidligere assistentbesked, også som tom streng, hvis der ikke var nogen ræsonnering. | OpenAI Chat | `true` eller `false`. Standard er `true`, når `reasoningField` er angivet, eller modellen er DeepSeek, ellers `false`. |
-| `maxTokensField` | Det felt i anmodningen, der angiver grænsen for outputtokens. | OpenAI Chat | `max_completion_tokens` eller `max_tokens`. Uden en angivet værdi bruger OpenCode `max_tokens` til udbydere, der kræver det, f.eks. DeepSeek, Moonshot, Together AI, Z.AI og Cerebras, ellers `max_completion_tokens`. |
+| `maxTokensField` | Det felt i anmodningen, der angiver grænsen for outputtokens. | OpenAI Chat | `max_completion_tokens` eller `max_tokens`. Uden en angivet værdi bruger OpenPlan `max_tokens` til udbydere, der kræver det, f.eks. DeepSeek, Moonshot, Together AI, Z.AI og Cerebras, ellers `max_completion_tokens`. |
 | `requireFinishReason` | Behandler en stream, der slutter uden `finish_reason`, som en fejl om ufuldstændigt svar. `false` accepterer den som afsluttet. | OpenAI Chat | `true` eller `false`. Standard er `true`. |
 | `requireAssistantAfterTool` | Indsætter en assistentbesked mellem et værktøjsresultat og næste brugerbesked, hvis endpointet ellers afviser rækkefølgen. | OpenAI Chat | `true` eller `false`. Standard er `true` for model-ID'er i Mistral-familien, ellers `false`. |
 | `supportsPromptCacheKey` | Om endpointet accepterer body-feltet `prompt_cache_key`. | OpenAI Chat, OpenAI Responses, Mistral | `true` eller `false`. OpenAI Chat sender kun nøglen, når den er `true`, hvilket nogle udbyderpakker sætter som standard. Andre API'er sender den, medmindre den er `false`. |
 | `streamUsage` | Anmoder om tokenforbrug i streamen med `stream_options.include_usage`. | OpenAI Chat | `true` eller `false`. Standard er `true`. |
 | `cacheFormat` | Syntaks for prompt-cache-markører, som endpointet accepterer. Tilsidesætter udbyderens automatiske breakpointplacering. `alibaba` springer værktøjsdefinitioner over. | Hvert API med prompt-cache-markører, inklusive OpenAI Chat, Anthropic Messages og Bedrock Converse | `anthropic` eller `alibaba`. Uindstillet bruges udbyderens standard. Se [Prompt-caching](#prompt-caching). |
 | `supportsThinkingBlockBinding` | Beder API'et om at droppe thinking-blokke, hvis tidligere kontekst er ændret, i stedet for at afvise anmodningen. | Anthropic Messages, Bedrock Converse | `true` eller `false`. Uindstillet registreres Claude 5.1 og nyere. |
-| `supportsEffortUpdates` | Sender ændringer i ræsonneringsniveauet som opdateringer pr. besked, så prompt-cachen bevares. Ellers ændres niveauet for hele anmodningen. | Anthropic Messages, OpenAI Responses | `true` eller `false`. Uden en værdi genkender OpenCode Claude Opus 5, Claude 5.1 og nyere samt GPT-6 og nyere. |
-| `supportsSystemUpdates` | Sender systembeskeder, der tilføjes midt i samtalen, som egentlige systembeskeder. Ellers føjes de som tekst til brugerens næste besked. | Anthropic Messages | `true` eller `false`. Uden en angivet værdi genkender OpenCode Claude Opus 4.8 samt Claude 5 og nyere. |
+| `supportsEffortUpdates` | Sender ændringer i ræsonneringsniveauet som opdateringer pr. besked, så prompt-cachen bevares. Ellers ændres niveauet for hele anmodningen. | Anthropic Messages, OpenAI Responses | `true` eller `false`. Uden en værdi genkender OpenPlan Claude Opus 5, Claude 5.1 og nyere samt GPT-6 og nyere. |
+| `supportsSystemUpdates` | Sender systembeskeder, der tilføjes midt i samtalen, som egentlige systembeskeder. Ellers føjes de som tekst til brugerens næste besked. | Anthropic Messages | `true` eller `false`. Uden en angivet værdi genkender OpenPlan Claude Opus 4.8 samt Claude 5 og nyere. |
 | `mediaInput` | Hvor billeder og andre medier placeres i en beslutningsanmodning. | System One | `assets` (billeder refereret fra state), `state` (inline i state) eller `root` (`images`-, `audio`- og `videos`-lister på topniveau). Uindstillet bruges udbyderens standard. |
 
 ## Lokalt
 
-OpenCode finder automatisk modeller fra Ollama, LM Studio og vLLM på deres lokale standardadresser. Du kan også
+OpenPlan finder automatisk modeller fra Ollama, LM Studio og vLLM på deres lokale standardadresser. Du kan også
 konfigurere enhver OpenAI-kompatibel server manuelt.
 
 ```text
@@ -406,20 +406,20 @@ vllm/Qwen/Qwen3-Coder-30B-A3B-Instruct
 
 Når Ollama lytter på `http://127.0.0.1:11434`, skal du vælge en fundet model med udbyder-ID'et `ollama`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "ollama/gemma3:4b",
 }
 ```
 
-OpenCode opdaterer listen i baggrunden og læser oplysninger om kontekst, billedinput og brug af værktøjer fra Ollama.
+OpenPlan opdaterer listen i baggrunden og læser oplysninger om kontekst, billedinput og brug af værktøjer fra Ollama.
 Modeller, der kun genererer embeddings, udelades.
 
-Hvis du bruger en anden vært eller port, skal du angive Ollamas OpenAI-kompatible URL. OpenCode finder stadig modellerne via Ollamas eget API med samme
+Hvis du bruger en anden vært eller port, skal du angive Ollamas OpenAI-kompatible URL. OpenPlan finder stadig modellerne via Ollamas eget API med samme
 stipræfiks:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "ollama": {
@@ -433,26 +433,26 @@ stipræfiks:
 ```
 
 - Udelad `apiKey`, når endpointet ikke kræver bearer-autentificering.
-- Deaktivér søgning med `"plugins": ["-opencode.provider.ollama"]`.
+- Deaktivér søgning med `"plugins": ["-openplan.provider.ollama"]`.
 
 ### LM Studio
 
 Når en uautentificeret LM Studio-server kører på `http://127.0.0.1:1234`, skal du vælge en fundet model med `lmstudio`-
 udbyder-ID'et:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "lmstudio/google/gemma-4-26b-a4b",
 }
 ```
 
-OpenCode opdaterer listen i baggrunden og læser oplysninger om kontekst, billedinput og brug af værktøjer fra LM Studio.
+OpenPlan opdaterer listen i baggrunden og læser oplysninger om kontekst, billedinput og brug af værktøjer fra LM Studio.
 Embedding-modeller udelades.
 
 For en anden host eller port skal du angive den OpenAI-kompatible URL. Modeller findes stadig automatisk:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "lmstudio": {
@@ -466,28 +466,28 @@ For en anden host eller port skal du angive den OpenAI-kompatible URL. Modeller 
 ```
 
 - Udelad `apiKey`, når LM Studio-autentificering er deaktiveret.
-- Deaktivér søgning med `"plugins": ["-opencode.provider.lmstudio"]`.
+- Deaktivér søgning med `"plugins": ["-openplan.provider.lmstudio"]`.
 
 ### vLLM
 
 Når vLLM lytter på `http://127.0.0.1:8000`, skal du vælge en fundet model med udbyder-ID'et `vllm`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "vllm/Qwen/Qwen3-Coder-30B-A3B-Instruct",
 }
 ```
 
-OpenCode kontrollerer `/health`, opdaterer `/v1/models` i baggrunden, bruger den rapporterede `max_model_len` som kontekst-
+OpenPlan kontrollerer `/health`, opdaterer `/v1/models` i baggrunden, bruger den rapporterede `max_model_len` som kontekst-
 grænse og medtager kun modelkort ejet af `vllm`.
 
-De modeller, OpenCode finder, angiver understøttelse af tekstinput og -output, men ikke af billedinput eller værktøjer. vLLM kan aktivere værktøjskald via serverflag
+De modeller, OpenPlan finder, angiver understøttelse af tekstinput og -output, men ikke af billedinput eller værktøjer. vLLM kan aktivere værktøjskald via serverflag
 som `--enable-auto-tool-choice` og `--tool-call-parser`, men de fremgår ikke af modeloplysningerne.
 
 For et andet endpoint eller en autentificeret server skal du angive dens OpenAI-kompatible URL:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "vllm": {
@@ -501,7 +501,7 @@ For et andet endpoint eller en autentificeret server skal du angive dens OpenAI-
 ```
 
 - Udelad `apiKey`, når autentificering er deaktiveret.
-- Deaktivér søgning med `"plugins": ["-opencode.provider.vllm"]`.
+- Deaktivér søgning med `"plugins": ["-openplan.provider.vllm"]`.
 - Proxies med stipræfiks understøttes. F.eks. kontrollerer `https://example.com/vllm/v1` `/vllm/health` og finder
   `/vllm/v1/models`.
 
@@ -509,14 +509,14 @@ For et andet endpoint eller en autentificeret server skal du angive dens OpenAI-
 
 For en anden OpenAI-kompatibel server skal du definere dens udbyderpakke, endpoint og mindst én model:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "local/coder",
   "providers": {
     "local": {
       "name": "Local server",
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "http://127.0.0.1:1234/v1",
       },
@@ -539,7 +539,7 @@ For en anden OpenAI-kompatibel server skal du definere dens udbyderpakke, endpoi
 }
 ```
 
-Angiv serverens faktiske modelnavn, grænser, input- og outputtyper og understøttelse af værktøjer. OpenCode kan ikke kontrollere, om
+Angiv serverens faktiske modelnavn, grænser, input- og outputtyper og understøttelse af værktøjer. OpenPlan kan ikke kontrollere, om
 reserveværdierne for den brugerdefinerede model er korrekte. Hvis endpointet kræver en nøgle, skal du tilføje `apiKey` til `settings` og læse værdien fra en miljøvariabel,
 f.eks. med `"apiKey": "{env:LOCAL_API_KEY}"`. Gem ikke hemmeligheder i commits.
 

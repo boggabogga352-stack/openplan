@@ -4,8 +4,8 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_plugin_runtime::audio::CaptureLevel;
-use opencode_plugin_runtime::json_to_val;
+use openplan_plugin_runtime::audio::CaptureLevel;
+use openplan_plugin_runtime::json_to_val;
 use rune::Tx;
 use rune_psychoscript::bridge::{HostCtx, Key, Val};
 use rune_psychoscript::{Data, JsVal};

@@ -128,7 +128,7 @@ pub fn one_line(s: &str) -> String {
     rune::text::collapse_whitespace(s).into_owned()
 }
 
-pub use opencode_kit::model::one_line_prefix;
+pub use openplan_kit::model::one_line_prefix;
 
 /// Like [`one_line`], reusing `s` without allocating when it is already a single normalized line.
 pub fn one_line_owned(s: String) -> String {

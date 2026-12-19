@@ -1,11 +1,11 @@
-//! Desktop host adapter for `opencode-feature-find` (`features/find`).
+//! Desktop host adapter for `openplan-feature-find` (`features/find`).
 
-pub use opencode_feature_find::*;
+pub use openplan_feature_find::*;
 
 use std::borrow::Cow;
 
-use opencode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, Slot};
-use opencode_kit::model::Transcript;
+use openplan_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, Slot};
+use openplan_kit::model::Transcript;
 use rune::{KeyEvent, Tx};
 use session_view::disclosure::Disclosures;
 
@@ -45,7 +45,7 @@ impl FindHost for App {
     }
 
     fn session_revert(&self, session: &str) -> Option<&str> {
-        self.session_untracked(session).and_then(opencode_kit::model::SessionInfo::revert)
+        self.session_untracked(session).and_then(openplan_kit::model::SessionInfo::revert)
     }
 
     fn is_session_stopped(&self, session: &str) -> bool {
@@ -210,7 +210,7 @@ impl Feature<App> for FindFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "find",
-                opencode_i18n::key!("rune.command.session.find"),
+                openplan_i18n::key!("rune.command.session.find"),
                 crate::commands::order::FIND,
                 |s, tx| s.open_find(tx),
             )
@@ -218,7 +218,7 @@ impl Feature<App> for FindFeature {
             .when(|s| s.active_session_id().is_some()),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.find_preview")
+            openplan_kernel::OverlayRegistration::<App>::new("overlay.find_preview")
                 .with_render(crate::overlays::layer::SURFACE_POPOVER, |s, cx| {
                     if s.window.is_settings()
                         || s.settings_open()

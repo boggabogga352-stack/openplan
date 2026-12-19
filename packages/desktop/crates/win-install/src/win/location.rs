@@ -1,4 +1,4 @@
-//! OpenCode install destination resolution and Electron / legacy-Rune channel ownership checks,
+//! OpenPlan install destination resolution and Electron / legacy-Rune channel ownership checks,
 //! delegating core path-safety validation to `rune_update::win_install::checked_path_for`.
 
 use std::io;
@@ -184,19 +184,19 @@ fn validate_location(
         return Err(if matches!(mode, InstallMode::SideBySide) {
             "Cannot install into the shared Electron directory.".into()
         } else {
-            "The destination overlaps another OpenCode install.".into()
+            "The destination overlaps another OpenPlan install.".into()
         });
     }
     if let InstallMode::ReplaceElectron { old_root, .. } = mode {
         let old = ru::checked_path_for(pspec, old_root)?;
         if !same_path(&old, root) && (inside(&old, root) || inside(root, &old)) {
-            return Err("The destination overlaps another OpenCode install.".into());
+            return Err("The destination overlaps another OpenPlan install.".into());
         }
     }
     let allow_legacy_rune = matches!(mode, InstallMode::AdoptLegacyRune { .. });
     if owned_by_other_channel(p, root, allow_legacy_rune) {
         return Err(format!(
-            "{} belongs to another OpenCode install.",
+            "{} belongs to another OpenPlan install.",
             root.display()
         ));
     }
@@ -230,7 +230,7 @@ fn check_channel_contents(spec: electron::ChannelSpec, root: &Path) -> Result<()
             .is_some()
     {
         return Err(format!(
-            "{} is not an empty folder or an OpenCode install.",
+            "{} is not an empty folder or an OpenPlan install.",
             root.display()
         ));
     }

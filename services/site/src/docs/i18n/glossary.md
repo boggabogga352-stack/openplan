@@ -4,8 +4,8 @@ Shared rules for the V2 docs translations (`src/docs/content/<locale>/`), plus a
 
 ## Product rule
 
-- OpenCode is an "open source coding agent", never an "AI coding agent", in every language. Do not add "AI" to that phrase; "AI models" and "AI providers" are fine.
-- Keep product names as written: OpenCode, Zen, Go, Go Plus, Go Teams, Desktop, Models (OpenCode Models), Anomaly.
+- OpenPlan is an "open source coding agent", never an "AI coding agent", in every language. Do not add "AI" to that phrase; "AI models" and "AI providers" are fine.
+- Keep product names as written: OpenPlan, Zen, Go, Go Plus, Go Teams, Desktop, Models (OpenPlan Models), Anomaly.
 - Keep provider, model, company, app and tool names as written.
 - Keep acronyms as written: MCP, LSP, SDK, CLI, API, TUI, JSON, ZDR, SSO, SCIM, OIDC, SAML, BCP, PTY.
 - Keep commands, flags, config keys and values, environment variables, paths, code, URLs and keys as written.

@@ -3,31 +3,31 @@ title: "TUI"
 description: "Starte eine Session und lerne die wichtigsten Abläufe in der Terminaloberfläche kennen."
 ---
 
-Starte OpenCode in deinem Projekt, gib eine Anfrage ein und drücke **Enter**.
+Starte OpenPlan in deinem Projekt, gib eine Anfrage ein und drücke **Enter**.
 
 ```bash
 cd ~/code/my-project
-opencode
+openplan
 ```
 
 ```text
 Explain how authentication works in this project
 ```
 
-Beginne mit **Shift+Enter**, **Ctrl+Enter**, **Alt+Enter** oder **Ctrl+J** eine neue Zeile. Während OpenCode arbeitet,
+Beginne mit **Shift+Enter**, **Ctrl+Enter**, **Alt+Enter** oder **Ctrl+J** eine neue Zeile. Während OpenPlan arbeitet,
 sendest du mit **Enter** einen Prompt, der die laufende Session steuert. Drücke **Ctrl+X** und dann **Enter**,
 um den Prompt stattdessen für später in die Warteschlange zu stellen.
 
 ## Projekte und Verzeichnisse
 
-OpenCode sucht in dem Verzeichnis, in dem du es startest, nach Dateien und führt dort Shell-Befehle aus. Verzeichnisse
+OpenPlan sucht in dem Verzeichnis, in dem du es startest, nach Dateien und führt dort Shell-Befehle aus. Verzeichnisse
 im selben Git-Repository gehören zum selben Projekt, auch wenn sie in unterschiedlichen Worktrees liegen.
 Ein Verzeichnis ohne Versionsverwaltung bildet ein eigenes Projekt.
 
-Gib ein Verzeichnis an, um OpenCode in einem anderen Projekt zu starten:
+Gib ein Verzeichnis an, um OpenPlan in einem anderen Projekt zu starten:
 
 ```bash
-opencode ~/code/another-project
+openplan ~/code/another-project
 ```
 
 Drücke **Ctrl+O**, um die Liste der zuletzt genutzten Sessions und Projekte zu öffnen. Drücke bei einem Projekt
@@ -71,12 +71,12 @@ ausgewählten Befehl auszuführen.
 Häufige Befehle sind `/new`, `/sessions`, `/models`, `/agents`, `/undo`, `/redo` und `/editor`. Drücke **Ctrl+P**, um die
 Befehlspalette mit allen Aktionen zu öffnen, die in der aktuellen Ansicht verfügbar sind.
 
-Nach einem Update zeigt OpenCode die Neuerungen einmal auf dem Startbildschirm an. Mit `/highlights` rufst du sie
+Nach einem Update zeigt OpenPlan die Neuerungen einmal auf dem Startbildschirm an. Mit `/highlights` rufst du sie
 erneut auf. Setze `"highlights": false` in [`cli.json`](/cli/config#alerts), wenn sie nicht automatisch erscheinen sollen.
 
 ## Nebenfragen
 
-Stell mit `/btw <question>` eine kurze Frage zur bisherigen Unterhaltung. OpenCode beantwortet sie mit dem aktuellen
+Stell mit `/btw <question>` eine kurze Frage zur bisherigen Unterhaltung. OpenPlan beantwortet sie mit dem aktuellen
 Modell und dem Kontext der Session. Die Antwort landet nicht im Verlauf und beeinflusst spätere Prompts nicht.
 Solange die Antwort aussteht, erscheint unter dem Eingabefeld ein `/btw`-Hinweis. Die Antwort erscheint in einem Dialog.
 Mit **C** kopierst du sie.
@@ -97,7 +97,7 @@ zu wechseln.
 
 Jede Session ist eine eigene Unterhaltung mit eigenem Verlauf und Verzeichnis. Führe `/new` aus oder drücke **Ctrl+X**
 und dann **N**, um für eine andere Aufgabe eine neue Session zu starten. Frühere Sessions bleiben verfügbar. Neue
-Sessions beginnen in dem Verzeichnis, in dem du OpenCode gestartet hast. Wenn du
+Sessions beginnen in dem Verzeichnis, in dem du OpenPlan gestartet hast. Wenn du
 [`session.new_location`](/cli/config#sessions) auf `inherit` setzt, beginnen sie im Verzeichnis der aktuellen Session.
 
 Drücke **Ctrl+X** und dann **L** oder führe `/sessions` aus, um zu einer bestehenden Session zurückzukehren. Mit
@@ -123,7 +123,7 @@ Eingabefeld zu übernehmen. Sende ihn mit **Enter**.
 
 ```bash
 export EDITOR="nvim"
-opencode
+openplan
 ```
 
 Die Leader-Taste ist standardmäßig **Ctrl+X**. Siehe [Tastenbelegung](/cli/keybinds), um diese Tastenkürzel zu ändern.

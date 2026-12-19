@@ -1,13 +1,13 @@
-//! Isolated macOS Mach-port `IOSurface` receiver for `opencode-feature-office`.
+//! Isolated macOS Mach-port `IOSurface` receiver for `openplan-feature-office`.
 //!
 //! Reuses the exact Mach-port security boundary as `crates/browser-pane/src/mach_pipe.rs`
 //! (`IOSurfaceCreateMachPort` / `IOSurfaceLookupFromMachPort` over a per-user launchd bootstrap
 //! service via `bootstrap_register2`), hardened with:
 //! - Kernel-stamped `MACH_RCV_TRAILER_AUDIT` sender PID verification against the spawned
-//!   `opencode-office-engine` child PID as the primary authorization gate (fails closed if missing
+//!   `openplan-office-engine` child PID as the primary authorization gate (fails closed if missing
 //!   or `0`).
 //! - Session-scoped 128-bit CSPRNG bootstrap service name
-//!   (`co.anomaly.opencode.office.<nonce>.e<epoch>`) plus an inline constant-time 128-bit nonce
+//!   (`co.anomaly.openplan.office.<nonce>.e<epoch>`) plus an inline constant-time 128-bit nonce
 //!   match inside each 88-byte `SlotSendMsg` as an epoch/session binding sanity check.
 //! - Pixel format (`kCVPixelFormatType_32BGRA`), exact dimension, and byte-budget validation on
 //!   every received `IOSurfaceRef`.

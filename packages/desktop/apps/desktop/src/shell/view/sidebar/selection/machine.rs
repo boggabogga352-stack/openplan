@@ -1,5 +1,5 @@
 //! Pure state machine for sidebar multi-select
-//! (`packages/app/src/shell/titlebar/sidebar-selection-machine.ts`, `opencode#69476`).
+//! (`packages/app/src/shell/titlebar/sidebar-selection-machine.ts`, `openplan#69476`).
 //!
 //! `Idle` or `Selected { keys, anchor }`. Shift-click takes the range from `anchor` (or the
 //! active row when idle) to the clicked row; Cmd/Ctrl+Shift-click adds that range to the

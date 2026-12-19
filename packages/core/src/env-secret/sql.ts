@@ -1,5 +1,5 @@
 import { sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core"
-import type { EnvSecret } from "@opencode/schema/env-secret"
+import type { EnvSecret } from "@openplan/schema/env-secret"
 import { Timestamps } from "../database/schema.sql.js"
 import type { ProjectSchema } from "../project/schema.js"
 import { ProjectTable } from "../project/sql.js"

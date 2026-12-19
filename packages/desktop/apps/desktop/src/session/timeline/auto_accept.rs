@@ -1,11 +1,11 @@
-//! Desktop host adapter for `opencode-feature-timeline-extras::auto_accept`
+//! Desktop host adapter for `openplan-feature-timeline-extras::auto_accept`
 //! (`features/timeline-extras`).
 
-pub use opencode_feature_timeline_extras::auto_accept::*;
+pub use openplan_feature_timeline_extras::auto_accept::*;
 
 use std::borrow::Cow;
 
-use opencode_kit::model::Pending;
+use openplan_kit::model::Pending;
 use rune::Tx;
 
 use crate::App;
@@ -13,7 +13,7 @@ use crate::App;
 #[inline]
 fn active_scope_str(s: &App) -> &str {
     let key = crate::servers::runtime::active(s);
-    if key.is_sidecar() { opencode_kit::servers::ServerScope::LOCAL } else { key.as_str() }
+    if key.is_sidecar() { openplan_kit::servers::ServerScope::LOCAL } else { key.as_str() }
 }
 
 impl AutoAcceptHost for App {
@@ -64,26 +64,26 @@ impl AutoAcceptHost for App {
 
 impl App {
     pub fn set_auto_accept(&mut self, on: bool) {
-        opencode_feature_timeline_extras::auto_accept::set_auto_accept(self, on);
+        openplan_feature_timeline_extras::auto_accept::set_auto_accept(self, on);
     }
 
     pub fn set_project_auto_accept(&mut self, project: &str, on: Option<bool>) {
-        opencode_feature_timeline_extras::auto_accept::set_project_auto_accept(self, project, on);
+        openplan_feature_timeline_extras::auto_accept::set_project_auto_accept(self, project, on);
     }
 
     pub fn auto_accepts(&self, session: &str) -> bool {
-        opencode_feature_timeline_extras::auto_accept::auto_accepts(self, session)
+        openplan_feature_timeline_extras::auto_accept::auto_accepts(self, session)
     }
 
     pub(crate) fn auto_accepting(&self) -> bool {
-        opencode_feature_timeline_extras::auto_accept::auto_accepting(self)
+        openplan_feature_timeline_extras::auto_accept::auto_accepting(self)
     }
 
     pub fn toggle_auto_accept(&mut self, tx: &mut Tx) {
-        opencode_feature_timeline_extras::auto_accept::toggle_auto_accept(self, tx);
+        openplan_feature_timeline_extras::auto_accept::toggle_auto_accept(self, tx);
     }
 
     pub(crate) fn auto_answer(&mut self, id: &str) {
-        opencode_feature_timeline_extras::auto_accept::auto_answer(self, id);
+        openplan_feature_timeline_extras::auto_accept::auto_answer(self, id);
     }
 }

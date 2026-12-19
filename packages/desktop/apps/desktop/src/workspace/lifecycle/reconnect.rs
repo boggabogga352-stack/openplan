@@ -2,9 +2,9 @@
 //! [`STREAM_IDLE`], or a read or write failed on the way (a timeout, a refusal). Everything stays
 //! on screen; once it has lasted [`QUIET`] a quiet session header label says so, and it leaves
 //! the moment the server answers again (`Incoming::Reconnected` also resyncs). The stream thread
-//! in `opencode_kit::client` retries on its own with backoff.
+//! in `openplan_kit::client` retries on its own with backoff.
 //!
-//! One [`Link`] per server (`opencode_kit::servers::link`), many at once (`Links`), as OpenCode
+//! One [`Link`] per server (`openplan_kit::servers::link`), many at once (`Links`), as OpenPlan
 //! Desktop keeps one event stream and one sync state per server
 //! (`packages/app/src/runtime/server/server-sync/machine.ts`: `idle | disconnected |
 //! awaiting-handshake | live`, and `packages/client/src/solid/connection.ts`). What the stream,
@@ -15,9 +15,9 @@ use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
-use opencode_kit::client::Request;
-use opencode_kit::model::{Message, Part, ToolStatus};
-use opencode_kit::servers::link::{Event, Link};
+use openplan_kit::client::Request;
+use openplan_kit::model::{Message, Part, ToolStatus};
+use openplan_kit::servers::link::{Event, Link};
 use rune::Tx;
 use rune::time::Instant;
 
@@ -25,7 +25,7 @@ use crate::{App, Route, Source};
 
 /// A short drop says nothing; the stream thread retries after 1 s (official `reconnectDelay`).
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
-pub const QUIET: f64 = opencode_kit::servers::link::QUIET;
+pub const QUIET: f64 = openplan_kit::servers::link::QUIET;
 /// The event stream is reopened after this long with nothing on it, matching official
 /// `defaultIdleTimeout = 45_000` (`packages/client/src/solid/connection.ts:35`). The server
 /// writes a keepalive every 15 s, so a healthy remote link tolerates two missed heartbeats.
@@ -225,7 +225,7 @@ pub fn request_shared(s: &mut App) {
 
 /// Records a `Request::Active` failure: retries transient errors with exponential backoff and
 /// settles non-transient ones (such as `404` on older servers) so background gates never starve.
-pub fn active_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &mut Tx) {
+pub fn active_failed(s: &mut App, e: &openplan_kit::wire_error::WireError, tx: &mut Tx) {
     call_failed(s, e, tx);
     if !e.transient() {
         s.stops.active_sync.active.abandon(true);
@@ -237,11 +237,11 @@ pub fn active_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &
 
 /// Intercepts `Request::Sessions` and `Request::Projects` failures: retries transient (`503` /
 /// transport) errors with coalesced backoff and clears `InFlight` on non-transient errors.
-pub fn shared_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &mut Tx) -> bool {
+pub fn shared_failed(s: &mut App, e: &openplan_kit::wire_error::WireError, tx: &mut Tx) -> bool {
     if e.method != "GET" {
         return false;
     }
-    let slot = if e.path == opencode_kit::client::SESSION_INDEX_PATH {
+    let slot = if e.path == openplan_kit::client::SESSION_INDEX_PATH {
         &mut s.stops.active_sync.sessions
     } else if e.path == "/api/project" {
         &mut s.stops.active_sync.projects
@@ -257,7 +257,7 @@ pub fn shared_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &
     true
 }
 
-/// A server's key (`opencode_kit::servers::ServerKey`'s text: `"sidecar"`, an address, `wsl:…`).
+/// A server's key (`openplan_kit::servers::ServerKey`'s text: `"sidecar"`, an address, `wsl:…`).
 pub type ServerId = String;
 
 /// After a reconnect, the subagents read again: their step logs give way to the fresh page when
@@ -274,7 +274,7 @@ pub enum CatchUp {
 /// from server restarts or config changes while keeping brief transient reconnects lean).
 const CATALOG_REFRESH_OUTAGE_SECS: f64 = 30.0;
 
-/// Every server's link (`opencode_kit::servers::link`), many at once, and the catch-up after a
+/// Every server's link (`openplan_kit::servers::link`), many at once, and the catch-up after a
 /// reconnect.
 #[derive(Default)]
 pub struct Links {
@@ -317,9 +317,9 @@ fn server_of(s: &App) -> Option<ServerId> {
     crate::launch::window_server(s)
 }
 
-/// Steps server `server`'s link (`opencode_kit::servers::link`) and carries out what it asks.
-pub fn step_link(s: &mut App, server: &str, event: opencode_kit::servers::link::Event, tx: &mut Tx) -> bool {
-    use opencode_kit::servers::link::Effect;
+/// Steps server `server`'s link (`openplan_kit::servers::link`) and carries out what it asks.
+pub fn step_link(s: &mut App, server: &str, event: openplan_kit::servers::link::Event, tx: &mut Tx) -> bool {
+    use openplan_kit::servers::link::Effect;
     let mut state = s.services.server_links.state(server);
     let was_streaming = state == Link::Online && s.services.server_links.stream_open.contains(server);
     let was_signed_out = matches!(state, Link::SignedOut);
@@ -350,7 +350,7 @@ pub fn step_link(s: &mut App, server: &str, event: opencode_kit::servers::link::
     // is `Online` (never on `Offline -> Connecting` or probe-only `Healthy`, and always cleared on
     // `StreamDown`, `Offline`, or `SignedOut`), so periodic `/api/info` polling never stands down
     // without a live SSE stream.
-    let key = opencode_kit::servers::ServerKey::new(server);
+    let key = openplan_kit::servers::ServerKey::new(server);
     if opened || stream_closed || was_streaming != streaming_now {
         crate::servers::health::streaming(s, &key, streaming_now, tx);
     }
@@ -366,8 +366,8 @@ pub fn step_link(s: &mut App, server: &str, event: opencode_kit::servers::link::
             }
             Effect::WakeAt(at) => tx.wake_after(Duration::from_secs_f64((at - *s.clock).max(0.0))),
             Effect::Reconnect => {
-                opencode_kit::client::Server::wake_reconnects();
-                crate::servers::health::nudge(s, &opencode_kit::servers::ServerKey::new(server), tx);
+                openplan_kit::client::Server::wake_reconnects();
+                crate::servers::health::nudge(s, &openplan_kit::servers::ServerKey::new(server), tx);
             }
         }
     }
@@ -391,8 +391,8 @@ pub fn arm_stream_gaps(s: &mut App) {
 
 /// Records the server's currently reported version on `Incoming::Opened` so later reconnects can
 /// detect a genuine server restart / version change.
-pub fn note_server_version(s: &mut App, server: &opencode_kit::servers::ServerKey) {
-    if let Some(ver) = opencode_servers::health::version(crate::servers::health::get(server).as_ref()) {
+pub fn note_server_version(s: &mut App, server: &openplan_kit::servers::ServerKey) {
+    if let Some(ver) = openplan_servers::health::version(crate::servers::health::get(server).as_ref()) {
         s.services.server_links.server_versions.insert(server.as_str().to_owned(), ver.to_owned());
     }
 }
@@ -400,13 +400,13 @@ pub fn note_server_version(s: &mut App, server: &opencode_kit::servers::ServerKe
 /// Whether `Incoming::Reconnected` should run a full `picker_reads::refresh` instead of the lean
 /// `ensure_active` path: true after a prolonged outage, offline/auth/proxy recovery, server
 /// version change, or when loaded models/providers are empty.
-pub fn should_refresh_catalogs(s: &mut App, server: &opencode_kit::servers::ServerKey) -> bool {
+pub fn should_refresh_catalogs(s: &mut App, server: &openplan_kit::servers::ServerKey) -> bool {
     let link = link_of(s, server.as_str());
     let prolonged_or_hard = matches!(
         link,
         Link::Offline { .. } | Link::SignedOut | Link::Intercepted { .. } | Link::Incompatible
     ) || matches!(link, Link::Reopening { since, .. } if *s.clock - since >= CATALOG_REFRESH_OUTAGE_SECS);
-    let version_changed = match opencode_servers::health::version(crate::servers::health::get(server).as_ref()) {
+    let version_changed = match openplan_servers::health::version(crate::servers::health::get(server).as_ref()) {
         Some(ver) => {
             let prev = s.services.server_links.server_versions.insert(server.as_str().to_owned(), ver.to_owned());
             prev.is_some_and(|old| old != ver)
@@ -419,7 +419,7 @@ pub fn should_refresh_catalogs(s: &mut App, server: &opencode_kit::servers::Serv
 }
 
 /// The event stream dropped or failed to open (`Incoming::StreamDown`), with its typed error.
-pub fn stream_down(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut Tx) {
+pub fn stream_down(s: &mut App, e: openplan_kit::wire_error::WireError, tx: &mut Tx) {
     crate::start_location::cancel_pending_new_session_for_current(s);
     s.stream_lost();
     let Some(server) = server_of(s) else { return };
@@ -432,7 +432,7 @@ pub fn stream_down(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut
 
 /// After a network change or a wake, the server didn't answer a check (`client::streams`):
 /// offline now, said at once.
-pub fn unanswered(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut Tx) {
+pub fn unanswered(s: &mut App, e: openplan_kit::wire_error::WireError, tx: &mut Tx) {
     crate::start_location::cancel_pending_new_session_for_current(s);
     s.stream_lost();
     let Some(server) = server_of(s) else { return };
@@ -442,7 +442,7 @@ pub fn unanswered(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut 
     step_link(s, &server, Event::Unanswered { now, error: Some(e) }, tx);
 }
 
-fn server_base_url(s: &App, key: &opencode_kit::servers::ServerKey) -> Option<String> {
+fn server_base_url(s: &App, key: &openplan_kit::servers::ServerKey) -> Option<String> {
     if let Some(listed) = crate::servers::runtime::listed().into_iter().find(|l| l.key == *key)
         && let Some(http) = listed.conn.http()
     {
@@ -459,14 +459,14 @@ fn server_base_url(s: &App, key: &opencode_kit::servers::ServerKey) -> Option<St
 /// Another call failed: an auth refusal (`401`/`403`) or SSO/proxy redirect (`3xx` / `2xx` HTML
 /// login wall) immediately transitions `Link` and nudges server health even while SSE is still
 /// open (without emitting a bogus `StreamDown`); link-level transport failures make the link suspect.
-pub fn call_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &mut Tx) {
-    use opencode_kit::wire_error::WireKind;
+pub fn call_failed(s: &mut App, e: &openplan_kit::wire_error::WireError, tx: &mut Tx) {
+    use openplan_kit::wire_error::WireKind;
     let Some(server) = server_of(s) else { return };
-    let key = opencode_kit::servers::ServerKey::new(&server);
+    let key = openplan_kit::servers::ServerKey::new(&server);
     match &e.kind {
         WireKind::Status { status: 401 | 403, .. } => {
             if let Some(url) = server_base_url(s, &key) {
-                opencode_kit::servers::probe::clear_intercepted(&url);
+                openplan_kit::servers::probe::clear_intercepted(&url);
             }
             s.services.server_links.heard.remove(&server);
             step_link(s, &server, Event::Unauthorized, tx);
@@ -474,7 +474,7 @@ pub fn call_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &mu
         }
         WireKind::Redirected { .. } => {
             if let Some(url) = server_base_url(s, &key) {
-                opencode_kit::servers::probe::note_intercepted(&url);
+                openplan_kit::servers::probe::note_intercepted(&url);
             }
             let now = *s.clock;
             s.services.server_links.heard.remove(&server);
@@ -483,7 +483,7 @@ pub fn call_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &mu
         }
         _ if e.is_html_login_wall() => {
             if let Some(url) = server_base_url(s, &key) {
-                opencode_kit::servers::probe::note_intercepted(&url);
+                openplan_kit::servers::probe::note_intercepted(&url);
             }
             let now = *s.clock;
             s.services.server_links.heard.remove(&server);
@@ -500,18 +500,18 @@ pub fn call_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &mu
 
 /// An attachment upload hit `401`/`403` or an SSO/proxy redirect (`3xx`/`2xx` HTML login wall) on
 /// `server`: transition that server's `Link` and nudge health immediately even while SSE is open.
-pub fn upload_auth_failed(s: &mut App, server: &opencode_kit::servers::ServerKey, _status: u16, redirected: bool) {
+pub fn upload_auth_failed(s: &mut App, server: &openplan_kit::servers::ServerKey, _status: u16, redirected: bool) {
     let mut tx = Tx::default();
     s.services.server_links.heard.remove(server.as_str());
     if redirected {
         if let Some(url) = server_base_url(s, server) {
-            opencode_kit::servers::probe::note_intercepted(&url);
+            openplan_kit::servers::probe::note_intercepted(&url);
         }
         let now = *s.clock;
         step_link(s, server.as_str(), Event::CallIntercepted { now }, &mut tx);
     } else {
         if let Some(url) = server_base_url(s, server) {
-            opencode_kit::servers::probe::clear_intercepted(&url);
+            openplan_kit::servers::probe::clear_intercepted(&url);
         }
         step_link(s, server.as_str(), Event::Unauthorized, &mut tx);
     }
@@ -622,7 +622,7 @@ fn probed(s: &mut App, tx: &mut Tx) -> bool {
     let active_key = crate::servers::runtime::active(s).clone();
     for key in s.checkout.keys() {
         let server = key.as_str().to_owned();
-        let healthy = crate::servers::health::get(&key).is_some_and(|h| opencode_servers::health::is_healthy(Some(&h)));
+        let healthy = crate::servers::health::get(&key).is_some_and(|h| openplan_servers::health::is_healthy(Some(&h)));
         // Only treat launch's Offline phase as authoritative over a healthy probe for the active
         // server (or when the server is Unlisted); a parked server's healthy probe clears it.
         let launch_offline = s.launch.phase(&server).is_some_and(|p| {

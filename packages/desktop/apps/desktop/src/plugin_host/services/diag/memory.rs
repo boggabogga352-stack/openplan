@@ -42,13 +42,13 @@ pub(crate) fn memory_log_active() -> bool {
     debug_build() && LOG.with_borrow(|l| matches!(l, MemoryLog::On { .. }))
 }
 
-/// `OPENCODE_DESKTOP_MEMORY_LOG=<seconds>`, read once: invalid values disable diagnostics rather
+/// `OPENPLAN_DESKTOP_MEMORY_LOG=<seconds>`, read once: invalid values disable diagnostics rather
 /// than turning a bad interval into a hot timer.
 fn env_interval() -> Option<Duration> {
     static ENV: std::sync::OnceLock<Option<Duration>> = std::sync::OnceLock::new();
     *ENV.get_or_init(|| {
         #[allow(clippy::disallowed_methods)]
-        let v = std::env::var("OPENCODE_DESKTOP_MEMORY_LOG").ok()?;
+        let v = std::env::var("OPENPLAN_DESKTOP_MEMORY_LOG").ok()?;
         let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
         let well_formed =
             v.split_once('.').map_or(digits(&v), |(a, b)| digits(a) && digits(b));

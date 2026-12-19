@@ -6,12 +6,12 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use futures_util::StreamExt;
-use opencode_api::client::Client;
-use opencode_api::generated::{
+use openplan_api::client::Client;
+use openplan_api::generated::{
     AgentID, ExperimentalMcpAddInput, ExperimentalMcpAddInputConfig, LocationQueryInput, ModelRef, SessionID,
     SessionInfo, SessionSwitchAgentInput, SessionSwitchModelInput,
 };
-use opencode_util::lock;
+use openplan_util::lock;
 use serde_json::{Map, Value, json};
 use tokio::sync::{mpsc, watch};
 use tokio_util::sync::CancellationToken;
@@ -149,7 +149,7 @@ impl Sessions {
                 }
                 // ACP has no goal update, so each change to a session's goal is sent as `session_info_update`
                 // metadata, `null` once the goal is cleared.
-                "rpc.opencode.goal.changed" => {
+                "rpc.openplan.goal.changed" => {
                     let Some((session_id, update)) = goal_update(data) else { continue };
                     let target = lock(&self.entries).get(session_id).map(|entry| entry.attached.id.clone());
                     if let Some(target) = target {
@@ -480,12 +480,12 @@ impl Sessions {
     }
 }
 
-/// The session and the ACP update of an `rpc.opencode.goal.changed` event: its goal under `_meta["opencode/goal"]`,
+/// The session and the ACP update of an `rpc.openplan.goal.changed` event: its goal under `_meta["openplan/goal"]`,
 /// `null` once cleared. An event with no session ID, or a goal that is neither an object nor `null`, gives none.
 fn goal_update(data: &Value) -> Option<(&str, Value)> {
     let session_id = data.get("sessionID")?.as_str()?;
     let goal = data.get("goal").filter(|goal| goal.is_object() || goal.is_null())?;
-    Some((session_id, json!({ "sessionUpdate": "session_info_update", "_meta": { "opencode/goal": goal } })))
+    Some((session_id, json!({ "sessionUpdate": "session_info_update", "_meta": { "openplan/goal": goal } })))
 }
 fn same_kind(a: &Change, b: &Change) -> bool {
     matches!((a, b), (Change::Model(_), Change::Model(_)) | (Change::Mode(_), Change::Mode(_)))
@@ -549,12 +549,12 @@ fn mcp_config(server: &Value) -> Value {
 
 #[cfg(test)]
 mod tests {
-    use opencode_util::rng::SplitMix64;
+    use openplan_util::rng::SplitMix64;
     use serde_json::{Value, json};
 
     use super::goal_update;
 
-    // Every well-formed change, a goal or its clearing, reaches the client unchanged under `opencode/goal`; any other
+    // Every well-formed change, a goal or its clearing, reaches the client unchanged under `openplan/goal`; any other
     // shape is dropped.
     #[test]
     fn goal_changes_become_session_info_metadata() {
@@ -578,7 +578,7 @@ mod tests {
                 data["goal"] = goal.clone();
             }
             let expected = (valid && session.is_string()).then(|| {
-                let update = json!({ "sessionUpdate": "session_info_update", "_meta": { "opencode/goal": goal } });
+                let update = json!({ "sessionUpdate": "session_info_update", "_meta": { "openplan/goal": goal } });
                 (session.as_str().unwrap(), update)
             });
             assert_eq!(goal_update(&data), expected, "{data}");

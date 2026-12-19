@@ -1,17 +1,17 @@
-//! Shared OpenCode session timeline (`p255`).
+//! Shared OpenPlan session timeline (`p255`).
 //!
-//! Renders an [`opencode_kit::model::Transcript`] in a virtualized, bottom-following timeline with
+//! Renders an [`openplan_kit::model::Transcript`] in a virtualized, bottom-following timeline with
 //! user bubbles (long-prompt folding, `@` mention badges, quote cards, images, hover copy),
 //! assistant turns (Markdown, `genui`, Mermaid diagrams, reasoning, folded tool groups, subagent
 //! cards, question rows, inline images, turn errors/retries, compactions, notices, streamed line
 //! reveal, Working/Copy/Interrupted tail), linear bottom fade, two-layer live overlay scroll bar,
-//! and "Jump to latest", with no OpenCode (Rune)-only shell or side-panel assumptions inside.
+//! and "Jump to latest", with no OpenPlan (Rune)-only shell or side-panel assumptions inside.
 
 #![forbid(unsafe_code)]
 
-pub use opencode_runtime::detail;
-pub use opencode_ui::keymap::base as keymap;
-pub use opencode_ui::{dialog, focus, inline, keycap, odometer, palette, portal, roll, scroller, sheet, themes};
+pub use openplan_runtime::detail;
+pub use openplan_ui::keymap::base as keymap;
+pub use openplan_ui::{dialog, focus, inline, keycap, odometer, palette, portal, roll, scroller, sheet, themes};
 
 pub mod activity;
 pub mod arrivals;
@@ -85,8 +85,8 @@ pub mod working;
 
 use std::ops::Range;
 
-use opencode_kit::client::Request;
-use opencode_kit::model::{Inbox, InboxItem, ModelRef, ToolStatus, Transcript};
+use openplan_kit::client::Request;
+use openplan_kit::model::{Inbox, InboxItem, ModelRef, ToolStatus, Transcript};
 use rune::{Cx, El, SelectionChange, TextHighlight, Tx, col};
 use rune_knobs::Knobs;
 
@@ -206,7 +206,7 @@ pub trait TimelineHost: Sized + 'static {
         let Some(raw) = tools::raw_output(self, session, id) else { return };
         #[cfg(not(target_arch = "wasm32"))]
         {
-            let options = rune::FileDialogOptions { title: opencode_i18n::t!("rune.scale.save").into(), file_name: Some("output.txt".into()), ..Default::default() };
+            let options = rune::FileDialogOptions { title: openplan_i18n::t!("rune.scale.save").into(), file_name: Some("output.txt".into()), ..Default::default() };
             tx.save_file(options, move |s: &mut Self, answer, _| match answer {
                 Ok(Some(path)) => {
                     let report = s.output_save_reporter();
@@ -223,7 +223,7 @@ pub trait TimelineHost: Sized + 'static {
         #[cfg(target_arch = "wasm32")]
         {
             let _ = tx;
-            if let Err(e) = opencode_kit::client::save_download("output.txt", &raw) { self.output_save_failed(e); }
+            if let Err(e) = openplan_kit::client::save_download("output.txt", &raw) { self.output_save_failed(e); }
         }
     }
 
@@ -233,7 +233,7 @@ pub trait TimelineHost: Sized + 'static {
         None
     }
     /// Hosts with a local outbox can exclude undelivered bubbles from run status.
-    fn timeline_busy(&self, transcript: &opencode_kit::model::Transcript) -> bool { transcript.busy() }
+    fn timeline_busy(&self, transcript: &openplan_kit::model::Transcript) -> bool { transcript.busy() }
 
     fn is_session_live(&self, session: &str) -> bool {
         Self::with_transcript(self, session, Transcript::busy).unwrap_or(false)
@@ -321,13 +321,13 @@ pub trait TimelineHost: Sized + 'static {
 
     fn fold_user_messages(&self) -> bool { true }
     /// A sent prompt shows its quotes and comments inline in its bubble (`user_quotes`) in every
-    /// build (`packages/session-ui/src/message/message-content.tsx`, `opencode#66823`).
+    /// build (`packages/session-ui/src/message/message-content.tsx`, `openplan#66823`).
     fn inline_quotes(&self) -> bool {
         true
     }
     /// Desktop supplies contextual actions and resolves media on the session's own machine.
     fn reply_link_menu(&mut self, _url: &str, _press: rune::PointerPress, _tx: &mut Tx) -> bool { false }
-    /// Settings › Experimental › Media in the timeline (`general.transcriptMedia`, `opencode#68464`).
+    /// Settings › Experimental › Media in the timeline (`general.transcriptMedia`, `openplan#68464`).
     fn transcript_media(&self) -> bool { false }
     fn sources_enabled(&self) -> bool { self.knobs().get(&crate::knobs::SOURCES_ENABLED) > 0.5 }
     fn reply_video_source(&self, _session: &str, _url: &str) -> Option<String> { None }
@@ -369,8 +369,8 @@ pub trait TimelineHost: Sized + 'static {
     fn shell_output(&self, _shell: &str) -> Option<&str> { None }
     /// Changes whenever any [`TimelineHost::shell_output`] does, so the rows showing them build again.
     fn shell_output_version(&self) -> u64 { 0 }
-    /// Live background [`opencode_kit::model::JobInfo`] for `job_id`, when still running.
-    fn running_job(&self, _job_id: &str) -> Option<opencode_kit::model::JobInfo> { None }
+    /// Live background [`openplan_kit::model::JobInfo`] for `job_id`, when still running.
+    fn running_job(&self, _job_id: &str) -> Option<openplan_kit::model::JobInfo> { None }
     fn reply_link_help(_url: &str) -> Option<String> {
         None
     }
@@ -418,7 +418,7 @@ pub trait TimelineHost: Sized + 'static {
         }
     }
     /// If switching from `previous` to `model` is a speed change on the same base model, returns
-    /// `Some(Some(speed_id))` for a named speed or `Some(None)` for standard speed (`opencode#69456`).
+    /// `Some(Some(speed_id))` for a named speed or `Some(None)` for standard speed (`openplan#69456`).
     fn model_speed_switch(&self, _model: &ModelRef, _previous: &ModelRef) -> Option<Option<String>> {
         None
     }
@@ -580,7 +580,7 @@ pub trait TimelineHost: Sized + 'static {
         item.text.clone()
     }
     /// What sits beside the status line in a turn's lane, 8 after its words and centred on it
-    /// (OpenCode (Rune)'s "Move to background" hint).
+    /// (OpenPlan (Rune)'s "Move to background" hint).
     fn turn_tail_extra(&self, _p: &palette::Pal, _session: &str, _turn: &str) -> Option<El> {
         None
     }
@@ -610,7 +610,7 @@ pub trait TimelineHost: Sized + 'static {
     fn turn_diffs(&self) -> bool {
         false
     }
-    /// The server's `full_codemode` flag (`GET /api/experimental/flag`, `opencode#66509`):
+    /// The server's `full_codemode` flag (`GET /api/experimental/flag`, `openplan#66509`):
     /// gates script file diffs/counts and enables the flat execute layout.
     fn full_codemode(&self, _session: &str) -> bool {
         false
@@ -620,12 +620,12 @@ pub trait TimelineHost: Sized + 'static {
     fn render_mcp_apps(&self, _p: &palette::Pal, _session: &str, _call: &tools::Call<'_>) -> Option<El> { None }
     fn mcp_apps_height(&self, _session: &str, _call: &tools::Call<'_>) -> f32 { 0.0 }
 
-    /// Settings › Experimental › New Code Mode timeline (`opencode#67515`): flatten Code Mode
+    /// Settings › Experimental › New Code Mode timeline (`openplan#67515`): flatten Code Mode
     /// `execute` scripts into native timeline rows even when `full_codemode` is enabled.
     fn flatten_code_mode(&self) -> bool {
         false
     }
-    /// Settings › Preferences › Wrap code blocks (`general.wrapCodeBlocks`, anomalyco/opencode#64545).
+    /// Settings › Preferences › Wrap code blocks (`general.wrapCodeBlocks`, anomalyco/openplan#64545).
     fn wrap_code_blocks(&self) -> bool {
         false
     }
@@ -707,7 +707,7 @@ pub trait TimelineHost: Sized + 'static {
     fn secret_draft_mut(
         &mut self,
         _form_id: &str,
-        _default_scope: opencode_kit::model::EnvSecretScope,
+        _default_scope: openplan_kit::model::EnvSecretScope,
     ) -> Option<&mut dock::secret::Draft> {
         None
     }

@@ -4,15 +4,15 @@
 //! are generic over `H: DictationHost + 'static` to bind 1-line `rune::El` press callbacks.
 
 use hex_client::Fix;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::style::{UI_SMALL, activity_ring_sized, bubble_font};
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::{Elevate as _, Pal};
+use openplan_ui::style::{UI_SMALL, activity_ring_sized, bubble_font};
 use rune::{Align, El, Icon, MotionIntent, Side, Spring, Transition, Tx, col, el, icon, row, text};
 
 use crate::machine::{Notice, Phase, Words};
 use crate::{DictationHost, apply_fix, dismiss_error, dismiss_notice, resolve_backend, toggle};
 
-pub(crate) use opencode_ui::style::DICTATION_HEARD as HEARD_KEY;
+pub(crate) use openplan_ui::style::DICTATION_HEARD as HEARD_KEY;
 
 const MIC: Icon = Icon {
     name: "outline-mic",
@@ -62,8 +62,8 @@ fn toolbar_button(host: &dyn DictationHost, p: &Pal) -> Option<(El, bool)> {
         // The finished take waits behind a cover, with no spinner to keep the window awake.
         Phase::Ready { .. } => return None,
         Phase::Idle => b
-            .label_static(opencode_i18n::t!("rune.command.prompt.dictate"))
-            .help(opencode_i18n::t!("rune.command.prompt.dictate"))
+            .label_static(openplan_i18n::t!("rune.command.prompt.dictate"))
+            .help(openplan_i18n::t!("rune.command.prompt.dictate"))
             .help_keys(host.dictate_keycaps())
             .child(icon(&MIC, 16.0).color(p.icon_muted).motion(still)),
         Phase::Failed { problem, notice, .. } => {
@@ -76,13 +76,13 @@ fn toolbar_button(host: &dyn DictationHost, p: &Pal) -> Option<(El, bool)> {
             }
         }
         Phase::Finishing { .. } => b
-            .label_static(opencode_i18n::t!("rune.dictation.finishing"))
+            .label_static(openplan_i18n::t!("rune.dictation.finishing"))
             .fill(p.layer2)
             .child(activity_ring_sized(p, 14.0)),
         // iOS's stop.fill in a tertiary fill; the same square as the run's Stop.
         Phase::Starting { .. } | Phase::Listening { .. } => b
-            .label_static(opencode_i18n::t!("rune.dictation.stop"))
-            .help(opencode_i18n::t!("rune.dictation.stop"))
+            .label_static(openplan_i18n::t!("rune.dictation.stop"))
+            .help(openplan_i18n::t!("rune.dictation.stop"))
             .help_keys(host.dictate_keycaps())
             .fill(p.layer2)
             .child(el().key("stop-glyph").size(10.0, 10.0).radius(2.0).fill(p.text).motion(still)),
@@ -109,9 +109,9 @@ pub fn overlay<H: DictationHost + 'static>(host: &H, p: &Pal) -> Vec<El> {
         Phase::Starting { slow: true, .. } => {
             let tip = notice_surface(p, "dictation-preparing", max_w)
                 .role("status")
-                .label_static(opencode_i18n::t!("rune.dictation.preparing"))
+                .label_static(openplan_i18n::t!("rune.dictation.preparing"))
                 .child(activity_ring_sized(p, 12.0))
-                .child(text(opencode_i18n::t!("rune.dictation.preparing")).font(UI_SMALL).color(p.muted));
+                .child(text(openplan_i18n::t!("rune.dictation.preparing")).font(UI_SMALL).color(p.muted));
             vec![anchored_notice(tip, anchor)]
         }
         Phase::Failed { problem, notice: Notice::Shown, .. } => match problem.fix {
@@ -227,13 +227,13 @@ fn heard_line(line: El, p: &Pal, w: &Words, preview: &rune::Live<[f32; 4]>) -> E
     // The launch aligns line origins. Use the destination's type here too so
     // the first word keeps its size and baseline when the transcript arrives.
     let font = bubble_font(p.dark);
-    let surface = opencode_ui::style::composer_fill(p);
+    let surface = openplan_ui::style::composer_fill(p);
     let words = row()
         .key(HEARD_KEY)
         // A partial promotes words between the two labels in one paint.
         .instant_changes()
         // Take the composer's surface with the words until the bubble clears its edge.
-        .launch_fill(if surface.a >= 1.0 { surface } else { opencode_ui::palette::flat(surface, p.bg_base) })
+        .launch_fill(if surface.a >= 1.0 { surface } else { openplan_ui::palette::flat(surface, p.bg_base) })
         .drawn_rect_into(preview)
         .shrink()
         .child(text(w.stable.clone()).font(font).color(p.muted).truncate_head())

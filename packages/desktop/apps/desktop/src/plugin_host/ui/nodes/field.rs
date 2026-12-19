@@ -1,7 +1,7 @@
 //! `ui.field` host node (default `TextInput`, `bare`, `filter`, and multiline/code dispatch),
 //! modifier-chord `keys` parsing, and auxiliary-window editable field synchronization.
 
-use opencode_plugin_runtime::ui_nodes::{dir, named_icon};
+use openplan_plugin_runtime::ui_nodes::{dir, named_icon};
 use rune::{El, Key, KeyEvent, TextEdit, TextStyle, Tx, el};
 use rune_psychoscript::{Data, NodeArgs};
 
@@ -496,7 +496,7 @@ fn clear_filter_highlight(app: &mut App, field_key: &str) {
 
 fn filter_field(a: &NodeArgs, edit: &TextEdit, plugin: String, index: usize, seed: Option<AuxSeed>) -> El {
     let pal = p(a);
-    let placeholder = a.string("placeholder").unwrap_or(opencode_i18n::t!("ui.sessionReviewV2.filterFiles")).to_owned();
+    let placeholder = a.string("placeholder").unwrap_or(openplan_i18n::t!("ui.sessionReviewV2.filterFiles")).to_owned();
     let key = a.string("key").unwrap_or("filter").to_owned();
     if let Some(aux_seed) = seed {
         let on_edit = plugin.clone();

@@ -1,25 +1,25 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import fs from "fs/promises"
 import path from "path"
-import { CodeModeDiffs } from "@opencode/core/codemode/diffs"
-import { CodeModeApi } from "@opencode/core/codemode/api"
-import { CodeModeRepl } from "@opencode/core/codemode/repl"
-import { CodeModeTool } from "@opencode/core/codemode/tool"
-import { ai } from "@opencode/ai/effect"
-import { openai } from "@opencode/ai/providers"
-import { compileRequest } from "@opencode/ai/testing"
-import { Location } from "@opencode/core/location"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Permission } from "@opencode/core/permission"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Tool } from "@opencode/core/tool"
-import { ToolOutput } from "@opencode/core/tool-output"
-import { definition, execute } from "@opencode/core/tool/runtime"
-import { Global } from "@opencode/util/global"
-import { Agent } from "@opencode/schema/agent"
-import { Session } from "@opencode/schema/session"
-import { SessionMessage } from "@opencode/schema/session-message"
-import type { Info } from "@opencode/schema/tool"
+import { CodeModeDiffs } from "@openplan/core/codemode/diffs"
+import { CodeModeApi } from "@openplan/core/codemode/api"
+import { CodeModeRepl } from "@openplan/core/codemode/repl"
+import { CodeModeTool } from "@openplan/core/codemode/tool"
+import { ai } from "@openplan/ai/effect"
+import { openai } from "@openplan/ai/providers"
+import { compileRequest } from "@openplan/ai/testing"
+import { Location } from "@openplan/core/location"
+import { AbsolutePath } from "@openplan/core/schema"
+import { Permission } from "@openplan/core/permission"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { Tool } from "@openplan/core/tool"
+import { ToolOutput } from "@openplan/core/tool-output"
+import { definition, execute } from "@openplan/core/tool/runtime"
+import { Global } from "@openplan/util/global"
+import { Agent } from "@openplan/schema/agent"
+import { Session } from "@openplan/schema/session"
+import { SessionMessage } from "@openplan/schema/session-message"
+import type { Info } from "@openplan/schema/tool"
 import { Cause, Context, Deferred, Effect, Fiber, Schema } from "effect"
 import { TestClock } from "effect/testing"
 import { codeModeServices } from "./fixture/codemode"
@@ -995,8 +995,8 @@ describe("fetch permissions", () => {
   })
 })
 
-describe("Code Mode opencode:// fetch", () => {
-  // Only the API and a Location, without the full_codemode file services: opencode:// doesn't need them.
+describe("Code Mode openplan:// fetch", () => {
+  // Only the API and a Location, without the full_codemode file services: openplan:// doesn't need them.
   const api = (handle: CodeModeApi.Interface["fetch"]) =>
     Context.make(CodeModeApi.Service, { fetch: handle }).pipe(
       Context.add(Location.Service, Location.Service.of(location({ directory: AbsolutePath.make("/workspace/demo") }))),
@@ -1014,7 +1014,7 @@ describe("Code Mode opencode:// fetch", () => {
             received.push({
               method: request.method,
               url: request.url,
-              directory: request.headers.get("x-opencode-directory"),
+              directory: request.headers.get("x-openplan-directory"),
               body: await request.text(),
             })
             return Response.json({ ok: true })
@@ -1022,14 +1022,14 @@ describe("Code Mode opencode:// fetch", () => {
         ),
       ).execute(
         {
-          code: `const a = await (await fetch(\`opencode:///api/session/\${sessionID}/message?limit=1\`)).json()
-            const b = await (await fetch("opencode:///api/session", {
+          code: `const a = await (await fetch(\`openplan:///api/session/\${sessionID}/message?limit=1\`)).json()
+            const b = await (await fetch("openplan:///api/session", {
               method: "POST",
-              headers: { "x-opencode-directory": encodeURIComponent("/custom/dir") },
+              headers: { "x-openplan-directory": encodeURIComponent("/custom/dir") },
               body: JSON.stringify({ title: "demo" }),
             })).json()
-            const c = await (await fetch("opencode:///api/vcs/status?location[directory]=/query/dir")).json()
-            const d = await (await fetch(\`opencode:///api/experimental/session/\${sessionID}/context/usage?includeText=true\`)).json()
+            const c = await (await fetch("openplan:///api/vcs/status?location[directory]=/query/dir")).json()
+            const d = await (await fetch(\`openplan:///api/experimental/session/\${sessionID}/context/usage?includeText=true\`)).json()
             return [a.ok, b.ok, c.ok, d.ok]`,
         },
         context,
@@ -1040,32 +1040,32 @@ describe("Code Mode opencode:// fetch", () => {
     expect(received).toEqual([
       {
         method: "GET",
-        url: `http://opencode.local/api/session/${context.sessionID}/message?limit=1`,
+        url: `http://openplan.local/api/session/${context.sessionID}/message?limit=1`,
         directory: encodeURIComponent("/workspace/demo"),
         body: "",
       },
       {
         method: "POST",
-        url: "http://opencode.local/api/session",
+        url: "http://openplan.local/api/session",
         directory: encodeURIComponent("/custom/dir"),
         body: JSON.stringify({ title: "demo" }),
       },
       {
         method: "GET",
-        url: "http://opencode.local/api/vcs/status?location[directory]=/query/dir",
+        url: "http://openplan.local/api/vcs/status?location[directory]=/query/dir",
         directory: null,
         body: "",
       },
       {
         method: "GET",
-        url: `http://opencode.local/api/experimental/session/${context.sessionID}/context/usage?includeText=true`,
+        url: `http://openplan.local/api/experimental/session/${context.sessionID}/context/usage?includeText=true`,
         directory: encodeURIComponent("/workspace/demo"),
         body: "",
       },
     ])
   })
 
-  test("asks as the opencode api command that would make the same call", async () => {
+  test("asks as the openplan api command that would make the same call", async () => {
     const asked: Array<{ action: string; resources: ReadonlyArray<string>; save?: ReadonlyArray<string> }> = []
     const sent: Array<string> = []
     const handle = api((request) => Effect.sync(() => (sent.push(request.url), Response.json({ ok: true }))))
@@ -1073,7 +1073,7 @@ describe("Code Mode opencode:// fetch", () => {
       Effect.runPromise(
         createCodeMode(new Map(), permission, undefined, handle).execute(
           {
-            code: 'try { await fetch(`opencode:///api/session/${sessionID}/prompt`, { method: "POST", body: "{}" }); return "sent" } catch (e) { return e.message }',
+            code: 'try { await fetch(`openplan:///api/session/${sessionID}/prompt`, { method: "POST", body: "{}" }); return "sent" } catch (e) { return e.message }',
           },
           context,
         ),
@@ -1083,8 +1083,8 @@ describe("Code Mode opencode:// fetch", () => {
     expect(asked).toEqual([
       expect.objectContaining({
         action: "shell",
-        resources: [`opencode api post /api/session/${context.sessionID}/prompt`],
-        save: ["opencode *"],
+        resources: [`openplan api post /api/session/${context.sessionID}/prompt`],
+        save: ["openplan *"],
       }),
     ])
     const denied = permissionService({
@@ -1095,22 +1095,22 @@ describe("Code Mode opencode:// fetch", () => {
     expect(sent).toHaveLength(1)
   })
 
-  test("accepts only opencode:///api/... URLs, reports a disabled API, and fails without one", async () => {
+  test("accepts only openplan:///api/... URLs, reports a disabled API, and fails without one", async () => {
     const run = (code: string, api?: Context.Context<CodeModeTool.Api>) =>
       Effect.runPromise(createCodeMode(new Map(), allowAll, undefined, api).execute({ code }, context)).then(
         (result) => result.output.output,
       )
     const never = api(() => Effect.die("never sent"))
-    for (const url of ["opencode://api/session", "opencode:x@evil.com/api/info", "opencode:///openapi.json"])
+    for (const url of ["openplan://api/session", "openplan:x@evil.com/api/info", "openplan:///openapi.json"])
       expect(await run(`try { await fetch(${JSON.stringify(url)}) } catch (e) { return e.message }`, never)).toContain(
-        "use opencode:///api/...",
+        "use openplan:///api/...",
       )
     const disabled = Context.add(never, CodeModeApi.Service, CodeModeApi.disabled)
-    expect(await run(`try { await fetch("opencode:///api/info") } catch (e) { return e.message }`, disabled)).toContain(
-      "OPENCODE_FLAGS=opencode_api",
+    expect(await run(`try { await fetch("openplan:///api/info") } catch (e) { return e.message }`, disabled)).toContain(
+      "OPENPLAN_FLAGS=openplan_api",
     )
-    expect(await run(`try { await fetch("opencode:///api/info") } catch (e) { return e.message }`)).toContain(
-      "opencode:// URLs are unavailable",
+    expect(await run(`try { await fetch("openplan:///api/info") } catch (e) { return e.message }`)).toContain(
+      "openplan:// URLs are unavailable",
     )
   })
 })

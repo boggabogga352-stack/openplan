@@ -119,7 +119,7 @@ export const dict = {
 
   "dialog.usageExceeded.freeTier.title": "Límite gratuito alcanzado",
   "dialog.usageExceeded.freeTier.description":
-    "Suscríbete a OpenCode Go por 10 USD al mes para acceder de forma fiable a los mejores modelos de código abierto.",
+    "Suscríbete a OpenPlan Go por 10 USD al mes para acceder de forma fiable a los mejores modelos de código abierto.",
   "dialog.usageExceeded.freeTier.actionLabel": "Suscribirse",
 
   "ui.sessionTurn.status.delegating": "Delegando trabajo",
@@ -302,8 +302,8 @@ export const dict = {
     "Presupuesto del modelo alcanzado · este modelo está en pausa hasta que se restablezca",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Usar un modelo gratuito",
   "ui.sessionTurn.budgetLimit.switchModel": "Cambiar modelo",
-  "ui.sessionTurn.goLimit.title": "Has alcanzado tu límite de uso de OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Has alcanzado tu límite de uso de OpenCode Go. Se restablece a las {{time}}.",
+  "ui.sessionTurn.goLimit.title": "Has alcanzado tu límite de uso de OpenPlan Go.",
+  "ui.sessionTurn.goLimit.lineReset": "Has alcanzado tu límite de uso de OpenPlan Go. Se restablece a las {{time}}.",
   "ui.sessionTurn.goLimit.titleWindow": "Has alcanzado tu límite de uso de {{product}} ({{window}}).",
   "ui.sessionTurn.goLimit.lineWindowReset": "Has alcanzado tu límite de uso de {{product}} ({{window}}). Se restablece a las {{time}}.",
   "ui.sessionTurn.goLimit.window.fiveHour": "de 5 horas",
@@ -320,7 +320,7 @@ export const dict = {
   "ui.sessionTurn.goAccess.paused": "{{product}} está en pausa hasta el {{date}}.",
   "ui.sessionTurn.goAccess.pausedUndated": "{{product}} está en pausa.",
   "ui.sessionTurn.goAction.addBalance": "Añadir saldo",
-  "ui.sessionTurn.goBalance.goTitle": "Límite de OpenCode Go agotado.",
+  "ui.sessionTurn.goBalance.goTitle": "Límite de OpenPlan Go agotado.",
   "ui.sessionTurn.goBalance.empty": "Tu saldo se ha agotado.",
   "ui.sessionTurn.goBalance.title": "Tu saldo está vacío.",
   "ui.sessionTurn.goBalance.ownerOrAdmin": "Un propietario o administrador puede añadir saldo.",

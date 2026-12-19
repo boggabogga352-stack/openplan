@@ -1,11 +1,11 @@
 ---
 title: "Policyer"
-description: "Tillat eller nekt OpenCode-handlinger på navngitte ressurser, med administrerte og organisasjonspolicyer som går foran bruker- og prosjektkonfigurasjon."
+description: "Tillat eller nekt OpenPlan-handlinger på navngitte ressurser, med administrerte og organisasjonspolicyer som går foran bruker- og prosjektkonfigurasjon."
 ---
 
-Policyer bestemmer om OpenCode kan utføre en handling på en navngitt ressurs. De skrives
+Policyer bestemmer om OpenPlan kan utføre en handling på en navngitt ressurs. De skrives
 under `policies` og kan også leveres av et tilkoblet
-[OpenCode Console](/console)-arbeidsområde.
+[OpenPlan Console](/console)-arbeidsområde.
 
 Policyer er separate fra [tillatelser](/permissions). Tillatelser er verktøyregler
 per agent som kan `allow`, `deny` eller `ask`. Policyer er binære, spør aldri og
@@ -13,11 +13,11 @@ strammer bare inn det tillatelser og leverandører ellers ville tillatt.
 
 ## Konfigurer
 
-Blokker én leverandør overalt ved å legge til en regel i `opencode.jsonc`:
+Blokker én leverandør overalt ved å legge til en regel i `openplan.jsonc`:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
@@ -46,7 +46,7 @@ Hver regel har tre felt:
 | `resource` | streng eller mønster med jokertegn | Hva regelen gjelder, avhengig av handlingen |
 | `effect`   | `allow`, `deny` | Hva som skjer når regelen treffer |
 
-Regler som ikke består valideringen, forkastes, og OpenCode logger en advarsel på serveren.
+Regler som ikke består valideringen, forkastes, og OpenPlan logger en advarsel på serveren.
 Resten av listen gjelder fortsatt. Sjekk loggen etter at du har redigert en `deny`-regel.
 
 ## Samsvar
@@ -83,14 +83,14 @@ Bare Anthropic er fortsatt tilgjengelig.
 ## Leverandører
 
 `provider.use` styrer om en leverandør kan brukes i det hele tatt. Ressursen er
-leverandør-ID-en: `anthropic`, `openai`, `opencode` eller en egendefinert ID fra
+leverandør-ID-en: `anthropic`, `openai`, `openplan` eller en egendefinert ID fra
 [`providers`](/providers).
 
 ```jsonc
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -101,7 +101,7 @@ leverandør-ID-en: `anthropic`, `openai`, `opencode` eller en egendefinert ID fr
 }
 ```
 
-`providers`-oppføringen konfigurerer endpointet, mens reglene gjør at OpenCode bare kan bruke denne
+`providers`-oppføringen konfigurerer endpointet, mens reglene gjør at OpenPlan bare kan bruke denne
 leverandøren. Policyen gjelder uansett hvor leverandøren er definert: katalogdata,
 miljøvariabler, lagrede kontoer, innebygde plugins eller konfigurasjon.
 
@@ -153,8 +153,8 @@ bredere `deny`, og deretter bestemmer agentens egne regler.
 
 ## Integrasjoner
 
-En integrasjon er alt du kobler til i `/connect`: OpenCode Console
-(`opencode`), en leverandør som `anthropic`, en nettsøketjeneste som `exa`,
+En integrasjon er alt du kobler til i `/connect`: OpenPlan Console
+(`openplan`), en leverandør som `anthropic`, en nettsøketjeneste som `exa`,
 eller en kjent konfigurasjonsopprinnelse som `https://ai.acme.com`. Pålogging på en MCP-
 server påvirkes ikke av integrasjonspolicyer; bruk `mcp.use` for å styre MCP-
 servere.
@@ -166,9 +166,9 @@ kobles til. Ressursen er integrasjons-ID-en.
 modellene, nettsøket og MCP-serverne og konfigurasjonen et Console-arbeidsområde eller
 en kjent opprinnelse leverer. Ressursen er `<integration>#<account>`, der
 kontoen er den tilkoblede organisasjons- eller konto-ID-en, for eksempel
-`opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1`. Uten en tilkoblet konto er det den
-bare integrasjons-ID-en: gratisnivået for utloggede er `opencode`, en `ANTHROPIC_API_KEY`-
-miljøvariabel er `anthropic`, og en leverandør fra `opencode.json` er
+`openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1`. Uten en tilkoblet konto er det den
+bare integrasjons-ID-en: gratisnivået for utloggede er `openplan`, en `ANTHROPIC_API_KEY`-
+miljøvariabel er `anthropic`, og en leverandør fra `openplan.json` er
 leverandør-ID-en.
 
 Denne MDM-policyen krever ett Console-arbeidsområde og ingenting annet. Se [Enterprise](/enterprise) for flere eksempler:
@@ -177,16 +177,16 @@ Denne MDM-policyen krever ett Console-arbeidsområde og ingenting annet. Se [Ent
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
 `/connect` tilbyr bare Console, slik at medlemmer kan logge inn. Gratisnivået, personlige
 Console-kontoer, andre organisasjoner, miljø-API-nøkler og leverandører fra
-`opencode.json` er alle utilgjengelige. Arbeidsområdets leverandører, MCP-servere og
+`openplan.json` er alle utilgjengelige. Arbeidsområdets leverandører, MCP-servere og
 nettsøk virker, og endring av dem i Console krever ingen ny MDM-profil.
 
 Bare administrerte policyer kan holde tilbake MCP-serverne og konfigurasjonen en integrasjon
@@ -205,7 +205,7 @@ leverer; dens egne policyer gjelder uansett.
   "policies": [
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
     { "action": "mcp.use", "resource": "github", "effect": "allow" },
-    { "action": "plugin.use", "resource": "opencode-acme-cli", "effect": "deny" },
+    { "action": "plugin.use", "resource": "openplan-acme-cli", "effect": "deny" },
   ],
 }
 ```
@@ -215,7 +215,7 @@ hvordan den ble konfigurert.
 
 ### Oppgradering fra `integration.use`
 
-Før OpenCode 2.2.3 dekket `integration.use` MCP-servere, skills og plugins
+Før OpenPlan 2.2.3 dekket `integration.use` MCP-servere, skills og plugins
 gjennom et `mcp:`, `skill:` eller `plugin:`-prefiks. Regler med prefiks lastes fortsatt og
 konverteres til `mcp.use`, `skill.use` eller `plugin.use`.
 
@@ -250,7 +250,7 @@ der du er avhengig av dem.
 ## Nettsøk
 
 `websearch.use` styrer søkeleverandørene `websearch`-verktøyet kan bruke. Ressursen
-er leverandør-ID-en: `opencode` for OpenCode Web Search fra Console, en
+er leverandør-ID-en: `openplan` for OpenPlan Web Search fra Console, en
 innebygd leverandør som `exa`, `firecrawl`, `parallel`, `tavily` eller `tinyfish`, eller
 ID-en til en leverandør en plugin legger til.
 
@@ -258,7 +258,7 @@ ID-en til en leverandør en plugin legger til.
 {
   "policies": [
     { "action": "websearch.use", "resource": "*", "effect": "deny" },
-    { "action": "websearch.use", "resource": "opencode", "effect": "allow" },
+    { "action": "websearch.use", "resource": "openplan", "effect": "allow" },
   ],
 }
 ```
@@ -275,22 +275,22 @@ konfigurasjon og den tilkoblede Console går alltid foran bruker- og prosjektfil
 
 | Prioritet   | Kilde |
 | ----------- | -------------------------------------------------------------------------------------------------------------- |
-| 1 (høyest)  | macOS-administrerte innstillinger (`/Library/Managed Preferences/ai.opencode.managed.plist`)                    |
-| 2           | Systemets `opencode.json(c)` (`/Library/Application Support/opencode`, `/etc/opencode`, `%ProgramData%\opencode`) |
-| 3           | Tilkoblet OpenCode Console-arbeidsområde                                                                        |
-| 4           | Global `~/.config/opencode/opencode.json(c)`                                                                    |
-| 5           | Direkte `opencode.json(c)`; ytre kataloger slår indre                                                          |
-| 6 (lavest)  | `.opencode/opencode.json(c)`; ytre kataloger slår indre                                                        |
+| 1 (høyest)  | macOS-administrerte innstillinger (`/Library/Managed Preferences/ai.openplan.managed.plist`)                    |
+| 2           | Systemets `openplan.json(c)` (`/Library/Application Support/openplan`, `/etc/openplan`, `%ProgramData%\openplan`) |
+| 3           | Tilkoblet OpenPlan Console-arbeidsområde                                                                        |
+| 4           | Global `~/.config/openplan/openplan.json(c)`                                                                    |
+| 5           | Direkte `openplan.json(c)`; ytre kataloger slår indre                                                          |
+| 6 (lavest)  | `.openplan/openplan.json(c)`; ytre kataloger slår indre                                                        |
 
 Et repositorium kan ikke slå på nytt en leverandør du nekter globalt:
 
-```jsonc title="~/.config/opencode/opencode.jsonc"
+```jsonc title="~/.config/openplan/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
 
-```jsonc title="project/opencode.jsonc"
+```jsonc title="project/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "allow" }],
 }
@@ -300,8 +300,8 @@ Et repositorium kan ikke slå på nytt en leverandør du nekter globalt:
 
 ## Console
 
-Et arbeidsområde på [OpenCode Console](/console) kompilerer leverandør- og verktøypolicyene sine
-til vanlige `policies`-regler i konfigurasjonen for arbeidsområdet. OpenCode
+Et arbeidsområde på [OpenPlan Console](/console) kompilerer leverandør- og verktøypolicyene sine
+til vanlige `policies`-regler i konfigurasjonen for arbeidsområdet. OpenPlan
 fletter inn konfigurasjonen som en konfigurasjonsfil som rangerer rett under administrerte
 innstillinger og systemfilen, så en organisasjons-`deny` kan ikke oppheves av et
 repositoriums eller en brukers `allow`, og en organisasjons-`allow` opphever en `deny` med lavere myndighet.

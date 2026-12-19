@@ -4,7 +4,7 @@
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-use opencode_kit::model::{NoticeKind, Outcome};
+use openplan_kit::model::{NoticeKind, Outcome};
 
 use super::blocks::has_open_thought;
 use super::view::{item_key, plan, step_foot, step_head};
@@ -82,7 +82,7 @@ pub(crate) struct GroupPlan {
 mod ops {
     use std::collections::{HashMap, HashSet};
 
-    use opencode_kit::model::ToolFileSummary;
+    use openplan_kit::model::ToolFileSummary;
 
     use super::{Dependencies, ScriptOutputMeta, Step};
     use crate::TimelineHost;

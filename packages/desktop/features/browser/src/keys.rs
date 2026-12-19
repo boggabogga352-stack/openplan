@@ -1,10 +1,10 @@
-//! App-level shortcuts that a focused web page yields to OpenCode (Rune) rather than swallowing,
+//! App-level shortcuts that a focused web page yields to OpenPlan (Rune) rather than swallowing,
 //! matching official `packages/gui-plugins/src/browser/keys.ts:34-97` (`pageShortcut`), and in-page
 //! zoom resolution against the active `Bind::Zoom*` bindings.
 
 use std::sync::{LazyLock, OnceLock};
 
-use opencode_ui::keymap::{
+use openplan_ui::keymap::{
     BROWSER_RELOAD_PAGE, Bind, PluginBind, TERMINAL_NEW, TERMINAL_TOGGLE, overrides,
 };
 use rune::{Key, KeyContext, KeyEvent, KeyPlatform::Mac, Keybind, StrokeRef, Tx};

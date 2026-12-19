@@ -1,5 +1,5 @@
 //! Shared `oc-preview` custom scheme registration invoked by BOTH the browser process
-//! (`SidecarCefApp`) and every renderer/helper subprocess (`opencode_browser_engine_helper`).
+//! (`SidecarCefApp`) and every renderer/helper subprocess (`openplan_browser_engine_helper`).
 //!
 //! Security properties (`packages/gui-plugins/src/schemes.ts`, #63002):
 //! - `STANDARD`: standard `scheme://host/path` origin parsing (per-grant random UUID host).

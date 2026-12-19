@@ -3,7 +3,7 @@ title: Harnesses
 description: Utilisez les modèles Console et Go depuis d’autres agents de code et applications d’IA.
 ---
 
-Console fonctionne avec d’autres agents de code qu’OpenCode. Configurez votre harness pour utiliser la passerelle Console avec une clé d’API. Vous pourrez utiliser n’importe quel modèle payant ou Go, et les requêtes seront facturées à votre espace de travail comme les autres.
+Console fonctionne avec d’autres agents de code qu’OpenPlan. Configurez votre harness pour utiliser la passerelle Console avec une clé d’API. Vous pourrez utiliser n’importe quel modèle payant ou Go, et les requêtes seront facturées à votre espace de travail comme les autres.
 
 | Harness | Paiement à l’usage | Go | MCP |
 | --- | --- | --- | --- |
@@ -14,20 +14,20 @@ Console fonctionne avec d’autres agents de code qu’OpenCode. Configurez votr
 | [Pi](/console/harnesses/pi) | Intégré | Intégré | Oui |
 | [Raycast](/console/harnesses/raycast) | Extension | Extension | Oui |
 
-Les modèles de chat de l’offre gratuite ne sont disponibles que dans OpenCode. Les autres harnesses reçoivent un HTTP `403` pour ces modèles, même avec une clé d’API Console. Utilisez des modèles payants ou un abonnement Go.
+Les modèles de chat de l’offre gratuite ne sont disponibles que dans OpenPlan. Les autres harnesses reçoivent un HTTP `403` pour ces modèles, même avec une clé d’API Console. Utilisez des modèles payants ou un abonnement Go.
 
 ## Console CLI
 
-Le [Console CLI](https://github.com/anomalyco/opencode-console-cli) connecte un harness à votre espace de travail en une commande. Il nécessite Node.js 22 ou une version ultérieure.
+Le [Console CLI](https://github.com/boggabogga352-stack/openplan-console-cli) connecte un harness à votre espace de travail en une commande. Il nécessite Node.js 22 ou une version ultérieure.
 
 | Harness | Commande |
 | --- | --- |
-| Claude Code | `npx @opencode/console setup claude-code` |
-| Codex | `npx @opencode/console setup codex` |
-| Hermes | `npx @opencode/console setup hermes` |
-| OpenClaw | `npx @opencode/console setup openclaw` |
-| Pi | `npx @opencode/console setup pi` |
-| DeepSeek Harness | `npx @opencode/console setup deepseek-harness` |
+| Claude Code | `npx @openplan/console setup claude-code` |
+| Codex | `npx @openplan/console setup codex` |
+| Hermes | `npx @openplan/console setup hermes` |
+| OpenClaw | `npx @openplan/console setup openclaw` |
+| Pi | `npx @openplan/console setup pi` |
+| DeepSeek Harness | `npx @openplan/console setup deepseek-harness` |
 
 Votre navigateur ouvre Console, où vous approuvez la connexion et choisissez l’espace de travail. Le harness reçoit alors
 
@@ -40,7 +40,7 @@ Le CLI maintient le harness synchronisé avec l’espace de travail et se met à
 Pour conserver la connexion et les modèles propres à un harness, comme un abonnement Claude ou ChatGPT, ajoutez `--keep-provider`. Le harness reçoit toujours les politiques, serveurs MCP, skills et instructions de l’espace de travail. Cela fonctionne avec Claude Code, Codex, Hermes et OpenClaw.
 
 ```bash
-npx @opencode/console setup codex --keep-provider
+npx @openplan/console setup codex --keep-provider
 ```
 
 Pour configurer un harness à la main, ou un harness que le CLI ne couvre pas, utilisez une clé d’API et les URL de base ci-dessous.
@@ -49,7 +49,7 @@ Pour configurer un harness à la main, ou un harness que le CLI ne couvre pas, u
 
 Les harnesses s’authentifient avec une clé d’API Console. L’option la plus rapide est une [clé d’API personnelle](/console/api#personal-api-keys), qui appelle les modèles en votre nom.
 
-1. Ouvrez **Account** depuis le menu du compte dans la [Console](https://opencode.ai/console).
+1. Ouvrez **Account** depuis le menu du compte dans la [Console](https://openplan.ai/console).
 2. Sous **Personal API keys**, cliquez sur **Add API key**.
 3. Choisissez l’espace de travail, nommez la clé et cliquez sur **Create**.
 4. Copiez la clé. Elle n’est affichée qu’une fois.
@@ -68,8 +68,8 @@ Les modèles en paiement à l’usage et les modèles Go utilisent des URL de ba
 
 | Offre | URL de base |
 | --- | --- |
-| Paiement à l’usage | `https://opencode.ai/inference` |
-| Go | `https://opencode.ai/inference/go` |
+| Paiement à l’usage | `https://openplan.ai/inference` |
+| Go | `https://openplan.ai/inference/go` |
 
 Ajoutez le chemin de l’API que votre harness utilise. Chaque API donne accès à tous les modèles texte payants et Go. La Console transmet la requête à l’endpoint propre au modèle s’il prend cette API en charge. Sinon, elle convertit la requête.
 
@@ -81,7 +81,7 @@ Ajoutez le chemin de l’API que votre harness utilise. Chaque API donne accès 
 | Gemini | `/google/v1beta/models/<model>:generateContent` |
 
 ```text
-https://opencode.ai/inference/go/openai/v1/chat/completions
+https://openplan.ai/inference/go/openai/v1/chat/completions
 ```
 
 ## Sessions
@@ -89,17 +89,17 @@ https://opencode.ai/inference/go/openai/v1/chat/completions
 Envoyez un ID de session stable avec chaque requête pour que la Console achemine les requêtes d’une même conversation de façon cohérente et réutilise le cache des prompts. Go [l’exige](/console/go#where-can-i-use-it).
 
 ```text
-x-opencode-session: ses_...
+x-openplan-session: ses_...
 ```
 
-Console reconnaît aussi les en-têtes de session natifs envoyés par Claude Code, Codex, Hermes et Pi, et OpenClaw envoie lui-même `x-opencode-session` : aucun d’eux ne nécessite de configuration supplémentaire.
+Console reconnaît aussi les en-têtes de session natifs envoyés par Claude Code, Codex, Hermes et Pi, et OpenClaw envoie lui-même `x-openplan-session` : aucun d’eux ne nécessite de configuration supplémentaire.
 
 ## Console MCP
 
 Les harnesses compatibles MCP peuvent gérer votre espace de travail via le serveur Console MCP. Il utilise OAuth avec enregistrement dynamique du client : vous vous connectez donc depuis le navigateur au lieu de coller une clé.
 
 ```text
-https://opencode.ai/console/mcp
+https://openplan.ai/console/mcp
 ```
 
-Chaque page de harness montre comment l’ajouter. OpenCode ajoute automatiquement le serveur sous le nom `opencode_console` lorsque votre espace de travail l’active, et vous demande de vous connecter depuis le navigateur la première fois qu’il l’utilise.
+Chaque page de harness montre comment l’ajouter. OpenPlan ajoute automatiquement le serveur sous le nom `openplan_console` lorsque votre espace de travail l’active, et vous demande de vous connecter depuis le navigateur la première fois qu’il l’utilise.

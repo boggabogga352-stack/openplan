@@ -1,10 +1,10 @@
 import "./product-lockup.css"
-import "@opencode/nav-menus/nav-menus.css"
-import { installNavMenus } from "@opencode/nav-menus"
+import "@openplan/nav-menus/nav-menus.css"
+import { installNavMenus } from "@openplan/nav-menus"
 import { onCleanup, onMount } from "solid-js"
 
 /**
- * The OpenCode lockup, as on opencode.ai and the Console: the OpenCode mark, linking to the site's home (right-click
+ * The OpenPlan lockup, as on openplan.ai and the Console: the OpenPlan mark, linking to the site's home (right-click
  * for the logo menu), then DATA, linking to the Data home. The logo menu and lockup styles come from packages/nav-menus.
  */
 export function ProductLockup(props: {

@@ -1,17 +1,17 @@
 ---
 title: "权限"
-description: "按顺序匹配操作和资源（如路径、命令），通过允许、拒绝或询问规则，控制 OpenCode agent 能做什么。"
+description: "按顺序匹配操作和资源（如路径、命令），通过允许、拒绝或询问规则，控制 OpenPlan agent 能做什么。"
 ---
 
 权限决定 agent 能否对某个资源执行某项操作。
 
 ## 配置
 
-常见做法是让 OpenCode 在运行 shell 命令前先询问，直接放行常规的 Git 查看操作，并始终禁止推送。按以下顺序将规则添加到 `opencode.jsonc`：
+常见做法是让 OpenPlan 在运行 shell 命令前先询问，直接放行常规的 Git 查看操作，并始终禁止推送。按以下顺序将规则添加到 `openplan.jsonc`：
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
@@ -52,7 +52,7 @@ description: "按顺序匹配操作和资源（如路径、命令），通过允
 | `deny` | 阻止该操作 |
 | `ask` | 等待客户端做出决定 |
 
-如果没有匹配的规则，OpenCode 使用 `ask`。
+如果没有匹配的规则，OpenPlan 使用 `ask`。
 
 ## 匹配规则
 
@@ -82,7 +82,7 @@ description: "按顺序匹配操作和资源（如路径、命令），通过允
 
 它同时匹配 `git status` 和 `git status --short`。
 
-OpenCode 按顺序合并规则，并采用最后一条匹配的规则。优先级较低的配置最先加载，然后追加全局规则，最后追加 agent 规则。
+OpenPlan 按顺序合并规则，并采用最后一条匹配的规则。优先级较低的配置最先加载，然后追加全局规则，最后追加 agent 规则。
 
 ```jsonc
 {
@@ -114,8 +114,8 @@ V2 的操作名是字符串，因此插件可以定义更多操作。内置工�
 | `generate_image` | 所选图像模型，格式为 `providerID/modelID`；如果指定了变体，则附加 `#variant` |
 | `external_directory` | 规范化的外部目录边界，通常以 `/*` 结尾 |
 | `<server>_<tool>` | MCP 工具的资源为 `*`；两个名称中的字母、数字、`_` 和 `-` 会原样保留，其他字符一律替换为 `_` |
-| `opencode_list_mcp_resources` | MCP 服务器名称 |
-| `opencode_read_mcp_resource` | `<server>:<uri>` |
+| `openplan_list_mcp_resources` | MCP 服务器名称 |
+| `openplan_read_mcp_resource` | `<server>:<uri>` |
 | `execute` | `*`；拒绝此操作时不提供 Code Mode，而是直接列出它包含的工具；嵌套调用的工具仍遵循各自的规则 |
 
 MCP 操作名保留连字符，因此名为 `mcp-atlassian` 的服务器所提供的工具匹配 `mcp-atlassian_*`，而不是 `mcp_atlassian_*`。
@@ -135,11 +135,11 @@ MCP 操作名保留连字符，因此名为 `mcp-atlassian` 的服务器所提�
 
 ## 目录
 
-如果路径既不在当前 Location 内，也不在该项目的工作树内（文件系统根目录不计入），OpenCode 会在应用 `read` 或 `edit` 规则之前，先检查 `external_directory`。默认策略允许 `external_directory`，所以外部路径不会触发询问，除非你添加规则。若要在访问项目之外的任何路径前先询问，可添加：
+如果路径既不在当前 Location 内，也不在该项目的工作树内（文件系统根目录不计入），OpenPlan 会在应用 `read` 或 `edit` 规则之前，先检查 `external_directory`。默认策略允许 `external_directory`，所以外部路径不会触发询问，除非你添加规则。若要在访问项目之外的任何路径前先询问，可添加：
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "external_directory", "resource": "*", "effect": "ask" },
   ],
@@ -150,7 +150,7 @@ MCP 操作名保留连字符，因此名为 `mcp-atlassian` 的服务器所提�
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "external_directory", "resource": "~/projects/reference/*", "effect": "allow" },
     { "action": "read", "resource": "~/projects/reference/*", "effect": "allow" },
@@ -177,11 +177,11 @@ Shell 资源保留原始命令文本，不会将上述前缀展开为主目录�
 
 ## 扫描器
 
-对于 Bash、Zsh、POSIX `sh` 和 PowerShell，OpenCode 都使用内置的 shell 扫描器来检查权限。语法有误或涉及 `eval` 等动态求值的命令无法安全分析。如果存在适用的 `shell` 拒绝规则，扫描器会报错并阻止执行，因为它无法用拒绝规则检查子命令。否则，整条命令需要作为一个 `shell` 资源获得批准，此外还须批准 `external_directory` 的 `*` 资源。后者只能由允许访问所有目录的规则或用户本人批准。这两项批准都不会保存为模式。
+对于 Bash、Zsh、POSIX `sh` 和 PowerShell，OpenPlan 都使用内置的 shell 扫描器来检查权限。语法有误或涉及 `eval` 等动态求值的命令无法安全分析。如果存在适用的 `shell` 拒绝规则，扫描器会报错并阻止执行，因为它无法用拒绝规则检查子命令。否则，整条命令需要作为一个 `shell` 资源获得批准，此外还须批准 `external_directory` 的 `*` 资源。后者只能由允许访问所有目录的规则或用户本人批准。这两项批准都不会保存为模式。
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [
     {
       "permissions": [
@@ -193,7 +193,7 @@ Shell 资源保留原始命令文本，不会将上述前缀展开为主目录�
 }
 ```
 
-OpenCode 会对提取出的每条子命令和每个 `cd` 目标应用权限规则、已保存的批准模式，并尽可能推断目录。对于未知目录，不会启用额外的批准模式，也不会一律禁止访问。
+OpenPlan 会对提取出的每条子命令和每个 `cd` 目标应用权限规则、已保存的批准模式，并尽可能推断目录。对于未知目录，不会启用额外的批准模式，也不会一律禁止访问。
 
 ## 默认值
 
@@ -213,7 +213,7 @@ OpenCode 会对提取出的每条子命令和每个 `cd` 目标应用权限规�
 | Agent | 追加的策略 |
 | ------------ | ------------------------------------------------------------------------------ |
 | `build` | 允许提问 |
-| `plan` | 允许提问；拒绝编辑，`~/.opencode/plan` 下的文件除外 |
+| `plan` | 允许提问；拒绝编辑，`~/.openplan/plan` 下的文件除外 |
 | `general` | 拒绝提问和启动 subagent |
 | `explore` | 除 shell、读取、glob、grep、网页获取、网页搜索和外部目录外，拒绝所有操作；读取 `.env` 时询问 |
 | `title` | 拒绝所有操作 |
@@ -228,7 +228,7 @@ OpenCode 会对提取出的每条子命令和每个 `cd` 目标应用权限规�
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
@@ -263,7 +263,7 @@ agent 规则会追加到全局规则之后，不会替换全局规则数组。�
 shell: git status * → allow
 ```
 
-批准保存后会成为项目级的持久 `allow` 规则，但不会覆盖已配置的 `deny`。由工具决定建议保存什么模式：有些工具建议 `*`，shell 建议命令前缀，网页获取建议 URL 对应的站点（例如 `https://opencode.ai/*`），技能和 subagent 则建议保存各自的 ID。请检查范围过宽的批准，删除不再需要的规则。
+批准保存后会成为项目级的持久 `allow` 规则，但不会覆盖已配置的 `deny`。由工具决定建议保存什么模式：有些工具建议 `*`，shell 建议命令前缀，网页获取建议 URL 对应的站点（例如 `https://openplan.ai/*`），技能和 subagent 则建议保存各自的 ID。请检查范围过宽的批准，删除不再需要的规则。
 
 客户端在拒绝时可以附带反馈。非交互式客户端必须自行决定如何处理批准请求；已配置的 `deny` 规则始终会被执行。
 

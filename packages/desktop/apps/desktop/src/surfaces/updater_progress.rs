@@ -12,9 +12,9 @@
 //! opens it again. The service wakes this window for progress only while someone waits on the
 //! check, and the pill is drawn here, so the `updater` plugin's VM stays asleep throughout.
 
-use opencode_feature_updater::StateView;
-use opencode_feature_updater::machine::View;
-use opencode_feature_updater::platform::StagePhase;
+use openplan_feature_updater::StateView;
+use openplan_feature_updater::machine::View;
+use openplan_feature_updater::platform::StagePhase;
 use rune::Tx;
 
 use super::{MenuItem, UPDATER, UpdateButton, msg};
@@ -100,7 +100,7 @@ fn step(state: &mut Watch, event: Event) -> Effect {
     }
 }
 
-pub(super) static WATCH: opencode_kernel::Slot<Watch> = opencode_kernel::Slot::new();
+pub(super) static WATCH: openplan_kernel::Slot<Watch> = openplan_kernel::Slot::new();
 
 fn dispatch(s: &mut App, event: Event, tx: Option<&mut Tx>) {
     let mut state = *s.kernel.slots.untracked(&WATCH);
@@ -112,7 +112,7 @@ fn dispatch(s: &mut App, event: Event, tx: Option<&mut Tx>) {
         Effect::None => {}
         Effect::Check => {
             let deliver = s.deliverer();
-            let ticket = opencode_feature_updater::check_with(s, move |view| {
+            let ticket = openplan_feature_updater::check_with(s, move |view| {
                 deliver(Box::new(move |app: &mut App, tx: &mut Tx| dispatch(app, Event::Settled(view), Some(tx))));
             });
             // A check answered at once shows only its answer.
@@ -133,7 +133,7 @@ fn dispatch(s: &mut App, event: Event, tx: Option<&mut Tx>) {
         }
         // A toast that left without saying so is shown again.
         Effect::Raise(toast) => {
-            if !opencode_ui::toast::raise_id(s, toast) {
+            if !openplan_ui::toast::raise_id(s, toast) {
                 dispatch(s, Event::Closed(toast), None);
                 dispatch(s, Event::Requested, tx);
             }
@@ -144,7 +144,7 @@ fn dispatch(s: &mut App, event: Event, tx: Option<&mut Tx>) {
                 tx.animated();
             }
         }
-        Effect::Forget(ticket) => opencode_feature_updater::forget_check(s, ticket),
+        Effect::Forget(ticket) => openplan_feature_updater::forget_check(s, ticket),
     }
 }
 
@@ -202,7 +202,7 @@ pub(crate) fn pressed(s: &mut App, id: u64, button: UpdateButton, tx: &mut Tx) {
 /// Restarts into the ready update or opens its download; a failure says why in a toast.
 pub(crate) fn install(s: &mut App) {
     let deliver = s.deliverer();
-    opencode_feature_updater::install_with(s, move |err| {
+    openplan_feature_updater::install_with(s, move |err| {
         let Some(err) = err else { return };
         deliver(Box::new(move |app: &mut App, tx: &mut Tx| {
             tx.instant();
@@ -247,7 +247,7 @@ pub(crate) fn summary(app: &App) -> Option<String> {
     let version_label = if version.is_empty() {
         String::new()
     } else {
-        msg("toast.staging.description", "OpenCode {{version}}").replace("{{version}}", version)
+        msg("toast.staging.description", "OpenPlan {{version}}").replace("{{version}}", version)
     };
     let with_version = |prefix: String| {
         if version_label.is_empty() {
@@ -297,20 +297,20 @@ fn progress_entry(app: &App) -> Entry {
             };
             let fraction = p.fraction().unwrap_or(0.0);
             let line = line.replace("{{done}}", &megabytes(p.downloaded)).replace("{{total}}", &megabytes(p.total)).replace("{{percent}}", &percent(fraction));
-            (named("toast.downloading.title", "Downloading OpenCode {{version}}…"), Some(line), Some(fraction as f32))
+            (named("toast.downloading.title", "Downloading OpenPlan {{version}}…"), Some(line), Some(fraction as f32))
         }
         Some(p) if matches!(p.step, StagePhase::Patching | StagePhase::Unpacking) => {
             let fraction = p.fraction();
             let line = match fraction {
-                Some(f) => msg("toast.applying.description", "OpenCode {{version}} · {{percent}}%").replace("{{version}}", version).replace("{{percent}}", &percent(f)),
-                None => named("toast.staging.description", "OpenCode {{version}}"),
+                Some(f) => msg("toast.applying.description", "OpenPlan {{version}} · {{percent}}%").replace("{{version}}", version).replace("{{percent}}", &percent(f)),
+                None => named("toast.staging.description", "OpenPlan {{version}}"),
             };
             (msg("toast.applying.title", "Applying update…"), Some(line), fraction.map(|f| f as f32))
         }
         Some(p) if p.step == StagePhase::Verifying => {
-            (msg("toast.verifying.title", "Verifying update…"), Some(named("toast.staging.description", "OpenCode {{version}}")), None)
+            (msg("toast.verifying.title", "Verifying update…"), Some(named("toast.staging.description", "OpenPlan {{version}}")), None)
         }
-        _ => (named("toast.downloading.title", "Downloading OpenCode {{version}}…"), None, None),
+        _ => (named("toast.downloading.title", "Downloading OpenPlan {{version}}…"), None, None),
     };
     Entry { loading: true, progress, ..Entry::new(title, description, true) }
 }
@@ -329,12 +329,12 @@ fn report(s: &mut App, toast: Option<u64>, view: Option<StateView>) {
     };
     if toast.is_some_and(|toast| status_toast::update_id(s, toast, entry.clone(), secs)) {
         // A toast that turns into the answer is announced as a new one would be.
-        opencode_ui::toast::ToastHost::announce(s, words, rune::LiveRegion::Polite);
+        openplan_ui::toast::ToastHost::announce(s, words, rune::LiveRegion::Polite);
     } else {
         status_toast::show(s, entry, secs);
     }
     if urgent {
-        opencode_ui::toast::ToastHost::announce_urgent(s);
+        openplan_ui::toast::ToastHost::announce_urgent(s);
     }
 }
 
@@ -350,36 +350,36 @@ fn result_entry(app: &App, view: StateView) -> Option<(Entry, Option<f64>, bool)
     let later = || button(msg("dialog.later", "Later"), "toast-update-later", false, UpdateButton::Later);
     Some(match view.phase {
         "up-to-date" => {
-            let description = msg("toast.latest.description", "You're running the latest version of OpenCode.").replace("{{version}}", &super::display_version(app));
-            let entry = Entry { icon: Some(&rune_theme_opencode::icons::CIRCLE_CHECK), ..Entry::new(msg("toast.latest.title", "You're up to date"), Some(description), false) };
+            let description = msg("toast.latest.description", "You're running the latest version of OpenPlan.").replace("{{version}}", &super::display_version(app));
+            let entry = Entry { icon: Some(&rune_theme_openplan::icons::CIRCLE_CHECK), ..Entry::new(msg("toast.latest.title", "You're up to date"), Some(description), false) };
             (entry, Some(status_toast::DURATION), false)
         }
         "ready" => {
-            let description = msg("toast.ready.description", "OpenCode {{version}} is ready to install").replace("{{version}}", &version);
+            let description = msg("toast.ready.description", "OpenPlan {{version}} is ready to install").replace("{{version}}", &version);
             let buttons = vec![button(msg("toast.restartNow", "Restart Now"), "toast-update-restart", true, UpdateButton::Restart), later()];
             (Entry { buttons, ..Entry::new(msg("dialog.ready.title", "Update Ready"), Some(description), true) }, None, false)
         }
         "download-required" => {
-            let description = msg("dialog.available.message", "OpenCode {{version}} is available to download.").replace("{{version}}", &version);
-            let buttons = vec![button(msg("action.download", "Download OpenCode"), "toast-update-download", true, UpdateButton::Download), later()];
+            let description = msg("dialog.available.message", "OpenPlan {{version}} is available to download.").replace("{{version}}", &version);
+            let buttons = vec![button(msg("action.download", "Download OpenPlan"), "toast-update-download", true, UpdateButton::Download), later()];
             (Entry { buttons, ..Entry::new(msg("dialog.available.title", "Update Available"), Some(description), true) }, None, false)
         }
         "installed" => {
-            let description = msg("toast.installed.description", "Version {{version}} is installed. It will run the next time you open OpenCode.").replace("{{version}}", &version);
+            let description = msg("toast.installed.description", "Version {{version}} is installed. It will run the next time you open OpenPlan.").replace("{{version}}", &version);
             (Entry::new(msg("section.title", "Updates"), Some(description), false), Some(status_toast::DURATION), false)
         }
         "disabled" => {
-            let description = if view.error.as_deref() == Some(opencode_feature_updater::ISOLATED) {
+            let description = if view.error.as_deref() == Some(openplan_feature_updater::ISOLATED) {
                 msg("check.isolated", "Updates are off in this isolated run (RUNE_DIRS_ROOT).")
             } else {
-                msg("check.unavailable", "This build is updated outside OpenCode, for example by your package manager.")
+                msg("check.unavailable", "This build is updated outside OpenPlan, for example by your package manager.")
             };
             (Entry::new(msg("action.unavailable", "Updates unavailable"), Some(description), false), Some(status_toast::DURATION), false)
         }
         "error" => {
             let description = view.error.unwrap_or_else(|| msg("dialog.checkFailed.message", "Update check failed."));
             let buttons = vec![button(msg("toast.retry", "Retry"), "toast-update-retry", true, UpdateButton::Retry)];
-            let entry = Entry { icon: Some(&rune_theme_opencode::icons::CIRCLE_EXCLAMATION), buttons, ..Entry::new(msg("dialog.checkFailed.title", "Update Error"), Some(description), true) };
+            let entry = Entry { icon: Some(&rune_theme_openplan::icons::CIRCLE_EXCLAMATION), buttons, ..Entry::new(msg("dialog.checkFailed.title", "Update Error"), Some(description), true) };
             (entry, None, true)
         }
         _ => return None,
@@ -389,7 +389,7 @@ fn result_entry(app: &App, view: StateView) -> Option<(Entry, Option<f64>, bool)
 /// The app menu's Check for Updates… item now: its words follow the updater's discrete phase,
 /// never its bytes, so the menu bar is rebuilt a handful of times per update.
 pub(crate) fn menu_item() -> MenuItem {
-    opencode_feature_updater::with_shared_snapshot(|snap| match (&snap.state, snap.progress) {
+    openplan_feature_updater::with_shared_snapshot(|snap| match (&snap.state, snap.progress) {
         (View::Checking, _) => MenuItem::Checking,
         (View::Downloading(_), Some(p)) if !p.step.downloads() => MenuItem::Preparing,
         (View::Downloading(_), _) => MenuItem::Downloading,

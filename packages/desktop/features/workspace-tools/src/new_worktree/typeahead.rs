@@ -5,7 +5,7 @@
 //! so speculative rows never flash. Only the current query's failure is `Failed`; a request
 //! that doesn't answer in 15 s fails (`TYPEAHEAD_REQUEST_TIMEOUT_MS`).
 
-use opencode_search::case_fold::LowerQuery;
+use openplan_search::case_fold::LowerQuery;
 use rune::machine::Effects;
 use rustc_hash::FxHashMap;
 

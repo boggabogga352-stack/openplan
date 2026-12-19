@@ -1,5 +1,5 @@
 [package]
-name = "opencode-mini"
+name = "openplan-mini"
 description = "mini: the split-footer interface (M.1 to M.4)."
 version.workspace = true
 edition.workspace = true
@@ -11,11 +11,11 @@ workspace = true
 
 [dependencies]
 opentui.workspace = true
-opencode-api.workspace = true
-opencode-tui-ui.workspace = true
-opencode-store.workspace = true
-opencode-local.workspace = true
-opencode-util.workspace = true
+openplan-api.workspace = true
+openplan-tui-ui.workspace = true
+openplan-store.workspace = true
+openplan-local.workspace = true
+openplan-util.workspace = true
 futures-util.workspace = true
 indexmap.workspace = true
 log.workspace = true

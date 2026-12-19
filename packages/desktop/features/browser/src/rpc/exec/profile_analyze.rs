@@ -2,7 +2,7 @@
 //! `heap.summary`, `heap.query`, `heap.object`, `heap.compare`).
 
 use browser_pane::tools::profiling::{HeapSnapshot, analyze_cpu, analyze_trace};
-use opencode_kit::browser_rpc::{Command, MAX_FILE_BYTES, Outcome, TargetMeta, WireFile, failure_code, new_file_id};
+use openplan_kit::browser_rpc::{Command, MAX_FILE_BYTES, Outcome, TargetMeta, WireFile, failure_code, new_file_id};
 use rune::time::Instant;
 use serde_json::{Value, json};
 
@@ -152,7 +152,7 @@ fn parse_artifact_cmd(
     app: &dyn BrowserRpcHost,
     cmd: &Command,
     name: &str,
-) -> Result<(u64, opencode_kit::browser_rpc::Tab, String, usize), Outcome> {
+) -> Result<(u64, openplan_kit::browser_rpc::Tab, String, usize), Outcome> {
     let wire_id = cmd
         .tab_id()
         .ok_or_else(|| Outcome::fail(failure_code::OPERATION_FAILED, "Missing tabID."))?;
@@ -248,7 +248,7 @@ pub(super) fn finalize_trace(
     let duration_ms = now.saturating_duration_since(rec.started_at).as_secs_f64() * 1000.0;
     let payload = serde_json::to_vec(&json!({
         "traceEvents": events,
-        "metadata": { "source": "opencode", "scope": "renderer-process", "processId": pid },
+        "metadata": { "source": "openplan", "scope": "renderer-process", "processId": pid },
     }))
     .unwrap_or_default();
     let gz = gzip_bytes(&payload)?;

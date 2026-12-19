@@ -39,11 +39,11 @@ fn add_helper(s: &mut App, parent: &str, k: usize) {
     let from = s.session(parent).cloned().unwrap_or_default();
     let id = format!("ses_stop_background_{k}");
     if !s.sessions.iter().any(|i| i.id == id) {
-        s.sessions.push(opencode_kit::model::SessionInfo {
+        s.sessions.push(openplan_kit::model::SessionInfo {
             id: id.as_str().into(),
-            parent: opencode_kit::model::intern_parent(parent),
+            parent: openplan_kit::model::intern_parent(parent),
             title: format!("Background helper {}", k + 1).into_boxed_str(),
-            agent: opencode_kit::model::intern_agent_opt("general"),
+            agent: openplan_kit::model::intern_agent_opt("general"),
             ..from
         });
     }

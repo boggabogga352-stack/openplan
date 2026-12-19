@@ -1,9 +1,9 @@
 //! Settings page routing metadata (`settings/route.ts`, `settings/pages.ts`): root tabs,
 //! plugin pages, project sub-pages, rail labels, and icons.
 
-use opencode_i18n::t;
+use openplan_i18n::t;
 use rune::Icon;
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::project;
 

@@ -1,11 +1,11 @@
 ---
 title: "Skill'ler"
-description: "OpenCode agent'larına bir görev için yeniden kullanılabilir talimatlar veren, yalnızca görev gerektirdiğinde yüklenen SKILL.md dosyaları yazın."
+description: "OpenPlan agent'larına bir görev için yeniden kullanılabilir talimatlar veren, yalnızca görev gerektirdiğinde yüklenen SKILL.md dosyaları yazın."
 ---
 
-Bir agent'a belirli bir görev için yeniden kullanılabilir talimatlar vermek üzere bir skill oluşturun. `.opencode/skills/<skill-id>` içine bir `SKILL.md` dosyası koyun ve ne zaman kullanılacağını `description` alanında anlatın.
+Bir agent'a belirli bir görev için yeniden kullanılabilir talimatlar vermek üzere bir skill oluşturun. `.openplan/skills/<skill-id>` içine bir `SKILL.md` dosyası koyun ve ne zaman kullanılacağını `description` alanında anlatın.
 
-```markdown title=".opencode/skills/git-release/SKILL.md"
+```markdown title=".openplan/skills/git-release/SKILL.md"
 ---
 name: Git Release
 description: Prepare release notes, version bumps, and GitHub releases
@@ -19,14 +19,14 @@ description: Prepare release notes, version bumps, and GitHub releases
 4. Run `scripts/changelog.ts` only after the user approves the version.
 ```
 
-OpenCode bu skill'i ilgili olduğunda duyurur. Agent ardından talimatlarını, her skill'i her prompta eklemek yerine `skill` aracıyla yükleyebilir.
+OpenPlan bu skill'i ilgili olduğunda duyurur. Agent ardından talimatlarını, her skill'i her prompta eklemek yerine `skill` aracıyla yükleyebilir.
 
 ## Oluşturma
 
 İlgili betikleri, referansları ve şablonları `SKILL.md` dosyasının yanında tutun:
 
 ```text
-.opencode/skills/
+.openplan/skills/
 └── git-release/
     ├── SKILL.md
     ├── scripts/
@@ -39,16 +39,16 @@ Skill içinde yazılan yollar `SKILL.md` dosyasını içeren dizine göredir. Di
 
 ## Keşif
 
-OpenCode şu konumlarda otomatik olarak arama yapar:
+OpenPlan şu konumlarda otomatik olarak arama yapar:
 
 | Kapsam                | Kaynaklar                              |
 | --------------------- | -------------------------------------- |
-| Genel                 | `~/.config/opencode/skills`            |
+| Genel                 | `~/.config/openplan/skills`            |
 | Genel uyumluluk       | `~/.claude/skills`, `~/.agents/skills` |
-| Proje                 | `.opencode/skills`                     |
+| Proje                 | `.openplan/skills`                     |
 | Proje uyumluluğu      | `.claude/skills`, `.agents/skills`     |
 
-OpenCode, proje kaynaklarını geçerli dizinden dosya sistemi köküne kadar arar ve her düzeyde eşleşen dizinleri dahil eder.
+OpenPlan, proje kaynaklarını geçerli dizinden dosya sistemi köküne kadar arar ve her düzeyde eşleşen dizinleri dahil eder.
 
 Her kaynak iki biçimden birini içerebilir:
 
@@ -61,36 +61,36 @@ skills/
 
 - Markdown dosyaları kaynak kökünde olmalıdır, örneğin `skills/review.md`.
 - Tam olarak `SKILL.md` adını taşıyan dosyalar gruplama dizinlerinde iç içe olabilir, örneğin `skills/git-release/SKILL.md` veya `skills/teams/release/SKILL.md`.
-- `SKILL.md` içeren bir dizin tek bir skill'dir. OpenCode daha fazla skill için onun içinde arama yapmaz.
+- `SKILL.md` içeren bir dizin tek bir skill'dir. OpenPlan daha fazla skill için onun içinde arama yapmaz.
 - Gizli dosya ve dizinler ile `node_modules` atlanır.
 - Arama, kaynak kökünün altı dizin altında durur.
 
 ## Kaynaklar
 
-Herhangi bir `opencode.json` veya `opencode.jsonc` dosyasındaki `skills` dizisiyle daha fazla yerel dizin veya HTTP kataloğu ekleyin:
+Herhangi bir `openplan.json` veya `openplan.jsonc` dosyasındaki `skills` dizisiyle daha fazla yerel dizin veya HTTP kataloğu ekleyin:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "skills": [
     "./team-skills",
-    "~/shared/opencode-skills",
+    "~/shared/openplan-skills",
     "/opt/company-skills",
-    "https://example.com/opencode/skills/",
+    "https://example.com/openplan/skills/",
   ],
 }
 ```
 
 | Değer | Çözümleme |
 | ----- | ---------- |
-| Göreli yol | Yapılandırma dosyasından değil, etkin OpenCode çalışma dizininden |
+| Göreli yol | Yapılandırma dosyasından değil, etkin OpenPlan çalışma dizininden |
 | `~/` yolu | Geçerli kullanıcının ana dizininden |
 | Mutlak yol | Olduğu gibi kullanılır |
 | `http://` veya `https://` URL'si | HTTP kataloğu olarak yüklenir |
 
 Keşfedilen her yapılandırma dosyası kendi girdilerini ekler. `skills` dizileri birbirinin yerine geçmez, birleştirilir.
 
-Bağlı bir [OpenCode Console](/console) çalışma alanı da skill paylaşabilir.
+Bağlı bir [OpenPlan Console](/console) çalışma alanı da skill paylaşabilir.
 
 ## Kataloglar
 
@@ -108,13 +108,13 @@ HTTP kataloğu, altında `index.json` dosyası bulunan bir base URL'dir:
 }
 ```
 
-Bu girdi için OpenCode her dosyayı `<base-url>/git-release/<file>` adresinden indirir.
+Bu girdi için OpenPlan her dosyayı `<base-url>/git-release/<file>` adresinden indirir.
 
 | Kural | Gereksinim |
 | ---- | ----------- |
 | Yollar | Güvenli, göreli ve aynı kaynakta olmalıdır |
 | Girdi dosyası | `SKILL.md` veya `<name>.md` içermelidir, örneğin `git-release.md` |
-| Güncellemeler | Dosyalar değiştiğinde `version` değerini artırın; böylece OpenCode önbelleğini yeniler |
+| Güncellemeler | Dosyalar değiştiğinde `version` değerini artırın; böylece OpenPlan önbelleğini yeniler |
 
 İndirilen her skill dizini, girdinin adını taşıyan bir kaynak kökü olur; bu nedenle hem `git-release.md` hem de `SKILL.md` aynı `git-release` kimliğine sahiptir.
 
@@ -127,7 +127,7 @@ Skill'i adlandırmak ve nerede görüneceğini denetlemek için frontmatter kull
 name: Git Release
 description: Prepare a repository release
 metadata:
-  opencode/autoinvoke: false
+  openplan/autoinvoke: false
 ---
 
 Prepare the changelog, version bump, tag, and release notes.
@@ -137,12 +137,12 @@ Prepare the changelog, version bump, tag, and release notes.
 | ------------------------------ | ----------------------------------------------------------------- |
 | `name`                         | Görünen ad; varsayılan olarak yoldan türetilen kimlik             |
 | `description`                  | Skill'i modele tanıtmak için kullanılan özet                      |
-| `metadata.opencode/autoinvoke` | Skill'i modelin kullanılabilir listesinden çıkarmak için `false` yapın |
-| `disable-model-invocation`     | `opencode/autoinvoke: false` ile aynı etki için `true` yapın      |
+| `metadata.openplan/autoinvoke` | Skill'i modelin kullanılabilir listesinden çıkarmak için `false` yapın |
+| `disable-model-invocation`     | `openplan/autoinvoke: false` ile aynı etki için `true` yapın      |
 
 Çalışma zamanında tüm frontmatter isteğe bağlıdır. Modelin skill'i keşfetmesi gerekiyorsa açık bir `description` ekleyin; açıklaması olmayan skill'ler duyurulmaz.
 
-`opencode/autoinvoke: false` yalnızca skill'i modelin kullanılabilir listesinden gizler. Skill kayıtlı kalır ve kimliğiyle açıkça yüklenebilir. Hem `disable-model-invocation` hem `opencode/autoinvoke` ayarlandığında `opencode/autoinvoke` kazanır. V2 `license` ve `compatibility` gibi taşınabilirlik alanlarını kabul eder ancak yorumlamaz.
+`openplan/autoinvoke: false` yalnızca skill'i modelin kullanılabilir listesinden gizler. Skill kayıtlı kalır ve kimliğiyle açıkça yüklenebilir. Hem `disable-model-invocation` hem `openplan/autoinvoke` ayarlandığında `openplan/autoinvoke` kazanır. V2 `license` ve `compatibility` gibi taşınabilirlik alanlarını kabul eder ancak yorumlamaz.
 
 ## Kimlikler
 
@@ -164,11 +164,11 @@ V2 şu anda bu deseni, 1–64 karakter önerisini, `name` ile dizin arasında e�
 
 ## Öncelik
 
-Skill'ler kimliğe göre seçilir. İki kaynak `git-release` tanımlıyorsa sonra kaydedilen kaynak OpenCode'un yüklediği skill'i sağlar:
+Skill'ler kimliğe göre seçilir. İki kaynak `git-release` tanımlıyorsa sonra kaydedilen kaynak OpenPlan'un yüklediği skill'i sağlar:
 
 ```text
-~/.config/opencode/skills/git-release/SKILL.md  ← lower precedence
-.opencode/skills/git-release/SKILL.md           ← loaded
+~/.config/openplan/skills/git-release/SKILL.md  ← lower precedence
+.openplan/skills/git-release/SKILL.md           ← loaded
 ```
 
 Kaynaklar düşükten yükseğe öncelikle kaydedilir:
@@ -176,15 +176,15 @@ Kaynaklar düşükten yükseğe öncelikle kaydedilir:
 1. Yerleşik skill'ler
 2. `.claude/skills`, önce genel, sonra en uzak üst dizinden geçerli dizine doğru
 3. `.agents/skills`, önce genel, sonra en uzak üst dizinden geçerli dizine doğru
-4. `~/.config/opencode/skills`
-5. Projeye ait `.opencode/skills` dizinleri, en üst dizinden geçerli dizine doğru
+4. `~/.config/openplan/skills`
+5. Projeye ait `.openplan/skills` dizinleri, en üst dizinden geçerli dizine doğru
 6. Açık `skills` yapılandırma girdileri, yapılandırma önceliği ve dizi sırasına göre
 
 Daha önceki bir skill'i geçersiz kılmayı amaçlamıyorsanız yinelenen kimliklerden kaçının.
 
 ## Yükleme
 
-OpenCode her model adımında, açıklaması olan ve `opencode/autoinvoke` değeri `false` olmayan izinli skill'leri listeler. Liste yalnızca kimliği, adı ve açıklamayı içerir; Markdown gövdesinin tamamını içermez.
+OpenPlan her model adımında, açıklaması olan ve `openplan/autoinvoke` değeri `false` olmayan izinli skill'leri listeler. Liste yalnızca kimliği, adı ve açıklamayı içerir; Markdown gövdesinin tamamını içermez.
 
 Model bir skill'i, tam kimliğiyle `skill` aracını çağırarak yükler:
 
@@ -194,7 +194,7 @@ Model bir skill'i, tam kimliğiyle `skill` aracını çağırarak yükler:
 }
 ```
 
-OpenCode ardından:
+OpenPlan ardından:
 
 1. O kimlik için geçerli tanımı seçer.
 2. Seçilen agent'ın `skill` iznini denetler.
@@ -209,7 +209,7 @@ Destekleyici dosya içerikleri otomatik olarak yüklenmez. Agent bunları skill 
 
 `skill` eylemini ve kaynak olarak skill kimliğini kullanın. Kurallar sırayla çalışır ve son eşleşen kural kazanır:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "permissions": [
     { "action": "skill", "resource": "*", "effect": "allow" },
@@ -232,7 +232,7 @@ Aynı kuralları yalnızca tek bir agent'a uygulamak için `agents.<id>.permissi
 Örneğin bu skill'in kimliği frontmatter adı `Git Release` değil, `release` şeklindedir:
 
 ```text
-.opencode/skills/release/SKILL.md
+.openplan/skills/release/SKILL.md
                       └─ ID: release
 ```
 
@@ -241,6 +241,6 @@ Bir skill eksikse veya yanlış içerik yüklüyorsa:
 1. Dosyanın kök düzeyinde bir `*.md` ya da tam olarak `SKILL.md` adını taşıyan iç içe bir dosya olduğunu doğrulayın.
 2. Frontmatter `name` yerine yoldan türetilen, büyük/küçük harfe duyarlı kimliği denetleyin.
 3. Modelin skill'i keşfetmesi gerekiyorsa bir `description` ekleyin.
-4. `opencode/autoinvoke` ayarını ve seçilen agent'ın `skill` izinlerini denetleyin.
+4. `openplan/autoinvoke` ayarını ve seçilen agent'ın `skill` izinlerini denetleyin.
 5. Aynı kimliği tanımlayan daha sonraki bir kaynak olup olmadığına bakın.
 6. HTTP katalogları için `index.json` dosyasını, aynı kaynaktaki dosya yollarını ve değişmiş `version` değerini doğrulayın.

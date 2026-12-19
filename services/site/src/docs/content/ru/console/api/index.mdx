@@ -1,30 +1,30 @@
 ---
 title: "Обзор API"
-description: "Аутентифицируйтесь в API OpenCode Console с помощью личных API-ключей или ключей сервисных аккаунтов и задавайте, что может делать каждый ключ."
+description: "Аутентифицируйтесь в API OpenPlan Console с помощью личных API-ключей или ключей сервисных аккаунтов и задавайте, что может делать каждый ключ."
 ---
 
 API Console позволяет скриптам и интеграциям вызывать модели, экспортировать статистику использования и управлять
 участниками рабочего пространства, тегами, ролями и приглашениями. Каждый запрос аутентифицируется API-ключом.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/inference/v1/models" \
+curl --fail-with-body "https://openplan.ai/inference/v1/models" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
 | API                                                     | Эндпоинты                                                                                                                      |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [Модели](/console/api/models)                           | `https://opencode.ai/console/api/v1/models`                                                                                    |
-| [Инференс](/console/api/inference)                      | `https://opencode.ai/inference/...`                                                                                            |
-| [Responses WebSocket](/console/api/responses-websocket) | OpenCode Models `wss://opencode.ai/inference/openai/v1/responses`<br />Go `wss://opencode.ai/inference/go/openai/v1/responses` |
+| [Модели](/console/api/models)                           | `https://openplan.ai/console/api/v1/models`                                                                                    |
+| [Инференс](/console/api/inference)                      | `https://openplan.ai/inference/...`                                                                                            |
+| [Responses WebSocket](/console/api/responses-websocket) | OpenPlan Models `wss://openplan.ai/inference/openai/v1/responses`<br />Go `wss://openplan.ai/inference/go/openai/v1/responses` |
 | [Изображения](/console/api/images)                      | Нативные API провайдеров                                                                                                       |
 | [Видео](/console/api/videos)                            | Нативные API провайдеров                                                                                                       |
-| [Пакетная обработка](/console/api/batches)              | `https://opencode.ai/inference/v1/batches`                                                                                     |
-| [AI SDK](/console/api/ai-sdk)                           | `@opencode/ai-sdk-provider`                                                                                                    |
-| [Провайдеры](/console/api/providers)                    | `https://opencode.ai/inference/custom/...`                                                                                     |
-| [Веб-поиск](/console/websearch#http-api)                | `https://opencode.ai/console/api/websearch`                                                                                    |
-| [Экспорт использования](/console/api/usage-export)      | `https://opencode.ai/console/api/v2/usage/export`                                                                              |
-| [Политики бюджета](/console/api/budget-policies)        | `https://opencode.ai/console/api/v2/budget-policies`                                                                           |
-| [Управление](/console/api/management)                   | `https://opencode.ai/console/api/v2/...`                                                                                       |
+| [Пакетная обработка](/console/api/batches)              | `https://openplan.ai/inference/v1/batches`                                                                                     |
+| [AI SDK](/console/api/ai-sdk)                           | `@openplan/ai-sdk-provider`                                                                                                    |
+| [Провайдеры](/console/api/providers)                    | `https://openplan.ai/inference/custom/...`                                                                                     |
+| [Веб-поиск](/console/websearch#http-api)                | `https://openplan.ai/console/api/websearch`                                                                                    |
+| [Экспорт использования](/console/api/usage-export)      | `https://openplan.ai/console/api/v2/usage/export`                                                                              |
+| [Политики бюджета](/console/api/budget-policies)        | `https://openplan.ai/console/api/v2/budget-policies`                                                                           |
+| [Управление](/console/api/management)                   | `https://openplan.ai/console/api/v2/...`                                                                                       |
 
 ## Обнаружение
 
@@ -32,9 +32,9 @@ curl --fail-with-body "https://opencode.ai/inference/v1/models" \
 
 | URL                                               | Что возвращает                                                                                                      |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `https://opencode.ai/console/api/v2`              | JSON-индекс всех эндпоинтов, доступных ключу, с его `access` и `conditional_access`, а также `links` развёртывания. |
-| `https://opencode.ai/console/api/v2/llms.txt`     | Справочник для агентов в Markdown, доступный также по адресу `https://opencode.ai/console/llms.txt`.                |
-| `https://opencode.ai/console/api/v2/openapi.json` | Документ OpenAPI 3.1.                                                                                               |
+| `https://openplan.ai/console/api/v2`              | JSON-индекс всех эндпоинтов, доступных ключу, с его `access` и `conditional_access`, а также `links` развёртывания. |
+| `https://openplan.ai/console/api/v2/llms.txt`     | Справочник для агентов в Markdown, доступный также по адресу `https://openplan.ai/console/llms.txt`.                |
+| `https://openplan.ai/console/api/v2/openapi.json` | Документ OpenAPI 3.1.                                                                                               |
 
 Индекс и документ OpenAPI указывают, какой доступ нужен ключу для каждой операции: `access` в индексе
 и `x-required-access` в документе. Область, которая нужна операции только в некоторых запросах, имеет
@@ -73,7 +73,7 @@ Authorization: Bearer oc_sk_...
 Личный ключ действует от вашего имени. На него распространяются ваша роль,
 [бюджеты](/console/budgets#member-budgets) и правила моделей.
 
-1. Выберите рабочее пространство в [Console](https://opencode.ai/console) и откройте **API keys** в меню аккаунта.
+1. Выберите рабочее пространство в [Console](https://openplan.ai/console) и откройте **API keys** в меню аккаунта.
    Владельцы и администраторы также могут открыть **API › API keys** на боковой панели.
 2. Нажмите **Create API key** и введите имя. Если отображается поле **For**, оставьте выбранным **Me**.
 3. При необходимости нажмите **Change**, чтобы изменить срок действия или разрешения.

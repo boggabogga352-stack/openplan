@@ -2,7 +2,7 @@
 //! old title blurs out while the new one fades in and the row's width springs (Kit picked the
 //! crossfade over swapping at once, t1137).
 
-use opencode_ui::virtual_key::with_stack_key_parts;
+use openplan_ui::virtual_key::with_stack_key_parts;
 use rune::{Color, El, Spring, SpringPair, TextStyle, Transition, text};
 use rune_knobs::Knobs;
 

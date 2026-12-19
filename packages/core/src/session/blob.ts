@@ -5,8 +5,8 @@ import { readFile, stat } from "node:fs/promises"
 import { and, eq, exists, gte, inArray, not, type SQL, sql } from "drizzle-orm"
 import { Cause, Context, Effect, Option, Schema } from "effect"
 import { map } from "effect/Array"
-import type { Attachment, FileAttachment } from "@opencode/schema/prompt"
-import type { Tool } from "@opencode/schema/tool"
+import type { Attachment, FileAttachment } from "@openplan/schema/prompt"
+import type { Tool } from "@openplan/schema/tool"
 import { BlobStore } from "../blob-store.js"
 import { BlobV2Table } from "../blob-store/sql.js"
 import { DatabaseBatch } from "../database/batch.js"
@@ -396,7 +396,7 @@ export const enabledFor = (instances: Instance.Interface, session: SessionSchema
  * Whether a fork's projection stores the child's copied media as blobs. `Session.fork` sets it from the parent's
  * location; the projection ignores the caller's own config, and a replayed fork without it copies media inline.
  */
-export const ForkMedia = Context.Reference<boolean>("@opencode/SessionBlob/ForkMedia", { defaultValue: () => false })
+export const ForkMedia = Context.Reference<boolean>("@openplan/SessionBlob/ForkMedia", { defaultValue: () => false })
 
 const DATA_URI = /^data:[^,]*;base64,(.*)$/s
 

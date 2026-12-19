@@ -24,13 +24,13 @@ use crate::config::{
     EXCLUDED_SIBLING_BINARIES, GUI_EXE_NAMES, LEGACY_ENV_PREFIX, debug_skip_gatekeeper,
 };
 use crate::config::{
-    OpenCodeUpdateHooks, active_service_url, build_feed, build_updater_config,
+    OpenPlanUpdateHooks, active_service_url, build_feed, build_updater_config,
     format_raw_apply_error,
 };
-use crate::store::OpenCodeUpdateStore;
+use crate::store::OpenPlanUpdateStore;
 use crate::transport::NetTrustTransport;
 
-/// Thin `Platform` decorator preserving OpenCode's localized user-facing check/apply errors
+/// Thin `Platform` decorator preserving OpenPlan's localized user-facing check/apply errors
 /// (`rune.updater.checkFailed` / `rune.updater.applyFailed`) while logging raw technical errors.
 struct LocalizedPlatform {
     inner: Arc<dyn Platform>,
@@ -45,8 +45,8 @@ impl Platform for LocalizedPlatform {
 
     fn check(&self) -> Result<Option<Target>, String> {
         self.inner.check().map_err(|why| {
-            opencode_kernel::diag_eprintln!("updater: check failed: {why}");
-            opencode_i18n::t!("rune.updater.checkFailed").into()
+            openplan_kernel::diag_eprintln!("updater: check failed: {why}");
+            openplan_i18n::t!("rune.updater.checkFailed").into()
         })
     }
 
@@ -77,7 +77,7 @@ impl Platform for LocalizedPlatform {
                 match win.hand_off_child(true) {
                     Ok(Some(_child)) => crate::host::mark_quit_install_handed_off(),
                     Ok(None) => {}
-                    Err(e) => opencode_kernel::diag_eprintln!("updater: couldn't install and relaunch on quit: {e}"),
+                    Err(e) => openplan_kernel::diag_eprintln!("updater: couldn't install and relaunch on quit: {e}"),
                 }
                 return;
             }
@@ -87,7 +87,7 @@ impl Platform for LocalizedPlatform {
                         crate::host::mark_quit_install_handed_off();
                     }
                 }
-                Err(e) => opencode_kernel::diag_eprintln!("updater: couldn't install and relaunch on quit: {e}"),
+                Err(e) => openplan_kernel::diag_eprintln!("updater: couldn't install and relaunch on quit: {e}"),
             }
             return;
         }
@@ -119,7 +119,7 @@ impl Platform for LocalizedPlatform {
     }
 
     fn take_last_error(&self) -> Option<String> {
-        // macOS and Windows already route through `OpenCodeUpdateHooks::format_error`; only format
+        // macOS and Windows already route through `OpenPlanUpdateHooks::format_error`; only format
         // unformatted raw strings (e.g. Linux `take_apply_failure`) so messages never double-format.
         self.inner
             .take_last_error()
@@ -165,7 +165,7 @@ fn localize_apply_failure(mut f: LastApplyFailure) -> LastApplyFailure {
 #[cfg(target_os = "macos")]
 pub(crate) fn mac_warm_config() -> rune_update::macos::WarmConfig {
     rune_update::macos::WarmConfig {
-        mac_dylib_prefix: Some("libopencode_layer_".to_owned()),
+        mac_dylib_prefix: Some("libopenplan_layer_".to_owned()),
         mac_bundle_fonts: vec![
             "InterVariable.ttf".to_owned(),
             "OpenMono-Regular.ttf".to_owned(),
@@ -173,7 +173,7 @@ pub(crate) fn mac_warm_config() -> rune_update::macos::WarmConfig {
             "OpenMono-Italic.ttf".to_owned(),
         ],
         data_files: PREWARM_DATA_FILES.iter().map(|s| (*s).to_owned()).collect(),
-        disable_env_vars: vec!["OPENCODE_RUNE_IMAGE_PAGES".to_owned()],
+        disable_env_vars: vec!["OPENPLAN_RUNE_IMAGE_PAGES".to_owned()],
     }
 }
 
@@ -187,7 +187,7 @@ pub(crate) fn macos_supervisor_options() -> rune_update::macos::SupervisorOption
             .map(|s| (*s).to_owned())
             .collect(),
         warm: mac_warm_config(),
-        launch_mode_env: Some("OPENCODE_RUNE_UPDATE_LAUNCH".to_owned()),
+        launch_mode_env: Some("OPENPLAN_RUNE_UPDATE_LAUNCH".to_owned()),
         ..rune_update::macos::SupervisorOptions::default()
     };
     defaults.merge_env()
@@ -195,40 +195,40 @@ pub(crate) fn macos_supervisor_options() -> rune_update::macos::SupervisorOption
 
 #[cfg(target_os = "linux")]
 pub(crate) fn linux_package_name() -> &'static str {
-    match option_env!("OPENCODE_RUNE_BUILD_CHANNEL") {
-        Some("stable") => "opencode",
-        Some("dev") => "opencode-dev",
-        Some("beta") => "opencode-rune",
-        _ => "opencode-dev-local",
+    match option_env!("OPENPLAN_RUNE_BUILD_CHANNEL") {
+        Some("stable") => "openplan",
+        Some("dev") => "openplan-dev",
+        Some("beta") => "openplan-rune",
+        _ => "openplan-dev-local",
     }
 }
 
 #[cfg(target_os = "linux")]
 pub(crate) fn linux_wm_class() -> &'static str {
-    if let Some(id) = option_env!("OPENCODE_RUNE_BUNDLE_ID")
+    if let Some(id) = option_env!("OPENPLAN_RUNE_BUNDLE_ID")
         && !id.is_empty()
     {
         return id;
     }
-    match option_env!("OPENCODE_RUNE_BUILD_CHANNEL") {
-        Some("stable") => "ai.opencode.desktop",
-        Some("dev") => "ai.opencode.desktop.dev",
-        Some("beta") => "opencode-rune",
-        _ => "ai.opencode.desktop.local",
+    match option_env!("OPENPLAN_RUNE_BUILD_CHANNEL") {
+        Some("stable") => "ai.openplan.desktop",
+        Some("dev") => "ai.openplan.desktop.dev",
+        Some("beta") => "openplan-rune",
+        _ => "ai.openplan.desktop.local",
     }
 }
 
 #[cfg(target_os = "linux")]
 fn linux_url_scheme() -> String {
-    if let Some(raw) = option_env!("OPENCODE_RUNE_URL_SCHEME")
+    if let Some(raw) = option_env!("OPENPLAN_RUNE_URL_SCHEME")
         && !raw.is_empty()
     {
         return raw.to_ascii_lowercase();
     }
-    match option_env!("OPENCODE_RUNE_BUILD_CHANNEL") {
-        Some("stable" | "dev") => "opencode".to_owned(),
-        Some("beta") => "opencode-rune-beta".to_owned(),
-        _ => "opencode-local".to_owned(),
+    match option_env!("OPENPLAN_RUNE_BUILD_CHANNEL") {
+        Some("stable" | "dev") => "openplan".to_owned(),
+        Some("beta") => "openplan-rune-beta".to_owned(),
+        _ => "openplan-local".to_owned(),
     }
 }
 
@@ -241,21 +241,21 @@ pub(crate) fn build_linux_config(
         .with_package_name(pkg)
         .with_wm_class(linux_wm_class())
         .with_url_scheme(linux_url_scheme())
-        .with_stage_root_prefix("opencode-rune")
-        .with_version_banner_prefix("opencode-rune")
-        .with_managed_desktop_marker("X-OpenCode-Managed=true")
-        .with_legacy_stage_warm_env("OPENCODE_STAGE_WARM")
+        .with_stage_root_prefix("openplan-rune")
+        .with_version_banner_prefix("openplan-rune")
+        .with_managed_desktop_marker("X-OpenPlan-Managed=true")
+        .with_legacy_stage_warm_env("OPENPLAN_STAGE_WARM")
         .with_appimage_inner_bin(Some(pkg.to_owned()))
         .with_user_data_sentinel("storage")
-        .with_user_data_sentinel("opencode.sqlite")
-        .with_user_data_sentinel("opencode.db")
+        .with_user_data_sentinel("openplan.sqlite")
+        .with_user_data_sentinel("openplan.db")
         .with_forbidden_data_dirs(vec![
-            ".opencode".to_owned(),
-            "opencode".to_owned(),
-            "rune-opencode".to_owned(),
-            "rune-opencode.stable".to_owned(),
-            "rune-opencode.beta".to_owned(),
-            "rune-opencode.debug".to_owned(),
+            ".openplan".to_owned(),
+            "openplan".to_owned(),
+            "rune-openplan".to_owned(),
+            "rune-openplan.stable".to_owned(),
+            "rune-openplan.beta".to_owned(),
+            "rune-openplan.debug".to_owned(),
         ])
         .with_allow_local_channel(debug_feed().is_some())
         .with_legacy_xdg_data_app_dir(format!("{pkg}-app"))
@@ -267,9 +267,9 @@ pub(crate) fn build_linux_config(
     if build_ch == "beta" {
         linux = linux.with_legacy_channel_alias("dev", "beta");
     }
-    linux.desktop_prefix_key = "X-OpenCode-Prefix".to_owned();
+    linux.desktop_prefix_key = "X-OpenPlan-Prefix".to_owned();
     linux.extra_share_files = vec![
-        format!("{pkg}/opencode-cli.version"),
+        format!("{pkg}/openplan-cli.version"),
         format!("{pkg}/apparmor-profile"),
     ];
     linux
@@ -286,15 +286,15 @@ pub(crate) fn make_platform() -> Option<Arc<dyn Platform>> {
     let (exe, updates) = (std::env::current_exe().ok()?, crate::updates_dir()?);
     let service = active_service_url();
     if !allowed_update_url(&service) {
-        opencode_kernel::diag_eprintln!("updater: off: refusing insecure feed URL {service}");
+        openplan_kernel::diag_eprintln!("updater: off: refusing insecure feed URL {service}");
         return None;
     }
     let mut cfg = build_updater_config();
     cfg.updates_dir = Some(updates);
     let feed = build_feed(&service, &cfg.feed_channel);
     let transport: Arc<dyn Transport> = Arc::new(NetTrustTransport::new());
-    let store: Arc<dyn UpdateStore> = Arc::new(OpenCodeUpdateStore);
-    let hooks: Arc<dyn UpdateHooks> = Arc::new(OpenCodeUpdateHooks);
+    let store: Arc<dyn UpdateStore> = Arc::new(OpenPlanUpdateStore);
+    let hooks: Arc<dyn UpdateHooks> = Arc::new(OpenPlanUpdateHooks);
 
     #[cfg(windows)]
     {
@@ -330,10 +330,10 @@ pub(crate) fn make_platform() -> Option<Arc<dyn Platform>> {
                 let skip_gk = debug_skip_gatekeeper() && is_loopback_http(&service);
                 let mac_cfg = rune_update::macos::MacUpdateConfig {
                     warm: mac_warm_config(),
-                    legacy_stage_slug: Some("OpenCode-Rune".to_owned()),
+                    legacy_stage_slug: Some("OpenPlan-Rune".to_owned()),
                     skip_gatekeeper: skip_gk,
                     require_gatekeeper: Some(!skip_gk),
-                    auto_install_env: Some("OPENCODE_RUNE_AUTO_INSTALL_ON_READY".to_owned()),
+                    auto_install_env: Some("OPENPLAN_RUNE_AUTO_INSTALL_ON_READY".to_owned()),
                     allow_any_bundle_id: false,
                     allowed_bundle_ids: Vec::new(),
                     preferred_targets: Vec::new(),

@@ -1,12 +1,12 @@
 ---
 title: "Themes"
-description: "Create custom OpenCode terminal themes as JSON files, with light and dark modes, hues, state colors, and tokens."
+description: "Create custom OpenPlan terminal themes as JSON files, with light and dark modes, hues, state colors, and tokens."
 ---
 
 Choose a theme from the terminal UI by pressing `Ctrl+P`, selecting **Open settings**, and opening **Theme**. You can also
 set it directly in your global CLI config:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "tokyonight",
@@ -15,17 +15,17 @@ set it directly in your global CLI config:
 }
 ```
 
-Themes belong to the terminal client. Put theme selection in `cli.json`, not `opencode.json`. See
+Themes belong to the terminal client. Put theme selection in `cli.json`, not `openplan.json`. See
 [CLI settings](/cli/config) for the config location and other terminal settings.
 
 ## Modes
 
 Use `system` to follow your terminal's appearance, or lock the theme to one mode:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
-    "name": "opencode",
+    "name": "openplan",
     "mode": "dark"
   }
 }
@@ -37,13 +37,13 @@ Use `system` to follow your terminal's appearance, or lock the theme to one mode
 | `dark`   | Always uses the dark theme.                   |
 | `light`  | Always uses the light theme.                  |
 
-If a custom theme provides only one mode, OpenCode uses that mode when the other is requested.
+If a custom theme provides only one mode, OpenPlan uses that mode when the other is requested.
 
 ## Built-ins
 
 Select a built-in theme by its name:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "catppuccin"
@@ -56,17 +56,17 @@ Available themes include:
 - `aura`, `ayu`, `carbonfox`, `cobalt2`, `cursor`, `dracula`, `everforest`, `flexoki`
 - `catppuccin`, `catppuccin-frappe`, `catppuccin-macchiato`
 - `github`, `gruvbox`, `kanagawa`, `material`, `matrix`, `mercury`, `monokai`, `nightowl`, `nord`
-- `one-dark`, `opencode`, `opencode-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
+- `one-dark`, `openplan`, `openplan-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
 - `solarized`, `synthwave84`, `tokyonight`, `vercel`, `vesper`, `zenburn`
 
-The `system` theme is available when OpenCode can read your terminal palette.
+The `system` theme is available when OpenPlan can read your terminal palette.
 
 ## Files
 
 To create a global theme named `ocean`, use the theme tool to generate a complete file in the global theme directory.
 Its relevant structure looks like this:
 
-```json title="~/.config/opencode/themes/ocean.json (excerpt)"
+```json title="~/.config/openplan/themes/ocean.json (excerpt)"
 {
   "base": {
     "text": {
@@ -86,16 +86,16 @@ theme name.
 
 | Scope   | Directory                                  |
 | ------- | ------------------------------------------ |
-| Global  | `~/.config/opencode/themes/`               |
-| Project | `.opencode/themes/` in the project tree    |
+| Global  | `~/.config/openplan/themes/`               |
+| Project | `.openplan/themes/` in the project tree    |
 
-OpenCode reads `.json` files only. A theme closer to the current directory replaces a global or parent theme with the
+OpenPlan reads `.json` files only. A theme closer to the current directory replaces a global or parent theme with the
 same name.
 
 ## Format
 
 Every V2 theme declares one complete `base` token tree and at least one `light` or `dark` hue palette.
-Modes inherit only from that file's base; they do not inherit from the built-in OpenCode theme or from each other. Use
+Modes inherit only from that file's base; they do not inherit from the built-in OpenPlan theme or from each other. Use
 the theme tool to generate a complete base before customizing it.
 
 The examples below show only the sections relevant to each concept; they are not complete theme files.

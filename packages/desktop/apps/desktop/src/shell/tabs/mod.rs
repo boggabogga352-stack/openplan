@@ -1,8 +1,8 @@
-//! Pinned tabs, from every server the app keeps live, in one list per window, as OpenCode
+//! Pinned tabs, from every server the app keeps live, in one list per window, as OpenPlan
 //! Desktop keeps them (`shell/tabs/schema.ts`): each tab carries its server, so a window mixes
 //! sessions of the app's own server, servers added by address and plugins' servers. The list,
 //! the saved titles and the closed tabs live in the window's own rows (`windows::store`,
-//! `opencode.window.<id>.dat`'s `tabs`, `tabs.info` and `tabs.closed`), never on a server.
+//! `openplan.window.<id>.dat`'s `tabs`, `tabs.info` and `tabs.closed`), never on a server.
 //!
 //! A fresh profile's first window reads Desktop's list after its first frame (read-only, in
 //! process) so the two show the same tabs; without Desktop it starts with none.
@@ -23,8 +23,8 @@ pub(crate) mod undo_history;
 use std::borrow::Cow;
 use std::sync::Arc;
 
-use opencode_servers::tabs as doc;
-use opencode_kit::servers::{ServerKey, TabKey};
+use openplan_servers::tabs as doc;
+use openplan_kit::servers::{ServerKey, TabKey};
 
 use crate::Route;
 
@@ -204,8 +204,8 @@ impl Tab {
     }
 
     /// Pure-data descriptor shared with feature crates (`projects`, `session-menu`).
-    pub fn summary(&self) -> opencode_runtime::TabSummary {
-        opencode_runtime::TabSummary {
+    pub fn summary(&self) -> openplan_runtime::TabSummary {
+        openplan_runtime::TabSummary {
             uid: self.uid(),
             id: self.id.clone(),
             directory: self.directory.clone(),
@@ -273,12 +273,12 @@ fn fnv(text: &str) -> u32 {
 /// a fixed-height sidebar row.
 pub fn draft_title(raw: Option<&str>) -> String {
     raw.and_then(|text| {
-        text.split(opencode_ui::style::is_line_break).find_map(|line| {
+        text.split(openplan_ui::style::is_line_break).find_map(|line| {
             let trimmed = line.trim();
-            (!trimmed.is_empty()).then(|| opencode_ui::style::collapse_inline_whitespace(trimmed))
+            (!trimmed.is_empty()).then(|| openplan_ui::style::collapse_inline_whitespace(trimmed))
         })
     })
-    .unwrap_or_else(|| opencode_i18n::t!("command.session.new").to_owned())
+    .unwrap_or_else(|| openplan_i18n::t!("command.session.new").to_owned())
 }
 
 /// A tab's label: drafts, sessions still starting and untitled sessions all read "Session", as
@@ -293,11 +293,11 @@ pub fn tab_title(title: &str) -> String {
 pub(crate) fn tab_title_cow(title: &str) -> Cow<'_, str> {
     let trimmed = title.trim();
     let fallback = ["New session - ", "Child session - "].iter().any(|p| trimmed.strip_prefix(p).is_some_and(is_iso_stamp));
-    let fallback_title = opencode_i18n::t!("session.tab.session");
+    let fallback_title = openplan_i18n::t!("session.tab.session");
     if trimmed.is_empty() || fallback {
         Cow::Borrowed(fallback_title)
     } else {
-        opencode_ui::style::single_line_title(trimmed, fallback_title)
+        openplan_ui::style::single_line_title(trimmed, fallback_title)
     }
 }
 
@@ -317,7 +317,7 @@ fn is_iso_stamp(s: &str) -> bool {
 
 /// A fresh draft id, unique as a session id is (Desktop uses a UUID).
 pub fn draft_id() -> String {
-    let id = opencode_kit::client::session_id();
+    let id = openplan_kit::client::session_id();
     format!("draft_{}", id.strip_prefix("ses_").unwrap_or(&id))
 }
 
@@ -413,7 +413,7 @@ impl Closed {
 
     /// `take`, skipping entries matched by `skip` (e.g. tabs on hidden servers) while leaving
     /// skipped entries in place so unhiding restores them (`packages/app/src/shell/tabs/closed.ts`,
-    /// `opencode#67520`).
+    /// `openplan#67520`).
     pub fn take_skip(&mut self, open: &[Tab], target: Option<&str>, skip: impl Fn(&ClosedTab) -> bool) -> Option<ClosedTab> {
         let taken = self.take_entry(open, target, skip)?;
         self.1.retain(|(id, _)| *id != taken.tab.id);
@@ -492,8 +492,8 @@ impl Closed {
     }
 }
 
-/// The app-wide keys (Desktop's `opencode.global.dat`).
-const GLOBAL: &str = "opencode.global.dat";
+/// The app-wide keys (Desktop's `openplan.global.dat`).
+const GLOBAL: &str = "openplan.global.dat";
 
 /// The saved UI zoom (1.0 is 100%), Desktop's global `zoom`.
 pub fn load_zoom() -> Option<f32> {
@@ -505,15 +505,15 @@ pub fn save_zoom(zoom: f32) {
     crate::storage::set_json(GLOBAL, "zoom", &serde_json::json!(f64::from((zoom * 100.0).round()) / 100.0));
 }
 
-/// Saved project membership for `server` (an address) from Desktop's `opencode.global.dat / server`:
+/// Saved project membership for `server` (an address) from Desktop's `openplan.global.dat / server`:
 /// `server.usedProjectIDs` and migrated V1 `server.projects[scope][].worktree`.
 pub fn load_projects(server: &str) -> crate::projects::SavedProjects {
     let Some(raw) = crate::storage::text(GLOBAL, "server") else {
         return crate::projects::SavedProjects::default();
     };
     let primary = scope(server);
-    let legacy_fallback = (primary == opencode_kit::servers::ServerScope::LOCAL)
-        .then(|| opencode_kit::servers::key::normalize_server_url(server))
+    let legacy_fallback = (primary == openplan_kit::servers::ServerScope::LOCAL)
+        .then(|| openplan_kit::servers::key::normalize_server_url(server))
         .flatten()
         .filter(|fb| fb.as_str() != primary.as_str());
     parse_saved_projects(&raw, &primary, None, legacy_fallback.as_deref())
@@ -529,26 +529,26 @@ pub fn load_projects_for_key(key: &ServerKey, server_base: &str) -> crate::proje
     let primary = key.scope();
     let used_fallback = (!key.is_sidecar())
         .then(|| ServerKey::new(server_base).scope())
-        .filter(|fb| fb.as_str() != opencode_kit::servers::ServerScope::LOCAL && *fb != primary);
+        .filter(|fb| fb.as_str() != openplan_kit::servers::ServerScope::LOCAL && *fb != primary);
     let legacy_fallback = used_fallback
         .as_ref()
         .map(|fb| fb.as_str().to_owned())
         .or_else(|| {
             key.is_sidecar()
-                .then(|| opencode_kit::servers::key::normalize_server_url(server_base))
+                .then(|| openplan_kit::servers::key::normalize_server_url(server_base))
                 .flatten()
                 .filter(|fb| fb.as_str() != primary.as_str())
         });
     parse_saved_projects(
         &raw,
         primary.as_str(),
-        used_fallback.as_ref().map(opencode_kit::servers::ServerScope::as_str),
+        used_fallback.as_ref().map(openplan_kit::servers::ServerScope::as_str),
         legacy_fallback.as_deref(),
     )
 }
 
 fn parse_zoom_str(raw: &str) -> Option<f32> {
-    serde_json::from_str::<opencode_kit::json::lenient::StrictLenientF64>(raw)
+    serde_json::from_str::<openplan_kit::json::lenient::StrictLenientF64>(raw)
         .ok()?
         .0
         .map(|v| v as f32)
@@ -560,7 +560,7 @@ fn parse_saved_projects(
     used_fallback: Option<&str>,
     legacy_fallback: Option<&str>,
 ) -> crate::projects::SavedProjects {
-    use opencode_kit::json::lenient::{
+    use openplan_kit::json::lenient::{
         KeyStr, StrictIgnored, StrictLenientString, strict_drain_map, strict_drain_seq,
     };
     use serde::de::{
@@ -576,7 +576,7 @@ fn parse_saved_projects(
         fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
             struct V;
             impl<'de> Visitor<'de> for V {
-                opencode_kit::json::lenient::lenient_arms!(StrictStringArray, StrictStringArray(None));
+                openplan_kit::json::lenient::lenient_arms!(StrictStringArray, StrictStringArray(None));
                 fn visit_map<A: MapAccess<'de>>(self, map: A) -> Result<Self::Value, A::Error> {
                     strict_drain_map(map)?;
                     Ok(StrictStringArray(None))
@@ -605,7 +605,7 @@ fn parse_saved_projects(
         fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
             struct V;
             impl<'de> Visitor<'de> for V {
-                opencode_kit::json::lenient::lenient_arms!(StrictWorktreeEntry, StrictWorktreeEntry(None));
+                openplan_kit::json::lenient::lenient_arms!(StrictWorktreeEntry, StrictWorktreeEntry(None));
                 fn visit_seq<A: SeqAccess<'de>>(self, seq: A) -> Result<Self::Value, A::Error> {
                     strict_drain_seq(seq)?;
                     Ok(StrictWorktreeEntry(None))
@@ -631,7 +631,7 @@ fn parse_saved_projects(
         fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
             struct V;
             impl<'de> Visitor<'de> for V {
-                opencode_kit::json::lenient::lenient_arms!(StrictWorktreeArray, StrictWorktreeArray(None));
+                openplan_kit::json::lenient::lenient_arms!(StrictWorktreeArray, StrictWorktreeArray(None));
                 fn visit_map<A: MapAccess<'de>>(self, map: A) -> Result<Self::Value, A::Error> {
                     strict_drain_map(map)?;
                     Ok(StrictWorktreeArray(None))
@@ -672,7 +672,7 @@ fn parse_saved_projects(
                 _marker: std::marker::PhantomData<fn() -> T>,
             }
             impl<'de, T: OptStringList> Visitor<'de> for V<'_, T> {
-                opencode_kit::json::lenient::lenient_arms!(Option<Vec<String>>, None);
+                openplan_kit::json::lenient::lenient_arms!(Option<Vec<String>>, None);
                 fn visit_seq<A: SeqAccess<'de>>(self, seq: A) -> Result<Self::Value, A::Error> {
                     strict_drain_seq(seq)?;
                     Ok(None)
@@ -715,7 +715,7 @@ fn parse_saved_projects(
     }
 
     impl<'de> Visitor<'de> for RootV<'_> {
-        opencode_kit::json::lenient::lenient_arms!(
+        openplan_kit::json::lenient::lenient_arms!(
             crate::projects::SavedProjects,
             crate::projects::SavedProjects::default()
         );
@@ -760,18 +760,18 @@ fn parse_saved_projects(
 /// The scope Desktop keys a server's projects by (`ServerKey::scope`): the app's own server's
 /// is `local`.
 fn scope(server: &str) -> String {
-    let key = if crate::servers::runtime::own_server().is_some_and(|s| s.base == server) || server == opencode_kit::client::DEFAULT_SERVER { ServerKey::sidecar() } else { ServerKey::new(server) };
+    let key = if crate::servers::runtime::own_server().is_some_and(|s| s.base == server) || server == openplan_kit::client::DEFAULT_SERVER { ServerKey::sidecar() } else { ServerKey::new(server) };
     key.scope().to_string()
 }
 
 /// Desktop's tabs for its own sidecar server (the local `:4096` service) from the window it
 /// wrote last, read once into a fresh profile's first window after the first frame. Read-only
-/// and in process (`opencode_storage::native::seed`): the newest of Desktop's databases (its
+/// and in process (`openplan_storage::native::seed`): the newest of Desktop's databases (its
 /// production, Beta and Dev builds).
 pub fn from_beta() -> Option<Vec<Tab>> {
-    let (tabs, info) = opencode_storage::desktop_recent_tabs(&crate::dirs::official())?;
+    let (tabs, info) = openplan_storage::desktop_recent_tabs(&crate::dirs::official())?;
     // Desktop's rows are already in the mixed-server shape; its own sidecar's tabs are this app's.
-    let beta = opencode_servers::migration::window::from_beta(&tabs, &info);
+    let beta = openplan_servers::migration::window::from_beta(&tabs, &info);
     let list = beta.tabs.iter().flatten().filter(|t| matches!(t, doc::Tab::Session(s) if s.server.is_sidecar())).map(|t| Tab::from_doc(t, beta.info(&t.key()))).collect();
     Some(list)
 }

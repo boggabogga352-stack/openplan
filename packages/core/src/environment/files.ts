@@ -6,7 +6,7 @@ import {
   FileType,
   NotFound,
   WrongKind,
-} from "@opencode/schema/environment"
+} from "@openplan/schema/environment"
 import { Effect, Option, Stream } from "effect"
 
 export { type DirEntry, Failed, type FileError, type FileInfo, FileType, NotFound, WrongKind }

@@ -1,10 +1,10 @@
 ---
 title: "GUI"
-description: "Zbuduj część GUI pluginu OpenCode dla OpenCode Desktop za pomocą @opencode/plugin/gui."
+description: "Zbuduj część GUI pluginu OpenPlan dla OpenPlan Desktop za pomocą @openplan/plugin/gui."
 ---
 
-Plugin GUI dodaje panele, polecenia, strony ustawień i natywne integracje do OpenCode Desktop za pomocą SDK pluginów
-GUI, `@opencode/plugin/gui`. To część `./gui-experimental` [pakietu pluginu](/build/plugins), samodzielna lub obok
+Plugin GUI dodaje panele, polecenia, strony ustawień i natywne integracje do OpenPlan Desktop za pomocą SDK pluginów
+GUI, `@openplan/plugin/gui`. To część `./gui-experimental` [pakietu pluginu](/build/plugins), samodzielna lub obok
 [części serwerowej](/build/plugins/server) i [części TUI](/build/plugins/cli).
 
 <Callout type="note">
@@ -15,7 +15,7 @@ GUI, `@opencode/plugin/gui`. To część `./gui-experimental` [pakietu pluginu](
 Plik `./gui-experimental` domyślnie eksportuje `Plugin.define`, podobnie jak części serwerowa i TUI:
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@openplan/plugin/gui"
 import { Acme } from "./rpc"
 
 export default Plugin.define({
@@ -43,11 +43,11 @@ Plugin GUI może działać w dwóch procesach:
 ## Pakiet
 
 Pakiet pluginu może dostarczać kod serwera, TUI i GUI z jednego pakietu npm. Dodaj jeden eksport `./gui-experimental`
-obok `./tui`, a OpenCode Desktop wczyta go dla każdego pluginu na własnym serwerze w tle.
+obok `./tui`, a OpenPlan Desktop wczyta go dla każdego pluginu na własnym serwerze w tle.
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-plugin",
+  "name": "openplan-acme-plugin",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -67,9 +67,9 @@ obok `./tui`, a OpenCode Desktop wczyta go dla każdego pluginu na własnym serw
 
 Użytkownicy instalują go jak każdy inny plugin; nie ma osobnego kroku instalacji GUI.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "plugins": ["opencode-acme-plugin"],
+  "plugins": ["openplan-acme-plugin"],
 }
 ```
 
@@ -83,7 +83,7 @@ a proces główny aplikacji desktopowej uruchamia `main`.
 
 ```tsx title="src/gui.tsx"
 import { shell } from "electron"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@openplan/plugin/gui"
 
 export default Plugin.define({
   setup(ctx) {
@@ -106,18 +106,18 @@ gdy Solid przenosi szablony lub bundler przenosi wywołania `require` na począt
 w przeznaczonej dla niego funkcji inicjalizacyjnej: w niewłaściwym procesie kod dostanie atrapy zamiast działających wartości.
 
 Oba procesy używają `Plugin.define` i funkcji pomocniczych kontraktów z tego samego SDK. W procesie głównym import
-`@opencode/plugin/gui` wskazuje na SDK procesu głównego, które eksportuje te same `Plugin`, `Store`, `Ipc`, `Contract` i `Registry`. Jedna
+`@openplan/plugin/gui` wskazuje na SDK procesu głównego, które eksportuje te same `Plugin`, `Store`, `Ipc`, `Contract` i `Registry`. Jedna
 definicja obsługuje oba procesy. Jej eksporty dostępne tylko w oknie, takie jak `Command`, `bindPlugin` i `createKeyed`,
 są w procesie głównym `undefined`, więc używaj ich tylko w `setup`.
 
 ## Budowanie bundle'a
 
 `./gui-experimental` musi być jednym wstępnie zbudowanym plikiem CommonJS. Zbuduj go presetem Vite z
-`@opencode/plugin/gui/vite`:
+`@openplan/plugin/gui/vite`:
 
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite"
-import { gui } from "@opencode/plugin/gui/vite"
+import { gui } from "@openplan/plugin/gui/vite"
 
 export default defineConfig({ plugins: [gui()] })
 ```
@@ -133,11 +133,11 @@ Preset robi następujące rzeczy:
   fragmentu.
 - Pozostawia jako external [moduły współdzielone](#shared-modules) aplikacji, Electron i wbudowane moduły Node, a każdą
   inną zależność dołącza do pakietu.
-- Przerywa budowanie przy każdym innym module `effect/*`, `solid-js/*` lub `@opencode/*`. Aplikacja go nie udostępnia,
+- Przerywa budowanie przy każdym innym module `effect/*`, `solid-js/*` lub `@openplan/*`. Aplikacja go nie udostępnia,
   a dołączona kopia nie współdzieliłaby instancji aplikacji.
 
 ```text
-effect/Schema is not a module the OpenCode app provides to plugin GUIs: effect, @opencode/plugin/gui, …
+effect/Schema is not a module the OpenPlan app provides to plugin GUIs: effect, @openplan/plugin/gui, …
 ```
 
 Importuj zamiast tego ze współdzielonego punktu wejścia, na przykład `import { Schema } from "effect"`.
@@ -166,8 +166,8 @@ interface GuiOptions {
 
 ### Zależności
 
-Dodaj narzędzia budowania jako devDependencies. Aplikacja udostępnia `@opencode/plugin/gui` w czasie działania, więc
-pakiet potrzebuje tylko typów z zależności `@opencode/plugin`.
+Dodaj narzędzia budowania jako devDependencies. Aplikacja udostępnia `@openplan/plugin/gui` w czasie działania, więc
+pakiet potrzebuje tylko typów z zależności `@openplan/plugin`.
 
 ```bash
 bun add -d vite vite-plugin-solid solid-js
@@ -190,22 +190,22 @@ import { createSignal } from "solid-js" // Windows; an inert placeholder in the 
 import { readFile } from "node:fs/promises" // The main process; an inert placeholder in windows
 ```
 
-- **Oba procesy:** `effect`, `@opencode/plugin/gui`, `@opencode/plugin/gui/main`, `@opencode/plugin/rpc`,
-  `@opencode/schema/rpc`, `@opencode/client` i `@opencode/client/effect`.
-- **Tylko okna:** `solid-js`, `solid-js/web`, `solid-js/store`, `@opencode/client/solid` i
-  `@opencode/plugin/gui/{file,review,browser}`. Proces główny otrzymuje obojętne symbole zastępcze.
+- **Oba procesy:** `effect`, `@openplan/plugin/gui`, `@openplan/plugin/gui/main`, `@openplan/plugin/rpc`,
+  `@openplan/schema/rpc`, `@openplan/client` i `@openplan/client/effect`.
+- **Tylko okna:** `solid-js`, `solid-js/web`, `solid-js/store`, `@openplan/client/solid` i
+  `@openplan/plugin/gui/{file,review,browser}`. Proces główny otrzymuje obojętne symbole zastępcze.
 - **Tylko proces główny:** `electron` i wbudowane moduły Node, takie jak `node:fs`. Okna otrzymują obojętne symbole
   zastępcze.
 
 ## Skąd wczytują się wpisy GUI
 
-OpenCode Desktop wczytuje wpisy GUI z własnego serwera w tle, który już wczytuje pluginy z Twojej konfiguracji, więc
-nigdy nie dodają nowego źródła kodu. Skonfiguruj plugin w globalnym `opencode.json(c)`, aby jego GUI było dostępne
+OpenPlan Desktop wczytuje wpisy GUI z własnego serwera w tle, który już wczytuje pluginy z Twojej konfiguracji, więc
+nigdy nie dodają nowego źródła kodu. Skonfiguruj plugin w globalnym `openplan.json(c)`, aby jego GUI było dostępne
 w każdym oknie.
 
 <Callout type="note">
-  TUI odczytuje pluginy z `cli.json`, ale aplikacja desktopowa odczytuje tylko `opencode.json(c)`. Pakiet, który
-  dostarczał tylko część TUI i który użytkownicy wymieniają w `cli.json`, musi też zostać wymieniony w `opencode.json(c)`,
+  TUI odczytuje pluginy z `cli.json`, ale aplikacja desktopowa odczytuje tylko `openplan.json(c)`. Pakiet, który
+  dostarczał tylko część TUI i który użytkownicy wymieniają w `cli.json`, musi też zostać wymieniony w `openplan.json(c)`,
   gdy dodaje `./gui-experimental`.
 </Callout>
 
@@ -227,14 +227,14 @@ vite build --watch
   inny plik jest ignorowany.
 - Każda przebudowa przeładowuje GUI pluginu w każdym oknie i w procesie głównym. Wpis serwera nie restartuje się.
 - GUI zainstalowanego pakietu zmienia się tylko wraz z jego wersją.
-- Zmiana `options` pluginu w `opencode.json(c)` przeładowuje plugin.
-- `opencode plugin update` zastępuje GUI pakietu po zakończeniu aktualizacji.
+- Zmiana `options` pluginu w `openplan.json(c)` przeładowuje plugin.
+- `openplan plugin update` zastępuje GUI pakietu po zakończeniu aktualizacji.
 - [**Settings > Extensions > Plugins**](/plugins#desktop) wyświetla plugin z przełącznikiem wyłączającym jego GUI. Aby
-  go usunąć, usuń go z `opencode.json(c)` lub uruchom `opencode plugin remove <package>`.
+  go usunąć, usuń go z `openplan.json(c)` lub uruchom `openplan plugin remove <package>`.
 
 <Callout type="note">
   Wbudowane pluginy aplikacji rezerwują swoje ID. Jeśli ID Twojego pluginu jest jednym z nich, zagnieżdża się pod nim
-  z `.`, ma zagnieżdżony pod sobą inny albo należy do przestrzeni nazw `opencode`, jego GUI się nie wczyta, a
+  z `.`, ma zagnieżdżony pod sobą inny albo należy do przestrzeni nazw `openplan`, jego GUI się nie wczyta, a
   **Settings > Extensions > Plugins** wyświetli go jako niewczytany.
 </Callout>
 
@@ -245,7 +245,7 @@ deklaracje przed uruchomieniem którejkolwiek konfiguracji.
 
 ```ts title="src/gui/definition.ts"
 import { Schema } from "effect"
-import { Plugin, Store } from "@opencode/plugin/gui"
+import { Plugin, Store } from "@openplan/plugin/gui"
 
 export const definition = Plugin.define({
   os: ["macos", "linux"],
@@ -304,7 +304,7 @@ w `contract.ts`, zapisz każdą konfigurację w osobnym pliku i połącz je w `s
 
 ```text
 src/
-├── index.ts            Server part: Plugin.define from @opencode/plugin
+├── index.ts            Server part: Plugin.define from @openplan/plugin
 ├── rpc.ts              RPC contract between the server part and its clients
 ├── gui.tsx             ./gui-experimental entry: export default Plugin.define({ ...definition, setup, main })
 └── gui/
@@ -326,7 +326,7 @@ plugin z nimi.
 
 ```ts title="src/gui/definition.ts"
 import { Schema } from "effect"
-import { Plugin, Store } from "@opencode/plugin/gui"
+import { Plugin, Store } from "@openplan/plugin/gui"
 
 export const definition = Plugin.define({
   stores: { notes: Store.global(Schema.Struct({ count: Schema.Number }), { count: 0 }) },
@@ -334,7 +334,7 @@ export const definition = Plugin.define({
 ```
 
 ```tsx title="src/gui/window.tsx"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@openplan/plugin/gui"
 import { Notes } from "./contract"
 import type { definition } from "./definition"
 
@@ -344,7 +344,7 @@ export const setup: Plugin.Setup<typeof definition> = (ctx) => {
 ```
 
 ```ts title="src/gui/main.ts"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@openplan/plugin/gui"
 
 export const main: Plugin.MainSetup = (ctx) => {
   ctx.log.write("info", "acme started")
@@ -352,7 +352,7 @@ export const main: Plugin.MainSetup = (ctx) => {
 ```
 
 ```tsx title="src/gui.tsx"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@openplan/plugin/gui"
 import { definition } from "./gui/definition"
 import { main } from "./gui/main"
 import { setup } from "./gui/window"
@@ -365,21 +365,21 @@ export default Plugin.define({ ...definition, setup, main })
 - `Plugin.MainSetup` to typ konfiguracji głównej, a `Plugin.Cleanup` to typ funkcji sprzątającej, którą może zwrócić
   każda konfiguracja.
 - Importuj rejestry, tokeny i pomocniki, takie jak `Command`, `SettingsPage`, `Panel`, `Slot`, `Contract`, `Ipc`,
-  `Registry`, `Store`, `createKeyed`, `usePlugin` i `bindPlugin`, z `@opencode/plugin/gui`.
-- Importuj rejestry dostępne tylko w procesie głównym, takie jak `MenubarItem`, z `@opencode/plugin/gui/main`.
+  `Registry`, `Store`, `createKeyed`, `usePlugin` i `bindPlugin`, z `@openplan/plugin/gui`.
+- Importuj rejestry dostępne tylko w procesie głównym, takie jak `MenubarItem`, z `@openplan/plugin/gui/main`.
 
 ## Wspólny kontekst
 
-Obie konfiguracje otrzymują opcje pluginu, klienta serwera OpenCode i metadane aplikacji, podobnie jak części serwerowa
+Obie konfiguracje otrzymują opcje pluginu, klienta serwera OpenPlan i metadane aplikacji, podobnie jak części serwerowa
 i TUI.
 
 ### Opcje
 
-`ctx.options` zawiera `options` z wpisu pluginu w `opencode.json(c)`: te same wartości, które otrzymuje część serwerowa.
+`ctx.options` zawiera `options` z wpisu pluginu w `openplan.json(c)`: te same wartości, które otrzymuje część serwerowa.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "plugins": [{ "package": "opencode-acme-plugin", "options": { "team": "core" } }],
+  "plugins": [{ "package": "openplan-acme-plugin", "options": { "team": "core" } }],
 }
 ```
 
@@ -393,11 +393,11 @@ setup(ctx) {
 
 ### Klient serwera
 
-`ctx.client` to klient OpenCode serwera, który uruchamia plugin: serwera własnego aplikacji desktopowej. Użyj go, aby
+`ctx.client` to klient OpenPlan serwera, który uruchamia plugin: serwera własnego aplikacji desktopowej. Użyj go, aby
 wywołać część serwerową przez jej [RPC](/build/plugins/rpc).
 
 ```ts
-import { Command } from "@opencode/plugin/gui"
+import { Command } from "@openplan/plugin/gui"
 import { Acme } from "./rpc"
 
 ctx.add(Command, () => ({
@@ -421,7 +421,7 @@ ctx.add(Command, () => ({
 if (!ctx.app.packaged) console.log(`Acme on ${ctx.app.name} ${ctx.app.version} (${ctx.app.channel})`)
 ```
 
-- `name` to `"opencode"`, jak w `ctx.app.name` pluginu serwera.
+- `name` to `"openplan"`, jak w `ctx.app.name` pluginu serwera.
 - `platform` to `"desktop"` w aplikacji Electron i w `main`, a `"web"` w karcie przeglądarki.
 - `packaged` ma wartość `true`, gdy aplikacja desktopowa działa w wersji spakowanej. W sieci zawsze `false`.
 - Pluginy serwera otrzymują `name`, `version` i `channel`; pluginy TUI otrzymują `version` i `channel`.
@@ -465,7 +465,7 @@ innych pluginów.
 
 ```ts title="src/gui/contract.ts"
 import type { JSX } from "solid-js"
-import { Contract } from "@opencode/plugin/gui"
+import { Contract } from "@openplan/plugin/gui"
 
 export interface AcmeBadge {
   Badge(props: { readonly label: string }): JSX.Element
@@ -479,7 +479,7 @@ Udostępnij go z konfiguracji okna przez `ctx.provide`. Gdy kontrakt zawiera kom
 podczas konfiguracji. Wtedy `usePlugin()` wewnątrz niego odczytuje kontekst dostawcy, a nie konsumenta.
 
 ```tsx title="src/gui.tsx"
-import { bindPlugin, Plugin } from "@opencode/plugin/gui"
+import { bindPlugin, Plugin } from "@openplan/plugin/gui"
 import { AcmeBadge } from "./gui/contract"
 
 export default Plugin.define({
@@ -510,8 +510,8 @@ plugin korzysta z kontraktu przez `ctx.use(token)`. Wartość akcesora zmienia s
 i restartuje, więc odczytuj ją w miejscu użycia.
 
 ```tsx title="src/gui.tsx"
-import { Plugin, Slot } from "@opencode/plugin/gui"
-import { AcmeBadge } from "opencode-acme-plugin/contract"
+import { Plugin, Slot } from "@openplan/plugin/gui"
+import { AcmeBadge } from "openplan-acme-plugin/contract"
 
 export default Plugin.define({
   setup(ctx) {
@@ -539,7 +539,7 @@ go przez `ctx.provide`, a okno wywołuje go przez `ctx.main`.
 
 ```ts title="src/gui/contract.ts"
 import { Schema } from "effect"
-import { Ipc } from "@opencode/plugin/gui"
+import { Ipc } from "@openplan/plugin/gui"
 
 export const KeepAwake = Ipc.define({
   id: "acme.awake",
@@ -565,7 +565,7 @@ Użyj `Registry.define` dla listy należącej do pluginu. Inne pluginy wnoszą e
 odczytuje je przez `ctx.list`.
 
 ```ts title="src/gui/contract.ts"
-import { Registry } from "@opencode/plugin/gui"
+import { Registry } from "@openplan/plugin/gui"
 
 export interface Exporter {
   readonly id: string
@@ -586,12 +586,12 @@ const exporters = () => ctx.list(Exporter)
 
 ## Okno
 
-`setup` pluginu działa w każdym oknie aplikacji desktopowej. Przekaż go do `Plugin.define` z `@opencode/plugin/gui`
+`setup` pluginu działa w każdym oknie aplikacji desktopowej. Przekaż go do `Plugin.define` z `@openplan/plugin/gui`
 w [pliku `./gui-experimental`](#define-the-gui-plugin) pluginu. `setup` jest synchroniczny i może zwrócić funkcję
 sprzątającą; zobacz [Czasy życia i sprzątanie](#lifetimes-and-cleanup).
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@openplan/plugin/gui"
 
 export default Plugin.define({
   i18n: { en: { open: "Open Acme" } },
@@ -612,7 +612,7 @@ W komponentach Solid wywołaj `usePlugin<typeof definition>()`, aby otrzymać te
 nie importowały się nawzajem.
 
 ```tsx title="src/gui/window.tsx"
-import { Slot, usePlugin, type Plugin } from "@opencode/plugin/gui"
+import { Slot, usePlugin, type Plugin } from "@openplan/plugin/gui"
 import type { definition } from "./definition"
 
 function StatusLabel() {
@@ -644,7 +644,7 @@ Dla grafiki, której aplikacja nie ma, takiej jak znak Twojego produktu, trzymaj
 w `icons`. Importuj plik z `?raw`, który preset `gui()` dołącza jako tekst.
 
 ```ts title="src/gui/definition.ts"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@openplan/plugin/gui"
 import logo from "./icons/logo.svg?raw"
 
 export const definition = Plugin.define({
@@ -655,7 +655,7 @@ export const definition = Plugin.define({
 Następnie przekazuj nazwę ikony z `ctx.icons` wszędzie, gdzie trafia `IconName`.
 
 ```tsx title="src/gui/window.tsx"
-import { ComposerPill, Slot, type Plugin } from "@opencode/plugin/gui"
+import { ComposerPill, Slot, type Plugin } from "@openplan/plugin/gui"
 import type { definition } from "./definition"
 
 export const setup: Plugin.Setup<typeof definition> = (ctx) => {
@@ -777,7 +777,7 @@ ctx.add(Command, () => ({ id: "open", title: ctx.t("command.open"), run: () => o
 polecenie jako `<plugin id>.<command id>`.
 
 ```ts
-import { Command } from "@opencode/plugin/gui"
+import { Command } from "@openplan/plugin/gui"
 
 ctx.add(
   Command,
@@ -865,7 +865,7 @@ interface Command {
 pod osią czasu.
 
 ```tsx
-import { Panel, type PanelTab } from "@opencode/plugin/gui"
+import { Panel, type PanelTab } from "@openplan/plugin/gui"
 
 const mainTab: PanelTab = {
   id: "main",
@@ -1062,7 +1062,7 @@ interface ClosedPanelTab {
 wiersze w sekcji General hosta (`page: "general", section: "general"`).
 
 ```tsx
-import { SettingsPage } from "@opencode/plugin/gui"
+import { SettingsPage } from "@openplan/plugin/gui"
 import { AcmeSettings } from "./settings"
 
 ctx.add(SettingsPage, {
@@ -1134,7 +1134,7 @@ interface SettingEntry {
 `Slot` renderuje interfejs w jednym z czterech slotów okna.
 
 ```tsx
-import { Slot } from "@opencode/plugin/gui"
+import { Slot } from "@openplan/plugin/gui"
 
 ctx.add(Slot, {
   at: "session.header",
@@ -1191,7 +1191,7 @@ interface SlotMap {
 wiersza każdego serwera w Settings (`"server.row"`).
 
 ```ts
-import { MenuItem } from "@opencode/plugin/gui"
+import { MenuItem } from "@openplan/plugin/gui"
 
 ctx.add(MenuItem, (): MenuItem => {
   const session = ctx.sessions.current()
@@ -1270,7 +1270,7 @@ interface ServerRowMenuItem {
 najechaniu.
 
 ```ts
-import { TitlebarItem } from "@opencode/plugin/gui"
+import { TitlebarItem } from "@openplan/plugin/gui"
 
 ctx.add(TitlebarItem, (): TitlebarItem | undefined =>
   syncing() ? { id: "sync", label: ctx.t("syncing"), icon: "server", busy: true, run: () => sync() } : undefined,
@@ -1308,7 +1308,7 @@ każdej sesji przez [RPC](/build/plugins/rpc) swojej części serwerowej i pokaz
 
 ```tsx
 import { createStore } from "solid-js/store"
-import { ComposerPill, createKeyed } from "@opencode/plugin/gui"
+import { ComposerPill, createKeyed } from "@openplan/plugin/gui"
 import { GitHub, type Pull } from "./rpc"
 
 const [pulls, setPulls] = createStore<Record<string, readonly Pull[]>>({})
@@ -1400,7 +1400,7 @@ dla treści, które lepiej narysować niż pokazać jako źródło, na przykład
 
 ```tsx
 import { For } from "solid-js"
-import { CodeBlock } from "@opencode/plugin/gui"
+import { CodeBlock } from "@openplan/plugin/gui"
 
 ctx.add(CodeBlock, {
   languages: ["csv"],
@@ -1464,7 +1464,7 @@ interfejs zastąpi kod w tym samym miejscu. Renderer nigdy nie dostaje niepełne
 blok co render `CodeBlock`:
 
 ```ts
-import { CodeBlockAction } from "@opencode/plugin/gui"
+import { CodeBlockAction } from "@openplan/plugin/gui"
 
 ctx.add(CodeBlockAction, {
   id: "run",
@@ -1512,7 +1512,7 @@ interface CodeBlockProps {
 Link otwiera procedura o najwyższym `priority`, której `match` zwraca true.
 
 ```ts
-import { LinkHandler } from "@opencode/plugin/gui"
+import { LinkHandler } from "@openplan/plugin/gui"
 
 ctx.add(LinkHandler, {
   priority: 10,
@@ -1555,7 +1555,7 @@ interface Link {
 `Server` wnosi listę połączeń serwerów, takich jak serwery uruchamiane przez plugin na innych maszynach.
 
 ```ts
-import { Server } from "@opencode/plugin/gui"
+import { Server } from "@openplan/plugin/gui"
 
 ctx.add(
   Server,
@@ -1629,7 +1629,7 @@ interface ServerHealth {
 `Style` wstrzykuje ciąg CSS do dokumentu, dopóki wkład jest aktywny.
 
 ```ts
-import { Style } from "@opencode/plugin/gui"
+import { Style } from "@openplan/plugin/gui"
 import css from "./panel.css?inline"
 
 ctx.add(Style, css)
@@ -1641,7 +1641,7 @@ ctx.add(Style, css)
 plik motywu importuje się bez zmian.
 
 ```ts
-import { Theme } from "@opencode/plugin/gui"
+import { Theme } from "@openplan/plugin/gui"
 import midnight from "./midnight.json"
 
 ctx.add(Theme, midnight)
@@ -1652,7 +1652,7 @@ od obu, i może przypinać pojedyncze tokeny przez `overrides`.
 
 ```json
 {
-  "$schema": "https://opencode.ai/desktop-theme.json",
+  "$schema": "https://openplan.ai/desktop-theme.json",
   "name": "Midnight",
   "id": "midnight",
   "light": {
@@ -1722,7 +1722,7 @@ interface SetupContext<D> extends Context {
 interface Context {
   id: string
   options: PluginOptions
-  client: OpenCodeClient
+  client: OpenPlanClient
   app: App
   signal: AbortSignal
   add<T>(registry: Registry<T>, item: () => T | undefined): Cleanup
@@ -2126,7 +2126,7 @@ interface ComposerModel {
 
 ```ts
 import { onCleanup } from "solid-js"
-import { createKeyed } from "@opencode/plugin/gui"
+import { createKeyed } from "@openplan/plugin/gui"
 
 createKeyed(
   () => ctx.servers.get("sidecar")?.data,
@@ -2159,7 +2159,7 @@ interface ServerRef {
   name: string
   url: string
   password?: string
-  client: OpenCodeClient
+  client: OpenPlanClient
   data: Data
   local: boolean
   builtin: boolean
@@ -2276,12 +2276,12 @@ interface SelectOptions<T> {
 
 ### Komponenty aplikacji
 
-Pakiet pluginu nie może importować `@opencode/ui`, więc `ctx.ui` udostępnia mu komponenty aplikacji. Renderują się
+Pakiet pluginu nie może importować `@openplan/ui`, więc `ctx.ui` udostępnia mu komponenty aplikacji. Renderują się
 w motywie, fontach i języku użytkownika, więc interfejs pluginu wygląda i działa jak interfejs aplikacji.
 
 ```tsx
 import { Show } from "solid-js"
-import { createLatest, Panel } from "@opencode/plugin/gui"
+import { createLatest, Panel } from "@openplan/plugin/gui"
 
 const ui = ctx.ui
 const summary = createLatest(
@@ -2747,10 +2747,10 @@ interface NotifyResult {
 ### Dane użycia
 
 Liczby tokenów, kosztów i planu sesji znajdują się w danych jej serwera, w tym samym reaktywnym magazynie, z którego
-aplikacja czyta „28k · $0.28” w nagłówku. Odczytuj je tam, a nie z bazy danych opencode.
+aplikacja czyta „28k · $0.28” w nagłówku. Odczytuj je tam, a nie z bazy danych openplan.
 
 ```ts
-import { lastAssistantWithUsage } from "@opencode/client/solid"
+import { lastAssistantWithUsage } from "@openplan/client/solid"
 
 const data = session.server.data
 const info = () => data.session.get(session.id)
@@ -2763,7 +2763,7 @@ const limits = () => (session.location ? data.location.usage.limits(session.loca
 
 - `step()` to krok asystenta, którego tokeny wypełniają teraz okno kontekstu, jak w pierścieniu kontekstu aplikacji.
   Porównaj jego `tokens` z `limit.context` modelu z `data.location.model.list`.
-- `limits()` zawiera budżety OpenCode Console i limit planu Go po wczytaniu ich przez
+- `limits()` zawiera budżety OpenPlan Console i limit planu Go po wczytaniu ich przez
   `data.location.usage.sync(location)`. Ma wartość `null`, gdy serwer nie raportuje żadnych.
 
 ### Karty
@@ -2773,7 +2773,7 @@ przód po zakończeniu jej uruchomienia:
 
 ```ts
 import { onCleanup } from "solid-js"
-import { createKeyed } from "@opencode/plugin/gui"
+import { createKeyed } from "@openplan/plugin/gui"
 
 createKeyed(
   () => ctx.servers.get("sidecar")?.data,
@@ -3021,7 +3021,7 @@ wartość na serwer, katalog lub sesję.
 
 ```tsx
 import { Schema } from "effect"
-import { usePlugin, type MountedSession } from "@opencode/plugin/gui"
+import { usePlugin, type MountedSession } from "@openplan/plugin/gui"
 import type { definition } from "./definition"
 
 function DraftView(props: { readonly session: MountedSession }) {
@@ -3078,8 +3078,8 @@ z tym uruchomieniem.
 
 ```tsx
 import { onCleanup } from "solid-js"
-import { createKeyed, usePlugin, type SessionScreen } from "@opencode/plugin/gui"
-import { Changes } from "@opencode/plugin/gui/review"
+import { createKeyed, usePlugin, type SessionScreen } from "@openplan/plugin/gui"
+import { Changes } from "@openplan/plugin/gui/review"
 
 function ChangedFiles(props: { readonly screen: SessionScreen }) {
   const ctx = usePlugin()
@@ -3203,11 +3203,11 @@ jest `active`, jak w przypadku kontraktu każdego innego pluginu. Na przykład `
 
 ### Pliki
 
-`@opencode/plugin/gui/file` eksportuje drzewo plików i przycisk **Open in** aplikacji oraz rejestr `FileViewer`.
+`@openplan/plugin/gui/file` eksportuje drzewo plików i przycisk **Open in** aplikacji oraz rejestr `FileViewer`.
 
 ```tsx
-import { bindPlugin } from "@opencode/plugin/gui"
-import { FileViewer, type FileViewerProps } from "@opencode/plugin/gui/file"
+import { bindPlugin } from "@openplan/plugin/gui"
+import { FileViewer, type FileViewerProps } from "@openplan/plugin/gui/file"
 
 // A viewer for a kind of file the file view does not render itself.
 ctx.add(FileViewer, {
@@ -3270,11 +3270,11 @@ interface FileViewerProps {
 
 ### Przegląd zmian
 
-`@opencode/plugin/gui/review` eksportuje `Changes`, widok zmian sesji w aplikacji, oraz `ChangeKind` (`"add"`, `"del"`
+`@openplan/plugin/gui/review` eksportuje `Changes`, widok zmian sesji w aplikacji, oraz `ChangeKind` (`"add"`, `"del"`
 lub `"mix"`).
 
 ```ts
-import { Changes } from "@opencode/plugin/gui/review"
+import { Changes } from "@openplan/plugin/gui/review"
 
 const changes = ctx.use(Changes)
 
@@ -3317,10 +3317,10 @@ type ChangeKind = "add" | "del" | "mix"
 
 ### Przeglądarka
 
-`@opencode/plugin/gui/browser` eksportuje `Browser`, panel przeglądarki sesji na desktopie.
+`@openplan/plugin/gui/browser` eksportuje `Browser`, panel przeglądarki sesji na desktopie.
 
 ```ts
-import { Browser } from "@opencode/plugin/gui/browser"
+import { Browser } from "@openplan/plugin/gui/browser"
 
 const session = ctx.sessions.current()
 const live = ctx.use(Browser)()
@@ -3347,14 +3347,14 @@ interface Browser {
 
 ## Proces główny
 
-W OpenCode Desktop konfiguracja `main` pluginu działa raz w głównym procesie Electron jako singleton całej aplikacji.
+W OpenPlan Desktop konfiguracja `main` pluginu działa raz w głównym procesie Electron jako singleton całej aplikacji.
 Ma pełny dostęp do wbudowanych modułów Node.js, `electron` i głównych API hosta. Przekaż ją do `Plugin.define`
 w [pliku `./gui-experimental`](#define-the-gui-plugin) pluginu, obok konfiguracji okna `setup` lub samodzielnie.
 
 ```tsx title="src/gui.tsx"
 import { Schema } from "effect"
 import { powerSaveBlocker } from "electron"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@openplan/plugin/gui"
 import { KeepAwake } from "./gui/contract"
 
 export default Plugin.define({
@@ -3413,18 +3413,18 @@ main(ctx) {
 - `ctx.windows` wymienia okna aplikacji i raportuje otwarcie lub zamknięcie okna.
 - `ctx.embeds` umieszcza `WebContentsView` w układzie okna; zobacz [Osadzone widoki web](#embedded-web-views).
 - `ctx.serverEndpoints.get(id)` zwraca URL i poświadczenia serwera. Serwer własny aplikacji desktopowej to `"sidecar"`.
-- `ctx.cli` opisuje CLI OpenCode uruchamiane przez aplikację desktopową.
+- `ctx.cli` opisuje CLI OpenPlan uruchamiane przez aplikację desktopową.
 - `ctx.log.write` zapisuje do pliku logu desktopu.
 
 #### Referencja
 
-`@opencode/plugin/gui/main` eksportuje poniższe `MainStorage` i `MainEmbeds` jako `Storage` i `Embeds`.
+`@openplan/plugin/gui/main` eksportuje poniższe `MainStorage` i `MainEmbeds` jako `Storage` i `Embeds`.
 
 ```ts
 interface MainContext {
   id: string
   options: PluginOptions
-  client: OpenCodeClient
+  client: OpenPlanClient
   app: App
   signal: AbortSignal
   onCleanup(fn: Cleanup): void
@@ -3470,7 +3470,7 @@ waliduje i koduje każdą wartość przechodzącą przez most.
 
 ```ts title="src/gui/contract.ts"
 import { Schema } from "effect"
-import { Ipc } from "@opencode/plugin/gui"
+import { Ipc } from "@openplan/plugin/gui"
 
 export const Counter = Ipc.define({
   id: "acme.counter",
@@ -3510,7 +3510,7 @@ Każda metoda otrzymuje zdekodowane dane wejściowe i `Caller` (`{ window, signa
 `provider.emit(name, payload, window?)`, aby wysłać zdarzenie.
 
 ```ts title="src/gui/main.ts"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@openplan/plugin/gui"
 import { Counter } from "./contract"
 
 export const main: Plugin.MainSetup = (ctx) => {
@@ -3567,7 +3567,7 @@ W oknie `ctx.main(Counter)` zwraca klienta `Ipc` udostępnianego przez Twoje `ma
 przyjmuje tylko opcjonalne opcje wywołania `{ signal }`. Nie przekazuj `undefined` jako pierwszego argumentu.
 
 ```tsx title="src/gui/window.tsx"
-import { Command, type Plugin } from "@opencode/plugin/gui"
+import { Command, type Plugin } from "@openplan/plugin/gui"
 import { Counter } from "./contract"
 import type { definition } from "./definition"
 
@@ -3638,10 +3638,10 @@ const count = () => {
 ## Natywne menu aplikacji
 
 `main` dodaje pozycje do natywnych menu (menu aplikacji macOS, File, Edit, View, Go, Window i Help) oraz do menu
-w aplikacji w Windows i Linuksie przez `MenubarItem` z `@opencode/plugin/gui/main`:
+w aplikacji w Windows i Linuksie przez `MenubarItem` z `@openplan/plugin/gui/main`:
 
 ```ts
-import { MenubarItem } from "@opencode/plugin/gui/main"
+import { MenubarItem } from "@openplan/plugin/gui/main"
 
 ctx.add(
   MenubarItem,
@@ -3684,7 +3684,7 @@ Aby osadzić izolowany `WebContentsView` w panelu, utwórz go w `main` i renderu
 
 ```ts title="src/gui/main.ts"
 import { type BrowserWindow, WebContentsView } from "electron"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@openplan/plugin/gui"
 
 export const main: Plugin.MainSetup = (ctx) => {
   const attach = (window: BrowserWindow) => {
@@ -3760,7 +3760,7 @@ gdy dostawca jest wyłączony, więc obsługuj stany inne niż `active`. Żadna 
 może działać wiecznie.
 
 ```ts
-import { Browser } from "@opencode/plugin/gui/browser"
+import { Browser } from "@openplan/plugin/gui/browser"
 
 const browser = ctx.use(Browser)
 
@@ -3821,8 +3821,8 @@ Dla innych zasobów, takich jak timery i gniazda, zwróć funkcję sprzątając�
 `setup` okna musi być synchroniczne. Rozpoczynaj pracę asynchroniczną w `createKeyed` lub `createLatest`.
 
 ```tsx title="src/gui.tsx"
-import { Command, createKeyed, Plugin } from "@opencode/plugin/gui"
-import { Changes } from "@opencode/plugin/gui/review"
+import { Command, createKeyed, Plugin } from "@openplan/plugin/gui"
+import { Changes } from "@openplan/plugin/gui/review"
 
 export default Plugin.define({
   i18n: { en: { changes: "Show changes" } },

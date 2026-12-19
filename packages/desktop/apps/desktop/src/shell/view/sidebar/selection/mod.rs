@@ -1,5 +1,5 @@
 //! Experimental sidebar multi-select with bulk actions
-//! (`packages/app/src/shell/titlebar/sidebar-selection.tsx`, `opencode#69476`).
+//! (`packages/app/src/shell/titlebar/sidebar-selection.tsx`, `openplan#69476`).
 //!
 //! Gated on the server `sidebar_multi_select` UI flag at each listed server's default location.
 //! Shift-click selects a range (Cmd/Ctrl+Shift-click adds a range), Cmd/Ctrl-click toggles one
@@ -11,8 +11,8 @@ mod machine;
 mod model;
 mod view;
 
-use opencode_kernel::{EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::servers::ServerKey;
+use openplan_kernel::{EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
+use openplan_kit::servers::ServerKey;
 use rune::{El, PointerPress, Tx};
 use rustc_hash::FxHashSet;
 use session_view::palette::Pal;

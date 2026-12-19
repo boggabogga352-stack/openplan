@@ -284,7 +284,7 @@ pub struct SideState {
     /// Each pane's tab strip scroll (by `SessionPane as usize`): what its handlers read, which a
     /// build never does.
     pub strips: Rc<[StripScroll; 3]>,
-    /// Chrome-style mouse-close tab width holds per pane (`tab-strip-widths.ts`, `opencode#66887`).
+    /// Chrome-style mouse-close tab width holds per pane (`tab-strip-widths.ts`, `openplan#66887`).
     pub width_holds: [StripWidthHold; 3],
     pub(crate) tabbar_drag_w: [Cell<Option<f32>>; 3],
     pub body_drag_w: Cell<Option<f32>>,

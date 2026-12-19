@@ -10,17 +10,17 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use opencode_feature_plugin_dormancy::dormant::core;
-use opencode_feature_plugin_dormancy::dormant::host::{
+use openplan_feature_plugin_dormancy::dormant::core;
+use openplan_feature_plugin_dormancy::dormant::host::{
     ActiveRoute, AppHalfFlags, BoolAction, ContribsTarget, DeferredPlugin, DormancyAction as A,
     HostClock, HostQuery as Q, HostText, HostU64, NextDefer, PairQuery, PluginDormancyHost, PluginLife,
     PluginSlot, QuiescentCleanKey, ReadMode, ReadSideEffect, ServerEvent, ServerSourceEntry,
     SettingsPage, TimerQuery, TimingQuery, TranscriptProbe, VmScan, WarmthRefs, ZeroVmStamp,
 };
-use opencode_plugin_runtime::contribs::Contribs;
-use opencode_plugin_runtime::dormant::{Asleep, Record, Records, Wait, record_kinds};
-use opencode_plugin_runtime::machines::{Life, LiveVm};
-use opencode_plugin_runtime::sources::Tier;
+use openplan_plugin_runtime::contribs::Contribs;
+use openplan_plugin_runtime::dormant::{Asleep, Record, Records, Wait, record_kinds};
+use openplan_plugin_runtime::machines::{Life, LiveVm};
+use openplan_plugin_runtime::sources::Tier;
 use rune::{Tracked, Tx};
 
 use super::super::poll_state::{DormantWake, PluginPollSlot, plugin_quiescent_clean_due};
@@ -46,7 +46,7 @@ use crate::settings::pages::Page;
 #[derive(Default)]
 struct NextDeferSlot(Cell<NextDefer>);
 
-static NEXT_DEFER: opencode_kernel::Slot<NextDeferSlot> = opencode_kernel::Slot::new();
+static NEXT_DEFER: openplan_kernel::Slot<NextDeferSlot> = openplan_kernel::Slot::new();
 
 /// The window is closing: its dormant plugins' app halves are no longer listed for it.
 pub(super) fn close(host: &PluginHost) {
@@ -128,7 +128,7 @@ fn plugin_life(life: &Life) -> PluginLife {
 fn cell_tv<T>(t: &Tracked<T>) -> (u64, u64) { (Tracked::id(t), Tracked::version(t)) }
 
 #[inline]
-fn slot_tv<T: 'static>(app: &App, slot: &'static opencode_kernel::Slot<T>) -> (u64, u64) {
+fn slot_tv<T: 'static>(app: &App, slot: &'static openplan_kernel::Slot<T>) -> (u64, u64) {
     app.kernel.slots.try_tracked(slot).map_or((0, 0), cell_tv)
 }
 
@@ -257,11 +257,11 @@ fn capture_quiescent_clean_key(app: &App, tx: &Tx, has_dormant_due: bool) -> Qui
         epochs: [
             epoch(), contrib::epoch(), signal_epoch(), services::store::generation(),
             event_wakes::goal_epoch(app), crate::updater::revision_untracked(app),
-            opencode_kit::model::project_sandboxes_version(), crate::themes::generation(),
+            openplan_kit::model::project_sandboxes_version(), crate::themes::generation(),
             services::app_meta::host_window_closed_seq(), services::app_meta::workspace_removed_seq(),
         ],
         theme_active: crate::themes::active(),
-        locale: opencode_i18n::I18N.locale_untracked(),
+        locale: openplan_i18n::I18N.locale_untracked(),
         flags,
     }
 }
@@ -629,7 +629,7 @@ impl PluginDormancyHost for App {
         signals.sort();
         signals.dedup();
         Some((id, Record {
-            hash, locale: opencode_i18n::locale().id().to_owned(),
+            hash, locale: openplan_i18n::locale().id().to_owned(),
             window: record_kinds(&p.half.contribs.borrow(), &[]), app: app_half,
             events: p.half.events.borrow().iter().map(|(_, prefix, _, _)| prefix.clone()).collect(), signals,
         }))

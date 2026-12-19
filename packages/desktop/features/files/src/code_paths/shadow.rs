@@ -1,7 +1,7 @@
 //! Pure lexical detection of outside-workspace paths mentioned in a reply body, so bare or
-//! partial inline-code filenames (e.g. `opencode.json`) never silently substitute an unrelated
-//! nested workspace file (e.g. `tmp/oc-config-backup/opencode.json`) when the same reply
-//! references an outside-workspace file sharing that trailing path (`opencode-rune#2659`).
+//! partial inline-code filenames (e.g. `openplan.json`) never silently substitute an unrelated
+//! nested workspace file (e.g. `tmp/oc-config-backup/openplan.json`) when the same reply
+//! references an outside-workspace file sharing that trailing path (`openplan-rune#2659`).
 
 use super::super::links::{Link, classify};
 use super::{ReplyMatch, path_line_suffix};
@@ -52,7 +52,7 @@ fn normalize_outside_candidate(
         return None;
     }
     let path_part = path_line_suffix(trimmed).0;
-    if let Some(mp) = opencode_kit::machine_path::parse(path_part) {
+    if let Some(mp) = openplan_kit::machine_path::parse(path_part) {
         let norm = mp.path.replace('\\', "/");
         let norm = norm.trim_end_matches('/');
         return norm.contains('/').then(|| norm.to_owned());
@@ -62,7 +62,7 @@ fn normalize_outside_candidate(
     }
     let inferred;
     let effective_home = if home.is_empty() && (path_part.starts_with("~/") || path_part.starts_with("~\\")) {
-        inferred = opencode_kit::path::infer_home(dir);
+        inferred = openplan_kit::path::infer_home(dir);
         inferred.as_str()
     } else {
         home
@@ -77,7 +77,7 @@ fn normalize_outside_candidate(
         return None;
     }
     let norm = path.trim_end_matches('/');
-    (!opencode_kit::path::basename(norm).is_empty()).then(|| norm.to_owned())
+    (!openplan_kit::path::basename(norm).is_empty()).then(|| norm.to_owned())
 }
 
 /// Collects normalized outside-workspace paths referenced anywhere in `body` (inline code,
@@ -141,15 +141,15 @@ pub(super) fn outside_paths_in(
     out
 }
 
-/// Whether relative `query` (e.g. `opencode.json` or `opencode/opencode.json`) matches the
+/// Whether relative `query` (e.g. `openplan.json` or `openplan/openplan.json`) matches the
 /// trailing path segment(s) of any outside-workspace path referenced in the same reply.
 pub(super) fn shadowed_by_outside(query: &str, outside: &[String], dir: &str) -> bool {
     if query.is_empty() || outside.is_empty() {
         return false;
     }
-    let dir_win = opencode_kit::path::windows(dir);
+    let dir_win = openplan_kit::path::windows(dir);
     outside.iter().any(|ext| {
-        let fold = dir_win || opencode_kit::path::windows(ext);
+        let fold = dir_win || openplan_kit::path::windows(ext);
         let Some(prefix_len) = ext.len().checked_sub(query.len()) else {
             return false;
         };

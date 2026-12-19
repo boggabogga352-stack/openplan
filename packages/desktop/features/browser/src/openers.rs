@@ -1,5 +1,5 @@
 //! Chrome-style opener-chain tab placement and initial `"New tab"` title hold (`UP-118`,
-//! `anomalyco/opencode` `#65126`, `80d7c17d8e`: `tab-openers.ts`, `pane-machine.ts`).
+//! `anomalyco/openplan` `#65126`, `80d7c17d8e`: `tab-openers.ts`, `pane-machine.ts`).
 //!
 //! When a user opens a link in a new tab (Cmd/Ctrl-click, middle-click, `target="_blank"`, or
 //! context menu "Open link/image in new tab"), the new tab inserts beside its opener (or after
@@ -9,7 +9,7 @@
 use std::collections::HashMap;
 
 use browser_pane::{BrowserHost, BrowserTab};
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 use rustc_hash::{FxHashMap, FxHashSet};
 

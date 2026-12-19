@@ -8,15 +8,15 @@
 
 use std::collections::VecDeque;
 
-use opencode_feature_settings::{
+use openplan_feature_settings::{
     ABOUT_NOTICES_OVERLAY_ID, AboutInfo, OVERLAY_ID, SettingsJob, apply_reply, back_to_app,
     close_settings, execute_request, open_settings_at, open_settings_on_server_tx, page, pages,
     search, settings_key, toggle_settings,
 };
-use opencode_i18n::t;
-use opencode_kernel::{AppOverlays, Slot};
-use opencode_kit::integration::McpServer;
-use opencode_kit::servers::ServerKey;
+use openplan_i18n::t;
+use openplan_kernel::{AppOverlays, Slot};
+use openplan_kit::integration::McpServer;
+use openplan_kit::servers::ServerKey;
 use rune::lazy::{LazyError, LazyView};
 use rune::split::{SplitError, SplitSlot, slot};
 use rune::{Cx, El, Key, KeyEvent, Tx, Waker, col, el, row, text};
@@ -701,7 +701,7 @@ fn retry_load(s: &mut App, tx: &mut Tx) {
 #[cfg(target_arch = "wasm32")]
 fn try_apply_web_update(window: &web_sys::Window) -> bool {
     use wasm_bindgen::{JsCast, JsValue};
-    js_sys::Reflect::get(window, &JsValue::from_str("opencodeApplyWebUpdate"))
+    js_sys::Reflect::get(window, &JsValue::from_str("openplanApplyWebUpdate"))
         .ok()
         .and_then(|v| v.dyn_into::<js_sys::Function>().ok())
         .and_then(|f| f.call0(window).ok())

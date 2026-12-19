@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use opencode_tui::{Deps, Route};
+use openplan_tui::{Deps, Route};
 use serde_json::json;
 
 use crate::support::{self, Fake, Harness, Log, Seen};
@@ -75,7 +75,7 @@ fn a_typed_search_never_acts_on_the_highlighted_row() {
     settle(&harness);
     harness.dispatch("automations.list");
     harness.wait_for("Nightly backup");
-    let mut rng = opencode_util::rng::SplitMix64(41);
+    let mut rng = openplan_util::rng::SplitMix64(41);
     let words = ["nightly", "backup", "a", "run", "x", "every hour"];
     for _ in 0..20 {
         let query = (0..rng.below(3) + 1).map(|_| words[rng.below(6) as usize]).collect::<Vec<_>>().join(" ");

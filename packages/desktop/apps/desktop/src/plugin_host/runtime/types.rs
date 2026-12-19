@@ -1,5 +1,5 @@
-//! `opencode-desktop --write-plugin-types <dir>`: writes what a plugin author's editor needs
-//! beside their plugins (`opencode.d.ts`, `types/*.d.ts`, `tsconfig.json`, `plugin.schema.json`),
+//! `openplan-desktop --write-plugin-types <dir>`: writes what a plugin author's editor needs
+//! beside their plugins (`openplan.d.ts`, `types/*.d.ts`, `tsconfig.json`, `plugin.schema.json`),
 //! generated from the contract this app implements, and exits.
 
 use std::path::Path;
@@ -7,7 +7,7 @@ use std::path::Path;
 /// Writes the files into `dir`; the paths written, or why it stopped.
 pub fn write(dir: &Path) -> Result<Vec<String>, String> {
     let mut wrote = Vec::new();
-    for (rel, content) in opencode_plugin_spec::AUTHOR_FILES {
+    for (rel, content) in openplan_plugin_spec::AUTHOR_FILES {
         let path = dir.join(rel);
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent).map_err(|e| path_err(parent, &e))?;
@@ -33,7 +33,7 @@ pub fn from_args() -> bool {
             for p in paths {
                 println!("wrote {p}");
             }
-            println!("contract {}", opencode_plugin_spec::CONTRACT);
+            println!("contract {}", openplan_plugin_spec::CONTRACT);
         }
         Err(e) => eprintln!("--write-plugin-types: {e}"),
     }

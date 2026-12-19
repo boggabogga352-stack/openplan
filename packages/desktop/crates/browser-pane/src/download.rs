@@ -292,7 +292,7 @@ fn open_source(url: &str, trust: &Trust, from: u64, low: &Arc<AtomicBool>) -> Re
             let low = low.clone();
             let mut background = false;
             let reader = WatchedReader::spawn(
-                "opencode-browser-download",
+                "openplan-browser-download",
                 Box::new(resp.into_body().into_reader()),
                 move || {
                     let want = low.load(Ordering::Relaxed);

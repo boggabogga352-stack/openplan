@@ -1,7 +1,7 @@
 //! Side-strip tab opening, silent closure, and Files-viewer preview helpers backing
 //! [`super::BrowserRpcHost`].
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::App;

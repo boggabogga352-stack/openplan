@@ -26,7 +26,7 @@
   "memory.env": "ENV",
   "memory.label": "MEMLOG",
   "memory.tip": "Muistidiagnostiikka: kirjaa sovelluksen muistinkäyttö työpöytäsovelluksen lokeihin 30 sekunnin välein. Pysyy päällä uudelleenkäynnistysten yli, kunnes se poistetaan käytöstä; palkki pysyy auki sen ollessa käynnissä.",
-  "memory.tipEnv": "Muistidiagnostiikka on päällä tällä käynnistyskerralla: OPENCODE_DESKTOP_MEMORY_LOG on asetettu.",
+  "memory.tipEnv": "Muistidiagnostiikka on päällä tällä käynnistyskerralla: OPENPLAN_DESKTOP_MEMORY_LOG on asetettu.",
   "motion.close": "Sulje säätimet",
   "motion.enabled": "Käytössä",
   "motion.focus": "Kohdistus",

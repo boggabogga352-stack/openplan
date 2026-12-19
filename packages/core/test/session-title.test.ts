@@ -1,32 +1,32 @@
-import { TestAI } from "@opencode/ai/testing"
+import { TestAI } from "@openplan/ai/testing"
 import { beforeEach, expect } from "bun:test"
-import { ai, AI, AIError, StreamEvent, Message, SystemPart, type LLMRequest } from "@opencode/ai/effect"
-import { ChatCompletions } from "@opencode/ai/apis"
-import { openai } from "@opencode/ai/providers/openai"
-import { Agent } from "@opencode/core/agent"
-import { Database } from "@opencode/core/database/database"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { aiClient } from "@opencode/core/effect/app-node-platform"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Bus } from "@opencode/core/bus"
-import { SessionEvent } from "@opencode/core/session/event"
-import { SessionMessage } from "@opencode/core/session/message"
-import { SessionProjector } from "@opencode/core/session/projector"
-import { SessionRunnerModel } from "@opencode/core/session/runner/model"
-import { SessionTable } from "@opencode/core/session/sql"
-import { SessionStore } from "@opencode/core/session/store"
-import { SessionTitle } from "@opencode/core/session/title"
-import { PluginHooks } from "@opencode/core/plugin/hooks"
-import { PluginSupervisor } from "@opencode/core/plugin/supervisor"
-import { Location } from "@opencode/core/location"
-import { Session } from "@opencode/core/session"
-import { Project } from "@opencode/core/project"
-import { ProjectTable } from "@opencode/core/project/sql"
-import { App } from "@opencode/core/app"
-import { Model } from "@opencode/core/model"
-import { Provider } from "@opencode/core/provider"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Money } from "@opencode/schema/money"
+import { ai, AI, AIError, StreamEvent, Message, SystemPart, type LLMRequest } from "@openplan/ai/effect"
+import { ChatCompletions } from "@openplan/ai/apis"
+import { openai } from "@openplan/ai/providers/openai"
+import { Agent } from "@openplan/core/agent"
+import { Database } from "@openplan/core/database/database"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { aiClient } from "@openplan/core/effect/app-node-platform"
+import { LayerNode } from "@openplan/util/effect/layer-node"
+import { Bus } from "@openplan/core/bus"
+import { SessionEvent } from "@openplan/core/session/event"
+import { SessionMessage } from "@openplan/core/session/message"
+import { SessionProjector } from "@openplan/core/session/projector"
+import { SessionRunnerModel } from "@openplan/core/session/runner/model"
+import { SessionTable } from "@openplan/core/session/sql"
+import { SessionStore } from "@openplan/core/session/store"
+import { SessionTitle } from "@openplan/core/session/title"
+import { PluginHooks } from "@openplan/core/plugin/hooks"
+import { PluginSupervisor } from "@openplan/core/plugin/supervisor"
+import { Location } from "@openplan/core/location"
+import { Session } from "@openplan/core/session"
+import { Project } from "@openplan/core/project"
+import { ProjectTable } from "@openplan/core/project/sql"
+import { App } from "@openplan/core/app"
+import { Model } from "@openplan/core/model"
+import { Provider } from "@openplan/core/provider"
+import { AbsolutePath } from "@openplan/core/schema"
+import { Money } from "@openplan/schema/money"
 import { Deferred, Effect, Fiber, Layer, Stream } from "effect"
 import { FetchHttpClient } from "effect/http"
 import { testEffect } from "./lib/effect"
@@ -208,13 +208,13 @@ it.effect("generates a title from the sole user message and renames the session"
 
     expect(requests).toHaveLength(1)
     expect(requests[0]?.http?.headers).toEqual({
-      "x-opencode-session-id": sessionID,
+      "x-openplan-session-id": sessionID,
       "x-session-affinity": sessionID,
       "X-Session-Id": sessionID,
       "User-Agent": App.useragent(App.make()),
-      "x-opencode-project": Project.ID.global,
-      "x-opencode-session": sessionID,
-      "x-opencode-client": "opencode",
+      "x-openplan-project": Project.ID.global,
+      "x-openplan-session": sessionID,
+      "x-openplan-client": "openplan",
     })
     expect(requests[0]?.affinity).toBe(sessionID)
     expect(requests[0]?.tools).toEqual([])

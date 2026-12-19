@@ -1,6 +1,6 @@
 ---
 title: "Provider di Console"
-description: "Collega i tuoi account provider di modelli a uno spazio di lavoro di OpenCode Console e scegli quali modelli possono usare i membri."
+description: "Collega i tuoi account provider di modelli a uno spazio di lavoro di OpenPlan Console e scegli quali modelli possono usare i membri."
 ---
 
 Collega gli account che paghi già presso provider come Anthropic, OpenAI o AWS Bedrock e condividi i relativi modelli
@@ -8,7 +8,7 @@ con tutti i membri dello spazio di lavoro. Console conserva la credenziale e dà
 usano i modelli senza mai vedere la chiave del provider. Lo stesso gateway è disponibile per i tuoi strumenti tramite
 l'[API dei provider](/console/api/providers).
 
-I proprietari e gli amministratori gestiscono i provider dalla scheda **Providers**. I membri ricevono i modelli abilitati in OpenCode dopo
+I proprietari e gli amministratori gestiscono i provider dalla scheda **Providers**. I membri ricevono i modelli abilitati in OpenPlan dopo
 aver eseguito `/connect`.
 
 ## Collegare un provider
@@ -83,7 +83,7 @@ Aggiungi una fascia **Context** se il costo del modello aumenta oltre una certa 
 Fai clic su **Add Model** per aggiungere un modello non incluso nel catalogo, con il suo **Display name** e il suo **Model ID**. Usa
 **⋯ › Duplicate...** su un modello esistente per partire dalle sue impostazioni.
 
-## Modelli OpenCode
+## Modelli OpenPlan
 
 La scheda **Models** gestisce i [modelli](/console/models) forniti da Console, pagati con i crediti dello spazio di lavoro. Funziona
 come la pagina di un provider:
@@ -94,7 +94,7 @@ come la pagina di un provider:
 
 Disabilita l'intero provider da **⋯ › Disable** per usare solo i tuoi provider.
 
-## Uso in OpenCode
+## Uso in OpenPlan
 
 I membri eseguono `/connect` e scelgono lo spazio di lavoro. Ogni provider abilitato compare come il nome dello spazio di lavoro seguito dal
 nome del provider, e `/models` elenca i suoi modelli abilitati.
@@ -103,23 +103,23 @@ nome del provider, e `/models` elenca i suoi modelli abilitati.
 Acme Inc. / Anthropic
 ```
 
-Attiva **Managed providers only** in **Settings › General** per limitare OpenCode ai provider dello spazio di lavoro per
+Attiva **Managed providers only** in **Settings › General** per limitare OpenPlan ai provider dello spazio di lavoro per
 tutti.
 
 ## Inviare l'identità
 
-Se gestisci tu il gateway collegato come provider, attiva **Send identity** nella pagina del provider. Console aggiunge l'header `x-opencode-actor`
+Se gestisci tu il gateway collegato come provider, attiva **Send identity** nella pagina del provider. Console aggiunge l'header `x-openplan-actor`
 a ogni richiesta al modello che inoltra a quel gateway. L'header identifica il membro o l'account di servizio che ha inviato la richiesta, così
 il tuo gateway può registrare o limitare le richieste per mittente.
 
 ```text
-x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
+x-openplan-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
 ```
 
 - È disattivato per impostazione predefinita, e cambiare l'URL di base lo disattiva.
 - L'impostazione non compare se usi ancora l'API ufficiale del provider, ad esempio `https://api.openai.com/v1`,
   perché il provider ignora l'header.
-- Console rimuove qualsiasi header `x-opencode-*` inviato da un client, quindi l'unico `x-opencode-actor` che il tuo gateway riceve è
+- Console rimuove qualsiasi header `x-openplan-*` inviato da un client, quindi l'unico `x-openplan-actor` che il tuo gateway riceve è
   quello firmato da Console.
 - **Test connection** e l'elenco dei modelli chiamano `GET <base URL>/models` con la sola credenziale, quindi non richiedere l'
   header su quella route.
@@ -131,8 +131,8 @@ L'header è un JWT che Console firma per ogni richiesta.
 | Campo        | Valore                                           |
 | ------------ | ------------------------------------------------ |
 | `alg`        | `ES256`                                          |
-| `typ`        | `opencode-actor+jwt`                             |
-| `iss`        | `https://opencode.ai/inference`                  |
+| `typ`        | `openplan-actor+jwt`                             |
+| `iss`        | `https://openplan.ai/inference`                  |
 | `aud`        | L'URL di base del provider senza barre finali    |
 | `iat`, `exp` | `exp` è 120 secondi dopo `iat`                   |
 
@@ -143,13 +143,13 @@ L'header è un JWT che Console firma per ogni richiesta.
 | `user_id`, `email`   | Il membro, quando la richiesta è stata inviata da un membro            |
 | `service_account_id` | L'account di servizio, quando l'ha inviata un account di servizio (compresi gli agenti) |
 | `session_id`         | L'ID di sessione del client, quando ne ha inviato uno                  |
-| `request_id`         | L'ID che il client riceve nell'header di risposta `x-opencode-log-id`  |
+| `request_id`         | L'ID che il client riceve nell'header di risposta `x-openplan-log-id`  |
 
 La richiesta di un membro porta un payload come questo:
 
 ```json
 {
-  "iss": "https://opencode.ai/inference",
+  "iss": "https://openplan.ai/inference",
   "aud": "https://llm.example.com/v1",
   "sub": "user_...",
   "workspace_id": "org_...",
@@ -164,23 +164,23 @@ La richiesta di un membro porta un payload come questo:
 
 ### Verificare il token
 
-Console pubblica le proprie chiavi pubbliche su `https://opencode.ai/inference/.well-known/jwks.json` con l'header
+Console pubblica le proprie chiavi pubbliche su `https://openplan.ai/inference/.well-known/jwks.json` con l'header
 `Cache-Control: public, max-age=300`. Verifica firma, issuer, audience, tipo e tempo trascorso dall'emissione del token, poi verifica lo spazio di lavoro. Questo
 esempio usa [jose](https://github.com/panva/jose).
 
 ```ts
 import { createRemoteJWKSet, jwtVerify } from "jose"
 
-const keys = createRemoteJWKSet(new URL("https://opencode.ai/inference/.well-known/jwks.json"))
+const keys = createRemoteJWKSet(new URL("https://openplan.ai/inference/.well-known/jwks.json"))
 
 export async function sender(request: Request) {
-  const token = request.headers.get("x-opencode-actor")
-  if (!token) throw new Error("Missing x-opencode-actor")
+  const token = request.headers.get("x-openplan-actor")
+  if (!token) throw new Error("Missing x-openplan-actor")
   const { payload } = await jwtVerify(token, keys, {
-    issuer: "https://opencode.ai/inference",
+    issuer: "https://openplan.ai/inference",
     audience: "https://llm.example.com/v1",
     algorithms: ["ES256"],
-    typ: "opencode-actor+jwt",
+    typ: "openplan-actor+jwt",
     maxTokenAge: "120s",
     clockTolerance: "5s",
   })
@@ -208,4 +208,4 @@ Per ruotare una chiave, fai clic sulla credenziale nella pagina del provider e i
 Il provider ti addebita il costo dei token, senza detrarre crediti da Console. Console registra comunque ogni richiesta e
 il suo costo usando il prezzo del modello, quindi i report di utilizzo e i [budget](/console/budgets) lo includono.
 
-Per chiamare un provider dai tuoi strumenti invece che da OpenCode, usa l'[API dei provider](/console/api/providers).
+Per chiamare un provider dai tuoi strumenti invece che da OpenPlan, usa l'[API dei provider](/console/api/providers).

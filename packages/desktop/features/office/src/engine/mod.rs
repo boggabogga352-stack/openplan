@@ -1,4 +1,4 @@
-//! Explicit state machine and process-global manager for the lazy-downloaded `opencode-office-engine`.
+//! Explicit state machine and process-global manager for the lazy-downloaded `openplan-office-engine`.
 //!
 //! Zero I/O, zero network, and zero threads run at desktop startup: nothing happens until a user
 //! opens their first `.docx`, `.xlsx`, or `.pptx` file (or runs `--office-check`).
@@ -380,7 +380,7 @@ pub fn quit() {
     let _ = previous;
 }
 
-/// Blocking check for opencode-desktop --office-check: if an engine is already installed, spawns
+/// Blocking check for openplan-desktop --office-check: if an engine is already installed, spawns
 /// it and verifies the protocol handshake; otherwise reports whether lazy download is configured.
 pub fn check_ready() -> Result<String, String> {
     #[cfg(target_arch = "wasm32")]

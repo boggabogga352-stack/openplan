@@ -1,12 +1,12 @@
-//! Desktop Studio console adapter over `opencode_plugin_runtime::console`.
+//! Desktop Studio console adapter over `openplan_plugin_runtime::console`.
 
-pub use opencode_plugin_runtime::console::{Line, clear, clear_for, eval_here, lines_for, push, reloaded, version};
+pub use openplan_plugin_runtime::console::{Line, clear, clear_for, eval_here, lines_for, push, reloaded, version};
 
 use crate::App;
 
 /// Every line as typed `ConsoleLine` records, oldest first.
-pub fn lines(app: &App) -> Vec<opencode_plugin_spec::ConsoleLine> {
-    opencode_plugin_runtime::console::line_records_with(|plugin| {
+pub fn lines(app: &App) -> Vec<openplan_plugin_spec::ConsoleLine> {
+    openplan_plugin_runtime::console::line_records_with(|plugin| {
         app.plugins.list.iter().find(|p| p.manifest.id == plugin)?.origin.dir()
     })
 }
@@ -28,5 +28,5 @@ pub(in crate::plugin_host) fn eval_impl(app: &App, plugin: &str, source: &str) -
         .and_then(crate::plugin_host::Plugin::script)
         .and_then(crate::plugin_host::runtime::engine::as_script)
         .ok_or_else(|| format!("{plugin} isn't running in this window"))?;
-    super::cx::enter(app, || opencode_plugin_runtime::console::eval_script(script, source))
+    super::cx::enter(app, || openplan_plugin_runtime::console::eval_script(script, source))
 }

@@ -1,7 +1,7 @@
 //! Shell slots for session location menus and side/split/bottom panel strips and New tab views:
 //! `session.location.menu`, `session.panel.end`, `session.panel.new`, and `session.panel.new.list`.
 
-use opencode_plugin_spec::SlotName;
+use openplan_plugin_spec::SlotName;
 use rune::El;
 use rune_psychoscript::Data;
 

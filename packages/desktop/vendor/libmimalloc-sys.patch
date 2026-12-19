@@ -1,6 +1,6 @@
 # libmimalloc-sys 0.1.49 as published (mimalloc 3.3), plus three rune-desktop patches:
 # 1. Small (64 KiB) pages commit on demand in 16 KiB steps, as medium and large pages already do with
-#    `mi_option_page_commit_on_demand`. Measured in OpenCode: mimalloc's committed bytes at Home
+#    `mi_option_page_commit_on_demand`. Measured in OpenPlan: mimalloc's committed bytes at Home
 #    57.8 MB to 46.2 MB, after ten tabs closed back to Home 101.5 MB to 75.4 MB; launch and frame times unchanged.
 # 2. Linux: default `MI_DEFAULT_ALLOW_THP=0` and apply `madvise(MADV_NOHUGEPAGE)` per-VMA in `unix_mmap`
 #    instead of process-wide `prctl(PR_SET_THP_DISABLE, 1)` (which inherits into child shells/agents; Android

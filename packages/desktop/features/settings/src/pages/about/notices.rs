@@ -1,5 +1,5 @@
 //! Settings › About › Third-party notices (`settings/about/notices/dialog.tsx`): an x-large
-//! scrollable dialog listing OpenCode (Rune)'s bundled third-party notices, clickable upstream
+//! scrollable dialog listing OpenPlan (Rune)'s bundled third-party notices, clickable upstream
 //! repository links, verbatim notices, and collapsible full license texts parsed from the
 //! repository's `THIRD_PARTY_NOTICES.md`.
 
@@ -7,12 +7,12 @@ use std::collections::BTreeSet;
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::OnceLock;
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::scroller::scroller;
-use opencode_ui::virtual_key::{format_u64, with_stack_key_parts, with_u64_key};
-use opencode_ui::widgets::{self, DialogSize, Fit, dialog_window};
+use openplan_i18n::t;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::{Elevate as _, Pal};
+use openplan_ui::scroller::scroller;
+use openplan_ui::virtual_key::{format_u64, with_stack_key_parts, with_u64_key};
+use openplan_ui::widgets::{self, DialogSize, Fit, dialog_window};
 use rune::{Cursor, Cx, El, Link, LinkPaint, Span, TextStyle, Tx, col, row, rule, text};
 
 use crate::ABOUT_NOTICES_OVERLAY_ID;
@@ -238,8 +238,8 @@ mod web {
     }
 
     fn spawn_fetch() {
-        let started = opencode_kit::async_task::spawn_async("about-notices", async {
-            let fetched = opencode_kit::client::Server::anonymous("")
+        let started = openplan_kit::async_task::spawn_async("about-notices", async {
+            let fetched = openplan_kit::client::Server::anonymous("")
                 .get_bytes_with_limit(URL, MAX_BYTES)
                 .await
                 .ok()

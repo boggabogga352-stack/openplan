@@ -1,4 +1,4 @@
-//! Protocol key names (`ui.press`, as OpenCode's `KeyCodes` and Kitty names) as Rune key events.
+//! Protocol key names (`ui.press`, as OpenPlan's `KeyCodes` and Kitty names) as Rune key events.
 
 use rune::{Key, KeyEvent, Mods};
 

@@ -1,8 +1,8 @@
 //! `Copy` vtable and chunk-side helpers for the `terminal_surface` Wasm split chunk.
 
-use opencode_feature_terminal_surface::{self as feat, TerminalPane, calls};
-use opencode_kit::persistent_pty::PersistentPtyInfo;
-use opencode_plugin_spec::TerminalInfo;
+use openplan_feature_terminal_surface::{self as feat, TerminalPane, calls};
+use openplan_kit::persistent_pty::PersistentPtyInfo;
+use openplan_plugin_spec::TerminalInfo;
 use rune::{Cx, El, Ime, KeyEvent, Tx, Waker};
 use serde_json::Value;
 use session_view::palette::Pal;

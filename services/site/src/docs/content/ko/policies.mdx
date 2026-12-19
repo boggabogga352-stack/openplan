@@ -1,21 +1,21 @@
 ---
 title: "정책"
-description: "이름으로 지정한 리소스에 대해 OpenCode 작업을 허용하거나 거부하세요. 관리형 정책과 조직 정책은 사용자 및 프로젝트 구성보다 우선합니다."
+description: "이름으로 지정한 리소스에 대해 OpenPlan 작업을 허용하거나 거부하세요. 관리형 정책과 조직 정책은 사용자 및 프로젝트 구성보다 우선합니다."
 ---
 
-정책은 OpenCode가 이름 있는 리소스에 대해 작업을 수행할 수 있는지 결정합니다. `policies` 아래에 작성하며, 연결된
-[OpenCode Console](/console) 워크스페이스가 전달할 수도 있습니다.
+정책은 OpenPlan가 이름 있는 리소스에 대해 작업을 수행할 수 있는지 결정합니다. `policies` 아래에 작성하며, 연결된
+[OpenPlan Console](/console) 워크스페이스가 전달할 수도 있습니다.
 
 정책은 [권한](/permissions)과 별개입니다. 권한은 `allow`, `deny`, `ask`를 사용할 수 있는 에이전트별 도구 규칙입니다.
 정책은 허용과 거부만 결정하며 확인을 요청하지 않습니다. 권한과 제공자가 허용하는 범위를 좁힐 수만 있습니다.
 
 ## 구성
 
-`opencode.jsonc`에 선언을 추가해 모든 곳에서 한 제공자를 거부하세요.
+`openplan.jsonc`에 선언을 추가해 모든 곳에서 한 제공자를 거부하세요.
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
@@ -77,13 +77,13 @@ Anthropic만 남습니다.
 ## 제공자
 
 `provider.use`는 제공자를 사용할 수 있는지 자체를 제어합니다. 리소스는 제공자 ID입니다. `anthropic`, `openai`,
-`opencode` 또는 [`providers`](/providers)의 커스텀 ID입니다.
+`openplan` 또는 [`providers`](/providers)의 커스텀 ID입니다.
 
 ```jsonc
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -94,7 +94,7 @@ Anthropic만 남습니다.
 }
 ```
 
-`providers` 항목은 엔드포인트를 구성하고, 선언은 그 제공자만 OpenCode가 사용하게 합니다. 정책은 제공자가 알려진
+`providers` 항목은 엔드포인트를 구성하고, 선언은 그 제공자만 OpenPlan가 사용하게 합니다. 정책은 제공자가 알려진
 경로(카탈로그 데이터, 환경 변수, 저장된 계정, 내장 플러그인, 구성)와 관계없이 적용됩니다.
 
 `provider.use`를 사용하세요. V1의 `enabled_providers`와 `disabled_providers` 목록 대신입니다. V1 파일도 계속 로드되며
@@ -142,7 +142,7 @@ Anthropic만 남습니다.
 
 ## 통합
 
-통합은 `/connect`에서 연결하는 모든 것입니다. OpenCode Console(`opencode`), `anthropic` 같은 제공자, `exa` 같은
+통합은 `/connect`에서 연결하는 모든 것입니다. OpenPlan Console(`openplan`), `anthropic` 같은 제공자, `exa` 같은
 웹 검색 서비스, `https://ai.acme.com` 같은 well-known 구성 출처입니다. MCP 서버 로그인은 통합 정책의 영향을 받지
 않으며, MCP 서버를 제어하려면 `mcp.use`를 사용하세요.
 
@@ -150,8 +150,8 @@ Anthropic만 남습니다.
 
 `integration.use`는 통합이 제공하는 모든 것을 제어합니다. 그 제공자와 모델, 웹 검색, Console 워크스페이스나
 well-known 출처가 전달하는 MCP 서버와 구성입니다. 리소스는 `<integration>#<account>`이며, account는 연결된 조직
-또는 계정 ID입니다. 예를 들어 `opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1`입니다. 연결된 계정이 없으면 통합 ID만
-씁니다. 로그아웃 무료 등급은 `opencode`, `ANTHROPIC_API_KEY` 환경 변수는 `anthropic`, `opencode.json`의 제공자는
+또는 계정 ID입니다. 예를 들어 `openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1`입니다. 연결된 계정이 없으면 통합 ID만
+씁니다. 로그아웃 무료 등급은 `openplan`, `ANTHROPIC_API_KEY` 환경 변수는 `anthropic`, `openplan.json`의 제공자는
 그 제공자 ID입니다.
 
 이 MDM 정책은 Console 워크스페이스 하나만 요구하고 다른 것은 허용하지 않습니다. 더 많은 예제는 [엔터프라이즈](/enterprise)를 참고하세요.
@@ -160,15 +160,15 @@ well-known 출처가 전달하는 MCP 서버와 구성입니다. 리소스는 `<
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
 `/connect`는 멤버가 로그인할 수 있도록 Console만 제공합니다. 무료 등급, 개인 Console 계정, 다른 조직, 환경 API
-키, `opencode.json`의 제공자는 모두 사용할 수 없습니다. 워크스페이스의 제공자, MCP 서버, 웹 검색은 동작하며
+키, `openplan.json`의 제공자는 모두 사용할 수 없습니다. 워크스페이스의 제공자, MCP 서버, 웹 검색은 동작하며
 Console에서 이를 바꾸는 데 새 MDM 프로필은 필요하지 않습니다.
 
 통합에서 전달하는 MCP 서버와 구성을 받지 않도록 차단할 수 있는 것은 관리형 정책뿐입니다. 통합 자체의 정책은 차단 여부와 관계없이 계속 적용됩니다.
@@ -186,7 +186,7 @@ Console에서 이를 바꾸는 데 새 MDM 프로필은 필요하지 않습니�
   "policies": [
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
     { "action": "mcp.use", "resource": "github", "effect": "allow" },
-    { "action": "plugin.use", "resource": "opencode-acme-cli", "effect": "deny" },
+    { "action": "plugin.use", "resource": "openplan-acme-cli", "effect": "deny" },
   ],
 }
 ```
@@ -195,7 +195,7 @@ Console에서 이를 바꾸는 데 새 MDM 프로필은 필요하지 않습니�
 
 ### `integration.use`에서 업그레이드
 
-OpenCode 2.2.3 이전에는 `integration.use`가 `mcp:`, `skill:`, `plugin:` 접두사로 MCP 서버, 스킬, 플러그인까지
+OpenPlan 2.2.3 이전에는 `integration.use`가 `mcp:`, `skill:`, `plugin:` 접두사로 MCP 서버, 스킬, 플러그인까지
 포괄했습니다. 접두사가 있는 선언은 계속 로드되며 `mcp.use`, `skill.use`, `plugin.use`로 변환됩니다.
 
 해당 접두사가 없는 선언(단순 `*` 포함)은 이제 통합에 적용됩니다. 다음과 같은 포괄 거부는
@@ -226,14 +226,14 @@ OpenCode 2.2.3 이전에는 `integration.use`가 `mcp:`, `skill:`, `plugin:` 접
 ## 웹 검색
 
 `websearch.use`는 `websearch` 도구가 사용할 수 있는 웹 검색 제공자를 제어합니다. 리소스는 제공자 ID입니다. Console의
-OpenCode Web Search는 `opencode`, 내장 제공자는 `exa`, `firecrawl`, `parallel`, `tavily`, `tinyfish` 같은 ID,
+OpenPlan Web Search는 `openplan`, 내장 제공자는 `exa`, `firecrawl`, `parallel`, `tavily`, `tinyfish` 같은 ID,
 플러그인이 추가한 제공자는 그 ID입니다.
 
 ```jsonc
 {
   "policies": [
     { "action": "websearch.use", "resource": "*", "effect": "deny" },
-    { "action": "websearch.use", "resource": "opencode", "effect": "allow" },
+    { "action": "websearch.use", "resource": "openplan", "effect": "allow" },
   ],
 }
 ```
@@ -248,22 +248,22 @@ OpenCode Web Search는 `opencode`, 내장 제공자는 `exa`, `firecrawl`, `para
 
 | 권한        | 소스                                                                                                           |
 | ----------- | -------------------------------------------------------------------------------------------------------------- |
-| 1 (최고)    | macOS 관리형 기본 설정(`/Library/Managed Preferences/ai.opencode.managed.plist`)                              |
-| 2           | 시스템 `opencode.json(c)`(`/Library/Application Support/opencode`, `/etc/opencode`, `%ProgramData%\opencode`)  |
-| 3           | 연결된 OpenCode Console 워크스페이스                                                                           |
-| 4           | 전역 `~/.config/opencode/opencode.json(c)`                                                                     |
-| 5           | 직접 `opencode.json(c)`. 상위 디렉터리의 구성이 하위 디렉터리의 구성보다 우선합니다                                              |
-| 6 (최저)    | `.opencode/opencode.json(c)`. 상위 디렉터리의 구성이 하위 디렉터리의 구성보다 우선합니다                                         |
+| 1 (최고)    | macOS 관리형 기본 설정(`/Library/Managed Preferences/ai.openplan.managed.plist`)                              |
+| 2           | 시스템 `openplan.json(c)`(`/Library/Application Support/openplan`, `/etc/openplan`, `%ProgramData%\openplan`)  |
+| 3           | 연결된 OpenPlan Console 워크스페이스                                                                           |
+| 4           | 전역 `~/.config/openplan/openplan.json(c)`                                                                     |
+| 5           | 직접 `openplan.json(c)`. 상위 디렉터리의 구성이 하위 디렉터리의 구성보다 우선합니다                                              |
+| 6 (최저)    | `.openplan/openplan.json(c)`. 상위 디렉터리의 구성이 하위 디렉터리의 구성보다 우선합니다                                         |
 
 저장소는 전역에서 거부한 제공자를 다시 활성화할 수 없습니다.
 
-```jsonc title="~/.config/opencode/opencode.jsonc"
+```jsonc title="~/.config/openplan/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
 
-```jsonc title="project/opencode.jsonc"
+```jsonc title="project/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "allow" }],
 }
@@ -273,8 +273,8 @@ OpenCode Web Search는 `opencode`, 내장 제공자는 `exa`, `firecrawl`, `para
 
 ## Console
 
-[OpenCode Console](/console)의 워크스페이스는 Providers 및 Tools 정책을 워크스페이스 구성의 일반 `policies` 선언으로
-컴파일합니다. OpenCode는 그 구성을 관리형 기본 설정과 시스템 파일 바로 아래 순위의 구성 파일처럼 병합하므로, 조직의
+[OpenPlan Console](/console)의 워크스페이스는 Providers 및 Tools 정책을 워크스페이스 구성의 일반 `policies` 선언으로
+컴파일합니다. OpenPlan는 그 구성을 관리형 기본 설정과 시스템 파일 바로 아래 순위의 구성 파일처럼 병합하므로, 조직의
 `deny`는 저장소나 사용자의 `allow`로 해제할 수 없고 조직의 `allow`는 더 낮은 권한의 `deny`를 해제합니다. 관리형
 기본 설정과 시스템 파일은 여전히 워크스페이스를 재정의합니다.
 

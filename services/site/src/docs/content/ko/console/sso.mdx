@@ -1,6 +1,6 @@
 ---
 title: "SSO"
-description: "OIDC 또는 SAML을 사용해 ID 공급자를 통해 OpenCode Console 워크스페이스에 로그인하세요."
+description: "OIDC 또는 SAML을 사용해 ID 공급자를 통해 OpenPlan Console 워크스페이스에 로그인하세요."
 ---
 
 싱글 사인온(SSO)을 사용하면 워크스페이스 멤버가 회사의 ID 공급자를 통해 로그인합니다. 소유자가
@@ -22,7 +22,7 @@ description: "OIDC 또는 SAML을 사용해 ID 공급자를 통해 OpenCode Cons
 4. 연결의 **Callback URL**을 ID 공급자의 허용 리디렉션 URI에 추가하세요.
 
 ```text
-https://opencode.ai/console/auth/sso/ssoconn_.../callback
+https://openplan.ai/console/auth/sso/ssoconn_.../callback
 ```
 
 Console은 저장할 때 발급자에 연결할 수 있는지 확인합니다. SSO는 연결을 저장하는 즉시 활성화됩니다.
@@ -37,20 +37,20 @@ Console은 저장할 때 발급자에 연결할 수 있는지 확인합니다. S
 4. 세부 정보를 검토하고 **Activate SSO**를 클릭하세요.
 
 ```text
-ACS URL:       https://opencode.ai/console/auth/sso/ssoconn_.../callback
-SP Entity ID:  https://opencode.ai/console/auth/sso/ssoconn_.../metadata
+ACS URL:       https://openplan.ai/console/auth/sso/ssoconn_.../callback
+SP Entity ID:  https://openplan.ai/console/auth/sso/ssoconn_.../metadata
 ```
 
 ID 공급자는 응답이나 어설션에 서명해야 하며, 사용자의 이메일을 `email` 속성이나 NameID로 보내야 합니다.
 
 ## 이메일 도메인 확인
 
-확인된 도메인의 이메일로 [Console](https://opencode.ai/console)에 로그인하는 사람은 회사의 ID 공급자로
+확인된 도메인의 이메일로 [Console](https://openplan.ai/console)에 로그인하는 사람은 회사의 ID 공급자로
 안내됩니다. SSO가 활성화되면 **Email domains**에서 **Add domain**을 클릭하고 도메인을 입력한 뒤 표시된 TXT
 레코드를 게시하세요.
 
 ```text
-Name:   _opencode-console-challenge.example.com
+Name:   _openplan-console-challenge.example.com
 Type:   TXT
 Value:  oc-verify=...
 ```
@@ -61,7 +61,7 @@ Value:  oc-verify=...
 ## SSO 적용
 
 워크스페이스에 SSO가 설정되면 관리자와 멤버는 워크스페이스를 열기 위해 SSO로 로그인해야 하며, Console이 자동으로
-리디렉션합니다. `/connect`로 OpenCode를 연결할 때도 같은 규칙이 적용됩니다.
+리디렉션합니다. `/connect`로 OpenPlan를 연결할 때도 같은 규칙이 적용됩니다.
 
 소유자는 SSO 없이도 로그인할 수 있습니다. ID 공급자 설정이 잘못되더라도 워크스페이스 설정에 접근할 수 있습니다.
 

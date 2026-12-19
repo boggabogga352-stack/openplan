@@ -6,12 +6,12 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use futures_util::StreamExt;
-use opencode_api::client::Client;
-use opencode_api::generated::{
+use openplan_api::client::Client;
+use openplan_api::generated::{
     AgentInfoMode, AgentListInput, CommandInfo, CommandListInput, LocationQueryInput, ModelDefaultInput, ModelInfo,
     ModelListInput, ModelRef, PluginListInput, ProviderID, ProviderListInput, SkillInfo, SkillListInput,
 };
-use opencode_util::lock;
+use openplan_util::lock;
 use serde_json::Value;
 use tokio::sync::{OnceCell, watch};
 use tokio::time::Instant;

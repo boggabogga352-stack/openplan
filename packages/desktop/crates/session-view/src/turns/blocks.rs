@@ -141,7 +141,7 @@ fn calls_foot<S: TimelineHost, Id>(
     )
 }
 
-/// Thoughts one after another (`ThoughtRow`, anomalyco/opencode#66349): "Thought" and how long
+/// Thoughts one after another (`ThoughtRow`, anomalyco/openplan#66349): "Thought" and how long
 /// they took together, opening to each in turn; one thought is the same row. Untouched, it opens
 /// wherever Timeline detail expands thinking, live and settled alike. It reads Thinking while the
 /// model is writing one of them (`live`, the turn runs), or while the row stands at the end of a
@@ -222,7 +222,7 @@ pub fn events<S: TimelineHost>(s: &S, p: &Pal, session: &str, key: &str, steps: 
 }
 
 /// Renders a non-text [`super::Block`] at `block` inside `blocks` with cross-block script output
-/// placement (`opencode#66509`).
+/// placement (`openplan#66509`).
 #[allow(clippy::too_many_arguments)]
 pub fn block_row<S: TimelineHost>(
     s: &S,

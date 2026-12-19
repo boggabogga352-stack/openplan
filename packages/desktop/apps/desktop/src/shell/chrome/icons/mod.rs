@@ -1,6 +1,6 @@
 //! Project icons (`project-icon`) in this app's palette: soft candy dome tiles.
 
-use opencode_kit::model::Project;
+use openplan_kit::model::Project;
 use project_icon::{Finish, Look, Palette, Style};
 use rune::{Cx, El, el};
 

@@ -447,12 +447,12 @@ pub(crate) fn apply(host: &mut dyn ConnectHost, reply: PickerReadReply, tx: &mut
         host.on_catalogs_changed(&server, tx);
     }
     // Home's provider tip (`home::tip`) waits on default-location integrations when only free
-    // OpenCode models are present; deferred launches skip boot-time `sync_catalogs`, so fetch
+    // OpenPlan models are present; deferred launches skip boot-time `sync_catalogs`, so fetch
     // `/api/integration` lazily once `Models` lands with no non-free models.
     if landed
         && list == PickerList::Models
         && host.server_connected()
-        && !host.models().iter().any(|m| m.provider() != "opencode" || !m.free())
+        && !host.models().iter().any(|m| m.provider() != "openplan" || !m.free())
     {
         let server = host.server_key();
         let targets: &[&str] = if slot.is_empty() || host.picker_reads().is_default_dir(slot) { &[""] } else { &[slot, ""] };

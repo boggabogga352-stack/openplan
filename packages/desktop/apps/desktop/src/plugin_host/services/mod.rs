@@ -49,7 +49,7 @@ use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
 #[allow(unused_imports)]
-pub use opencode_plugin_runtime::js::{
+pub use openplan_plugin_runtime::js::{
     self, Completer, Data, DirectArgs, HostCtx, JsError, JsFn, JsObj, JsResult, JsVal, Key, Record,
     Val, arg_bool, arg_bytes, arg_data, arg_decode, arg_f64, arg_fn, arg_i64, arg_opt_bool,
     arg_opt_bytes, arg_opt_decode, arg_opt_f64, arg_opt_i64, arg_opt_str, arg_opt_u64, arg_str,
@@ -71,7 +71,7 @@ pub use watch::{fire_watched, sync_editor_watches};
 pub(crate) use watch::{CachedSessionSweep, SessionInputs};
 
 #[cfg(not(target_arch = "wasm32"))]
-pub use opencode_plugin_runtime::contribs::Held;
+pub use openplan_plugin_runtime::contribs::Held;
 
 /// Per-VM cache of built host service objects, stored in `Session` user data. Keyed by host
 /// service names only (an unknown name errors before insert), so Fx hashing is safe here.
@@ -106,19 +106,19 @@ pub fn reap(half: &Half, keep_vm: Option<u64>) {
     }
 }
 
-/// Maps a desktop plugin half's [`Kind`] to its contract [`opencode_plugin_spec::Half`].
+/// Maps a desktop plugin half's [`Kind`] to its contract [`openplan_plugin_spec::Half`].
 #[inline]
-pub(super) fn spec_half(kind: Kind) -> opencode_plugin_spec::Half {
+pub(super) fn spec_half(kind: Kind) -> openplan_plugin_spec::Half {
     match kind {
-        Kind::Window => opencode_plugin_spec::Half::Window,
-        Kind::App => opencode_plugin_spec::Half::App,
+        Kind::Window => openplan_plugin_spec::Half::Window,
+        Kind::App => openplan_plugin_spec::Half::App,
     }
 }
 
 /// Enforces fail-closed service-level capability gating and built-in-only admin lockouts
 /// generated directly from `contract.json` metadata.
 fn check_service_capability(half: &Half, name: &str) -> JsResult<()> {
-    let Some(svc) = opencode_plugin_spec::ServiceName::parse(name) else {
+    let Some(svc) = openplan_plugin_spec::ServiceName::parse(name) else {
         return Ok(());
     };
     if let Some(cap) = svc.required_capability() {
@@ -138,7 +138,7 @@ pub fn get_service(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, name: &str) -> JsResult
     if let Some(found) = cached {
         return Ok(found.val(ctx));
     }
-    if let Some(svc) = opencode_plugin_spec::ServiceName::parse(name) {
+    if let Some(svc) = openplan_plugin_spec::ServiceName::parse(name) {
         svc.check_half(spec_half(vmx.half.kind)).map_err(JsError::runtime)?;
     }
     check_service_capability(&vmx.half, name)?;
@@ -230,7 +230,7 @@ pub fn make_signal(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, name: &str) -> JsResult
             }
             Ok(Val::UNDEFINED)
         });
-        s = opencode_plugin_runtime::chunk::eval_call(
+        s = openplan_plugin_runtime::chunk::eval_call(
             ctx,
             "=track_signal",
             TRACK_SIGNAL_JS,
@@ -361,7 +361,7 @@ pub fn lazy_signals(
         cx::with_app(|app| watch::baseline(app, &v.half, &full));
         Ok(s)
     });
-    opencode_plugin_runtime::chunk::eval_call(
+    openplan_plugin_runtime::chunk::eval_call(
         ctx,
         "=lazy_signals",
         LAZY_SIGNALS_JS,
@@ -553,7 +553,7 @@ pub fn dep_version(app: &App, dep: &Dep) -> u64 {
         Dep::LayoutScroll(plugin, key) => ui::scroll_version(app, plugin, key).hash(&mut h),
         Dep::SplitPane(key) => super::ui::split_pane::dep_version(app, key).hash(&mut h),
         Dep::Narrow => ui::narrow(app).hash(&mut h),
-        Dep::Locale => opencode_i18n::locale().id().hash(&mut h),
+        Dep::Locale => openplan_i18n::locale().id().hash(&mut h),
         Dep::ReducedMotion => (*app.appearance_state.reduced_motion).hash(&mut h),
         Dep::HostWindowCount => crate::windows::host_window_count().hash(&mut h),
         Dep::Tooltip(key) => super::ui::tooltip::dep_version(app, key).hash(&mut h),
@@ -619,7 +619,7 @@ pub fn dep_version(app: &App, dep: &Dep) -> u64 {
         Dep::AuxWindows(plugin) => super::aux_windows::list_version(app, plugin).hash(&mut h),
         Dep::Composer => {
             let sid = app.active_session_id();
-            let revert = sid.and_then(|id| app.session(id).and_then(opencode_kit::model::SessionInfo::revert));
+            let revert = sid.and_then(|id| app.session(id).and_then(openplan_kit::model::SessionInfo::revert));
             let steering =
                 sid.is_some_and(|id| app.inbox_for(id).is_some_and(|i| i.steering().next().is_some()));
             app.with_selection(|_, provider, id, variant| {

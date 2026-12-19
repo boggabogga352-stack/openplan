@@ -1,11 +1,11 @@
 ---
 title: "附件"
-description: "把文件、目录和图片附加到 OpenCode 提示词中，并了解每种格式下模型会收到什么。"
+description: "把文件、目录和图片附加到 OpenPlan 提示词中，并了解每种格式下模型会收到什么。"
 ---
 
 ## 附加文件
 
-附加一个本地文件，然后在提示词中让 OpenCode 使用它。在桌面或 Web 客户端中，选择 **Attach file**，或者将文件粘贴、拖放到输入框中。
+附加一个本地文件，然后在提示词中让 OpenPlan 使用它。在桌面或 Web 客户端中，选择 **Attach file**，或者将文件粘贴、拖放到输入框中。
 
 ```text
 Summarize the attached README.md and list the required setup steps.
@@ -14,7 +14,7 @@ Summarize the attached README.md and list the required setup steps.
 通过桌面端文件选择器选中的文件总大小最多为 20 MiB。其他界面可能会在客户端施加更低的限制。
 
 <Callout type="warning">
-  附加图片前，请先选择支持图片输入的模型。OpenCode 可以将受支持的图片传给提供商，但提供商和模型仍会执行各自对格式、尺寸、文件数量和大小的限制。仅支持文本的模型可能会拒绝该请求。
+  附加图片前，请先选择支持图片输入的模型。OpenPlan 可以将受支持的图片传给提供商，但提供商和模型仍会执行各自对格式、尺寸、文件数量和大小的限制。仅支持文本的模型可能会拒绝该请求。
 </Callout>
 
 ## 语法
@@ -57,19 +57,19 @@ file:///home/me/project/src/server.ts?start=20&end=60
 | PNG、JPEG、GIF 或 WebP | 图片媒体 | `diagram.png` |
 | PDF | 文档媒体 | `report.pdf` |
 
-PDF 需要支持 PDF 输入的模型。如果模型不支持某类附件，OpenCode 会在原位置发送一段简短说明。
+PDF 需要支持 PDF 输入的模型。如果模型不支持某类附件，OpenPlan 会在原位置发送一段简短说明。
 
 SVG 会被视为文本。AVIF、BMP、音频、视频以及其他二进制提示词附件不会包含在模型请求中。请先将不受支持的二进制文件转换为文本或受支持的图片格式；例如，先将 BMP 图片转换为 PNG 再附加。
 
-OpenCode 会在接收提示词之前读取每个附件。无效的 URL、不可读的路径、既非文件也非目录的路径，以及解码后超过 20 MiB 的附件都会被拒绝。媒体类型根据文件内容的字节检测，因此修改文件名或 `data:` URL 中的媒体类型，并不能让不受支持的二进制文件对模型可见。
+OpenPlan 会在接收提示词之前读取每个附件。无效的 URL、不可读的路径、既非文件也非目录的路径，以及解码后超过 20 MiB 的附件都会被拒绝。媒体类型根据文件内容的字节检测，因此修改文件名或 `data:` URL 中的媒体类型，并不能让不受支持的二进制文件对模型可见。
 
 ## 图片
 
-在 `opencode.json` 或 `opencode.jsonc` 中配置图片规范化：
+在 `openplan.json` 或 `openplan.jsonc` 中配置图片规范化：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "media": {
     "image": {
       "auto_resize": true,
@@ -92,7 +92,7 @@ OpenCode 会在接收提示词之前读取每个附件。无效的 URL、不可�
 
 例如，以下配置会直接拒绝宽度超过 1200 像素的图片，而不是调整大小：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "media": {
     "image": {
@@ -109,7 +109,7 @@ OpenCode 会在接收提示词之前读取每个附件。无效的 URL、不可�
 
 `read` 工具根据文件内容识别 PNG、JPEG、GIF 和 WebP，最多读取 20 MiB 的源图片数据。它会根据配置的图片限制检查宽度、高度和 Base64 长度。
 
-当 `auto_resize: true` 时，OpenCode 会保持宽高比，将图片缩小到尺寸限制以内。随后它会依次尝试越来越小的 PNG 和 JPEG 编码，直到满足 Base64 限制，因此输出的媒体类型可能会改变。
+当 `auto_resize: true` 时，OpenPlan 会保持宽高比，将图片缩小到尺寸限制以内。随后它会依次尝试越来越小的 PNG 和 JPEG 编码，直到满足 Base64 限制，因此输出的媒体类型可能会改变。
 
 ```text
 Input:  4000 × 2000 WebP
@@ -125,7 +125,7 @@ Limit:  max_width = 2000, auto_resize = false
 Result: Image processing fails
 ```
 
-如果图片缩放器不可用，OpenCode 会原样传递原始图片。因此，图片设置只是处理限制，而不是上传限制或安全边界。
+如果图片缩放器不可用，OpenPlan 会原样传递原始图片。因此，图片设置只是处理限制，而不是上传限制或安全边界。
 
 ## 限制
 
@@ -134,8 +134,8 @@ Result: Image processing fails
 | 直接附加 | 每项解码后最多 20 MiB；客户端可能施加更低的限制 | 两个 12 MiB 的文件均满足单项限制 |
 | 桌面端选择器 | 总计 20 MiB | 两个 12 MiB 的文件超出选择限制 |
 | `max_base64_bytes` | 仅计算 Base64 编码部分，不包含完整的 `data:` URL | `SGVsbG8=` 计为 8 字节 |
-| 提供商图片限制 | 在 OpenCode 处理之后生效 | 提供商可能拒绝 OpenCode 已接受的图片 |
+| 提供商图片限制 | 在 OpenPlan 处理之后生效 | 提供商可能拒绝 OpenPlan 已接受的图片 |
 | 模型对文本附件的支持 | 不需要多模态模型 | `notes.txt` 会作为提示词文本插入 |
 | `read` 文本限制 | 使用单独的分页和截断限制 | 分页读取大型日志 |
 
-客户端接受了文件，并不代表文件内容一定能到达模型。附件必须采用模型可见的格式，并同时满足 OpenCode 和提供商的限制。
+客户端接受了文件，并不代表文件内容一定能到达模型。附件必须采用模型可见的格式，并同时满足 OpenPlan 和提供商的限制。

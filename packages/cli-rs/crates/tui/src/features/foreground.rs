@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use opencode_plugin::abi;
+use openplan_plugin::abi;
 
 use crate::prelude::*;
 
@@ -21,7 +21,7 @@ pub fn release(tui: &Tui, task: impl FnOnce() + 'static) -> bool {
         return false;
     }
     let slot = Slot(tui.weak());
-    opencode_plugin::canvas::handover(&tui.app);
+    openplan_plugin::canvas::handover(&tui.app);
     tui.app.release_terminal(move |_| {
         task();
         // The images the context ring placed lived on the alternate screen the program left.
@@ -45,7 +45,7 @@ impl Drop for Slot {
 /// Runs a plugin's `program` in the foreground once the current turn is done, while `alive` still holds for its
 /// plugin, and calls `reply` with `{ "code" }` (and `"signal"` on Unix when a signal ended it) or the error. Every
 /// request gets one reply: a refused or dropped one gets an error.
-pub fn run(tui: &Tui, program: abi::Foreground, alive: Box<dyn Fn() -> bool>, reply: opencode_plugin::Reply) {
+pub fn run(tui: &Tui, program: abi::Foreground, alive: Box<dyn Fn() -> bool>, reply: openplan_plugin::Reply) {
     let answer = Answer(Some(reply));
     if tui.app.is_headless() {
         return answer.send(Err("no terminal to give the program: the TUI runs headless".to_owned()));
@@ -69,7 +69,7 @@ pub fn run(tui: &Tui, program: abi::Foreground, alive: Box<dyn Fn() -> bool>, re
             if let Some(cwd) = &cwd {
                 command.current_dir(cwd);
             }
-            let result = opencode_util::job::run(&mut command).map(exit);
+            let result = openplan_util::job::run(&mut command).map(exit);
             let result = result.map_err(|error| format!("{}: {error}", program.command));
             if let (Some(tui), Some(exited)) = (weak.upgrade(), EXITED.with_borrow(Clone::clone)) {
                 exited(&tui);
@@ -117,7 +117,7 @@ fn exit(status: std::process::ExitStatus) -> Value {
 }
 
 /// One reply: sent once, or an error when it drops unsent.
-struct Answer(Option<opencode_plugin::Reply>);
+struct Answer(Option<openplan_plugin::Reply>);
 
 impl Answer {
     fn send(mut self, result: Result<Value, String>) {

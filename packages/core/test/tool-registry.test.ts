@@ -1,22 +1,22 @@
 import { describe, expect } from "bun:test"
-import { Agent } from "@opencode/core/agent"
-import { Bus } from "@opencode/core/bus"
-import { Permission } from "@opencode/core/permission"
-import { Flag } from "@opencode/core/flag"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Image } from "@opencode/core/image"
-import { PluginHooks } from "@opencode/core/plugin/hooks"
-import { Session } from "@opencode/core/session"
-import { SessionEvent } from "@opencode/core/session/event"
-import { SessionMessage } from "@opencode/core/session/message"
-import { State } from "@opencode/core/state"
-import { CodeModeJob } from "@opencode/core/codemode/job"
-import { CodeModeSnapshotFile } from "@opencode/core/codemode/snapshot-file"
-import { CodeModeSnapshots } from "@opencode/core/codemode/snapshots"
-import { CodeModeTool } from "@opencode/core/codemode/tool"
-import { Tool } from "@opencode/core/tool"
-import { durable, type Info } from "@opencode/schema/tool"
-import { LayerNode } from "@opencode/util/effect/layer-node"
+import { Agent } from "@openplan/core/agent"
+import { Bus } from "@openplan/core/bus"
+import { Permission } from "@openplan/core/permission"
+import { Flag } from "@openplan/core/flag"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { Image } from "@openplan/core/image"
+import { PluginHooks } from "@openplan/core/plugin/hooks"
+import { Session } from "@openplan/core/session"
+import { SessionEvent } from "@openplan/core/session/event"
+import { SessionMessage } from "@openplan/core/session/message"
+import { State } from "@openplan/core/state"
+import { CodeModeJob } from "@openplan/core/codemode/job"
+import { CodeModeSnapshotFile } from "@openplan/core/codemode/snapshot-file"
+import { CodeModeSnapshots } from "@openplan/core/codemode/snapshots"
+import { CodeModeTool } from "@openplan/core/codemode/tool"
+import { Tool } from "@openplan/core/tool"
+import { durable, type Info } from "@openplan/schema/tool"
+import { LayerNode } from "@openplan/util/effect/layer-node"
 import { codeModeListings, executeTool, toolDefinitions, toolNodeReplacements } from "./lib/tool"
 import {
   Deferred,
@@ -1106,18 +1106,18 @@ describe("Tool", () => {
   it.effect("denies a nested-namespace tool by its flattened name in Code Mode and as a direct tool", () =>
     Effect.gen(function* () {
       const service = yield* Tool.Service
-      yield* transform(service, { move: make(), rename: make() }, { namespace: "opencode.session" })
-      const deny = Permission.Policy.fromRules([{ action: "opencode_session_move", resource: "*", effect: "deny" }])
+      yield* transform(service, { move: make(), rename: make() }, { namespace: "openplan.session" })
+      const deny = Permission.Policy.fromRules([{ action: "openplan_session_move", resource: "*", effect: "deny" }])
 
       const codeMode = yield* service.snapshot(deny)
       const paths = codeModeListings(codeMode.codeModeCatalog!).map((entry) => entry.path)
-      expect(paths).toContain("opencode.session.rename")
-      expect(paths).not.toContain("opencode.session.move")
+      expect(paths).toContain("openplan.session.rename")
+      expect(paths).not.toContain("openplan.session.move")
 
       const direct = yield* service.snapshot(
         Permission.Policy.override(deny, [{ action: "execute", resource: "*", effect: "deny" }]),
       )
-      expect(direct.definitions.map((tool) => tool.name)).toEqual(["opencode_session_rename"])
+      expect(direct.definitions.map((tool) => tool.name)).toEqual(["openplan_session_rename"])
     }),
   )
 

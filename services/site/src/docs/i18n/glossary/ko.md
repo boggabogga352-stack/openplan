@@ -1,7 +1,7 @@
 # Korean (ko) glossary and style
 
-OpenCode V2 docs (`src/docs/content/ko/`) and the Console marketing dictionary (`packages/site/src/i18n/ko/` in
-anomalyco/opencode-console) share these decisions. The English column of the shared `../glossary.md` still applies; this
+OpenPlan V2 docs (`src/docs/content/ko/`) and the Console marketing dictionary (`packages/site/src/i18n/ko/` in
+anomalyco/openplan-console) share these decisions. The English column of the shared `../glossary.md` still applies; this
 file records how Korean renders those rows and the terms the shared file leaves to the language.
 
 ## Style
@@ -12,7 +12,7 @@ file records how Korean renders those rows and the terms the shared file leaves 
   Korean sentences instead of copying the punctuation.
 - No colons before a list of examples; make it a sentence. Avoid starting a sentence with `그것은` / `이것은`.
 - Keep one English word per Korean term (table below) everywhere, including headings and table cells.
-- Do not add particles inside code spans, product names or file names. Write `opencode.json` 파일, not `opencode.json`을.
+- Do not add particles inside code spans, product names or file names. Write `openplan.json` 파일, not `openplan.json`을.
 - Numbers, prices, dates and versions come from the English unchanged: `$10`, `$40`, `$20`, `14일`, `v0.1.48`, `600조`.
   Korean number units attach without a space to the numeral (`5분`, `30일`, `1M 토큰`).
 - Bold English UI labels quoted from the product stay English inside the bold markers: **Settings › Members**,
@@ -111,5 +111,5 @@ file records how Korean renders those rows and the terms the shared file leaves 
 | firewall | 방화벽 | |
 | virtual machine | 가상 머신 | |
 
-Keep in English: OpenCode, Zen, Go, Go Plus, Go Teams, Desktop, Console, MCP, LSP, SDK, CLI, API, TUI, JSON, JSONC,
+Keep in English: OpenPlan, Zen, Go, Go Plus, Go Teams, Desktop, Console, MCP, LSP, SDK, CLI, API, TUI, JSON, JSONC,
 YAML, SSE, OAuth, OIDC, SAML, SCIM, SSO, ZDR, harness, ACP, and every provider, model, company, app and tool name.

@@ -335,7 +335,7 @@ fn toggle_side_region_inner(host: &mut dyn PanelsHost, tx: &mut Tx, from_toggle:
         // Closing gives focus back to the prompt when it was in the region (`panels.tsx`
         // `toggle`'s `giveBackFocus`), rather than to nothing.
         // The toggle in the region's strip belongs to the session: closing from it hands focus to
-        // the header's toggle (`panels.tsx`, opencode#65308, UP-146).
+        // the header's toggle (`panels.tsx`, openplan#65308, UP-146).
         if on_toggle {
             tx.focus_when_shown("side-toggle", tx.focus_visible());
         } else if returning {

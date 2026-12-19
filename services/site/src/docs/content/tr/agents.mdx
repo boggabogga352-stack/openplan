@@ -5,7 +5,7 @@ description: "Yeniden kullanılabilir agent'ları Markdown veya yapılandırmayl
 
 Yeniden kullanılabilir bir agent eklemek için bir Markdown dosyası oluşturun. Bu örnek, ana agent'ın kod incelemeleri için başlatabileceği salt okunur bir gözden geçirici ekler:
 
-```md title=".opencode/agents/reviewer.md"
+```md title=".openplan/agents/reviewer.md"
 ---
 description: Reviews changes for correctness and regressions
 mode: subagent
@@ -35,14 +35,14 @@ Bir agent; sistem promptunu, model tercihini, izinleri ve görüntüleme ayrınt
 Markdown agent'ları tüm projeler için genel olarak veya bir projenin içinde kaydedin:
 
 ```text
-~/.config/opencode/agents/<name>.md
-.opencode/agents/<name>.md
+~/.config/openplan/agents/<name>.md
+.openplan/agents/<name>.md
 ```
 
-OpenCode, projeye ait `.opencode` dizinlerini geçerli dizinden dosya sistemi köküne kadar arar. İç içe dizinlerin yolu agent kimliğine eklenir:
+OpenPlan, projeye ait `.openplan` dizinlerini geçerli dizinden dosya sistemi köküne kadar arar. İç içe dizinlerin yolu agent kimliğine eklenir:
 
 ```text
-.opencode/agents/team/reviewer.md  →  team/reviewer
+.openplan/agents/team/reviewer.md  →  team/reviewer
 ```
 
 ## Biçimler
@@ -51,7 +51,7 @@ OpenCode, projeye ait `.opencode` dizinlerini geçerli dizinden dosya sistemi k�
 
 Frontmatter, bir `agents` yapılandırma girdisiyle aynı alanları kabul eder. Markdown gövdesi agent'ın `system` promptu olur:
 
-```md title=".opencode/agents/explainer.md"
+```md title=".openplan/agents/explainer.md"
 ---
 description: Explains code without changing it
 mode: subagent
@@ -64,11 +64,11 @@ V1 frontmatter alanları kullanımdan kaldırılmıştır. Bunları hâlâ kulla
 
 ### JSONC
 
-Agent'ları herhangi bir [OpenCode yapılandırma dosyasında](/config) `agents` altında tanımlayın:
+Agent'ları herhangi bir [OpenPlan yapılandırma dosyasında](/config) `agents` altında tanımlayın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "reviewer": {
       "description": "Reviews current changes",
@@ -86,9 +86,9 @@ Agent'ları herhangi bir [OpenCode yapılandırma dosyasında](/config) `agents`
 
 Bir oturum agent seçmediğinde kullanılacak birincil agent'ı ayarlayın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "default_agent": "writer",
   "agents": {
     "writer": { "mode": "primary" },
@@ -96,7 +96,7 @@ Bir oturum agent seçmediğinde kullanılacak birincil agent'ı ayarlayın:
 }
 ```
 
-Seçilen varsayılanın var olması, görünür olması ve birincil kullanımı desteklemesi gerekir. Aksi halde OpenCode `build` agent'ını, sonra birincil kullanıma uygun ilk görünür agent'ı kullanır. Bu ayarı değiştirmek mevcut bir oturumda saklanan agent'ın yerini almaz.
+Seçilen varsayılanın var olması, görünür olması ve birincil kullanımı desteklemesi gerekir. Aksi halde OpenPlan `build` agent'ını, sonra birincil kullanıma uygun ilk görünür agent'ı kullanır. Bu ayarı değiştirmek mevcut bir oturumda saklanan agent'ın yerini almaz.
 
 ## Modlar
 
@@ -135,12 +135,12 @@ agent'ları başlatabileceğini denetler; alt oturum kendi yapılandırılmış 
 
 ## Yerleşik agent'lar
 
-OpenCode şu görünür agent'ları içerir:
+OpenPlan şu görünür agent'ları içerir:
 
 | Agent | Mod | Amaç |
 | --- | --- | --- |
 | **Build** (`build`) | `primary` | Varsayılan kodlama agent'ı. Araç kullanımına ve çalışma alanı dışına erişime varsayılan olarak izin verilir; hassas ortam dosyaları okunmadan önce onay istenir. |
-| **Plan** (`plan`) | `primary` | Normal proje dosyalarını düzenlemeden keşfeder ve planlar. İstendiğinde OpenCode plan dosyaları yazabilir ve kabuk komutları izin denetiminde kalır. |
+| **Plan** (`plan`) | `primary` | Normal proje dosyalarını düzenlemeden keşfeder ve planlar. İstendiğinde OpenPlan plan dosyaları yazabilir ve kabuk komutları izin denetiminde kalır. |
 | **General** (`general`) | `subagent` | Geniş araç erişimiyle araştırma ve çok adımlı işleri yürütür, ancak daha fazla subagent başlatamaz. |
 | **Explore** (`explore`) | `subagent` | Dosyaları düzenlemeden kod veya web kaynaklarında arama yapar ve okur. |
 
@@ -185,7 +185,7 @@ Genel `permissions` agent'a özgü kurallardan önce uygulanır; böylece sonrak
 
 ### Açıklama
 
-`description` agent'ın amacını açıklar. Subagent'lara ekleyin; çünkü OpenCode bunu hangi agent'ı başlatacağını seçen modele gösterir:
+`description` agent'ın amacını açıklar. Subagent'lara ekleyin; çünkü OpenPlan bunu hangi agent'ı başlatacağını seçen modele gösterir:
 
 ```yaml
 description: Reviews database migrations for safety
@@ -274,7 +274,7 @@ Son eşleşen kural kazanır; bu nedenle geniş kuralları istisnalardan önce k
 | `webfetch`, `websearch` | Web araçları |
 | `skill` | Skill yükleme |
 
-`read`, `edit` ve `external_directory` kaynakları için OpenCode `~` ve `$HOME` ifadelerini genişletir:
+`read`, `edit` ve `external_directory` kaynakları için OpenPlan `~` ve `$HOME` ifadelerini genişletir:
 
 ```jsonc
 { "action": "read", "resource": "~/notes/**", "effect": "allow" }
@@ -290,7 +290,7 @@ Kabuk kaynakları ham komut metni olarak kalır ve bu değerleri genişletmez.
 steps: 8
 ```
 
-Son adımda OpenCode araçları kaldırır ve modelden metinle özet yapmasını ister. Yeni kullanıcı girdisi bu hakkı sıfırlar.
+Son adımda OpenPlan araçları kaldırır ve modelden metinle özet yapmasını ister. Yeni kullanıcı girdisi bu hakkı sıfırlar.
 
 ### Gizli
 

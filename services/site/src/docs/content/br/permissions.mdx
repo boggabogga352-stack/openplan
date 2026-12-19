@@ -1,6 +1,6 @@
 ---
 title: "Permissões"
-description: "Controle o que os agentes do OpenCode podem fazer com regras avaliadas em ordem. Permita, bloqueie ou peça aprovação para ações sobre recursos como caminhos e comandos."
+description: "Controle o que os agentes do OpenPlan podem fazer com regras avaliadas em ordem. Permita, bloqueie ou peça aprovação para ações sobre recursos como caminhos e comandos."
 ---
 
 As permissões controlam se um agente pode executar uma ação em um recurso.
@@ -8,11 +8,11 @@ As permissões controlam se um agente pode executar uma ação em um recurso.
 ## Configurar
 
 Uma configuração comum é perguntar antes de executar comandos de shell, permitir a inspeção
-rotineira do Git e sempre bloquear pushes. Adicione estas regras ordenadas a `opencode.jsonc`:
+rotineira do Git e sempre bloquear pushes. Adicione estas regras ordenadas a `openplan.jsonc`:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
@@ -54,7 +54,7 @@ Cada regra exige três campos de string:
 | `deny`  | Bloqueia a operação                 |
 | `ask`   | Espera uma decisão do cliente |
 
-Se nenhuma regra corresponder, o OpenCode usa `ask`.
+Se nenhuma regra corresponder, o OpenPlan usa `ask`.
 
 ## Correspondência
 
@@ -85,7 +85,7 @@ Um padrão de shell terminado em ` *` também corresponde ao comando sem argumen
 
 Esse padrão corresponde tanto a `git status` quanto a `git status --short`.
 
-O OpenCode combina as regras em ordem e usa a última correspondência. A configuração de prioridade
+O OpenPlan combina as regras em ordem e usa a última correspondência. A configuração de prioridade
 mais baixa carrega primeiro, as regras globais são acrescentadas depois e as regras do agente
 são acrescentadas por último.
 
@@ -121,8 +121,8 @@ atualmente usam estas ações e recursos:
 | `generate_image` | Modelo de imagem selecionado como `providerID/modelID`, mais `#variant` quando definido |
 | `external_directory` | Limite canônico de diretório externo, normalmente terminado em `/*`              |
 | `<server>_<tool>`    | `*` para uma ferramenta MCP; os dois nomes mantêm letras, dígitos, `_` e `-`. Qualquer outro caractere vira `_`. |
-| `opencode_list_mcp_resources` | Nome do servidor MCP                                                    |
-| `opencode_read_mcp_resource`  | `<server>:<uri>`                                                   |
+| `openplan_list_mcp_resources` | Nome do servidor MCP                                                    |
+| `openplan_read_mcp_resource`  | `<server>:<uri>`                                                   |
 | `execute`            | `*`; um deny remove o Code Mode e lista as ferramentas dele diretamente, enquanto as ferramentas aninhadas aplicam as próprias regras |
 
 As ações do MCP mantêm os hífens. As ferramentas de um servidor chamado `mcp-atlassian` correspondem a `mcp-atlassian_*`,
@@ -143,13 +143,13 @@ Por exemplo, permita uma skill e negue todas as outras:
 
 ## Diretórios
 
-Para um caminho fora do local ativo e da worktree do projeto, quando ela não é a raiz, o OpenCode verifica `external_directory`
-antes das regras `read` ou `edit`. A política padrão permite `external_directory`, então o OpenCode não pede aprovação para
+Para um caminho fora do local ativo e da worktree do projeto, quando ela não é a raiz, o OpenPlan verifica `external_directory`
+antes das regras `read` ou `edit`. A política padrão permite `external_directory`, então o OpenPlan não pede aprovação para
 caminhos externos a menos que você adicione uma regra. Para exigir aprovação antes de qualquer acesso fora do projeto:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "external_directory", "resource": "*", "effect": "ask" },
   ],
@@ -160,7 +160,7 @@ Regras mais restritas depois dela podem permitir ou negar diretórios específic
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "external_directory", "resource": "~/projects/reference/*", "effect": "allow" },
     { "action": "read", "resource": "~/projects/reference/*", "effect": "allow" },
@@ -189,19 +189,19 @@ Os recursos de shell continuam como texto bruto do comando, sem expandir os cami
 </Callout>
 
 Caminhos relativos usados em alterações podem apontar para fora do local ativo e ainda ficar dentro da worktree do projeto.
-O OpenCode converte caminhos externos explícitos para a forma canônica antes de compará-los às regras,
+O OpenPlan converte caminhos externos explícitos para a forma canônica antes de compará-los às regras,
 então autorize apenas limites de diretório confiáveis.
 
 ## Scanner
 
-As verificações de permissão de shell usam o scanner de shell integrado do OpenCode em Bash, Zsh, `sh` POSIX e PowerShell. Alguns comandos não podem ser
+As verificações de permissão de shell usam o scanner de shell integrado do OpenPlan em Bash, Zsh, `sh` POSIX e PowerShell. Alguns comandos não podem ser
 analisados com segurança, como sintaxe malformada ou avaliação dinâmica como `eval`. Se qualquer regra `shell` de negação se aplicar, esse comando falha com um erro de
 scanner, porque os subcomandos dele não podem ser verificados contra a regra de negação. Caso contrário, ele precisa de aprovação para o comando inteiro como um único
 recurso `shell` e para `external_directory` `*`. Apenas uma regra que permite todos os diretórios, ou o usuário, pode conceder a segunda aprovação, e nenhuma das aprovações é salva como padrão.
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [
     {
       "permissions": [
@@ -213,7 +213,7 @@ recurso `shell` e para `external_directory` `*`. Apenas uma regra que permite to
 }
 ```
 
-Para cada subcomando extraído e cada destino de `cd`, o OpenCode aplica as regras de permissão e os padrões de aprovação salvos e tenta identificar os diretórios usados. Não há um modo de
+Para cada subcomando extraído e cada destino de `cd`, o OpenPlan aplica as regras de permissão e os padrões de aprovação salvos e tenta identificar os diretórios usados. Não há um modo de
 aprovação adicional nem uma restrição geral para diretórios desconhecidos.
 
 ## Padrões
@@ -234,7 +234,7 @@ Os agentes fornecidos acrescentam estas políticas:
 | Agente        | Política adicional                                                              |
 | ------------ | ------------------------------------------------------------------------------ |
 | `build`      | Permite perguntas                                                               |
-| `plan`       | Permite perguntas; nega edições exceto arquivos em `~/.opencode/plan`           |
+| `plan`       | Permite perguntas; nega edições exceto arquivos em `~/.openplan/plan`           |
 | `general`    | Nega perguntas e o lançamento de subagentes                                       |
 | `explore`    | Bloqueia tudo exceto shell, leituras, globs, grep, leitura de páginas web, pesquisa na web e diretórios externos; pede aprovação antes de ler `.env` |
 | `title`      | Nega todas as ações                                                              |
@@ -254,7 +254,7 @@ Coloque regras compartilhadas no nível superior e regras mais restritas em
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
@@ -294,7 +294,7 @@ shell: git status * → allow
 As aprovações salvas são regras `allow` persistentes que se aplicam ao projeto. Elas nunca substituem
 um `deny` configurado. Cada ferramenta propõe o padrão a salvar: algumas propõem `*`,
 o shell propõe prefixos de comando, a ferramenta de leitura de páginas web propõe o site da URL (como
-`https://opencode.ai/*`), e skills e subagentes propõem os próprios IDs.
+`https://openplan.ai/*`), e skills e subagentes propõem os próprios IDs.
 Revise aprovações amplas e remova as que não forem mais necessárias.
 
 Os clientes podem anexar feedback ao rejeitar. Clientes não interativos precisam decidir

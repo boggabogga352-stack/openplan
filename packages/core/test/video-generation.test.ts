@@ -2,22 +2,22 @@ import path from "node:path"
 import { expect, test } from "bun:test"
 import { Duration, Effect, Fiber, Layer, Stream } from "effect"
 import { TestClock } from "effect/testing"
-import type { VideoStatus } from "@opencode/ai/effect"
-import { Database } from "@opencode/core/database/database"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Watcher } from "@opencode/core/filesystem/watcher"
-import { Generate } from "@opencode/core/generate"
-import { BlobStore } from "@opencode/core/blob-store"
-import { KV } from "@opencode/core/kv"
-import { VideoGeneration } from "@opencode/core/video-generation"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { SessionSchema } from "@opencode/core/session/schema"
-import { VideoID, type VideoJob } from "@opencode/schema/generate"
-import { Model } from "@opencode/schema/model"
-import { Provider } from "@opencode/schema/provider"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Global } from "@opencode/util/global"
+import type { VideoStatus } from "@openplan/ai/effect"
+import { Database } from "@openplan/core/database/database"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { Watcher } from "@openplan/core/filesystem/watcher"
+import { Generate } from "@openplan/core/generate"
+import { BlobStore } from "@openplan/core/blob-store"
+import { KV } from "@openplan/core/kv"
+import { VideoGeneration } from "@openplan/core/video-generation"
+import { LocationServiceMap } from "@openplan/core/location-service-map"
+import { SessionSchema } from "@openplan/core/session/schema"
+import { VideoID, type VideoJob } from "@openplan/schema/generate"
+import { Model } from "@openplan/schema/model"
+import { Provider } from "@openplan/schema/provider"
+import { makeLocationNode } from "@openplan/util/effect/app-node"
+import { LayerNode } from "@openplan/util/effect/layer-node"
+import { Global } from "@openplan/util/global"
 import { offlineModels } from "./fixture/models"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { advance } from "./lib/clock"
@@ -44,7 +44,7 @@ const app = (dir: string, state: State) =>
     LayerNode.group([VideoGeneration.node, BlobStore.node, Database.node, KV.node, LocationServiceMap.node]),
     [
       Global.node.replace(Global.layerWith({ data: path.join(dir, "data"), config: path.join(dir, "config") })),
-      Database.node.replace(Database.configured({ path: "opencode.db" })),
+      Database.node.replace(Database.configured({ path: "openplan.db" })),
       offlineModels,
       Watcher.node.replace(Watcher.configured({ enabled: false })),
       Generate.node.replace(
@@ -93,7 +93,7 @@ const records = KV.Service.pipe(Effect.flatMap((kv) => kv.scan({ prefix: "video:
 
 it.effect("keeps video jobs across restarts and forgets them a day after they finish", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-generation-")).path
+    const dir = (yield* tmpdirScoped("openplan-generation-")).path
     const state = provider()
     const sessionID = SessionSchema.ID.create()
     const first = yield* Effect.gen(function* () {
@@ -142,7 +142,7 @@ it.effect("keeps video jobs across restarts and forgets them a day after they fi
 
 it.effect("waits for a job to finish and cancels a running one", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-generation-")).path
+    const dir = (yield* tmpdirScoped("openplan-generation-")).path
     const state = provider()
     yield* Effect.gen(function* () {
       const generations = yield* VideoGeneration.Service

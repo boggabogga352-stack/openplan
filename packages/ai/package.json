@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "version": "2.6.4",
-  "name": "@opencode/ai",
+  "name": "@openplan/ai",
   "type": "module",
   "sideEffects": false,
   "license": "MIT",
@@ -128,10 +128,10 @@
     "./providers/openai/responses": "./src/providers/openai/responses.ts",
     "./providers/openai/speech": "./src/providers/openai/speech.ts",
     "./providers/openai/transcriptions": "./src/providers/openai/transcriptions.ts",
-    "./providers/opencode": "./src/providers/opencode.ts",
-    "./providers/opencode/decisions": "./src/providers/opencode/decisions.ts",
-    "./providers/opencode/speech": "./src/providers/opencode/speech.ts",
-    "./providers/opencode/transcriptions": "./src/providers/opencode/transcriptions.ts",
+    "./providers/openplan": "./src/providers/openplan.ts",
+    "./providers/openplan/decisions": "./src/providers/openplan/decisions.ts",
+    "./providers/openplan/speech": "./src/providers/openplan/speech.ts",
+    "./providers/openplan/transcriptions": "./src/providers/openplan/transcriptions.ts",
     "./providers/openrouter": "./src/providers/openrouter.ts",
     "./providers/openrouter/decisions": "./src/providers/openrouter/decisions.ts",
     "./providers/openrouter/embeddings": "./src/providers/openrouter/embeddings.ts",
@@ -167,7 +167,7 @@
   "devDependencies": {
     "@clack/prompts": "1.0.0-alpha.1",
     "@effect/platform-node": "catalog:",
-    "@opencode/http-recorder": "workspace:*",
+    "@openplan/http-recorder": "workspace:*",
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
@@ -181,14 +181,14 @@
     "@standard-schema/spec": "catalog:",
     "@smithy/eventstream-codec": "4.2.14",
     "@smithy/util-utf8": "4.2.2",
-    "@opencode/schema": "workspace:*",
+    "@openplan/schema": "workspace:*",
     "aws4fetch": "1.0.20",
     "effect": "catalog:",
     "google-auth-library": "10.9.1"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anomalyco/opencode.git",
+    "url": "git+https://github.com/boggabogga352-stack/openplan",
     "directory": "packages/ai"
   }
 }

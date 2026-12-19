@@ -10,8 +10,8 @@ mod tree;
 
 use std::collections::HashSet;
 
-use opencode_api::generated::{JobInfo, ModelRef, SessionInfo, SessionInfoOutcome, SessionInterruptInput};
-use opencode_store::{SessionStatus, State};
+use openplan_api::generated::{JobInfo, ModelRef, SessionInfo, SessionInfoOutcome, SessionInterruptInput};
+use openplan_store::{SessionStatus, State};
 use regex::Regex;
 use std::sync::LazyLock;
 
@@ -218,8 +218,8 @@ pub fn origin(state: &State, viewed: &SessionID, asker: &SessionID) -> Option<St
 pub fn agent(info: &SessionInfo) -> String {
     let title = crate::dialogs::session_list::title(info);
     match (&info.agent, AGENT.captures(&title)) {
-        (Some(agent), _) => opencode_tui_ui::tool_info::titlecase(&agent.0),
-        (None, Some(found)) => opencode_tui_ui::tool_info::titlecase(&found[1]),
+        (Some(agent), _) => openplan_tui_ui::tool_info::titlecase(&agent.0),
+        (None, Some(found)) => openplan_tui_ui::tool_info::titlecase(&found[1]),
         (None, None) => "Subagent".to_owned(),
     }
 }

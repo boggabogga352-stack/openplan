@@ -1,14 +1,14 @@
 ---
 title: "الخادم"
-description: "ابنِ جزء الخادم من ملحق OpenCode: الأدوات والخطافات والتكاملات والأوامر والوكلاء."
+description: "ابنِ جزء الخادم من ملحق OpenPlan: الأدوات والخطافات والتكاملات والأوامر والوكلاء."
 ---
 
-يعمل جزء الخادم من الملحق في خادم OpenCode. وهو يعدّل سلوك OpenCode ويضيف ميزات: الأدوات
+يعمل جزء الخادم من الملحق في خادم OpenPlan. وهو يعدّل سلوك OpenPlan ويضيف ميزات: الأدوات
 والخطافات والتكاملات والأوامر والوكلاء. راجع [النظرة العامة](/build/plugins) لبنية حزمة الملحق
 وتحميلها ونشرها.
 
-```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+```ts title=".openplan/plugins/example/index.ts"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -23,12 +23,12 @@ export default Plugin.define({
 يعمل `setup` عند تحميل الملحق. وقد يعيد دالة لتحرير الموارد تُستدعى عند إلغاء تحميله.
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
   setup(ctx) {
-    console.log(`loaded in OpenCode ${ctx.app.version}`)
+    console.log(`loaded in OpenPlan ${ctx.app.version}`)
     return () => console.log("unloaded")
   },
 })
@@ -36,7 +36,7 @@ export default Plugin.define({
 
 ### السياق
 
-يستند سياق الملحق إلى [عميل خادم OpenCode](/build/client).
+يستند سياق الملحق إلى [عميل خادم OpenPlan](/build/client).
 تستخدم طرق القراءة وتنفيذ الإجراءات فيه المدخلات والاستجابات نفسها التي يستخدمها العميل. ويضيف السياق
 طرقًا خاصة بالملحقات للتحويلات وخطافات وقت التشغيل وإعادة التحميل والتسجيلات
 وخيارات الملحق.
@@ -62,9 +62,9 @@ setup(ctx) {
 
 ### الخيارات
 
-مرّر خيارات الملحق بصيغة الكائن في `opencode.json(c)`.
+مرّر خيارات الملحق بصيغة الكائن في `openplan.json(c)`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": [
     {
@@ -80,7 +80,7 @@ setup(ctx) {
 واقرأ تلك القيم من `ctx.options` أثناء `setup`.
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -92,7 +92,7 @@ export default Plugin.define({
 
 ## التحويلات
 
-التحويلات تعديلات متزامنة لحالة نطاقات OpenCode، وكل منها يبني على التسجيلات السابقة في نطاقه.
+التحويلات تعديلات متزامنة لحالة نطاقات OpenPlan، وكل منها يبني على التسجيلات السابقة في نطاقه.
 وتعكس قراءات السجل مثل `ctx.model.list()` كل تسجيل حتى الآن، بما في ذلك أثناء إعداد الملحق؛
 فعند بدء التشغيل لا يُجمَّع سوى إشعارات التحديث، ولا يتأخّر ظهور التسجيلات عند قراءة السجل. وتظلّ واجهات API لحالة الموارد
 تعرض حالة تشغيلها الفعلية. فتسجيل التعريف لا يعني اكتمال الاتصال بالمورد أو انتهاء العمليات
@@ -101,7 +101,7 @@ export default Plugin.define({
 وتسهم المصادر بمزوّدين وتعريفات نماذج غير قابلة للتغيير عبر `ctx.provider.transform`.
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -114,7 +114,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@openplan/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -130,12 +130,12 @@ export default Plugin.define({
 تحويل نشط على قيمة جديدة، حسب ترتيب التسجيل. احرص على أن تكون التحويلات قليلة الكلفة وقابلة لإعادة التطبيق. ولا تؤثّر أيّ إعادة بناء لاحقة
 في القيم التي سبق أن قرأتها.
 
-بعد تطبيق تحويلات المزوّدين وتحديد المتاح منهم، ينشئ OpenCode مجموعة نماذج المزوّدين النشطين ويعيد تطبيق
+بعد تطبيق تحويلات المزوّدين وتحديد المتاح منهم، ينشئ OpenPlan مجموعة نماذج المزوّدين النشطين ويعيد تطبيق
 جميع تحويلات النماذج بالترتيب. ويمكن لسياسة النماذج فحص المجموعة الكاملة للنماذج المرشّحة، بما فيها نماذج المصادر
 التي حُدّثت مؤخرًا.
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -157,7 +157,7 @@ export default Plugin.define({
 إدخالات `{ info: Provider.Info, models: readonly Model.Info[] }`.
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -288,7 +288,7 @@ source.models = await loadModels()
 await ctx.provider.reload()
 ```
 
-وللاكتشاف الخاص بحساب، مرّر الاتصال المستخدم لتحميل الجرد كـ`sourceConnection`. ويستبعد OpenCode
+وللاكتشاف الخاص بحساب، مرّر الاتصال المستخدم لتحميل الجرد كـ`sourceConnection`. ويستبعد OpenPlan
 ذلك المزوّد ما دام اتصال آخر مختارًا، حتى ينشر ملحقك جرده المحدّث.
 
 ```ts
@@ -354,7 +354,7 @@ await ctx.model.transform((editor) => {
 })
 ```
 
-تعدّل دوال ردّ النداء قيم النموذج قبل دمجها مع الإعدادات الافتراضية للمزوّد. يدمج OpenCode تلك الإعدادات مرة واحدة عند اعتماد النتيجة،
+تعدّل دوال ردّ النداء قيم النموذج قبل دمجها مع الإعدادات الافتراضية للمزوّد. يدمج OpenPlan تلك الإعدادات مرة واحدة عند اعتماد النتيجة،
 ويعيد استخدامها في القراءات اللاحقة ما لم تتغيّر. ويعرض `editor.provider` تعريفات المصادر غير القابلة للتغيير، بما فيها القوالب غير النشطة، ولا يعرض
 مخرجات تحويل النموذج.
 
@@ -616,7 +616,7 @@ await ctx.mcp.transform((editor) => {
 ```
 
 واضبط `disabled: true` في تحويل لتعطيل خادم وقطع اتصاله، أو `disabled: false` لتفعيله والسماح
-لـ OpenCode بالاتصال به. ويضبط OpenCode دورة حياة الخادم وفق الإعدادات الناتجة عن التحويل.
+لـ OpenPlan بالاتصال به. ويضبط OpenPlan دورة حياة الخادم وفق الإعدادات الناتجة عن التحويل.
 
 واستدعِ `reload()` بعد تغيّر حالة خارجية يستخدمها تحويل لإعادة تطبيق التحويلات ومواءمة الخوادم.
 
@@ -728,7 +728,7 @@ const { images } = await ctx.experimental.generate.image({
 })
 
 const { answers } = await ctx.experimental.generate.decisions({
-  model: { providerID: "opencode", id: "jev-1.13" },
+  model: { providerID: "openplan", id: "jev-1.13" },
   input: [{ type: "text", text: "I was charged twice, please refund one." }],
   questions: [{ type: "predicate", name: "refund", instructions: "Is this a refund request?" }],
 })
@@ -894,7 +894,7 @@ const skills = await ctx.skill.list()
 عندما تغيب المهارة.
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@openplan/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -902,7 +902,7 @@ await ctx.skill.transform((editor) => {
     id: Skill.ID.make("review"),
     name: Skill.Name.make("Review"),
     description: "Review the current changes",
-    path: Skill.Info.fields.path.make("/workspace/.opencode/skills/review/SKILL.md"),
+    path: Skill.Info.fields.path.make("/workspace/.openplan/skills/review/SKILL.md"),
     content: "Review the current changes for correctness and missing tests.",
   })
   const review = editor.get("review")
@@ -1132,11 +1132,11 @@ await ctx.vcs.transform((editor) => {
 
 وتتلقى ردود نداء المزوّد الموقع الحالي وجذر نسخة العمل وجذر المشروع الأساسي ومخزن المستودع
 الاختياري. وتتلقى ردود نداء الفروق أيضًا الوضع المختار والسياق المطلوب وميزانية بايتات الإخراج. ويواصل اكتشاف المستودع
-استخدام أدوات كشف Git وMercurial المدمجة في OpenCode.
+استخدام أدوات كشف Git وMercurial المدمجة في OpenPlan.
 
 يمكن للمزوّدين تنفيذ `init(scope, { signal })` اختياريًا لإنشاء مستودع في `scope.worktree`. وتختار عملية التهيئة
 المزوّد بحسب معرّفه (Git افتراضيًا)، لا بحسب نوع المستودع المكتشف. ويمكنك تسجيل مزوّد ينفّذ `init` حتى
-عندما لا يكون للموقع مستودع بعد؛ فيتحقق OpenCode من وجود المجلد وخلوّه من مستودع قبل استدعائه،
+عندما لا يكون للموقع مستودع بعد؛ فيتحقق OpenPlan من وجود المجلد وخلوّه من مستودع قبل استدعائه،
 ثم يعيد اكتشاف المشروع. ولا تزال صيغ المستودعات الجديدة تحتاج دعم اكتشاف يتجاوز رد النداء هذا.
 
 #### المرجع
@@ -1176,7 +1176,7 @@ interface VcsDefinition {
 التحقّق من الخيارات وعمليات `create` و`remove` و`list` في الواجهة الخلفية.
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1192,7 +1192,7 @@ export default Plugin.define({
 
 وحمّل الملحق عبر `plugins` وأعدّ الوجهة المشتركة على حدة:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "worktree": { "directory": "../worktrees" },
   "plugins": [{ "package": "./plugins/worktrees", "options": {} }],
@@ -1242,7 +1242,7 @@ await ctx.worktree.remove({
 ```
 
 إذا تعذّر العثور على الاستراتيجية المسجّلة، تفشل الإزالة بدلًا من الرجوع إلى Git. ويمكن للاستراتيجية إطلاق الخطأ `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })`، مع استيراد `Worktree` من `@opencode/plugin`، لطلب
+message: "Uncommitted changes", forceRequired: true })`، مع استيراد `Worktree` من `@openplan/plugin`، لطلب
 تأكيد الإزالة القسرية دون الاعتماد على أخطاء Core أو Git.
 
 والتحديث يحمّل الإعداد الأساسي ويطلب من كل الاستراتيجيات المتاحة إيجاد worktrees عبر جذور نسخ السحب المعروفة.
@@ -1257,10 +1257,10 @@ await ctx.worktree.refresh({ projectID })
 #### المرجع
 
 وتتلقى التطبيقات وجهة مقترحة بعد التسمية ومعالجة التعارض. فأعد المجلد الفعلي من
-`create`؛ فقد يختلف عندما تتطلب واجهة خلفية تخطيطها. ويحل OpenCode المسار المعاد ويستخدمه
+`create`؛ فقد يختلف عندما تتطلب واجهة خلفية تخطيطها. ويحل OpenPlan المسار المعاد ويستخدمه
 للجرد وأوامر بدء التشغيل ونتيجة API. ويجب أن يكون المجلد المعاد موجودًا.
 
-والاستراتيجيات التي تختار وجهة أخرى تعالج تعارضات الأسماء هناك. ولا يزال OpenCode ينشئ المجلد الأب
+والاستراتيجيات التي تختار وجهة أخرى تعالج تعارضات الأسماء هناك. ولا يزال OpenPlan ينشئ المجلد الأب
 المقترح قبل استدعاء الاستراتيجية. ويجب أن يفيد `list` بالمجلدات التي تملكها الاستراتيجية وحدها، مع أي جذور مستودعات.
 
 ```ts
@@ -1297,7 +1297,7 @@ Effect بدلًا من ذلك. وتبقى التسجيلات محدودة الن
 
 ```ts
 const providers = await ctx.websearch.providers()
-const results = await ctx.websearch.query({ query: "OpenCode plugins", providerID: "internal" })
+const results = await ctx.websearch.query({ query: "OpenPlan plugins", providerID: "internal" })
 ```
 
 وسجّل مزوّدًا واختر المزوّد الافتراضي بتحويل.
@@ -1364,13 +1364,13 @@ return () => controller.abort()
 المخطّط: [`V2EventEncoded`](/build/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<OpenPlanEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<OpenPlanEvent, { type: Type }>>
 }
 ```
 
@@ -1384,7 +1384,7 @@ const registration = await ctx.session.hook("context", () => {})
 await registration.dispose()
 ```
 
-ويمكن لعدة ملحقات تسجيل الخطاف نفسه. ويشغّلها OpenCode بترتيب الملحقات،
+ويمكن لعدة ملحقات تسجيل الخطاف نفسه. ويشغّلها OpenPlan بترتيب الملحقات،
 فترى الخطافات اللاحقة التغييرات التي أجرتها الخطافات السابقة.
 
 ### الجلسات
@@ -1393,7 +1393,7 @@ await registration.dispose()
 
 #### التفرعات
 
-ويعمل خطاف `fork` بعد نسخ OpenCode للسجل وقبل إرجاع استدعاء التفرّع. ويحدّد `sessionID` الجلسة الجديدة.
+ويعمل خطاف `fork` بعد نسخ OpenPlan للسجل وقبل إرجاع استدعاء التفرّع. ويحدّد `sessionID` الجلسة الجديدة.
 
 ```ts
 await ctx.session.hook("fork", ({ sessionID }) => console.log(sessionID))
@@ -1433,7 +1433,7 @@ await ctx.session.hook("prompt", (event) => {
 - ولا يتاح التحديد حسب المزوّد لأن تحليل النموذج يحدث بعد القبول.
 
 وتصبح التعديلات إدخال المستخدم المحفوظ الأساسي. وإذا فشل التحضير أو
-قُوطع، لا يقبل OpenCode المطالبة.
+قُوطع، لا يقبل OpenPlan المطالبة.
 
 صمّم خطافات المطالبات بحيث يمكن إعادة المحاولة بأمان. فلا تضمن هذه الخطافات تنفيذ آثارها الجانبية مرة واحدة بالضبط:
 
@@ -1448,7 +1448,7 @@ await ctx.session.hook("prompt", (event) => {
 بشكل مختلف:
 
 - يعمل `context` في حلقة الوكيل، بما في ذلك خطوات المتابعة الناتجة عن استدعاء الأدوات.
-- ويعمل `compaction` لملخصات نقاط التحقق. و`messages` هو سجل المحادثة الجاري تلخيصه؛ ويضيف OpenCode
+- ويعمل `compaction` لملخصات نقاط التحقق. و`messages` هو سجل المحادثة الجاري تلخيصه؛ ويضيف OpenPlan
   مطالبة تلخيصه بعد عمل الخطافات. واضبط `result` لتسجيل الضغط بنفسك وتخطي استدعاء النموذج؛ ويأخذ
   الحقول نفسها التي تأخذها رسالة ضغط مكتملة.
 - ويعمل `generate` لاستدعاءات `ctx.session.generate` العابرة.
@@ -1473,7 +1473,7 @@ await ctx.session.hook("compaction", async (event) => {
 وتحمل الرسائل في خطافات `context` و`compaction` و`generate` بيانات `metadata` لرسالتها المخزّنة، للقراءة فقط
 (مثلًا ما ضبطه خطاف `prompt`). ولا تُرسل إلى النموذج.
 
-ويسرد جزء `system` الذي يحمل تعليمات OpenCode كل مصدر أيضًا في `metadata.experimental.instructions` كـ
+ويسرد جزء `system` الذي يحمل تعليمات OpenPlan كل مصدر أيضًا في `metadata.experimental.instructions` كـ
 `{ key, text }`، مثل `core/date` أو `core/environment`، ليستطيع الخطاف تمييز المصادر. والقائمة نسخة:
 فتعديل `text` في الجزء لا يحدّثها. وهذه ميزة تجريبية قد تتغيّر.
 
@@ -1590,7 +1590,7 @@ await ctx.session.hook(
 `receive` على كل إطار وارد قبل أن يقرأه المشغّل. ويحمل كلا الخطافين الإطار كسلسلة نصية، ويمرّر
 القيمة الموجودة في `frame` عند انتهاء الخطاف.
 
-لا يتحقّق OpenCode من الإطارات المعدّلة. ويتتبّع مشغّل المزوّد الحالة استنادًا إلى ردود المزوّد، لذا يتحمّل الملحق مسؤولية أيّ تعديل يغيّر
+لا يتحقّق OpenPlan من الإطارات المعدّلة. ويتتبّع مشغّل المزوّد الحالة استنادًا إلى ردود المزوّد، لذا يتحمّل الملحق مسؤولية أيّ تعديل يغيّر
 دلالة الإطار في البروتوكول، كما هي الحال عند تعديل محتوى طلب HTTP أو استجابته.
 
 ```ts
@@ -1613,8 +1613,8 @@ await ctx.session.hook("experimental.ws.receive", (event) => {
 
 #### سياسة إعادة المحاولة
 
-تجاوز قرار إعادة المحاولة لفشل مزوّد أو استبدل مهلة التأخير بالمللي ثانية. ويعمل الخطاف بعد أن يصنّف OpenCode
-الفشل ويقترح سياسته، لكن قبل جدولة أي إعادة محاولة. ولا يعرض كيفية إجراء OpenCode
+تجاوز قرار إعادة المحاولة لفشل مزوّد أو استبدل مهلة التأخير بالمللي ثانية. ويعمل الخطاف بعد أن يصنّف OpenPlan
+الفشل ويقترح سياسته، لكن قبل جدولة أي إعادة محاولة. ولا يعرض كيفية إجراء OpenPlan
 للمحاولة التالية داخليًا.
 
 ```ts
@@ -1631,7 +1631,7 @@ await ctx.session.hook("retry", (event) => {
 })
 ```
 
-يمكن لخطافات إعادة المحاولة تغيير `decision` الأولي في OpenCode للسماح بمحاولة جديدة بعد إخفاق يُعدّ نهائيًا،
+يمكن لخطافات إعادة المحاولة تغيير `decision` الأولي في OpenPlan للسماح بمحاولة جديدة بعد إخفاق يُعدّ نهائيًا،
 أو لمنع إعادة محاولة مقترحة.
 
 وتتبع قرارات إعادة المحاولة هذه القواعد:
@@ -1645,7 +1645,7 @@ await ctx.session.hook("retry", (event) => {
 #### مرجع الجلسة
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@openplan/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1855,7 +1855,7 @@ interface ToolHookContext {
 يحتوي على دالة `server()` لـ V1 ودالة `setup()` لـ V2:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -1881,6 +1881,6 @@ export default {
 - استخدم في كل تنفيذ واجهة API الخاصة بإصداره؛ فالتصدير المشترك لا يحوّل خطافات V1 إلى خطافات V2.
 - استخدم معامل النشر لإدراج ناتج `Plugin.define(...)` في الكائن المصدّر، كي يجري التحقّق من أنواع تعريف V2 بمعزل عن `server()`.
 
-وتُدعم صيغة كائن V1 في OpenCode `1.18.29`. وقد تتوقع إصدارات V1 الأقدم
+وتُدعم صيغة كائن V1 في OpenPlan `1.18.29`. وقد تتوقع إصدارات V1 الأقدم
 تصديرات دوال بدلًا من ذلك؛ فاختبر الحزمة المثبّتة بأقدم إصدار V1
 تنوي دعمه وبـV2.

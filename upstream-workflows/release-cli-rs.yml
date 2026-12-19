@@ -1,8 +1,8 @@
 name: cli-rs release
 
-# Builds opencode-native (packages/cli-rs) natively on each runner below, signs the macOS and Windows ones, and publishes
-# each beside the published opencode for its target, which keeps OpenCode's own signature, as the GitHub prerelease
-# cli-rs-v<version>. It never becomes Latest: that release drives OpenCode's own update paths.
+# Builds openplan-native (packages/cli-rs) natively on each runner below, signs the macOS and Windows ones, and publishes
+# each beside the published openplan for its target, which keeps OpenPlan's own signature, as the GitHub prerelease
+# cli-rs-v<version>. It never becomes Latest: that release drives OpenPlan's own update paths.
 #
 #   gh workflow run release-cli-rs.yml --ref dev -f version=0.1.0-preview.1
 #     A rehearsal: signs and notarizes for real, keeps the archives as artifacts, publishes nothing.
@@ -24,8 +24,8 @@ on:
         description: "Version, such as 0.1.0-preview.1"
         required: true
         type: string
-      opencode:
-        description: "Published opencode version to include"
+      openplan:
+        description: "Published openplan version to include"
         required: false
         type: string
         default: latest
@@ -52,11 +52,11 @@ defaults:
 
 jobs:
   plan:
-    if: github.repository == 'anomalyco/opencode'
+    if: github.repository == 'anomalyco/openplan'
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.plan.outputs.version }}
-      opencode: ${{ steps.plan.outputs.opencode }}
+      openplan: ${{ steps.plan.outputs.openplan }}
       dry_run: ${{ steps.plan.outputs.dry_run }}
       publish: ${{ steps.plan.outputs.publish }}
     steps:
@@ -73,7 +73,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }} # reads whether the tag exists
           INPUT_VERSION: ${{ inputs.version }}
-          INPUT_OPENCODE: ${{ inputs.opencode }}
+          INPUT_OPENPLAN: ${{ inputs.openplan }}
           INPUT_PUBLISH: ${{ inputs.publish }}
           INPUT_RELEASE_NOTES: ${{ inputs.release_notes }}
 
@@ -111,9 +111,9 @@ jobs:
         shell: bash
         working-directory: packages/cli-rs
     env:
-      OPENCODE_VERSION: ${{ needs.plan.outputs.version }}
-      OPENCODE_SERVER_VERSION: ${{ needs.plan.outputs.opencode }}
-      OPENCODE_NATIVE_COMMIT: ${{ github.sha }}
+      OPENPLAN_VERSION: ${{ needs.plan.outputs.version }}
+      OPENPLAN_SERVER_VERSION: ${{ needs.plan.outputs.openplan }}
+      OPENPLAN_NATIVE_COMMIT: ${{ github.sha }}
       CARGO_PROFILE_DIST_STRIP: symbols
       MACOSX_DEPLOYMENT_TARGET: "13.0"
       # No Visual C++ runtime to install beside the .exe.
@@ -148,20 +148,20 @@ jobs:
       # The published server, with the version file the client reads. npm checks the package against the registry's hash.
       - run: |
           mkdir server
-          npm pack "@opencode/cli-${{ matrix.npm }}@$OPENCODE_SERVER_VERSION"
-          tar -xzf opencode-cli-*.tgz -C server --strip-components=2 "package/bin/opencode${{ matrix.exe }}"
-          echo "$OPENCODE_SERVER_VERSION" > server/opencode.version
+          npm pack "@openplan/cli-${{ matrix.npm }}@$OPENPLAN_SERVER_VERSION"
+          tar -xzf openplan-cli-*.tgz -C server --strip-components=2 "package/bin/openplan${{ matrix.exe }}"
+          echo "$OPENPLAN_SERVER_VERSION" > server/openplan.version
       # Before the long build: it fails when a linked crate has no licence text.
       - run: bun run script/notices.ts ${{ matrix.target }} target/notices
-      - run: bun run cargo build --locked --profile dist --bin opencode-native
+      - run: bun run cargo build --locked --profile dist --bin openplan-native
       - name: Check glibc 2.17 and no libstdc++
         if: matrix.zig
-        run: "! readelf -dV target/dist/opencode-native | grep -E 'GLIBC_2\\.(1[89]|[2-9][0-9])|libstdc\\+\\+'"
+        run: "! readelf -dV target/dist/openplan-native | grep -E 'GLIBC_2\\.(1[89]|[2-9][0-9])|libstdc\\+\\+'"
       - name: Package
         run: |
-          name=opencode-native-$OPENCODE_VERSION-${{ matrix.target }}
+          name=openplan-native-$OPENPLAN_VERSION-${{ matrix.target }}
           mkdir -p "dist/$name" out
-          cp "target/dist/opencode-native${{ matrix.exe }}" server/* "dist/$name/"
+          cp "target/dist/openplan-native${{ matrix.exe }}" server/* "dist/$name/"
           # Our licence, the linked crates' and Rust's, and OpenTUI's (FFmpeg's among them) from its native release zip.
           cp ../../LICENSE target/notices/* "dist/$name/"
           cp -r .opentui/*/host/licenses "dist/$name/"
@@ -184,9 +184,9 @@ jobs:
       contents: read
       id-token: write
     env: &env
-      OPENCODE_VERSION: ${{ needs.plan.outputs.version }}
-      OPENCODE_SERVER_VERSION: ${{ needs.plan.outputs.opencode }}
-      OPENCODE_DRY_RUN: ${{ needs.plan.outputs.dry_run }}
+      OPENPLAN_VERSION: ${{ needs.plan.outputs.version }}
+      OPENPLAN_SERVER_VERSION: ${{ needs.plan.outputs.openplan }}
+      OPENPLAN_DRY_RUN: ${{ needs.plan.outputs.dry_run }}
     outputs:
       digest: ${{ steps.upload.outputs.digest }}
     steps:
@@ -205,8 +205,8 @@ jobs:
         with:
           output-env-credentials: false
           output-credentials: true
-          role-to-assume: arn:aws:iam::604439173067:role/github/opencode-release
-          role-session-name: opencode-${{ github.run_id }}
+          role-to-assume: arn:aws:iam::604439173067:role/github/openplan-release
+          role-session-name: openplan-${{ github.run_id }}
           aws-region: us-east-1
       - name: Import certificate
         if: needs.plan.outputs.dry_run != 'true'
@@ -249,14 +249,14 @@ jobs:
           pattern: build-x86_64-pc-windows-msvc
           digests: build-x86_64-pc-windows-msvc=${{ needs.build.outputs.x86_64-pc-windows-msvc }}
           require-digests: "true"
-      # Only opencode-native.exe goes into work, the folder that is signed; the published opencode.exe must be already.
+      # Only openplan-native.exe goes into work, the folder that is signed; the published openplan.exe must be already.
       - name: Unpack
         run: |
           temp=$(cygpath -u "$RUNNER_TEMP")
           mkdir "$temp/tree" "$temp/work"
           tar -xzf "$temp"/in/build-*/*.tar.gz -C "$temp/tree"
-          mv "$temp"/tree/*/opencode-native.exe "$temp/work/"
-          OPENCODE_DRY_RUN=false bash .github/release/verify-signatures-windows.sh "$temp/tree"
+          mv "$temp"/tree/*/openplan-native.exe "$temp/work/"
+          OPENPLAN_DRY_RUN=false bash .github/release/verify-signatures-windows.sh "$temp/tree"
       - name: Log in to Azure
         if: needs.plan.outputs.dry_run != 'true'
         uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5 # v2.3.0
@@ -290,9 +290,9 @@ jobs:
       - name: Repack
         run: |
           temp=$(cygpath -u "$RUNNER_TEMP")
-          name=opencode-native-$OPENCODE_VERSION-x86_64-pc-windows-msvc
+          name=openplan-native-$OPENPLAN_VERSION-x86_64-pc-windows-msvc
           mkdir "$temp/out"
-          mv "$temp/work/opencode-native.exe" "$temp/tree/$name/"
+          mv "$temp/work/openplan-native.exe" "$temp/tree/$name/"
           tar -czf "$temp/out/$name.tar.gz" -C "$temp/tree" "$name"
       - id: upload
         uses: ./.github/release/upload
@@ -322,18 +322,18 @@ jobs:
           digests: ${{ matrix.from }}=${{ needs[matrix.from].outputs.digest }}
           require-digests: "true"
       - run: |
-          name=opencode-native-$OPENCODE_VERSION-${{ matrix.target }}
+          name=openplan-native-$OPENPLAN_VERSION-${{ matrix.target }}
           cd "$RUNNER_TEMP/in/${{ matrix.from }}"
           tar -xzf "$name.tar.gz"
           # Users' Macs ask Apple for the notarization tickets, and its answer can miss one it has already issued, so ask
           # again for a while. Re-running this job asks again without signing again.
-          if [ "$RUNNER_OS" = macOS ] && [ "$OPENCODE_DRY_RUN" != true ]; then
-            until codesign --verify --strict --check-notarization -R=notarized --verbose=2 "$name/opencode-native" "$name/opencode"; do
+          if [ "$RUNNER_OS" = macOS ] && [ "$OPENPLAN_DRY_RUN" != true ]; then
+            until codesign --verify --strict --check-notarization -R=notarized --verbose=2 "$name/openplan-native" "$name/openplan"; do
               [ "$SECONDS" -lt 480 ] || { echo "::error::Apple still gives no notarization ticket after 8 minutes; re-run this job"; exit 1; }
               sleep 20
             done
           fi
-          diff <("$name/opencode-native" --version; "$name/opencode" --version) <(printf 'opencode-native v%s\nopencode v%s\n' "$OPENCODE_VERSION" "$OPENCODE_SERVER_VERSION")
+          diff <("$name/openplan-native" --version; "$name/openplan" --version) <(printf 'openplan-native v%s\nopenplan v%s\n' "$OPENPLAN_VERSION" "$OPENPLAN_SERVER_VERSION")
 
   # Without publish it checks that the five archives are there and prints their checksums.
   publish:
@@ -343,9 +343,9 @@ jobs:
     permissions:
       contents: write
     env:
-      OPENCODE_VERSION: ${{ needs.plan.outputs.version }}
-      OPENCODE_SERVER_VERSION: ${{ needs.plan.outputs.opencode }}
-      OPENCODE_DRY_RUN: ${{ needs.plan.outputs.publish != 'true' }}
+      OPENPLAN_VERSION: ${{ needs.plan.outputs.version }}
+      OPENPLAN_SERVER_VERSION: ${{ needs.plan.outputs.openplan }}
+      OPENPLAN_DRY_RUN: ${{ needs.plan.outputs.publish != 'true' }}
     steps:
       - *checkout-release
       - uses: ./.github/release/download
@@ -360,4 +360,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          OPENCODE_RELEASE_NOTES: ${{ inputs.release_notes }}
+          OPENPLAN_RELEASE_NOTES: ${{ inputs.release_notes }}

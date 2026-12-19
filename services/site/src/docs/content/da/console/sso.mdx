@@ -1,6 +1,6 @@
 ---
 title: "SSO"
-description: "Log ind på et OpenCode Console-arbejdsområde gennem din identitetsudbyder med OIDC eller SAML."
+description: "Log ind på et OpenPlan Console-arbejdsområde gennem din identitetsudbyder med OIDC eller SAML."
 ---
 
 Med single sign-on (SSO) logger medlemmerne af arbejdsområdet ind via din virksomheds identitetsudbyder. Ejere konfigurerer SSO under **Settings › Security**, og det er inkluderet i alle arbejdsområder.
@@ -21,7 +21,7 @@ Hvert arbejdsområde har én SSO-forbindelse.
 4. Kopiér **Callback URL** fra forbindelsen til din udbyders tilladte redirect-URI'er.
 
 ```text
-https://opencode.ai/console/auth/sso/ssoconn_.../callback
+https://openplan.ai/console/auth/sso/ssoconn_.../callback
 ```
 
 Console kontrollerer, at issuer kan nås, når du gemmer. SSO er aktivt, så snart forbindelsen er gemt.
@@ -36,18 +36,18 @@ Console kontrollerer, at issuer kan nås, når du gemmer. SSO er aktivt, så sna
 4. Gennemgå detaljerne, og klik på **Activate SSO**.
 
 ```text
-ACS URL:       https://opencode.ai/console/auth/sso/ssoconn_.../callback
-SP Entity ID:  https://opencode.ai/console/auth/sso/ssoconn_.../metadata
+ACS URL:       https://openplan.ai/console/auth/sso/ssoconn_.../callback
+SP Entity ID:  https://openplan.ai/console/auth/sso/ssoconn_.../metadata
 ```
 
 Din udbyder skal signere svaret eller assertionen og sende brugerens e-mailadresse som attributten `email` eller som NameID.
 
 ## Verificér e-maildomæner
 
-Personer, der logger ind på [Console](https://opencode.ai/console) med en e-mailadresse på et verificeret domæne, sendes videre til din identitetsudbyder. Når SSO er aktivt, skal du klikke på **Add domain** under **Email domains**, angive dit domæne og publicere den viste TXT-post.
+Personer, der logger ind på [Console](https://openplan.ai/console) med en e-mailadresse på et verificeret domæne, sendes videre til din identitetsudbyder. Når SSO er aktivt, skal du klikke på **Add domain** under **Email domains**, angive dit domæne og publicere den viste TXT-post.
 
 ```text
-Name:   _opencode-console-challenge.example.com
+Name:   _openplan-console-challenge.example.com
 Type:   TXT
 Value:  oc-verify=...
 ```
@@ -57,7 +57,7 @@ Klik på **Verify Domain**, når du har publiceret posten. Det kan tage lidt tid
 ## Håndhævelse af SSO
 
 Når et arbejdsområde har SSO, skal administratorer og medlemmer logge ind gennem det for at åbne arbejdsområdet, og
-Console omdirigerer dem automatisk. Forbindelse af OpenCode med `/connect` følger samme regel.
+Console omdirigerer dem automatisk. Forbindelse af OpenPlan med `/connect` følger samme regel.
 
 Ejere kan også logge ind uden SSO, så en fejlkonfigureret udbyder ikke kan låse arbejdsområdet ude af dets indstillinger.
 

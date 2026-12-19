@@ -4,7 +4,7 @@
 //! allocates for a run of the plugin's modules (`AllocatedBytes`), which a run of the pump cannot report.
 //!
 //! Run on tux with:
-//! `cargo test --release -p opencode-plugin --lib script::measure:: -- --ignored --nocapture --test-threads=1`
+//! `cargo test --release -p openplan-plugin --lib script::measure:: -- --ignored --nocapture --test-threads=1`
 
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -105,7 +105,7 @@ fn measure_calls_g1_to_g3() {
     println!("G1 hello under monitor: {monitored:?}");
 
     let (keep_reg, _keep_plugin) = script_registered(
-        r#"import { KEEP, define } from "opencode:plugin"
+        r#"import { KEEP, define } from "openplan:plugin"
 export default define((setup) => { setup.slot({ path: "home.footer" }, () => KEEP) })"#,
     );
     let (_, _, keep) = keep_reg.renders().next().unwrap();
@@ -128,7 +128,7 @@ export default define((setup) => { setup.slot({ path: "home.footer" }, () => KEE
         ..abi::SlotInput::default()
     };
     let (heavy_reg, _heavy_plugin) = script_registered(
-        r#"import { HIDE, KEEP, column, define, show, span, text } from "opencode:plugin"
+        r#"import { HIDE, KEEP, column, define, show, span, text } from "openplan:plugin"
 export default define((setup) => {
   setup.slot({ path: "home.footer" }, (_read, input, changed) => {
     const sessions = changed.sessions || []
@@ -170,7 +170,7 @@ export default define((setup) => {
 fn measure_startup_memory_and_runaways_g4_to_g6() {
     let hello_srcs = read(&script_example("hello")).unwrap();
     let medium_init = format!(
-        "import {{ define }} from \"opencode:plugin\"\n{}\nexport default define((setup) => {{ setup.command({{ name: \"x\" }}, () => {{}}) }})\n",
+        "import {{ define }} from \"openplan:plugin\"\n{}\nexport default define((setup) => {{ setup.command({{ name: \"x\" }}, () => {{}}) }})\n",
         filler(1200)
     );
     let medium_srcs = Sources::from_files([("plugin.toml", "id = \"test.medium\""), ("init.js", &medium_init)]);
@@ -178,7 +178,7 @@ fn measure_startup_memory_and_runaways_g4_to_g6() {
     // G5: idle heap, and what a run of the plugin's modules allocates.
     let allocated = |srcs: &Sources, id: &str| {
         let bindings = bind::bindings(id);
-        let entry = "import \"opencode:plugin\"\nimport \"./init.js\"";
+        let entry = "import \"openplan:plugin\"\nimport \"./init.js\"";
         let loaded = Compiled::linking(srcs, id, entry, bind::PRELUDE, bindings).unwrap();
         let bytes = loaded.allocated_bytes();
         format!(
@@ -213,7 +213,7 @@ fn measure_startup_memory_and_runaways_g4_to_g6() {
     });
     println!("G4 activation: hello {act_hello:?}, 1200-line {act_medium:?}");
 
-    let mut big_init = String::from("import { define } from \"opencode:plugin\"\nconst big = [");
+    let mut big_init = String::from("import { define } from \"openplan:plugin\"\nconst big = [");
     while big_init.len() < 1000 * 1024 {
         big_init.push_str("1,");
     }
@@ -229,7 +229,7 @@ fn measure_startup_memory_and_runaways_g4_to_g6() {
 
     // G6: runaway stops (spin, shared DAG, a loop of one large built-in call); a catastrophic regex is refused at load.
     let runaway_src = r#"
-import { define } from "opencode:plugin"
+import { define } from "openplan:plugin"
 export default define((setup) => {
   setup.handler(() => { while (true) {} })
   setup.handler(() => { let n = 0; while (true) n += "a".repeat(512 * 1024).length })

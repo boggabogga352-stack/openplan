@@ -1,6 +1,6 @@
 //! Deterministic receipts: two timed-out sends, then a failed first and an admitted second.
 use rune::{Play, TextEdit};
-use opencode_kit::model::Message;
+use openplan_kit::model::Message;
 use crate::{App, Route, prompt_history::Entry};
 use crate::stories::{Story, Trigger, replay};
 use super::Sent;
@@ -16,10 +16,10 @@ pub(crate) fn setup(s: &mut App) {
         if let Some(t) = s.transcripts.get_mut(&sid) {
             t.messages.push(Message::User { id: id.into(), text: body.into() });
         }
-        let prompt = opencode_kit::client::Prompt { id: Some(id.into()), text: body.into(), ..Default::default() };
+        let prompt = openplan_kit::client::Prompt { id: Some(id.into()), text: body.into(), ..Default::default() };
         let sent = Sent::new(&sid, id, Entry::of(&TextEdit::new(body)), vec![], vec![], false).with_prompt(&prompt);
         s.unsent.note(sent);
-        s.send_failed(id, &opencode_kit::wire_error::WireError::new("POST", "/prompt", opencode_kit::wire_error::WireKind::TimedOut));
+        s.send_failed(id, &openplan_kit::wire_error::WireError::new("POST", "/prompt", openplan_kit::wire_error::WireKind::TimedOut));
     }
 }
 
@@ -49,11 +49,11 @@ pub(crate) fn queued_long(s: &mut App) {
     s.settings.fold_user = true;
     let Route::Session { id: sid, .. } = (*s.route).clone() else { return };
     for (id, body) in [(FIRST, LONG), (SECOND, "Wait, I don't see the show source thing in the slide. Is it built into what I've been running?")] {
-        s.inboxes.entry(sid.clone()).or_default().upsert(opencode_kit::model::InboxItem { id: id.into(), text: body.into(), delivery: opencode_kit::model::Delivery::Steer, files: vec![] });
+        s.inboxes.entry(sid.clone()).or_default().upsert(openplan_kit::model::InboxItem { id: id.into(), text: body.into(), delivery: openplan_kit::model::Delivery::Steer, files: vec![] });
     }
-    let prompt = opencode_kit::client::Prompt { id: Some(FIRST.into()), text: LONG.into(), ..Default::default() };
+    let prompt = openplan_kit::client::Prompt { id: Some(FIRST.into()), text: LONG.into(), ..Default::default() };
     s.unsent.note(Sent::new(&sid, FIRST, Entry::of(&TextEdit::new(LONG)), vec![], vec![], true).with_prompt(&prompt));
-    s.send_failed(FIRST, &opencode_kit::wire_error::WireError::new("POST", "/prompt", opencode_kit::wire_error::WireKind::TimedOut));
+    s.send_failed(FIRST, &openplan_kit::wire_error::WireError::new("POST", "/prompt", openplan_kit::wire_error::WireKind::TimedOut));
 }
 
 /// A steer sent during a turn, still waiting for the server's receipt.
@@ -62,8 +62,8 @@ fn slow(s: &mut App) {
     s.fixture_run.playback.clear();
     let Route::Session { id: sid, .. } = (*s.route).clone() else { return };
     let body = "And then take the train on Sunday.";
-    s.inboxes.entry(sid.clone()).or_default().upsert(opencode_kit::model::InboxItem {
-        id: FIRST.into(), text: body.into(), delivery: opencode_kit::model::Delivery::Steer, files: vec![],
+    s.inboxes.entry(sid.clone()).or_default().upsert(openplan_kit::model::InboxItem {
+        id: FIRST.into(), text: body.into(), delivery: openplan_kit::model::Delivery::Steer, files: vec![],
     });
     let mut sent = Sent::new(&sid, FIRST, Entry::of(&TextEdit::new(body)), vec![], vec![], true);
     sent.journaled = true;
@@ -94,7 +94,7 @@ fn waiting(s: &mut App) {
             _ => None,
         });
         if let Some(mut a) = reply {
-            a.parts = vec![opencode_kit::model::Part::Text { text: "Got it — stopped. The changes are saved locally.".into() }].into();
+            a.parts = vec![openplan_kit::model::Part::Text { text: "Got it — stopped. The changes are saved locally.".into() }].into();
             a.completed = Some(a.created + 1000).into();
             t.messages = vec![
                 Message::User { id: "msg_outbox_previous".into(), text: "Stop there for now.".into() },
@@ -116,7 +116,7 @@ rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
     ("outbox-offline", offline),
     ("outbox-waiting", waiting),
     ("outbox-waiting-busy", |s| { waiting(s); if let Route::Session { id, .. } = &*s.route { s.running.insert(id.clone()); } }),
-    ("outbox-rejected", |s| { offline(s); s.send_failed(FIRST, &opencode_kit::wire_error::WireError::new("POST", "/prompt", opencode_kit::wire_error::WireKind::Status { status: 403, tag: None, message: None })); }),
+    ("outbox-rejected", |s| { offline(s); s.send_failed(FIRST, &openplan_kit::wire_error::WireError::new("POST", "/prompt", openplan_kit::wire_error::WireKind::Status { status: 403, tag: None, message: None })); }),
     ("send-failed", |s| { setup(s); confirmed(s); }),
     ("send-queued-long", queued_long),
 ]);

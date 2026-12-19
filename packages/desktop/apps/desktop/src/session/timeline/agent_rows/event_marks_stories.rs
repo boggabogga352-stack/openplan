@@ -10,7 +10,7 @@
 //! The tiled variants and `Notices grouped` show the same notices standing alone and folded
 //! into an open tool group: each must lead with the same glyph either way.
 
-use opencode_kit::model::{
+use openplan_kit::model::{
     Assistant, Finished, Message, ModelRef, Notice, NoticeKind, Outcome, Part, Pending,
     SessionInfo, ToolStatus, tool_error_metadata,
 };
@@ -149,7 +149,7 @@ fn text(t: &str) -> Part {
 }
 
 fn tool(k: usize, name: &str, status: ToolStatus, input: Value, metadata: Value) -> Part {
-    let payload = opencode_kit::model::ToolPayload::new(name, input, metadata);
+    let payload = openplan_kit::model::ToolPayload::new(name, input, metadata);
     Part::tool(format!("call_story_mark_{k:02}"), name, status, Vec::new(), payload)
 }
 
@@ -169,7 +169,7 @@ fn subagents(s: &mut App, parent: &str) -> (Vec<Part>, Vec<NoticeKind>) {
     let from = s.session(parent).cloned().unwrap_or_default();
     let tasks = ["Audit print invariants", "Trace field order", "Build the sample project", "Repeat the full audit"];
     for (k, title) in tasks.iter().enumerate() {
-        s.sessions.push(SessionInfo { id: child(k).into(), parent: opencode_kit::model::intern_parent(parent), project: from.project.clone(), directory: from.directory.share(), title: (*title).into(), agent: opencode_kit::model::intern_agent_opt("general"), ..Default::default() });
+        s.sessions.push(SessionInfo { id: child(k).into(), parent: openplan_kit::model::intern_parent(parent), project: from.project.clone(), directory: from.directory.share(), title: (*title).into(), agent: openplan_kit::model::intern_agent_opt("general"), ..Default::default() });
     }
     let call = |k: usize, agent: &str, title: &str, status, metadata: Value| tool(k, "subagent", status, json!({ "agent": agent, "description": title, "background": true }), metadata);
     let parts = vec![
@@ -220,7 +220,7 @@ fn shells() -> (Vec<Part>, Vec<NoticeKind>) {
 }
 
 fn notices() -> (Vec<Part>, Vec<NoticeKind>) {
-    let model = |id: &str, variant: &str| opencode_kit::model::intern_model(ModelRef { provider: "anthropic".into(), id: id.into(), variant: variant.into() });
+    let model = |id: &str, variant: &str| openplan_kit::model::intern_model(ModelRef { provider: "anthropic".into(), id: id.into(), variant: variant.into() });
     let parts = vec![text("These are session notices, not links: the pointer adds nothing over them.")];
     let notices = vec![
         NoticeKind::Agent { agent: "plan".into(), previous: Some("build".into()) },
@@ -314,22 +314,22 @@ fn icon_tiles(s: &mut App, parent: &str) -> (Vec<Part>, Vec<NoticeKind>) {
     let push_child = |s: &mut App, k: usize, agent: &str, (provider, id): (&str, &str), title: &str, created: i64, ended: Option<i64>| {
         s.sessions.push(SessionInfo {
             id: child(k).into(),
-            parent: opencode_kit::model::intern_parent(parent),
+            parent: openplan_kit::model::intern_parent(parent),
             project: from.project.clone(),
             directory: from.directory.share(),
             title: title.into(),
-            agent: opencode_kit::model::intern_agent_opt(agent),
-            model: opencode_kit::model::intern_model_opt(ModelRef { provider: provider.into(), id: id.into(), variant: String::new() }),
+            agent: openplan_kit::model::intern_agent_opt(agent),
+            model: openplan_kit::model::intern_model_opt(ModelRef { provider: provider.into(), id: id.into(), variant: String::new() }),
             created,
             updated: ended.unwrap_or(now),
-            idle: opencode_kit::model::OptTimestamp::from_option(ended),
+            idle: openplan_kit::model::OptTimestamp::from_option(ended),
             ..Default::default()
         });
     };
     push_child(s, 10, "explore", ("openai", "gpt-5"), "Trace auth token refresh", now - 12_000, None);
     push_child(s, 11, "general", ("claude-agent", "opus"), "Draft the session-store migration", now - 6_000, Some(now - 1_800));
-    push_child(s, 12, "review", ("opencode", "gemini-2.5-pro"), "Review the session lock change", now - 31_000, None);
-    push_child(s, 13, "explore", ("opencode-go", "kimi-k2.5"), "Build the sample project", now - 5_000, Some(now - 2_000));
+    push_child(s, 12, "review", ("openplan", "gemini-2.5-pro"), "Review the session lock change", now - 31_000, None);
+    push_child(s, 13, "explore", ("openplan-go", "kimi-k2.5"), "Build the sample project", now - 5_000, Some(now - 2_000));
     s.running.insert(child(10));
     s.running.insert(child(12));
     s.pending.push(Pending::Permission {
@@ -343,7 +343,7 @@ fn icon_tiles(s: &mut App, parent: &str) -> (Vec<Part>, Vec<NoticeKind>) {
         automation: None,
         required: true,
     });
-    s.kernel.slots.get_mut(&crate::subagents::SHELLS).push_running(opencode_feature_subagents::Shell {
+    s.kernel.slots.get_mut(&crate::subagents::SHELLS).push_running(openplan_feature_subagents::Shell {
         id: "sh_tiles_run".into(),
         session: parent.into(),
         call: "call_story_mark_15".into(),
@@ -405,14 +405,14 @@ fn push_story_child(
 ) {
     s.sessions.push(SessionInfo {
         id: child(k).into(),
-        parent: opencode_kit::model::intern_parent(parent),
+        parent: openplan_kit::model::intern_parent(parent),
         project: from.project.clone(),
         directory: from.directory.share(),
         title: title.into(),
-        agent: opencode_kit::model::intern_agent_opt(agent),
+        agent: openplan_kit::model::intern_agent_opt(agent),
         created,
         updated: ended.unwrap_or(now),
-        idle: opencode_kit::model::OptTimestamp::from_option(ended),
+        idle: openplan_kit::model::OptTimestamp::from_option(ended),
         ..Default::default()
     });
 }
@@ -700,18 +700,18 @@ fn setup_open(s: &mut App) {
     }
 }
 
-/// Headless verification scene for `opencode#67519`: paired agent+model switch -> one separator,
+/// Headless verification scene for `openplan#67519`: paired agent+model switch -> one separator,
 /// round-trip cancelled switch -> zero separators, multi-model switch -> variant-only using `from`,
 /// and failed compaction -> ending divider + error card only (no "Compacting" start divider).
 fn switch_compaction_separators_scene(s: &mut App) {
-    use opencode_kit::model::{Compaction, CompactionStatus, ModelRef};
+    use openplan_kit::model::{Compaction, CompactionStatus, ModelRef};
     crate::scenes::open_scene(s);
     s.finish_stream();
     let sid = sid(s);
     let Some(t) = s.transcripts.get_mut(&sid) else { return };
-    let sonnet = opencode_kit::model::intern_model(ModelRef { id: "claude-sonnet-4-5".into(), provider: "anthropic".into(), variant: String::new() });
-    let sonnet_high = opencode_kit::model::intern_model(ModelRef { id: "claude-sonnet-4-5".into(), provider: "anthropic".into(), variant: "high".into() });
-    let opus = opencode_kit::model::intern_model(ModelRef { id: "claude-opus-4-5".into(), provider: "anthropic".into(), variant: String::new() });
+    let sonnet = openplan_kit::model::intern_model(ModelRef { id: "claude-sonnet-4-5".into(), provider: "anthropic".into(), variant: String::new() });
+    let sonnet_high = openplan_kit::model::intern_model(ModelRef { id: "claude-sonnet-4-5".into(), provider: "anthropic".into(), variant: "high".into() });
+    let opus = openplan_kit::model::intern_model(ModelRef { id: "claude-opus-4-5".into(), provider: "anthropic".into(), variant: String::new() });
     t.messages = vec![
         Message::User { id: "msg_sc_u1".into(), text: "Check paired switches and failed compaction.".into() },
         Message::Assistant(Assistant {

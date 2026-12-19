@@ -1,6 +1,6 @@
 import { Effect } from "effect"
-import { Npm } from "@opencode/util/npm"
-import { importModule, resolveModule } from "@opencode/util/runtime-import"
+import { Npm } from "@openplan/util/npm"
+import { importModule, resolveModule } from "@openplan/util/runtime-import"
 
 export const loadSDKFactory = Effect.fnUntraced(function* (npm: Npm.Interface, packageName: string) {
   const installedPath = packageName.startsWith("file://")

@@ -1,23 +1,23 @@
 // Mini loads the config module, and must not bundle Core, so the flag hooks live here rather than in "./index".
-import { FlagResolve } from "@opencode/core/flag/resolve"
-import type { ConfigFlag } from "@opencode/schema/config/flag"
+import { FlagResolve } from "@openplan/core/flag/resolve"
+import type { ConfigFlag } from "@openplan/schema/config/flag"
 import { useTuiApp } from "../context/runtime"
 import { useConfig } from "."
 
 /**
- * Whether feature flag `key` is on in this TUI. It applies core's rules to `OPENCODE_FLAGS` and the TUI config's own
+ * Whether feature flag `key` is on in this TUI. It applies core's rules to `OPENPLAN_FLAGS` and the TUI config's own
  * `experimental` settings rather than the server's config, so the TUI and the server can differ.
  */
 export function flagEnabled(key: ConfigFlag.Key, experimental: Record<string, boolean> | undefined, channel: string) {
   return flagState(key, experimental, channel).enabled
 }
 
-/** As {@link flagEnabled}, with what decided it: `env` when `OPENCODE_FLAGS` did, which no setting overrides. */
+/** As {@link flagEnabled}, with what decided it: `env` when `OPENPLAN_FLAGS` did, which no setting overrides. */
 export function flagState(key: ConfigFlag.Key, experimental: Record<string, boolean> | undefined, channel: string) {
   return FlagResolve.resolve({
     entries: [{ type: "document", info: { experimental } }],
     channel,
-    overrides: process.env.OPENCODE_FLAGS,
+    overrides: process.env.OPENPLAN_FLAGS,
   })[key]
 }
 

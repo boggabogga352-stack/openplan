@@ -4,7 +4,7 @@ import path from "path"
 import { Context, Effect, Option, Schema } from "effect"
 import type { PlatformError } from "effect/PlatformError"
 import { and, asc, desc, eq, isNull, ne } from "drizzle-orm"
-import { FSUtil } from "@opencode/util/fs-util"
+import { FSUtil } from "@openplan/util/fs-util"
 import type { EffectDrizzleSqlite } from "../database/drizzle.js"
 import type { Photon } from "../image/photon.js"
 import type { KV } from "../kv.js"
@@ -32,7 +32,7 @@ const defaultResizer = Effect.runSync(
   ),
 )
 
-export const Resizer = Context.Reference<Effect.Effect<RasterResizer | undefined>>("@opencode/ProjectIcon/Resizer", {
+export const Resizer = Context.Reference<Effect.Effect<RasterResizer | undefined>>("@openplan/ProjectIcon/Resizer", {
   defaultValue: () => defaultResizer,
 })
 

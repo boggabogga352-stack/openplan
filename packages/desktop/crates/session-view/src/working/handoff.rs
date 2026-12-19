@@ -1,6 +1,6 @@
 //! Turn-end `Working -> Copy` handoff state (`LandingOwner`, `Handoff`) and active reply-row lookup.
 
-use opencode_kit::model::{Assistant, Message, NoticeKind, Part, TextPhase, Transcript};
+use openplan_kit::model::{Assistant, Message, NoticeKind, Part, TextPhase, Transcript};
 
 use super::ops::{WorkingOps, with_transcript};
 use crate::TimelineHost;

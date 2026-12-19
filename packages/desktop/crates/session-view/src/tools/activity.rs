@@ -2,7 +2,7 @@
 //! some abort paths). Only an independent owner can carry it past that step.
 //! See packages/app/src/session/requests/background.ts and packages/core/src/session/runner/step.ts.
 
-use opencode_kit::model::{Message, NoticeKind, Part, Transcript};
+use openplan_kit::model::{Message, NoticeKind, Part, Transcript};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum CallActivity {

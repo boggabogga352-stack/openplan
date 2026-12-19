@@ -32,9 +32,9 @@ use super::cache::{MD_MAX_PT, Retention, Thumb, decode_thumb, dimensions, displa
 const MAX_READERS: usize = 4;
 
 /// Reads a file through the server: `(directory, path)` to its bytes.
-pub type FileFetch = Arc<dyn Fn(&str, &str) -> opencode_kit::async_task::BoxFuture<'static, Result<Vec<u8>, String>> + Send + Sync>;
+pub type FileFetch = Arc<dyn Fn(&str, &str) -> openplan_kit::async_task::BoxFuture<'static, Result<Vec<u8>, String>> + Send + Sync>;
 /// Fetches a URL from the web.
-pub type WebFetch = Arc<dyn Fn(&str) -> opencode_kit::async_task::BoxFuture<'static, Result<Vec<u8>, String>> + Send + Sync>;
+pub type WebFetch = Arc<dyn Fn(&str) -> openplan_kit::async_task::BoxFuture<'static, Result<Vec<u8>, String>> + Send + Sync>;
 
 /// What a source is fetched from.
 #[derive(Clone, Debug)]
@@ -611,7 +611,7 @@ impl MdStore {
         #[cfg(target_arch = "wasm32")]
         let worker_vis = self.worker_visibility.clone();
         let pool_w = pool.clone();
-        if opencode_kit::async_task::spawn_async("markdown-media-read", async move {
+        if openplan_kit::async_task::spawn_async("markdown-media-read", async move {
             let mut active = ActiveGuard { pool: pool_w.clone(), armed: true };
             loop {
                 let next = {
@@ -724,9 +724,9 @@ fn image_source<'a>(directory: Option<&'a str>, src: &'a str) -> Option<SourceCo
     // A machine's file (`lnx:/home/kit/a.png`) reads through the server's machine route.
     if !is_http_prefix(raw)
         && let Some(decoded) = decode_path(raw)
-        && let Some(has_backslash) = opencode_kit::machine_path::parse(&decoded).map(|mp| mp.path.contains('\\'))
+        && let Some(has_backslash) = openplan_kit::machine_path::parse(&decoded).map(|mp| mp.path.contains('\\'))
     {
-        let path = if has_backslash { Cow::Owned(opencode_kit::machine_path::canonical(&decoded)?) } else { decoded };
+        let path = if has_backslash { Cow::Owned(openplan_kit::machine_path::canonical(&decoded)?) } else { decoded };
         return if has_image_suffix(&path) { Some(SourceCow::File { directory: Cow::Borrowed(""), path }) } else { None };
     }
     let value = if raw.contains(['\\', '%']) && (raw.contains('\\') || raw.contains("%5C") || raw.contains("%5c")) {

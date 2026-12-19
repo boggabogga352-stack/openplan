@@ -1,6 +1,6 @@
 export * as CopilotModels from "./models.js"
 
-import { Money } from "@opencode/schema/money"
+import { Money } from "@openplan/schema/money"
 import { Effect, Option, Schema } from "effect"
 import { Headers, HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http"
 import { Model } from "../model.js"
@@ -221,7 +221,7 @@ function usable(model: RemoteModel): model is UsableModel {
 
 function build(id: Model.ID, remote: UsableModel, baseURL: string, previous?: Model.Info) {
   const prices = remote.billing?.token_prices
-  // Copilot reports AIC per billing batch; OpenCode stores USD per million tokens.
+  // Copilot reports AIC per billing batch; OpenPlan stores USD per million tokens.
   const usdPerMillion = prices && prices.batch_size > 0 ? 10_000 / prices.batch_size : 0
   const version = remote.version.startsWith(`${remote.id}-`)
     ? remote.version.slice(remote.id.length + 1)
@@ -314,10 +314,10 @@ function build(id: Model.ID, remote: UsableModel, baseURL: string, previous?: Mo
 type Endpoint = "messages" | "responses" | "chat" | "images"
 
 const PACKAGES = {
-  messages: "@opencode/ai/providers/anthropic",
-  responses: "@opencode/ai/providers/openai-compatible-responses",
-  chat: "@opencode/ai/providers/openai-compatible",
-  images: "@opencode/ai/providers/openai-compatible/images",
+  messages: "@openplan/ai/providers/anthropic",
+  responses: "@openplan/ai/providers/openai-compatible-responses",
+  chat: "@openplan/ai/providers/openai-compatible",
+  images: "@openplan/ai/providers/openai-compatible/images",
 } as const satisfies Record<Endpoint, string>
 
 /** The native package and base URL for the Copilot API that serves a model. */

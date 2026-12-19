@@ -2,16 +2,16 @@
 
 use std::cell::RefCell;
 
-use opencode_api::generated::{ModelInfo, SessionMessageCompaction, SessionMessageInfo};
-use opencode_plugin::abi::v2::{Node, Place, Surface};
-use opencode_plugin::abi::{self, Changed, Placement, Span};
-use opencode_plugin::slot;
-use opencode_tui_ui::locale::{cache_hit_percent, format_percent};
+use openplan_api::generated::{ModelInfo, SessionMessageCompaction, SessionMessageInfo};
+use openplan_plugin::abi::v2::{Node, Place, Surface};
+use openplan_plugin::abi::{self, Changed, Placement, Span};
+use openplan_plugin::slot;
+use openplan_tui_ui::locale::{cache_hit_percent, format_percent};
 
 use super::{hidden, kept, recent};
 
 pub fn plugin() -> abi::Plugin {
-    abi::Plugin { id: "opencode.sidebar.context", setup }
+    abi::Plugin { id: "openplan.sidebar.context", setup }
 }
 
 const ROOT: &str = "context";

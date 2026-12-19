@@ -6,15 +6,15 @@
 //! On `wasm32`, no CEF sidecar engine exists (`EngineStatus::Unsupported`), so `browser-pane` is
 //! omitted and this module exposes zero-sized no-op stubs.
 
-pub use opencode_feature_browser::{PLUGIN, host, links};
+pub use openplan_feature_browser::{PLUGIN, host, links};
 #[cfg(not(target_arch = "wasm32"))]
-pub use opencode_feature_browser::{
+pub use openplan_feature_browser::{
     BrowserPane, PendingDevtools, activity, audio, comment, context_menu, cookie_import,
     extensions, keys, openers, persist, poll, poll_fast, preview, prompts, residency, view,
 };
 #[cfg(not(target_arch = "wasm32"))]
 pub mod rpc {
-    pub use opencode_feature_browser::rpc::*;
+    pub use openplan_feature_browser::rpc::*;
     pub use super::rpc_host::BROWSER_RPC;
 }
 #[cfg(not(target_arch = "wasm32"))]
@@ -62,18 +62,18 @@ mod web {
         pub fn open_workspace_preview_tab(&mut self, _: &str, _: &str, _: Option<SessionPane>, _: bool) -> u64 { 0 }
         pub fn try_open_artifact_link(&mut self, _: &str, _: &str) -> bool { false }
         pub fn open_new_browser_tab_for_session(&mut self, _: Option<&str>, _: &str, _: Option<SessionPane>, _: bool) -> u64 { 0 }
-        pub fn browser_links_in_opencode(&self) -> bool { false }
+        pub fn browser_links_in_openplan(&self) -> bool { false }
         pub fn browser_agent_pages_enabled(&self) -> bool { true }
         pub fn sync_visible_browser_tabs(&mut self) {}
-        pub fn session_browser_heard(&self, _: &opencode_kit::servers::ServerKey, _: &str) -> Option<u64> { None }
+        pub fn session_browser_heard(&self, _: &openplan_kit::servers::ServerKey, _: &str) -> Option<u64> { None }
         pub fn browser_heard_stamp(&self) -> u64 { 0 }
-        pub fn session_browser_audio(&self, _: &opencode_kit::servers::ServerKey, _: &str) -> Option<bool> { None }
-        pub fn set_session_browser_muted(&mut self, _: &opencode_kit::servers::ServerKey, _: &str, _: bool) {}
+        pub fn session_browser_audio(&self, _: &openplan_kit::servers::ServerKey, _: &str) -> Option<bool> { None }
+        pub fn set_session_browser_muted(&mut self, _: &openplan_kit::servers::ServerKey, _: &str, _: bool) {}
         pub fn reveal_browser_tab(&mut self, _: u64, _: &mut Tx) {}
         pub(crate) fn note_closing_browser_tab_viewport(&self, _: crate::panels::SessionPane, _: u64) {}
         pub fn set_browser_window_minimized(&mut self, _: bool) {}
-        pub fn close_browser_tabs_for_session(&mut self, _: &opencode_kit::servers::ServerKey, _: &str) {}
-        pub fn hibernate_browser_tabs_for_session(&mut self, _: &opencode_kit::servers::ServerKey, _: &str) {}
+        pub fn close_browser_tabs_for_session(&mut self, _: &openplan_kit::servers::ServerKey, _: &str) {}
+        pub fn hibernate_browser_tabs_for_session(&mut self, _: &openplan_kit::servers::ServerKey, _: &str) {}
         pub fn hibernate_orphaned_browser_tabs(&mut self) {}
     }
 }
@@ -84,7 +84,7 @@ pub use web::BrowserPane;
 #[cfg(not(target_arch = "wasm32"))]
 mod native {
     use browser_pane::{EngineStatus, bare_url};
-    use opencode_kit::servers::ServerKey;
+    use openplan_kit::servers::ServerKey;
     use rune::{Tx, Waker};
 
     use super::PLUGIN;
@@ -291,10 +291,10 @@ mod native {
             }
         }
 
-        /// Whether `Settings > Browser` (`Open links in`) picks OpenCode's browser over the OS
+        /// Whether `Settings > Browser` (`Open links in`) picks OpenPlan's browser over the OS
         /// default browser for a clicked link (defaults to `false`).
-        pub fn browser_links_in_opencode(&self) -> bool {
-            browser_pref_bool("linksInOpenCode", false)
+        pub fn browser_links_in_openplan(&self) -> bool {
+            browser_pref_bool("linksInOpenPlan", false)
         }
 
         /// Whether "Open browser automatically" (`Settings > Browser`) is enabled (defaults to `true`).
@@ -313,7 +313,7 @@ mod native {
         pub(crate) fn use_mock_browser(&self) -> bool {
             (crate::headless() || self.fixture_run.stage.is_some())
                 && !self.workspace_panes.browser.host.has_socket_override()
-                && std::env::var_os("OPENCODE_BROWSER_LIVE_TEST").as_deref() != Some(std::ffi::OsStr::new("1"))
+                && std::env::var_os("OPENPLAN_BROWSER_LIVE_TEST").as_deref() != Some(std::ffi::OsStr::new("1"))
         }
 
         /// Whether `experimental.browser` RPC may attach or probe on this window: requires a
@@ -426,7 +426,7 @@ mod native {
         }
 
         pub(crate) fn browser_file_roots_for(
-            &self, owner: Option<&opencode_kit::servers::ServerKey>, sid: Option<&str>, fallback_dir: Option<&str>,
+            &self, owner: Option<&openplan_kit::servers::ServerKey>, sid: Option<&str>, fallback_dir: Option<&str>,
         ) -> Vec<String> {
             if !self.session_server_is_local_for(owner, sid) {
                 return Vec::new();

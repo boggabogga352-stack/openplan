@@ -4,7 +4,7 @@
 // `card` sits on the new tab page. Once an import brought something, the offer says so in its place
 // for 5 s or until closed. Nothing shows where no other browser is installed.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 
 const signins = {};
 

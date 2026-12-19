@@ -405,7 +405,7 @@ impl crate::App {
                     }
                     DeliveredOutcome::Direct(owned) => {
                         if !owned.page.explicit_open && self.pages.sync.live(&owned.page.key.id) {
-                            opencode_ui::drop_off_ui(owned);
+                            openplan_ui::drop_off_ui(owned);
                             continue;
                         }
                         changed |= self.judge_sends_by_page(&owned.page.key.id, owned.messages());
@@ -428,7 +428,7 @@ impl crate::App {
                                     owned.messages(),
                                 );
                             }
-                            opencode_ui::drop_off_ui(owned);
+                            openplan_ui::drop_off_ui(owned);
                         }
                     }
                     DeliveredOutcome::Err((key, bridge::ReadOf::Newest, _, error)) => {
@@ -483,7 +483,7 @@ impl crate::App {
                             .replace('\n', " ");
                             if let Some(o) = &mut *self.opening {
                                 o.step(match error.kind {
-                                    opencode_kit::wire_error::WireKind::PartialOutput {
+                                    openplan_kit::wire_error::WireKind::PartialOutput {
                                         head,
                                         ..
                                     } => OpenEvent::Partial(why, head),
@@ -495,7 +495,7 @@ impl crate::App {
                             self.pages.remove_bridge(&key.id);
                             // A busy server is waited out; only silence that lasts is told (below).
                             if error.transient() {
-                                eprintln!("opencode-rune: session read failed: {error}");
+                                eprintln!("openplan-rune: session read failed: {error}");
                             } else {
                                 crate::status_toast::failed_wire(
                                     self,

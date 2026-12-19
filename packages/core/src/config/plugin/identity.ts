@@ -1,6 +1,6 @@
 export * as ConfigIdentityPlugin from "./identity.js"
 
-import { define } from "@opencode/plugin/effect/plugin"
+import { define } from "@openplan/plugin/effect/plugin"
 import { Effect } from "effect"
 import { FetchHttpClient } from "effect/http"
 import { Config } from "../../config.js"
@@ -14,7 +14,7 @@ import { ConfigEntryObserver } from "./entry-observer.js"
 // server that uses it. Command identities need no sign-in, so their providers offer no methods. The identity has no
 // entry of its own.
 export const Plugin = define({
-  id: "opencode.config.identity",
+  id: "openplan.config.identity",
   effect: Effect.fn(function* (ctx) {
     const config = yield* Config.Service
     const integrations = yield* Integration.Service

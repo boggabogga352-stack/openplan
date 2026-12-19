@@ -7,14 +7,14 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_plugin::script::{Sources, define};
-use opencode_tui::{Deps, Route};
+use openplan_plugin::script::{Sources, define};
+use openplan_tui::{Deps, Route};
 
 use crate::support::{self, Harness};
 
-fn home(definition: opencode_plugin::Definition) -> Harness {
+fn home(definition: openplan_plugin::Definition) -> Harness {
     let h = support::mount(80, 24, Deps { route: Route::Home, ..support::deps(Arc::new(support::empty())) });
-    opencode_tui::plugins::host::add(&h.tui, definition);
+    openplan_tui::plugins::host::add(&h.tui, definition);
     h
 }
 
@@ -28,7 +28,7 @@ fn frames(h: &Harness) {
 #[test]
 fn a_script_memo_keeps_its_subtree_while_its_value_stays() {
     let init = r#"
-import { define } from "opencode:plugin"
+import { define } from "openplan:plugin"
 let builds = 0
 let views = 0
 export default define((setup) => {
@@ -61,7 +61,7 @@ export default define((setup) => {
 #[test]
 fn a_spinning_script_plugin_is_failed_and_the_tui_keeps_drawing() {
     let init = r#"
-import { define, show, text } from "opencode:plugin"
+import { define, show, text } from "openplan:plugin"
 export default define((setup) => {
   setup.command({ name: "spin" }, () => { while (true) {} })
   setup.slot({ path: "home.footer" }, () => show(text("spinner claim")))
@@ -74,7 +74,7 @@ export default define((setup) => {
     h.wait_gone("spinner claim");
     let entries = h.tui.plugins.entries();
     let spin = entries.iter().find(|entry| entry.id == "test.spin").unwrap();
-    let opencode_plugin::Status::Failed(error) = &spin.status else { panic!("{:?}", spin.status) };
+    let openplan_plugin::Status::Failed(error) = &spin.status else { panic!("{:?}", spin.status) };
     assert!(error.contains("script budget"), "{error}");
     h.app.type_text("still here");
     h.wait_for("still here");
@@ -85,7 +85,7 @@ export default define((setup) => {
 #[test]
 fn a_configured_script_plugin_does_not_load_with_no_plugins() {
     for no_plugins in [false, true] {
-        let root = opencode_util::temp::tempdir().unwrap();
+        let root = openplan_util::temp::tempdir().unwrap();
         let config = root.path().join("config");
         let dir = config.join("plugins").join("hello");
         std::fs::create_dir_all(&dir).unwrap();
@@ -99,13 +99,13 @@ fn a_configured_script_plugin_does_not_load_with_no_plugins() {
             config: support::config(support::decode(&serde_json::json!({ "plugins": [target] }).to_string())),
             ..support::deps(Arc::new(support::empty()))
         };
-        let args = opencode_tui::Args { no_plugins, ..opencode_tui::Args::default() };
+        let args = openplan_tui::Args { no_plugins, ..openplan_tui::Args::default() };
         let h = support::mount_on(opentui::testing::TestApp::new(80, 24), deps, args);
-        let external = opencode_tui::plugins::host::External { config_dir: config, cwd: root.path().to_path_buf() };
-        opencode_tui::plugins::host::external_with(&h.tui, external, None);
+        let external = openplan_tui::plugins::host::External { config_dir: config, cwd: root.path().to_path_buf() };
+        openplan_tui::plugins::host::external_with(&h.tui, external, None);
         let expected = match no_plugins {
-            true => opencode_plugin::Status::Skipped(opencode_plugin::SKIPPED_NO_PLUGINS.to_owned()),
-            false => opencode_plugin::Status::Active,
+            true => openplan_plugin::Status::Skipped(openplan_plugin::SKIPPED_NO_PLUGINS.to_owned()),
+            false => openplan_plugin::Status::Active,
         };
         h.wait("the plugin's status", || {
             frames(&h);
@@ -125,7 +125,7 @@ fn a_configured_script_plugin_does_not_load_with_no_plugins() {
 #[test]
 fn a_dialog_the_host_keeps_out_answers_its_task_undefined() {
     let init = r#"
-import { define } from "opencode:plugin"
+import { define } from "openplan:plugin"
 export default define((setup) => {
   setup.command({ name: "ask" }, async (host) => {
     const answer = await host.confirm({ title: "Kept out?", message: "asked under the host's dialog" })
@@ -137,7 +137,7 @@ export default define((setup) => {
     let h = home(define(&sources, None).unwrap().0);
     frames(&h);
     let options =
-        opencode_tui_ui::dialog::DialogOptions::new(opencode_tui_ui::dialog::DialogSize::Medium).key("host.approval");
+        openplan_tui_ui::dialog::DialogOptions::new(openplan_tui_ui::dialog::DialogSize::Medium).key("host.approval");
     h.tui.dialogs.replace(|cx| opentui::prelude::View::new(&cx.app), None, options);
     _ = h.tui.keymap.dispatch("ask", None);
     h.wait_for("answer=undefined");

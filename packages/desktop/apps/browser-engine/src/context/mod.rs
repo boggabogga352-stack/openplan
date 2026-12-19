@@ -3,7 +3,7 @@
 //! (`#274`), and BROWSER-TOOLS.
 //!
 //! ## Scope Partitioning & Canonical Keys
-//! - `ContextKind::Default` -> Global persistent profile (`OPENCODE_BROWSER_PROFILE/Default`,
+//! - `ContextKind::Default` -> Global persistent profile (`OPENPLAN_BROWSER_PROFILE/Default`,
 //!   `persist_session_cookies: 1`); tracked in `default_tabs` (ready immediately).
 //! - `ContextKind::Preview { workspace, grant }` -> `ContextKey::Preview { workspace, grant }`
 //!   (trimmed). Distinct per workspace and grant.

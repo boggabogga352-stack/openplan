@@ -2,15 +2,15 @@
 //! server can't be reached keeps its header and the switcher, and shows instead of its body
 //! "Can't reach <server>", Retry and Edit server.
 
-use opencode_i18n::t;
-use opencode_servers::settings::{self, Availability, Reason, RetryEffect, RetryEvent};
-use opencode_ui::popup::PopupHost;
-use opencode_ui::widgets;
+use openplan_i18n::t;
+use openplan_servers::settings::{self, Availability, Reason, RetryEffect, RetryEvent};
+use openplan_ui::popup::PopupHost;
+use openplan_ui::widgets;
 use rune::machine::Attempt;
 use rune::{El, Tx, col, icon, row, text};
 use rune_kit::ButtonVariant;
-use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Pal, kit};
+use rune_theme_openplan::icons as ic;
+use openplan_ui::palette::{Pal, kit};
 
 use super::inventory::{self, Kind};
 use crate::host::SettingsHost;
@@ -35,7 +35,7 @@ fn edit_unavailable_server(s: &mut dyn SettingsHost, http: Option<&str>, tx: &mu
 
 fn recover_unavailable_server(
     s: &mut dyn SettingsHost,
-    key: &opencode_kit::servers::ServerKey,
+    key: &openplan_kit::servers::ServerKey,
     http: Option<&str>,
     tx: &mut Tx,
 ) {
@@ -133,7 +133,7 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, key: &str, ti
                 )
             }
             Availability::Unreachable { reason: Reason::Incompatible, .. } => {
-                let version = opencode_servers::health::version(server.health.as_ref()).unwrap_or("1");
+                let version = openplan_servers::health::version(server.health.as_ref()).unwrap_or("1");
                 (
                     &ic::OUTLINE_HEXAGONAL_WARNING,
                     t!("session.error.incompatible").to_owned(),

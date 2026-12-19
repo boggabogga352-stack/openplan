@@ -62,11 +62,11 @@ pub fn label(href: &str, base: &str, dir: &str, home: &str, bare: Option<&[Strin
         Link::Web(url) => web(&url),
         Link::Heading(h) => format!("#{h}"),
         Link::Inside { path, .. } if is_bare_word(&path) && bare.is_some_and(|b| !b.contains(&path)) => {
-            opencode_i18n::t!("rune.files.link.nowhere").to_owned()
+            openplan_i18n::t!("rune.files.link.nowhere").to_owned()
         }
         Link::Inside { path, lines, heading } | Link::Outside { path, lines, heading } => {
-            let path = if path != home && opencode_kit::path::is_absolute(&path) {
-                opencode_kit::path::tilde(&path, home)
+            let path = if path != home && openplan_kit::path::is_absolute(&path) {
+                openplan_kit::path::tilde(&path, home)
             } else {
                 path
             };

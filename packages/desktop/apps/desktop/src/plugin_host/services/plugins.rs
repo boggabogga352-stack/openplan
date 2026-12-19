@@ -1,12 +1,12 @@
 //! Desktop `Plugins` admin service (`Plugins.ListAsync`, `Plugins.CheckUpdatesAsync`,
-//! `Plugins.UpdateAsync`), wired directly to `opencode_kit::client::Server` plugin endpoints.
+//! `Plugins.UpdateAsync`), wired directly to `openplan_kit::client::Server` plugin endpoints.
 
 use std::rc::Rc;
 
-use opencode_kit::client::PluginEndpoint;
-use opencode_kit::model::{PluginInfo, PluginSource, PluginState};
-use opencode_plugin_runtime::bindings::{EncodeData, TypedCompleter, services::plugins as binding};
-use opencode_plugin_spec as spec;
+use openplan_kit::client::PluginEndpoint;
+use openplan_kit::model::{PluginInfo, PluginSource, PluginState};
+use openplan_plugin_runtime::bindings::{EncodeData, TypedCompleter, services::plugins as binding};
+use openplan_plugin_spec as spec;
 
 use super::{HostCtx, JsResult, Val, spec_half};
 use crate::App;
@@ -95,7 +95,7 @@ fn run_on_server<R: EncodeData + Send + 'static>(
     app_half: bool,
     fallback: R,
     done: TypedCompleter<R>,
-    work: impl FnOnce(opencode_kit::client::Server) -> opencode_kit::async_task::BoxFuture<'static, R> + Send + 'static,
+    work: impl FnOnce(openplan_kit::client::Server) -> openplan_kit::async_task::BoxFuture<'static, R> + Send + 'static,
 ) {
     run_on_server_with_apply(app_half, fallback, done, move |srv| Box::pin(async move { (work(srv).await, ()) }), |_, _, _| {});
 }
@@ -104,8 +104,8 @@ fn run_on_server_with_apply<R, A>(
     app_half: bool,
     fallback: R,
     done: TypedCompleter<R>,
-    work: impl FnOnce(opencode_kit::client::Server) -> opencode_kit::async_task::BoxFuture<'static, (R, A)> + Send + 'static,
-    on_ui: impl FnOnce(&mut App, &opencode_kit::servers::ServerKey, A) + Send + 'static,
+    work: impl FnOnce(openplan_kit::client::Server) -> openplan_kit::async_task::BoxFuture<'static, (R, A)> + Send + 'static,
+    on_ui: impl FnOnce(&mut App, &openplan_kit::servers::ServerKey, A) + Send + 'static,
 ) where
     R: EncodeData + Send + 'static,
     A: Send + 'static,

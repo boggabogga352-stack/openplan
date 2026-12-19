@@ -1,7 +1,7 @@
 export * as JobList from "./list.js"
 
-import { Job } from "@opencode/schema/job"
-import { ShellPersistent } from "@opencode/schema/shell-persistent"
+import { Job } from "@openplan/schema/job"
+import { ShellPersistent } from "@openplan/schema/shell-persistent"
 import { asc } from "drizzle-orm"
 import { Effect, Schema, SynchronizedRef } from "effect"
 import type { Database } from "../database/database.js"

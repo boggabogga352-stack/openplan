@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test"
 import path from "node:path"
-import { Global } from "@opencode/util/global"
-import { OPENCODE_VERSION } from "../src/version"
+import { Global } from "@openplan/util/global"
+import { OPENPLAN_VERSION } from "../src/version"
 import { renderHelp } from "./fixture/help"
-import type { FormFields } from "@opencode/client"
+import type { FormFields } from "@openplan/client"
 
 const consoleForm = [
-  { type: "string", key: "server", hidden: true, format: "uri", default: "https://opencode.ai/console" },
+  { type: "string", key: "server", hidden: true, format: "uri", default: "https://openplan.ai/console" },
 ] satisfies FormFields
 
 describe.concurrent("auth command", () => {
@@ -29,15 +29,15 @@ describe.concurrent("auth command", () => {
     expect(auth.stdout).toContain("switch the active account for an integration")
     expect(auth.stdout).not.toMatch(/^  connect\s/m)
     expect(list.exitCode).toBe(0)
-    expect(list.stdout).toContain("opencode auth list [flags]")
+    expect(list.stdout).toContain("openplan auth list [flags]")
     expect(list.stdout).toContain("--format")
     expect(login.exitCode).toBe(0)
-    expect(login.stdout).toContain("opencode auth login [flags] [<target>]")
+    expect(login.stdout).toContain("openplan auth login [flags] [<target>]")
     expect(login.stdout).toContain("Integration ID, name, or well-known provider URL")
     expect(login.stdout).toContain("--method")
     expect(login.stdout).toContain("--answer")
     expect(logout.exitCode).toBe(0)
-    expect(logout.stdout).toContain("opencode auth logout [flags] [<target>] [<credential>]")
+    expect(logout.stdout).toContain("openplan auth logout [flags] [<target>] [<credential>]")
   })
 
   test("lists stored and environment connections", async () => {
@@ -77,15 +77,15 @@ describe.concurrent("auth command", () => {
     expect(requests.indexOf("/api/model/default")).toBeLessThan(requests.indexOf("/api/integration"))
   })
 
-  test("lists OpenCode Go before Zen and preserves the remaining integration order", async () => {
+  test("lists OpenPlan Go before Zen and preserves the remaining integration order", async () => {
     using server = authServer((request, url) => {
       if (url.pathname === "/api/integration") {
         return Response.json(
           located(
             [
-              { id: "opencode", name: "OpenCode Zen" },
+              { id: "openplan", name: "OpenPlan Zen" },
               { id: "anthropic", name: "Anthropic" },
-              { id: "opencode-go", name: "OpenCode Go" },
+              { id: "openplan-go", name: "OpenPlan Go" },
             ].map((integration) => ({
               ...integration,
               methods: [],
@@ -104,7 +104,7 @@ describe.concurrent("auth command", () => {
         .trim()
         .split("\n")
         .map((line) => line.split(/\s{2,}/)[0]),
-    ).toEqual(["OpenCode Go", "OpenCode Zen", "Anthropic"])
+    ).toEqual(["OpenPlan Go", "OpenPlan Zen", "Anthropic"])
   })
 
   test("runs command authentication without interactive input", async () => {
@@ -146,7 +146,7 @@ describe.concurrent("auth command", () => {
   test.each([
     { id: "openai", method: "browser", form: undefined, args: [], answer: undefined },
     {
-      id: "opencode",
+      id: "openplan",
       method: "device",
       form: consoleForm,
       args: ["--answer", "server=https://staging.example.com/console"],
@@ -301,7 +301,7 @@ describe.concurrent("auth command", () => {
         const loaded = steps.includes("plugins: none")
         steps.push(loaded ? "plugins: loaded" : "plugins: none")
         const plugin = {
-          id: "opencode.models.dev",
+          id: "openplan.models.dev",
           source: { type: "builtin" },
           features: {},
           state: { status: "active" },
@@ -369,7 +369,7 @@ function authServer(fetch: (request: Request, url: URL) => Response | Promise<Re
 }
 
 function status() {
-  return Response.json({ version: OPENCODE_VERSION, pid: process.pid, urls: [], paths: { tmp: "/tmp/opencode" } })
+  return Response.json({ version: OPENPLAN_VERSION, pid: process.pid, urls: [], paths: { tmp: "/tmp/openplan" } })
 }
 
 function located<T>(data: T) {

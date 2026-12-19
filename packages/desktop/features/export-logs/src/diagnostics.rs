@@ -11,9 +11,9 @@ use std::path::Path;
 use browser_pane::{
     BrowserHost, Distrust, ENGINE_REVISION, EngineStatus, Fault, Net, PauseReason, TabResidency,
 };
-use opencode_plugin_spec::ConsoleLevel;
-use opencode_servers::ServerConn;
-use opencode_servers::health::{Health, ProbeResult};
+use openplan_plugin_spec::ConsoleLevel;
+use openplan_servers::ServerConn;
+use openplan_servers::health::{Health, ProbeResult};
 use serde_json::{Map, Value, json};
 
 use super::archive::{arch, platform};
@@ -131,7 +131,7 @@ fn build_system_json(
     let theme = sanitize_safe_id(&settings.theme, 64).unwrap_or_else(|| "<custom>".to_owned());
 
     json!({
-        "schema": "opencode.export.system.v1",
+        "schema": "openplan.export.system.v1",
         "app": {
             "name": build.name,
             "version": build.version,
@@ -180,8 +180,8 @@ fn allowlisted_env() -> Value {
         ("RUNE_GPU_BACKEND", "runeGpuBackend", &["metal", "wgpu", "vulkan", "dx12", "gl", "auto", "default"]),
         ("WGPU_BACKEND", "wgpuBackend", &["vulkan", "vk", "metal", "dx12", "gl", "gles", "opengl", "browser-webgpu", "primary", "all"]),
         ("WGPU_POWER_PREF", "wgpuPowerPref", &["low", "low_power", "low-power", "high", "high_performance", "high-performance", "none"]),
-        ("OPENCODE_CLIENT", "opencodeClient", &["desktop", "web", "cli", "tui", "app"]),
-        ("OPENCODE_BROWSER_TUNNEL_TRANSPORT", "tunnelTransport", &["ws", "legacy", "auto", "tunnel.ws.v1"]),
+        ("OPENPLAN_CLIENT", "openplanClient", &["desktop", "web", "cli", "tui", "app"]),
+        ("OPENPLAN_BROWSER_TUNNEL_TRANSPORT", "tunnelTransport", &["ws", "legacy", "auto", "tunnel.ws.v1"]),
         ("XDG_SESSION_TYPE", "displayServer", &["wayland", "x11", "tty", "mir", "unspecified"]),
     ];
     for &(env_key, json_key, allowed) in ENUMS {
@@ -190,9 +190,9 @@ fn allowlisted_env() -> Value {
         }
     }
     for &(env_key, json_key) in &[
-        ("OPENCODE_NO_LOCAL_SERVER", "noLocalServer"),
-        ("OPENCODE_MOTION_LOG", "motionLog"),
-        ("OPENCODE_BROWSER_DISABLE_DMABUF", "disableDmabuf"),
+        ("OPENPLAN_NO_LOCAL_SERVER", "noLocalServer"),
+        ("OPENPLAN_MOTION_LOG", "motionLog"),
+        ("OPENPLAN_BROWSER_DISABLE_DMABUF", "disableDmabuf"),
     ] {
         if let Some(v) = env_bool(env_key) {
             flags.insert(json_key.into(), json!(v));
@@ -293,7 +293,7 @@ fn build_plugins_json(plugins: &PluginsSnapshot, iso: &str) -> Value {
         .collect();
 
     json!({
-        "schema": "opencode.export.plugins.v1",
+        "schema": "openplan.export.plugins.v1",
         "capturedAt": iso,
         "count": installed.len(),
         "installed": installed,
@@ -357,7 +357,7 @@ fn build_servers_json(snapshot: &ServersSnapshot) -> Value {
         .collect();
 
     json!({
-        "schema": "opencode.export.servers.v1",
+        "schema": "openplan.export.servers.v1",
         "localServerDisabled": snapshot.local_server_disabled,
         "sidecarManaged": snapshot.sidecar_managed,
         "total": servers.len(),
@@ -382,7 +382,7 @@ fn build_browser_json(browser: BrowserSnapshot<'_>) -> Value {
     }
 
     json!({
-        "schema": "opencode.export.browser.v1",
+        "schema": "openplan.export.browser.v1",
         "engineConfigured": BrowserHost::engine_configured(),
         "expectedRevision": ENGINE_REVISION,
         "installedVersion": Value::Null,
@@ -407,7 +407,7 @@ fn build_browser_json(browser: BrowserSnapshot<'_>) -> Value {
             "waking": waking,
         },
         "gpuFlags": {
-            "disableDmabuf": env_bool("OPENCODE_BROWSER_DISABLE_DMABUF").unwrap_or(false),
+            "disableDmabuf": env_bool("OPENPLAN_BROWSER_DISABLE_DMABUF").unwrap_or(false),
             "gpuReady": rune::gpu_ready_instant().is_some(),
         },
     })

@@ -1,5 +1,5 @@
 //! Composer-integrated question dock (`session-question-dock-classic.tsx` with `composer=true`,
-//! `question-answer-composer.css`, `opencode#66825`): preset answers in a raised card above,
+//! `question-answer-composer.css`, `openplan#66825`): preset answers in a raised card above,
 //! and a composer-styled custom answer field with the single Next/Send button 8 pt below.
 
 mod inner;
@@ -25,7 +25,7 @@ const COMPOSER_INPUT: TextStyle = TextStyle::new(13.0, 440.0).lh(20.0);
 const FOOTER_H: f32 = 52.0;
 
 fn answer_label() -> &'static str {
-    opencode_i18n::t!("ui.question.custom.placeholder")
+    openplan_i18n::t!("ui.question.custom.placeholder")
 }
 
 #[inline(never)]
@@ -135,7 +135,7 @@ pub fn face<S: DockHost>(s: &S, p: &Pal, f: &Form, bound: std::rc::Rc<BoundReque
     }
 
     // Bottom composer card & kept faint draft + custom mark (`question-answer-composer.css:70-75,139-171,216-262`,
-    // `session-question-dock-classic.tsx:195-200,689-700,1031-1047,1096-1120`, `opencode#67990`, `opencode#67999`, `opencode#68047`).
+    // `session-question-dock-classic.tsx:195-200,689-700,1031-1047,1096-1120`, `openplan#67990`, `openplan#67999`, `openplan#68047`).
     let on = s.dock().custom_on(&k);
     let empty_edit = TextEdit::new("");
     let shown_edit = s.dock().typed.get(&k).unwrap_or(&empty_edit);
@@ -249,7 +249,7 @@ pub fn face<S: DockHost>(s: &S, p: &Pal, f: &Form, bound: std::rc::Rc<BoundReque
     vec![body, footer]
 }
 
-/// Composer question dock keys (`listKeys` + `nav`, `packages/app/src/session/requests/session-question-dock-classic.tsx:346-465,524-530`, `opencode#67989`, `opencode#68047`).
+/// Composer question dock keys (`listKeys` + `nav`, `packages/app/src/session/requests/session-question-dock-classic.tsx:346-465,524-530`, `openplan#67989`, `openplan#68047`).
 #[inline]
 pub fn key<S: DockHost>(s: &mut S, ev: &KeyEvent, tx: &mut Tx) -> bool {
     key_ops(s, ev, tx)

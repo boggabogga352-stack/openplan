@@ -1,28 +1,28 @@
 ---
 title: "Cloudflare"
-description: "Führe OpenCode in einem Cloudflare Durable Object mit @opencode/sdk/workerd aus, gestützt auf den SQLite-Speicher des Objekts."
+description: "Führe OpenPlan in einem Cloudflare Durable Object mit @openplan/sdk/workerd aus, gestützt auf den SQLite-Speicher des Objekts."
 ---
 
-Nutze `@opencode/sdk/workerd` in einem Cloudflare Durable Object. Dieses Profil nutzt dessen SQLite-Speicher.
+Nutze `@openplan/sdk/workerd` in einem Cloudflare Durable Object. Dieses Profil nutzt dessen SQLite-Speicher.
 Es speichert dauerhafte Events, damit sich der Zustand wiederherstellen lässt, nachdem die Instanz aus dem
 Speicher entfernt wurde, und ersetzt nicht verfügbare lokale Dateisystem- und Prozessdienste.
 
 ```sh
-bun add @opencode/sdk
+bun add @openplan/sdk
 ```
 
 Halte einen Host für die Lebensdauer der Durable-Object-Instanz, statt für jede Anfrage einen zu erstellen.
 
 ```ts
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { OpenPlanWorkerd } from "@openplan/sdk/workerd"
 import myPlugin from "./my-plugin"
 
-export class OpenCodeDO {
-  private readonly opencode: Promise<OpenCodeWorkerd.Interface>
+export class OpenPlanDO {
+  private readonly openplan: Promise<OpenPlanWorkerd.Interface>
 
   constructor(state: DurableObjectState) {
-    this.opencode = state.blockConcurrencyWhile(() =>
-      OpenCodeWorkerd.create({
+    this.openplan = state.blockConcurrencyWhile(() =>
+      OpenPlanWorkerd.create({
         storage: state.storage,
         config: { default_agent: "build" },
         plugins: [myPlugin],
@@ -31,8 +31,8 @@ export class OpenCodeDO {
   }
 
   async fetch() {
-    const opencode = await this.opencode
-    return Response.json(await opencode.server.info())
+    const openplan = await this.openplan
+    return Response.json(await openplan.server.info())
   }
 }
 ```
@@ -43,13 +43,13 @@ auf denselben Host.
 
 ```ts
 constructor(state: DurableObjectState) {
-  this.opencode = state.blockConcurrencyWhile(() =>
-    OpenCodeWorkerd.create({ storage: state.storage }),
+  this.openplan = state.blockConcurrencyWhile(() =>
+    OpenPlanWorkerd.create({ storage: state.storage }),
   )
 }
 ```
 
-Wrangler wählt über die Paketbedingung `workerd` die mit Workerd kompatiblen Implementierungen von OpenCode
+Wrangler wählt über die Paketbedingung `workerd` die mit Workerd kompatiblen Implementierungen von OpenPlan
 aus. Cloudflare kann ein Durable Object aus dem Speicher entfernen, ohne die Bereinigung auszuführen. Die
 Implementierung funktioniert daher auch dann korrekt, wenn `close()` nicht aufgerufen wird.
 
@@ -61,12 +61,12 @@ Implementierung funktioniert daher auch dann korrekt, wenn `close()` nicht aufge
 
 ## Ausgehende Anfragen routen
 
-Übergib `fetch`, um die ausgehenden HTTP-Anfragen von OpenCode (OpenCode Console-Konfiguration, Modellanfragen, Web
+Übergib `fetch`, um die ausgehenden HTTP-Anfragen von OpenPlan (OpenPlan Console-Konfiguration, Modellanfragen, Web
 Fetch und Websuche, Well-known-Konfiguration und entfernte MCP-Server) über einen eigenen Handler wie eine Service
 Binding zu leiten. Agent-Code im Code Mode verwendet weiterhin `globalThis.fetch`.
 
 ```ts
-OpenCodeWorkerd.create({
+OpenPlanWorkerd.create({
   storage: state.storage,
   fetch: (input, init) => {
     const request = new Request(input, init)
@@ -77,13 +77,13 @@ OpenCodeWorkerd.create({
 
 ## Anpassen
 
-Passe deine OpenCode-Instanz an, indem du Plugins registrierst, die mit deinem
-Worker gebündelt werden. Übergib Plugins an `OpenCodeWorkerd.create()`, um Agenten,
+Passe deine OpenPlan-Instanz an, indem du Plugins registrierst, die mit deinem
+Worker gebündelt werden. Übergib Plugins an `OpenPlanWorkerd.create()`, um Agenten,
 Modelle, Tools und anderes Verhalten anzupassen:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { Plugin } from "@openplan/plugin"
+import { OpenPlanWorkerd } from "@openplan/sdk/workerd"
 
 const plugin = Plugin.define({
   id: "customize-agent",
@@ -96,7 +96,7 @@ const plugin = Plugin.define({
   },
 })
 
-await OpenCodeWorkerd.create({
+await OpenPlanWorkerd.create({
   storage: state.storage,
   config: { default_agent: "build" },
   plugins: [plugin],

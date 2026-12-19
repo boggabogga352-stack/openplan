@@ -3,28 +3,28 @@ title: "TUI"
 description: "Inicia una sesión y usa los flujos de trabajo diarios en la interfaz de terminal."
 ---
 
-Ejecuta OpenCode desde tu proyecto, escribe una solicitud y pulsa **Enter**.
+Ejecuta OpenPlan desde tu proyecto, escribe una solicitud y pulsa **Enter**.
 
 ```bash
 cd ~/code/my-project
-opencode
+openplan
 ```
 
 ```text
 Explain how authentication works in this project
 ```
 
-Pulsa **Shift+Enter**, **Ctrl+Enter**, **Alt+Enter** o **Ctrl+J** para insertar un salto de línea. Mientras OpenCode trabaja, pulsa **Enter** para reorientar la sesión activa o **Ctrl+X** y luego **Enter** para dejar el prompt en cola.
+Pulsa **Shift+Enter**, **Ctrl+Enter**, **Alt+Enter** o **Ctrl+J** para insertar un salto de línea. Mientras OpenPlan trabaja, pulsa **Enter** para reorientar la sesión activa o **Ctrl+X** y luego **Enter** para dejar el prompt en cola.
 
 ## Proyectos y directorios
 
-OpenCode busca archivos y ejecuta comandos de shell en el directorio desde el que lo inicias. Los directorios del mismo repositorio
+OpenPlan busca archivos y ejecuta comandos de shell en el directorio desde el que lo inicias. Los directorios del mismo repositorio
 de Git, incluidos sus worktrees, pertenecen a un único proyecto. Un directorio sin control de versiones es un proyecto independiente.
 
-Indica un directorio para iniciar OpenCode en otro proyecto:
+Indica un directorio para iniciar OpenPlan en otro proyecto:
 
 ```bash
-opencode ~/code/another-project
+openplan ~/code/another-project
 ```
 
 Pulsa **Ctrl+O** para abrir la lista de sesiones y proyectos recientes. Con un proyecto seleccionado, pulsa **Right** para ver sus worktrees y,
@@ -64,7 +64,7 @@ Escribe `/` para listar los comandos de barra. Sigue escribiendo para filtrar la
 
 Los comandos habituales incluyen `/new`, `/sessions`, `/models`, `/agents`, `/undo`, `/redo` y `/editor`. Pulsa **Ctrl+P** para abrir la paleta de comandos con todas las acciones disponibles en la vista actual.
 
-Después de una actualización, OpenCode muestra las novedades de la versión una sola vez en la pantalla de inicio. Ejecuta `/highlights` para verlas de nuevo o define `"highlights": false` en [`cli.json`](/cli/config#alerts) para que no se abran automáticamente.
+Después de una actualización, OpenPlan muestra las novedades de la versión una sola vez en la pantalla de inicio. Ejecuta `/highlights` para verlas de nuevo o define `"highlights": false` en [`cli.json`](/cli/config#alerts) para que no se abran automáticamente.
 
 ## Preguntas al margen
 
@@ -82,7 +82,7 @@ Pulsa **Ctrl+X** y luego **A** para elegir un agente, o ejecuta `/agents`. Pulsa
 
 ## Sesiones
 
-Cada sesión es una conversación independiente con su propio historial y directorio. Ejecuta `/new` o pulsa **Ctrl+X** y luego **N** para iniciar una sesión para otra tarea. Las sesiones anteriores siguen disponibles. Las nuevas sesiones se abren en el directorio desde el que iniciaste OpenCode o, si [`session.new_location`](/cli/config#sessions) está definido como `inherit`, en el directorio de la sesión actual.
+Cada sesión es una conversación independiente con su propio historial y directorio. Ejecuta `/new` o pulsa **Ctrl+X** y luego **N** para iniciar una sesión para otra tarea. Las sesiones anteriores siguen disponibles. Las nuevas sesiones se abren en el directorio desde el que iniciaste OpenPlan o, si [`session.new_location`](/cli/config#sessions) está definido como `inherit`, en el directorio de la sesión actual.
 
 Pulsa **Ctrl+X** y luego **L**, o ejecuta `/sessions`, para volver a una sesión existente. En esa lista, **Ctrl+A** alterna entre las sesiones del directorio actual y las de todos los proyectos. **Ctrl+O** muestra juntas las sesiones y los proyectos recientes.
 
@@ -100,7 +100,7 @@ Define `VISUAL` o `EDITOR`, pulsa **Ctrl+X** y luego **E**, o ejecuta `/editor`,
 
 ```bash
 export EDITOR="nvim"
-opencode
+openplan
 ```
 
 La tecla líder es **Ctrl+X** de forma predeterminada. Consulta [Atajos de teclado](/cli/keybinds) para cambiar estos atajos.

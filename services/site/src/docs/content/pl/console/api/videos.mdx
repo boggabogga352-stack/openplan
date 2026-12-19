@@ -7,7 +7,7 @@ Generowanie wideo jest zadaniem. Żądanie utworzenia od razu zwraca identyfikat
 odpytaniu, gdy dostawca zakończy pracę. Żądania utworzenia nigdy nie zwracają bajtów wideo.
 [API obrazów](/console/api/images) odpowiada w jednym żądaniu.
 
-Przykłady używają płatnych modeli z OpenCode Models. Zadania wideo obciążają saldo obszaru roboczego. Wartości JSON w
+Przykłady używają płatnych modeli z OpenPlan Models. Zadania wideo obciążają saldo obszaru roboczego. Wartości JSON w
 przykładach są poglądowe. [Katalog modeli](/console/models#video-models) zawiera modele wideo xAI i ich ceny.
 [Bieżąca lista modeli](/console/api/models#inference-model-lists) zwraca każdy model wideo i jego wpis `api`.
 
@@ -24,7 +24,7 @@ Google przyjmuje też `x-goog-api-key`. Przykłady używają nagłówka bearer u
 
 ## Endpointy
 
-Każda ścieżka zaczyna się od `https://opencode.ai/inference`. Sekcje dostawców poniżej podają ich modele i pokazują każde
+Każda ścieżka zaczyna się od `https://openplan.ai/inference`. Sekcje dostawców poniżej podają ich modele i pokazują każde
 żądanie.
 
 | Rodzina    | Utworzenie                         | Odpytanie                              |
@@ -76,8 +76,8 @@ anulowania ani usuwania dla zadań xAI, więc działające zadanie kończy się 
 ### Utworzenie zadania xAI
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/videos/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/videos/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-video-1.5",
@@ -128,8 +128,8 @@ i obrazy jako dane wejściowe, bez audio.
 ### Odpytanie zadania xAI
 
 ```bash
-curl "https://opencode.ai/inference/xai/v1/videos/req-9f2c1a8b" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/xai/v1/videos/req-9f2c1a8b" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 Odpowiedź na odpytanie to samo zadanie w płaskiej formie, bez opakowania. Gdy zadanie trwa, raportuje status i postęp.
@@ -153,7 +153,7 @@ pobierz go od razu albo odpytaj ponownie o świeży.
   },
   "usage": {
     "cost": 0.84,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.84,
       "tokens": {
@@ -201,8 +201,8 @@ stronie dostawcy.
 ### Utworzenie zadania OpenRouter
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/videos" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/videos" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "veo-3.1",
@@ -262,8 +262,8 @@ wideo i audio. Pola `callback_url`, `previous_job_id` i `size` są odrzucane.
 ### Odpytanie zadania OpenRouter
 
 ```bash
-curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 Działające zadanie raportuje swój status, a czasem podaje postęp i szczegół statusu.
@@ -285,11 +285,11 @@ odpowiada liczbie wyników, a każdy adres ma własny `index`.
   "id": "gen-vid-01HZX9Q2R7",
   "status": "completed",
   "generation_id": "gen-1787000000-abc",
-  "unsigned_urls": ["https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
+  "unsigned_urls": ["https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
   "expires_at": 1787086400,
   "usage": {
     "cost": 3.2,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 3.2,
       "tokens": {
@@ -306,12 +306,12 @@ odpowiada liczbie wyników, a każdy adres ma własny `index`.
 }
 ```
 
-`usage` podaje rozliczony koszt i ten sam blok `opencode` co przykład xAI. Pobierz wynik tym samym kluczem. Ścieżka treści
+`usage` podaje rozliczony koszt i ten sam blok `openplan` co przykład xAI. Pobierz wynik tym samym kluczem. Ścieżka treści
 zwraca `404`, dopóki opłata za zadanie się nie rozliczy, więc ponów próbę, gdy odpytanie poda `usage`.
 
 ```bash
 curl -L "$CONTENT_URL" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -o clip.mp4
 ```
 
@@ -340,8 +340,8 @@ osobnym polem. Bramka dostarcza wideo tylko jako base64 osadzone w odpowiedzi, a
 ### Utworzenie interakcji Google
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemini-omni-1.2-flash",
@@ -394,8 +394,8 @@ z tych pól.
 ### Odpytanie interakcji Google
 
 ```bash
-curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 Odpytanie zwraca natywną interakcję. Ukończona interakcja zawiera wideo w kroku `model_output`.
@@ -426,7 +426,7 @@ Odpytanie zwraca natywną interakcję. Ukończona interakcja zawiera wideo w kro
     "total_thought_tokens": 1223,
     "output_tokens_by_modality": [{ "modality": "video", "tokens": 23168 }],
     "cost": 0.29,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.29,
       "tokens": {
@@ -442,7 +442,7 @@ Odpytanie zwraca natywną interakcję. Ukończona interakcja zawiera wideo w kro
 }
 ```
 
-Rozliczone odpytanie dodaje `cost` i `opencode` do `usage`. W zadaniu wideo `opencode.tokens` wynosi zero, a własne
+Rozliczone odpytanie dodaje `cost` i `openplan` do `usage`. W zadaniu wideo `openplan.tokens` wynosi zero, a własne
 liczniki tokenów modelu są widoczne powyżej. Zdekoduj `steps[].content[].data` z base64 i zachowaj `mime_type`.
 
 ```ts
@@ -478,8 +478,8 @@ Anuluj działającą interakcję metodą POST. Odpowiedź to pusty obiekt. Póź
 interakcja ukończyła się wcześniej. Ukończenie, które wyprzedzi anulowanie, wygrywa i jest rozliczane.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 ```json
@@ -535,5 +535,5 @@ i wyszukiwania nadal używają powyższych statusów HTTP.
 
 - [Katalog modeli](/console/models#video-models) zawiera modele wideo xAI i ich ceny.
 - [Bieżąca lista modeli](/console/api/models#inference-model-lists) zwraca każdy model wideo i jego wpis `api`.
-- [API inferencji](/console/api/inference) opisuje uwierzytelnianie i wspólne pola `cost` i `opencode`.
+- [API inferencji](/console/api/inference) opisuje uwierzytelnianie i wspólne pola `cost` i `openplan`.
 - [API obrazów](/console/api/images) opisuje synchroniczne żądania obrazów.

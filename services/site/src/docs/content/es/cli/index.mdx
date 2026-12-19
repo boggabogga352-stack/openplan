@@ -1,18 +1,18 @@
 ---
 title: "Introducción a la CLI"
-description: "Inicia la interfaz de terminal de OpenCode, ejecuta prompts desde scripts y CI, y gestiona el servicio en segundo plano compartido."
+description: "Inicia la interfaz de terminal de OpenPlan, ejecuta prompts desde scripts y CI, y gestiona el servicio en segundo plano compartido."
 ---
 
 Ejecuta la CLI en un proyecto para abrir la interfaz de terminal a pantalla completa:
 
 ```bash
-opencode
+openplan
 ```
 
 Pasa un directorio para trabajar en otro proyecto:
 
 ```bash
-opencode ~/code/my-project
+openplan ~/code/my-project
 ```
 
 Terminales recomendados:
@@ -27,44 +27,44 @@ paleta disponible.
 
 ## Automatización
 
-Usa `opencode run` para enviar un prompt sin abrir la interfaz interactiva. Está pensado para scripts, trabajos de CI y
+Usa `openplan run` para enviar un prompt sin abrir la interfaz interactiva. Está pensado para scripts, trabajos de CI y
 otros flujos que necesitan la salida del modelo directamente en el terminal.
 
 ```bash
-opencode run "Explain this repository"
+openplan run "Explain this repository"
 ```
 
 ## Mini
 
-Usa `opencode mini` para iniciar la interfaz interactiva mínima de OpenCode en lugar de la TUI a pantalla completa.
+Usa `openplan mini` para iniciar la interfaz interactiva mínima de OpenPlan en lugar de la TUI a pantalla completa.
 
 ```bash
-opencode mini
+openplan mini
 ```
 
-Ejecuta `opencode mini --help` para ver sus opciones de sesión, modelo, agente, prompt y repetición.
+Ejecuta `openplan mini --help` para ver sus opciones de sesión, modelo, agente, prompt y repetición.
 
 ## Servicio en segundo plano
 
-De forma predeterminada, OpenCode descubre o inicia un servidor en segundo plano compartido para tu cuenta de usuario. Todos los clientes locales de OpenCode
+De forma predeterminada, OpenPlan descubre o inicia un servidor en segundo plano compartido para tu cuenta de usuario. Todos los clientes locales de OpenPlan
 se conectan a ese servidor, que gestiona las sesiones, la configuración, las integraciones, los permisos y la ejecución de herramientas.
 
 Usa `--standalone` para ejecutar con un servidor privado, o `--server` para conectarte a la URL de un servidor concreto:
 
 ```bash
-opencode --standalone
-opencode --server http://localhost:4096
+openplan --standalone
+openplan --server http://localhost:4096
 ```
 
 Para que los servidores privados sean la opción predeterminada de los comandos de la CLI en lugar de iniciar el servicio compartido, desactívalo:
 
 ```bash
-opencode service set disabled true
-opencode
+openplan service set disabled true
+openplan
 ```
 
-Esto detiene el servicio en segundo plano en ejecución. `--server` sigue conectándose a un servidor elegido explícitamente; `opencode service start`
-todavía puede iniciar el servicio compartido de forma explícita. Para volver al uso automático del servicio, ejecuta `opencode service unset disabled`.
+Esto detiene el servicio en segundo plano en ejecución. `--server` sigue conectándose a un servidor elegido explícitamente; `openplan service start`
+todavía puede iniciar el servicio compartido de forma explícita. Para volver al uso automático del servicio, ejecuta `openplan service unset disabled`.
 El emparejamiento requiere el servicio compartido y no está disponible mientras esté desactivado.
 
 Consulta [Solución de problemas](/troubleshooting) para el diagnóstico del servicio compartido y la [referencia de la API](/build/api) para los
@@ -75,18 +75,18 @@ endpoints del servidor.
 Imprime una ruta local concreta para usarla con otras herramientas:
 
 ```bash
-opencode debug paths db
-sqlite3 "$(opencode debug paths db)"
+openplan debug paths db
+sqlite3 "$(openplan debug paths db)"
 ```
 
 El selector opcional acepta `db`, `home`, `data`, `config`, `cache`, `state`, `tmp`, `bin`, `log` o `repos` e imprime
-solo la ruta y un salto de línea. La ruta de la base de datos respeta el canal de versión y `OPENCODE_DB`; las sobrescrituras relativas
+solo la ruta y un salto de línea. La ruta de la base de datos respeta el canal de versión y `OPENPLAN_DB`; las sobrescrituras relativas
 de la base de datos se resuelven bajo el directorio de datos, y `:memory:` se imprime tal cual. Este comando no inicia un servidor ni abre la base de datos.
 
 Omite el selector para mostrar todas las rutas con etiquetas:
 
 ```bash
-opencode debug paths
+openplan debug paths
 ```
 
 ## Desinstalar
@@ -94,11 +94,11 @@ opencode debug paths
 Previsualiza los archivos y la instalación que se eliminarán:
 
 ```bash
-opencode uninstall --dry-run
+openplan uninstall --dry-run
 ```
 
-Ejecuta `opencode uninstall` para confirmar la eliminación. OpenCode detiene los servicios en segundo plano registrados y los terminales persistentes antes
-de eliminar el directorio de caché global, que comparten las versiones y los canales de OpenCode. Los datos de sesión, la configuración y
+Ejecuta `openplan uninstall` para confirmar la eliminación. OpenPlan detiene los servicios en segundo plano registrados y los terminales persistentes antes
+de eliminar el directorio de caché global, que comparten las versiones y los canales de OpenPlan. Los datos de sesión, la configuración y
 el estado nunca se eliminan.
 
 - `--force` (`-f`) omite la confirmación; úsalo para eliminaciones no interactivas.

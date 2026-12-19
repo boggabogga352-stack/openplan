@@ -1,4 +1,4 @@
-import { Provider } from "@opencode/ai"
+import { Provider } from "@openplan/ai"
 import {
   ChatCompletions,
   CohereChat,
@@ -11,7 +11,7 @@ import {
   OpenAIImages,
   Responses,
   SystemOne,
-} from "@opencode/ai/apis"
+} from "@openplan/ai/apis"
 import {
   alibaba,
   amazonBedrock,
@@ -37,7 +37,7 @@ import {
   mistral,
   moonshot,
   openaiCompatible,
-  opencode,
+  openplan,
   openrouter,
   togetherai,
   typesafeAI,
@@ -46,7 +46,7 @@ import {
   volcengine,
   zai,
   zaiCodingPlan,
-} from "@opencode/ai/providers"
+} from "@openplan/ai/providers"
 
 export async function main() {
   // #region catalog
@@ -81,7 +81,7 @@ export async function main() {
     openaiCompatible({ provider: "local", baseURL: "http://localhost:8080/v1", apiKey: false }).model("gpt-oss-120b", {
       api: "responses",
     }),
-    opencode().model("claude-opus-5-5"),
+    openplan().model("claude-opus-5-5"),
     openrouter().model("openai/gpt-4.1-mini"),
     togetherai().model("meta-llama/Llama-3.3-70B-Instruct-Turbo"),
     typesafeAI().decision("jev-latest"),

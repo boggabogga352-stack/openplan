@@ -6,8 +6,8 @@ description: "透過控制台推論，使用 OpenAI、Google、xAI 與 OpenRoute
 控制台會在每個供應商的原生圖片 API 上提供圖片模型。圖片產生不是任務。預設情況下，一次圖片請求會回傳一個包含 base64 圖片位元組的 JSON 回應。OpenAI 可用 `stream: true` 串流，Google 可用 `:streamGenerateContent` 串流，兩者都在同一個回應內結束。影片產生則是任務，因此輸出為影片時請先看[影片 API](/console/api/videos)。
 
 ```bash
-curl https://opencode.ai/inference/openai/v1/images/generations \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/openai/v1/images/generations \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -18,7 +18,7 @@ curl https://opencode.ai/inference/openai/v1/images/generations \
 
 ## 驗證
 
-以 bearer 權杖傳送[個人 API 金鑰](/console/api#personal-api-keys)或[服務帳號金鑰](/console/api#service-accounts)。圖片模型屬於付費的 OpenCode Models，費用從工作區餘額扣除。Go 訂閱或免費方案都不含這些模型。
+以 bearer 權杖傳送[個人 API 金鑰](/console/api#personal-api-keys)或[服務帳號金鑰](/console/api#service-accounts)。圖片模型屬於付費的 OpenPlan Models，費用從工作區餘額扣除。Go 訂閱或免費方案都不含這些模型。
 
 ```text
 Authorization: Bearer oc_sk_...
@@ -37,7 +37,7 @@ Google 也接受自家的 `x-goog-api-key` 標頭作為替代。本頁的範例�
 | xAI Images    | `grok-imagine-image-2.0`                         | `POST /inference/xai/v1/images/generations` 與 `/edits`        |
 | OpenRouter    | `seedream-5.5`                                   | `POST /inference/openrouter/api/v1/images`                     |
 
-所有路徑都以 `https://opencode.ai` 開頭。請擷取[即時模型清單](/console/api/models#inference-model-lists)。
+所有路徑都以 `https://openplan.ai` 開頭。請擷取[即時模型清單](/console/api/models#inference-model-lists)。
 
 ## 串流回應
 
@@ -46,8 +46,8 @@ OpenAI 與 Google 可以把圖片回應以 SSE（Server-Sent Events）的形式�
 OpenAI 需要設定 `stream: true`，還可選擇設定 `partial_images`，值為 0 到 3。每個事件都帶有 base64 位元組，完成事件帶有用量。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -62,7 +62,7 @@ event: image_generation.partial_image
 data: {"type":"image_generation.partial_image","partial_image_index":0,"b64_json":"..."}
 
 event: image_generation.completed
-data: {"type":"image_generation.completed","b64_json":"...","output_format":"png","usage":{"input_tokens":20,"output_tokens":10,"total_tokens":30,"cost":1.00046,"opencode":{"billing_source":"balance","list_cost":1.00046,"tokens":{"input":20,"output":10,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"type":"image_generation.completed","b64_json":"...","output_format":"png","usage":{"input_tokens":20,"output_tokens":10,"total_tokens":30,"cost":1.00046,"openplan":{"billing_source":"balance","list_cost":1.00046,"tokens":{"input":20,"output":10,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 編輯則改為串流 `image_edit.partial_image` 與 `image_edit.completed`。
@@ -70,8 +70,8 @@ data: {"type":"image_generation.completed","b64_json":"...","output_format":"png
 Google 則在模型路徑上呼叫 `:streamGenerateContent`。控制台用原生候選資料塊回應 SSE 的 `data:` 行。請讀取內嵌資料與最後的 `usageMetadata`。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:streamGenerateContent" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:streamGenerateContent" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "contents": [{ "role": "user", "parts": [{ "text": "A paper-plane icon on a blue background" }] }],
@@ -82,7 +82,7 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-ban
 ```text
 data: {"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"..."}}]}}]}
 data: {"candidates":[{"finishReason":"STOP","content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"..."}}]}}]}
-data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalTokenCount":1674,"candidatesTokensDetails":[{"modality":"IMAGE","tokenCount":1667}],"cost":0.0500205,"opencode":{"billing_source":"balance","list_cost":0.0500205,"tokens":{"input":7,"output":1667,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalTokenCount":1674,"candidatesTokensDetails":[{"modality":"IMAGE","tokenCount":1667}],"cost":0.0500205,"openplan":{"billing_source":"balance","list_cost":0.0500205,"tokens":{"input":7,"output":1667,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 完成事件或 Google 的最後一個資料塊也會帶有[計費](#billing)一節所述的計費欄位。圖片資料塊的 `inlineData.mimeType` 就是輸出格式。
@@ -94,8 +94,8 @@ OpenAI 圖片模型回傳 `b64_json` 位元組。控制台從不回傳圖片 URL
 ### 產生 OpenAI 圖片
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -131,7 +131,7 @@ curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
     "output_tokens": 4160,
     "total_tokens": 4172,
     "cost": 1.124896,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 1.124896,
       "tokens": {
@@ -154,8 +154,8 @@ curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
 編輯會以 multipart 表單資料上傳來源圖片。在 `image[]` 中傳送 1 到 16 張參考圖，`mask` 中最多一個選用的 PNG 遮罩。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/edits" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/edits" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -F model=gpt-image-2.5-sunburst \
   -F "image[]=@living-room.png" \
   -F "mask=@window-mask.png" \
@@ -172,8 +172,8 @@ Google 圖片模型使用 Gemini 原生的 `generateContent` 請求與回應。�
 ### 產生 Gemini 圖片
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "contents": [{ "role": "user", "parts": [{ "text": "A paper-plane icon on a blue background" }] }],
@@ -220,7 +220,7 @@ Gemini 圖片模型通常每次請求回傳一張圖片，但控制台會對每�
     "totalTokenCount": 1674,
     "candidatesTokensDetails": [{ "modality": "IMAGE", "tokenCount": 1667 }],
     "cost": 0.0500205,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.0500205,
       "tokens": {
@@ -240,7 +240,7 @@ Gemini 圖片模型通常每次請求回傳一張圖片，但控制台會對每�
 
 ### 編輯 Gemini 圖片
 
-把來源圖片作為 `inlineData` part 放在提示詞旁。資料是 base64，不是 data URL。將這段 JSON 以 POST 傳送到 `https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent`，並帶上同一個 bearer 標頭。
+把來源圖片作為 `inlineData` part 放在提示詞旁。資料是 base64，不是 data URL。將這段 JSON 以 POST 傳送到 `https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent`，並帶上同一個 bearer 標頭。
 
 ```json
 {
@@ -266,8 +266,8 @@ Gemini 圖片模型通常每次請求回傳一張圖片，但控制台會對每�
 ### 產生 xAI 圖片
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-image-2.0",
@@ -299,7 +299,7 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
   "usage": {
     "cost_in_usd_ticks": 800000000,
     "cost": 0.08,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.08,
       "tokens": { "input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cache_write_5m": 0, "cache_write_1h": 0 }
@@ -308,15 +308,15 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
 }
 ```
 
-xAI 可能因內容審核而不回傳圖片。未交付的資料列帶有 `respect_moderation: false`，且沒有位元組。只有實際交付的資料列才計費。`cost_in_usd_ticks` 是 xAI 自行回報的收費中繼資料，不是控制台收取的金額；`cost` 與 `opencode` 欄位才是控制台的計費欄位。
+xAI 可能因內容審核而不回傳圖片。未交付的資料列帶有 `respect_moderation: false`，且沒有位元組。只有實際交付的資料列才計費。`cost_in_usd_ticks` 是 xAI 自行回報的收費中繼資料，不是控制台收取的金額；`cost` 與 `openplan` 欄位才是控制台的計費欄位。
 
 ### 編輯 xAI 圖片
 
 xAI 編輯使用 JSON 主體。在 `image` 中傳送一張參考圖，或在 `images` 中傳送多張。參考圖是公開的 HTTPS URL 或 base64 data URL。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/images/edits" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/images/edits" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-image-2.0",
@@ -335,8 +335,8 @@ OpenRouter 圖片 API 會產生 Seedream 圖片，並以內嵌的 base64 資料�
 ### 產生 Seedream 圖片
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/images" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "seedream-5.5",
@@ -367,7 +367,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
     "completion_tokens": 4096,
     "total_tokens": 4108,
     "cost": 0.02,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.02,
       "tokens": {
@@ -383,7 +383,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
 }
 ```
 
-帶參考圖就屬於編輯，因此請在同一端點以 `input_references` 傳送。將這段 JSON 以 POST 傳送到 `https://opencode.ai/inference/openrouter/api/v1/images`，並帶上同一個 bearer 標頭。
+帶參考圖就屬於編輯，因此請在同一端點以 `input_references` 傳送。將這段 JSON 以 POST 傳送到 `https://openplan.ai/inference/openrouter/api/v1/images`，並帶上同一個 bearer 標頭。
 
 ```json
 {
@@ -395,7 +395,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
 
 ### 將 Seedream 圖片分解為圖層
 
-Seedream 可以回傳圖層分解結果。它需要且只需要一個輸入參考，`n` 設為 1 或省略，以及必填的 `max_images`，值為 2 到 16。請省略 `background`，圖層分解不接受它。將這段 JSON 以 POST 傳送到 `https://opencode.ai/inference/openrouter/api/v1/images`，並帶上同一個 bearer 標頭。
+Seedream 可以回傳圖層分解結果。它需要且只需要一個輸入參考，`n` 設為 1 或省略，以及必填的 `max_images`，值為 2 到 16。請省略 `background`，圖層分解不接受它。將這段 JSON 以 POST 傳送到 `https://openplan.ai/inference/openrouter/api/v1/images`，並帶上同一個 bearer 標頭。
 
 ```json
 {
@@ -432,7 +432,7 @@ Seedream 可以回傳圖層分解結果。它需要且只需要一個輸入參�
 
 ## 計費
 
-圖片模型依完成的圖片或圖片 token 計費。OpenAI、xAI 與 OpenRouter 的計費欄位在 `usage` 中，Gemini 在 `usageMetadata` 中。`opencode.tokens` 會對應同一個回應中的 token 數量。OpenAI 會把每張圖片的費用加到輸入與輸出 token 費用上；xAI 範例不回報 token 數，因此其計數為零。token 數與金額僅為示例。請參閱[成本](/console/api/inference#cost)。
+圖片模型依完成的圖片或圖片 token 計費。OpenAI、xAI 與 OpenRouter 的計費欄位在 `usage` 中，Gemini 在 `usageMetadata` 中。`openplan.tokens` 會對應同一個回應中的 token 數量。OpenAI 會把每張圖片的費用加到輸入與輸出 token 費用上；xAI 範例不回報 token 數，因此其計數為零。token 數與金額僅為示例。請參閱[成本](/console/api/inference#cost)。
 
 ## 錯誤
 
@@ -466,5 +466,5 @@ Google 使用自己的信封。
 ## 相關
 
 - [Batch API](/console/api/batches#generate-images) 以批次價格，用支援批次的圖片模型依提示詞產生圖片。
-- [`generate_image`](/tools#image-generate) 在 OpenCode 工作階段中使用圖片模型。
+- [`generate_image`](/tools#image-generate) 在 OpenPlan 工作階段中使用圖片模型。
 - [影片 API](/console/api/videos) 建立非同步影片任務。

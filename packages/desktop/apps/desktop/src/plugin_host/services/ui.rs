@@ -5,12 +5,12 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_plugin_runtime::bindings::{
+use openplan_plugin_runtime::bindings::{
     HostHandle, RecordWithRaw,
     records::{toast_action, toast_handle as toast_handle_keys, toast_spec},
     services::toast as toast_binding,
 };
-use opencode_plugin_spec as spec;
+use openplan_plugin_spec as spec;
 use rustc_hash::FxHashMap;
 
 use super::{
@@ -25,8 +25,8 @@ pub(super) const MAX_SCROLL_KEY_LEN: usize = 256;
 const MAX_MENU_SUBMENU_DEPTH: usize = 8;
 
 /// Kernel slot holding per-window plugin scroll offsets (`Layout.ScrollGet` / `Layout.ScrollSet`).
-pub(crate) static LAYOUT_SCROLL: opencode_kernel::Slot<LayoutScrollSlot> =
-    opencode_kernel::Slot::new();
+pub(crate) static LAYOUT_SCROLL: openplan_kernel::Slot<LayoutScrollSlot> =
+    openplan_kernel::Slot::new();
 
 #[derive(Default)]
 pub(crate) struct LayoutScrollSlot {
@@ -93,7 +93,7 @@ pub(crate) fn clear_plugin_scroll(app: &mut App, plugin: &str) {
 }
 
 fn decode<T: serde::de::DeserializeOwned>(ctx: &HostCtx<'_>, v: Val, what: &str) -> JsResult<T> {
-    opencode_plugin_runtime::js::decode_data(&Data::from_val(ctx, v))
+    openplan_plugin_runtime::js::decode_data(&Data::from_val(ctx, v))
         .map_err(|e| JsError::runtime(format!("{what}: {e}")))
 }
 
@@ -314,7 +314,7 @@ fn build_menu_entries(
                 } else {
                     let mut item = crate::popup::Item::new(e.id.as_deref().unwrap_or_default(), title);
                     if let Some(icon_name) = e.icon.as_deref().filter(|s| !s.is_empty()) {
-                        item = item.icon(opencode_plugin_runtime::icons::resolve(plugin_id, icon_name));
+                        item = item.icon(openplan_plugin_runtime::icons::resolve(plugin_id, icon_name));
                     }
                     if let Some(detail) = e.detail.filter(|d| !d.is_empty()) {
                         item = item.note(detail);

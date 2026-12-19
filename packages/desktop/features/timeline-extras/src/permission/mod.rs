@@ -5,9 +5,9 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use opencode_kit::client::Write;
-use opencode_kit::model::Pending;
-use opencode_kit::wire_error::{WireError, WireKind};
+use openplan_kit::client::Write;
+use openplan_kit::model::Pending;
+use openplan_kit::wire_error::{WireError, WireKind};
 use rune::machine::{Attempt, Effects};
 use serde_json::{Value, json};
 
@@ -79,7 +79,7 @@ impl Sent {
 }
 
 /// Object-safe host boundary for permission and question-form reply orchestration.
-pub trait PermissionHost: opencode_kernel::AppFeedback {
+pub trait PermissionHost: openplan_kernel::AppFeedback {
     fn permission_sent(&self) -> &Sent;
     fn permission_sent_mut(&mut self) -> &mut Sent;
 
@@ -329,7 +329,7 @@ fn permission_effects(host: &mut dyn PermissionHost, id: &str, effects: Effects<
                     continue;
                 }
                 if !host.write(Write::Permission { session, request: id.to_owned(), decision }) {
-                    permission_step(host, id, reply::Event::Failed { attempt, error: opencode_i18n::t!("rune.send.disconnected") });
+                    permission_step(host, id, reply::Event::Failed { attempt, error: openplan_i18n::t!("rune.send.disconnected") });
                     continue;
                 }
                 host.schedule_reply_timeout(ReplyTimeoutKind::Permission, id.to_owned(), attempt, Duration::from_secs_f64(reply::TIMEOUT_S));
@@ -340,7 +340,7 @@ fn permission_effects(host: &mut dyn PermissionHost, id: &str, effects: Effects<
                 }
             }
             reply::Effect::ToastFailed(error) => {
-                host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), error.unwrap_or_default());
+                host.toast_fail(openplan_i18n::t!("common.requestFailed").to_owned(), error.unwrap_or_default());
             }
         }
     }
@@ -374,7 +374,7 @@ fn form_effects(host: &mut dyn PermissionHost, id: &str, session: &str, effects:
                     Action::Dismiss => Write::CancelForm { session: session.to_owned(), form: id.to_owned(), directory },
                 };
                 if !host.write(w) {
-                    form_step(host, id, form::Event::Failed { attempt, error: opencode_i18n::t!("rune.send.disconnected") });
+                    form_step(host, id, form::Event::Failed { attempt, error: openplan_i18n::t!("rune.send.disconnected") });
                     continue;
                 }
                 host.schedule_reply_timeout(ReplyTimeoutKind::Form, id.to_owned(), attempt, Duration::from_secs_f64(form::TIMEOUT_S));
@@ -385,7 +385,7 @@ fn form_effects(host: &mut dyn PermissionHost, id: &str, session: &str, effects:
                 }
             }
             form::Effect::ToastFailed(error) => {
-                host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), error.unwrap_or_default());
+                host.toast_fail(openplan_i18n::t!("common.requestFailed").to_owned(), error.unwrap_or_default());
             }
         }
     }

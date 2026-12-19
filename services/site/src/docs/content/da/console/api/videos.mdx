@@ -7,7 +7,7 @@ Videogenerering er et job. En oprettelsesanmodning returnerer et job-ID med det 
 poll, når udbyderen er færdig. Oprettelsesanmodninger returnerer aldrig videodata. [Billed-API](/console/api/images)
 svarer i stedet i én anmodning.
 
-Eksemplerne bruger betalte modeller fra OpenCode Models. Videojobs trækkes fra arbejdsområdets saldo. Model-JSON-værdierne
+Eksemplerne bruger betalte modeller fra OpenPlan Models. Videojobs trækkes fra arbejdsområdets saldo. Model-JSON-værdierne
 i eksemplerne er illustrative. [Modelkataloget](/console/models#video-models) viser xAI-videomodellerne og deres priser.
 Den [aktuelle modelliste](/console/api/models#inference-model-lists) returnerer alle videomodeller og deres `api`-post.
 
@@ -23,7 +23,7 @@ Google accepterer også `x-goog-api-key`. Eksemplerne bruger bearer-headeren for
 
 ## Endpoints
 
-Alle stier starter med `https://opencode.ai/inference`. Udbyderafsnittene nedenfor angiver deres modeller og viser hver anmodning.
+Alle stier starter med `https://openplan.ai/inference`. Udbyderafsnittene nedenfor angiver deres modeller og viser hver anmodning.
 
 | Familie    | Opret                              | Poll                                   |
 | ---------- | ---------------------------------- | -------------------------------------- |
@@ -60,8 +60,8 @@ xAIs Grok Imagine-API kører et job og rapporterer fremdriften, indtil jobbet n�
 ### Opret et xAI-job
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/videos/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/videos/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-video-1.5",
@@ -107,8 +107,8 @@ Grok Imagine Video 1.5 dokumenterer reference-to-video og lydreferencer. Lites k
 ### Poll xAI-jobbet
 
 ```bash
-curl "https://opencode.ai/inference/xai/v1/videos/req-9f2c1a8b" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/xai/v1/videos/req-9f2c1a8b" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 Pollen er selve jobbet, fladt og uden indpakning. Mens jobbet kører, rapporterer det en status og fremdrift.
@@ -131,7 +131,7 @@ Et færdigt job indeholder videoens URL og antallet af leverede sekunder. URL'en
   },
   "usage": {
     "cost": 0.84,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.84,
       "tokens": {
@@ -174,8 +174,8 @@ OpenRouter kører Seedance- og Veo-jobs. En oprettelsesanmodning svarer med et I
 ### Opret et OpenRouter-job
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/videos" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/videos" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "veo-3.1",
@@ -232,8 +232,8 @@ Frames og billedreferencer kan være inline-data eller en offentlig HTTPS-URL. V
 ### Poll OpenRouter-jobbet
 
 ```bash
-curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 Et kørende job rapporterer sin status og kan rapportere fremdrift og en statusdetalje.
@@ -254,11 +254,11 @@ Et færdigt job rapporterer gatewayens content-URL'er i `unsigned_urls` og et ud
   "id": "gen-vid-01HZX9Q2R7",
   "status": "completed",
   "generation_id": "gen-1787000000-abc",
-  "unsigned_urls": ["https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
+  "unsigned_urls": ["https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
   "expires_at": 1787086400,
   "usage": {
     "cost": 3.2,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 3.2,
       "tokens": {
@@ -275,11 +275,11 @@ Et færdigt job rapporterer gatewayens content-URL'er i `unsigned_urls` og et ud
 }
 ```
 
-`usage` rapporterer den fakturerede pris og den samme `opencode`-blok som xAI-eksemplet. Download et output med den samme nøgle. Content-stien returnerer `404`, indtil jobbets betaling er afregnet, så prøv igen, når pollen rapporterer `usage`.
+`usage` rapporterer den fakturerede pris og den samme `openplan`-blok som xAI-eksemplet. Download et output med den samme nøgle. Content-stien returnerer `404`, indtil jobbets betaling er afregnet, så prøv igen, når pollen rapporterer `usage`.
 
 ```bash
 curl -L "$CONTENT_URL" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -o clip.mp4
 ```
 
@@ -304,8 +304,8 @@ Gemini Omni bruger Interactions-API'et til opgaver. En oprettelsesanmodning star
 ### Opret en Google-interaktion
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemini-omni-1.2-flash",
@@ -353,8 +353,8 @@ Gatewayen fremtvinger `background: true` og `store: true` og streamer aldrig et 
 ### Poll Google-interaktionen
 
 ```bash
-curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 En poll svarer med den native interaktion. En færdig interaktion indeholder sin video i et `model_output`-trin.
@@ -385,7 +385,7 @@ En poll svarer med den native interaktion. En færdig interaktion indeholder sin
     "total_thought_tokens": 1223,
     "output_tokens_by_modality": [{ "modality": "video", "tokens": 23168 }],
     "cost": 0.29,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.29,
       "tokens": {
@@ -401,7 +401,7 @@ En poll svarer med den native interaktion. En færdig interaktion indeholder sin
 }
 ```
 
-En afregnet poll tilføjer `cost` og `opencode` til `usage`. `opencode.tokens` er nul for et videojob, og modellens egne tokenantal står ovenfor. Afkod `steps[].content[].data` fra base64, og behold `mime_type`.
+En afregnet poll tilføjer `cost` og `openplan` til `usage`. `openplan.tokens` er nul for et videojob, og modellens egne tokenantal står ovenfor. Afkod `steps[].content[].data` fra base64, og behold `mime_type`.
 
 ```ts
 import { writeFile } from "node:fs/promises"
@@ -434,8 +434,8 @@ En fejlet eller ufuldstændig interaktion rapporterer årsagen i `errors`, når 
 Annullér en kørende interaktion med en POST. Svaret er et tomt objekt. En senere poll rapporterer `cancelled`, medmindre interaktionen blev færdig først. En afslutning, der indtræffer samtidig med annulleringen, vinder og faktureres.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 ```json
@@ -487,5 +487,5 @@ Et job, der fejler efter oprettelsen, er ikke en HTTP-fejl. Den senere poll retu
 
 - [Modelkataloget](/console/models#video-models) viser xAI-videomodellerne og deres priser.
 - [Aktuel modelliste](/console/api/models#inference-model-lists) returnerer alle videomodeller og deres `api`-post.
-- [Inferens-API](/console/api/inference) dækker autentificering og de fælles `cost`- og `opencode`-felter.
+- [Inferens-API](/console/api/inference) dækker autentificering og de fælles `cost`- og `openplan`-felter.
 - [Billed-API](/console/api/images) dækker synkrone billedanmodninger.

@@ -10,8 +10,8 @@ use std::collections::{HashMap, VecDeque};
 use std::rc::Rc;
 use std::time::Duration;
 
-use opencode_kit::servers::ServerKey;
-use opencode_runtime::machines::stream_slice::{
+use openplan_kit::servers::ServerKey;
+use openplan_runtime::machines::stream_slice::{
     self as machine, DrainEvent, DrainStop, MAX_HEARD, MAX_REPLIES, OFFSCREEN_MAX_HEARD,
     OFFSCREEN_SLICE, STREAM_SLICE, StreamSliceEffect, StreamSliceEvent, StreamSliceState,
     step_stream_slice,
@@ -30,7 +30,7 @@ pub(super) struct StreamBacklog {
     pub(super) catch_up: RefCell<super::resync::StreamCatchUp>,
 }
 
-pub(super) static STREAM_BACKLOG: opencode_kernel::Slot<StreamBacklog> = opencode_kernel::Slot::new();
+pub(super) static STREAM_BACKLOG: openplan_kernel::Slot<StreamBacklog> = openplan_kernel::Slot::new();
 
 pub(super) fn take_phase(s: &App, key: &ServerKey) -> DrainPhase {
     s.kernel

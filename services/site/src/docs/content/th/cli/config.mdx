@@ -1,38 +1,38 @@
 ---
 title: "การตั้งค่า"
-description: "กำหนดค่าทุกการตั้งค่าของ OpenCode CLI และ TUI"
+description: "กำหนดค่าทุกการตั้งค่าของ OpenPlan CLI และ TUI"
 ---
 
 การตั้งค่า CLI ควบคุมเฉพาะไคลเอนต์เทอร์มินัล แยกจาก การตั้งค่าเซิร์ฟเวอร์และโปรเจกต์ใน
-`opencode.json(c)`
+`openplan.json(c)`
 
 กด `Ctrl+P` แล้วเลือก **Open settings** เพื่อเปลี่ยนการตั้งค่าทั่วไปจาก TUI
 
-<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenCode TUI settings dialog" />
+<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenPlan TUI settings dialog" />
 
 ## ไฟล์กำหนดค่า
 
-OpenCode เก็บการตั้งค่า CLI ในไฟล์ส่วนกลางหนึ่งไฟล์
+OpenPlan เก็บการตั้งค่า CLI ในไฟล์ส่วนกลางหนึ่งไฟล์
 
 ```text
-~/.config/opencode/cli.json
+~/.config/openplan/cli.json
 ```
 
-เมื่อตั้ง `$XDG_CONFIG_HOME` OpenCode จะใช้
+เมื่อตั้ง `$XDG_CONFIG_HOME` OpenPlan จะใช้
 
 ```text
-$XDG_CONFIG_HOME/opencode/cli.json
+$XDG_CONFIG_HOME/openplan/cli.json
 ```
 
 ไม่มีไฟล์การตั้งค่า CLI ระดับโปรเจกต์ ให้เพิ่ม JSON Schema ที่เผยแพร่เพื่อการตรวจสอบและเติมอัตโนมัติ
 
 ```json title="cli.json"
 {
-  "$schema": "https://opencode.ai/v2/cli.json"
+  "$schema": "https://openplan.ai/v2/cli.json"
 }
 ```
 
-OpenCode เพิ่ม `$schema` เมื่อสร้างหรือย้ายไฟล์นี้ การแก้ไขที่ถูกต้องจะโหลดใหม่ขณะ TUI ทำงาน
+OpenPlan เพิ่ม `$schema` เมื่อสร้างหรือย้ายไฟล์นี้ การแก้ไขที่ถูกต้องจะโหลดใหม่ขณะ TUI ทำงาน
 
 การตั้งค่าที่ไม่รู้จักจะถูกเพิกเฉย เก็บ `$schema` ไว้เพื่อให้อีดิเตอร์ของคุณเตือนค่าที่ไม่ถูกต้อง
 
@@ -50,13 +50,13 @@ V1 เก็บการตั้งค่าไคลเอนต์เทอ�
 
 ## การกำหนดค่าแบบอินไลน์
 
-ตั้ง `OPENCODE_CLI_CONFIG_CONTENT` เพื่อใช้การตั้งค่า CLI จาก JSON แบบอินไลน์
+ตั้ง `OPENPLAN_CLI_CONFIG_CONTENT` เพื่อใช้การตั้งค่า CLI จาก JSON แบบอินไลน์
 
 ```sh
-OPENCODE_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' opencode
+OPENPLAN_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' openplan
 ```
 
-OpenCode นำการตั้งค่าอินไลน์มารวมกับ `cli.json` ส่วนกลาง โดยรวมออบเจกต์ที่ซ้อนกัน แต่อาร์เรย์และค่าสเกลาร์จากตัวแปรสภาพแวดล้อมจะแทนที่ค่าส่วนกลาง ตราบใดที่ตั้งตัวแปรนี้ไว้ การตั้งค่าอินไลน์ยังมีลำดับสูงกว่า
+OpenPlan นำการตั้งค่าอินไลน์มารวมกับ `cli.json` ส่วนกลาง โดยรวมออบเจกต์ที่ซ้อนกัน แต่อาร์เรย์และค่าสเกลาร์จากตัวแปรสภาพแวดล้อมจะแทนที่ค่าส่วนกลาง ตราบใดที่ตั้งตัวแปรนี้ไว้ การตั้งค่าอินไลน์ยังมีลำดับสูงกว่า
 
 ## รูปลักษณ์
 เลือกธีม ควบคุมแอนิเมชันของอินเทอร์เฟซ และแทนที่เคอร์เซอร์ของเทอร์มินัล
@@ -174,7 +174,7 @@ OpenCode นำการตั้งค่าอินไลน์มารว�
 }
 ```
 
-การตั้งค่า `tabs.enabled` แบบบูลีนเดิมยังรองรับ: `true` คือ `on` และ `false` คือ `off` OpenCode อ่านโดยไม่เขียนไฟล์กำหนดค่าใหม่
+การตั้งค่า `tabs.enabled` แบบบูลีนเดิมยังรองรับ: `true` คือ `on` และ `false` คือ `off` OpenPlan อ่านโดยไม่เขียนไฟล์กำหนดค่าใหม่
 
 <div class="docs-table-scroll" role="region" aria-label="Tab settings" tabIndex={0}>
 
@@ -233,7 +233,7 @@ TUI ออกและไม่เปลี่ยน `cli.json`
     "notifications": true,
     "sound": true,
     "volume": 0.4,
-    "sound_pack": "opencode.default",
+    "sound_pack": "openplan.default",
     "sounds": {
       "permission": "/home/me/sounds/permission.wav"
     }
@@ -288,7 +288,7 @@ TUI ออกและไม่เปลี่ยน `cli.json`
 
 ## Mini
 
-กลุ่ม `mini` ควบคุม [`opencode mini`](/cli#mini) ซึ่งเป็นอินเทอร์เฟซแบบอินเทอร์แอกทีฟขั้นต่ำ
+กลุ่ม `mini` ควบคุม [`openplan mini`](/cli#mini) ซึ่งเป็นอินเทอร์เฟซแบบอินเทอร์แอกทีฟขั้นต่ำ
 
 ```json title="cli.json"
 {
@@ -382,7 +382,7 @@ density-wave      seed
 ```json title="cli.json"
 {
   "plugins": [
-    "-opencode.notifications",
+    "-openplan.notifications",
     {
       "package": "./plugins/status",
       "options": {

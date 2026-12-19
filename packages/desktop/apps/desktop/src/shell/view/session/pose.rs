@@ -57,7 +57,7 @@ pub(crate) fn layer_id(
         return None;
     }
     let window_id = app.kernel.slots.untracked(&crate::panels::SIDE).window_id();
-    let scale = opencode_ui::scroller::device_scale();
+    let scale = openplan_ui::scroller::device_scale();
     Some(session_view::timeline::pose_layer_id(window_id, session, p, scale))
 }
 

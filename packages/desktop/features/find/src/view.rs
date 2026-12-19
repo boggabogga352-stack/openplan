@@ -1,11 +1,11 @@
 //! Session header Find bar (`TimelineSearchBar`), match preview popover, and native Edit menu items.
 
-use opencode_ui::find_bar::{COUNT_FONT, chrome_with_count, close_button_shell, input_base, step_button_shell};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::{Elevate as _, kit};
-use opencode_ui::style::INSTANT;
-use opencode_ui::virtual_key::with_u64_key;
+use openplan_ui::find_bar::{COUNT_FONT, chrome_with_count, close_button_shell, input_base, step_button_shell};
+use openplan_ui::focus::FocusExt;
+use openplan_ui::keymap::Bind;
+use openplan_ui::palette::{Elevate as _, kit};
+use openplan_ui::style::INSTANT;
+use openplan_ui::virtual_key::with_u64_key;
 use rune::{
     Align, Color, Direction, El, MenuItem, PointerEvent, Shadow, Side, Span, Spring, TextStyle,
     Transition, Tx, WheelEvent, col, el, rich, row, text,
@@ -41,7 +41,7 @@ pub fn bar<H: FindHost + 'static>(s: &H, p: &Pal) -> Option<El> {
         row()
             .key("find-count")
             .role("button")
-            .label(opencode_i18n::t!("rune.a11y.find.match", at = shown, count = total))
+            .label(openplan_i18n::t!("rune.a11y.find.match", at = shown, count = total))
             .h(20.0)
             .px(4.0)
             .center()
@@ -57,7 +57,7 @@ pub fn bar<H: FindHost + 'static>(s: &H, p: &Pal) -> Option<El> {
             .on_wheel(|s: &mut H, ev: WheelEvent, tx: &mut Tx| preview::on_wheel(s, ev, tx))
             .child(text(label).font(COUNT_FONT).color(if open { p.text } else { p.muted }))
     });
-    let input = input_base(p, "find", &find.input, opencode_i18n::t!("session.search.placeholder"), s.spellcheck())
+    let input = input_base(p, "find", &find.input, openplan_i18n::t!("session.search.placeholder"), s.spellcheck())
         .on_edit(|s: &mut H| &mut s.find_mut().input)
         .on_input_change(|s: &mut H, tx: &mut Tx| crate::typed(s, tx))
         .on_input_key(|s: &mut H, ev, tx| crate::input_key(s, ev, tx))
@@ -122,9 +122,9 @@ pub fn preview_overlay<H: FindHost + 'static>(s: &H, p: &Pal) -> Option<El> {
             .dir(Direction::Auto),
         None => {
             let role = if card.is_user {
-                opencode_i18n::t!("rune.find.preview.prompt")
+                openplan_i18n::t!("rune.find.preview.prompt")
             } else {
-                opencode_i18n::t!("rune.find.preview.reply")
+                openplan_i18n::t!("rune.find.preview.reply")
             };
             text(role)
                 .key("find-preview-prompt")
@@ -161,7 +161,7 @@ pub fn preview_overlay<H: FindHost + 'static>(s: &H, p: &Pal) -> Option<El> {
     let card_el = col()
         .key("find-preview-card")
         .role("button")
-        .label(opencode_i18n::t!("rune.a11y.find.match", at = index + 1, count = results.total))
+        .label(openplan_i18n::t!("rune.a11y.find.match", at = index + 1, count = results.total))
         .grow(1.0)
         .shrink()
         .min_w(0.0)
@@ -186,7 +186,7 @@ pub fn preview_overlay<H: FindHost + 'static>(s: &H, p: &Pal) -> Option<El> {
     let surface = row()
         .key("find-preview")
         .role("dialog")
-        .label_static(opencode_i18n::t!("rune.find.preview.label"))
+        .label_static(openplan_i18n::t!("rune.find.preview.label"))
         .w(width)
         .items_stretch()
         .radius(8.0)
@@ -303,9 +303,9 @@ pub fn menu_items<H: FindHost + 'static>() -> Vec<MenuItem<H>> {
     };
     [
         MenuItem::separator().menu("Edit").after("selectAll:"),
-        item(opencode_i18n::t!("rune.menu.edit.find"), "Edit/Find", Bind::Find, |s, tx| crate::open_from_menu(s, tx)),
-        item(opencode_i18n::t!("rune.menu.edit.findNext"), "Edit/FindNext", Bind::FindNext, |s, tx| crate::step(s, 1, tx)),
-        item(opencode_i18n::t!("rune.menu.edit.findPrevious"), "Edit/FindPrevious", Bind::FindPrev, |s, tx| crate::step(s, -1, tx)),
+        item(openplan_i18n::t!("rune.menu.edit.find"), "Edit/Find", Bind::Find, |s, tx| crate::open_from_menu(s, tx)),
+        item(openplan_i18n::t!("rune.menu.edit.findNext"), "Edit/FindNext", Bind::FindNext, |s, tx| crate::step(s, 1, tx)),
+        item(openplan_i18n::t!("rune.menu.edit.findPrevious"), "Edit/FindPrevious", Bind::FindPrev, |s, tx| crate::step(s, -1, tx)),
     ]
     .into()
 }

@@ -1,7 +1,7 @@
 //! What a path in inline code names on the server: a workspace file or directory, an absolute file
 //! or directory, or a machine's file.
 
-use opencode_kit::client::Server;
+use openplan_kit::client::Server;
 use rustc_hash::FxHashSet;
 
 use super::syntax::{file_link, is_absolute_link, path_line_suffix, strip_parent_prefix};
@@ -115,9 +115,9 @@ async fn absolute_path_kind_status(srv: &Server, dir: &str, path: &str) -> FsFet
         }));
     }
     // Lists the folder instead of reading the file, so a check moves no content.
-    let trimmed = opencode_kit::path::trim(path);
-    let parent = opencode_kit::path::parent(trimmed);
-    let name = opencode_kit::path::basename(trimmed);
+    let trimmed = openplan_kit::path::trim(path);
+    let parent = openplan_kit::path::parent(trimmed);
+    let name = openplan_kit::path::basename(trimmed);
     let has_session_loc = !dir.is_empty();
     let loc = if has_session_loc {
         dir
@@ -127,7 +127,7 @@ async fn absolute_path_kind_status(srv: &Server, dir: &str, path: &str) -> FsFet
         parent
     };
     // Roots have no parent; `dir` itself and its ancestors report `.` / `..` relative to `dir`.
-    if parent.is_empty() || name.is_empty() || (has_session_loc && opencode_kit::path::contains(trimmed, dir)) {
+    if parent.is_empty() || name.is_empty() || (has_session_loc && openplan_kit::path::contains(trimmed, dir)) {
         return match crate::data::fetch_live_dir_status(srv, loc, trimmed).await {
             FsFetch::Ok(_) => FsFetch::Ok(Some(PathKind::Directory)),
             FsFetch::MissingPath => FsFetch::Ok(None),
@@ -136,10 +136,10 @@ async fn absolute_path_kind_status(srv: &Server, dir: &str, path: &str) -> FsFet
             FsFetch::Failed => FsFetch::Failed,
         };
     }
-    let fold = opencode_kit::path::windows(trimmed);
+    let fold = openplan_kit::path::windows(trimmed);
     match crate::data::fetch_live_dir_status(srv, loc, parent).await {
         FsFetch::Ok(entries) => FsFetch::Ok(entries.into_iter().find_map(|(p, is_dir)| {
-            let base = opencode_kit::path::basename(&p);
+            let base = openplan_kit::path::basename(&p);
             (base == name || (fold && base.eq_ignore_ascii_case(name)))
                 .then_some(if is_dir { PathKind::Directory } else { PathKind::File })
         })),
@@ -233,8 +233,8 @@ async fn exact_workspace_entry(
     if crate::data::is_machine_file(target) {
         return FsFetch::Ok(machine_file_exists(srv, target).await.then(|| (target.to_owned(), PathKind::File)));
     }
-    let parent = opencode_kit::path::parent(target);
-    let fold = opencode_kit::path::windows(dir);
+    let parent = openplan_kit::path::parent(target);
+    let fold = openplan_kit::path::windows(dir);
     let key = parent_cache_key(parent, fold);
     if missing.contains(&key) {
         return FsFetch::MissingPath;
@@ -280,8 +280,8 @@ async fn check_code_path_status(
     if crate::data::is_machine_file(target) {
         return FsFetch::Ok(machine_file_exists(srv, target).await);
     }
-    let parent = opencode_kit::path::parent(target);
-    let fold = opencode_kit::path::windows(dir);
+    let parent = openplan_kit::path::parent(target);
+    let fold = openplan_kit::path::windows(dir);
     let key = parent_cache_key(parent, fold);
     if missing.contains(&key) {
         return FsFetch::MissingPath;
@@ -301,16 +301,16 @@ async fn check_code_path_status(
 
 /// Whether machine file `path` exists, by listing its folder on its machine (a check moves no
 /// content, as for a local one). Uses `split_file` / `matches_entry` so POSIX literal backslashes
-/// stay intact and Windows filenames match case-insensitively (`opencode#68381`).
+/// stay intact and Windows filenames match case-insensitively (`openplan#68381`).
 async fn machine_file_exists(srv: &Server, path: &str) -> bool {
-    let Some(target) = opencode_kit::machine_path::split_file(path) else { return false };
+    let Some(target) = openplan_kit::machine_path::split_file(path) else { return false };
     srv.machine_files(&target.directory)
         .await
         .is_ok_and(|entries| entries.iter().any(|(e, is_dir)| !is_dir && target.matches_entry(e)))
 }
 
 /// `checkFileLinkExists` with no base: `~` names the server's `home` (no until it is known,
-/// opencode#65689) and network shares are no; an absolute path is listed in its folder (never
+/// openplan#65689) and network shares are no; an absolute path is listed in its folder (never
 /// falling back to a workspace basename search); any other is searched for and tagged when the
 /// match came from a suffix/basename substitution rather than an exact path.
 pub(super) async fn resolve_reply_path(
@@ -348,7 +348,7 @@ pub(super) async fn resolve_reply_path(
     }
     if !is_absolute_link(&path) {
         // Reject unrooted Windows drive-relative paths (`C:foo.json`) from workspace search.
-        if opencode_kit::path::is_absolute(&path) {
+        if openplan_kit::path::is_absolute(&path) {
             return ResolveOutcome::Missing;
         }
         return match resolve_code_link_status(srv, dir, &path, missing).await {
@@ -358,7 +358,7 @@ pub(super) async fn resolve_reply_path(
                 ResolveOutcome::Found(ReplyMatch::Exact { outside: true })
             }
             FsFetch::Ok(Some(ResolvedCodeLink::File(entry) | ResolvedCodeLink::Directory(entry)))
-                if entry == path || (opencode_kit::path::windows(dir) && entry.eq_ignore_ascii_case(&path)) =>
+                if entry == path || (openplan_kit::path::windows(dir) && entry.eq_ignore_ascii_case(&path)) =>
             {
                 ResolveOutcome::Found(ReplyMatch::Exact { outside: false })
             }
@@ -378,7 +378,7 @@ pub(super) async fn resolve_reply_path(
     }
     let dir_norm = dir.replace('\\', "/");
     let is_root = !dir_norm.is_empty()
-        && opencode_kit::path::same(opencode_kit::path::trim(&path), opencode_kit::path::trim(&dir_norm));
+        && openplan_kit::path::same(openplan_kit::path::trim(&path), openplan_kit::path::trim(&dir_norm));
     let outside = dir_norm.is_empty() || (!is_root && crate::data::relative_path(&path, &dir_norm).is_none());
     ResolveOutcome::Found(ReplyMatch::Exact { outside })
 }

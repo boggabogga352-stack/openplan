@@ -1,13 +1,13 @@
-//! Desktop host adapter for `opencode-feature-subagents` (`features/subagents`).
+//! Desktop host adapter for `openplan-feature-subagents` (`features/subagents`).
 
-pub use opencode_feature_subagents::*;
+pub use openplan_feature_subagents::*;
 
 use std::collections::HashSet;
 
-use opencode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, Slot};
-use opencode_kit::client::{Prompt, Write};
-use opencode_kit::model::{JobInfo, JobTracker, SessionInfo, Transcript};
-use opencode_kit::servers::ServerKey;
+use openplan_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, Slot};
+use openplan_kit::client::{Prompt, Write};
+use openplan_kit::model::{JobInfo, JobTracker, SessionInfo, Transcript};
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 use rune_knobs::Knobs;
 
@@ -264,7 +264,7 @@ impl SubagentsHost for App {
     fn subagent_model(&self, id: &str) -> Option<SubagentModel> {
         let m = session_view::TimelineHost::subagent_model_ref(self, id)?;
         let provider = self.composer_ext.pickers.provider_label(m);
-        let provider_icon = opencode_pickers::mark::icon_for(&m.provider, None, Some(&m.id));
+        let provider_icon = openplan_pickers::mark::icon_for(&m.provider, None, Some(&m.id));
         let name = self.composer_ext.pickers.model_name(m);
         let variant = (!m.variant.is_empty() && m.variant != "default").then(|| m.variant.clone());
         Some(SubagentModel { provider, provider_icon, name, variant })
@@ -312,12 +312,12 @@ impl SubagentsHost for App {
         } else if self.session(child).is_none() {
             let from = self.session(parent).cloned().unwrap_or_default();
             self.sessions.push(SessionInfo {
-                id: opencode_kit::model::SharedStr::new(child),
-                parent: opencode_kit::model::intern_parent(parent),
+                id: openplan_kit::model::SharedStr::new(child),
+                parent: openplan_kit::model::intern_parent(parent),
                 project: from.project,
                 directory: from.directory,
                 title: Box::from(title),
-                agent: opencode_kit::model::intern_agent_opt(agent),
+                agent: openplan_kit::model::intern_agent_opt(agent),
                 ..Default::default()
             });
             self.fetch_info(child);
@@ -340,7 +340,7 @@ impl SubagentsHost for App {
                 if sync_if_headless && crate::headless() && !crate::harness_writes() {
                     if let Source::Live { server, .. } = &*self.source {
                         let srv = server.clone();
-                        let reply = opencode_kit::async_task::block_on_fast(execute_request(&srv, request));
+                        let reply = openplan_kit::async_task::block_on_fast(execute_request(&srv, request));
                         apply_reply(self, reply);
                     }
                     return;
@@ -375,8 +375,8 @@ impl SubagentsHost for App {
         }
         a == b
             || crate::servers::runtime::same_peer_key(
-                &opencode_kit::servers::ServerKey::new(a),
-                &opencode_kit::servers::ServerKey::new(b),
+                &openplan_kit::servers::ServerKey::new(a),
+                &openplan_kit::servers::ServerKey::new(b),
             )
     }
 
@@ -500,7 +500,7 @@ impl Feature<App> for SubagentsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "background",
-                opencode_i18n::key!("command.session.background"),
+                openplan_i18n::key!("command.session.background"),
                 crate::commands::order::BACKGROUND,
                 |s, tx| {
                     s.move_to_background(tx);
@@ -528,7 +528,7 @@ impl Feature<App> for SubagentsFeature {
         builder.register_slot(&SUBAGENT_FAILURES);
         builder.register_slot(&POLL_STAMP);
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.subagents")
+            openplan_kernel::OverlayRegistration::<App>::new("overlay.subagents")
                 .with_render(crate::overlays::layer::SURFACE_POPOVER, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
                     if let crate::Route::Session { id, server } = &*s.route

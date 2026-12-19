@@ -9,7 +9,7 @@ import { deflateSync } from "node:zlib"
 import { definePty } from "../../pty/run"
 import { homeMasks, paste, press, release } from "./home"
 
-const png = path.join(tmpdir(), "opencode-parity-kitty-preview.png")
+const png = path.join(tmpdir(), "openplan-parity-kitty-preview.png")
 // Rich media replaces the image preview with media tiles; the Rust client follows a release (RM-flag-channel).
 const config = {
   experimental: { "new-designs": true, rich_media: false },
@@ -23,7 +23,7 @@ export default definePty({
   args: [],
   cols: 120,
   rows: 40,
-  env: { OPENCODE_CLI_CONFIG_CONTENT: JSON.stringify(config) },
+  env: { OPENPLAN_CLI_CONFIG_CONTENT: JSON.stringify(config) },
   server: { fallback: "tui" },
   graphics: { cell: 20 },
   setup: async () => {

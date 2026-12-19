@@ -19,7 +19,7 @@ Cambia el nombre de `plugin` a `plugins`. Sustituye una tupla de paquete y opcio
 // V1
 {
   "plugin": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     ["./plugin/local.ts", { "enabled": true }]
   ]
 }
@@ -27,7 +27,7 @@ Cambia el nombre de `plugin` a `plugins`. Sustituye una tupla de paquete y opcio
 // V2
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugin/local",
       "options": { "enabled": true }
@@ -36,9 +36,9 @@ Cambia el nombre de `plugin` a `plugins`. Sustituye una tupla de paquete y opcio
 }
 ```
 
-V2 descubre plugins locales tanto en `.opencode/plugin/` como en `.opencode/plugins/`; usa `.opencode/plugins/` para los archivos de V2.
+V2 descubre plugins locales tanto en `.openplan/plugin/` como en `.openplan/plugins/`; usa `.openplan/plugins/` para los archivos de V2.
 Las rutas locales de la configuración deben apuntar a directorios. En el ejemplo anterior, mueve la implementación adaptada a
-`./plugin/local/index.ts`. Si dejas configurado el archivo `./plugin/local.ts`, OpenCode lo ignora y registra una advertencia.
+`./plugin/local/index.ts`. Si dejas configurado el archivo `./plugin/local.ts`, OpenPlan lo ignora y registra una advertencia.
 Al mover el plugin, mantén los módulos auxiliares junto a él. Los plugins locales y los distribuidos como paquetes usan la misma API de
 implementación.
 
@@ -48,7 +48,7 @@ Cambia la importación del paquete, sustituye la función de plugin exportada po
 `setup`.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
   await client.app.log({
@@ -62,7 +62,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -74,12 +74,12 @@ export default Plugin.define({
 ```
 
 Todos los plugins de V2 necesitan un `id` estable. Este ID delimita el almacenamiento del plugin y lo identifica en los datos de estado
-y diagnóstico. Los plugins publicados deberían depender de una versión de `@opencode/plugin` compatible con la versión de OpenCode
+y diagnóstico. Los plugins publicados deberían depender de una versión de `@openplan/plugin` compatible con la versión de OpenPlan
 a la que apuntan.
 
 ## Migrar el contexto
 
-El contexto de V2 es a la vez un cliente de OpenCode y la API de plugins. La mayoría de las operaciones se agrupan por dominio en lugar de
+El contexto de V2 es a la vez un cliente de OpenPlan y la API de plugins. La mayoría de las operaciones se agrupan por dominio en lugar de
 estar en una propiedad `client` aparte.
 
 | V1                                      | V2                                                                  |
@@ -101,7 +101,7 @@ referencias, skills, almacenamiento, VCS, worktrees y búsqueda web. Consulta el
 
 ### Migrar el dominio del catálogo
 
-Las versiones anteriores de los plugins publicaban proveedores y modelos a través de `ctx.catalog`. OpenCode ahora expone
+Las versiones anteriores de los plugins publicaban proveedores y modelos a través de `ctx.catalog`. OpenPlan ahora expone
 `ctx.provider` y `ctx.model` como dominios separados. Por eso, un plugin que llame a `ctx.catalog.transform` no se carga.
 
 | API del catálogo anterior                     | Equivalente actual                                                           |
@@ -130,7 +130,7 @@ V1 devuelve los hooks con claves de tipo cadena. V2 registra cada hook en el dom
 evento mutable en lugar de objetos `input` y `output` separados.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const GuardPlugin: Plugin = async () => ({
   "tool.execute.before": async (input, output) => {
@@ -145,7 +145,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -208,7 +208,7 @@ V2 separa la admisión del prompt, el contexto visible para el modelo, las opcio
 más concreta que necesite tu plugin.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const RequestPlugin: Plugin = async () => ({
   "chat.params": async (_input, output) => {
@@ -225,7 +225,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -253,7 +253,7 @@ V1 devuelve un mapa `tool` creado con el antiguo ayudante `tool()`. V2 registra 
 `ctx.tool.transform` síncrono. Los esquemas de herramientas usan JSON Schema, y la ejecución devuelve contenido estructurado.
 
 ```ts title="V1"
-import { tool } from "@opencode-ai/plugin"
+import { tool } from "@openplan-ai/plugin"
 
 export const ToolsPlugin = async () => ({
   tool: {
@@ -269,7 +269,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -323,7 +323,7 @@ La devolución de llamada `event` de V1 pasa a ser una suscripción asíncrona a
 devuelta por `setup`.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -361,7 +361,7 @@ Un paquete puede exponer temporalmente ambas implementaciones desde una misma ex
 `setup()`. Las API siguen siendo distintas; esta forma no traduce los hooks automáticamente.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -382,7 +382,7 @@ export default {
 }
 ```
 
-Los puntos de entrada de objeto de V1 son compatibles con OpenCode `1.18.29` y posteriores. Si das soporte a versiones de V1 anteriores, usa versiones
+Los puntos de entrada de objeto de V1 son compatibles con OpenPlan `1.18.29` y posteriores. Si das soporte a versiones de V1 anteriores, usa versiones
 o puntos de entrada separados del paquete y prueba la versión más antigua que afirmes admitir. Elimina la implementación de V1 cuando termine tu
 periodo de soporte.
 

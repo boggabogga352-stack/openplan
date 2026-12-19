@@ -1,8 +1,8 @@
-import { Pty } from "@opencode/core/pty"
-import { PtyProtocol } from "@opencode/core/pty/protocol"
-import { PtyTicket } from "@opencode/core/pty/ticket"
-import { Location } from "@opencode/core/location"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
+import { Pty } from "@openplan/core/pty"
+import { PtyProtocol } from "@openplan/core/pty/protocol"
+import { PtyTicket } from "@openplan/core/pty/ticket"
+import { Location } from "@openplan/core/location"
+import { LocationServiceMap } from "@openplan/core/location-service-map"
 import { Effect, Queue } from "effect"
 import { HttpServerRequest, HttpServerResponse } from "effect/http"
 import { HttpApiBuilder, HttpApiSchema } from "effect/http-api"
@@ -11,12 +11,12 @@ import { Api } from "../api"
 import { ServerAuth } from "../auth"
 import { CorsConfig, isAllowedRequestOrigin } from "../cors"
 import { authorizedRequest, singleSearchParam } from "../middleware/authorization"
-import { ForbiddenError, PtyNotFoundError, ServiceUnavailableError } from "@opencode/protocol/errors"
+import { ForbiddenError, PtyNotFoundError, ServiceUnavailableError } from "@openplan/protocol/errors"
 import {
   PTY_CONNECT_TICKET_QUERY,
   PTY_CONNECT_TOKEN_HEADER,
   PTY_CONNECT_TOKEN_HEADER_VALUE,
-} from "@opencode/protocol/groups/pty"
+} from "@openplan/protocol/groups/pty"
 import { locationErrors, requestRef, response } from "../location"
 import { holdLocation, type Outbound, runPtySocket } from "./pty-socket"
 

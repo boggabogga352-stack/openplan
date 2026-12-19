@@ -67,7 +67,7 @@ fn decide(host: &dyn NotificationsHost, ty: &str, data: &Value, sid: &str, runni
                 None
             };
             let body = preview::join_title_detail(&title, detail.as_deref(), || {
-                opencode_i18n::t!("notification.session.error.fallbackDescription").to_owned()
+                openplan_i18n::t!("notification.session.error.fallbackDescription").to_owned()
             });
             Some(Decided { kind: Kind::Error, title: Kind::Error.title(), session: sid.to_owned(), route_session: None, body })
         }
@@ -78,7 +78,7 @@ fn decide(host: &dyn NotificationsHost, ty: &str, data: &Value, sid: &str, runni
                 return None;
             }
             let (kind, title, asker) = request(ty, data, sid)?;
-            // `notification.tsx:430-433` (`opencode#67687`): `metadata.required === true` notifies even under auto-approve.
+            // `notification.tsx:430-433` (`openplan#67687`): `metadata.required === true` notifies even under auto-approve.
             let required = data["metadata"]["required"].as_bool() == Some(true);
             if host.is_session_silenced(&asker) || !prefs.get(kind) || (ty == "permission.asked" && !required && host.auto_accepts_permission(&asker)) {
                 return None;
@@ -113,7 +113,7 @@ fn request(ty: &str, data: &Value, sid: &str) -> Option<(Kind, &'static str, Str
 fn form_kind_notice(kind: &str) -> Option<(Kind, &'static str)> {
     match kind {
         "question" => Some((Kind::Question, Kind::Question.title())),
-        "mcp-elicitation" => Some((Kind::Question, opencode_i18n::t!("notification.elicitation.title"))),
+        "mcp-elicitation" => Some((Kind::Question, openplan_i18n::t!("notification.elicitation.title"))),
         "websearch.provider" => Some((Kind::Permission, Kind::Permission.title())),
         _ => None,
     }
@@ -181,7 +181,7 @@ pub fn notify_resync_session(host: &mut dyn NotificationsHost, sid: &str, failed
         }
         let Some(tab_title) = host.tab_title(sid) else { return false };
         let body = if tab_title.is_empty() {
-            opencode_i18n::t!("notification.session.error.fallbackDescription").to_owned()
+            openplan_i18n::t!("notification.session.error.fallbackDescription").to_owned()
         } else {
             tab_title
         };
@@ -212,7 +212,7 @@ pub fn notify_resync_session(host: &mut dyn NotificationsHost, sid: &str, failed
 
 /// Posts at most one reconciled notification for a still-pending permission or form request that
 /// arrived during a gap resync, claiming it in [`COORDINATOR`] so duplicate toasts never fire.
-pub fn notify_resync_request(host: &mut dyn NotificationsHost, pending: &opencode_kit::model::Pending) -> bool {
+pub fn notify_resync_request(host: &mut dyn NotificationsHost, pending: &openplan_kit::model::Pending) -> bool {
     crate::ensure_sink(host);
     if !host.notifier().shows() || host.is_window_focused() {
         return false;
@@ -223,7 +223,7 @@ pub fn notify_resync_request(host: &mut dyn NotificationsHost, pending: &opencod
     }
     let prefs = host.notification_prefs();
     let (kind, title, asker) = match pending {
-        opencode_kit::model::Pending::Permission { session, required, .. } => {
+        openplan_kit::model::Pending::Permission { session, required, .. } => {
             if host.is_session_silenced(session)
                 || !prefs.get(Kind::Permission)
                 || (!*required && host.auto_accepts_permission(session))
@@ -232,7 +232,7 @@ pub fn notify_resync_request(host: &mut dyn NotificationsHost, pending: &opencod
             }
             (Kind::Permission, Kind::Permission.title(), session.as_str())
         }
-        opencode_kit::model::Pending::Form { session, kind, .. } => {
+        openplan_kit::model::Pending::Form { session, kind, .. } => {
             let Some((kind, title)) = kind.as_deref().and_then(form_kind_notice) else {
                 return false;
             };

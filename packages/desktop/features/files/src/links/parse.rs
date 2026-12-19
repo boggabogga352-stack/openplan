@@ -1,16 +1,16 @@
 //! Reading a link's text: its scheme, machine path, line suffix, percent escapes and path
 //! segments, and a heading's anchor.
 
-use opencode_kit::path::is_absolute;
+use openplan_kit::path::is_absolute;
 
 use super::Link;
 
 /// `href` as a machine's file, at its lines (`:12`, `:12-20`, `#L12`). A relative link in a
 /// machine's file (`base` its folder) names a file beside it.
 pub(super) fn machine(href: &str, base: &str) -> Option<Link> {
-    use opencode_kit::machine_path::{canonical, is_machine_path, parse};
+    use openplan_kit::machine_path::{canonical, is_machine_path, parse};
     // Only strip a trailing `#L…` line fragment so literal `#` characters in machine file names
-    // (such as `gpu:/work/a#b.txt`) stay intact (`opencode#68381`).
+    // (such as `gpu:/work/a#b.txt`) stay intact (`openplan#68381`).
     let (raw, frag_lines) = match href.rsplit_once('#').and_then(|(p, f)| Some((p, parse_l_fragment(f)?))) {
         Some((p, l)) => (p, Some(l)),
         None => (href, None),
@@ -27,7 +27,7 @@ pub(super) fn machine(href: &str, base: &str) -> Option<Link> {
     Some(Link::Machine { path: format!("{}:{}", p.machine, collapse(p.path)), lines: frag_lines.or(lines) })
 }
 
-/// Whether `href` starts with a URL scheme (`https:`, `mailto:`, `opencode-rune:`) rather than a path
+/// Whether `href` starts with a URL scheme (`https:`, `mailto:`, `openplan-rune:`) rather than a path
 /// with a line (`README.md:12`).
 pub(super) fn scheme(href: &str) -> bool {
     let Some((head, rest)) = href.split_once(':') else { return false };

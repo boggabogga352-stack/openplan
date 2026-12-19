@@ -124,7 +124,7 @@ pub fn extension_notifications_allowed(host: &dyn NotificationsHost) -> bool {
 
 /// Posts a browser-extension OS notification through the app's native notification sink
 /// (`extension-api/notifications.ts:24-50`), respecting Settings > Notifications and the
-/// extensions' own cap (`EXT_CAP`, apart from OpenCode's toasts; the oldest extension toast goes,
+/// extensions' own cap (`EXT_CAP`, apart from OpenPlan's toasts; the oldest extension toast goes,
 /// for its window to report closed: [`take_extension_evicted`]). Answers whether it was shown.
 pub fn post_extension(
     host: &mut dyn NotificationsHost,

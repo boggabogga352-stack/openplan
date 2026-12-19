@@ -3,21 +3,21 @@ title: "ملحقات Effect"
 description: "اكتب ملحقات الخادم باستخدام API الملحقات الأصلية في Effect."
 ---
 
-`@opencode/plugin/effect` هو الإصدار الأصلي في Effect من API ملحقات OpenCode. تعيد عمليات السياق
+`@openplan/plugin/effect` هو الإصدار الأصلي في Effect من API ملحقات OpenPlan. تعيد عمليات السياق
 Effects أو Streams، وتعيد دوال ردّ النداء Effects، ويمثّل `Scope` مدّة عمل الملحق.
 
-ويوفّر OpenCode `effect` (بما في ذلك المسارات الفرعية المصدّرة `effect/*`) و`@opencode/plugin` وقت التشغيل عند تحميل
+ويوفّر OpenPlan `effect` (بما في ذلك المسارات الفرعية المصدّرة `effect/*`) و`@openplan/plugin` وقت التشغيل عند تحميل
 الملحقات وتبعياتها في `node_modules`. ثبّتهما ضمن التبعيات النظيرة وتبعيات التطوير للتحقّق من الأنواع والاختبار محليًا
 بدل تضمينهما في ملحقك.
 
 ```sh
-bun add --peer @opencode/plugin effect@4.0.1
+bun add --peer @openplan/plugin effect@4.0.1
 ```
 
-وصدّر ملحق Effect من `.opencode/plugins/` ليُحمَّل تلقائيًا.
+وصدّر ملحق Effect من `.openplan/plugins/` ليُحمَّل تلقائيًا.
 
-```ts title=".opencode/plugins/concise/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+```ts title=".openplan/plugins/concise/index.ts"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -30,19 +30,19 @@ export default Plugin.define({
 })
 ```
 
-وتستخدم الحزم المنشورة ومجلدات الملحقات خارج `.opencode/plugins/` إعداد `plugins` نفسه الذي تستخدمه ملحقات
+وتستخدم الحزم المنشورة ومجلدات الملحقات خارج `.openplan/plugins/` إعداد `plugins` نفسه الذي تستخدمه ملحقات
 الخادم الأخرى.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "plugins": [
-    "opencode-acme-effect-plugin",
-    "opencode-acme-effect-plugin@1.2.0",
-    "@acme/opencode-effect-plugin",
+    "openplan-acme-effect-plugin",
+    "openplan-acme-effect-plugin@1.2.0",
+    "@acme/openplan-effect-plugin",
     "./plugins/local-effect",
     {
-      "package": "@acme/opencode-effect-plugin",
+      "package": "@acme/openplan-effect-plugin",
       "options": { "agent": "reviewer", "strict": true },
     },
   ],
@@ -52,7 +52,7 @@ export default Plugin.define({
 راجع [إعداد الملحقات](/plugins) للتفعيل وتحليل الحزم وأسبقية الإعداد.
 
 ```ts title="plugins/local-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -70,7 +70,7 @@ export default Plugin.define({
 المرتبطة به وتشغيل دوال الإنهاء، ضمن عملية التنظيف نفسها.
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -98,8 +98,8 @@ effect: (ctx) =>
 
 ### السياق
 
-ويعرض السياق عميل Effect لخادم OpenCode المرتبط، إضافة إلى تحويلات وخطافات وتخزين وإعادات تحميل وخيارات
-خاصة بالملحقات. ولا يعرض خدمات Core الخاصة في OpenCode.
+ويعرض السياق عميل Effect لخادم OpenPlan المرتبط، إضافة إلى تحويلات وخطافات وتخزين وإعادات تحميل وخيارات
+خاصة بالملحقات. ولا يعرض خدمات Core الخاصة في OpenPlan.
 
 ```ts
 effect: (ctx) =>
@@ -153,9 +153,9 @@ interface Plugin<R = Scope.Scope> {
 
 ### الخيارات
 
-مرّر الخيارات بصيغة الكائن في `opencode.json(c)`.
+مرّر الخيارات بصيغة الكائن في `openplan.json(c)`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": [
     {
@@ -169,7 +169,7 @@ interface Plugin<R = Scope.Scope> {
 واقرأ الخيارات من `ctx.options`. وضيِّق القيم غير المعروفة قبل استخدامها.
 
 ```ts title="plugins/company-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -184,12 +184,12 @@ export default Plugin.define({
 
 ## التحويلات
 
-تعدّل التحويلات الحالة تزامنيًا عبر محرّر. ويطبّق OpenCode التحويلات بترتيب التسجيل داخل كل
+تعدّل التحويلات الحالة تزامنيًا عبر محرّر. ويطبّق OpenPlan التحويلات بترتيب التسجيل داخل كل
 نطاق. وتوفّر المصادر أولًا المزوّدين وتعريفات النماذج غير القابلة للتغيير، ثم تعدّل تحويلات النماذج قائمة النماذج المرشّحة لدى
 المزوّدين النشطين. ويبقى التسجيل في نطاق الملحق عند إرجاعه إلى Effect عبر المُولِّد.
 
 ```ts title="plugins/models-effect/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin/effect"
+import { Model, Plugin, Provider } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -204,7 +204,7 @@ export default Plugin.define({
             ...Provider.Info.empty(providerID),
             name: "Acme",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@openplan/ai/providers/openai-compatible",
             settings: { baseURL: "http://127.0.0.1:8000/v1" },
           },
           models,
@@ -348,7 +348,7 @@ effect: (ctx) =>
   }),
 ```
 
-وللاكتشاف الخاص بحساب، مرّر الاتصال المستخدم لتحميل الجرد كـ`sourceConnection`. ويستبعد OpenCode
+وللاكتشاف الخاص بحساب، مرّر الاتصال المستخدم لتحميل الجرد كـ`sourceConnection`. ويستبعد OpenPlan
 ذلك المزوّد ما دام اتصال آخر مختارًا، حتى ينشر ملحقك جرده المحدّث.
 
 {/* prettier-ignore */}
@@ -421,7 +421,7 @@ effect: (ctx) =>
   }),
 ```
 
-وتعدّل ردود النداء تجاوزات النموذج الخام. وتُدمج افتراضيات المزوّد مرة واحدة عندما يثبّت OpenCode النتيجة؛ وتعيد القراءات غير المتغيّرة
+وتعدّل ردود النداء تجاوزات النموذج الخام. وتُدمج افتراضيات المزوّد مرة واحدة عندما يثبّت OpenPlan النتيجة؛ وتعيد القراءات غير المتغيّرة
 استخدام تلك النتيجة. ويقرأ `editor.provider` تعريفات المصادر غير القابلة للتغيير، بما في ذلك القوالب غير النشطة، لا
 مخرجات تحويل النموذج.
 
@@ -673,7 +673,7 @@ effect: (ctx) =>
 ```
 
 واضبط `disabled: true` في تحويل لتعطيل خادم وقطع اتصاله، أو `disabled: false` لتفعيله والسماح
-لـOpenCode بالاتصال. ويوائم OpenCode دورة حياة الخادم من الإعداد المحوّل.
+لـOpenPlan بالاتصال. ويوائم OpenPlan دورة حياة الخادم من الإعداد المحوّل.
 
 واستدعِ `reload()` بعد تغيّر حالة خارجية يستخدمها تحويل لإعادة تطبيق التحويلات ومواءمة الخوادم.
 
@@ -928,7 +928,7 @@ effect: (ctx) =>
         id: Skill.ID.make("review"),
         name: Skill.Name.make("Review"),
         description: "Review the current changes",
-        path: Skill.Info.fields.path.make("/workspace/.opencode/skills/review/SKILL.md"),
+        path: Skill.Info.fields.path.make("/workspace/.openplan/skills/review/SKILL.md"),
         content: "Review the current changes for correctness and missing tests.",
       }))
       const review = editor.get("review")
@@ -1002,7 +1002,7 @@ interface StorageDomain {
 محدّدة النوع أو محتوى عرض أو بيانات وصفية.
 
 ويدعم المحرّر `add` و`update` و`remove`. ورد نداء التحويل متزامن: فلا يجوز أن يعيد Effect أو Promise. وحمّل
-البيانات الخارجية قبل التسجيل أو إعادة التحميل. ويعيد OpenCode تشغيل التحويلات النشطة بترتيب التسجيل على محرّر
+البيانات الخارجية قبل التسجيل أو إعادة التحميل. ويعيد OpenPlan تشغيل التحويلات النشطة بترتيب التسجيل على محرّر
 جديد؛ ولاسم الأداة الفعّال نفسه، يسود تسجيل صالح لاحق على تسجيل سابق.
 
 ```ts
@@ -1121,11 +1121,11 @@ effect: (ctx) =>
 
 وتتلقى ردود نداء المزوّد الموقع الحالي وجذر نسخة العمل وجذر المشروع الأساسي ومخزن المستودع
 الاختياري. وتتلقى ردود نداء الفروق أيضًا الوضع المختار والسياق المطلوب وميزانية بايتات الإخراج. ويواصل اكتشاف المستودع
-استخدام أدوات كشف Git وMercurial المدمجة في OpenCode.
+استخدام أدوات كشف Git وMercurial المدمجة في OpenPlan.
 
 ويمكن للمزوّدين اختياريًا تطبيق `init(scope)` لإنشاء مستودع في `scope.worktree`. وتختار التهيئة
 المزوّد بمعرّفه (Git افتراضيًا)، لا بنوع المستودع المكتشف. وسجّل مزوّدًا فيه `init` حتى عندما
-لا يكون للموقع مستودع بعد؛ فيتحقق OpenCode من وجود المجلد وخلوّه من مستودع قبل استدعائه،
+لا يكون للموقع مستودع بعد؛ فيتحقق OpenPlan من وجود المجلد وخلوّه من مستودع قبل استدعائه،
 ثم يعيد اكتشاف المشروع. ولا تزال صيغ المستودعات الجديدة تحتاج دعم اكتشاف يتجاوز رد النداء هذا.
 
 Schemas: [`Vcs.Info`](/build/api#schema-Vcs.Info), [`Vcs.FileStatus`](/build/api#schema-Vcs.FileStatus),
@@ -1161,7 +1161,7 @@ effect: (ctx) =>
     const websearch = ctx.websearch
     const providers = yield* websearch.providers().pipe(Effect.orDie)
     const results = yield* websearch
-      .query({ query: "OpenCode plugins", providerID: WebSearch.ID.make("internal") })
+      .query({ query: "OpenPlan plugins", providerID: WebSearch.ID.make("internal") })
       .pipe(Effect.orDie)
     yield* Effect.logInfo("websearch", { providers: providers.data.length, results: results.data.results.length })
   }),
@@ -1219,7 +1219,7 @@ effect: (ctx) =>
   Effect.gen(function* () {
     const event = ctx.event
     yield* event.subscribe().pipe(
-      Stream.tap((item) => Effect.logDebug("OpenCode event", { type: item.type })),
+      Stream.tap((item) => Effect.logDebug("OpenPlan event", { type: item.type })),
       Stream.runDrain,
       Effect.forkScoped,
     )
@@ -1242,18 +1242,18 @@ effect: (ctx) =>
 Schema: [`V2EventEncoded`](/build/api#schema-V2EventEncoded).
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<OpenPlanEvent["type"], "server.connected">
 
 interface EventDomain {
   readonly subscribe: <Type extends EventType = EventType>(input?: {
     readonly types?: ReadonlyArray<Type>
-  }) => Stream.Stream<Extract<OpenCodeEvent, { type: Type }>, unknown>
+  }) => Stream.Stream<Extract<OpenPlanEvent, { type: Type }>, unknown>
 }
 ```
 
 ## الخطافات
 
-تعترض الخطافات العمليات الجارية. ويمكن لعدة ملحقات تسجيل الخطاف نفسه؛ ويشغّلها OpenCode بترتيب الملحقات
+تعترض الخطافات العمليات الجارية. ويمكن لعدة ملحقات تسجيل الخطاف نفسه؛ ويشغّلها OpenPlan بترتيب الملحقات
 فترى الخطافات اللاحقة التغييرات السابقة. وتبقى التسجيلات نشطة طوال نطاق الملحق.
 
 ```ts
@@ -1291,7 +1291,7 @@ effect: (ctx) =>
 وتحمل الرسائل في خطافات `context` و`compaction` و`generate` بيانات `metadata` لرسالتها المخزّنة، للقراءة فقط
 (مثلًا ما ضبطه خطاف `prompt`). ولا تُرسل إلى النموذج.
 
-ويسرد جزء `system` الذي يحمل تعليمات OpenCode كل مصدر أيضًا في `metadata.experimental.instructions` كـ
+ويسرد جزء `system` الذي يحمل تعليمات OpenPlan كل مصدر أيضًا في `metadata.experimental.instructions` كـ
 `{ key, text }`، مثل `core/date` أو `core/environment`، ليستطيع الخطاف تمييز المصادر. والقائمة نسخة:
 فتعديل `text` في الجزء لا يحدّثها. وهذه ميزة تجريبية قد تتغيّر.
 
@@ -1357,7 +1357,7 @@ effect: (ctx) =>
 
 ويعرض `experimental.ws.send` و`experimental.ws.receive` الإطارات نفسها: فيعمل `send` بعد بناء سائق
 المزوّد إطارًا صادرًا، ويعمل `receive` على كل إطار وارد قبل أن يلاحظه السائق. وما يحمله `frame` عند إرجاع الخطاف هو ما يعبر السلك أو يصل إلى السائق؛
-ولا يتحقق منه OpenCode.
+ولا يتحقق منه OpenPlan.
 
 ```ts
 effect: (ctx) =>
@@ -1375,8 +1375,8 @@ effect: (ctx) =>
   }),
 ```
 
-تجاوز قرار إعادة المحاولة لفشل مزوّد أو استبدل مهلة التأخير بالمللي ثانية. ويعمل الخطاف بعد أن يصنّف OpenCode
-الفشل ويقترح سياسته، لكن قبل جدولة أي إعادة محاولة. ولا يعرض كيفية إجراء OpenCode
+تجاوز قرار إعادة المحاولة لفشل مزوّد أو استبدل مهلة التأخير بالمللي ثانية. ويعمل الخطاف بعد أن يصنّف OpenPlan
+الفشل ويقترح سياسته، لكن قبل جدولة أي إعادة محاولة. ولا يعرض كيفية إجراء OpenPlan
 للمحاولة التالية داخليًا.
 
 ```ts
@@ -1398,7 +1398,7 @@ effect: (ctx) =>
   }),
 ```
 
-و`decision` الأولي هو سياسة OpenCode، فيمكن للخطافات جعل فشل مزوّد نهائي عادةً قابلًا لإعادة المحاولة أو نقض
+و`decision` الأولي هو سياسة OpenPlan، فيمكن للخطافات جعل فشل مزوّد نهائي عادةً قابلًا لإعادة المحاولة أو نقض
 إعادة محاولة مقترحة. وتعمل عدة خطافات بترتيب التسجيل وترى الخطافات اللاحقة القرار الحالي. ويبقى الحد الأقصى المدمج
 لعدد المحاولات حدًّا صارمًا. و`attempt` المحاولة الفعلية المقترحة؛ فالطلب الأولي المحاولة `1`،
 وأول إعادة محاولة المحاولة `2`. والتأخيرات غير الصالحة (`NaN` أو اللانهاية أو القيم السالبة) تعود إلى التأخير المحسوب.
@@ -1542,12 +1542,12 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 ## النشر
 
 ويستخدم ملحق الحزمة التصدير الافتراضي نفسه الذي يستخدمه ملحق Effect محلي. فصدّر تطبيق Effect من نقطة الدخول
-الرئيسية وأعلن `effect` كـ`peerDependency`. وتحت `devDependencies`، ثبّت الإصدار الذي يستخدمه `@opencode/plugin`
+الرئيسية وأعلن `effect` كـ`peerDependency`. وتحت `devDependencies`، ثبّت الإصدار الذي يستخدمه `@openplan/plugin`
 ليثبّت التطوير نسخة واحدة فقط.
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-effect-plugin",
+  "name": "openplan-acme-effect-plugin",
   "version": "1.0.0",
   "type": "module",
   "exports": {
@@ -1565,24 +1565,24 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 }
 ```
 
-ويعيد OpenCode توجيه استيرادات `effect` والمسارات الفرعية المصدّرة `effect/*` و`@opencode/plugin` (بما في ذلك الاستيرادات من
+ويعيد OpenPlan توجيه استيرادات `effect` والمسارات الفرعية المصدّرة `effect/*` و`@openplan/plugin` (بما في ذلك الاستيرادات من
 التبعيات في `node_modules` الخاصة بالملحق) إلى نسخ وقت التشغيل في المضيف، لكي تتشارك وحدات التنفيذ الخفيفة وأدوات التسجيل ومحلّلات `Schema`
 نسخة وقت تشغيل واحدة.
 
 - لا تضمّن `effect` في ناتج الملحق المنشور. وإذا استخدمت أداة تجميع أثناء البناء، فاجعل `effect` و`effect/*`
   خارجيين.
-- تنفّذ الملحقات وتوابعها في `node_modules` دائمًا مقابل نسخة `effect` الخاصة بإصدار OpenCode المضيف.
-  فاستخدم واجهات `effect` ومسارات وحداته المتوافقة مع إصدار OpenCode الذي تستهدفه؛ والتوابع المبنية على إصدار
+- تنفّذ الملحقات وتوابعها في `node_modules` دائمًا مقابل نسخة `effect` الخاصة بإصدار OpenPlan المضيف.
+  فاستخدم واجهات `effect` ومسارات وحداته المتوافقة مع إصدار OpenPlan الذي تستهدفه؛ والتوابع المبنية على إصدار
   `effect` رئيسي آخر (مثل Effect 3) تتلقى `effect` المضيف أيضًا ولا تُدعم.
 - ولا تُوفَّر إلا المسارات الفرعية العامة لـ`effect`. والملحق الذي يستورد أحد وحدات `internal` الخاصة في Effect يفشل في
   التحميل بخطأ يسمّي المسار.
-- ولا يتضمن ملف OpenCode المترجم أصول Scalar وSwagger UI التي تستخدمها صفحات وثائق HTTP API في Effect؛
+- ولا يتضمن ملف OpenPlan المترجم أصول Scalar وSwagger UI التي تستخدمها صفحات وثائق HTTP API في Effect؛
   وعرض تلك الصفحات من ملحق يُظهر إشعارًا بدلًا من ذلك.
 
 وتصدّر نقطة دخول الحزمة `Plugin.define` بدالة `effect`.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -1595,10 +1595,10 @@ export default Plugin.define({
 })
 ```
 
-واستخدم إصدارات متوافقة مع إصدار OpenCode الذي تستهدفه واختبر الحزمة المثبّتة لا
+واستخدم إصدارات متوافقة مع إصدار OpenPlan الذي تستهدفه واختبر الحزمة المثبّتة لا
 نسخة مرتبطة بمساحة عمل فقط.
 
 ```sh
 bun pm pack
-bun add ./opencode-acme-effect-plugin-1.0.0.tgz
+bun add ./openplan-acme-effect-plugin-1.0.0.tgz
 ```

@@ -1,4 +1,4 @@
-//! Gives the system back the memory the client freed (`opencode_util::memory::release`).
+//! Gives the system back the memory the client freed (`openplan_util::memory::release`).
 //!
 //! What frees a lot reports it here: rows leaving the transcript, a session's messages evicted from the store, the
 //! media viewer closing, a script plugin build. A release then runs once the client is quiet, [`QUIET`] after the
@@ -79,8 +79,8 @@ fn wait(app: &App, delay: Duration) {
         let releasing = Releasing;
         cx.app().runtime().spawn_blocking(move || {
             let _releasing = releasing;
-            if opencode_util::memory::free().is_none_or(|free| free >= FREE) {
-                opencode_util::memory::release();
+            if openplan_util::memory::free().is_none_or(|free| free >= FREE) {
+                openplan_util::memory::release();
             }
         });
     });

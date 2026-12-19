@@ -1,9 +1,9 @@
 ---
 title: "企業"
-description: "控制組織中的人員可以在 OpenCode 中使用哪些模型、供應商與整合。"
+description: "控制組織中的人員可以在 OpenPlan 中使用哪些模型、供應商與整合。"
 ---
 
-使用[原則](/policies)控制 OpenCode 能在組織的機器上使用什麼。請將它們放在受管理設定中，讓使用者與專案無法變更。
+使用[原則](/policies)控制 OpenPlan 能在組織的機器上使用什麼。請將它們放在受管理設定中，讓使用者與專案無法變更。
 
 ## 部署
 
@@ -11,16 +11,16 @@ description: "控制組織中的人員可以在 OpenCode 中使用哪些模型�
 
 | 平台 | 檔案 |
 | --- | --- |
-| macOS | `/Library/Application Support/opencode/opencode.json` |
-| Linux | `/etc/opencode/opencode.json` |
-| Windows | `C:\ProgramData\opencode\opencode.json` |
+| macOS | `/Library/Application Support/openplan/openplan.json` |
+| Linux | `/etc/openplan/openplan.json` |
+| Windows | `C:\ProgramData\openplan\openplan.json` |
 
-在 macOS 上，你也可以透過 MDM 將它們部署為 `ai.opencode.managed` 網域的受管理偏好設定。在 Windows 上，請改用 Intune 或 Group Policy，將它們部署為 `HKLM\SOFTWARE\Policies\opencode` 的 `Config` 字串值：只有管理員可以變更此值；除非你限制 `C:\ProgramData\opencode` 的權限，否則任何使用者都能寫入該目錄。請參閱[設定位置](/config#locations)。
+在 macOS 上，你也可以透過 MDM 將它們部署為 `ai.openplan.managed` 網域的受管理偏好設定。在 Windows 上，請改用 Intune 或 Group Policy，將它們部署為 `HKLM\SOFTWARE\Policies\openplan` 的 `Config` 字串值：只有管理員可以變更此值；除非你限制 `C:\ProgramData\openplan` 的權限，否則任何使用者都能寫入該目錄。請參閱[設定位置](/config#locations)。
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "policies": [{ "action": "integration.use", "resource": "opencode", "effect": "deny" }],
+  "$schema": "https://openplan.ai/config.json",
+  "policies": [{ "action": "integration.use", "resource": "openplan", "effect": "deny" }],
 }
 ```
 
@@ -32,17 +32,17 @@ description: "控制組織中的人員可以在 OpenCode 中使用哪些模型�
 
 ```jsonc
 {
-  "policies": [{ "action": "integration.use", "resource": "opencode", "effect": "deny" }],
+  "policies": [{ "action": "integration.use", "resource": "openplan", "effect": "deny" }],
 }
 ```
 
-免費方案是沒有帳號的 `opencode` 整合。已登入的控制台帳號是 `opencode#<account>`，因此此陳述式不會影響它們。
+免費方案是沒有帳號的 `openplan` 整合。已登入的控制台帳號是 `openplan#<account>`，因此此陳述式不會影響它們。
 
 控制台工作區也可以提供免費模型。若要封鎖它們：
 
 - 在你自己的工作區中，於控制台的「模型」分頁關閉 **Free models**。請參閱
-  [OpenCode 模型](/console/providers#opencode-models)。
-- 若要在每個帳號中隱藏免費模型，請在 OpenCode 服務上設定 `OPENCODE_DISABLE_FREE_MODELS=1`。請參閱
+  [OpenPlan 模型](/console/providers#openplan-models)。
+- 若要在每個帳號中隱藏免費模型，請在 OpenPlan 服務上設定 `OPENPLAN_DISABLE_FREE_MODELS=1`。請參閱
   [免費模型](/models#free-models)。
 
 ## 要求使用你的控制台工作區
@@ -53,15 +53,15 @@ description: "控制組織中的人員可以在 OpenCode 中使用哪些模型�
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
-- `/connect` 只會列出 OpenCode 控制台，讓人們可以登入。
-- 只有你的工作區可運作。免費方案、個人控制台帳號、其他組織、來自環境變數的 API 金鑰，以及來自 `opencode.json` 的供應商都會被封鎖。
+- `/connect` 只會列出 OpenPlan 控制台，讓人們可以登入。
+- 只有你的工作區可運作。免費方案、個人控制台帳號、其他組織、來自環境變數的 API 金鑰，以及來自 `openplan.json` 的供應商都會被封鎖。
 - 你工作區的模型、MCP 伺服器與網路搜尋可運作。在控制台中變更它們，無需重新部署原則。
 
 請將 `org_01M3CAP8H43Z49CER6NT0Y3ZF1` 替換為你工作區的組織 ID。若也要在工作區中封鎖免費模型，請在控制台關閉 **Free models**。
@@ -74,7 +74,7 @@ description: "控制組織中的人員可以在 OpenCode 中使用哪些模型�
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -89,19 +89,19 @@ description: "控制組織中的人員可以在 OpenCode 中使用哪些模型�
 
 ## 從你的網域提供設定
 
-讓每位開發者的 OpenCode 都透過公司的內部 AI 閘道，而不使用 OpenCode 控制台。在 `https://<company>/.well-known/opencode` 託管 manifest，每位開發者只需登入一次。
+讓每位開發者的 OpenPlan 都透過公司的內部 AI 閘道，而不使用 OpenPlan 控制台。在 `https://<company>/.well-known/openplan` 託管 manifest，每位開發者只需登入一次。
 
 ```bash
-opencode auth login https://ai.company.example
+openplan auth login https://ai.company.example
 ```
 
-OpenCode 會擷取 manifest、執行其中的登入指令，並將指令輸出儲存為開發者的憑證。只要仍處於登入狀態，manifest 提供的設定就會套用到其機器。
+OpenPlan 會擷取 manifest、執行其中的登入指令，並將指令輸出儲存為開發者的憑證。只要仍處於登入狀態，manifest 提供的設定就會套用到其機器。
 
 ### Manifest
 
 以狀態碼 200 提供 JSON 格式的 manifest。
 
-```json title="https://ai.company.example/.well-known/opencode"
+```json title="https://ai.company.example/.well-known/openplan"
 {
   "auth": {
     "command": ["company-ai", "token"],
@@ -111,7 +111,7 @@ OpenCode 會擷取 manifest、執行其中的登入指令，並將指令輸出�
     "model": "company/coder"
   },
   "remote_config": {
-    "url": "https://ai.company.example/opencode.json",
+    "url": "https://ai.company.example/openplan.json",
     "headers": { "Authorization": "Bearer {env:COMPANY_AI_KEY}" }
   }
 }
@@ -121,19 +121,19 @@ OpenCode 會擷取 manifest、執行其中的登入指令，並將指令輸出�
 | --- | --- |
 | `auth.command` | 必填。輸出開發者憑證的程式及其引數。 |
 | `auth.env` | 必填。`{env:NAME}` 參照用來取得憑證的名稱。 |
-| `config` | OpenCode 設定，格式與 `opencode.json` 相同。 |
-| `remote_config.url` | 傳回 OpenCode 設定的 URL，可直接傳回或使用 `{ "config": { ... } }` 格式。 |
+| `config` | OpenPlan 設定，格式與 `openplan.json` 相同。 |
+| `remote_config.url` | 傳回 OpenPlan 設定的 URL，可直接傳回或使用 `{ "config": { ... } }` 格式。 |
 | `remote_config.headers` | 隨該請求傳送的標頭。 |
 
-同時設定 `config` 與 `remote_config` 時，遠端設定會覆寫相符的設定。缺少 `auth` 的 manifest 會遭到拒絕，而 `opencode auth login` 會以 `No authentication method found` 失敗。
+同時設定 `config` 與 `remote_config` 時，遠端設定會覆寫相符的設定。缺少 `auth` 的 manifest 會遭到拒絕，而 `openplan auth login` 會以 `No authentication method found` 失敗。
 
 Manifest 是公開的，因此任何人都能讀取 `config`。大多數設定只需要 `config`，因為閘道 URL 與原則並非密鑰，而 `{env:NAME}` 會填入每位開發者的憑證。如果設定本身是私密的，或會因開發者或團隊而異，請使用 `remote_config`，因為其 URL 與標頭可以攜帶開發者的憑證。
 
-Manifest 與遠端設定會變更每台已登入機器上的 OpenCode 設定，而 `remote_config` 可將憑證傳送到其 URL。請從你控制的伺服器透過 HTTPS 提供兩者。
+Manifest 與遠端設定會變更每台已登入機器上的 OpenPlan 設定，而 `remote_config` 可將憑證傳送到其 URL。請從你控制的伺服器透過 HTTPS 提供兩者。
 
 ### 憑證
 
-OpenCode 會直接執行 `auth.command`，不經 shell 或終端機，因此該指令無法提示輸入。
+OpenPlan 會直接執行 `auth.command`，不經 shell 或終端機，因此該指令無法提示輸入。
 
 - 經過修剪的標準輸出會成為憑證。
 - 執行期間，標準錯誤會顯示給開發者。
@@ -151,14 +151,14 @@ OpenCode 會直接執行 `auth.command`，不經 shell 或終端機，因此該�
 }
 ```
 
-OpenCode 只會儲存憑證一次，不會再次執行指令。金鑰到期後，開發者需再次執行 `opencode auth login`。
+OpenPlan 只會儲存憑證一次，不會再次執行指令。金鑰到期後，開發者需再次執行 `openplan auth login`。
 
 ### 行為
 
-- 設定只會在開發者登入期間套用。`opencode auth logout https://ai.company.example` 會移除設定；再次登入後，第一次成功擷取時就會恢復。沒有互動式終端機時，還需要傳入 `opencode auth list` 中該帳號的標籤或憑證 ID。
-- OpenCode 會在每次登入後擷取遠端設定，之後大約每 10 分鐘再次擷取 manifest 與遠端設定。
-- 如果重新整理失敗，OpenCode 上次解析出的設定仍會生效。
-- 如果無法連線到 manifest，OpenCode 會使用上次擷取的 manifest，即使重新啟動後也是如此。
+- 設定只會在開發者登入期間套用。`openplan auth logout https://ai.company.example` 會移除設定；再次登入後，第一次成功擷取時就會恢復。沒有互動式終端機時，還需要傳入 `openplan auth list` 中該帳號的標籤或憑證 ID。
+- OpenPlan 會在每次登入後擷取遠端設定，之後大約每 10 分鐘再次擷取 manifest 與遠端設定。
+- 如果重新整理失敗，OpenPlan 上次解析出的設定仍會生效。
+- 如果無法連線到 manifest，OpenPlan 會使用上次擷取的 manifest，即使重新啟動後也是如此。
 
 你的設定優先順序低於開發者自己的設定，而你的原則優先於他們的原則。
 
@@ -167,7 +167,7 @@ OpenCode 只會儲存憑證一次，不會再次執行指令。金鑰到期後�
 
 若要讓你的閘道成為唯一選項，請搭配使用端點與受管理原則。整合 ID 就是開發者登入時使用的 URL。
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
@@ -191,9 +191,9 @@ OpenCode 只會儲存憑證一次，不會再次執行指令。金鑰到期後�
 
 ### 範例
 
-此 manifest 會讓 OpenCode 透過公司位於 `ai.company.example`、與 OpenAI 相容的內部閘道。`company-ai token` 代表你自己的工具，負責讓開發者登入並輸出其金鑰。
+此 manifest 會讓 OpenPlan 透過公司位於 `ai.company.example`、與 OpenAI 相容的內部閘道。`company-ai token` 代表你自己的工具，負責讓開發者登入並輸出其金鑰。
 
-```json title="https://ai.company.example/.well-known/opencode"
+```json title="https://ai.company.example/.well-known/openplan"
 {
   "auth": {
     "command": ["company-ai", "token"],
@@ -204,7 +204,7 @@ OpenCode 只會儲存憑證一次，不會再次執行指令。金鑰到期後�
     "providers": {
       "company": {
         "name": "Company AI",
-        "package": "@opencode/ai/providers/openai-compatible",
+        "package": "@openplan/ai/providers/openai-compatible",
         "settings": {
           "baseURL": "https://ai.company.example/v1",
           "apiKey": "{env:COMPANY_AI_KEY}"
@@ -232,9 +232,9 @@ OpenCode 只會儲存憑證一次，不會再次執行指令。金鑰到期後�
 
 讓使用者透過公司的身分提供者登入一次，而不必貼上 API 金鑰。指定該身分的供應商與遠端 MCP 伺服器會在每個請求中傳送其權杖，並由你的閘道檢查。任何 OpenID Connect 提供者都可使用；下方的 [Okta](#okta) 是經過測試的設定。
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -264,9 +264,9 @@ Azure 與 Vertex 不需要身分；請參閱 [Azure](/providers#azure) 與 [Vert
 
 - 在 `/connect` 中，每個使用該身分的供應商只會提供 **Sign in with Acme SSO**。使用該身分的遠端 MCP 伺服器也會在 `/mcps` 中提供相同的登入方式。
 - 登入一次即可涵蓋使用該身分的所有供應商與 MCP 伺服器。每一項都會顯示為已連接：`alice@acme.com · Acme SSO`。
-- OpenCode 會在權杖到期前更新。使用 `offline_access` 時，只有在身分提供者要求時才需重新登入。
+- OpenPlan 會在權杖到期前更新。使用 `offline_access` 時，只有在身分提供者要求時才需重新登入。
 - 從其中任何一項移除登入，都會登出全部項目。在有人重新登入之前，請求會以 `Sign in to Acme SSO in /connect.` 失敗。
-- 當 OpenCode 透過 SSH、在容器中或遠端伺服器上執行時，登入後的頁面不會載入。請複製其 URL 並貼到登入提示詞中。請參閱[另一台機器上的瀏覽器](/mcp-servers#browser-on-another-machine)。
+- 當 OpenPlan 透過 SSH、在容器中或遠端伺服器上執行時，登入後的頁面不會載入。請複製其 URL 並貼到登入提示詞中。請參閱[另一台機器上的瀏覽器](/mcp-servers#browser-on-another-machine)。
 
 ### 身分
 
@@ -275,10 +275,10 @@ Azure 與 Vertex 不需要身分；請參閱 [Azure](/providers#azure) 與 [Vert
 | 欄位 | 用途 |
 | --- | --- |
 | `name` | 必填。顯示在登入選項（例如 **Sign in with Acme SSO**）與訊息中。 |
-| `issuer` | 必填。Issuer URL。OpenCode 會從 `/.well-known/openid-configuration` 讀取其端點。 |
+| `issuer` | 必填。Issuer URL。OpenPlan 會從 `/.well-known/openid-configuration` 讀取其端點。 |
 | `client_id` | 必填。向身分提供者註冊的用戶端。請註冊 public client。 |
 | `client_secret` | 僅供要求此值的身分提供者使用。 |
-| `scope` | 預設為 `openid`。加入 `offline_access`，讓 OpenCode 能更新權杖。 |
+| `scope` | 預設為 `openid`。加入 `offline_access`，讓 OpenPlan 能更新權杖。 |
 | `token` | `access`（預設）會傳送存取權杖；`id` 則會傳送 ID 權杖，供檢查 ID 權杖的閘道使用。 |
 | `callback_port` | 當提供者需要固定連接埠時，`http://127.0.0.1:<port>/callback` 重新導向所使用的連接埠。 |
 | `redirect_uri` | 當註冊的重新導向 URI 不是 `http://127.0.0.1:<port>/callback` 時使用。 |
@@ -293,7 +293,7 @@ Azure 與 Vertex 不需要身分；請參閱 [Azure](/providers#azure) 與 [Vert
 }
 ```
 
-程式可輸出純權杖，或包含 `token` 與選用 `expires_at`（ISO 8601 或 Unix 秒數）的 JSON。程式會在執行 OpenCode 的機器上直接執行，不經 shell。OpenCode 會保留權杖直到 `expires_at`；若未提供，則保留 5 分鐘。
+程式可輸出純權杖，或包含 `token` 與選用 `expires_at`（ISO 8601 或 Unix 秒數）的 JSON。程式會在執行 OpenPlan 的機器上直接執行，不經 shell。OpenPlan 會保留權杖直到 `expires_at`；若未提供，則保留 5 分鐘。
 
 ### 使用身分
 
@@ -326,15 +326,15 @@ Azure 與 Vertex 不需要身分；請參閱 [Azure](/providers#azure) 與 [Vert
 
 ## AI 閘道
 
-讓 OpenCode 透過公司的 AI 閘道，並讓每位開發者使用自己的登入方式存取。OpenCode 直接支援 [LiteLLM](/providers#litellm) 與 [Kong AI Gateway](/providers#kong-ai-gateway)，包括其模型的限制與能力；LiteLLM 還會列出每個人可使用的模型。其他與 OpenAI 相容的閘道可作為指定身分的[自訂供應商](/providers#gateways)使用。
+讓 OpenPlan 透過公司的 AI 閘道，並讓每位開發者使用自己的登入方式存取。OpenPlan 直接支援 [LiteLLM](/providers#litellm) 與 [Kong AI Gateway](/providers#kong-ai-gateway)，包括其模型的限制與能力；LiteLLM 還會列出每個人可使用的模型。其他與 OpenAI 相容的閘道可作為指定身分的[自訂供應商](/providers#gateways)使用。
 
 ### LiteLLM
 
 使用[公司登入](#company-sign-in)後，LiteLLM 會檢查每個人的權杖，並根據其群組決定可使用哪些模型。將此設定傳遞到每台機器：
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -379,7 +379,7 @@ curl https://ai.company.example/team/new \
   -d '{"team_id": "platform", "models": ["claude-sonnet-5-5", "gpt-6-astra"]}'
 ```
 
-- 登入後，OpenCode 會列出該使用者所屬團隊的模型。若使用者屬於多個團隊，LiteLLM 只會列出其中一個團隊的模型，但請求可以使用其任一團隊的模型。請求其所有團隊都沒有的模型會以 LiteLLM 的 `team_model_access_denied` 失敗。
+- 登入後，OpenPlan 會列出該使用者所屬團隊的模型。若使用者屬於多個團隊，LiteLLM 只會列出其中一個團隊的模型，但請求可以使用其任一團隊的模型。請求其所有團隊都沒有的模型會以 LiteLLM 的 `team_model_access_denied` 失敗。
 - LiteLLM 會在第一次使用時建立使用者，並統計該使用者與團隊的費用。
 - 為每個可登入的群組建立 team。若使用者所屬的群組都不符合任何 team，LiteLLM 會列出所有模型，但拒絕對所有模型的請求。
 
@@ -387,9 +387,9 @@ curl https://ai.company.example/team/new \
 
 此設定已使用 Kong Konnect 的 AI Gateway 2.x 與自行管理的 data plane 測試。使用[公司登入](#company-sign-in)後，Kong 會檢查每個人的權杖，其群組也能決定可使用哪些模型。將此設定傳遞到每台機器，並列出閘道提供的模型：
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -455,8 +455,8 @@ curl https://ai.company.example/team/new \
 
 - 沒有有效權杖的請求會以 `401` 失敗。使用者所屬群組無權使用的模型會以 `Kong AI Gateway denied access to this model: You cannot consume this service.` 失敗。
 - Kong 會將供應商的憑證傳送到上游，而非使用者的權杖，並以其 AI Consumer、模型、token 與成本記錄每個請求。
-- AI Gateway 2.x 沒有列出模型的端點，因此請如上所示在 `models` 下列出。你也可以新增類型為 `http` 的 AI Agent，在相同 auth strategy 後方透過 `GET /v1/models` 提供 OpenAI 模型清單；OpenCode 便會在登入後列出這些模型。該清單不會依存取權限篩選，因此使用者可能看到無權使用的模型，而且 auth strategy 預設會將使用者的權杖轉送到 agent 的上游。
-- 對於指令碼與 CI，路由可以改用類型為 `key-auth` 的 AI Auth Strategy。在 `/connect` 中，使用者輸入金鑰，OpenCode 會透過 key-auth 讀取的 `apikey` 標頭傳送；Kong 不會將其當作 bearer token 接受。
+- AI Gateway 2.x 沒有列出模型的端點，因此請如上所示在 `models` 下列出。你也可以新增類型為 `http` 的 AI Agent，在相同 auth strategy 後方透過 `GET /v1/models` 提供 OpenAI 模型清單；OpenPlan 便會在登入後列出這些模型。該清單不會依存取權限篩選，因此使用者可能看到無權使用的模型，而且 auth strategy 預設會將使用者的權杖轉送到 agent 的上游。
+- 對於指令碼與 CI，路由可以改用類型為 `key-auth` 的 AI Auth Strategy。在 `/connect` 中，使用者輸入金鑰，OpenPlan 會透過 key-auth 讀取的 `apikey` 標頭傳送；Kong 不會將其當作 bearer token 接受。
 
 ## 限制 MCP 伺服器與工具
 
@@ -479,9 +479,9 @@ curl https://ai.company.example/team/new \
 
 將此範本放入系統設定檔（請參閱[部署](#deploy)）。
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [
     { "action": "tool.use", "resource": "browser:*", "effect": "deny" },
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
@@ -511,12 +511,12 @@ curl https://ai.company.example/team/new \
 - `experimental.permission.save` 會關閉 **Allow always**，並忽略已儲存的核准。
 - `experimental.tool.auto` 會讓每個 shell 指令都詢問，即使 agent 的規則允許也一樣。
 
-在 Windows 上，預設情況下任何使用者都能將檔案新增到 `C:\ProgramData` 下的資料夾。如果使用者在你的檔案旁新增 `opencode.jsonc` 或 `plugins` 資料夾，它們會作為受管理設定載入。複製設定前，請在提高權限的 Command Prompt 中執行以下指令。這些指令會刪除該資料夾及使用者放入的所有內容（連結會被移除，而不會跟隨連結），接著重新建立資料夾，授予 SYSTEM 與 Administrators 完全控制權，並授予其他使用者讀取權限。這些 well-known SID 適用於任何 Windows 語言。
+在 Windows 上，預設情況下任何使用者都能將檔案新增到 `C:\ProgramData` 下的資料夾。如果使用者在你的檔案旁新增 `openplan.jsonc` 或 `plugins` 資料夾，它們會作為受管理設定載入。複製設定前，請在提高權限的 Command Prompt 中執行以下指令。這些指令會刪除該資料夾及使用者放入的所有內容（連結會被移除，而不會跟隨連結），接著重新建立資料夾，授予 SYSTEM 與 Administrators 完全控制權，並授予其他使用者讀取權限。這些 well-known SID 適用於任何 Windows 語言。
 
 ```cmd
-rmdir /S /Q "C:\ProgramData\opencode" & mkdir "C:\ProgramData\opencode" ^
-  && icacls "C:\ProgramData\opencode" /setowner "*S-1-5-32-544" /Q ^
-  && icacls "C:\ProgramData\opencode" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)(F)" /grant:r "*S-1-5-32-544:(OI)(CI)(F)" /grant:r "*S-1-5-32-545:(OI)(CI)(RX)" /Q
+rmdir /S /Q "C:\ProgramData\openplan" & mkdir "C:\ProgramData\openplan" ^
+  && icacls "C:\ProgramData\openplan" /setowner "*S-1-5-32-544" /Q ^
+  && icacls "C:\ProgramData\openplan" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)(F)" /grant:r "*S-1-5-32-544:(OI)(CI)(F)" /grant:r "*S-1-5-32-545:(OI)(CI)(RX)" /Q
 ```
 
 這些權限只會設定在上述指令剛建立的資料夾上。如果 `mkdir` 顯示資料夾已存在，表示無法刪除使用者的檔案，因此不會變更任何內容。請取得該資料夾的擁有權，將其刪除，再次執行指令。
@@ -525,7 +525,7 @@ rmdir /S /Q "C:\ProgramData\opencode" & mkdir "C:\ProgramData\opencode" ^
 
 ### 遠端存取
 
-背景服務會監聽 `127.0.0.1`，並要求使用第一次啟動時產生的密碼。遠端存取預設關閉，直到有人執行 `opencode pair --remote` 或 `opencode service set remote true`。任一指令都會透過 `opentunnel.xyz` 下的 OpenTunnel 位址，將 OpenCode 提供到網際網路。
+背景服務會監聽 `127.0.0.1`，並要求使用第一次啟動時產生的密碼。遠端存取預設關閉，直到有人執行 `openplan pair --remote` 或 `openplan service set remote true`。任一指令都會透過 `opentunnel.xyz` 下的 OpenTunnel 位址，將 OpenPlan 提供到網際網路。
 
 若要關閉遠端存取，請將以下陳述式新增至系統設定檔或 MDM 受管理偏好設定（請參閱[部署](#deploy)）：
 
@@ -535,18 +535,18 @@ rmdir /S /Q "C:\ProgramData\opencode" & mkdir "C:\ProgramData\opencode" ^
 }
 ```
 
-OpenCode 隨後會拒絕配對連結、已配對的裝置與其他機器的連線，也不會啟動 tunnel。同一台機器上的 CLI、桌面應用程式與編輯器仍可正常運作。
+OpenPlan 隨後會拒絕配對連結、已配對的裝置與其他機器的連線，也不會啟動 tunnel。同一台機器上的 CLI、桌面應用程式與編輯器仍可正常運作。
 
-受管理設定從服務啟動時就會生效，早於連接控制台，並能阻止 tunnel 啟動。控制台工作區原則會在啟動後非同步載入：載入後可封鎖配對、已配對的工作階段與非迴環連線，但無法阻止重新啟動時啟動 tunnel——請使用受管理設定達成此目的。部署或變更受管理陳述式後，請以每位使用者身分執行 `opencode service restart`，以停止執行中的 tunnel 並關閉已開啟的連線。
+受管理設定從服務啟動時就會生效，早於連接控制台，並能阻止 tunnel 啟動。控制台工作區原則會在啟動後非同步載入：載入後可封鎖配對、已配對的工作階段與非迴環連線，但無法阻止重新啟動時啟動 tunnel——請使用受管理設定達成此目的。部署或變更受管理陳述式後，請以每位使用者身分執行 `openplan service restart`，以停止執行中的 tunnel 並關閉已開啟的連線。
 
 較舊的用戶端會忽略此陳述式，而服務設定位於每位使用者的設定目錄中，使用者可以自行變更。請同樣以每位使用者身分執行以下操作：
 
-1. 執行 `opencode service get remote`。如果輸出 `true`，請執行 `opencode service set remote false`。
-2. 執行 `opencode service get hostname`。如果輸出的位址不是 `127.0.0.1`，請執行
-   `opencode service unset hostname`。套用此原則後，繫結到網路位址的服務甚至會拒絕自己的本機用戶端。
+1. 執行 `openplan service get remote`。如果輸出 `true`，請執行 `openplan service set remote false`。
+2. 執行 `openplan service get hostname`。如果輸出的位址不是 `127.0.0.1`，請執行
+   `openplan service unset hostname`。套用此原則後，繫結到網路位址的服務甚至會拒絕自己的本機用戶端。
 3. 在網路或端點控制中封鎖 `opentunnel.xyz` 與 `*.opentunnel.xyz`。即使使用者重新開啟遠端存取，此限制仍會生效。
 
-請以相同方式封鎖其他 tunnel 服務，例如 ngrok 與 Cloudflare Tunnel。它們可以對外提供任何本機連接埠，包括 OpenCode 的連接埠。
+請以相同方式封鎖其他 tunnel 服務，例如 ngrok 與 Cloudflare Tunnel。它們可以對外提供任何本機連接埠，包括 OpenPlan 的連接埠。
 
 ### 控制台工作區
 
@@ -561,7 +561,7 @@ OpenCode 隨後會拒絕配對連結、已配對的裝置與其他機器的連�
 - 以使用者身分執行 `/connect` 與 `/models`，確認只列出你允許的項目。
 - 檢查伺服器日誌是否有警告。驗證失敗的陳述式會遭到捨棄，其餘仍會套用。
 - 被封鎖的工具呼叫會以 `Blocked by configuration policy` 失敗；若規則來自控制台工作區，則會以 `Blocked by <workspace>'s policy` 失敗。若要檢查瀏覽器封鎖，請要求桌面應用程式中的 agent 開啟網頁。
-- 執行 `opencode debug config`，列印 OpenCode 載入的每個設定來源及其 `policies`。
+- 執行 `openplan debug config`，列印 OpenPlan 載入的每個設定來源及其 `policies`。
 
 ## 版本
 

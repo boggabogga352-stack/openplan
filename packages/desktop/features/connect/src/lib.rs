@@ -24,8 +24,8 @@ pub mod welcome;
 use rune::machine::Effects;
 use rune::{Key, KeyEvent, TextEdit, Tx};
 use serde_json::Value;
-use opencode_kit::model::Model;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::model::Model;
+use openplan_kit::servers::ServerKey;
 
 pub use catalog::{
     CatalogRead, Catalogs, ProviderInfo, ProviderModelsRead, SyncAfter, apply_provider_models,
@@ -38,13 +38,13 @@ pub use run::{ConnectJob, ConnectReply, ConnectRequest, apply_reply, apply_reply
 
 use dialog::{Accounts, Dialog, Event, Provider, Step};
 
-/// Overlay stack identifier for the Connect provider dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the Connect provider dialog (`openplan_kernel::OverlayStack`).
 pub const OVERLAY_ID: &str = "dialog.connect";
-/// Overlay stack identifier for the ChatGPT plan welcome dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the ChatGPT plan welcome dialog (`openplan_kernel::OverlayStack`).
 pub const WELCOME_OVERLAY_ID: &str = "dialog.connect.welcome";
-/// Overlay stack identifier for the ChatGPT usage limit dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the ChatGPT usage limit dialog (`openplan_kernel::OverlayStack`).
 pub const USAGE_LIMIT_OVERLAY_ID: &str = "dialog.connect.usage-limit";
-/// Overlay stack identifier for the unpaid free-model picker (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the unpaid free-model picker (`openplan_kernel::OverlayStack`).
 pub const UNPAID_OVERLAY_ID: &str = "dialog.connect.unpaid";
 
 /// `providers/connect/remote.tsx::authServerName`. An HTTP connection on *any* loopback
@@ -290,7 +290,7 @@ impl Connect {
 
 /// Object-safe host boundary for the Connect provider dialog, ChatGPT plan welcome, integration
 /// catalogs, and server-wide picker catalog reads.
-pub trait ConnectHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + opencode_kernel::AppOverlays {
+pub trait ConnectHost: openplan_kernel::AppEnv + openplan_kernel::AppFeedback + openplan_kernel::AppOverlays {
     fn connect(&self) -> &Connect;
     fn connect_mut(&mut self) -> &mut Connect;
     fn catalogs(&self) -> &Catalogs;
@@ -336,13 +336,13 @@ pub trait ConnectHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + 
     fn window_id(&self) -> &str {
         ""
     }
-    /// Whether this build handles the production `opencode://` URL scheme so Console OAuth may
-    /// append `client_id=opencode-desktop&return_window=<id>`. False on dev/beta/local/wasm32.
+    /// Whether this build handles the production `openplan://` URL scheme so Console OAuth may
+    /// append `client_id=openplan-desktop&return_window=<id>`. False on dev/beta/local/wasm32.
     fn console_desktop_return(&self) -> bool {
         false
     }
 
-    /// Whether this window may mutate server state (defaults to [`opencode_kernel::AppEnv::is_live`]).
+    /// Whether this window may mutate server state (defaults to [`openplan_kernel::AppEnv::is_live`]).
     fn can_write(&self) -> bool {
         self.is_live()
     }
@@ -496,7 +496,7 @@ pub fn open(host: &mut dyn ConnectHost, provider: Option<&str>, from_settings: b
 }
 
 /// Opens the dialog directly on `provider`'s accounts step when it has any, as picking it from
-/// the provider list does (`DialogConnectProvider` `accounts: true`, `opencode#66848`).
+/// the provider list does (`DialogConnectProvider` `accounts: true`, `openplan#66848`).
 pub fn open_accounts(host: &mut dyn ConnectHost, provider: &str, from_settings: bool, tx: &mut Tx) {
     open_with(host, Some(provider), from_settings, true, tx);
 }
@@ -530,7 +530,7 @@ fn open_with(host: &mut dyn ConnectHost, provider: Option<&str>, from_settings: 
     if let Some(id) = provider {
         let accounts = accounts_of(host, id);
         // A provider that isn't connected yet opens at its group, as picking it from the list does
-        // (`controller.ts` `initial`, `opencode#70138`).
+        // (`controller.ts` `initial`, `openplan#70138`).
         if accounts.count == 0 && grouped(host, id) {
             return connect_event(host, Event::GroupSelected(id.to_owned()), tx);
         }
@@ -539,7 +539,7 @@ fn open_with(host: &mut dyn ConnectHost, provider: Option<&str>, from_settings: 
 }
 
 /// A provider with others listed under it shows them, beside its own sign-in, before it connects
-/// (`controller.ts` `grouped`, `opencode#70138`).
+/// (`controller.ts` `grouped`, `openplan#70138`).
 fn grouped(host: &dyn ConnectHost, id: &str) -> bool {
     let standalone = host.connect().dialog().is_some_and(|o| o.dialog.standalone);
     let list = catalog::dialog_integrations(host).unwrap_or_default();
@@ -557,7 +557,7 @@ pub(crate) fn select(host: &mut dyn ConnectHost, id: &str, tx: &mut Tx) {
 }
 
 /// Activates a stored credential directly from outside the Connect dialog (for example, the
-/// model picker's OpenCode account menu, `opencode#66848`), showing the switched toast and
+/// model picker's OpenPlan account menu, `openplan#66848`), showing the switched toast and
 /// refreshing catalogs and models for the active composer directory.
 pub fn activate_account(host: &mut dyn ConnectHost, provider_name: &str, account_id: &str, account_label: &str) {
     run::activate_account(host, provider_name, account_id, account_label);

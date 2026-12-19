@@ -8,7 +8,7 @@ mod unmemo;
 
 use std::cell::{Cell, RefCell};
 
-use opencode_kit::model::{Message, Transcript};
+use openplan_kit::model::{Message, Transcript};
 use rune::{El, col};
 
 use super::super::group_hash::{self, RowMemoContext};

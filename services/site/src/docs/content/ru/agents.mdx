@@ -5,7 +5,7 @@ description: "Определяйте переиспользуемых агент
 
 Создайте Markdown-файл, чтобы добавить агента для повторного использования. В этом примере основной агент сможет запускать проверку кода через агента с доступом только на чтение:
 
-```md title=".opencode/agents/reviewer.md"
+```md title=".openplan/agents/reviewer.md"
 ---
 description: Reviews changes for correctness and regressions
 mode: subagent
@@ -35,14 +35,14 @@ Use the reviewer subagent to review my current changes.
 Markdown-агенты можно хранить глобально для всех проектов или внутри проекта:
 
 ```text
-~/.config/opencode/agents/<name>.md
-.opencode/agents/<name>.md
+~/.config/openplan/agents/<name>.md
+.openplan/agents/<name>.md
 ```
 
-OpenCode ищет проектные каталоги `.opencode` от текущего каталога до корня файловой системы. Вложенный путь становится частью ID агента:
+OpenPlan ищет проектные каталоги `.openplan` от текущего каталога до корня файловой системы. Вложенный путь становится частью ID агента:
 
 ```text
-.opencode/agents/team/reviewer.md  →  team/reviewer
+.openplan/agents/team/reviewer.md  →  team/reviewer
 ```
 
 ## Форматы
@@ -51,7 +51,7 @@ OpenCode ищет проектные каталоги `.opencode` от теку�
 
 Frontmatter принимает те же поля, что и запись `agents` в конфигурации. Тело Markdown становится системным промптом агента (`system`):
 
-```md title=".opencode/agents/explainer.md"
+```md title=".openplan/agents/explainer.md"
 ---
 description: Explains code without changing it
 mode: subagent
@@ -64,11 +64,11 @@ Explain the relevant code with short examples. Do not edit files.
 
 ### JSONC
 
-Определите агентов в разделе `agents` любого [файла конфигурации OpenCode](/config):
+Определите агентов в разделе `agents` любого [файла конфигурации OpenPlan](/config):
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "reviewer": {
       "description": "Reviews current changes",
@@ -86,9 +86,9 @@ Explain the relevant code with short examples. Do not edit files.
 
 Задайте основного агента, который используется, если в сессии не выбран другой:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "default_agent": "writer",
   "agents": {
     "writer": { "mode": "primary" },
@@ -96,7 +96,7 @@ Explain the relevant code with short examples. Do not edit files.
 }
 ```
 
-Выбранный агент должен существовать, быть видимым и поддерживать работу в роли основного. Иначе OpenCode попробует использовать `build`, а если он не подходит — первого видимого агента, способного быть основным. Изменение параметра не заменяет агента, сохранённого в существующей сессии.
+Выбранный агент должен существовать, быть видимым и поддерживать работу в роли основного. Иначе OpenPlan попробует использовать `build`, а если он не подходит — первого видимого агента, способного быть основным. Изменение параметра не заменяет агента, сохранённого в существующей сессии.
 
 ## Режимы
 
@@ -133,12 +133,12 @@ Explain the relevant code with short examples. Do not edit files.
 
 ## Встроенные агенты
 
-OpenCode включает следующие видимые агенты:
+OpenPlan включает следующие видимые агенты:
 
 | Агент | Режим | Назначение |
 | --- | --- | --- |
 | **Build** (`build`) | `primary` | Агент для программирования по умолчанию. Инструменты и доступ за пределами рабочей директории разрешены по умолчанию; чтение конфиденциальных файлов окружения требует подтверждения. |
-| **Plan** (`plan`) | `primary` | Исследует проект и планирует, не изменяя обычные файлы проекта. По запросу может записывать файлы планов OpenCode; shell-команды по-прежнему контролируются разрешениями. |
+| **Plan** (`plan`) | `primary` | Исследует проект и планирует, не изменяя обычные файлы проекта. По запросу может записывать файлы планов OpenPlan; shell-команды по-прежнему контролируются разрешениями. |
 | **General** (`general`) | `subagent` | Выполняет исследования и многошаговую работу с широким доступом к инструментам, но не может запускать других субагентов. |
 | **Explore** (`explore`) | `subagent` | Ищет и читает код или веб-источники, не изменяя файлы. |
 
@@ -183,7 +183,7 @@ OpenCode включает следующие видимые агенты:
 
 ### Описание
 
-`description` объясняет назначение агента. Добавьте её субагентам, потому что OpenCode показывает её модели, которая выбирает, какого агента запустить:
+`description` объясняет назначение агента. Добавьте её субагентам, потому что OpenPlan показывает её модели, которая выбирает, какого агента запустить:
 
 ```yaml
 description: Reviews database migrations for safety
@@ -272,7 +272,7 @@ model: anthropic/claude-sonnet-5-5#high
 | `webfetch`, `websearch` | Веб-инструменты |
 | `skill` | Загрузка навыков |
 
-Для ресурсов `read`, `edit` и `external_directory` OpenCode раскрывает `~` и `$HOME`:
+Для ресурсов `read`, `edit` и `external_directory` OpenPlan раскрывает `~` и `$HOME`:
 
 ```jsonc
 { "action": "read", "resource": "~/notes/**", "effect": "allow" }
@@ -288,7 +288,7 @@ model: anthropic/claude-sonnet-5-5#high
 steps: 8
 ```
 
-На последнем шаге OpenCode убирает инструменты и просит модель подвести итог текстом. Новый ввод пользователя сбрасывает лимит.
+На последнем шаге OpenPlan убирает инструменты и просит модель подвести итог текстом. Новый ввод пользователя сбрасывает лимит.
 
 ### Скрытие
 

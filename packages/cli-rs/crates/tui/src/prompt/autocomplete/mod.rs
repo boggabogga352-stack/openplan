@@ -1,24 +1,24 @@
 //! Slash-command, mention, file, and directory completion for the prompt.
 
 pub mod cd;
-pub use opencode_tui_ui::prompt_input::parse;
+pub use openplan_tui_ui::prompt_input::parse;
 pub mod parts;
 pub(crate) mod reference;
 
-use opencode_api::generated::{
+use openplan_api::generated::{
     AgentInfoMode, FileFindInput, FileListInput, FileSystemEntry, FileSystemEntryType, LocationQueryInput,
     ReferenceSource,
 };
-use opencode_api::js::locale_compare;
-use opencode_local::jsonl::{self, Frecency};
-use opencode_local::serial::Serial;
-use opencode_local::storage::Storage;
-use opencode_store::location::{Catalog, Location};
-use opencode_tui_ui::dialog::FocusId;
-use opencode_tui_ui::fuzzy;
-use opencode_tui_ui::path::Flavor;
-use opencode_tui_ui::prompt_input;
-use opencode_tui_ui::select::{move_wrap, truncate, truncate_middle};
+use openplan_api::js::locale_compare;
+use openplan_local::jsonl::{self, Frecency};
+use openplan_local::serial::Serial;
+use openplan_local::storage::Storage;
+use openplan_store::location::{Catalog, Location};
+use openplan_tui_ui::dialog::FocusId;
+use openplan_tui_ui::fuzzy;
+use openplan_tui_ui::path::Flavor;
+use openplan_tui_ui::prompt_input;
+use openplan_tui_ui::select::{move_wrap, truncate, truncate_middle};
 use opentui::app::{AppProxy, ProxyError};
 use opentui::input::{MouseButton, MouseEventKind};
 use std::cell::OnceCell;
@@ -99,7 +99,7 @@ impl Shared {
         self.frecency
             .lock()
             .ok()
-            .and_then(|slot| slot.as_ref().map(|frecency| frecency.score(path, opencode_util::time::now_ms())))
+            .and_then(|slot| slot.as_ref().map(|frecency| frecency.score(path, openplan_util::time::now_ms())))
             .unwrap_or(0.0)
     }
 
@@ -111,7 +111,7 @@ impl Shared {
         let cwd = PathBuf::from(&tui.directory);
         self.writer().run(move || {
             load_frecency(&frecency, &state, &cwd);
-            match jsonl::save_frecency(&state, &cwd, &path, opencode_util::time::now_ms()) {
+            match jsonl::save_frecency(&state, &cwd, &path, openplan_util::time::now_ms()) {
                 Ok((path, visit)) => {
                     if let Some(frecency) = frecency.lock().ok().as_mut().and_then(|slot| slot.as_mut()) {
                         frecency.record(path, visit);
@@ -143,7 +143,7 @@ impl Shared {
         let directory = directory.to_owned();
         self.update_recents(tui, project, move |list| {
             list.retain(|item| item["directory"].as_str() != Some(&directory));
-            list.insert(0, json!({ "directory": directory, "usedAt": opencode_util::time::now_ms() }));
+            list.insert(0, json!({ "directory": directory, "usedAt": openplan_util::time::now_ms() }));
             list.truncate(10);
         });
     }
@@ -1197,7 +1197,7 @@ fn split_border() -> [char; 11] {
     [' ', ' ', ' ', ' ', ' ', '┃', ' ', ' ', ' ', ' ', ' ']
 }
 
-fn rail(app: &App, theme: &opencode_tui_ui::theme::Theme, color: Option<Color>, row: &View) -> View {
+fn rail(app: &App, theme: &openplan_tui_ui::theme::Theme, color: Option<Color>, row: &View) -> View {
     View::new(app)
         .row()
         .child(&Text::new(app, "┃").width(1).shrink(0.0).fg(color.unwrap_or(theme.border.base)))
@@ -1398,7 +1398,7 @@ fn file_item(entry: &Entry, range: Option<parse::LineRange>, width: usize) -> It
 fn directory_items(
     query: &str,
     search: &DirectorySearch,
-    output: opencode_api::generated::FileListOutput,
+    output: openplan_api::generated::FileListOutput,
     width: usize,
 ) -> Vec<Item> {
     let exact = parse::directory_exact(query, search).map(|value| (value, search.directory.clone()));
@@ -1449,7 +1449,7 @@ fn recent_items(tui: &Tui, prompt: &Inner, width: usize) -> Vec<Item> {
 }
 
 fn home() -> String {
-    opencode_local::paths::home()
+    openplan_local::paths::home()
 }
 
 #[cfg(test)]

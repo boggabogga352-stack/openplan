@@ -1,4 +1,4 @@
-import type { Message as AIMessage } from "@opencode/ai/effect"
+import type { Message as AIMessage } from "@openplan/ai/effect"
 
 // Hooks show provider metadata as `providerMetadata`, the name plugins have always used.
 type WithProviderMetadata<T> = T extends unknown

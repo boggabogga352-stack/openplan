@@ -1,9 +1,9 @@
 // @ts-check
-// The P0b title plugin for opencode-native, script side: `/p0btitle` and `/p0blong` set the terminal title, and
+// The P0b title plugin for openplan-native, script side: `/p0btitle` and `/p0blong` set the terminal title, and
 // `/p0brun` and `/p0btwice` run their input with `sh -c`, once or twice at once. How each program ended becomes the
 // title, which a terminal's title log keeps where a later toast replaces an earlier one, and a toast.
-import { define, spawn } from "opencode:plugin"
-/** @import { CommandSpec, Host } from "opencode:plugin" */
+import { define, spawn } from "openplan:plugin"
+/** @import { CommandSpec, Host } from "openplan:plugin" */
 
 export default define((setup) => {
   /**

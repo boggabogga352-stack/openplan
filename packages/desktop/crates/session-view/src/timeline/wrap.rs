@@ -144,7 +144,7 @@ fn wrap_row_settled(spec: &RowSpec, cx: &WrapContext<'_>, row: El) -> El {
         // `th-` thoughts) for as long as its live thinking body is open or shutting.
         match cx.tail_fold.unwrap_or(super::tail::TailFold::Actions) {
             super::tail::TailFold::Landing => {
-                row.fold_glide(opencode_ui::roll::SLIDE).fold_feather(0.0)
+                row.fold_glide(openplan_ui::roll::SLIDE).fold_feather(0.0)
             }
             super::tail::TailFold::Actions => {
                 let spring = if smooth {
@@ -178,10 +178,10 @@ fn wrap_row_settled(spec: &RowSpec, cx: &WrapContext<'_>, row: El) -> El {
         // Enter holds opacity at 0 while `presence < 0.45` so the first rising steer bubble
         // clears the footer band before "Pending" eases in, keeps opacity at 1.0 while mounted
         // across subsequent steers, and fades smoothly out on delivery unmount.
-        let row = row.fold_glide(opencode_ui::roll::SLIDE).fold_feather(12.0);
+        let row = row.fold_glide(openplan_ui::roll::SLIDE).fold_feather(12.0);
         if smooth && !cx.reduced_motion {
             let mut tr = rune::Transition::opacity().springs(rune::SpringPair::new(
-                opencode_ui::roll::SLIDE,
+                openplan_ui::roll::SLIDE,
                 rune::Spring::new(0.16, 0.0),
             ));
             tr.insertion.opacity_window = (0.45, 1.0);
@@ -195,10 +195,10 @@ fn wrap_row_settled(spec: &RowSpec, cx: &WrapContext<'_>, row: El) -> El {
     ) {
         // A prompt rising in the timeline instead of above it needs a soft
         // reveal at the growth edge. The feather disappears at rest.
-        row.fold_glide(opencode_ui::roll::SLIDE).fold_feather(12.0)
+        row.fold_glide(openplan_ui::roll::SLIDE).fold_feather(12.0)
     } else if matches!(spec.content, RowContent::TurnFooter { .. }) {
         // Sealed footers grow their bottom room without feathering Copy/meta.
-        row.fold_glide(opencode_ui::roll::SLIDE).fold_feather(0.0)
+        row.fold_glide(openplan_ui::roll::SLIDE).fold_feather(0.0)
     } else if spec.folds() {
         // Interactive open/close glides on the quick disclosure fold spring (`0.20 s`).
         // Shutting, what it showed hangs below the header until it unmounts, and Rune clips a
@@ -530,8 +530,8 @@ impl RowSpec {
         &self,
         s: &S,
         id: &str,
-        status: &opencode_kit::model::ToolStatus,
-        payload: &opencode_kit::model::ToolPayload,
+        status: &openplan_kit::model::ToolStatus,
+        payload: &openplan_kit::model::ToolPayload,
         el: El,
     ) -> El {
         let open = crate::question_row::is_open(s, id, status, payload);
@@ -592,7 +592,7 @@ impl RowSpec {
         // Claimed results are standalone calls. Their inner clip feathers the
         // ink; retain the closing row clip without fading the rim a second time.
         if !self.streaming && steps.first().and_then(crate::turns::Step::tool_ref).is_some_and(|t| {
-            t.name == "wait" && *t.status == opencode_kit::model::ToolStatus::Completed
+            t.name == "wait" && *t.status == openplan_kit::model::ToolStatus::Completed
         }) && self.shutting_in(s.expanded()) {
             return row.fold_feather(0.0);
         }

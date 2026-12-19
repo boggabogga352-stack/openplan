@@ -5,7 +5,7 @@ use crate::host::NotificationsHost;
 use crate::{COORDINATOR, SinkState, strip_bidi};
 
 /// Maximum concurrent plugin OS notifications kept in the system list (separate from app `CAP`
-/// and browser-extension `EXT_CAP` so plugins can never evict OpenCode's own toasts).
+/// and browser-extension `EXT_CAP` so plugins can never evict OpenPlan's own toasts).
 pub const PLUGIN_CAP: usize = 20;
 /// Maximum deduplication keys remembered for plugin notifications.
 const CLAIMED_CAP: usize = 500;

@@ -1,26 +1,26 @@
 ---
 title: "Форматувальники"
-description: "Форматуйте файли після того, як OpenCode їх змінить, за допомогою вбудованих форматувальників, як-от Prettier, Biome, gofmt і Ruff, або власних команд."
+description: "Форматуйте файли після того, як OpenPlan їх змінить, за допомогою вбудованих форматувальників, як-от Prettier, Biome, gofmt і Ruff, або власних команд."
 ---
 
-OpenCode може форматувати файли після того, як їх змінять його інструменти `write`, `edit` або `patch`.
+OpenPlan може форматувати файли після того, як їх змінять його інструменти `write`, `edit` або `patch`.
 Форматувальники вимкнені типово, тож увімкніть їх у своїй конфігурації:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
 
 ## Увімкнення
 
-Встановіть `formatter` у `true`, щоб увімкнути кожен вбудований форматувальник. OpenCode запускає
+Встановіть `formatter` у `true`, щоб увімкнути кожен вбудований форматувальник. OpenPlan запускає
 вбудований форматувальник, лише коли доступні його виконуваний файл і будь-які специфічні для проєкту вимоги.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
@@ -29,16 +29,16 @@ OpenCode може форматувати файли після того, як ї
 форматувальники. Порожній об'єкт зберігає успадковані налаштування форматувальників, а `true`
 скидає їх до вбудованих.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {},
 }
 ```
 
 ## Вбудовані форматувальники
 
-Нижче наведено вбудовані форматувальники OpenCode. Для більшості з них потрібна вказана команда.
+Нижче наведено вбудовані форматувальники OpenPlan. Для більшості з них потрібна вказана команда.
 Якщо є додаткові умови виявлення, їх наведено в таблиці.
 
 | Форматувальник | Розширення | Вимога |
@@ -70,10 +70,10 @@ OpenCode може форматувати файли після того, як ї
 | `cljfmt` | `.clj`, `.cljs`, `.cljc`, `.edn` | команда `cljfmt` |
 | `dfmt` | `.d` | команда `dfmt` |
 
-Наприклад, з увімкненими вбудованими форматувальниками OpenCode може знайти й запустити локальну для проєкту
+Наприклад, з увімкненими вбудованими форматувальниками OpenPlan може знайти й запустити локальну для проєкту
 залежність Prettier для відповідних файлів:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": true,
 }
@@ -84,9 +84,9 @@ OpenCode може форматувати файли після того, як ї
 Додайте іменований запис, щоб змінити вбудований форматувальник або визначити власний. Власному
 форматувальнику для запуску потрібні і `command`, і `extensions`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {
     "prettier": {
       "environment": {
@@ -112,7 +112,7 @@ OpenCode може форматувати файли після того, як ї
 Усі поля необов'язкові. Вбудований запис успадковує пропущені значення, а новий
 запис без команди чи розширень не може запуститися.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {
@@ -124,11 +124,11 @@ OpenCode може форматувати файли після того, як ї
 
 ## Команди
 
-`command` — це масив аргументів, а не рядок команди оболонки. OpenCode замінює
+`command` — це масив аргументів, а не рядок команди оболонки. OpenPlan замінює
 `$FILE` на абсолютний шлях файлу й запускає команду з активного
 каталогу проєкту.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "custom": {
@@ -141,11 +141,11 @@ OpenCode може форматувати файли після того, як ї
 
 ## Зіставлення
 
-OpenCode порівнює кінцеве розширення файлу з `extensions`. Зіставлення чутливе до
+OpenPlan порівнює кінцеве розширення файлу з `extensions`. Зіставлення чутливе до
 регістру, а складені записи, як-от `.part.md`, не збігаються з
 `notes.part.md`, бо його кінцеве розширення — `.md`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "markdown": {
@@ -156,12 +156,12 @@ OpenCode порівнює кінцеве розширення файлу з `ext
 }
 ```
 
-Коли збігається кілька форматувальників, OpenCode пробує їх у порядку реєстрації й
+Коли збігається кілька форматувальників, OpenPlan пробує їх у порядку реєстрації й
 зупиняється після першої успішної команди. Вбудовані зберігають свій вбудований
 порядок; власні записи йдуть у порядку об'єкта. Якщо один завершується невдало,
-OpenCode записує помилку в журнал і пробує наступний збіг.
+OpenPlan записує помилку в журнал і пробує наступний збіг.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "preferred": {
@@ -181,9 +181,9 @@ OpenCode записує помилку в журнал і пробує наст�
 Форматування вимкнене, коли жоден файл конфігурації не задає `formatter`. Щоб вимкнути
 форматування, увімкнене файлом із нижчим пріоритетом, встановіть `false`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": false,
 }
 ```
@@ -191,7 +191,7 @@ OpenCode записує помилку в журнал і пробує наст�
 Щоб вимкнути один вбудований форматувальник, залишивши інші ввімкненими, позначте його іменований запис
 як вимкнений.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {

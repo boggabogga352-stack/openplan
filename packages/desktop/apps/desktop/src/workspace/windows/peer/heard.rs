@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use opencode_kit::client::Incoming;
+use openplan_kit::client::Incoming;
 
 use crate::App;
 use crate::events::Heard;
@@ -102,7 +102,7 @@ pub fn heard(
             || matches!(m, Incoming::Delta(d) if d.delta.len() >= LARGE_DROP_BYTES)
             || matches!(m, Incoming::Event { ty, .. } if ty == "session.tool.progress")
     }) {
-        opencode_ui::drop_off_ui(dropped);
+        openplan_ui::drop_off_ui(dropped);
     }
 
     let mut applied: Vec<Rc<Heard>> = Vec::new();
@@ -235,7 +235,7 @@ pub fn discard_server_backlog(s: &App) -> bool {
         taken
     };
     if !dropped_pending.is_empty() {
-        opencode_ui::drop_off_ui(dropped_pending);
+        openplan_ui::drop_off_ui(dropped_pending);
     }
     let mut dropped_heard: Vec<Rc<Heard>> = Vec::new();
     let wakes: Vec<_> = {

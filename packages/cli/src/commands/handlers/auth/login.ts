@@ -1,6 +1,6 @@
 import { intro, log, outro, select, spinner, text } from "@clack/prompts"
 import { Effect, Option } from "effect"
-import type { FormAnswer, IntegrationInfo, OpenCodeClient } from "@opencode/client"
+import type { FormAnswer, IntegrationInfo, OpenPlanClient } from "@openplan/client"
 import { Commands } from "../../commands"
 import { Runtime } from "../../../framework/runtime"
 import { selectIntegration, type IntegrationChoice } from "../../../ui/integration-picker"
@@ -19,8 +19,8 @@ import {
 } from "./shared"
 
 const integrationPriority = new Map([
-  ["opencode-go", 0],
-  ["opencode", 1],
+  ["openplan-go", 0],
+  ["openplan", 1],
   ["google-ai-plan", 2],
   ["openai", 3],
   ["anthropic", 4],
@@ -58,7 +58,7 @@ const login = Effect.fn("cli.auth.login.run")(function* (input: {
   outro("Done")
 })
 
-const findIntegration = Effect.fn("cli.auth.login.integration")(function* (client: OpenCodeClient, target?: string) {
+const findIntegration = Effect.fn("cli.auth.login.integration")(function* (client: OpenPlanClient, target?: string) {
   if (target && URL.canParse(target)) {
     const protocol = new URL(target).protocol
     if (protocol === "http:" || protocol === "https:") {
@@ -78,13 +78,13 @@ const findIntegration = Effect.fn("cli.auth.login.integration")(function* (clien
   return yield* resolveIntegration(integrations, id)
 })
 
-// OpenCode Go connects through OpenCode, so it's only offered to people who already saved a Go key.
+// OpenPlan Go connects through OpenPlan, so it's only offered to people who already saved a Go key.
 export function loginChoices(integrations: IntegrationInfo[]): IntegrationChoice[] {
   return integrations
     .filter((integration) => connectMethods(integration).length > 0)
     .filter(
       (integration) =>
-        integration.id !== "opencode-go" ||
+        integration.id !== "openplan-go" ||
         integration.connections.some((connection) => connection.type === "credential"),
     )
     .toSorted(
@@ -125,7 +125,7 @@ const chooseMethod = Effect.fn("cli.auth.login.method")(function* (methods: Conn
 })
 
 const authenticate = Effect.fn("cli.auth.login.authenticate")(function* (
-  client: OpenCodeClient,
+  client: OpenPlanClient,
   integration: IntegrationInfo,
   method: ConnectMethod,
   answer?: FormAnswer,
@@ -137,7 +137,7 @@ const authenticate = Effect.fn("cli.auth.login.authenticate")(function* (
 })
 
 const externalLogin = Effect.fn("cli.auth.login.external")(function* (
-  client: OpenCodeClient,
+  client: OpenPlanClient,
   integration: IntegrationInfo,
   method: Extract<ConnectMethod, { type: "external" }>,
   answer?: FormAnswer,
@@ -156,7 +156,7 @@ const externalLogin = Effect.fn("cli.auth.login.external")(function* (
 })
 
 const keyLogin = Effect.fn("cli.auth.login.key")(function* (
-  client: OpenCodeClient,
+  client: OpenPlanClient,
   integration: IntegrationInfo,
   method: Extract<ConnectMethod, { type: "key" }>,
   answer?: FormAnswer,
@@ -173,7 +173,7 @@ const keyLogin = Effect.fn("cli.auth.login.key")(function* (
 })
 
 export const oauthLogin = Effect.fn("cli.auth.login.oauth")(function* (
-  client: OpenCodeClient,
+  client: OpenPlanClient,
   integration: IntegrationInfo,
   method: Extract<ConnectMethod, { type: "oauth" }>,
   answer?: FormAnswer,
@@ -241,7 +241,7 @@ export const oauthLogin = Effect.fn("cli.auth.login.oauth")(function* (
 })
 
 const commandLogin = Effect.fn("cli.auth.login.command")(function* (
-  client: OpenCodeClient,
+  client: OpenPlanClient,
   integration: IntegrationInfo,
   method: Extract<ConnectMethod, { type: "command" }>,
 ) {
@@ -283,7 +283,7 @@ const commandLogin = Effect.fn("cli.auth.login.command")(function* (
 
 // Hands the redirect URL to the attempt, which still settles through its status; a rejected paste asks again.
 const pasteRedirect = Effect.fn("cli.auth.login.oauth.paste")(function* (
-  client: OpenCodeClient,
+  client: OpenPlanClient,
   integrationID: string,
   attemptID: string,
 ) {
@@ -306,7 +306,7 @@ const pasteRedirect = Effect.fn("cli.auth.login.oauth.paste")(function* (
 })
 
 const waitForOAuth = Effect.fn("cli.auth.login.oauth.wait")(function* (
-  client: OpenCodeClient,
+  client: OpenPlanClient,
   integrationID: string,
   attemptID: string,
 ) {
@@ -320,7 +320,7 @@ const waitForOAuth = Effect.fn("cli.auth.login.oauth.wait")(function* (
 })
 
 const waitForCommand = Effect.fn("cli.auth.login.command.wait")(function* (
-  client: OpenCodeClient,
+  client: OpenPlanClient,
   integrationID: string,
   attemptID: string,
   update: (message: string) => void,

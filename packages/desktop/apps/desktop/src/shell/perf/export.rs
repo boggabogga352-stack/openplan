@@ -12,13 +12,13 @@
 //! - Native builds capture the owned [`CaptureExport`] on the UI thread (`< 0.3 ms`) and stream
 //!   JSON on a dedicated `perf-export` OS thread via [`std::io::BufWriter`] using collision-free
 //!   `create_new(true)` filenames.
-//! - `wasm32` builds serialize and trigger `opencode_kit::client::save_download` synchronously
+//! - `wasm32` builds serialize and trigger `openplan_kit::client::save_download` synchronously
 //!   inside the click turn so Safari/Firefox preserve user-gesture download activation.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use opencode_plugin_runtime::js::{Completer, Data, map};
+use openplan_plugin_runtime::js::{Completer, Data, map};
 use rune::Tx;
 use rune::render::residency::LayerSurfacePools;
 use rune_perf_monitor::{CaptureExport, ExportMeta};
@@ -142,7 +142,7 @@ fn result_map(res: Result<String, String>) -> Data {
     }
 }
 
-/// Pure integer UTC timestamp stem `opencode-perf-YYYYMMDD-HHMMSS` using Howard Hinnant's
+/// Pure integer UTC timestamp stem `openplan-perf-YYYYMMDD-HHMMSS` using Howard Hinnant's
 /// civil-from-days algorithm (zero `localtime_r`, zero `SystemTime::now`).
 fn filename_stem(now_ms: i64) -> String {
     let (days, rem) = (now_ms.div_euclid(86_400_000), now_ms.rem_euclid(86_400_000));
@@ -158,7 +158,7 @@ fn filename_stem(now_ms: i64) -> String {
     let hour = rem / 3_600_000;
     let min = (rem / 60_000) % 60;
     let sec = (rem / 1_000) % 60;
-    format!("opencode-perf-{year:04}{month:02}{day:02}-{hour:02}{min:02}{sec:02}")
+    format!("openplan-perf-{year:04}{month:02}{day:02}-{hour:02}{min:02}{sec:02}")
 }
 
 fn build_meta(app: &App, slot: &WindowPerf) -> ExportMeta {
@@ -199,7 +199,7 @@ fn build_meta(app: &App, slot: &WindowPerf) -> ExportMeta {
     let server_count = u16::try_from(crate::servers::runtime::listed().len()).unwrap_or(u16::MAX);
 
     ExportMeta {
-        app: match channel { "prod" => "opencode", "beta" => "opencode-rune", _ => "opencode-dev" },
+        app: match channel { "prod" => "openplan", "beta" => "openplan-rune", _ => "openplan-dev" },
         app_version: crate::updater::build_version(),
         channel,
         os: std::env::consts::OS,
@@ -216,7 +216,7 @@ fn build_meta(app: &App, slot: &WindowPerf) -> ExportMeta {
         running_plugin_count,
         server_count,
         app_commit: crate::updater::build_commit(),
-        rune_commit: option_env!("OPENCODE_RUNE_PIN_COMMIT").filter(|s| !s.is_empty()),
+        rune_commit: option_env!("OPENPLAN_RUNE_PIN_COMMIT").filter(|s| !s.is_empty()),
         window_focused: Some(app.window.focused),
         ..ExportMeta::default()
     }
@@ -399,7 +399,7 @@ pub(super) fn start_native_export(app: &mut App, tx: &mut Tx) {
         let saved = if json.is_empty() {
             Err("Could not serialize performance trace".to_owned())
         } else {
-            opencode_kit::client::save_download(&filename, &json)
+            openplan_kit::client::save_download(&filename, &json)
                 .map(|filename| SavedExport { filename })
         };
         drop(guard);
@@ -490,7 +490,7 @@ pub fn start_export(app: &App, done: Completer) {
         let saved = if json.is_empty() {
             Err("Could not serialize performance trace".to_owned())
         } else {
-            opencode_kit::client::save_download(&filename, &json)
+            openplan_kit::client::save_download(&filename, &json)
         };
         drop(guard);
         done.complete(result_map(saved));

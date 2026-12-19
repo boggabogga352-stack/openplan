@@ -133,10 +133,10 @@ mod native {
 
     /// [`keep_orphans`] with the storage in hand. A window the saved list names by the time its
     /// rows are read stays as it is.
-    fn keep_lost(s: &opencode_storage::Storage, ids: Vec<String>, now_ms: i64) {
+    fn keep_lost(s: &openplan_storage::Storage, ids: Vec<String>, now_ms: i64) {
         let store = s.clone();
         s.state().load(&[NAMESPACE], Some(Box::new(move || {
-            let docs: Vec<String> = ids.iter().flat_map(|id| store.documents().keys(&opencode_storage::draft_document(id, ""))).collect();
+            let docs: Vec<String> = ids.iter().flat_map(|id| store.documents().keys(&openplan_storage::draft_document(id, ""))).collect();
             let refs: Vec<&str> = docs.iter().map(String::as_str).collect();
             let again = store.clone();
             store.documents().load(&refs, Some(Box::new(move || {
@@ -145,15 +145,15 @@ mod native {
                 let listed = store.windows().ids().unwrap_or_default();
                 // The oldest first, so the one made last ends first in the index.
                 for id in ids.iter().rev().filter(|id| !listed.contains(*id)) {
-                    let rows: Map<String, Value> = store.state().items(&opencode_storage::window_namespace(id)).unwrap_or_default().into_iter().map(|(k, v)| (k, Value::String(v.to_string()))).collect();
+                    let rows: Map<String, Value> = store.state().items(&openplan_storage::window_namespace(id)).unwrap_or_default().into_iter().map(|(k, v)| (k, Value::String(v.to_string()))).collect();
                     let tabs = rows.get("tabs").and_then(Value::as_str).and_then(|t| serde_json::from_str::<Vec<Value>>(t).ok()).map_or(0, |t| t.len());
                     // Snoozed tabs count: they come back when the window does.
                     let snoozed = rows.get(host::snooze_row_key()).and_then(Value::as_str).map_or(0, host::snooze_count_row);
                     if tabs + snoozed > 0 {
-                        let prefix = opencode_storage::draft_document(id, "");
+                        let prefix = openplan_storage::draft_document(id, "");
                         let (mut keys, mut bytes) = (Vec::new(), 0u64);
                         for doc_key in store.documents().keys(&prefix) {
-                            if let opencode_storage::Lookup::Ready(Some(doc)) = store.documents().get(&doc_key) {
+                            if let openplan_storage::Lookup::Ready(Some(doc)) = store.documents().get(&doc_key) {
                                 let key = doc_key[prefix.len()..].to_owned();
                                 bytes += image_bytes(&doc);
                                 store.documents().set(&kept_draft(id, &key), Some(doc.to_string()));
@@ -176,7 +176,7 @@ mod native {
     /// Keeps `index` (newest first) within the rule: 7 days, [`KEEP`] windows, [`BYTES`] of images
     /// (the newest always stays); what falls out goes, its drafts' documents with it. The index
     /// is a ring buffer, so a close puts its window first in O(1) instead of shifting the rest.
-    fn trim(store: &opencode_storage::Storage, index: VecDeque<String>, now_ms: i64) {
+    fn trim(store: &openplan_storage::Storage, index: VecDeque<String>, now_ms: i64) {
         let (mut kept, mut bytes) = (Vec::new(), 0u64);
         let max_age_ms = host::draft_days() * DAY_MS;
         for id in index {
@@ -228,7 +228,7 @@ mod native {
                 let again = store.clone();
                 store.documents().load(&refs, Some(Box::new(move || {
                     let store = again;
-                    let ns = opencode_storage::window_namespace(&id);
+                    let ns = openplan_storage::window_namespace(&id);
                     for (k, v) in snapshot["rows"].as_object().into_iter().flatten() {
                         if let Some(v) = v.as_str() {
                             store.state().set(&ns, k, v.to_owned());
@@ -236,14 +236,14 @@ mod native {
                     }
                     for key in &keys {
                         let kept = kept_draft(&id, key);
-                        if let opencode_storage::Lookup::Ready(Some(doc)) = store.documents().get(&kept) {
-                            store.documents().set(&opencode_storage::draft_document(&id, key), Some(doc.to_string()));
+                        if let openplan_storage::Lookup::Ready(Some(doc)) = store.documents().get(&kept) {
+                            store.documents().set(&openplan_storage::draft_document(&id, key), Some(doc.to_string()));
                         }
                         store.documents().set(&kept, None);
                     }
                     // A window kept by an earlier build held its drafts in the snapshot itself.
                     for (k, v) in snapshot["drafts"].as_object().into_iter().flatten() {
-                        store.documents().set(&opencode_storage::draft_document(&id, k), v.as_str().map(str::to_owned));
+                        store.documents().set(&openplan_storage::draft_document(&id, k), v.as_str().map(str::to_owned));
                     }
                     store.state().delete(NAMESPACE, &id);
                     let mut index: Vec<String> = store.state().json(NAMESPACE, "index").unwrap_or_default();

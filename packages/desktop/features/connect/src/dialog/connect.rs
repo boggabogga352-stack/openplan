@@ -1,6 +1,6 @@
 //! How a sign-in completes: the models step, and the connection that moves the dialog on.
 
-use opencode_kit::integration::MethodKind;
+use openplan_kit::integration::MethodKind;
 
 use super::{CONSOLE, ClaudePhase, Dialog, Effect, Event, Provider, ReturnTo, Snapshot, Step, Transition, with_step, wrap};
 use crate::machine::{self as conn, Effect as ConnEffect, State as Conn};
@@ -53,7 +53,7 @@ pub(super) fn connect_transition(d: &Dialog, p: &Provider, step: &Step, (next, e
         return (with_step(&moved, &moved_p, step), reveal);
     }
     // A sign-in with a preset default model selects it and closes instead of opening the Models step
-    // (`packages/app/src/providers/connect/dialog-machine.ts:758-767`, `opencode#67447`).
+    // (`packages/app/src/providers/connect/dialog-machine.ts:758-767`, `openplan#67447`).
     if let Some(choice) = catalog.as_ref().and_then(|c| c.sign_in_model.clone()) {
         let done = Dialog { completed: true, provider: Some(Provider { closed: true, ..moved_p }), ..moved };
         return (

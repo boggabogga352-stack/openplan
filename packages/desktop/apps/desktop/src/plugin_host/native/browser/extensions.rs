@@ -15,7 +15,7 @@ use browser_extensions::manager::{ExtensionManager, StagedInstall};
 use browser_extensions::review::{InstallEffect, InstallEvent};
 use browser_extensions::sources::{list_browser_extensions, list_chromium_sources};
 use browser_extensions::{ExtensionSource, InstallFailure, ProfileExtension, StoredExtension};
-use opencode_plugin_runtime::js::{
+use openplan_plugin_runtime::js::{
     Completer, Data, DirectArgs, HostCtx, JsError, JsResult, Val, arg_bool, arg_opt_bool,
     arg_opt_str, arg_str, arg_val, async_method, data_to_val, json_to_data, json_to_val, map,
     method, val_to_data,

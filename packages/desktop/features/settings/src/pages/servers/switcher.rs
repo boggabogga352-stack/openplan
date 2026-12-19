@@ -2,15 +2,15 @@
 //! server's settings, while Settings lists more than one server, the ghost button with the
 //! server's health, "Server" and its name.
 
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
-use opencode_servers::health::{Indicator, indicator};
-use opencode_ui::popup::{self, Indicator as PopupIndicator, Item, Menu, MenuButton as _, PopupHost};
-use opencode_ui::widgets;
+use openplan_i18n::t;
+use openplan_kit::servers::ServerKey;
+use openplan_servers::health::{Indicator, indicator};
+use openplan_ui::popup::{self, Indicator as PopupIndicator, Item, Menu, MenuButton as _, PopupHost};
+use openplan_ui::widgets;
 use rune::{Align, El, Tx, row, text};
 use rune_kit::ButtonVariant;
-use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Pal, kit};
+use rune_theme_openplan::icons as ic;
+use openplan_ui::palette::{Pal, kit};
 
 use super::inventory::{self, Kind};
 use crate::host::SettingsHost;

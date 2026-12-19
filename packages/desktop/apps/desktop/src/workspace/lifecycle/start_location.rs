@@ -6,8 +6,8 @@
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_kit::client::Request;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::client::Request;
+use openplan_kit::servers::ServerKey;
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::settings::{StartIn, Worktree};
@@ -155,7 +155,7 @@ impl ServerDirectories {
     }
 }
 
-pub(crate) static SERVER_DIRECTORIES: opencode_kernel::Slot<ServerDirectories> = opencode_kernel::Slot::new();
+pub(crate) static SERVER_DIRECTORIES: openplan_kernel::Slot<ServerDirectories> = openplan_kernel::Slot::new();
 
 /// Drops the cached default directory and one-shot empty-catalog refresh flag for `server`.
 pub(crate) fn forget_server(app: &mut App, server: &ServerKey) {
@@ -354,7 +354,7 @@ pub(crate) fn answered(s: &mut App, seq: u64, directory: String) {
 }
 
 fn is_home_dir(home: &str, dir: &str) -> bool {
-    !home.is_empty() && !dir.is_empty() && opencode_kit::path::same_directory(home, dir)
+    !home.is_empty() && !dir.is_empty() && openplan_kit::path::same_directory(home, dir)
 }
 
 /// Resolves the initial draft directory for `App::resolve_landing` when `default_dir` is empty
@@ -475,7 +475,7 @@ impl App {
     /// that server replies, ignoring the reply if the user left or dismissed the picker.
     pub(crate) fn start_scratch(&mut self, action: Scratch, tx: &mut rune::Tx) {
         cancel_pending_new_session(self);
-        if matches!(action, Scratch::Pick) && opencode_kit::path::is_scratch(self.draft_dir()) {
+        if matches!(action, Scratch::Pick) && openplan_kit::path::is_scratch(self.draft_dir()) {
             self.close_project_switcher(true);
             return;
         }
@@ -508,7 +508,7 @@ impl App {
                 }
                 match result {
                     Ok(dir) => apply(s, dir, tx),
-                    Err(error) => crate::status_toast::failed_wire(s, opencode_i18n::t!("common.requestFailed"), &error),
+                    Err(error) => crate::status_toast::failed_wire(s, openplan_i18n::t!("common.requestFailed"), &error),
                 }
             }) as crate::jobs::Apply
         });

@@ -110,12 +110,12 @@ impl ThemeState {
             mode = lock.or(options.terminal).or_else(|| terminal_mode(palette)).unwrap_or(mode);
         }
         let catalog = Catalog::default();
-        let current = catalog.load("opencode", mode).expect("the built-in opencode theme loads");
+        let current = catalog.load("openplan", mode).expect("the built-in openplan theme loads");
         let mut state = Self {
             catalog,
             mode,
             lock,
-            active: options.name.filter(|name| !name.is_empty()).unwrap_or_else(|| "opencode".to_owned()),
+            active: options.name.filter(|name| !name.is_empty()).unwrap_or_else(|| "openplan".to_owned()),
             terminal: options.terminal,
             palette,
             current,
@@ -133,7 +133,7 @@ impl ThemeState {
     }
 
     /// The configured theme name, which may differ from the loaded one until a failed theme falls back. The old name
-    /// `opencode2` reads as `opencode`.
+    /// `openplan2` reads as `openplan`.
     pub fn selected(&self) -> &str {
         self.alias(&self.active)
     }
@@ -174,9 +174,9 @@ impl ThemeState {
         true
     }
 
-    /// `opencode2` was the new theme's name before it became `opencode`; a custom theme of that name keeps it.
+    /// `openplan2` was the new theme's name before it became `openplan`; a custom theme of that name keeps it.
     fn alias<'a>(&self, name: &'a str) -> &'a str {
-        if name == "opencode2" && !self.catalog.has(name) { "opencode" } else { name }
+        if name == "openplan2" && !self.catalog.has(name) { "openplan" } else { name }
     }
 
     /// Locks `mode` (the current mode when `None`); false when the theme does not support it.
@@ -235,15 +235,15 @@ impl ThemeState {
         self.reload();
     }
 
-    /// Custom theme discovery failed: TypeScript falls back to `opencode` without a toast.
+    /// Custom theme discovery failed: TypeScript falls back to `openplan` without a toast.
     pub fn discovery_failed(&mut self) {
-        self.active = "opencode".to_owned();
+        self.active = "openplan".to_owned();
         self.reload();
     }
 
     /// `cli.json` changed `theme.name`.
     pub fn config_name(&mut self, name: &str) {
-        self.active = if name.is_empty() { "opencode" } else { name }.to_owned();
+        self.active = if name.is_empty() { "openplan" } else { name }.to_owned();
         self.refresh_palette();
         self.reload();
     }
@@ -304,18 +304,18 @@ impl ThemeState {
         }
     }
 
-    /// Loads the active theme, falling back to `opencode` with a [`ThemeError`] when it fails.
+    /// Loads the active theme, falling back to `openplan` with a [`ThemeError`] when it fails.
     fn reload(&mut self) {
-        let name = if self.has(&self.active) { self.alias(&self.active).to_owned() } else { "opencode".to_owned() };
+        let name = if self.has(&self.active) { self.alias(&self.active).to_owned() } else { "openplan".to_owned() };
         match self.catalog.load(&name, self.mode) {
             Ok(loaded) => self.current = loaded,
             Err(message) => {
                 self.error = Some(ThemeError { name, message });
-                self.active = "opencode".to_owned();
-                // If a custom `opencode` theme fails to load, fall back to the bundled one.
-                self.current = self.catalog.load("opencode", self.mode).unwrap_or_else(|message| {
-                    log::warn!("custom theme opencode: {message}; using the built-in opencode theme");
-                    Catalog::default().load("opencode", self.mode).expect("the built-in opencode theme loads")
+                self.active = "openplan".to_owned();
+                // If a custom `openplan` theme fails to load, fall back to the bundled one.
+                self.current = self.catalog.load("openplan", self.mode).unwrap_or_else(|message| {
+                    log::warn!("custom theme openplan: {message}; using the built-in openplan theme");
+                    Catalog::default().load("openplan", self.mode).expect("the built-in openplan theme loads")
                 });
             }
         }
@@ -398,7 +398,7 @@ mod tests {
         let full = light(palette("#fdf6e3"));
         let night = palette("#1d1f21");
         let (dark, bright) = (Some(ThemeMode::Dark), Some(ThemeMode::Light));
-        // (reply, terminal mode, startup palette, cached palette, mode under `opencode` and `system`)
+        // (reply, terminal mode, startup palette, cached palette, mode under `openplan` and `system`)
         let cases = [
             ("none or DA1 only", None, None, None, ThemeMode::Dark),
             ("none or DA1 only, cached", None, None, Some(full.clone()), ThemeMode::Light),
@@ -408,7 +408,7 @@ mod tests {
             ("full dark, cached light", dark, Some(night), Some(full), ThemeMode::Dark),
         ];
         for (reply, terminal, startup, cached, want) in cases {
-            for name in ["opencode", "system"] {
+            for name in ["openplan", "system"] {
                 let mut state = ThemeState::new(ThemeStateOptions {
                     name: Some(name.to_owned()),
                     terminal,
@@ -441,32 +441,32 @@ mod tests {
             (Some("aura"), Some("system"))
         );
         assert_eq!(names.len(), 35);
-        let opencode = names.iter().position(|name| name == "opencode");
-        assert_eq!(names.get(opencode.unwrap() + 1).map(String::as_str), Some("opencode-classic"));
+        let openplan = names.iter().position(|name| name == "openplan");
+        assert_eq!(names.get(openplan.unwrap() + 1).map(String::as_str), Some("openplan-classic"));
     }
 
     #[test]
-    fn opencode2_reads_as_opencode_unless_a_custom_theme_takes_the_name() {
+    fn openplan2_reads_as_openplan_unless_a_custom_theme_takes_the_name() {
         let builtin = ThemeState::new(options());
-        let mut state = ThemeState::new(ThemeStateOptions { name: Some("opencode2".to_owned()), ..options() });
-        assert_eq!(state.selected(), "opencode");
+        let mut state = ThemeState::new(ThemeStateOptions { name: Some("openplan2".to_owned()), ..options() });
+        assert_eq!(state.selected(), "openplan");
         assert_eq!(**state.theme(), **builtin.theme());
         assert!(state.take_error().is_none());
-        assert!(state.has("opencode2"));
-        assert!(state.set("opencode2"));
-        assert_eq!(state.take_effects(), [Effect::PersistName("opencode".to_owned())]);
+        assert!(state.has("openplan2"));
+        assert!(state.set("openplan2"));
+        assert_eq!(state.take_effects(), [Effect::PersistName("openplan".to_owned())]);
 
         let Some(super::super::ThemeSource::Builtin(aura)) = Catalog::default().source("aura") else {
             panic!("aura is built in");
         };
-        state.config_name("opencode2");
-        state.custom_themes(IndexMap::from([("opencode2".to_owned(), aura.clone())]));
-        assert_eq!(state.selected(), "opencode2");
+        state.config_name("openplan2");
+        state.custom_themes(IndexMap::from([("openplan2".to_owned(), aura.clone())]));
+        assert_eq!(state.selected(), "openplan2");
         assert_eq!(state.modes(), [ThemeMode::Dark]);
     }
 
     #[test]
-    fn a_broken_custom_theme_falls_back_to_opencode_with_an_error() {
+    fn a_broken_custom_theme_falls_back_to_openplan_with_an_error() {
         let mut state = ThemeState::new(ThemeStateOptions { name: Some("mine".to_owned()), ..options() });
         let broken = serde_json::json!({ "theme": { "primary": "missing" } });
         state
@@ -474,21 +474,21 @@ mod tests {
         let error = state.take_error().unwrap();
         assert_eq!(error.name, "mine");
         assert_eq!(error.message, "Color reference \"missing\" not found in defs or theme");
-        assert_eq!(state.selected(), "opencode");
+        assert_eq!(state.selected(), "openplan");
         assert!(!state.has("notes"), "values that are not themes are dropped");
         assert!(state.take_error().is_none());
     }
 
     #[test]
-    fn a_broken_custom_opencode_falls_back_to_the_built_in_opencode() {
+    fn a_broken_custom_openplan_falls_back_to_the_built_in_openplan() {
         let builtin = ThemeState::new(options());
         let broken = serde_json::json!({ "base": {} });
-        for name in ["opencode", "mine", "system"] {
+        for name in ["openplan", "mine", "system"] {
             let mut state = ThemeState::new(ThemeStateOptions { name: Some(name.to_owned()), ..options() });
             let mine = serde_json::json!({ "theme": { "primary": "missing" } });
-            state.custom_themes(IndexMap::from([("opencode".to_owned(), broken.clone()), ("mine".to_owned(), mine)]));
+            state.custom_themes(IndexMap::from([("openplan".to_owned(), broken.clone()), ("mine".to_owned(), mine)]));
             assert_eq!(**state.theme(), **builtin.theme(), "{name}");
-            assert_eq!(state.selected(), "opencode", "{name}");
+            assert_eq!(state.selected(), "openplan", "{name}");
         }
     }
 
@@ -513,25 +513,25 @@ mod tests {
     }
 
     #[test]
-    fn without_a_palette_system_is_opencode() {
+    fn without_a_palette_system_is_openplan() {
         let state = ThemeState::new(ThemeStateOptions { name: Some("system".to_owned()), ..options() });
-        let opencode = ThemeState::new(options());
-        assert_eq!(**state.theme(), **opencode.theme());
+        let openplan = ThemeState::new(options());
+        assert_eq!(**state.theme(), **openplan.theme());
     }
 
     #[test]
-    fn empty_config_name_falls_back_to_opencode() {
-        let opencode = ThemeState::new(options());
+    fn empty_config_name_falls_back_to_openplan() {
+        let openplan = ThemeState::new(options());
         let mut state = ThemeState::new(ThemeStateOptions { name: Some(String::new()), ..options() });
-        assert_eq!(state.selected(), "opencode");
-        assert_eq!(**state.theme(), **opencode.theme());
+        assert_eq!(state.selected(), "openplan");
+        assert_eq!(**state.theme(), **openplan.theme());
 
         state.config_name("gruvbox");
         assert_eq!(state.selected(), "gruvbox");
-        assert_ne!(**state.theme(), **opencode.theme());
+        assert_ne!(**state.theme(), **openplan.theme());
 
         state.config_name("");
-        assert_eq!(state.selected(), "opencode");
-        assert_eq!(**state.theme(), **opencode.theme());
+        assert_eq!(state.selected(), "openplan");
+        assert_eq!(**state.theme(), **openplan.theme());
     }
 }

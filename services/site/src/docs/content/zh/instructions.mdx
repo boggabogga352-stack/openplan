@@ -1,9 +1,9 @@
 ---
 title: "指令"
-description: "通过 AGENTS.md 文件为 OpenCode 提供持久的项目指导，并了解它们适用的位置、加载顺序以及 CLAUDE.md 回退的工作方式。"
+description: "通过 AGENTS.md 文件为 OpenPlan 提供持久的项目指导，并了解它们适用的位置、加载顺序以及 CLAUDE.md 回退的工作方式。"
 ---
 
-添加一个 `AGENTS.md` 文件，为 OpenCode 提供持久的项目指导。可用于构建命令、架构说明、代码约定和验证要求。
+添加一个 `AGENTS.md` 文件，为 OpenPlan 提供持久的项目指导。可用于构建命令、架构说明、代码约定和验证要求。
 
 ```md title="AGENTS.md"
 # Project instructions
@@ -17,10 +17,10 @@ description: "通过 AGENTS.md 文件为 OpenCode 提供持久的项目指导，
 
 ## 适用范围
 
-把 `AGENTS.md` 放在其指导应当适用的目录中。OpenCode 会先加载全局文件，然后加载从当前工作区目录一直到主目录的每个 `AGENTS.md`。对于主目录之外的工作区，加载会在项目根目录停止。
+把 `AGENTS.md` 放在其指导应当适用的目录中。OpenPlan 会先加载全局文件，然后加载从当前工作区目录一直到主目录的每个 `AGENTS.md`。对于主目录之外的工作区，加载会在项目根目录停止。
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 ~/code/my-project/AGENTS.md
 ~/code/my-project/packages/AGENTS.md
 ~/code/my-project/packages/web/AGENTS.md  ← current workspace
@@ -29,25 +29,25 @@ description: "通过 AGENTS.md 文件为 OpenCode 提供持久的项目指导，
 在这个示例中，四个文件都会被加载。它们按以下顺序合并：
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 packages/web/AGENTS.md
 packages/AGENTS.md
 AGENTS.md
 ```
 
-把适用于所有地方的指导放在全局文件中。把仓库范围的指导放在项目根目录，把更具体的指导放在离它所覆盖的代码更近的位置。OpenCode 会合并这些文件，不会解决它们之间的冲突。
+把适用于所有地方的指导放在全局文件中。把仓库范围的指导放在项目根目录，把更具体的指导放在离它所覆盖的代码更近的位置。OpenPlan 会合并这些文件，不会解决它们之间的冲突。
 
-如果工作区位于项目根目录之外，则只加载全局文件。设置 `OPENCODE_DISABLE_PROJECT_CONFIG=1` 可以跳过项目 `AGENTS.md` 的发现，同时不禁用全局文件。
+如果工作区位于项目根目录之外，则只加载全局文件。设置 `OPENPLAN_DISABLE_PROJECT_CONFIG=1` 可以跳过项目 `AGENTS.md` 的发现，同时不禁用全局文件。
 
 ### CLAUDE.md 回退
 
-在任何没有 `AGENTS.md` 的目录中，OpenCode 会改为读取 `CLAUDE.md`。如果没有全局
-`~/.config/opencode/AGENTS.md`，则会读取 `~/.claude/CLAUDE.md`。目录中的 `AGENTS.md` 始终优先于其
+在任何没有 `AGENTS.md` 的目录中，OpenPlan 会改为读取 `CLAUDE.md`。如果没有全局
+`~/.config/openplan/AGENTS.md`，则会读取 `~/.claude/CLAUDE.md`。目录中的 `AGENTS.md` 始终优先于其
 `CLAUDE.md`，因此两者之间的符号链接只会加载一次。
 
-设置 `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` 可以跳过所有 `CLAUDE.md`，设置 `OPENCODE_DISABLE_CLAUDE_CODE=1` 还会跳过
+设置 `OPENPLAN_DISABLE_CLAUDE_CODE_PROMPT=1` 可以跳过所有 `CLAUDE.md`，设置 `OPENPLAN_DISABLE_CLAUDE_CODE=1` 还会跳过
 `.claude` 技能。服务器在启动时会读取两者。对于后台服务，使用
-`opencode service set env` 持久化它们，然后运行 `opencode service restart`。
+`openplan service set env` 持久化它们，然后运行 `openplan service restart`。
 
 ## 发现
 
@@ -69,7 +69,7 @@ my-project/                         ← current workspace
 
 ## 顺序
 
-首先发送所选 agent 或提供商的系统提示词。然后 OpenCode 按以下顺序组装初始指令：
+首先发送所选 agent 或提供商的系统提示词。然后 OpenPlan 按以下顺序组装初始指令：
 
 ```text
 1. Agent or provider system prompt
@@ -90,7 +90,7 @@ my-project/                         ← current workspace
 $ printf '\n- Run the integration suite before committing.\n' >> AGENTS.md
 ```
 
-在下一次模型请求之前，OpenCode 会检测到更改，并在交付待处理的输入之前添加一条指令更新：
+在下一次模型请求之前，OpenPlan 会检测到更改，并在交付待处理的输入之前添加一条指令更新：
 
 ```text
 AGENTS.md changes
@@ -109,13 +109,13 @@ AGENTS.md changes
 
 使用 `instructions` 数组，在发现的 `AGENTS.md` 文件之外添加文件、glob 模式或 HTTP(S) URL：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "instructions": [
     "CONTRIBUTING.md",
     "docs/guidelines/*.md",
-    "~/rules/opencode.md",
+    "~/rules/openplan.md",
     "https://example.com/instructions.md",
   ],
 }
@@ -132,8 +132,8 @@ AGENTS.md changes
 
 - 本地文件发生变化时会像 `AGENTS.md` 一样更新。匹配 glob 的新文件会在下一次配置变更时加载。
 - 缺失的文件会被跳过。无法获取的 URL 会被跳过，或者保留其最后获取的内容。
-- 使用 `OPENCODE_DISABLE_PROJECT_CONFIG=1` 时，或者工作区位于项目之外时，相对条目会相对于全局配置目录解析。
+- 使用 `OPENPLAN_DISABLE_PROJECT_CONFIG=1` 时，或者工作区位于项目之外时，相对条目会相对于全局配置目录解析。
 
-已连接的 [OpenCode 控制台](/console) 工作区也可以共享指令。
+已连接的 [OpenPlan 控制台](/console) 工作区也可以共享指令。
 
 配置位置和优先级请参见[配置](/config)。

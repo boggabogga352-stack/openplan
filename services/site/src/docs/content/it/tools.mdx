@@ -1,9 +1,9 @@
 ---
 title: "Strumenti"
-description: "Gli strumenti integrati di OpenCode leggono e modificano file, eseguono comandi shell, recuperano contenuti e fanno ricerche sul web, avviano subagenti e controllano un browser."
+description: "Gli strumenti integrati di OpenPlan leggono e modificano file, eseguono comandi shell, recuperano contenuti e fanno ricerche sul web, avviano subagenti e controllano un browser."
 ---
 
-Chiedi il risultato che vuoi. OpenCode sceglie gli strumenti disponibili, chiede
+Chiedi il risultato che vuoi. OpenPlan sceglie gli strumenti disponibili, chiede
 approvazione quando serve e restituisce il risultato.
 
 ```text
@@ -73,7 +73,7 @@ sia true.
 In src/config.ts, replace the unique text "timeout: 60" with "timeout: 30".
 ```
 
-Usa `edit` per una modifica mirata. OpenCode può formattare il file dopo averlo scritto.
+Usa `edit` per una modifica mirata. OpenPlan può formattare il file dopo averlo scritto.
 Permesso: `edit` con il percorso di destinazione come risorsa.
 
 ### Write
@@ -97,7 +97,7 @@ Il suo `patchText` usa le sezioni `*** Add File`, `*** Update File` e `*** Delet
 Use patch to rename src/old.ts to src/new.ts and update its exported name.
 ```
 
-OpenCode espone `patch` per i modelli GPT supportati; gli altri modelli ricevono invece `edit`
+OpenPlan espone `patch` per i modelli GPT supportati; gli altri modelli ricevono invece `edit`
 e `write`. Permesso: `edit` con ogni percorso interessato come risorsa.
 
 I percorsi fuori dalla Location attiva o dal suo worktree di progetto vengono controllati anche
@@ -120,7 +120,7 @@ Run bun test from packages/core with a five-minute timeout.
 
 Imposta `background` su true per un dev server o un altro processo di lunga durata.
 Le chiamate in background tornano subito e notificano la sessione quando finiscono;
-non hanno timeout, a meno che tu non ne imposti uno. OpenCode abbrevia l'output di grandi dimensioni e ne conserva una copia integrale in un file gestito.
+non hanno timeout, a meno che tu non ne imposti uno. OpenPlan abbrevia l'output di grandi dimensioni e ne conserva una copia integrale in un file gestito.
 
 Permesso: `shell` con ogni comando prodotto dallo scanner come risorsa. Lo
 scanner controlla anche una directory di lavoro esterna e le directory che riesce a inferire
@@ -241,8 +241,8 @@ applicano i permessi che dichiarano.
 
 ### Sessioni
 
-Il namespace Code Mode `opencode.session` contiene utilità per le sessioni. Senza Code
-Mode sono elencate come `opencode_session_rename` e `opencode_session_move`.
+Il namespace Code Mode `openplan.session` contiene utilità per le sessioni. Senza Code
+Mode sono elencate come `openplan_session_rename` e `openplan_session_move`.
 
 - `rename` cambia il titolo della sessione corrente, o di un'altra sessione
   selezionata con `sessionID`.
@@ -256,13 +256,13 @@ Rename this session to "Timeout cleanup", then move it to the new worktree.
 
 ### Worktree
 
-Il namespace `opencode` gestisce i worktree per il progetto della sessione:
+Il namespace `openplan` gestisce i worktree per il progetto della sessione:
 
 - `worktree_create` crea un worktree da un `name` e restituisce la sua
   `directory`. La configurazione dei worktree del progetto seleziona destinazione e
   strategia.
 - `worktree_list` elenca i worktree del progetto.
-- `worktree_remove` rimuove un worktree che OpenCode ha registrato per il progetto. Imposta
+- `worktree_remove` rimuove un worktree che OpenPlan ha registrato per il progetto. Imposta
   `force` per scartare le modifiche non committate.
 
 ```text
@@ -275,7 +275,7 @@ risorsa. Le altre utilità dei worktree non richiedono un'azione di permesso int
 ## Browser
 
 Il namespace Code Mode `browser` controlla il browser collegato dall'app desktop
-OpenCode. Apri una scheda, conserva il `tabID` restituito, poi passa quell'ID esplicito a
+OpenPlan. Apri una scheda, conserva il `tabID` restituito, poi passa quell'ID esplicito a
 ogni operazione della pagina.
 
 ```text

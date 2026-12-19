@@ -1,14 +1,14 @@
 export * as ClaudeSessionHooks from "./session.js"
 
-import { AssistantMessage, ToolMessage } from "@opencode/ai/effect"
-import type { Context } from "@opencode/plugin/effect/plugin"
-import type { SessionRequest, SessionRequestMessage } from "@opencode/plugin/effect/session"
+import { AssistantMessage, ToolMessage } from "@openplan/ai/effect"
+import type { Context } from "@openplan/plugin/effect/plugin"
+import type { SessionRequest, SessionRequestMessage } from "@openplan/plugin/effect/session"
 import { Effect, Schema } from "effect"
 import { Config } from "../../../config.js"
 import { RequestKind } from "./language-model/request-kind.js"
 import { ClaudeProvider } from "./provider.js"
 
-// OpenCode records stopped tools (including a plain permission rejection) with this structured error.
+// OpenPlan records stopped tools (including a plain permission rejection) with this structured error.
 const isAborted = Schema.is(Schema.Struct({ error: Schema.Struct({ type: Schema.Literal("aborted") }) }))
 
 // Hooks see provider metadata as `providerMetadata`.

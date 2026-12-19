@@ -6,7 +6,7 @@ use std::borrow::Cow;
 use std::cell::OnceCell;
 use std::rc::Rc;
 
-use opencode_ui::virtual_key::format_index_key;
+use openplan_ui::virtual_key::format_index_key;
 use rune::{Color, Direction, El, GrowthSpec, Span, Tx, col, el, row, text};
 
 use super::super::diff::{Side, expand_tabs, syntax};
@@ -328,7 +328,7 @@ pub(super) fn build_lines<S: TimelineHost>(
         .virtual_rows_key_with(
             count,
             LINE_H,
-            |_: &S, idx, emit| opencode_ui::virtual_key::emit_index_key("l-", idx, emit),
+            |_: &S, idx, emit| openplan_ui::virtual_key::emit_index_key("l-", idx, emit),
             move |_: &S, idx| {
                 let paint_ref = paint.as_ref().zip(theme.as_ref()).map(|((side, limit), t)| (side, t, *limit));
                 shape_visual_row(&pal, &raw_rc, vrows[idx], paint_ref, ink, layout)
@@ -365,7 +365,7 @@ pub(super) fn oversized_banner<S: TimelineHost>(p: &Pal, session: &str, call_id:
 
 #[inline(never)]
 fn save_button_face(p: &Pal) -> El {
-    let save = opencode_i18n::t!("rune.scale.save");
+    let save = openplan_i18n::t!("rune.scale.save");
     row()
         .key("save-raw").role("button").focusable(true).focus_default(p).label_static(save)
         .px(8.0).min_h(22.0).center().radius(5.0).fill(p.layer2).hover(p.hover)
@@ -374,7 +374,7 @@ fn save_button_face(p: &Pal) -> El {
 
 #[inline(never)]
 fn oversized_banner_frame(p: &Pal, bytes: usize, layout: LineLayout, save: El) -> El {
-    let notice = opencode_i18n::t!("rune.scale.tooLarge", size = format!("{} B", opencode_i18n::integer(bytes as i64)));
+    let notice = openplan_i18n::t!("rune.scale.tooLarge", size = format!("{} B", openplan_i18n::integer(bytes as i64)));
     row()
         .key("oversized-banner").w_full().h(OVERSIZED_BANNER_H).gap(8.0)
         .pl(layout.gutter_w + CODE_PL).pr(CODE_PR + 24.0).pt(4.0).center_y()

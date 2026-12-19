@@ -7,16 +7,16 @@ Session-Warming sendet regelmäßige Modellanfragen, um anbieterseitige Prompt-
 Caches oder anderen kurzlebigen Zustand zu bewahren, während du zwischen Prompts pausierst. Es ist
 standardmäßig deaktiviert.
 
-Aktiviere Warming in einer beliebigen [OpenCode-Konfigurationsdatei](/config):
+Aktiviere Warming in einer beliebigen [OpenPlan-Konfigurationsdatei](/config):
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": true,
 }
 ```
 
-Mit dieser Konfiguration sendet OpenCode für eine zuletzt aktive Session kurz vor Ablauf ihres Prompt-Caches eine
+Mit dieser Konfiguration sendet OpenPlan für eine zuletzt aktive Session kurz vor Ablauf ihres Prompt-Caches eine
 Warming-Anfrage: nach 90 % der [`cache.ttl`](/models#cache-lifetime) des Modells oder alle vier Minuten, wenn kein
 Wert festgelegt ist. Das läuft weiter, bis seit der letzten regulären Anfrage 30 Minuten vergangen sind.
 
@@ -25,9 +25,9 @@ Wert festgelegt ist. Das läuft weiter, bis seit der letzten regulären Anfrage 
 Nutze die Objektform, um den Warming-Prompt, das Idle-Intervall oder das aktive
 Fenster zu ändern:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": {
     "prompt": "Do not perform any work. Reply with exactly: OK",
     "interval": "5 minutes",
@@ -45,7 +45,7 @@ Fenster zu ändern:
 Ausgelassene Objektfelder behalten ihre Standards. Dieses Beispiel ändert zum Beispiel nur das
 Intervall:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "2 minutes",
@@ -56,11 +56,11 @@ Intervall:
 ## Automatisches Intervall
 
 Standardmäßig ist `interval` `"auto"`, was kurz vor Ablauf des Prompt-Caches jedes Modells
-wärmt. OpenCode nutzt 90 % der [`cache.ttl`](/models#cache-lifetime)-Einstellung des Modells,
+wärmt. OpenPlan nutzt 90 % der [`cache.ttl`](/models#cache-lifetime)-Einstellung des Modells,
 bei einem Cache mit `"5m"` sendet es also alle 4,5 Minuten eine Warming-Anfrage. Bei Modellen ohne `cache.ttl` sind es
 vier Minuten.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": { "duration": "2 hours" },
   "providers": {
@@ -70,7 +70,7 @@ vier Minuten.
 ```
 
 Ein Cache, der länger als `duration` hält, etwa `"1h"` mit dem Standard von 30 Minuten,
-wird nicht gewärmt, da er das Warming-Fenster ohnehin überlebt. OpenCode protokolliert das einmal pro Session.
+wird nicht gewärmt, da er das Warming-Fenster ohnehin überlebt. OpenPlan protokolliert das einmal pro Session.
 Erhöhe `duration`, um ihn zu wärmen.
 
 ## Pro Anbieter und Modell
@@ -80,7 +80,7 @@ oder ihnen eigenes Timing zu geben. Es nimmt dieselben Werte wie das oberste
 `warming`, außer `prompt`, und überschreibt es. Eine Modelleinstellung überschreibt die
 Anbietereinstellung.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "anthropic": {
@@ -93,18 +93,18 @@ Anbietereinstellung.
 }
 ```
 
-Hier sendet OpenCode für Anthropic-Sessions alle 4,5 Minuten eine Warming-Anfrage, außer bei Claude Haiku 5.5.
+Hier sendet OpenPlan für Anthropic-Sessions alle 4,5 Minuten eine Warming-Anfrage, außer bei Claude Haiku 5.5.
 Für andere Anbieter bleibt Warming aus. Fehlen Felder im Objekt, gelten zuerst die Werte aus `warming` auf
-oberster Ebene und danach die Standardwerte. Bei einer ungültigen Einstellung protokolliert OpenCode eine
+oberster Ebene und danach die Standardwerte. Bei einer ungültigen Einstellung protokolliert OpenPlan eine
 Warnung und verwendet `warming` auf oberster Ebene.
 
 ## Dauern
 
 `interval` und `duration` akzeptieren Dauerstrings. Beide müssen sich zu endlichen
 Werten größer null auflösen, und `interval` muss kürzer als `duration` sein;
-andernfalls überspringt OpenCode das Warming und protokolliert eine Warnung.
+andernfalls überspringt OpenPlan das Warming und protokolliert eine Warnung.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "30 seconds",
@@ -141,7 +141,7 @@ das Fenster überlebt.
 00:50  warming stops
 ```
 
-OpenCode sendet nie eine Warming-Anfrage, während eine Modellanfrage, einschließlich einer
+OpenPlan sendet nie eine Warming-Anfrage, während eine Modellanfrage, einschließlich einer
 Compaction, läuft. Läuft eine noch, wenn das Intervall fällig wird,
 wartet das Warming auf ihr Ende und sendet dann sofort, solange der Cache
 dieser Anfrage nicht abgelaufen ist. Ist er abgelaufen, stoppt das Warming bis zur nächsten
@@ -157,7 +157,7 @@ normalen Anfrage.
 ## Anfragen
 
 Eine Warming-Anfrage nutzt das aktuelle Modell, den Agenten, die Anweisungen und den
-Unterhaltungskontext der Session. OpenCode hängt den konfigurierten Prompt flüchtig an,
+Unterhaltungskontext der Session. OpenPlan hängt den konfigurierten Prompt flüchtig an,
 macht einen Modellaufruf und verwirft die Antwort.
 
 ```text
@@ -167,12 +167,12 @@ macht einen Modellaufruf und verwirft die Antwort.
 ```
 
 Die Anfrage nimmt keine Eingabe an, fügt keine Nachrichten zur Historie hinzu und verändert keinen dauerhaften
-Session-Zustand. OpenCode führt keine lokalen Tool-Aufrufe aus und setzt keine Tool-
+Session-Zustand. OpenPlan führt keine lokalen Tool-Aufrufe aus und setzt keine Tool-
 Schleife fort; der Standard-Prompt sagt dem Modell außerdem, keine Tools zu nutzen.
 
 ## Fehler
 
-Warming-Fehler werden protokolliert, ohne die Session scheitern zu lassen oder zu ändern. OpenCode
+Warming-Fehler werden protokolliert, ohne die Session scheitern zu lassen oder zu ändern. OpenPlan
 wartet bis zum nächsten Intervall, bevor er es erneut versucht, während das ursprüngliche aktive
 Fenster weiter herunterzählt.
 
@@ -209,7 +209,7 @@ Warming-Versuche während eines ununterbrochenen 30-Minuten-Fensters: in den Min
 Setze `warming` auf `false`, um es ausdrücklich zu deaktivieren. Das Auslassen des Felds
 lässt Warming ebenfalls deaktiviert.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": false,
 }

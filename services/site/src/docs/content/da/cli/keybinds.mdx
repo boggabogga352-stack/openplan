@@ -1,6 +1,6 @@
 ---
 title: "Tastebindinger"
-description: "Tilpas OpenCode CLI-tastebindinger i cli.json, og slå hver kommandos ID og standardbinding op."
+description: "Tilpas OpenPlan CLI-tastebindinger i cli.json, og slå hver kommandos ID og standardbinding op."
 ---
 
 Tilpas tastebindinger i `cli.json`:
@@ -95,14 +95,14 @@ Ukendte kommando-ID'er ignoreres.
 | `command.palette.show`     | `ctrl+p`                  | Vis tilgængelige kommandoer |
 | `help.show`                | `none`                    | Åbn hjælpedialogen |
 | `docs.open`                | `none`                    | Åbn dokumentationen |
-| `opencode.settings`        | `none`                    | Åbn indstillingerne |
+| `openplan.settings`        | `none`                    | Åbn indstillingerne |
 | `server.pair`              | `none`                    | Par enhed |
 | `service.restart`          | `none`                    | Genstart tjenesten |
 | `location.reload`          | `none`                    | Genindlæs konfigurationen |
 
 ## Mini
 
-Kommandoen `app.clear` virker kun i [`opencode mini`](/cli). Tryk på `ctrl+l` for at rydde den synlige skærm og tegne prompten igen. Terminalen beholder scrollback.
+Kommandoen `app.clear` virker kun i [`openplan mini`](/cli). Tryk på `ctrl+l` for at rydde den synlige skærm og tegne prompten igen. Terminalen beholder scrollback.
 
 ```json title="cli.json"
 {
@@ -171,8 +171,8 @@ De udgåede konfigurationsposter `diff.toggle`, `diff.expand`, `diff.expand_all`
 | `terminal.toggle`          | `<leader>t`     | Slå terminalpanelet til/fra |
 | `terminal.close`           | `<leader>up`    | Luk terminalpanelet |
 | `session.toggle.scrollbar` | `none`          | Vis eller skjul sessionens rullebjælke |
-| `opencode.status`          | `<leader>s`     | Vis status |
-| `opencode.debug`           | `none`          | Vis debug-oplysninger |
+| `openplan.status`          | `<leader>s`     | Vis status |
+| `openplan.debug`           | `none`          | Vis debug-oplysninger |
 
 ## Sessioner
 

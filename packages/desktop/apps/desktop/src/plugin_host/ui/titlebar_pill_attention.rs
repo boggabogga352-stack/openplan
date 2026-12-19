@@ -8,14 +8,14 @@
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{Beat, Color, Easing, El, Sequence, Tx, el};
 
 use crate::App;
 
 /// Kernel slot holding per-window pill attention lifecycle state (zero fields on `struct App`).
-pub(crate) static PILL_ATTENTION: opencode_kernel::Slot<AttentionRuntime> =
-    opencode_kernel::Slot::new();
+pub(crate) static PILL_ATTENTION: openplan_kernel::Slot<AttentionRuntime> =
+    openplan_kernel::Slot::new();
 
 /// Sample cadence for ambient Update pill loops so they never spin at 120 Hz.
 const AMBIENT_FPS: f32 = 30.0;

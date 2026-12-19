@@ -8,7 +8,7 @@ Companion to [Identities](./identities.md). Related: #40524, #55354, #57161, #68
 
 ## Problem
 
-[Identities](./identities.md) lets a company point opencode at its in-house AI gateway and sign in once. The person
+[Identities](./identities.md) lets a company point openplan at its in-house AI gateway and sign in once. The person
 still has to list every model the gateway serves, by hand, with its limits and capabilities. Gateways already know
 what they serve: almost all of them answer an OpenAI-style `GET /v1/models`, and some (LiteLLM, OpenRouter, vLLM) add
 limits, modalities and prices to it.
@@ -42,7 +42,7 @@ uses the shape proposed under [Config](#config).
 
 ### Config
 
-IT ships this in managed config or `/.well-known/opencode`:
+IT ships this in managed config or `/.well-known/openplan`:
 
 ```jsonc
 {
@@ -58,7 +58,7 @@ IT ships this in managed config or `/.well-known/opencode`:
   "providers": {
     "acme-ai": {
       "name": "Acme AI",
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.acme.com/v1" },
       "identity": "acme",
       // New: read the model list from GET https://ai.acme.com/v1/models, an OpenAI-style list next to the base URL.
@@ -77,7 +77,7 @@ the config each time the gateway adds one.
 
 ### What the gateway returns
 
-After the person signs in with Acme SSO, opencode sends the same request chat would, with the identity's token:
+After the person signs in with Acme SSO, openplan sends the same request chat would, with the identity's token:
 
 ```http
 GET /v1/models HTTP/1.1
@@ -100,7 +100,7 @@ Accept: application/json
 
 Plain OpenAI format: IDs only, no limits or capabilities.
 
-### What opencode shows
+### What openplan shows
 
 `/models` lists three Acme AI models:
 
@@ -118,10 +118,10 @@ Plain OpenAI format: IDs only, no limits or capabilities.
 
 ### Over time
 
-| What happens                                        | What opencode shows                                                                                       |
+| What happens                                        | What openplan shows                                                                                       |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | Before the first sign-in                            | Only `acme-coder`, from config. Choosing it asks to sign in to Acme SSO.                                  |
-| Gateway adds `openai/gpt-6.2-sol`                   | Appears within 10 minutes, at the next sign-in or config change, or on `opencode models --refresh`.       |
+| Gateway adds `openai/gpt-6.2-sol`                   | Appears within 10 minutes, at the next sign-in or config change, or on `openplan models --refresh`.       |
 | Gateway is down or answers 502                      | The last list stays. One warning in the log; `/connect` shows the error under Acme AI.                    |
 | Gateway answers 403 for this person                 | The last list stays; chat shows the gateway's refusal.                                                    |
 | Person signs out of Acme SSO, or the sign-in lapses | Discovered models disappear at once; `acme-coder` stays and asks to sign in, as before the first sign-in. |
@@ -174,7 +174,7 @@ Plain OpenAI format: IDs only, no limits or capabilities.
 - `path`, not `url`: a path keeps the login on the base URL's host and follows `baseURL` when it differs per
   environment.
 - No `match` field. Details the gateway doesn't report always come from models.dev by model ID, as elsewhere in
-  OpenCode: the ID with or without a `provider/` prefix, plus the provider-name aliases. Your `models` config overrides
+  OpenPlan: the ID with or without a `provider/` prefix, plus the provider-name aliases. Your `models` config overrides
   them.
 - Nothing else in the first version: auth and headers are chat's, the refresh interval is fixed, and filtering is
   per-model `disabled: true`. The alternatives below say why.
@@ -192,13 +192,13 @@ Plain OpenAI format: IDs only, no limits or capabilities.
 | Per-format keys: `discovery: { "litellm": { ... } }` | Per-format options; several formats at once                               | Two ways to say which format; a union on `format` already gives per-format fields                                           | No                                                 |
 | `url` instead of `path`                              | Can name a separate catalog service                                       | Can send the credential to another host; repeats the host, so it breaks when `baseURL` differs per environment              | **Decided**: `path`                                |
 | Own auth: `discovery.headers`, `discovery.identity`  | Admin-only endpoints, such as LiteLLM `/model/info` with a master key     | Lists models the person can't call; a second secret in config; breaks "authenticates like chat"                             | No                                                 |
-| `discovery.interval`                                 | Gateways whose list changes often                                         | More load from every client; the shared cache already dedups, and `opencode models --refresh` exists                        | Fixed 10 minutes; add if asked                     |
+| `discovery.interval`                                 | Gateways whose list changes often                                         | More load from every client; the shared cache already dedups, and `openplan models --refresh` exists                        | Fixed 10 minutes; add if asked                     |
 | `include` / `exclude` globs                          | Hide embeddings or another team's aliases without listing each            | Another matching language; a gateway can already scope the list per key                                                     | Per-model `disabled: true` first; open question 10 |
 | Top-level `catalogs` map that providers reference    | One fetch feeds several providers (OpenAI and Anthropic routes, one list) | Discovery needs its own credential, separate from chat's; more config and failure states for a rare case                    | No                                                 |
 
 ## Formats
 
-A format is how OpenCode reads one gateway's answer: the request, the fields it trusts, and how it pages. Names are
+A format is how OpenPlan reads one gateway's answer: the request, the fields it trusts, and how it pages. Names are
 fixed in Core; see open questions 1 and 4.
 
 | `format`     | Default path                                                                        | Reads                                                                                                                                                                                 | Paging                 | Gateways                                                  |
@@ -227,7 +227,7 @@ provider would:
   header, which then carries it alone. No saved key or `settings.apiKey` is sent alongside.
 - Otherwise the active connection: a saved key, or an OAuth sign-in's access token, then the integration's `env`
   variables, then `settings.apiKey`.
-- Provider `headers` with `{identity:...}` filled, plus the opencode User-Agent.
+- Provider `headers` with `{identity:...}` filled, plus the openplan User-Agent.
 - Provider-scoped `http.request` hooks run on the discovery request too, so a plugin that moves the key into another
   header (Kong's `apikey`, Portkey's `x-portkey-api-key`, Bifrost's `x-bf-vk`) doesn't repeat it for discovery. Today
   those hooks are session hooks; running them without a session is the one plugin API change this needs (open
@@ -244,7 +244,7 @@ sends no token, and a `{identity:acme}` header goes out as the literal text.
 - Loads in the background at plugin start and never blocks startup, model lists or chat (AGENTS.md, Plugin Loading).
   Refreshes every `SharedCache.interval` (10 minutes), on `config.updated` / `provider.updated` /
   `integration.updated` when the auth inputs change, on a credential switch of the provider's integration, and on a
-  sign-in or sign-out of its identity. `opencode models --refresh` forces it.
+  sign-in or sign-out of its identity. `openplan models --refresh` forces it.
 - Built on `ProviderRefresh.start`, which already gives: one load at a time, a switch replacing a waiting load, the
   cached list applied at once after a switch while a forced load runs, and results for a no-longer-active connection
   dropped. Providers reload only when the list changed.
@@ -368,7 +368,7 @@ ProviderDiscovery.start(ctx, {
 3. **Absolute vs relative URLs.** Options: relative only; absolute on the same origin, normalized to a path; any
    origin from trusted (managed) config only; any origin. Recommendation: relative only at first. Accept a same-origin
    absolute URL if people keep writing one. A cross-origin catalog only from managed config, never from a repository
-   or `.well-known/opencode`, since it would carry the person's token.
+   or `.well-known/openplan`, since it would carry the person's token.
 4. **Versioning format names.** Options: unversioned names with tolerant decoders, a new name only on an incompatible
    change (`litellm-v2`); a version suffix (`openai@1`); a separate `version` field. Recommendation: unversioned.
    Gateways add fields far more often than they break them, and tolerant decoders absorb additions.

@@ -1,12 +1,12 @@
 //! Canonical data types for New navigation's Sessions list
-//! (`packages/app/src/shell/navigation/model.ts`, `opencode#67793`).
+//! (`packages/app/src/shell/navigation/model.ts`, `openplan#67793`).
 
 use std::collections::{HashMap, HashSet};
 use std::ops::{Deref, DerefMut};
 use std::rc::Rc;
 
-use opencode_kit::model::{InternedDir, OptParentId, SharedStr};
-use opencode_kit::servers::ServerKey;
+use openplan_kit::model::{InternedDir, OptParentId, SharedStr};
+use openplan_kit::servers::ServerKey;
 
 /// Copy-on-write `Rc`-backed container for `NavState` tables shared with [`ViewInput`].
 ///
@@ -273,7 +273,7 @@ pub enum StatusBucket {
 }
 
 /// Group by Date's sections: calendar days by last activity, from local midnight, with the week
-/// starting where the system's region says. Empty ones don't show (`DATE_SECTIONS`, `opencode#69418`).
+/// starting where the system's region says. Empty ones don't show (`DATE_SECTIONS`, `openplan#69418`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DateSection {
     Today,
@@ -359,13 +359,13 @@ impl SubagentView {
     }
 }
 
-/// Most subagents a parent shows directly in the list (`SUBAGENT_LIMIT`, `opencode#68891`).
+/// Most subagents a parent shows directly in the list (`SUBAGENT_LIMIT`, `openplan#68891`).
 /// Ones that need you or are selected still show past the limit; `View all` expands every child
 /// inline (and toggles back via `Show less`).
 pub const SUBAGENT_LIMIT: usize = 3;
 
 /// A `View all N` / `Show less` toggle rendered below the last shown subagent of a parent whose
-/// children would otherwise be capped or filtered (`SessionRow.more`, `opencode#68891`).
+/// children would otherwise be capped or filtered (`SessionRow.more`, `openplan#68891`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SubagentMore {
     pub parent_key: String,
@@ -402,7 +402,7 @@ impl SessionRow {
         &self.session.uid
     }
 
-    /// Scoped virtual row key preserving TopAnchor scroll position across section moves (`opencode-rune#3825`).
+    /// Scoped virtual row key preserving TopAnchor scroll position across section moves (`openplan-rune#3825`).
     pub fn vkey(&self, sec_id: &str) -> String {
         if self.epoch == 0 {
             return format!("nav-vrow-{sec_id}\0{}", self.uid());
@@ -514,7 +514,7 @@ pub struct Section {
     pub hidden_mark: Option<HiddenMark>,
     /// All sessions hidden while this section is collapsed (any status: Idle/Unread/Failed/Working/Approval/Question).
     pub hidden_sessions: Rc<[(ServerKey, SharedStr)]>,
-    /// Every session the section holds, shown or not, by read state (`opencode#69404`).
+    /// Every session the section holds, shown or not, by read state (`openplan#69404`).
     pub unread: Rc<[(ServerKey, SharedStr)]>,
     pub read: Rc<[(ServerKey, SharedStr)]>,
     /// Running sessions the section holds; a collapsed Running tray says how many.

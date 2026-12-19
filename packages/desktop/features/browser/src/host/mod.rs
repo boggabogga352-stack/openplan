@@ -6,7 +6,7 @@ mod rpc;
 mod surface;
 
 use browser_policy::AppSchemeSource;
-use opencode_kernel::{AppEnv, AppFeedback};
+use openplan_kernel::{AppEnv, AppFeedback};
 use rune::Tx;
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -38,7 +38,7 @@ pub fn split_panel_key(key: &str) -> Option<(&str, &str)> {
     key.split_once(':')
 }
 
-/// Target pane slot for placing a browser tab (decoupled from `opencode-feature-panels`).
+/// Target pane slot for placing a browser tab (decoupled from `openplan-feature-panels`).
 #[allow(dead_code)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum BrowserPaneTarget {
@@ -57,7 +57,7 @@ pub const BROWSER_PANES: [BrowserPaneTarget; 3] = [
 
 /// Cross-target object-safe host boundary for [`super::links`] (native and `wasm32`).
 pub trait BrowserLinksHost: AppEnv + AppFeedback {
-    fn browser_links_in_opencode(&self) -> bool;
+    fn browser_links_in_openplan(&self) -> bool;
     fn browser_unsupported(&self) -> bool;
     fn narrow(&self) -> bool;
     fn external_url_allowed_for_session(&self, sid: Option<&str>, url: &str) -> bool;

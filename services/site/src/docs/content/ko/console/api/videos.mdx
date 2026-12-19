@@ -5,7 +5,7 @@ description: "xAI, OpenRouter, Google 모델로 Console 추론에서 비동기 �
 
 동영상 생성은 비동기 작업입니다. 생성 요청은 작업 ID를 즉시 반환하고, 동영상은 제공자가 작업을 마친 뒤 나중 폴링에서 도착합니다. 생성 요청은 동영상 바이트를 반환하지 않습니다. [이미지 API](/console/api/images)는 대신 한 번의 요청으로 응답합니다.
 
-예제는 OpenCode Models의 유료 모델을 사용합니다. 동영상 작업은 워크스페이스 잔액에서 요금이 청구됩니다. 예제에 나오는 모델 JSON 값은 설명을 위한 예시입니다. [모델 카탈로그](/console/models#video-models)에는 xAI 동영상 모델과 가격이 나와 있습니다. [실시간 모델 목록](/console/api/models#inference-model-lists)은 모든 동영상 모델과 각 모델의 `api` 항목을 반환합니다.
+예제는 OpenPlan Models의 유료 모델을 사용합니다. 동영상 작업은 워크스페이스 잔액에서 요금이 청구됩니다. 예제에 나오는 모델 JSON 값은 설명을 위한 예시입니다. [모델 카탈로그](/console/models#video-models)에는 xAI 동영상 모델과 가격이 나와 있습니다. [실시간 모델 목록](/console/api/models#inference-model-lists)은 모든 동영상 모델과 각 모델의 `api` 항목을 반환합니다.
 
 ## 인증
 
@@ -19,7 +19,7 @@ Google은 `x-goog-api-key`도 받습니다. 예제는 모든 제공자에 베어
 
 ## 엔드포인트
 
-모든 경로는 `https://opencode.ai/inference`로 시작합니다. 아래 제공자 섹션에는 각 모델과 요청 예제가 나옵니다.
+모든 경로는 `https://openplan.ai/inference`로 시작합니다. 아래 제공자 섹션에는 각 모델과 요청 예제가 나옵니다.
 
 | 계열       | 생성                               | 폴링                                   |
 | ---------- | ---------------------------------- | -------------------------------------- |
@@ -56,8 +56,8 @@ xAI의 Grok Imagine API는 작업을 실행하고 작업이 `done`에 도달할 
 ### xAI 작업 생성
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/videos/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/videos/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-video-1.5",
@@ -103,8 +103,8 @@ Grok Imagine Video 1.5는 참조 기반 동영상과 오디오 참조를 지원�
 ### xAI 작업 폴링
 
 ```bash
-curl "https://opencode.ai/inference/xai/v1/videos/req-9f2c1a8b" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/xai/v1/videos/req-9f2c1a8b" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 폴링 응답은 별도 봉투 없이 작업 객체 자체입니다. 작업이 실행되는 동안 상태와 진행률을 보고합니다.
@@ -127,7 +127,7 @@ curl "https://opencode.ai/inference/xai/v1/videos/req-9f2c1a8b" \
   },
   "usage": {
     "cost": 0.84,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.84,
       "tokens": {
@@ -170,8 +170,8 @@ OpenRouter는 Seedance와 Veo 작업을 실행합니다. 생성 요청은 ID와 
 ### OpenRouter 작업 생성
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/videos" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/videos" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "veo-3.1",
@@ -228,8 +228,8 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/videos" \
 ### OpenRouter 작업 폴링
 
 ```bash
-curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 실행 중인 작업은 상태를 보고하며, 진행률과 상태 세부 정보를 보고할 수도 있습니다.
@@ -250,11 +250,11 @@ curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7"
   "id": "gen-vid-01HZX9Q2R7",
   "status": "completed",
   "generation_id": "gen-1787000000-abc",
-  "unsigned_urls": ["https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
+  "unsigned_urls": ["https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
   "expires_at": 1787086400,
   "usage": {
     "cost": 3.2,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 3.2,
       "tokens": {
@@ -271,11 +271,11 @@ curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7"
 }
 ```
 
-`usage`는 청구된 비용과 xAI 예제와 같은 `opencode` 블록을 보고합니다. 같은 키로 출력을 다운로드하세요. 콘텐츠 경로는 작업 요금이 정산될 때까지 `404`를 반환하므로, 폴링이 `usage`를 보고한 뒤에 다시 시도하세요.
+`usage`는 청구된 비용과 xAI 예제와 같은 `openplan` 블록을 보고합니다. 같은 키로 출력을 다운로드하세요. 콘텐츠 경로는 작업 요금이 정산될 때까지 `404`를 반환하므로, 폴링이 `usage`를 보고한 뒤에 다시 시도하세요.
 
 ```bash
 curl -L "$CONTENT_URL" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -o clip.mp4
 ```
 
@@ -300,8 +300,8 @@ Gemini Omni는 Interactions task API를 사용합니다. 생성은 백그라운�
 ### Google 상호작용 생성
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemini-omni-1.2-flash",
@@ -349,8 +349,8 @@ base64 문자열을 이미지 데이터로 바꾸세요. task 값은 `text_to_vi
 ### Google 상호작용 폴링
 
 ```bash
-curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 폴링은 네이티브 상호작용을 반환합니다. 완료된 상호작용은 `model_output` 단계에 동영상을 담습니다.
@@ -381,7 +381,7 @@ curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWk
     "total_thought_tokens": 1223,
     "output_tokens_by_modality": [{ "modality": "video", "tokens": 23168 }],
     "cost": 0.29,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.29,
       "tokens": {
@@ -397,7 +397,7 @@ curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWk
 }
 ```
 
-정산된 폴링 응답은 `usage`에 `cost`와 `opencode`를 추가합니다. 동영상 작업에서 `opencode.tokens`는 0이며, 모델 자체 토큰 수는 위에 나옵니다. `steps[].content[].data`를 base64에서 디코딩하고 `mime_type`을 유지하세요.
+정산된 폴링 응답은 `usage`에 `cost`와 `openplan`를 추가합니다. 동영상 작업에서 `openplan.tokens`는 0이며, 모델 자체 토큰 수는 위에 나옵니다. `steps[].content[].data`를 base64에서 디코딩하고 `mime_type`을 유지하세요.
 
 ```ts
 import { writeFile } from "node:fs/promises"
@@ -430,8 +430,8 @@ await writeFile(`clip.${extension}`, bytes)
 실행 중인 상호작용은 POST로 취소합니다. 응답은 빈 객체입니다. 상호작용이 먼저 완료되지 않았다면 이후 폴링은 `cancelled`를 보고합니다. 취소와 경합한 완료가 이기며 요금이 청구됩니다.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 ```json
@@ -483,5 +483,5 @@ API 메시지 텍스트는 `task`를 사용합니다.
 
 - [모델 카탈로그](/console/models#video-models)에는 xAI 동영상 모델과 가격이 나와 있습니다.
 - [실시간 모델 목록](/console/api/models#inference-model-lists)은 모든 동영상 모델과 각 모델의 `api` 항목을 반환합니다.
-- [추론 API](/console/api/inference)에는 인증과 공통 `cost`, `opencode` 필드가 설명되어 있습니다.
+- [추론 API](/console/api/inference)에는 인증과 공통 `cost`, `openplan` 필드가 설명되어 있습니다.
 - [이미지 API](/console/api/images)에는 동기 이미지 요청이 설명되어 있습니다.

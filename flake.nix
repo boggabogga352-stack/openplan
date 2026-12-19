@@ -1,5 +1,5 @@
 {
-  description = "OpenCode development flake";
+  description = "OpenPlan development flake";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -42,11 +42,11 @@
             };
           in
           rec {
-            opencode = final.callPackage ./nix/opencode.nix {
+            openplan = final.callPackage ./nix/openplan.nix {
               inherit node_modules;
             };
-            opencode-desktop = final.callPackage ./nix/desktop.nix {
-              inherit opencode rev;
+            openplan-desktop = final.callPackage ./nix/desktop.nix {
+              inherit openplan rev;
             };
           };
       };
@@ -59,14 +59,14 @@
           };
         in
         rec {
-          default = opencode;
-          opencode = pkgs.callPackage ./nix/opencode.nix {
+          default = openplan;
+          openplan = pkgs.callPackage ./nix/openplan.nix {
             inherit node_modules;
           };
           desktop = pkgs.callPackage ./nix/desktop.nix {
-            inherit opencode rev;
+            inherit openplan rev;
           };
-          opencode-desktop = desktop;
+          openplan-desktop = desktop;
           # Updater derivation with fakeHash - build fails and reveals correct hash.
           # Desktop FOD updaters live under desktop.passthru.updaters so packages.<system> stays flat.
           node_modules_updater = node_modules.override {

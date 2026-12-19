@@ -4,7 +4,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rune::Tracked;
 
 use crate::{App, Route, windows};
@@ -174,7 +174,7 @@ fn has_active_inbox_work(s: &App, server: &ServerKey, sid: &str) -> bool {
         || crate::queue::QueueHost::queue_runs(s).has_session(sid)
 }
 
-pub(crate) fn trim_inboxes_map(map: &mut std::collections::HashMap<String, opencode_kit::model::Inbox>) {
+pub(crate) fn trim_inboxes_map(map: &mut std::collections::HashMap<String, openplan_kit::model::Inbox>) {
     if map.is_empty() {
         if map.capacity() > 0 {
             *map = std::collections::HashMap::new();
@@ -189,7 +189,7 @@ pub(crate) fn trim_inboxes_map(map: &mut std::collections::HashMap<String, openc
 pub(crate) fn prune_empty_inbox(s: &mut App, sid: &str) {
     if !Tracked::untracked(&s.inboxes)
         .get(sid)
-        .is_some_and(opencode_kit::model::Inbox::is_prunable)
+        .is_some_and(openplan_kit::model::Inbox::is_prunable)
     {
         return;
     }
@@ -311,7 +311,7 @@ pub(super) fn prune_server_inboxes(
     if other_unreported {
         return;
     }
-    let keep_entry = |sid: &str, ib: &opencode_kit::model::Inbox| {
+    let keep_entry = |sid: &str, ib: &openplan_kit::model::Inbox| {
         !ib.is_empty()
             || ib.has_pending_list_read()
             || window_keeps_on_server(s, server, sid)
@@ -403,7 +403,7 @@ pub(super) fn prune_side_tables(s: &mut App, kept_ids: &HashSet<String>, kept_sc
             kept_ids.contains(id) || panel_sid.as_deref() == Some(id)
         });
     }
-    opencode_ui::scroller::trim_fits();
+    openplan_ui::scroller::trim_fits();
 }
 
 /// Prunes per-server `Branches` (active and parked `Half::branches`) and `NewWorktree` (active and
@@ -419,7 +419,7 @@ pub(super) fn prune_server_worktree_and_branches(
     let mut live_dirs: HashSet<String> = HashSet::new();
     let mut add_dir = |dir: &str| {
         if !dir.is_empty() {
-            live_dirs.insert(opencode_servers::home::same_directory_key(dir));
+            live_dirs.insert(openplan_servers::home::same_directory_key(dir));
         }
     };
     let mut live_drafts: HashSet<String> = HashSet::new();
@@ -482,7 +482,7 @@ pub(super) fn prune_server_worktree_and_branches(
     let keep_draft = |id: &str| live_drafts.contains(id);
     let keep_project = |pid: &str| known_projects.is_empty() || known_projects.contains(pid);
     let keep_srv_str = |srv: &str| keep_servers.iter().any(|k| k.as_str() == srv);
-    let keep_raw_dir = |dir: &str| !dir.is_empty() && live_dirs.contains(&opencode_servers::home::same_directory_key(dir));
+    let keep_raw_dir = |dir: &str| !dir.is_empty() && live_dirs.contains(&openplan_servers::home::same_directory_key(dir));
     if s.kernel
         .slots
         .try_untracked(&crate::new_worktree::NEW_WORKTREE)
@@ -536,7 +536,7 @@ pub(super) fn prune_maintenance_maps(
     let mut live_norm_dirs: HashSet<(ServerKey, String)> = HashSet::with_capacity(live_flag_dirs.len());
     for (srv, raw) in live_flag_dirs.iter() {
         if !raw.is_empty() && keep_servers.contains(srv) {
-            live_norm_dirs.insert((srv.clone(), opencode_servers::home::same_directory_key(raw)));
+            live_norm_dirs.insert((srv.clone(), openplan_servers::home::same_directory_key(raw)));
         }
     }
     let keep_srv = |srv: &ServerKey| keep_servers.contains(srv);
@@ -544,7 +544,7 @@ pub(super) fn prune_maintenance_maps(
         if dir.is_empty() {
             return true;
         }
-        let norm = opencode_servers::home::same_directory_key(dir);
+        let norm = openplan_servers::home::same_directory_key(dir);
         live_norm_dirs.iter().any(|(k, d)| k == srv && *d == norm)
     };
     if s.kernel
@@ -561,7 +561,7 @@ pub(super) fn prune_maintenance_maps(
     }
     for proj in Tracked::untracked(&s.projects) {
         if !proj.directory.is_empty() {
-            live_norm_dirs.insert((initial_active.clone(), opencode_servers::home::same_directory_key(&proj.directory)));
+            live_norm_dirs.insert((initial_active.clone(), openplan_servers::home::same_directory_key(&proj.directory)));
         }
     }
     for (srv, raw) in live_flag_dirs.iter() {
@@ -571,7 +571,7 @@ pub(super) fn prune_maintenance_maps(
             && let Some(proj) = s.checkout.parked_project_for_dir(srv, None, raw)
             && !proj.directory.is_empty()
         {
-            live_norm_dirs.insert((srv.clone(), opencode_servers::home::same_directory_key(&proj.directory)));
+            live_norm_dirs.insert((srv.clone(), openplan_servers::home::same_directory_key(&proj.directory)));
         }
     }
     let keep_loc_dir = |srv: &ServerKey, norm: &str| live_norm_dirs.iter().any(|(k, d)| k == srv && d == norm);

@@ -1,7 +1,7 @@
 //! `ui.officePages` and `ui.officeSheet`: the host's Office views (`crate::office`) for an
 //! `OfficeDocument` the plugin opened with `Office:OpenAsync`.
 
-use opencode_plugin_runtime::ui_nodes;
+use openplan_plugin_runtime::ui_nodes;
 use rune::{El, TextStyle, col, text};
 use rune_psychoscript::{Data, HostNode, NodeArgs};
 
@@ -36,10 +36,10 @@ fn pages(a: &mut NodeArgs) -> Result<El, String> {
         hidden: field("hiddenSlide"),
         failed: field("failed"),
         notes: field("speakerNotes"),
-        zoom_in: opencode_i18n::t!("ui.preview.zoomIn").to_owned(),
-        zoom_out: opencode_i18n::t!("ui.preview.zoomOut").to_owned(),
-        fit: opencode_i18n::t!("ui.preview.fit").to_owned(),
-        controls: opencode_i18n::t!("ui.preview.controls").to_owned(),
+        zoom_in: openplan_i18n::t!("ui.preview.zoomIn").to_owned(),
+        zoom_out: openplan_i18n::t!("ui.preview.zoomOut").to_owned(),
+        fit: openplan_i18n::t!("ui.preview.fit").to_owned(),
+        controls: openplan_i18n::t!("ui.preview.controls").to_owned(),
     };
     Ok(office::pages::view::<crate::App>(p, id, &labels))
 }
@@ -66,8 +66,8 @@ fn sheet(a: &mut NodeArgs) -> Result<El, String> {
 }
 
 fn render_failed(p: &Pal, reason: &str) -> El {
-    let lang = opencode_i18n::locale().id();
-    let title = builtin_message("microsoft-office", lang, "problem.openFailed").unwrap_or_else(|| opencode_i18n::t!("rune.office.openFailed"));
+    let lang = openplan_i18n::locale().id();
+    let title = builtin_message("microsoft-office", lang, "problem.openFailed").unwrap_or_else(|| openplan_i18n::t!("rune.office.openFailed"));
     col()
         .key("office-render-failed")
         .role("status")

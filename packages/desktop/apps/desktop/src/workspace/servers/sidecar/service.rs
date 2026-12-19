@@ -1,4 +1,4 @@
-//! Local OpenCode background service discovery, ensuring, contender management, and termination
+//! Local OpenPlan background service discovery, ensuring, contender management, and termination
 //! (`packages/client/src/promise/service.ts`, `service-contender.ts`, `service-timing.ts`).
 
 #![forbid(unsafe_code)]
@@ -93,7 +93,7 @@ pub(super) enum RetryNotice {
 pub(super) const ERR_TIMED_OUT: &str = "Timed out waiting for the background service to start";
 
 pub(super) fn is_timed_out_error(message: &str) -> bool {
-    message == ERR_TIMED_OUT || message == opencode_i18n::t!("rune.sidecar.startTimedOut")
+    message == ERR_TIMED_OUT || message == openplan_i18n::t!("rune.sidecar.startTimedOut")
 }
 
 pub(super) struct EnsureOptions<'a> {
@@ -117,9 +117,9 @@ pub(super) fn state_dir_with(var: impl Fn(&str) -> Option<std::ffi::OsString>) -
 
 /// Cap on poll sleep while waiting in `SpawnClock::Cooldown` (`25ms -> 50ms -> 100ms -> 200ms -> 250ms`).
 const MAX_COOLDOWN_POLL_INTERVAL: Duration = Duration::from_millis(250);
-/// Consecutive non-OpenCode HTTP `500` / unauthenticated `401` responses before treating a live
+/// Consecutive non-OpenPlan HTTP `500` / unauthenticated `401` responses before treating a live
 /// registration as dangling and recruiting a fresh service without waiting out the cooldown.
-const NON_OPENCODE_REJECT_ATTEMPTS: u32 = 3;
+const NON_OPENPLAN_REJECT_ATTEMPTS: u32 = 3;
 /// Minimum interval between re-probes of a rejected `service.json` registration so a transiently
 /// failing incumbent that recovers without rewriting `service.json` is still adopted without
 /// hammering loopback while a contender boots.
@@ -144,7 +144,7 @@ pub(super) fn discover(file: &Path, required_version: Option<&str>) -> Option<Di
 const STDERR_LIMIT: usize = 8 * 1024;
 /// A process the server started can inherit its stderr and keep the pipe open after the server
 /// exits, so EOF may never arrive. Wait up to this long after a failed exit for the reader thread
-/// to drain already-buffered output, then stop waiting (`stderrDrain`, `opencode#68281`).
+/// to drain already-buffered output, then stop waiting (`stderrDrain`, `openplan#68281`).
 const STDERR_DRAIN: Duration = Duration::from_millis(100);
 
 /// Explicit lifecycle state of a spawned background service contender.
@@ -173,7 +173,7 @@ fn step_contender(state: &mut ContenderState, event: ContenderEvent) -> Contende
                 ContenderEffect::ReportExit(status)
             } else {
                 // Wait up to STDERR_DRAIN on a failed exit so buffered stderr lands even if a
-                // descendant keeps the pipe open (`service-contender.ts:45-52`, `opencode#68281`).
+                // descendant keeps the pipe open (`service-contender.ts:45-52`, `openplan#68281`).
                 *state = ContenderState::Draining { status, exited_at: now };
                 ContenderEffect::None
             }
@@ -200,7 +200,7 @@ fn step_contender(state: &mut ContenderState, event: ContenderEvent) -> Contende
     }
 }
 
-/// A spawned opencode serve --service contender (packages/client/src/service-contender.ts:4-55).
+/// A spawned openplan serve --service contender (packages/client/src/service-contender.ts:4-55).
 struct Contender {
     state: ContenderState,
     pid: u32,
@@ -213,13 +213,13 @@ struct Contender {
 #[cold]
 #[inline(never)]
 fn start_failed(e: std::io::Error) -> String {
-    opencode_i18n::t!("rune.sidecar.startFailed", error = e)
+    openplan_i18n::t!("rune.sidecar.startFailed", error = e)
 }
 
 impl Contender {
     fn spawn(command: &[String], env: &BTreeMap<String, String>) -> Result<Self, String> {
         let Some((program, args)) = command.split_first() else {
-            return Err(opencode_i18n::t!("rune.sidecar.missingCommand").into());
+            return Err(openplan_i18n::t!("rune.sidecar.missingCommand").into());
         };
         let mut child = process::spawn_detached(program, args, env).map_err(start_failed)?;
         let pid = child.id();
@@ -232,7 +232,7 @@ impl Contender {
             let flag = released.clone();
             // Drain stderr until EOF even after release so the detached server never hits SIGPIPE.
             let spawned = std::thread::Builder::new()
-                .name("opencode-svc-stderr".into())
+                .name("openplan-svc-stderr".into())
                 .spawn(move || {
                     let mut chunk = [0u8; 2048];
                     loop {
@@ -276,7 +276,7 @@ impl Contender {
                 },
                 Ok(None) => return None,
                 Err(err) => {
-                    eprintln!("opencode-rune: failed to poll background service contender (pid {}): {err}", self.pid);
+                    eprintln!("openplan-rune: failed to poll background service contender (pid {}): {err}", self.pid);
                     return None;
                 }
             },
@@ -386,7 +386,7 @@ impl ContenderPool {
                     exited_pids.push(item.pid);
                 } else {
                     let msg = contender_failure(status, &item.stderr_text());
-                    eprintln!("opencode-rune: background service contender (pid {}) failed: {msg}", item.pid);
+                    eprintln!("openplan-rune: background service contender (pid {}) failed: {msg}", item.pid);
                     if self.failure.is_none() {
                         self.failure = Some(msg);
                     }
@@ -400,7 +400,7 @@ impl ContenderPool {
             self.spawn_delay = (self.spawn_delay * 2).min(self.timing.max_spawn_delay);
             for pid in exited_pids {
                 eprintln!(
-                    "opencode-rune: background service contender (pid {pid}) exited before registering; next spawn delay {}s",
+                    "openplan-rune: background service contender (pid {pid}) exited before registering; next spawn delay {}s",
                     self.spawn_delay.as_secs()
                 );
             }
@@ -455,40 +455,40 @@ impl Drop for ContenderPool {
 }
 
 /// `STATUS_ILLEGAL_INSTRUCTION`: how Windows reports what Unix reports as `SIGILL`
-/// (`packages/client/src/service-contender.ts:18-19`, `opencode#70027`).
+/// (`packages/client/src/service-contender.ts:18-19`, `openplan#70027`).
 const WINDOWS_ILLEGAL_INSTRUCTION: u32 = 0xC000_001D;
 
 fn contender_failure(status: ExitStatus, stderr: &str) -> String {
     let (base, unsupported_cpu) = match status.code() {
         Some(code) if code as u32 == WINDOWS_ILLEGAL_INSTRUCTION => {
             let code = code as u32;
-            (opencode_i18n::t!("rune.sidecar.exitedWithCode", code = code), true)
+            (openplan_i18n::t!("rune.sidecar.exitedWithCode", code = code), true)
         }
-        Some(code) => (opencode_i18n::t!("rune.sidecar.exitedWithCode", code = code), false),
+        Some(code) => (openplan_i18n::t!("rune.sidecar.exitedWithCode", code = code), false),
         None => {
             #[cfg(unix)]
             {
                 use std::os::unix::process::ExitStatusExt;
                 match status.signal() {
                     Some(sig) if sig == libc::SIGILL => (
-                        opencode_i18n::t!("rune.sidecar.terminatedBySignal", signal = "SIGILL"),
+                        openplan_i18n::t!("rune.sidecar.terminatedBySignal", signal = "SIGILL"),
                         true,
                     ),
                     Some(sig) => (
-                        opencode_i18n::t!("rune.sidecar.terminatedBySignal", signal = sig),
+                        openplan_i18n::t!("rune.sidecar.terminatedBySignal", signal = sig),
                         false,
                     ),
-                    None => (opencode_i18n::t!("rune.sidecar.terminatedUnexpectedly").to_owned(), false),
+                    None => (openplan_i18n::t!("rune.sidecar.terminatedUnexpectedly").to_owned(), false),
                 }
             }
             #[cfg(not(unix))]
             {
-                (opencode_i18n::t!("rune.sidecar.terminatedUnexpectedly").to_owned(), false)
+                (openplan_i18n::t!("rune.sidecar.terminatedUnexpectedly").to_owned(), false)
             }
         }
     };
     let message = if unsupported_cpu {
-        format!("{base}{}", opencode_i18n::t!("rune.sidecar.unsupportedCpuHint"))
+        format!("{base}{}", openplan_i18n::t!("rune.sidecar.unsupportedCpuHint"))
     } else {
         base
     };
@@ -506,7 +506,7 @@ enum RetryReport {
 enum ProbeStreak {
     None,
     TimedOut { info: Box<Info>, count: u32 },
-    NonOpenCode { info: Box<Info>, count: u32 },
+    NonOpenPlan { info: Box<Info>, count: u32 },
     Rejected { info: Box<Info>, last_probe: Instant },
 }
 
@@ -549,13 +549,13 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
 
     loop {
         if disposed.load(Ordering::Relaxed) {
-            return Err(opencode_servers::sidecar::DISPOSED_ERROR.into());
+            return Err(openplan_servers::sidecar::DISPOSED_ERROR.into());
         }
         if Instant::now() >= deadline {
             return Err(pool
                 .failure()
                 .map(str::to_owned)
-                .unwrap_or_else(|| opencode_i18n::t!("rune.sidecar.startTimedOut").into()));
+                .unwrap_or_else(|| openplan_i18n::t!("rune.sidecar.startTimedOut").into()));
         }
 
         let info = read_info(opts.file);
@@ -583,7 +583,7 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
                     _ => 1,
                 };
                 if count >= 3 {
-                    eprintln!("opencode-rune: background service (pid {}) is unresponsive; replacing it", current.pid);
+                    eprintln!("openplan-rune: background service (pid {}) is unresponsive; replacing it", current.pid);
                     pty_handoff::clear(opts.file);
                     // Evict first so if `current.pid` is a contender of ours, its reaper reaps it immediately
                     // on exit instead of `wait_until_stopped` stalling on a Unix zombie.
@@ -606,7 +606,7 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
                     }
                 } else {
                     eprintln!(
-                        "opencode-rune: registered background service (pid {}) rejected credentials; starting a fresh service",
+                        "openplan-rune: registered background service (pid {}) rejected credentials; starting a fresh service",
                         current.pid
                     );
                     streak = ProbeStreak::Rejected { info: Box::new(current.clone()), last_probe: Instant::now() };
@@ -618,7 +618,7 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
                     }
                 }
             }
-            (ProbeOutcome::NonOpenCodeError, Some(current)) => {
+            (ProbeOutcome::NonOpenPlanError, Some(current)) => {
                 if let ProbeStreak::Rejected { info: prev, last_probe } = &mut streak
                     && same_registration(prev, current)
                 {
@@ -626,13 +626,13 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
                     *last_probe = Instant::now();
                 } else {
                     let count = match &streak {
-                        ProbeStreak::NonOpenCode { info: prev, count } if same_registration(prev, current) => count + 1,
+                        ProbeStreak::NonOpenPlan { info: prev, count } if same_registration(prev, current) => count + 1,
                         _ => 1,
                     };
-                    if count >= NON_OPENCODE_REJECT_ATTEMPTS {
+                    if count >= NON_OPENPLAN_REJECT_ATTEMPTS {
                         dangling = true;
                         eprintln!(
-                            "opencode-rune: registered background service (pid {}) returned non-OpenCode errors; starting a fresh service",
+                            "openplan-rune: registered background service (pid {}) returned non-OpenPlan errors; starting a fresh service",
                             current.pid
                         );
                         streak = ProbeStreak::Rejected { info: Box::new(current.clone()), last_probe: Instant::now() };
@@ -643,7 +643,7 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
                             pool.recruit_now();
                         }
                     } else {
-                        streak = ProbeStreak::NonOpenCode { info: Box::new(current.clone()), count };
+                        streak = ProbeStreak::NonOpenPlan { info: Box::new(current.clone()), count };
                     }
                 }
             }
@@ -669,7 +669,7 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
                 Decision::Replace { pty } => {
                     replaces = replaces.saturating_add(1);
                     eprintln!(
-                        "opencode-rune: replacing background service (pid {}, version {:?} -> {:?}, attempt #{replaces})",
+                        "openplan-rune: replacing background service (pid {}, version {:?} -> {:?}, attempt #{replaces})",
                         svc.info.pid, svc.version, opts.version
                     );
                     if replaces >= 2 && reported == RetryReport::Quiet {
@@ -703,9 +703,9 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
                 let child_env = pty_handoff::environment(opts.file, opts.env);
                 let contender = Contender::spawn(opts.command, &child_env)?;
                 if spawns == 1 {
-                    eprintln!("opencode-rune: starting local OpenCode background service (pid {})", contender.pid);
+                    eprintln!("openplan-rune: starting local OpenPlan background service (pid {})", contender.pid);
                 } else {
-                    eprintln!("opencode-rune: retrying local OpenCode background service start (attempt #{spawns}, pid {})", contender.pid);
+                    eprintln!("openplan-rune: retrying local OpenPlan background service start (attempt #{spawns}, pid {})", contender.pid);
                     if reported == RetryReport::Quiet {
                         reported = RetryReport::Reported;
                         (opts.on_retry)(RetryNotice::Startup { attempt: spawns });

@@ -1,13 +1,13 @@
 import { Effect, Formatter, Schema, Stream } from "effect"
 import { HttpClientResponse } from "effect/http"
 import { NodeFileSystem } from "@effect/platform-node"
-import { AI, ai, Message, Provider, ToolRuntime } from "@opencode/ai/effect"
-import { tool } from "@opencode/ai/effect"
+import { AI, ai, Message, Provider, ToolRuntime } from "@openplan/ai/effect"
+import { tool } from "@openplan/ai/effect"
 import { Api } from "../src/api.js"
 import { Auth } from "../src/route/auth.js"
 import { Framing } from "../src/route/framing.js"
 import { Protocol } from "../src/route/protocol.js"
-import { openai } from "@opencode/ai/providers"
+import { openai } from "@openplan/ai/providers"
 
 /**
  * A runnable walkthrough of the LLM package use-site API.

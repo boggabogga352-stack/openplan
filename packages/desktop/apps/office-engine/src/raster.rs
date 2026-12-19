@@ -491,7 +491,7 @@ impl Gpu {
         let faulted = Arc::new(AtomicBool::new(false));
         let err_flag = faulted.clone();
         device.on_uncaptured_error(Arc::new(move |err| {
-            eprintln!("opencode-office-engine: uncaptured GPU error: {err}");
+            eprintln!("openplan-office-engine: uncaptured GPU error: {err}");
             err_flag.store(true, Ordering::Release);
         }));
 

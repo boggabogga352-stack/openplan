@@ -2,7 +2,7 @@
 // its searches, each opening to the results it found, and the pages it opened, in the order they
 // ran; a result or page opens in the browser. Its label is the globe, Sources and the count.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 const turn = require("./turn");
 
 const panel = {};

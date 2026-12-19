@@ -24,11 +24,11 @@ const CLOSE_GRACE: Duration = Duration::from_secs(10);
 
 pub fn product() -> Product {
     Product::from_build(
-        option_env!("OPENCODE_RUNE_WINDOW_TITLE"),
-        option_env!("OPENCODE_RUNE_BUNDLE_ID"),
-        option_env!("OPENCODE_RUNE_BUILD_CHANNEL"),
-        option_env!("OPENCODE_RUNE_URL_SCHEME"),
-        option_env!("OPENCODE_RUNE_VERSION").filter(|v| !v.is_empty()).unwrap_or(env!("CARGO_PKG_VERSION")),
+        option_env!("OPENPLAN_RUNE_WINDOW_TITLE"),
+        option_env!("OPENPLAN_RUNE_BUNDLE_ID"),
+        option_env!("OPENPLAN_RUNE_BUILD_CHANNEL"),
+        option_env!("OPENPLAN_RUNE_URL_SCHEME"),
+        option_env!("OPENPLAN_RUNE_VERSION").filter(|v| !v.is_empty()).unwrap_or(env!("CARGO_PKG_VERSION")),
     )
 }
 

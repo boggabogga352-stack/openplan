@@ -13,12 +13,12 @@ pub mod view;
 
 use std::cell::{Cell, RefCell};
 
-use opencode_i18n::t;
-use opencode_kit::model::{Project, project_git};
-use opencode_kit::servers::ServerKey;
-use opencode_search::query::{Highlight, HighlightEvent};
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::Pal;
+use openplan_i18n::t;
+use openplan_kit::model::{Project, project_git};
+use openplan_kit::servers::ServerKey;
+use openplan_search::query::{Highlight, HighlightEvent};
+use openplan_ui::keymap::Bind;
+use openplan_ui::palette::Pal;
 use rune::machine::{Attempt, Seq};
 use rune::{El, Key, KeyEvent, PointerEvent, TextEdit, Tx};
 use rune_kit::search::{FoldScratch, FoldSearcher};
@@ -27,13 +27,13 @@ pub use branches::{List as BranchList, apply_answer as apply_branch_answer, open
 pub use servers::{Kind as ServerKind, Listed as ListedServer, poll};
 pub use view::view;
 
-pub(super) use opencode_kit::path::same_directory;
+pub(super) use openplan_kit::path::same_directory;
 
 use crate::entries::move_for;
 use crate::{PROJECT_OVERLAY_ID, search_fold, step_list_nav};
 
 /// Object-safe host boundary for the project, worktree, server, and base-branch location switcher.
-pub trait ProjectSwitcherHost: opencode_kernel::AppEnv + opencode_kernel::AppOverlays {
+pub trait ProjectSwitcherHost: openplan_kernel::AppEnv + openplan_kernel::AppOverlays {
     fn project_switcher(&self) -> &ProjectSwitcher;
     fn project_switcher_mut(&mut self) -> &mut ProjectSwitcher;
 
@@ -392,7 +392,7 @@ pub fn toggle(host: &mut dyn ProjectSwitcherHost, tx: &mut Tx) {
     // draft's project (`titlebar.tsx:478-492`); the page's own command searches in place.
     if !host.is_draft_route() && !host.is_stage() {
         host.open_draft_tab(tx);
-        if !opencode_ui::style::touch_controls() {
+        if !openplan_ui::style::touch_controls() {
             host.set_composer_focused(true);
         }
     }
@@ -694,7 +694,7 @@ pub fn key(host: &mut dyn ProjectSwitcherHost, ev: &KeyEvent, tx: &mut Tx) -> bo
     };
     let plain = !ev.mods.shift && !ev.mods.cmd && !ev.mods.alt;
     // Right to left, ← goes forward (`machine.ts:152-153`).
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = openplan_i18n::direction() == openplan_i18n::Direction::Rtl;
     let pressed = match ev.key {
         Key::Right if plain => if rtl { location::Pressed::Backward } else { location::Pressed::Forward },
         Key::Left if plain => if rtl { location::Pressed::Forward } else { location::Pressed::Backward },

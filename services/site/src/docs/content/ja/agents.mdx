@@ -5,7 +5,7 @@ description: "Markdown または設定で再利用可能なエージェントを
 
 Markdown ファイルを作成すると、再利用可能なエージェントを追加できます。次の例は、メインのエージェントがコードレビューのために起動できる、読み取り専用のレビューアを追加します。
 
-```md title=".opencode/agents/reviewer.md"
+```md title=".openplan/agents/reviewer.md"
 ---
 description: Reviews changes for correctness and regressions
 mode: subagent
@@ -35,14 +35,14 @@ Use the reviewer subagent to review my current changes.
 Markdown のエージェントは、すべてのプロジェクトで使う場合はグローバルに、特定のプロジェクトで使う場合はプロジェクト内に保存します。
 
 ```text
-~/.config/opencode/agents/<name>.md
-.opencode/agents/<name>.md
+~/.config/openplan/agents/<name>.md
+.openplan/agents/<name>.md
 ```
 
-OpenCode は、カレントディレクトリからファイルシステムのルートまでたどり、プロジェクトの `.opencode` ディレクトリを探します。ネストしたパスはエージェント ID の一部になります。
+OpenPlan は、カレントディレクトリからファイルシステムのルートまでたどり、プロジェクトの `.openplan` ディレクトリを探します。ネストしたパスはエージェント ID の一部になります。
 
 ```text
-.opencode/agents/team/reviewer.md  →  team/reviewer
+.openplan/agents/team/reviewer.md  →  team/reviewer
 ```
 
 ## 形式
@@ -51,7 +51,7 @@ OpenCode は、カレントディレクトリからファイルシステムの�
 
 frontmatter は `agents` の設定エントリと同じフィールドを受け付けます。Markdown の本文がエージェントの `system` プロンプトになります。
 
-```md title=".opencode/agents/explainer.md"
+```md title=".openplan/agents/explainer.md"
 ---
 description: Explains code without changing it
 mode: subagent
@@ -64,11 +64,11 @@ V1 の frontmatter フィールドは非推奨です。これらのフィール�
 
 ### JSONC
 
-任意の [OpenCode 設定ファイル](/config)の `agents` の下にエージェントを定義します。
+任意の [OpenPlan 設定ファイル](/config)の `agents` の下にエージェントを定義します。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "reviewer": {
       "description": "Reviews current changes",
@@ -86,9 +86,9 @@ V1 の frontmatter フィールドは非推奨です。これらのフィール�
 
 セッションでエージェントが選択されていない場合に使用するプライマリエージェントを設定します。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "default_agent": "writer",
   "agents": {
     "writer": { "mode": "primary" },
@@ -96,7 +96,7 @@ V1 の frontmatter フィールドは非推奨です。これらのフィール�
 }
 ```
 
-デフォルトに指定するエージェントは、定義済みで、非表示ではなく、プライマリとして使える必要があります。条件を満たさなければ、OpenCode は `build` を使用し、それも使えなければ、一覧に表示されるプライマリ対応のエージェントのうち最初のものを使用します。この設定を変更しても、既存のセッションに保存されているエージェントは変わりません。
+デフォルトに指定するエージェントは、定義済みで、非表示ではなく、プライマリとして使える必要があります。条件を満たさなければ、OpenPlan は `build` を使用し、それも使えなければ、一覧に表示されるプライマリ対応のエージェントのうち最初のものを使用します。この設定を変更しても、既存のセッションに保存されているエージェントは変わりません。
 
 ## モード
 
@@ -133,12 +133,12 @@ V1 の frontmatter フィールドは非推奨です。これらのフィール�
 
 ## 組み込み
 
-OpenCode の一覧に表示される組み込みエージェントは次のとおりです。
+OpenPlan の一覧に表示される組み込みエージェントは次のとおりです。
 
 | エージェント | モード | 用途 |
 | --- | --- | --- |
 | **Build**（`build`） | `primary` | デフォルトのコーディングエージェント。ツールとワークスペース外へのアクセスはデフォルトで許可されます。機密性の高い環境ファイルの読み取りは承認を求めます。 |
-| **Plan**（`plan`） | `primary` | 通常のプロジェクトファイルを編集せずに調査と計画を行います。依頼されれば OpenCode のプランファイルを書き込むことがあり、シェルコマンドは引き続き権限で制御されます。 |
+| **Plan**（`plan`） | `primary` | 通常のプロジェクトファイルを編集せずに調査と計画を行います。依頼されれば OpenPlan のプランファイルを書き込むことがあり、シェルコマンドは引き続き権限で制御されます。 |
 | **General**（`general`） | `subagent` | 幅広いツールアクセスで調査や複数ステップの作業を担当しますが、さらにサブエージェントを起動することはできません。 |
 | **Explore**（`explore`） | `subagent` | ファイルを編集せずにコードや Web の情報を検索・読み取りします。 |
 
@@ -272,7 +272,7 @@ JSON 設定では展開形式も使用できます。
 | `webfetch`, `websearch` | Web ツール               |
 | `skill`               | スキルの読み込み           |
 
-`read`、`edit`、`external_directory` のリソースでは、OpenCode が `~` と `$HOME` を展開します。
+`read`、`edit`、`external_directory` のリソースでは、OpenPlan が `~` と `$HOME` を展開します。
 
 ```jsonc
 { "action": "read", "resource": "~/notes/**", "effect": "allow" }
@@ -288,7 +288,7 @@ JSON 設定では展開形式も使用できます。
 steps: 8
 ```
 
-最後のステップでは、OpenCode はモデルにツールを渡さず、テキストで要約するよう求めます。新しいユーザー入力があると、使えるステップ数が上限まで戻ります。
+最後のステップでは、OpenPlan はモデルにツールを渡さず、テキストで要約するよう求めます。新しいユーザー入力があると、使えるステップ数が上限まで戻ります。
 
 ### Hidden
 

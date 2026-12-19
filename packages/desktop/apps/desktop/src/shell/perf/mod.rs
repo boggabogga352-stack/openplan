@@ -4,7 +4,7 @@
 //! with upstream `rune-perf-monitor`'s native GPU vector panel across all four docked layouts
 //! (`BottomTape`, `BottomFull`, `RightTape`, `RightFull`).
 //!
-//! - Stored per-window in [`PERF`] (`opencode_kernel::StateSlots`), adding zero fields to `App`.
+//! - Stored per-window in [`PERF`] (`openplan_kernel::StateSlots`), adding zero fields to `App`.
 //! - Zero idle overhead invariant: every window starts closed with zero `SamplingLease`s, a
 //!   disabled `FrameGate`, zero timers, zero wakes, zero mutex locks, and zero allocations.
 //! - Retains app-specific [`spans`] (16 `HOST_SPAN_NAMES`), export-only `breakdown` (`app.*`
@@ -48,7 +48,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 #[cfg(feature = "perf-monitor")]
-use opencode_kernel::Slot;
+use openplan_kernel::Slot;
 #[cfg(feature = "perf-monitor")]
 use rune::render::residency::ResidencySample;
 #[cfg(feature = "perf-monitor")]
@@ -267,7 +267,7 @@ impl Default for WindowHandle {
     }
 }
 
-/// Per-window performance monitor state kept inside [`PERF`] (`opencode_kernel::StateSlots`).
+/// Per-window performance monitor state kept inside [`PERF`] (`openplan_kernel::StateSlots`).
 #[cfg(feature = "perf-monitor")]
 pub struct WindowPerf {
     state: PerfPanelState,

@@ -40,23 +40,23 @@ pub struct Summary {
 /// omitting empty groups (`activitySummary` in `packages/app/src/runtime/i18n/language.tsx`).
 /// `media` says how many of the `jobs` are image and video generations.
 pub fn summary(subs: usize, jobs: usize, media: MediaCount, sh: usize) -> Summary {
-    let subagents = opencode_i18n::plural!("session.activity.subagents", subs);
+    let subagents = openplan_i18n::plural!("session.activity.subagents", subs);
     let scripts = match media {
-        MediaCount { images: 0, videos: 0 } => opencode_i18n::plural!("session.activity.scripts", jobs),
-        MediaCount { images, videos: 0 } if images >= jobs => opencode_i18n::plural!("session.activity.images", jobs),
-        MediaCount { images: 0, videos } if videos >= jobs => opencode_i18n::plural!("session.activity.videos", jobs),
-        _ => opencode_i18n::plural!("session.activity.jobs", jobs),
+        MediaCount { images: 0, videos: 0 } => openplan_i18n::plural!("session.activity.scripts", jobs),
+        MediaCount { images, videos: 0 } if images >= jobs => openplan_i18n::plural!("session.activity.images", jobs),
+        MediaCount { images: 0, videos } if videos >= jobs => openplan_i18n::plural!("session.activity.videos", jobs),
+        _ => openplan_i18n::plural!("session.activity.jobs", jobs),
     };
-    let shells = opencode_i18n::plural!("session.activity.shells", sh);
+    let shells = openplan_i18n::plural!("session.activity.shells", sh);
     // The summary's words between its two counts, in the language's order.
-    let template = opencode_i18n::t!("session.activity.summary", subagents = "\u{1}", shells = "\u{2}");
+    let template = openplan_i18n::t!("session.activity.summary", subagents = "\u{1}", shells = "\u{2}");
     let between = template.split(['\u{1}', '\u{2}']).nth(1).unwrap_or("").trim().to_owned();
     let groups = [(subs, &subagents), (jobs, &scripts), (sh, &shells)];
     let label = groups.iter().rev().filter(|(n, _)| *n > 0).fold(String::new(), |rest, (_, group)| {
         if rest.is_empty() {
             (*group).clone()
         } else {
-            opencode_i18n::t!("session.activity.summary", subagents = (*group).clone(), shells = rest).to_string()
+            openplan_i18n::t!("session.activity.summary", subagents = (*group).clone(), shells = rest).to_string()
         }
     });
     Summary { subagents, jobs: scripts, shells, between, label }

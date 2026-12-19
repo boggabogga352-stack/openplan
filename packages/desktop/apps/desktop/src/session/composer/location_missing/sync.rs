@@ -1,4 +1,4 @@
-//! Whether the open session's folder exists, as its server says: OpenCode Desktop's
+//! Whether the open session's folder exists, as its server says: OpenPlan Desktop's
 //! `packages/app/src/workspaces/location-machine.ts`. The app never looks at the disk itself (a
 //! remote server's folders aren't this computer's, and a dead network drive would hold the
 //! look): it asks `GET /api/location?location[directory]=…` on a worker thread

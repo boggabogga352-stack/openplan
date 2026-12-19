@@ -27,14 +27,14 @@ pub mod theme_picker;
 pub mod timeline;
 pub mod worktrees;
 
-use opencode_i18n::t;
-use opencode_ui::popup::{self, Menu, MenuButton as _, PopupHost};
+use openplan_i18n::t;
+use openplan_ui::popup::{self, Menu, MenuButton as _, PopupHost};
 use rune::{El, Icon, Key, KeyEvent, TextEdit, TextStyle, Tx, col, el, icon, row, rule, text};
 use rune_kit::{Select, TextInput};
-use rune_theme_opencode::icons as ic;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{UI, UI_MED};
+use rune_theme_openplan::icons as ic;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::style::{UI, UI_MED};
 
 use crate::host::SettingsHost;
 
@@ -50,27 +50,27 @@ pub struct State {
     pub collapsed: models::Folds,
     /// Pending provider expand/scroll/focus started from Providers' Console list.
     pub models_reveal: models::Reveal,
-    /// Per-server cached global agent models and visible subagents (`opencode#69420`).
+    /// Per-server cached global agent models and visible subagents (`openplan#69420`).
     pub roles: roles::State,
-    /// Per-server write-only environment secrets (`opencode#68325`).
+    /// Per-server write-only environment secrets (`openplan#68325`).
     pub secrets: secrets::State,
-    /// Active drag-to-toggle paint state on Settings > Models (`opencode#67754`).
-    pub models_paint: opencode_ui::model_paint::PaintTracker,
+    /// Active drag-to-toggle paint state on Settings > Models (`openplan#67754`).
+    pub models_paint: openplan_ui::model_paint::PaintTracker,
 
-    /// Whether the OpenCode Console workspace provider list is expanded on Providers.
+    /// Whether the OpenPlan Console workspace provider list is expanded on Providers.
     pub console_expanded: bool,
     pub tab: ExtensionsTab,
     /// Server-wide Extensions page state (plugins, skills, Console sources, plugin update machine).
     pub extensions: extensions::State,
     /// The Connected row whose account menu, options or rename field is open on Providers.
     pub accounts: providers::Accounts,
-    /// Per-server cached OpenCode Go usage allowance and popover state on Providers (`opencode#68413`).
+    /// Per-server cached OpenPlan Go usage allowance and popover state on Providers (`openplan#68413`).
     pub go_usage: go_usage::State,
     /// Settings search in the rail (`search.rs`).
     pub find: crate::search::Find,
     /// Appearance's three font fields, as typed.
     pub fonts: appearance::Fields,
-    /// Appearance's theme picker popover with swatches and live preview (`opencode#67752`).
+    /// Appearance's theme picker popover with swatches and live preview (`openplan#67752`).
     pub theme_picker: theme_picker::State,
     /// About's wordmark, which scrambles each time the page shows.
     pub wordmark: about::Wordmark,
@@ -177,7 +177,7 @@ pub fn show_page(host: &mut dyn SettingsHost, page: Page) {
             host.settings_pages_mut().fonts = fields;
             host.refresh_custom_themes();
             #[cfg(target_arch = "wasm32")]
-            opencode_ui::themes::retry_load();
+            openplan_ui::themes::retry_load();
         }
         #[cfg(target_arch = "wasm32")]
         Page::About => about::request_brush_on_open(host.waker()),
@@ -489,7 +489,7 @@ pub(crate) fn filter_clear_face(p: &Pal, inset_right: bool) -> El {
 
 #[inline(never)]
 fn filter_input_face(p: &Pal, key: &str, placeholder: &str, edit: &TextEdit) -> El {
-    opencode_ui::style::field(edit, NAME_REGULAR).key(format!("{key}-input")).single_line().grow(1.0).shrink().min_w(0.0)
+    openplan_ui::style::field(edit, NAME_REGULAR).key(format!("{key}-input")).single_line().grow(1.0).shrink().min_w(0.0)
         .color(p.text).placeholder(placeholder.to_owned(), p.faint).caret(p.text, p.selection)
         .selection_style(p.field_selection).label(placeholder.to_owned())
 }
@@ -679,17 +679,17 @@ pub fn tab_no_results(p: &Pal, key: &str, query: &str) -> El {
 /// `settings.search.empty`'s words, muted, around the query in quotes, which truncates.
 pub fn no_results_words(p: &Pal, query: &str) -> Vec<El> {
     let quoted = t!("settings.search.empty.query", query = query.trim());
-    opencode_i18n::parts(t!("settings.search.empty"))
+    openplan_i18n::parts(t!("settings.search.empty"))
         .filter_map(|part| match part {
-            opencode_i18n::Part::Text(words) => (!words.trim().is_empty()).then(|| text(words.trim().to_owned()).font(NAME_REGULAR).color(p.muted)),
-            opencode_i18n::Part::Arg(_) => Some(text(quoted.clone()).font(NAME_REGULAR).color(p.text).truncate()),
+            openplan_i18n::Part::Text(words) => (!words.trim().is_empty()).then(|| text(words.trim().to_owned()).font(NAME_REGULAR).color(p.muted)),
+            openplan_i18n::Part::Arg(_) => Some(text(quoted.clone()).font(NAME_REGULAR).color(p.text).truncate()),
         })
         .collect()
 }
 
 /// Compact hash key for palette and readability state shared across Settings memos.
 pub(crate) fn pal_key(p: &Pal) -> (usize, u64, bool, bool, bool, u16) {
-    (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp())
+    (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp())
 }
 
 /// Resolves the effective page rendered by [`view`], folding disabled gated pages to their

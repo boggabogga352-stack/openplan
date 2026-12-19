@@ -7,7 +7,7 @@ Video generation is a job. A create request returns a job ID immediately, and th
 the provider finishes. Create requests never return video bytes. [Images API](/console/api/images) answers in one
 request instead.
 
-The examples use paid models from OpenCode Models. Video jobs bill the workspace balance. Model JSON values in the
+The examples use paid models from OpenPlan Models. Video jobs bill the workspace balance. Model JSON values in the
 examples are illustrative. The [model catalog](/console/models#video-models) lists the xAI video models and their
 prices. The [live model list](/console/api/models#inference-model-lists) returns every video model and its `api` entry.
 
@@ -24,7 +24,7 @@ Google also accepts `x-goog-api-key`. The examples use the bearer header for eve
 
 ## Endpoints
 
-Every path starts with `https://opencode.ai/inference`. The provider sections below name their models and show each
+Every path starts with `https://openplan.ai/inference`. The provider sections below name their models and show each
 request.
 
 | Family     | Create                             | Poll                                   |
@@ -73,8 +73,8 @@ endpoint for xAI jobs, so a running job finishes on its own; the gateway stops t
 ### Create an xAI job
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/videos/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/videos/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-video-1.5",
@@ -125,8 +125,8 @@ inputs and no audio.
 ### Poll the xAI job
 
 ```bash
-curl "https://opencode.ai/inference/xai/v1/videos/req-9f2c1a8b" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/xai/v1/videos/req-9f2c1a8b" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 The poll is the job itself, flat, with no envelope. While the job runs it reports a status and progress.
@@ -150,7 +150,7 @@ or poll again for a fresh one.
   },
   "usage": {
     "cost": 0.84,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.84,
       "tokens": {
@@ -197,8 +197,8 @@ no cancel or delete endpoint for OpenRouter jobs, so a job can still end `cancel
 ### Create an OpenRouter job
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/videos" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/videos" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "veo-3.1",
@@ -258,8 +258,8 @@ URLs. Veo's catalog entry lists text and image inputs, and Seedance's also lists
 ### Poll the OpenRouter job
 
 ```bash
-curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 A running job reports its status, and may report progress and a status detail.
@@ -281,11 +281,11 @@ number of outputs, and each URL carries its own `index`.
   "id": "gen-vid-01HZX9Q2R7",
   "status": "completed",
   "generation_id": "gen-1787000000-abc",
-  "unsigned_urls": ["https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
+  "unsigned_urls": ["https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
   "expires_at": 1787086400,
   "usage": {
     "cost": 3.2,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 3.2,
       "tokens": {
@@ -302,12 +302,12 @@ number of outputs, and each URL carries its own `index`.
 }
 ```
 
-`usage` reports the billed cost and the same `opencode` block as the xAI example. Download an output with the same key.
+`usage` reports the billed cost and the same `openplan` block as the xAI example. Download an output with the same key.
 The content path returns `404` until the job's charge settles, so retry after the poll reports `usage`.
 
 ```bash
 curl -L "$CONTENT_URL" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -o clip.mp4
 ```
 
@@ -336,8 +336,8 @@ output, not a separate field. The gateway delivers video only as inline base64, 
 ### Create a Google interaction
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemini-omni-1.2-flash",
@@ -389,8 +389,8 @@ The gateway forces `background: true` and `store: true` and never streams a vide
 ### Poll the Google interaction
 
 ```bash
-curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 A poll answers the native interaction. A completed interaction carries its video in a `model_output` step.
@@ -421,7 +421,7 @@ A poll answers the native interaction. A completed interaction carries its video
     "total_thought_tokens": 1223,
     "output_tokens_by_modality": [{ "modality": "video", "tokens": 23168 }],
     "cost": 0.29,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.29,
       "tokens": {
@@ -437,7 +437,7 @@ A poll answers the native interaction. A completed interaction carries its video
 }
 ```
 
-A settled poll adds `cost` and `opencode` to `usage`. `opencode.tokens` is zero for a video job, and the model's own
+A settled poll adds `cost` and `openplan` to `usage`. `openplan.tokens` is zero for a video job, and the model's own
 token counts are above. Decode `steps[].content[].data` from base64 and keep the `mime_type`.
 
 ```ts
@@ -473,8 +473,8 @@ Cancel a running interaction with a POST. The answer is an empty object. A later
 interaction completed first. A completion that races the cancel wins and is billed.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 ```json
@@ -530,5 +530,5 @@ HTTP statuses above.
 
 - [Model catalog](/console/models#video-models) lists the xAI video models and their prices.
 - [Live model list](/console/api/models#inference-model-lists) returns every video model and its `api` entry.
-- [Inference API](/console/api/inference) covers authentication and the shared `cost` and `opencode` fields.
+- [Inference API](/console/api/inference) covers authentication and the shared `cost` and `openplan` fields.
 - [Images API](/console/api/images) covers synchronous image requests.

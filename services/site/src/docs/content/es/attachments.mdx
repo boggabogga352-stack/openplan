@@ -1,11 +1,11 @@
 ---
 title: "Adjuntos"
-description: "Adjunta archivos, directorios e imágenes a los prompts de OpenCode, y consulta qué recibe el modelo para cada formato."
+description: "Adjunta archivos, directorios e imágenes a los prompts de OpenPlan, y consulta qué recibe el modelo para cada formato."
 ---
 
 ## Adjuntar
 
-Adjunta un archivo local y luego pide a OpenCode que lo use en tu prompt. En el cliente de escritorio
+Adjunta un archivo local y luego pide a OpenPlan que lo use en tu prompt. En el cliente de escritorio
 o web, elige **Attach file**, pega un archivo o arrástralo al prompt.
 
 ```text
@@ -16,7 +16,7 @@ Las selecciones del selector de archivos de escritorio pueden sumar hasta 20 MiB
 aplicar límites del lado del cliente más bajos.
 
 <Callout type="warning">
-  Elige un modelo con entrada de imágenes antes de adjuntar una imagen. OpenCode puede pasar las imágenes admitidas al proveedor, pero el
+  Elige un modelo con entrada de imágenes antes de adjuntar una imagen. OpenPlan puede pasar las imágenes admitidas al proveedor, pero el
   proveedor y el modelo siguen aplicando sus propios formatos, dimensiones, número de archivos y tamaños. Un modelo solo de texto puede rechazar la
   solicitud.
 </Callout>
@@ -65,23 +65,23 @@ Las sesiones V2 actuales hacen visibles al modelo estos tipos de adjunto:
 | PDF                     | Medio de documento                                       | `report.pdf`       |
 
 Los PDF necesitan un modelo con entrada de PDF. Si el modelo no admite el tipo de un adjunto,
-OpenCode envía una nota breve en su lugar.
+OpenPlan envía una nota breve en su lugar.
 
 SVG se trata como texto. AVIF, BMP, audio, video y otros adjuntos binarios de prompt
 no se incluyen en la solicitud al modelo. Convierte primero un binario no admitido a texto o a una imagen admitida; por ejemplo, convierte una imagen BMP a
 PNG antes de adjuntarla.
 
-OpenCode lee cada adjunto antes de admitir el prompt. Rechaza URL no válidas,
+OpenPlan lee cada adjunto antes de admitir el prompt. Rechaza URL no válidas,
 rutas ilegibles, rutas que no son archivos o directorios y adjuntos descodificados de más de 20 MiB. El tipo de medio se detecta a partir de los bytes, así que cambiar el nombre de un
 archivo o el tipo de medio de una URL `data:` no hace visible un binario no admitido.
 
 ## Imágenes
 
-Configura la normalización de imágenes en `opencode.json` o `opencode.jsonc`:
+Configura la normalización de imágenes en `openplan.json` o `openplan.jsonc`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "media": {
     "image": {
       "auto_resize": true,
@@ -104,7 +104,7 @@ Todos los campos son opcionales:
 
 Por ejemplo, esto rechaza en lugar de redimensionar una imagen de más de 1200 píxeles de ancho:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "media": {
     "image": {
@@ -124,7 +124,7 @@ La herramienta `read` reconoce PNG, JPEG, GIF y WebP por su contenido y lee
 hasta 20 MiB de datos de imagen de origen. Comprueba el ancho, el alto y la longitud en Base64
 frente a los límites de imagen configurados.
 
-Con `auto_resize: true`, OpenCode conserva la relación de aspecto y reduce la escala
+Con `auto_resize: true`, OpenPlan conserva la relación de aspecto y reduce la escala
 hasta los límites de dimensión. Luego prueba codificaciones PNG y JPEG
 cada vez más pequeñas hasta cumplir el límite de Base64, así que el tipo de medio de salida puede cambiar.
 
@@ -143,7 +143,7 @@ Limit:  max_width = 2000, auto_resize = false
 Result: Image processing fails
 ```
 
-Si el componente que redimensiona las imágenes no está disponible, OpenCode envía el original sin cambios. Por tanto, los ajustes de imagen limitan
+Si el componente que redimensiona las imágenes no está disponible, OpenPlan envía el original sin cambios. Por tanto, los ajustes de imagen limitan
 el procesamiento: no restringen la carga de archivos ni sirven como control de seguridad.
 
 ## Límites
@@ -153,10 +153,10 @@ el procesamiento: no restringen la carga de archivos ni sirven como control de s
 | Adjunto directo               | 20 MiB descodificados por elemento; los clientes pueden imponer límites más bajos | Dos archivos de 12 MiB pasan el límite por elemento |
 | Selección del selector de escritorio | 20 MiB en total                                        | Dos archivos de 12 MiB superan el límite de la selección |
 | `max_base64_bytes`            | Solo Base64 codificado, excluyendo la URL `data:` completa    | `SGVsbG8=` cuenta como 8 bytes               |
-| Límites de imagen del proveedor | Se aplican después del procesamiento de OpenCode            | Un proveedor puede rechazar una imagen aceptada |
+| Límites de imagen del proveedor | Se aplican después del procesamiento de OpenPlan            | Un proveedor puede rechazar una imagen aceptada |
 | Compatibilidad de modelos con adjuntos de texto | No requiere un modelo multimodal            | `notes.txt` se inserta como texto del prompt |
 | Límites de texto de `read`    | Usa límites de paginación y truncado independientes           | Lee un registro grande por páginas            |
 
 Que un cliente acepte un archivo no garantiza que su contenido llegue al
-modelo. El adjunto debe usar un formato visible para el modelo y cumplir los límites de OpenCode
+modelo. El adjunto debe usar un formato visible para el modelo y cumplir los límites de OpenPlan
 y del proveedor.

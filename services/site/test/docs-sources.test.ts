@@ -14,7 +14,7 @@ function fixture() {
   mkdirSync(path.join(root, "zh/build"), { recursive: true })
   writeFileSync(
     path.join(root, "build/index.mdx"),
-    '---\ntitle: "Build"\ndescription: "Build on OpenCode."\n---\n\n## Plugins\n\n### Server\n\n## SDK\n',
+    '---\ntitle: "Build"\ndescription: "Build on OpenPlan."\n---\n\n## Plugins\n\n### Server\n\n## SDK\n',
   )
   writeFileSync(path.join(root, "zh/build/index.mdx"), '---\ntitle: "构建"\n---\n\n## 插件\n\n### 服务器\n\n## SDK\n')
   return root

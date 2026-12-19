@@ -41,7 +41,7 @@ enum GpuBackend {
     /// DOM/Canvas2D (`--disable-gpu` + `--disable-gpu-compositing`), never forcing ANGLE/Vulkan
     /// or unsafe SwiftShader.
     SoftwareCompositing,
-    /// Explicit operator override `OPENCODE_BROWSER_LINUX_GPU=swiftshader` only (never automatic).
+    /// Explicit operator override `OPENPLAN_BROWSER_LINUX_GPU=swiftshader` only (never automatic).
     ExplicitSwiftShader,
 }
 
@@ -69,12 +69,12 @@ fn env_truthy(name: &str) -> bool {
 }
 
 fn dmabuf_disabled() -> bool {
-    std::env::var_os("OPENCODE_BROWSER_DISABLE_DMABUF").is_some_and(|v| v == "1")
+    std::env::var_os("OPENPLAN_BROWSER_DISABLE_DMABUF").is_some_and(|v| v == "1")
 }
 
-/// Honors explicit `OPENCODE_BROWSER_LINUX_GPU` (`vulkan`, `gl`/`opengl`, `software`/`cpu`, `swiftshader`).
+/// Honors explicit `OPENPLAN_BROWSER_LINUX_GPU` (`vulkan`, `gl`/`opengl`, `software`/`cpu`, `swiftshader`).
 fn explicit_gpu_override() -> Option<GpuBackend> {
-    let raw = std::env::var("OPENCODE_BROWSER_LINUX_GPU").ok()?;
+    let raw = std::env::var("OPENPLAN_BROWSER_LINUX_GPU").ok()?;
     match raw.trim().to_ascii_lowercase().as_str() {
         "vulkan" => Some(GpuBackend::AngleVulkan),
         "gl" | "opengl" => Some(GpuBackend::AngleGl),
@@ -242,7 +242,7 @@ fn detect_gpu_backend() -> GpuBackend {
     if matches!(ozone(), Ozone::Headless) || env_truthy("LIBGL_ALWAYS_SOFTWARE") {
         return GpuBackend::SoftwareCompositing;
     }
-    if env_truthy("OPENCODE_BROWSER_DISABLE_VULKAN") {
+    if env_truthy("OPENPLAN_BROWSER_DISABLE_VULKAN") {
         return GpuBackend::AngleGl;
     }
     let has_vk_override = VULKAN_OVERRIDES[..4].iter().any(|name| set(name));
@@ -286,7 +286,7 @@ pub fn pin_vulkan_device(node: &str) {
     if LAUNCH_MODE.get().is_some_and(|m| m.is_software())
         || matches!(forced, Some(GpuBackend::AngleGl | GpuBackend::SoftwareCompositing | GpuBackend::ExplicitSwiftShader))
         || env_truthy("LIBGL_ALWAYS_SOFTWARE")
-        || env_truthy("OPENCODE_BROWSER_DISABLE_VULKAN")
+        || env_truthy("OPENPLAN_BROWSER_DISABLE_VULKAN")
         || (forced != Some(GpuBackend::AngleVulkan) && is_wsl())
     {
         return;
@@ -302,7 +302,7 @@ pub fn pin_vulkan_device(node: &str) {
     unsafe {
         std::env::set_var("MESA_VK_DEVICE_SELECT", &select);
     }
-    if std::env::var_os("OPENCODE_BROWSER_ENGINE_TRACE").is_some_and(|v| !v.is_empty() && v != "0") {
+    if std::env::var_os("OPENPLAN_BROWSER_ENGINE_TRACE").is_some_and(|v| !v.is_empty() && v != "0") {
         eprintln!("browser engine: pinning Chromium Vulkan to {node} (MESA_VK_DEVICE_SELECT={select})");
     }
 }
@@ -345,7 +345,7 @@ fn x_answers() -> bool {
 /// (X11 or Wayland) answers.
 pub fn plan(node: Option<String>, launch_mode: crate::startup::LaunchMode) -> Option<String> {
     let _ = LAUNCH_MODE.set(launch_mode);
-    let forced = std::env::var("OPENCODE_BROWSER_OZONE_PLATFORM").ok();
+    let forced = std::env::var("OPENPLAN_BROWSER_OZONE_PLATFORM").ok();
     let x = x_answers();
     let wayland = set("WAYLAND_DISPLAY") || set("WAYLAND_SOCKET");
     let ozone = match forced.as_deref().map(str::trim) {

@@ -10,7 +10,7 @@ use std::path::PathBuf;
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::mpsc::Receiver;
 
-use opencode_i18n::t;
+use openplan_i18n::t;
 use rune::rewind::capture::MAX_DECODE_BYTES;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::rewind::capture::viewer::ViewerEvent;

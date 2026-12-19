@@ -3,28 +3,28 @@ title: "TUI"
 description: "Start en økt og bruk de vanligste funksjonene i terminalgrensesnittet."
 ---
 
-Kjør OpenCode fra prosjektet ditt, skriv en forespørsel og trykk **Enter**.
+Kjør OpenPlan fra prosjektet ditt, skriv en forespørsel og trykk **Enter**.
 
 ```bash
 cd ~/code/my-project
-opencode
+openplan
 ```
 
 ```text
 Explain how authentication works in this project
 ```
 
-Trykk **Shift+Enter**, **Ctrl+Enter**, **Alt+Enter** eller **Ctrl+J** for en ny linje. Mens OpenCode jobber, kan du påvirke den aktive økten ved å sende prompten med **Enter**. Trykk **Ctrl+X** og deretter **Enter** for å legge prompten i kø til senere.
+Trykk **Shift+Enter**, **Ctrl+Enter**, **Alt+Enter** eller **Ctrl+J** for en ny linje. Mens OpenPlan jobber, kan du påvirke den aktive økten ved å sende prompten med **Enter**. Trykk **Ctrl+X** og deretter **Enter** for å legge prompten i kø til senere.
 
 ## Prosjekter og kataloger
 
-OpenCode søker etter filer og kjører terminalkommandoer i katalogen du starter det fra. Kataloger i samme
+OpenPlan søker etter filer og kjører terminalkommandoer i katalogen du starter det fra. Kataloger i samme
 Git-repositorium, inkludert worktrees, hører til ett prosjekt. En katalog uten versjonskontroll er et eget prosjekt.
 
 Oppgi en katalog for å starte i et annet prosjekt:
 
 ```bash
-opencode ~/code/another-project
+openplan ~/code/another-project
 ```
 
 Trykk **Ctrl+O** for å åpne nylige økter og prosjekter. Marker et prosjekt og trykk **Right** for å se prosjektets
@@ -64,11 +64,11 @@ Skriv `/` for å liste skråstrekkommandoer. Fortsett å skrive for å filtrere 
 
 Vanlige kommandoer er `/new`, `/sessions`, `/models`, `/agents`, `/undo`, `/redo` og `/editor`. Trykk **Ctrl+P** for å åpne kommandopaletten for alle handlinger som er tilgjengelige i gjeldende visning.
 
-Etter en oppdatering viser OpenCode nyhetene i utgivelsen én gang på startskjermen. Kjør `/highlights` for å se dem igjen, eller angi `"highlights": false` i [`cli.json`](/cli/config#alerts) for å slå av automatisk visning.
+Etter en oppdatering viser OpenPlan nyhetene i utgivelsen én gang på startskjermen. Kjør `/highlights` for å se dem igjen, eller angi `"highlights": false` i [`cli.json`](/cli/config#alerts) for å slå av automatisk visning.
 
 ## Hurtigspørsmål
 
-Kjør `/btw <question>` for å stille et raskt spørsmål om samtalen så langt. OpenCode svarer med øktens kontekst og modellen du bruker, men legger ikke svaret til i samtalen. Det påvirker derfor ikke senere prompter. En `/btw`-indikator vises nederst i promptfeltet mens OpenCode jobber med svaret. Svaret vises i en dialogboks. Trykk **C** for å kopiere det.
+Kjør `/btw <question>` for å stille et raskt spørsmål om samtalen så langt. OpenPlan svarer med øktens kontekst og modellen du bruker, men legger ikke svaret til i samtalen. Det påvirker derfor ikke senere prompter. En `/btw`-indikator vises nederst i promptfeltet mens OpenPlan jobber med svaret. Svaret vises i en dialogboks. Trykk **C** for å kopiere det.
 
 ```text
 /btw why did the test in step 2 fail?
@@ -84,7 +84,7 @@ Trykk **Ctrl+X** og deretter **A** for å velge en agent, eller kjør `/agents`.
 
 Hver økt er en egen samtale med sin egen historikk og katalog. Kjør `/new` eller trykk **Ctrl+X** og deretter **N**
 for å starte en ny økt for en annen oppgave. Tidligere økter er fortsatt tilgjengelige. Nye økter starter i katalogen
-du startet OpenCode fra. Hvis [`session.new_location`](/cli/config#sessions) er satt til `inherit`, starter de i
+du startet OpenPlan fra. Hvis [`session.new_location`](/cli/config#sessions) er satt til `inherit`, starter de i
 katalogen til den gjeldende økten i stedet.
 
 Trykk **Ctrl+X** og deretter **L**, eller kjør `/sessions`, for å gå tilbake til en eksisterende økt. I den listen
@@ -105,7 +105,7 @@ Angi `VISUAL` eller `EDITOR`, og trykk deretter **Ctrl+X** og **E**, eller kjør
 
 ```bash
 export EDITOR="nvim"
-opencode
+openplan
 ```
 
 Prefikstasten er **Ctrl+X** som standard. Se [Hurtigtaster](/cli/keybinds) for å endre disse snarveiene.

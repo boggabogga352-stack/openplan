@@ -1,18 +1,18 @@
 ---
 title: "Responses WebSocket"
-description: "OpenAI Responses turlarını OpenCode Models veya Go üzerinde tek bir WebSocket'ten çalıştırın, previous_response_id ile sürdürün ve çalışan bir yanıtı kesin."
+description: "OpenAI Responses turlarını OpenPlan Models veya Go üzerinde tek bir WebSocket'ten çalıştırın, previous_response_id ile sürdürün ve çalışan bir yanıtı kesin."
 ---
 
 Responses WebSocket, her tur için yeni bir HTTP isteği göndermek yerine bir konuşma için tek bağlantıyı açık tutar. Her tur sıradan bir Responses isteğidir; model yönlendirme, protokol çevirisi, faturalandırma ve kullanım [OpenAI Responses](/console/api/inference#openai-responses) endpoint'inde olduğu gibi çalışır. Konuşma bağlamı bağlantı kapandıktan sonra saklanmaz.
 
-Kendi istemcinizden [OpenCode Models](/console/models) içindeki ücretli bir modelle veya bir [Go](/console/go) aboneliğiyle kullanın. Ücretsiz sohbet modelleri yalnızca OpenCode içinde kullanılabilir.
+Kendi istemcinizden [OpenPlan Models](/console/models) içindeki ücretli bir modelle veya bir [Go](/console/go) aboneliğiyle kullanın. Ücretsiz sohbet modelleri yalnızca OpenPlan içinde kullanılabilir.
 
 ## Endpoint'ler
 
 | Modeller        | URL                                                  |
 | --------------- | ---------------------------------------------------- |
-| OpenCode Models | `wss://opencode.ai/inference/openai/v1/responses`    |
-| Go              | `wss://opencode.ai/inference/go/openai/v1/responses` |
+| OpenPlan Models | `wss://openplan.ai/inference/openai/v1/responses`    |
+| Go              | `wss://openplan.ai/inference/go/openai/v1/responses` |
 
 İki endpoint de aynı frame'leri ve başlıkları kabul eder. Go URL'sinde bir Go modeli kullanın. Go model kimlikleri için [Go endpoint'leri](/console/go#endpoints) bölümüne bakın.
 
@@ -24,7 +24,7 @@ Kişisel bir [API anahtarını](/console/api#personal-api-keys) veya bir [hizmet
 
 ```text
 Authorization: Bearer oc_sk_...
-x-opencode-session: conversation-1
+x-openplan-session: conversation-1
 ```
 
 Ağ geçidi oturum kimliğini, konuşma için yönlendirme ve prompt önbelleği yakınlığını kararlı tutmak üzere kullanır. Bu kimlik konuşma bağlamı değildir. Oturum kimliğini yeniden kullansanız bile yeni bir bağlantı kontrol noktası olmadan başlar. Konuşmayı korumak için yeniden bağlanın ve önceki girdiyi içeren bir tam frame gönderin.
@@ -42,13 +42,13 @@ npm install ws
 ```js
 import WebSocket from "ws"
 
-const apiKey = process.env.OPENCODE_API_KEY
-if (!apiKey) throw new Error("Set OPENCODE_API_KEY before running this example.")
+const apiKey = process.env.OPENPLAN_API_KEY
+if (!apiKey) throw new Error("Set OPENPLAN_API_KEY before running this example.")
 
-const socket = new WebSocket("wss://opencode.ai/inference/openai/v1/responses", {
+const socket = new WebSocket("wss://openplan.ai/inference/openai/v1/responses", {
   headers: {
     Authorization: `Bearer ${apiKey}`,
-    "x-opencode-session": "conversation-1",
+    "x-openplan-session": "conversation-1",
   },
 })
 
@@ -87,13 +87,13 @@ socket.on("error", (error) => console.error(error))
 ```
 
 ```bash
-OPENCODE_API_KEY=oc_sk_... node example.mjs
+OPENPLAN_API_KEY=oc_sk_... node example.mjs
 ```
 
 Aynı bağlantıda devam etmek için sonraki bölümü kullanın.
 
 <Callout>
-  Tarayıcıdaki `WebSocket`, `Authorization` veya `x-opencode-session` başlığını ayarlayamaz. `ws` ile Node, Bun ya da
+  Tarayıcıdaki `WebSocket`, `Authorization` veya `x-openplan-session` başlığını ayarlayamaz. `ws` ile Node, Bun ya da
   handshake başlıklarını ayarlayabilen başka bir istemci kullanın.
 </Callout>
 

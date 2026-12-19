@@ -26,7 +26,7 @@ pub enum BitmapPixels {
     },
 }
 
-/// One rendered page or sheet bitmap received from opencode-office-engine.
+/// One rendered page or sheet bitmap received from openplan-office-engine.
 pub struct Bitmap {
     /// Monotonic sequence number so texture cache keys never suffer allocator pointer ABA reuse.
     pub seq: u64,

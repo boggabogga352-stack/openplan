@@ -1,9 +1,9 @@
 ---
 title: "องค์กร"
-description: "ควบคุมว่าโมเดล ผู้ให้บริการ และการเชื่อมต่อใดที่ผู้คนในองค์กรของคุณใช้ได้ใน OpenCode"
+description: "ควบคุมว่าโมเดล ผู้ให้บริการ และการเชื่อมต่อใดที่ผู้คนในองค์กรของคุณใช้ได้ใน OpenPlan"
 ---
 
-ใช้ [นโยบาย](/policies) เพื่อควบคุมสิ่งที่ OpenCode ใช้ได้บนเครื่องขององค์กร กำหนดนโยบายผ่านการตั้งค่าที่ผู้ดูแลจัดการ เพื่อไม่ให้ผู้ใช้หรือโปรเจกต์เปลี่ยนนโยบายได้
+ใช้ [นโยบาย](/policies) เพื่อควบคุมสิ่งที่ OpenPlan ใช้ได้บนเครื่องขององค์กร กำหนดนโยบายผ่านการตั้งค่าที่ผู้ดูแลจัดการ เพื่อไม่ให้ผู้ใช้หรือโปรเจกต์เปลี่ยนนโยบายได้
 
 ## การนำไปใช้
 
@@ -11,19 +11,19 @@ description: "ควบคุมว่าโมเดล ผู้ให้บ�
 
 | แพลตฟอร์ม | ไฟล์                                                  |
 | -------- | ----------------------------------------------------- |
-| macOS    | `/Library/Application Support/opencode/opencode.json` |
-| Linux    | `/etc/opencode/opencode.json`                         |
-| Windows  | `C:\ProgramData\opencode\opencode.json`               |
+| macOS    | `/Library/Application Support/openplan/openplan.json` |
+| Linux    | `/etc/openplan/openplan.json`                         |
+| Windows  | `C:\ProgramData\openplan\openplan.json`               |
 
-บน macOS คุณยังเผยแพร่ผ่าน MDM เป็นค่ากำหนดแบบมีการจัดการสำหรับโดเมน `ai.opencode.managed` ได้ ส่วนบน Windows
-ให้เผยแพร่ผ่าน Intune หรือ Group Policy เป็นค่าสตริง `Config` ของ `HKLM\SOFTWARE\Policies\opencode` แทน โดยมีเพียง
-ผู้ดูแลเท่านั้นที่เปลี่ยนค่าได้ ขณะที่ผู้ใช้ทุกคนเขียนลงใน `C:\ProgramData\opencode` ได้ เว้นแต่คุณจะจำกัดสิทธิ์ของโฟลเดอร์
+บน macOS คุณยังเผยแพร่ผ่าน MDM เป็นค่ากำหนดแบบมีการจัดการสำหรับโดเมน `ai.openplan.managed` ได้ ส่วนบน Windows
+ให้เผยแพร่ผ่าน Intune หรือ Group Policy เป็นค่าสตริง `Config` ของ `HKLM\SOFTWARE\Policies\openplan` แทน โดยมีเพียง
+ผู้ดูแลเท่านั้นที่เปลี่ยนค่าได้ ขณะที่ผู้ใช้ทุกคนเขียนลงใน `C:\ProgramData\openplan` ได้ เว้นแต่คุณจะจำกัดสิทธิ์ของโฟลเดอร์
 ดู [ตำแหน่งการกำหนดค่า](/config#locations)
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "policies": [{ "action": "integration.use", "resource": "opencode", "effect": "deny" }],
+  "$schema": "https://openplan.ai/config.json",
+  "policies": [{ "action": "integration.use", "resource": "openplan", "effect": "deny" }],
 }
 ```
 
@@ -36,17 +36,17 @@ description: "ควบคุมว่าโมเดล ผู้ให้บ�
 
 ```jsonc
 {
-  "policies": [{ "action": "integration.use", "resource": "opencode", "effect": "deny" }],
+  "policies": [{ "action": "integration.use", "resource": "openplan", "effect": "deny" }],
 }
 ```
 
-ระดับฟรีคือการเชื่อมต่อ `opencode` ที่ไม่มีบัญชี บัญชี Console ที่ลงชื่อเข้าใช้คือ `opencode#<account>` ข้อกำหนดนี้
+ระดับฟรีคือการเชื่อมต่อ `openplan` ที่ไม่มีบัญชี บัญชี Console ที่ลงชื่อเข้าใช้คือ `openplan#<account>` ข้อกำหนดนี้
 จึงไม่มีผลกับบัญชีเหล่านั้น
 
 เวิร์กสเปซของ Console ยังเสนอโมเดลฟรีได้ หากต้องการบล็อก
 
-- ในเวิร์กสเปซของคุณเอง ให้ปิด **Free models** ในแท็บ Models ของ Console ดู [OpenCode Models](/console/providers#opencode-models)
-- หากต้องการซ่อนโมเดลฟรีในทุกบัญชี ให้ตั้ง `OPENCODE_DISABLE_FREE_MODELS=1` ในบริการ OpenCode ดู
+- ในเวิร์กสเปซของคุณเอง ให้ปิด **Free models** ในแท็บ Models ของ Console ดู [OpenPlan Models](/console/providers#openplan-models)
+- หากต้องการซ่อนโมเดลฟรีในทุกบัญชี ให้ตั้ง `OPENPLAN_DISABLE_FREE_MODELS=1` ในบริการ OpenPlan ดู
   [โมเดลฟรี](/models#free-models)
 
 ## กำหนดให้ใช้เวิร์กสเปซ Console ของคุณ
@@ -57,16 +57,16 @@ description: "ควบคุมว่าโมเดล ผู้ให้บ�
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
-- `/connect` แสดงเฉพาะ OpenCode Console ผู้คนจึงลงชื่อเข้าใช้ได้
+- `/connect` แสดงเฉพาะ OpenPlan Console ผู้คนจึงลงชื่อเข้าใช้ได้
 - เฉพาะเวิร์กสเปซของคุณเท่านั้นที่ใช้ได้ ระดับฟรี บัญชี Console ส่วนตัว องค์กรอื่น คีย์ API จากตัวแปร
-  สภาพแวดล้อม และผู้ให้บริการจาก `opencode.json` จะถูกบล็อก
+  สภาพแวดล้อม และผู้ให้บริการจาก `openplan.json` จะถูกบล็อก
 - โมเดล เซิร์ฟเวอร์ MCP และการค้นหาเว็บของเวิร์กสเปซคุณทำงานได้ เปลี่ยนได้ใน Console โดยไม่ต้องเผยแพร่นโยบายใหม่
 
 แทนที่ `org_01M3CAP8H43Z49CER6NT0Y3ZF1` ด้วย ID องค์กรของเวิร์กสเปซคุณ หากต้องการบล็อกโมเดลฟรีในเวิร์กสเปซ
@@ -81,7 +81,7 @@ description: "ควบคุมว่าโมเดล ผู้ให้บ�
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -96,21 +96,21 @@ description: "ควบคุมว่าโมเดล ผู้ให้บ�
 
 ## ให้บริการการกำหนดค่าจากโดเมนของคุณ
 
-ส่ง OpenCode ของนักพัฒนาทุกคนผ่านเกตเวย์ AI ภายในของบริษัทโดยไม่ใช้ OpenCode Console โฮสต์ manifest ที่
-`https://<company>/.well-known/opencode` แล้วให้นักพัฒนาแต่ละคนลงชื่อเข้าใช้หนึ่งครั้ง
+ส่ง OpenPlan ของนักพัฒนาทุกคนผ่านเกตเวย์ AI ภายในของบริษัทโดยไม่ใช้ OpenPlan Console โฮสต์ manifest ที่
+`https://<company>/.well-known/openplan` แล้วให้นักพัฒนาแต่ละคนลงชื่อเข้าใช้หนึ่งครั้ง
 
 ```bash
-opencode auth login https://ai.company.example
+openplan auth login https://ai.company.example
 ```
 
-OpenCode จะดึง manifest รันคำสั่งเข้าสู่ระบบ และบันทึกผลลัพธ์ของคำสั่งเป็นข้อมูลรับรองของนักพัฒนา
+OpenPlan จะดึง manifest รันคำสั่งเข้าสู่ระบบ และบันทึกผลลัพธ์ของคำสั่งเป็นข้อมูลรับรองของนักพัฒนา
 ขณะที่นักพัฒนาลงชื่อเข้าใช้อยู่ การกำหนดค่าที่ manifest ส่งมาจะมีผลกับเครื่องของตน
 
 ### Manifest
 
 ให้บริการ manifest เป็น JSON พร้อมสถานะ 200
 
-```json title="https://ai.company.example/.well-known/opencode"
+```json title="https://ai.company.example/.well-known/openplan"
 {
   "auth": {
     "command": ["company-ai", "token"],
@@ -120,7 +120,7 @@ OpenCode จะดึง manifest รันคำสั่งเข้าสู�
     "model": "company/coder"
   },
   "remote_config": {
-    "url": "https://ai.company.example/opencode.json",
+    "url": "https://ai.company.example/openplan.json",
     "headers": { "Authorization": "Bearer {env:COMPANY_AI_KEY}" }
   }
 }
@@ -130,23 +130,23 @@ OpenCode จะดึง manifest รันคำสั่งเข้าสู�
 | ----------------------- | --------------------------------------------------------------------------------------------- |
 | `auth.command`          | จำเป็น โปรแกรมและอาร์กิวเมนต์ที่พิมพ์ข้อมูลรับรองของนักพัฒนา                                  |
 | `auth.env`              | จำเป็น ชื่อที่การอ้างอิง `{env:NAME}` ใช้สำหรับข้อมูลรับรอง                                    |
-| `config`                | การกำหนดค่า OpenCode ในรูปแบบเดียวกับ `opencode.json`                                         |
-| `remote_config.url`     | URL ที่ส่งคืนการกำหนดค่า OpenCode โดยตรงหรือในรูป `{ "config": { ... } }`                     |
+| `config`                | การกำหนดค่า OpenPlan ในรูปแบบเดียวกับ `openplan.json`                                         |
+| `remote_config.url`     | URL ที่ส่งคืนการกำหนดค่า OpenPlan โดยตรงหรือในรูป `{ "config": { ... } }`                     |
 | `remote_config.headers` | เฮดเดอร์ที่ส่งไปพร้อมคำขอนั้น                                                                 |
 
 เมื่อตั้งค่าทั้ง `config` และ `remote_config` การกำหนดค่าระยะไกลจะแทนที่การตั้งค่าที่ตรงกัน ระบบจะปฏิเสธ manifest
-ที่ไม่มี `auth` และ `opencode auth login` จะล้มเหลวด้วย `No authentication method found`
+ที่ไม่มี `auth` และ `openplan auth login` จะล้มเหลวด้วย `No authentication method found`
 
 manifest เป็นสาธารณะ ทุกคนจึงอ่าน `config` ได้ การตั้งค่าส่วนใหญ่ต้องใช้เพียง `config` เนื่องจาก URL ของเกตเวย์และ
 นโยบายไม่ใช่ความลับ และ `{env:NAME}` จะเติมข้อมูลรับรองของนักพัฒนาแต่ละคน ใช้ `remote_config` เมื่อการกำหนดค่า
 เป็นข้อมูลส่วนตัวหรือแตกต่างกันตามนักพัฒนาหรือทีม เพราะ URL และเฮดเดอร์ของมันสามารถส่งข้อมูลรับรองของนักพัฒนาได้
 
-manifest และการกำหนดค่าระยะไกลจะเปลี่ยนการกำหนดค่า OpenCode บนทุกเครื่องที่ลงชื่อเข้าใช้ และ `remote_config`
+manifest และการกำหนดค่าระยะไกลจะเปลี่ยนการกำหนดค่า OpenPlan บนทุกเครื่องที่ลงชื่อเข้าใช้ และ `remote_config`
 สามารถส่งข้อมูลรับรองไปยัง URL ของมันได้ ให้บริการทั้งสองผ่าน HTTPS จากเซิร์ฟเวอร์ที่คุณควบคุม
 
 ### ข้อมูลรับรอง
 
-OpenCode รัน `auth.command` โดยตรงโดยไม่ผ่าน shell หรือ terminal คำสั่งจึงขอข้อมูลจากผู้ใช้ไม่ได้
+OpenPlan รัน `auth.command` โดยตรงโดยไม่ผ่าน shell หรือ terminal คำสั่งจึงขอข้อมูลจากผู้ใช้ไม่ได้
 
 - standard output ที่ตัดช่องว่างออกแล้วจะกลายเป็นข้อมูลรับรอง
 - standard error จะแสดงให้นักพัฒนาเห็นระหว่างที่คำสั่งทำงาน
@@ -165,18 +165,18 @@ OpenCode รัน `auth.command` โดยตรงโดยไม่ผ่า�
 }
 ```
 
-OpenCode บันทึกข้อมูลรับรองหนึ่งครั้งและจะไม่รันคำสั่งอีก เมื่อคีย์หมดอายุ นักพัฒนาต้องรัน
-`opencode auth login` อีกครั้ง
+OpenPlan บันทึกข้อมูลรับรองหนึ่งครั้งและจะไม่รันคำสั่งอีก เมื่อคีย์หมดอายุ นักพัฒนาต้องรัน
+`openplan auth login` อีกครั้ง
 
 ### ลักษณะการทำงาน
 
-- การกำหนดค่ามีผลเฉพาะขณะที่นักพัฒนาลงชื่อเข้าใช้อยู่ `opencode auth logout https://ai.company.example` จะนำ
+- การกำหนดค่ามีผลเฉพาะขณะที่นักพัฒนาลงชื่อเข้าใช้อยู่ `openplan auth logout https://ai.company.example` จะนำ
   การกำหนดค่าออก และจะกลับมาหลังการดึงข้อมูลสำเร็จครั้งแรกเมื่อเข้าสู่ระบบอีกครั้ง หากไม่มีเทอร์มินัลแบบโต้ตอบ
-  ให้ระบุป้ายกำกับหรือ ID ข้อมูลรับรองของบัญชีจาก `opencode auth list` ด้วย
-- OpenCode ดึงการกำหนดค่าระยะไกลหลังการเข้าสู่ระบบแต่ละครั้ง และดึง manifest กับการกำหนดค่าระยะไกลอีกครั้งทุกประมาณ
+  ให้ระบุป้ายกำกับหรือ ID ข้อมูลรับรองของบัญชีจาก `openplan auth list` ด้วย
+- OpenPlan ดึงการกำหนดค่าระยะไกลหลังการเข้าสู่ระบบแต่ละครั้ง และดึง manifest กับการกำหนดค่าระยะไกลอีกครั้งทุกประมาณ
   10 นาที
-- หากการรีเฟรชล้มเหลว การกำหนดค่าล่าสุดที่ OpenCode อ้างอิงได้จะยังมีผลอยู่
-- หากเข้าถึง manifest ไม่ได้ OpenCode จะใช้ manifest ล่าสุดที่ดึงมา แม้จะรีสตาร์ตแล้วก็ตาม
+- หากการรีเฟรชล้มเหลว การกำหนดค่าล่าสุดที่ OpenPlan อ้างอิงได้จะยังมีผลอยู่
+- หากเข้าถึง manifest ไม่ได้ OpenPlan จะใช้ manifest ล่าสุดที่ดึงมา แม้จะรีสตาร์ตแล้วก็ตาม
 
 การตั้งค่าของคุณมีลำดับต่ำกว่าการตั้งค่าของนักพัฒนา แต่นโยบายของคุณมีลำดับสูงกว่า
 
@@ -186,7 +186,7 @@ OpenCode บันทึกข้อมูลรับรองหนึ่ง�
 หากต้องการให้เกตเวย์ของคุณเป็นตัวเลือกเดียว ให้ใช้เอนด์พอยต์ร่วมกับนโยบายที่ผู้ดูแลจัดการ โดย integration ID คือ URL
 ที่นักพัฒนาใช้ลงชื่อเข้าใช้
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
@@ -211,10 +211,10 @@ OpenCode บันทึกข้อมูลรับรองหนึ่ง�
 
 ### ตัวอย่าง
 
-manifest นี้ส่ง OpenCode ผ่านเกตเวย์ภายในที่เข้ากันได้กับ OpenAI ของบริษัทที่ `ai.company.example`
+manifest นี้ส่ง OpenPlan ผ่านเกตเวย์ภายในที่เข้ากันได้กับ OpenAI ของบริษัทที่ `ai.company.example`
 `company-ai token` ใช้แทนเครื่องมือของคุณเองที่ลงชื่อเข้าใช้นักพัฒนาและพิมพ์คีย์ของนักพัฒนา
 
-```json title="https://ai.company.example/.well-known/opencode"
+```json title="https://ai.company.example/.well-known/openplan"
 {
   "auth": {
     "command": ["company-ai", "token"],
@@ -225,7 +225,7 @@ manifest นี้ส่ง OpenCode ผ่านเกตเวย์ภาย�
     "providers": {
       "company": {
         "name": "Company AI",
-        "package": "@opencode/ai/providers/openai-compatible",
+        "package": "@openplan/ai/providers/openai-compatible",
         "settings": {
           "baseURL": "https://ai.company.example/v1",
           "apiKey": "{env:COMPANY_AI_KEY}"
@@ -256,9 +256,9 @@ manifest นี้ส่ง OpenCode ผ่านเกตเวย์ภาย�
 ระยะไกลที่ระบุข้อมูลประจำตัวนี้จะส่งโทเคนไปกับทุกคำขอ แล้วเกตเวย์ของคุณจะตรวจสอบโทเคน ผู้ให้บริการ OpenID Connect
 รายใดก็ใช้ได้ โดย [Okta](#okta) ด้านล่างคือการตั้งค่าที่ผ่านการทดสอบ
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -293,11 +293,11 @@ Azure และ Vertex ไม่ต้องใช้ข้อมูลประ
   ระยะไกลที่ใช้ข้อมูลประจำตัวนี้จะแสดงการลงชื่อเข้าใช้แบบเดียวกันใน `/mcps`
 - การลงชื่อเข้าใช้ครั้งเดียวครอบคลุมผู้ให้บริการและเซิร์ฟเวอร์ MCP ทั้งหมดที่ใช้ข้อมูลประจำตัวนี้ แต่ละรายการจะแสดงว่า
   เชื่อมต่อแล้วในรูป `alice@acme.com · Acme SSO`
-- OpenCode ต่ออายุโทเคนก่อนหมดอายุ เมื่อใช้ `offline_access` ผู้ใช้จะต้องลงชื่อเข้าใช้อีกครั้งเฉพาะเมื่อผู้ให้บริการ
+- OpenPlan ต่ออายุโทเคนก่อนหมดอายุ เมื่อใช้ `offline_access` ผู้ใช้จะต้องลงชื่อเข้าใช้อีกครั้งเฉพาะเมื่อผู้ให้บริการ
   ข้อมูลประจำตัวร้องขอ
 - การนำการลงชื่อเข้าใช้ออกจากรายการใดรายการหนึ่งจะลงชื่อออกจากทุกรายการ จนกว่าจะลงชื่อเข้าใช้อีกครั้ง คำขอจะล้มเหลวด้วย
   `Sign in to Acme SSO in /connect.`
-- เมื่อ OpenCode ทำงานผ่าน SSH ในคอนเทนเนอร์ หรือบนเซิร์ฟเวอร์ระยะไกล หน้าหลังลงชื่อเข้าใช้จะโหลดไม่ได้ ให้คัดลอก
+- เมื่อ OpenPlan ทำงานผ่าน SSH ในคอนเทนเนอร์ หรือบนเซิร์ฟเวอร์ระยะไกล หน้าหลังลงชื่อเข้าใช้จะโหลดไม่ได้ ให้คัดลอก
   URL ของหน้านั้นแล้ววางในพรอมต์ลงชื่อเข้าใช้ ดู [เบราว์เซอร์บนอีกเครื่อง](/mcp-servers#browser-on-another-machine)
 
 ### ข้อมูลประจำตัว
@@ -308,10 +308,10 @@ OpenID Connect โดยใช้ authorization code flow ร่วมกับ 
 | ฟิลด์           | วัตถุประสงค์                                                                                                  |
 | --------------- | ------------------------------------------------------------------------------------------------------------- |
 | `name`          | จำเป็น แสดงในการลงชื่อเข้าใช้ เช่น **Sign in with Acme SSO** และในข้อความ                                    |
-| `issuer`        | จำเป็น URL ของ issuer โดย OpenCode อ่านเอนด์พอยต์จาก `/.well-known/openid-configuration`                     |
+| `issuer`        | จำเป็น URL ของ issuer โดย OpenPlan อ่านเอนด์พอยต์จาก `/.well-known/openid-configuration`                     |
 | `client_id`     | จำเป็น ไคลเอนต์ที่ลงทะเบียนกับผู้ให้บริการข้อมูลประจำตัว ให้ลงทะเบียนเป็น public client                       |
 | `client_secret` | ใช้เฉพาะกับผู้ให้บริการข้อมูลประจำตัวที่กำหนดให้ต้องมี                                                       |
-| `scope`         | ค่าเริ่มต้นคือ `openid` เพิ่ม `offline_access` เพื่อให้ OpenCode ต่ออายุโทเคนได้                             |
+| `scope`         | ค่าเริ่มต้นคือ `openid` เพิ่ม `offline_access` เพื่อให้ OpenPlan ต่ออายุโทเคนได้                             |
 | `token`         | `access` (ค่าเริ่มต้น) ส่ง access token ส่วน `id` ส่ง ID token สำหรับเกตเวย์ที่ตรวจสอบ ID token              |
 | `callback_port` | พอร์ตของ redirect `http://127.0.0.1:<port>/callback` เมื่อผู้ให้บริการต้องใช้พอร์ตคงที่                       |
 | `redirect_uri`  | redirect URI ที่ลงทะเบียนไว้ เมื่อไม่ใช่ `http://127.0.0.1:<port>/callback`                                  |
@@ -328,7 +328,7 @@ OpenID Connect โดยใช้ authorization code flow ร่วมกับ 
 ```
 
 โปรแกรมพิมพ์โทเคนเปล่าๆ หรือ JSON ที่มี `token` และ `expires_at` ซึ่งระบุหรือไม่ก็ได้ (ISO 8601 หรือ Unix seconds)
-โปรแกรมจะรันบนเครื่องที่รัน OpenCode โดยไม่ผ่าน shell OpenCode จะเก็บโทเคนไว้จนถึง `expires_at` หรือ 5 นาทีหากไม่มีค่านี้
+โปรแกรมจะรันบนเครื่องที่รัน OpenPlan โดยไม่ผ่าน shell OpenPlan จะเก็บโทเคนไว้จนถึง `expires_at` หรือ 5 นาทีหากไม่มีค่านี้
 
 ### การใช้ข้อมูลประจำตัว
 
@@ -365,7 +365,7 @@ OpenID Connect โดยใช้ authorization code flow ร่วมกับ 
 
 ## เกตเวย์ AI
 
-ส่ง OpenCode ผ่านเกตเวย์ AI ของบริษัท และให้นักพัฒนาแต่ละคนเข้าถึงด้วยการลงชื่อเข้าใช้ของตนเอง OpenCode รองรับ
+ส่ง OpenPlan ผ่านเกตเวย์ AI ของบริษัท และให้นักพัฒนาแต่ละคนเข้าถึงด้วยการลงชื่อเข้าใช้ของตนเอง OpenPlan รองรับ
 [LiteLLM](/providers#litellm) และ [Kong AI Gateway](/providers#kong-ai-gateway) โดยตรง พร้อมขีดจำกัดและความสามารถ
 ของโมเดล ทั้งยังให้ LiteLLM แสดงโมเดลที่แต่ละคนใช้ได้ เกตเวย์อื่นที่เข้ากันได้กับ OpenAI ใช้งานเป็น
 [ผู้ให้บริการแบบกำหนดเอง](/providers#gateways) ที่ระบุข้อมูลประจำตัว
@@ -375,9 +375,9 @@ OpenID Connect โดยใช้ authorization code flow ร่วมกับ 
 เมื่อใช้ [การลงชื่อเข้าใช้ของบริษัท](#company-sign-in) LiteLLM จะตรวจสอบโทเคนของแต่ละคน และกลุ่มของบุคคลนั้นจะกำหนด
 ว่าใช้โมเดลใดได้ ให้ส่งมอบการกำหนดค่านี้ไปยังทุกเครื่อง
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -424,7 +424,7 @@ curl https://ai.company.example/team/new \
   -d '{"team_id": "platform", "models": ["claude-sonnet-5-5", "gpt-6-astra"]}'
 ```
 
-- หลังลงชื่อเข้าใช้ OpenCode จะแสดงโมเดลของทีมที่บุคคลนั้นสังกัด หากบุคคลนั้นอยู่หลายทีม LiteLLM จะแสดงโมเดลของทีมเดียว
+- หลังลงชื่อเข้าใช้ OpenPlan จะแสดงโมเดลของทีมที่บุคคลนั้นสังกัด หากบุคคลนั้นอยู่หลายทีม LiteLLM จะแสดงโมเดลของทีมเดียว
   แต่คำขอสามารถใช้โมเดลของทีมใดก็ได้ที่บุคคลนั้นสังกัด คำขอสำหรับโมเดลที่ไม่อยู่ในทีมใดของบุคคลนั้นจะล้มเหลวด้วย
   `team_model_access_denied` ของ LiteLLM
 - LiteLLM สร้างผู้ใช้เมื่อใช้งานครั้งแรกและนับการใช้จ่ายของผู้ใช้กับทีม
@@ -436,9 +436,9 @@ curl https://ai.company.example/team/new \
 [การลงชื่อเข้าใช้ของบริษัท](#company-sign-in) Kong จะตรวจสอบโทเคนของแต่ละคน และกลุ่มของบุคคลนั้นสามารถกำหนด
 ว่าใช้โมเดลใดได้ ให้ส่งมอบการกำหนดค่านี้พร้อมโมเดลที่เกตเวย์ของคุณให้บริการไปยังทุกเครื่อง
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -512,10 +512,10 @@ curl https://ai.company.example/team/new \
   โมเดล โทเคน และค่าใช้จ่าย
 - AI Gateway 2.x ไม่มีเอนด์พอยต์สำหรับแสดงรายการโมเดล จึงต้องระบุโมเดลภายใต้ `models` ดังตัวอย่างข้างต้น
   หรือเพิ่ม AI Agent ประเภท `http` ที่ให้บริการ `GET /v1/models` พร้อมรายการโมเดลแบบ OpenAI โดยใช้ auth strategy
-  เดียวกัน จากนั้น OpenCode จะแสดงโมเดลเหล่านั้นหลังลงชื่อเข้าใช้ รายการนี้ไม่กรองตามสิทธิ์ ผู้ใช้จึงอาจเห็นโมเดล
+  เดียวกัน จากนั้น OpenPlan จะแสดงโมเดลเหล่านั้นหลังลงชื่อเข้าใช้ รายการนี้ไม่กรองตามสิทธิ์ ผู้ใช้จึงอาจเห็นโมเดล
   ที่ตนใช้ไม่ได้ และโดยค่าเริ่มต้น auth strategy จะส่งต่อโทเคนของบุคคลไปยัง upstream ของเอเจนต์
 - สำหรับสคริปต์และ CI เส้นทางหนึ่งสามารถใช้ AI Auth Strategy ประเภท `key-auth` แทน ใน `/connect` ผู้ใช้ป้อนคีย์
-  แล้ว OpenCode จะส่งคีย์ในเฮดเดอร์ `apikey` ที่ key-auth อ่าน โดย Kong ไม่ยอมรับคีย์นี้เป็นโทเคน Bearer
+  แล้ว OpenPlan จะส่งคีย์ในเฮดเดอร์ `apikey` ที่ key-auth อ่าน โดย Kong ไม่ยอมรับคีย์นี้เป็นโทเคน Bearer
 
 ## จำกัดเซิร์ฟเวอร์ MCP และเครื่องมือ
 
@@ -538,9 +538,9 @@ curl https://ai.company.example/team/new \
 
 วางเทมเพลตนี้ในไฟล์กำหนดค่าระบบ (ดู [การนำไปใช้](#deploy))
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [
     { "action": "tool.use", "resource": "browser:*", "effect": "deny" },
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
@@ -572,15 +572,15 @@ curl https://ai.company.example/team/new \
 - `experimental.tool.auto` ทำให้ทุกคำสั่ง shell ต้องขออนุมัติ แม้กฎของเอเจนต์จะอนุญาตก็ตาม
 
 บน Windows ผู้ใช้ทุกคนเพิ่มไฟล์ลงในโฟลเดอร์ภายใต้ `C:\ProgramData` ได้โดยค่าเริ่มต้น หากผู้ใช้เพิ่มไฟล์
-`opencode.jsonc` หรือโฟลเดอร์ `plugins` ไว้ข้างไฟล์ของคุณ ระบบจะโหลดเป็นการกำหนดค่าที่ผู้ดูแลจัดการ ก่อนคัดลอก
+`openplan.jsonc` หรือโฟลเดอร์ `plugins` ไว้ข้างไฟล์ของคุณ ระบบจะโหลดเป็นการกำหนดค่าที่ผู้ดูแลจัดการ ก่อนคัดลอก
 การกำหนดค่าของคุณ ให้รันคำสั่งเหล่านี้ใน Command Prompt ที่ยกระดับสิทธิ์ คำสั่งจะลบโฟลเดอร์และทุกสิ่งที่ผู้ใช้ใส่ไว้
 (ระบบจะนำลิงก์ออกโดยไม่ติดตามลิงก์) สร้างโฟลเดอร์ใหม่ จากนั้นให้ SYSTEM และ Administrators ควบคุมได้อย่างสมบูรณ์
 และให้ผู้ใช้อื่นอ่านได้ well-known SID เหล่านี้ใช้ได้กับ Windows ทุกภาษา
 
 ```cmd
-rmdir /S /Q "C:\ProgramData\opencode" & mkdir "C:\ProgramData\opencode" ^
-  && icacls "C:\ProgramData\opencode" /setowner "*S-1-5-32-544" /Q ^
-  && icacls "C:\ProgramData\opencode" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)(F)" /grant:r "*S-1-5-32-544:(OI)(CI)(F)" /grant:r "*S-1-5-32-545:(OI)(CI)(RX)" /Q
+rmdir /S /Q "C:\ProgramData\openplan" & mkdir "C:\ProgramData\openplan" ^
+  && icacls "C:\ProgramData\openplan" /setowner "*S-1-5-32-544" /Q ^
+  && icacls "C:\ProgramData\openplan" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)(F)" /grant:r "*S-1-5-32-544:(OI)(CI)(F)" /grant:r "*S-1-5-32-545:(OI)(CI)(RX)" /Q
 ```
 
 สิทธิ์จะถูกตั้งเฉพาะบนโฟลเดอร์ที่คำสั่งเหล่านี้เพิ่งสร้าง หาก `mkdir` แจ้งว่าโฟลเดอร์มีอยู่แล้ว หมายความว่าลบไฟล์
@@ -591,8 +591,8 @@ rmdir /S /Q "C:\ProgramData\opencode" & mkdir "C:\ProgramData\opencode" ^
 ### การเข้าถึงจากระยะไกล
 
 บริการเบื้องหลังรับฟังที่ `127.0.0.1` และต้องใช้รหัสผ่านที่สร้างขึ้นในการเริ่มทำงานครั้งแรก การเข้าถึงจากระยะไกล
-จะปิดอยู่จนกว่าจะมีผู้รัน `opencode pair --remote` หรือ `opencode service set remote true` คำสั่งทั้งสองจะให้บริการ
-OpenCode บนอินเทอร์เน็ตผ่านที่อยู่ OpenTunnel ภายใต้ `opentunnel.xyz`
+จะปิดอยู่จนกว่าจะมีผู้รัน `openplan pair --remote` หรือ `openplan service set remote true` คำสั่งทั้งสองจะให้บริการ
+OpenPlan บนอินเทอร์เน็ตผ่านที่อยู่ OpenTunnel ภายใต้ `opentunnel.xyz`
 
 หากต้องการปิดการเข้าถึงจากระยะไกล ให้เพิ่มข้อกำหนดนี้ในไฟล์กำหนดค่าระบบหรือค่ากำหนด MDM ที่ผู้ดูแลจัดการ
 (ดู [การนำไปใช้](#deploy))
@@ -603,27 +603,27 @@ OpenCode บนอินเทอร์เน็ตผ่านที่อย�
 }
 ```
 
-จากนั้น OpenCode จะปฏิเสธลิงก์จับคู่ อุปกรณ์ที่จับคู่ไว้แล้ว และการเชื่อมต่อจากเครื่องอื่น รวมทั้งไม่เริ่ม tunnel
+จากนั้น OpenPlan จะปฏิเสธลิงก์จับคู่ อุปกรณ์ที่จับคู่ไว้แล้ว และการเชื่อมต่อจากเครื่องอื่น รวมทั้งไม่เริ่ม tunnel
 ส่วน CLI แอปเดสก์ท็อป และเอดิเตอร์บนเครื่องเดียวกันยังคงทำงานได้
 
 การกำหนดค่าที่ผู้ดูแลจัดการมีผลตั้งแต่บริการเริ่มทำงาน ก่อนเชื่อมต่อกับ Console และป้องกันไม่ให้ tunnel เริ่มทำงาน
 นโยบายของเวิร์กสเปซ Console จะโหลดแบบ asynchronous หลังเริ่มทำงาน เมื่อโหลดแล้วจะบล็อกการจับคู่ เซสชันที่จับคู่
 และการเชื่อมต่อที่ไม่ใช่ลูปแบ็ก แต่จะไม่ป้องกันไม่ให้ tunnel เริ่มทำงานเมื่อรีสตาร์ต ให้ใช้การกำหนดค่าที่ผู้ดูแลจัดการ
-สำหรับกรณีนี้ หลังเผยแพร่หรือเปลี่ยนข้อกำหนดที่ผู้ดูแลจัดการ ให้ผู้ใช้แต่ละคนรัน `opencode service restart`
+สำหรับกรณีนี้ หลังเผยแพร่หรือเปลี่ยนข้อกำหนดที่ผู้ดูแลจัดการ ให้ผู้ใช้แต่ละคนรัน `openplan service restart`
 เพื่อหยุด tunnel ที่กำลังทำงานและปิดการเชื่อมต่อที่เปิดอยู่
 
 ไคลเอนต์รุ่นเก่าจะเพิกเฉยต่อข้อกำหนดนี้ และการตั้งค่าบริการอยู่ในไดเรกทอรีการกำหนดค่าของผู้ใช้แต่ละคน ซึ่งผู้ใช้
 เปลี่ยนแปลงได้ ให้รันคำสั่งเหล่านี้ในฐานะผู้ใช้แต่ละคนด้วย
 
-1. รัน `opencode service get remote` หากแสดง `true` ให้รัน `opencode service set remote false`
-2. รัน `opencode service get hostname` หากแสดงที่อยู่อื่นนอกเหนือจาก `127.0.0.1` ให้รัน
-   `opencode service unset hostname` ภายใต้นโยบายนี้ บริการที่ผูกกับที่อยู่เครือข่ายจะปฏิเสธแม้แต่ไคลเอนต์
+1. รัน `openplan service get remote` หากแสดง `true` ให้รัน `openplan service set remote false`
+2. รัน `openplan service get hostname` หากแสดงที่อยู่อื่นนอกเหนือจาก `127.0.0.1` ให้รัน
+   `openplan service unset hostname` ภายใต้นโยบายนี้ บริการที่ผูกกับที่อยู่เครือข่ายจะปฏิเสธแม้แต่ไคลเอนต์
    ภายในเครื่องของตนเอง
 3. บล็อก `opentunnel.xyz` และ `*.opentunnel.xyz` ในการควบคุมเครือข่ายหรือเอนด์พอยต์ของคุณ วิธีนี้ยังมีผลแม้ผู้ใช้
    เปิดการเข้าถึงจากระยะไกลอีกครั้ง
 
 บล็อกบริการ tunnel อื่น เช่น ngrok และ Cloudflare Tunnel ด้วยวิธีเดียวกัน เพราะบริการเหล่านี้เปิดพอร์ตภายในเครื่องใดๆ
-ให้เข้าถึงได้ รวมถึงพอร์ตของ OpenCode
+ให้เข้าถึงได้ รวมถึงพอร์ตของ OpenPlan
 
 ### เวิร์กสเปซ Console
 
@@ -644,7 +644,7 @@ Tools สำหรับ `browser`
 - การเรียกเครื่องมือที่ถูกบล็อกจะล้มเหลวด้วย `Blocked by configuration policy` หรือ
   `Blocked by <workspace>'s policy` เมื่อกฎมาจากเวิร์กสเปซ Console หากต้องการตรวจสอบการบล็อกเบราว์เซอร์
   ให้ขอให้เอเจนต์ในแอปเดสก์ท็อปเปิดหน้าเว็บ
-- รัน `opencode debug config` เพื่อพิมพ์แหล่งการกำหนดค่าทั้งหมดที่ OpenCode โหลดพร้อม `policies`
+- รัน `openplan debug config` เพื่อพิมพ์แหล่งการกำหนดค่าทั้งหมดที่ OpenPlan โหลดพร้อม `policies`
 
 ## เวอร์ชัน
 

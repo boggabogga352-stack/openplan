@@ -4,19 +4,19 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_local::cli_config::Info;
-use opencode_parity::{Fixture, fixtures_dir};
-use opencode_plugin::abi;
-use opencode_tui::dialogs::highlights::Highlight;
-use opencode_tui::dialogs::{pair, settings, status, theme_list};
-use opencode_tui::features::{highlights, update_notification};
-use opencode_tui::{Deps, Route, Tui};
+use openplan_local::cli_config::Info;
+use openplan_parity::{Fixture, fixtures_dir};
+use openplan_plugin::abi;
+use openplan_tui::dialogs::highlights::Highlight;
+use openplan_tui::dialogs::{pair, settings, status, theme_list};
+use openplan_tui::features::{highlights, update_notification};
+use openplan_tui::{Deps, Route, Tui};
 use opentui::testing::TestApp;
 use serde_json::{Value, json};
 
 use crate::support::{self, Fake, Log, WAIT, wait_for};
 
-const DIRECTORY: &str = "/tmp/opencode/app";
+const DIRECTORY: &str = "/tmp/openplan/app";
 
 type Answer = Box<dyn Fn(&str, &str, &Value) -> Option<(u16, Value)> + Send + Sync>;
 
@@ -53,7 +53,7 @@ fn mount_with(app: &TestApp, info: Info, answer: Answer) -> Mounted {
         route: Route::Home,
         ..support::deps(Arc::new(fake))
     };
-    Mounted { tui: opencode_tui::mount(app, deps), log }
+    Mounted { tui: openplan_tui::mount(app, deps), log }
 }
 
 fn mount(app: &TestApp, info: Info) -> Rc<Tui> {
@@ -98,15 +98,15 @@ fn theme_list_matches_typescript_and_previews_in_the_dialog() {
     assert_dialog(&app, "E.18b/themes", "Search themes");
 
     app.press("down");
-    app.wait_until(WAIT, || theme(&tui) == "opencode-classic");
+    app.wait_until(WAIT, || theme(&tui) == "openplan-classic");
     app.render();
     assert_dialog(&app, "E.18b/themes-down", "Search themes");
 
     // Escape restores the opening theme and writes nothing.
     app.press("escape");
     assert!(!app.text().contains("Search themes"), "{}", app.text());
-    assert_eq!(theme(&tui), "opencode");
-    assert_eq!(configured_theme(&tui).as_deref(), Some("opencode"));
+    assert_eq!(theme(&tui), "openplan");
+    assert_eq!(configured_theme(&tui).as_deref(), Some("openplan"));
 
     // A filter previews its first match; Enter keeps it and writes `theme.name`.
     theme_list::show(&tui, None);
@@ -132,8 +132,8 @@ fn clearing_the_filter_previews_the_opening_theme_again() {
     for _ in 0.."nord".len() {
         app.press("backspace");
     }
-    app.wait_until(WAIT, || theme(&tui) == "opencode");
-    assert_eq!(theme(&tui), "opencode");
+    app.wait_until(WAIT, || theme(&tui) == "openplan");
+    assert_eq!(theme(&tui), "openplan");
     wait_for(&app, "Search themes");
 }
 
@@ -161,25 +161,25 @@ fn settings_theme_opens_the_list_and_comes_back() {
     let app = TestApp::new(80, 30);
     let tui = mount(&app, support::component_info(json!({})));
     settings::show(&tui, Some("theme.name"));
-    wait_for(&app, "opencode ↵");
+    wait_for(&app, "openplan ↵");
     app.press("enter");
     wait_for(&app, "Search themes");
 
     app.press("down");
-    app.wait_until(WAIT, || theme(&tui) == "opencode-classic");
+    app.wait_until(WAIT, || theme(&tui) == "openplan-classic");
     app.press("escape");
     wait_for(&app, "Search settings");
-    assert_eq!(theme(&tui), "opencode");
-    wait_for(&app, "opencode ↵");
+    assert_eq!(theme(&tui), "openplan");
+    wait_for(&app, "openplan ↵");
 
     app.press("enter");
     wait_for(&app, "Search themes");
     app.press("down");
-    app.wait_until(WAIT, || theme(&tui) == "opencode-classic");
+    app.wait_until(WAIT, || theme(&tui) == "openplan-classic");
     app.press("enter");
-    wait_for(&app, "opencode-classic ↵");
-    assert_eq!(configured_theme(&tui).as_deref(), Some("opencode-classic"));
-    assert_eq!(theme(&tui), "opencode-classic");
+    wait_for(&app, "openplan-classic ↵");
+    assert_eq!(configured_theme(&tui).as_deref(), Some("openplan-classic"));
+    assert_eq!(theme(&tui), "openplan-classic");
 }
 
 fn location() -> Value {
@@ -198,7 +198,7 @@ fn mcp(list: Value) -> Answer {
 fn status_matches_typescript() {
     let app = TestApp::new(80, 30);
     let mounted = mount_with(&app, support::component_info(json!({})), mcp(crate::mcp::servers()));
-    mounted.tui.keymap.dispatch("opencode.status", None);
+    mounted.tui.keymap.dispatch("openplan.status", None);
     wait_for(&app, "5 MCP servers");
     assert_dialog(&app, "E.18b/status", "Status");
     assert_eq!(mounted.requests("/api/mcp").len(), 1);
@@ -220,11 +220,11 @@ fn server_plugins() -> Value {
         },
         {
             "id": "audit",
-            "source": { "type": "local", "path": format!("{DIRECTORY}/.opencode/plugins/audit.ts") },
+            "source": { "type": "local", "path": format!("{DIRECTORY}/.openplan/plugins/audit.ts") },
             "features": { "server": true },
             "state": { "status": "failed", "error": "Cannot find module 'zod' from audit.ts", "ref": "err_audit" },
         },
-        { "id": "opencode.core", "source": { "type": "builtin" }, "features": { "server": true }, "state": { "status": "active" } },
+        { "id": "openplan.core", "source": { "type": "builtin" }, "features": { "server": true }, "state": { "status": "active" } },
         { "id": "theme.pack", "source": { "type": "package", "target": "theme-pack" }, "features": { "tui": true }, "state": { "status": "active" } },
     ])
 }
@@ -259,12 +259,12 @@ fn team_plugin() -> abi::Plugin {
 fn plugin_manager(app: &TestApp, extra: Value) -> (Mounted, fn() -> u32) {
     let mounted = mount_with(app, support::component_info(extra), plugin_server());
     ACTIVATIONS.set(0);
-    opencode_tui::plugins::host::add(&mounted.tui, team_plugin().into());
+    openplan_tui::plugins::host::add(&mounted.tui, team_plugin().into());
     (mounted, || ACTIVATIONS.get())
 }
 
 fn active(tui: &Tui, id: &str) -> bool {
-    tui.plugins.entries().iter().any(|entry| entry.id == id && entry.status == opencode_plugin::Status::Active)
+    tui.plugins.entries().iter().any(|entry| entry.id == id && entry.status == openplan_plugin::Status::Active)
 }
 
 #[test]
@@ -277,8 +277,8 @@ fn plugin_manager_matches_typescript() {
     assert_eq!(
         mounted.requests("/api/plugin"),
         [
-            "GET /api/plugin?location%5Bdirectory%5D=%2Ftmp%2Fopencode%2Fapp",
-            "GET /api/plugin?location%5Bdirectory%5D=%2Ftmp%2Fopencode%2Fapp"
+            "GET /api/plugin?location%5Bdirectory%5D=%2Ftmp%2Fopenplan%2Fapp",
+            "GET /api/plugin?location%5Bdirectory%5D=%2Ftmp%2Fopenplan%2Fapp"
         ]
     );
 
@@ -306,7 +306,7 @@ fn plugin_manager_matches_typescript() {
 
 #[test]
 fn plugin_manager_follows_plugin_updated_under_its_error_view() {
-    use opencode_api::memory::{Memory, Route as MemoryRoute};
+    use openplan_api::memory::{Memory, Route as MemoryRoute};
     let failed = json!([{
         "id": "audit", "source": { "type": "local", "path": format!("{DIRECTORY}/audit.ts") },
         "features": { "server": true }, "state": { "status": "failed", "error": "Cannot find module" },
@@ -324,8 +324,8 @@ fn plugin_manager_follows_plugin_updated_under_its_error_view() {
         events: true,
         ..support::deps(Arc::new(memory.clone()))
     };
-    let tui = opencode_tui::mount(&app, deps);
-    opencode_tui::features::location::navigate_home(&tui, Some(opencode_store::Location::new("/tmp/other")));
+    let tui = openplan_tui::mount(&app, deps);
+    openplan_tui::features::location::navigate_home(&tui, Some(openplan_store::Location::new("/tmp/other")));
     let reads = || {
         let other = Some(vec!["/tmp/other".to_owned()]);
         memory
@@ -356,7 +356,7 @@ fn plugin_manager_reads_the_active_location() {
 }
 
 fn plugin_manager_reads_the_active_location_on(app: &TestApp, mounted: &Mounted) {
-    opencode_tui::features::location::navigate_home(&mounted.tui, Some(opencode_store::Location::new("/tmp/other")));
+    openplan_tui::features::location::navigate_home(&mounted.tui, Some(openplan_store::Location::new("/tmp/other")));
     mounted.tui.keymap.dispatch("plugins.list", None);
     app.wait_until(WAIT, || mounted.requests("/api/plugin").len() == 2);
     assert_eq!(mounted.requests("/api/plugin")[1], "GET /api/plugin?location%5Bdirectory%5D=%2Ftmp%2Fother");
@@ -371,21 +371,21 @@ fn the_host_entries_list_and_toggle_like_plugins() {
         .plugins
         .entries()
         .into_iter()
-        .filter(|entry| entry.source == opencode_plugin::Source::Builtin)
+        .filter(|entry| entry.source == openplan_plugin::Source::Builtin)
         .map(|entry| entry.id)
         .collect();
     let at = |id: &str| builtins.iter().position(|known| known == id).unwrap();
-    assert!(at("opencode.notifications") < at("opencode.plugins") && at("opencode.plugins") < at("opencode.stats"));
-    assert_eq!(builtins.last().map(String::as_str), Some("opencode.diffs"));
+    assert!(at("openplan.notifications") < at("openplan.plugins") && at("openplan.plugins") < at("openplan.stats"));
+    assert_eq!(builtins.last().map(String::as_str), Some("openplan.diffs"));
 
-    let host = opencode_tui::plugins::host::host(tui);
-    assert!(tui.plugins.set_active(&host, "opencode.diffs", false));
-    assert!(!active(tui, "opencode.diffs"));
+    let host = openplan_tui::plugins::host::host(tui);
+    assert!(tui.plugins.set_active(&host, "openplan.diffs", false));
+    assert!(!active(tui, "openplan.diffs"));
     assert!(!matches!(tui.keymap.dispatch("diff.open", None), opentui::keymap::RunResult::Ok));
-    assert!(tui.plugins.set_active(&host, "opencode.diffs", true));
+    assert!(tui.plugins.set_active(&host, "openplan.diffs", true));
     assert!(matches!(tui.keymap.dispatch("diff.open", None), opentui::keymap::RunResult::Ok));
     // The viewer is a plugin, whose navigation is an effect after its command.
-    let route = Route::Plugin { id: "opencode.diffs".to_owned(), name: "diff".to_owned() };
+    let route = Route::Plugin { id: "openplan.diffs".to_owned(), name: "diff".to_owned() };
     assert!(app.wait_until(WAIT, || *tui.route() == route), "{:?}", tui.route());
     app.render();
     assert!(!app.text().contains("Unknown plugin route"), "{}", app.text());
@@ -430,11 +430,11 @@ fn plugin_manager_toggles_checks_and_updates() {
     assert_eq!(
         mounted.requests("/api/plugin"),
         [
-            "GET /api/plugin?location%5Bdirectory%5D=%2Ftmp%2Fopencode%2Fapp",
-            "GET /api/plugin?location%5Bdirectory%5D=%2Ftmp%2Fopencode%2Fapp",
-            "POST /api/plugin/update?location%5Bdirectory%5D=%2Ftmp%2Fopencode%2Fapp",
-            "GET /api/plugin?location%5Bdirectory%5D=%2Ftmp%2Fopencode%2Fapp",
-            "POST /api/plugin/check?location%5Bdirectory%5D=%2Ftmp%2Fopencode%2Fapp",
+            "GET /api/plugin?location%5Bdirectory%5D=%2Ftmp%2Fopenplan%2Fapp",
+            "GET /api/plugin?location%5Bdirectory%5D=%2Ftmp%2Fopenplan%2Fapp",
+            "POST /api/plugin/update?location%5Bdirectory%5D=%2Ftmp%2Fopenplan%2Fapp",
+            "GET /api/plugin?location%5Bdirectory%5D=%2Ftmp%2Fopenplan%2Fapp",
+            "POST /api/plugin/check?location%5Bdirectory%5D=%2Ftmp%2Fopenplan%2Fapp",
         ]
     );
 }
@@ -449,7 +449,7 @@ fn a_configured_typescript_plugin_is_listed_as_skipped_with_its_reason() {
     assert!(screen.contains("view error enter"), "{screen}");
     app.press("enter");
     let screen = wait_for(&app, "TUI plugin error");
-    assert!(screen.contains(opencode_plugin::SKIPPED), "{screen}");
+    assert!(screen.contains(openplan_plugin::SKIPPED), "{screen}");
 }
 
 fn pair_server(fails: bool) -> Answer {
@@ -474,7 +474,7 @@ fn pair_server(fails: bool) -> Answer {
 /// A running data migration shows its label and progress in a corner overlay once the server is up.
 #[test]
 fn a_running_migration_shows_its_progress() {
-    use opencode_api::memory::{Memory, Route as MemoryRoute};
+    use openplan_api::memory::{Memory, Route as MemoryRoute};
     let progress =
         json!({ "status": "running", "progress": { "label": "Sessions", "numerator": 3, "denominator": 9 } });
     let memory = Memory::new(vec![
@@ -494,10 +494,10 @@ fn a_running_migration_shows_its_progress() {
 fn migration_harness(
     responses: Vec<Result<(u16, Value), &'static str>>,
 ) -> (support::Harness, Arc<std::sync::atomic::AtomicUsize>) {
-    use opencode_api::transport::{BoxFuture, Request, Response, Transport};
+    use openplan_api::transport::{BoxFuture, Request, Response, Transport};
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use opencode_api::memory::{Memory, Route as MemoryRoute};
+    use openplan_api::memory::{Memory, Route as MemoryRoute};
 
     struct MigrationServer {
         memory: Memory,
@@ -602,7 +602,7 @@ fn a_pair_link_opens_on_click() {
     let tui = mount_with(&app, support::component_info(json!({})), pair_server(false)).tui;
     pair::show(&tui);
     let screen = wait_for(&app, "expire in");
-    let capture = opencode_tui::features::links::testing::capture();
+    let capture = openplan_tui::features::links::testing::capture();
     let (x, y) = support::at(&screen, "http://localhost:4096").unwrap();
     app.click(x + 2, y);
     assert_eq!(*capture.0.opened.borrow(), ["http://localhost:4096/auth/connect/XK7Q2M"]);
@@ -625,7 +625,7 @@ fn pair_links_follow_the_server_urls() {
 #[test]
 fn pair_links_skip_server_urls_with_non_ascii_hosts() {
     let url = "https://Bücher.example";
-    assert!(matches!(opencode_api::js::parse_url(url), Err(opencode_api::js::UrlError::NonAsciiHost(_))));
+    assert!(matches!(openplan_api::js::parse_url(url), Err(openplan_api::js::UrlError::NonAsciiHost(_))));
     let server = serde_json::from_value(json!({
         "version": "1", "pid": 1, "urls": [url, "https://box.example/"], "paths": { "tmp": "/tmp" },
     }))
@@ -642,7 +642,7 @@ fn closing_export_frees_its_select_and_callbacks() {
     let tui = support::mount_empty(&app, Info::default(), None);
     let marker = Rc::new(());
     let held = marker.clone();
-    opencode_tui::dialogs::export::options(&tui, false, Rc::new(move |_, _| drop(held.clone())));
+    openplan_tui::dialogs::export::options(&tui, false, Rc::new(move |_, _| drop(held.clone())));
     wait_for(&app, "Export session");
     tui.dialogs.clear();
     app.render();
@@ -653,7 +653,7 @@ fn closing_export_frees_its_select_and_callbacks() {
 fn integration_links_open_only_on_the_web() {
     let app = TestApp::new(80, 24);
     let tui = support::mount_empty(&app, Info::default(), None);
-    let capture = opencode_tui::features::links::testing::capture();
+    let capture = openplan_tui::features::links::testing::capture();
     let open = tui.local.open_url.borrow().clone();
     assert!(open("file:///etc/passwd").is_err());
     assert!(open("-a Calculator").is_err());
@@ -676,7 +676,7 @@ fn highlights_match_typescript() {
     let tui = mount(&app, support::component_info(json!({})));
     let release = highlights::Release { version: "2.0.27".to_owned(), items: release_highlights() };
     highlights::install_with(&tui, release, false);
-    tui.keymap.dispatch("opencode.highlights", None);
+    tui.keymap.dispatch("openplan.highlights", None);
     wait_for(&app, "What's new in 2.0.27");
     assert_dialog(&app, "E.18b/highlights", "What's new");
     app.press("enter");
@@ -688,7 +688,7 @@ fn highlights_match_typescript() {
     items.extend(
         release_highlights().into_iter().map(|item| Highlight { title: format!("{} again", item.title), ..item }),
     );
-    opencode_tui::dialogs::highlights::show(&tui, "2.0.27", &items);
+    openplan_tui::dialogs::highlights::show(&tui, "2.0.27", &items);
     wait_for(&app, "What's new in 2.0.27");
     app.press("down");
     app.press("down");
@@ -704,12 +704,12 @@ fn mount_rooted(app: &TestApp, home: &std::path::Path, extra: Value) -> Rc<Tui> 
         route: Route::Home,
         ..support::deps(Arc::new(fake(Box::new(|_, _, _| None))))
     };
-    opencode_tui::mount(app, deps)
+    openplan_tui::mount(app, deps)
 }
 
 #[test]
 fn highlights_open_once_after_an_update_into_an_idle_home() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let release = highlights::Release { version: "2.0.27".to_owned(), items: release_highlights() };
 
     let app = TestApp::new(80, 30);
@@ -824,12 +824,12 @@ fn update_dialog_matches_typescript_through_an_install() {
     assert!(updater.checks.borrow().is_empty());
 
     app.press("enter");
-    wait_for(&app, "Installing OpenCode 2.0.28");
-    assert_dialog(&app, "E.18b/update-installing", "Updating OpenCode");
+    wait_for(&app, "Installing OpenPlan 2.0.28");
+    assert_dialog(&app, "E.18b/update-installing", "Updating OpenPlan");
     assert_eq!(updater.finish_apply(Ok(())), "2.0.28");
     wait_for(&app, "Update successful");
     assert_dialog(&app, "E.18b/update-installed", "Update");
-    let epilogue = opencode_tui::features::epilogue::text(&tui).unwrap_or_default();
+    let epilogue = openplan_tui::features::epilogue::text(&tui).unwrap_or_default();
     assert!(epilogue.contains("2.0.28"), "{epilogue}");
 
     let app = TestApp::new(80, 30);
@@ -871,7 +871,7 @@ fn update_choices_are_keyboard_navigable_buttons() {
 fn update_checks_show_their_result_as_typescript() {
     let app = TestApp::new(80, 30);
     let (tui, updater) = with_updater(&app, None);
-    tui.keymap.dispatch("opencode.update", None);
+    tui.keymap.dispatch("openplan.update", None);
     wait_for(&app, "Checking for updates");
     assert_dialog(&app, "E.18b/update-checking", "Update");
     updater.finish_check(Ok(None));
@@ -881,7 +881,7 @@ fn update_checks_show_their_result_as_typescript() {
     update_notification::open(&tui, update_notification::Origin::Manual);
     wait_for(&app, "Checking");
     updater.finish_check(Ok(Some(update_notification::Check::Unavailable(
-        "OpenCode was installed with Homebrew. Run `brew upgrade opencode` to update.".to_owned(),
+        "OpenPlan was installed with Homebrew. Run `brew upgrade openplan` to update.".to_owned(),
     ))));
     wait_for(&app, "Homebrew");
     assert_dialog(&app, "E.18b/update-unavailable", "Update");
@@ -905,7 +905,7 @@ fn update_checks_show_their_result_as_typescript() {
 
 #[test]
 fn the_home_notice_opens_the_dialog_and_skip_hides_it_for_good() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let app = TestApp::new(80, 30);
     let (tui, _updater) = with_updater(&app, Some(mount_rooted(&app, home.path(), json!({}))));
     // Without an updater there is no notice and no `/update`; with one, the client's notice shows.
@@ -955,7 +955,7 @@ fn without_an_updater_there_is_no_update_command_or_notice() {
     let app = TestApp::new(80, 30);
     let tui = mount(&app, support::component_info(json!({})));
     update_notification::client_notice(&tui, available("2.0.28"));
-    tui.keymap.dispatch("opencode.update", None);
+    tui.keymap.dispatch("openplan.update", None);
     app.wait_until(Duration::from_millis(300), || app.text().contains("Update"));
     assert!(!app.text().contains("Update"), "{}", app.text());
     assert!(!app.text().contains("2.0.28"), "{}", app.text());
@@ -997,7 +997,7 @@ fn the_plugin_manager_search_finds_built_ins_once_they_show() {
     h.app.press("ctrl+a");
     h.wait_for("hide internal");
     h.app.type_text("btw");
-    h.wait_for("opencode.btw");
+    h.wait_for("openplan.btw");
     assert!(!h.app.text().contains("No results found"), "{}", h.app.text());
 }
 

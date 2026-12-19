@@ -7,8 +7,8 @@
 use std::borrow::Cow;
 use std::path::Path;
 
-use opencode_kit::model::{self, Attachment, Message, Part};
-use opencode_ui::virtual_key::{format_index_key, with_prefixed_key};
+use openplan_kit::model::{self, Attachment, Message, Part};
+use openplan_ui::virtual_key::{format_index_key, with_prefixed_key};
 use rune::{El, FileDialogOptions, SurfaceFit, Tx, col, el, icon, row, text};
 
 use crate::TimelineHost;
@@ -17,19 +17,19 @@ use crate::images::{Fetched, OUTLINE_PHOTO, Strip, opens};
 use crate::palette::Pal;
 use crate::style::{UI, bubble_max};
 
-/// All image states share one footprint (OpenCode 26f2522e60, `message-part.css`, `message-content.tsx`).
+/// All image states share one footprint (OpenPlan 26f2522e60, `message-part.css`, `message-content.tsx`).
 const THUMB: (f32, f32) = (132.0, 88.0);
 
 /// Whether prompt `id` has anything [`view`] draws.
 pub fn any(id: &str) -> bool {
     !model::user_files(id).is_empty()
-        || !opencode_kit::mention::user_path_attachments(id).is_empty()
+        || !openplan_kit::mention::user_path_attachments(id).is_empty()
         || !model::user_secrets(id).is_empty()
 }
 
 pub fn view<S: TimelineHost>(s: &S, p: &Pal, id: &str) -> Option<El> {
     let files = model::user_files(id);
-    let refs = opencode_kit::mention::user_path_attachments(id);
+    let refs = openplan_kit::mention::user_path_attachments(id);
     let secrets = model::user_secrets(id);
     if files.is_empty() && refs.is_empty() && secrets.is_empty() {
         return None;
@@ -45,7 +45,7 @@ pub fn view<S: TimelineHost>(s: &S, p: &Pal, id: &str) -> Option<El> {
         let sub = if mime == "application/pdf" {
             file_subtitle(p, "PDF".to_owned())
         } else {
-            path_subtitle(p, name, mime == opencode_kit::prompt::DIRECTORY_MIME)
+            path_subtitle(p, name, mime == openplan_kit::prompt::DIRECTORY_MIME)
         };
         let card = card_ink(p, name, sub, delivery.as_ref().map(|d| &d.caption))
             .fill(p.hover).box_shadow(Pal::ring_in(p.border));
@@ -69,7 +69,7 @@ pub fn view<S: TimelineHost>(s: &S, p: &Pal, id: &str) -> Option<El> {
         items = items.child(if f.is_image() {
             thumb(s, p, id, &files, i)
         } else {
-            let card = delivered_card(opencode_kit::path::basename(&f.name), &f.mime);
+            let card = delivered_card(openplan_kit::path::basename(&f.name), &f.mime);
             file_card::<S>(card, i, f)
         });
     }
@@ -77,7 +77,7 @@ pub fn view<S: TimelineHost>(s: &S, p: &Pal, id: &str) -> Option<El> {
         // The real title stays first for launch_gated and never changes parent.
         // Bound long translations to the moving plate without shrinking the
         // departing glyphs on the first frame.
-        let label = text(opencode_i18n::plural!("session.queue.attachments", 1))
+        let label = text(openplan_i18n::plural!("session.queue.attachments", 1))
             .key("delivery-count").font(UI).color(p.text).w_full().truncate_fade()
             .live_opacity(&d.count).live_blur(&d.soften);
         let overlay = row().pin(Some(0.0), Some(0.0), Some(0.0), None).justify_end()
@@ -110,7 +110,7 @@ fn thumb<S: TimelineHost>(s: &S, p: &Pal, message: &str, files: &std::sync::Arc<
         _ => {
             let retry = f.clone();
             tile.role("button")
-                .label(opencode_i18n::t!("ui.fileMedia.state.error", kind = opencode_i18n::t!("ui.fileMedia.kind.image")))
+                .label(openplan_i18n::t!("ui.fileMedia.state.error", kind = openplan_i18n::t!("ui.fileMedia.kind.image")))
                 .center()
                 .on_press(move |s: &mut S, tx: &mut Tx| {
                     tx.instant();
@@ -126,7 +126,7 @@ fn thumb<S: TimelineHost>(s: &S, p: &Pal, message: &str, files: &std::sync::Arc<
     let shell = match s.working_state().fades.launched_epoch(message) {
         Some(epoch) => shell
             .matched(format!("composer-att-{epoch}-{}", crate::images::identity(f)))
-            .matched_motion(opencode_ui::roll::SLIDE),
+            .matched_motion(openplan_ui::roll::SLIDE),
         None => shell,
     };
     shell.child(inner)
@@ -152,7 +152,7 @@ fn open<S: TimelineHost>(s: &mut S, f: &Attachment, tx: &mut Tx) {
         return;
     }
     let Some(bytes) = s.media_store().bytes(f) else { return };
-    let name = opencode_kit::path::basename(&f.name);
+    let name = openplan_kit::path::basename(&f.name);
     let options = FileDialogOptions { file_name: Some(if name.is_empty() { "attachment".into() } else { name.to_owned() }), ..Default::default() };
     tx.save_file(options, move |_: &mut S, answer, _| {
         if let Ok(Some(path)) = answer

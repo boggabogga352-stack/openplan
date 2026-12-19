@@ -81,7 +81,7 @@ fn clear_failed_entry(app: &App, mut drop_if: impl FnMut(&str, u64, u64) -> bool
 
 /// Renders an explicit themed error state for a custom diff handle discarded on split-load failure.
 pub(crate) fn render_custom_diff_failed(p: &session_view::palette::Pal, id: u64) -> rune::El {
-    use opencode_ui::virtual_key::with_u64_key;
+    use openplan_ui::virtual_key::with_u64_key;
     use rune::{col, text};
     with_u64_key("custom-diff-failed-", id, |k| col().key(k))
         .w_full().h_full().grow(1.0).shrink().min_h(0.0).center().padding(16.0).fill(p.bg_base)

@@ -1,9 +1,9 @@
 //! Memoized active-server git branch directory collection for New navigation rows
-//! (`packages/app/src/shell/navigation/sidebar.tsx`, `opencode#69105`).
+//! (`packages/app/src/shell/navigation/sidebar.tsx`, `openplan#69105`).
 
 use std::rc::{Rc, Weak};
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 
 use super::super::view_model::{ListView, Row};
 use crate::App;
@@ -17,7 +17,7 @@ pub(super) struct BranchSyncMark {
 
 /// Directories of rendered New navigation session rows on the active server that need git branches
 /// loaded when the active row layout displays `RowItem::Branch`
-/// (`packages/app/src/shell/navigation/sidebar.tsx`, `opencode#69105`).
+/// (`packages/app/src/shell/navigation/sidebar.tsx`, `openplan#69105`).
 ///
 /// Stateful per-window memoization for `inbox_model::poll`: returns `(has_candidate, uncached_dirs)`
 /// and remembers the last synced `Weak<ListView>` + server/branches identity in `SessionCache`. On
@@ -27,7 +27,7 @@ pub(super) struct BranchSyncMark {
 /// re-cloning row directories. On a new snapshot, filters via `needs_observe` before cloning each
 /// directory and keeps `has_candidate` true while `!branches.is_quiet(...)`.
 pub(crate) fn branch_dirs(s: &App, needs_observe: impl Fn(&ServerKey, &str) -> bool) -> (bool, Vec<String>) {
-    use opencode_feature_settings::row_layout::RowItem;
+    use openplan_feature_settings::row_layout::RowItem;
     if !s.settings.new_navigation.recent_list() {
         return (false, Vec::new());
     }

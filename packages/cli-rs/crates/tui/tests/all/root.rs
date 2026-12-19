@@ -6,9 +6,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use indexmap::IndexMap;
-use opencode_api::generated::{SessionID, V2Event};
-use opencode_api::memory::{Logged, Memory, Route as MemoryRoute};
-use opencode_tui::{Args, Deps, Route};
+use openplan_api::generated::{SessionID, V2Event};
+use openplan_api::memory::{Logged, Memory, Route as MemoryRoute};
+use openplan_tui::{Args, Deps, Route};
 use opentui::testing::TestApp;
 use serde_json::{Value, json};
 
@@ -56,8 +56,8 @@ fn environment() -> IndexMap<String, String> {
     IndexMap::from([("TERM_PROGRAM".to_owned(), "parity".to_owned())])
 }
 
-fn mount(app: &TestApp, memory: &Memory, route: Route, args: Args) -> std::rc::Rc<opencode_tui::Tui> {
-    opencode_tui::mount_with(app, Deps { route, events: true, ..support::deps(Arc::new(memory.clone())) }, args)
+fn mount(app: &TestApp, memory: &Memory, route: Route, args: Args) -> std::rc::Rc<openplan_tui::Tui> {
+    openplan_tui::mount_with(app, Deps { route, events: true, ..support::deps(Arc::new(memory.clone())) }, args)
 }
 
 fn writes(memory: &Memory) -> Vec<String> {
@@ -130,7 +130,7 @@ fn an_opened_session_gets_the_environment_only_on_a_local_server() {
 fn the_environment_is_uploaded_when_the_status_follows_server_connected() {
     let app = TestApp::new(100, 30);
     let memory = Memory::new(routes());
-    let tui = opencode_tui::mount_with(
+    let tui = openplan_tui::mount_with(
         &app,
         Deps { route: support::session_route("ses_b"), events: false, ..support::deps(Arc::new(memory.clone())) },
         Args { local: true, environment: Some(environment()), ..Args::default() },
@@ -142,8 +142,8 @@ fn the_environment_is_uploaded_when_the_status_follows_server_connected() {
     tui.data.apply(vec![connected]);
     assert!(!app.wait_until(Duration::from_millis(300), upload), "{:?}", writes(&memory));
     let state =
-        opencode_api::events::State { status: opencode_api::events::Status::Connected, attempt: 0, error: None };
-    opencode_tui::features::overlays::connection_changed(&tui, &state);
+        openplan_api::events::State { status: openplan_api::events::Status::Connected, attempt: 0, error: None };
+    openplan_tui::features::overlays::connection_changed(&tui, &state);
     assert!(app.wait_until(support::WAIT, upload), "{:?}", writes(&memory));
     drop(tui);
 }
@@ -232,7 +232,7 @@ fn continue_finds_no_session_or_yields_to_session_and_keeps_the_startup_prompt()
         let memory = Memory::new(routes);
         let deps =
             Deps { route: Route::Home, continue_: true, events: true, ..support::deps(Arc::new(memory.clone())) };
-        let tui = opencode_tui::mount_with(&app, deps, Args { prompt: Some("hello".into()), ..Args::default() });
+        let tui = openplan_tui::mount_with(&app, deps, Args { prompt: Some("hello".into()), ..Args::default() });
         assert!(app.wait_until(support::WAIT, || app.text().contains("Demo Model") && app.text().contains("hello")));
         // Typing lands after it in the composer: the text was neither sent nor cleared.
         app.type_text("!");
@@ -251,14 +251,14 @@ fn continue_finds_no_session_or_yields_to_session_and_keeps_the_startup_prompt()
         ..support::deps(Arc::new(memory.clone()))
     };
     let session = Some(SessionID("ses_b".into()));
-    let tui = opencode_tui::mount_with(&app, deps, Args { session, prompt: Some("hello".into()), ..Args::default() });
+    let tui = openplan_tui::mount_with(&app, deps, Args { session, prompt: Some("hello".into()), ..Args::default() });
     let sent = || writes(&memory).contains(&"POST /api/session/ses_b/prompt".to_owned());
     assert!(app.wait_until(support::WAIT, sent), "{:?}", writes(&memory));
     assert!(!writes(&memory).contains(&"POST /api/session".to_owned()), "{:?}", writes(&memory));
     drop(tui);
 }
 
-/// `--continue` mounts no route until it resolves, so the first one (`OPENCODE_ROUTE`) is never read, and with nothing
+/// `--continue` mounts no route until it resolves, so the first one (`OPENPLAN_ROUTE`) is never read, and with nothing
 /// to continue it ends home.
 #[test]
 fn continue_reads_no_first_route_and_ends_home() {
@@ -266,7 +266,7 @@ fn continue_reads_no_first_route_and_ends_home() {
     let memory = Memory::new(routes());
     let route = support::session_route("ses_missing");
     let deps = Deps { route, continue_: true, events: true, ..support::deps(Arc::new(memory.clone())) };
-    let tui = opencode_tui::mount_with(&app, deps, Args::default());
+    let tui = openplan_tui::mount_with(&app, deps, Args::default());
     assert!(app.wait_until(support::WAIT, || *tui.route() == Route::Home && app.text().contains("Demo Model")));
     let read = memory.requests().into_iter().any(|logged| logged.path.contains("ses_missing"));
     assert!(!read, "{:?}", memory.requests().iter().map(|logged| logged.path.clone()).collect::<Vec<_>>());

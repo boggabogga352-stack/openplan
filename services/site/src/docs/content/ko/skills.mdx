@@ -1,11 +1,11 @@
 ---
 title: "스킬"
-description: "작업에 필요할 때만 로드되는 재사용 가능한 지침을 OpenCode 에이전트에 제공하는 SKILL.md 파일을 작성하세요."
+description: "작업에 필요할 때만 로드되는 재사용 가능한 지침을 OpenPlan 에이전트에 제공하는 SKILL.md 파일을 작성하세요."
 ---
 
-특정 작업을 위한 재사용 가능한 지침을 에이전트에 제공하려면 스킬을 만드세요. `SKILL.md` 파일을 `.opencode/skills/<skill-id>`에 두고 `description`에 언제 사용할지 설명합니다.
+특정 작업을 위한 재사용 가능한 지침을 에이전트에 제공하려면 스킬을 만드세요. `SKILL.md` 파일을 `.openplan/skills/<skill-id>`에 두고 `description`에 언제 사용할지 설명합니다.
 
-```markdown title=".opencode/skills/git-release/SKILL.md"
+```markdown title=".openplan/skills/git-release/SKILL.md"
 ---
 name: Git Release
 description: Prepare release notes, version bumps, and GitHub releases
@@ -19,14 +19,14 @@ description: Prepare release notes, version bumps, and GitHub releases
 4. Run `scripts/changelog.ts` only after the user approves the version.
 ```
 
-OpenCode는 스킬이 작업에 적합하면 에이전트에 알려 줍니다. 그러면 에이전트가 모든 스킬을 모든 프롬프트에 넣지 않고 `skill` 도구로 지침을 로드할 수 있습니다.
+OpenPlan는 스킬이 작업에 적합하면 에이전트에 알려 줍니다. 그러면 에이전트가 모든 스킬을 모든 프롬프트에 넣지 않고 `skill` 도구로 지침을 로드할 수 있습니다.
 
 ## 만들기
 
 관련 스크립트, 참고 자료, 템플릿은 `SKILL.md` 옆에 두세요.
 
 ```text
-.opencode/skills/
+.openplan/skills/
 └── git-release/
     ├── SKILL.md
     ├── scripts/
@@ -39,16 +39,16 @@ OpenCode는 스킬이 작업에 적합하면 에이전트에 알려 줍니다. �
 
 ## 탐색
 
-OpenCode는 다음 위치를 자동으로 검색합니다.
+OpenPlan는 다음 위치를 자동으로 검색합니다.
 
 | 범위          | 소스                                   |
 | ------------- | -------------------------------------- |
-| 전역          | `~/.config/opencode/skills`            |
+| 전역          | `~/.config/openplan/skills`            |
 | 전역 호환     | `~/.claude/skills`, `~/.agents/skills` |
-| 프로젝트      | `.opencode/skills`                     |
+| 프로젝트      | `.openplan/skills`                     |
 | 프로젝트 호환 | `.claude/skills`, `.agents/skills`     |
 
-OpenCode는 프로젝트 소스를 찾을 때 현재 디렉터리에서 파일 시스템 루트까지 올라가며 각 단계에서 조건에 맞는 디렉터리를 모두 포함합니다.
+OpenPlan는 프로젝트 소스를 찾을 때 현재 디렉터리에서 파일 시스템 루트까지 올라가며 각 단계에서 조건에 맞는 디렉터리를 모두 포함합니다.
 
 각 소스는 두 형식 중 하나를 포함할 수 있습니다.
 
@@ -61,36 +61,36 @@ skills/
 
 - Markdown 파일은 `skills/review.md`처럼 소스 루트에 있어야 합니다.
 - 이름이 정확히 `SKILL.md`인 파일은 `skills/git-release/SKILL.md`나 `skills/teams/release/SKILL.md`처럼 그룹 디렉터리에 중첩될 수 있습니다.
-- `SKILL.md`가 있는 디렉터리는 하나의 스킬입니다. OpenCode는 그 안에서 더 많은 스킬을 찾지 않습니다.
+- `SKILL.md`가 있는 디렉터리는 하나의 스킬입니다. OpenPlan는 그 안에서 더 많은 스킬을 찾지 않습니다.
 - 숨김 파일과 디렉터리, `node_modules`는 건너뜁니다.
 - 소스 루트 아래 최대 6단계 깊이까지 검색합니다.
 
 ## 소스
 
-`skills` 배열로 로컬 디렉터리나 HTTP 카탈로그를 더 추가하세요. 모든 `opencode.json` 또는 `opencode.jsonc`에서 사용할 수 있습니다.
+`skills` 배열로 로컬 디렉터리나 HTTP 카탈로그를 더 추가하세요. 모든 `openplan.json` 또는 `openplan.jsonc`에서 사용할 수 있습니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "skills": [
     "./team-skills",
-    "~/shared/opencode-skills",
+    "~/shared/openplan-skills",
     "/opt/company-skills",
-    "https://example.com/opencode/skills/",
+    "https://example.com/openplan/skills/",
   ],
 }
 ```
 
 | 값 | 확인 방식 |
 | ----- | ---------- |
-| 상대 경로 | 구성 파일이 아니라 활성 OpenCode 작업 디렉터리 기준 |
+| 상대 경로 | 구성 파일이 아니라 활성 OpenPlan 작업 디렉터리 기준 |
 | `~/` 경로 | 현재 사용자의 홈 디렉터리 기준 |
 | 절대 경로 | 그대로 사용 |
 | `http://` 또는 `https://` URL | HTTP 카탈로그로 로드 |
 
 발견된 모든 구성 파일이 항목을 제공합니다. `skills` 배열은 교체되지 않고 결합됩니다.
 
-연결된 [OpenCode Console](/console) 워크스페이스도 스킬을 공유할 수 있습니다.
+연결된 [OpenPlan Console](/console) 워크스페이스도 스킬을 공유할 수 있습니다.
 
 ## 카탈로그
 
@@ -108,13 +108,13 @@ HTTP 카탈로그는 `index.json` 파일이 있는 기본 URL입니다.
 }
 ```
 
-해당 항목에서 OpenCode는 각 파일을 `<base-url>/git-release/<file>`에서 내려받습니다.
+해당 항목에서 OpenPlan는 각 파일을 `<base-url>/git-release/<file>`에서 내려받습니다.
 
 | 규칙 | 요구 사항 |
 | ---- | ----------- |
 | 경로 | 안전한 상대 경로여야 하며 출처가 같아야 함 |
 | 항목 파일 | `SKILL.md` 또는 `<name>.md`(예: `git-release.md`) 포함 |
-| 업데이트 | 파일이 바뀌면 `version`을 올려 OpenCode가 캐시를 갱신하게 함 |
+| 업데이트 | 파일이 바뀌면 `version`을 올려 OpenPlan가 캐시를 갱신하게 함 |
 
 내려받은 각 스킬 디렉터리는 항목 이름을 딴 소스 루트가 되므로 `git-release.md`와 `SKILL.md` 모두 ID가 `git-release`입니다.
 
@@ -127,7 +127,7 @@ HTTP 카탈로그는 `index.json` 파일이 있는 기본 URL입니다.
 name: Git Release
 description: Prepare a repository release
 metadata:
-  opencode/autoinvoke: false
+  openplan/autoinvoke: false
 ---
 
 Prepare the changelog, version bump, tag, and release notes.
@@ -137,12 +137,12 @@ Prepare the changelog, version bump, tag, and release notes.
 | ------------------------------ | ----------------------------------------------------------------- |
 | `name`                         | 표시 이름. 기본값은 경로에서 파생된 ID                     |
 | `description`                  | 모델에 스킬을 보여 줄 때 쓰는 요약                       |
-| `metadata.opencode/autoinvoke` | `false`로 설정하면 모델의 사용 가능 목록에서 스킬 제외  |
-| `disable-model-invocation`     | `true`로 설정하면 `opencode/autoinvoke: false`와 같은 효과 |
+| `metadata.openplan/autoinvoke` | `false`로 설정하면 모델의 사용 가능 목록에서 스킬 제외  |
+| `disable-model-invocation`     | `true`로 설정하면 `openplan/autoinvoke: false`와 같은 효과 |
 
 런타임에서 모든 프런트매터는 선택 사항입니다. 모델이 스킬을 발견해야 한다면 명확한 `description`을 추가하세요. 설명이 없는 스킬은 모델에 안내하지 않습니다.
 
-`opencode/autoinvoke: false`는 모델의 사용 가능 목록에서 스킬을 숨길 뿐입니다. 스킬은 계속 등록되어 있으며 ID로 명시적으로 로드할 수 있습니다. `disable-model-invocation`과 `opencode/autoinvoke`가 모두 설정되면 `opencode/autoinvoke`가 우선합니다. V2는 `license`, `compatibility` 같은 이식성 필드를 받아들이지만 해석하지는 않습니다.
+`openplan/autoinvoke: false`는 모델의 사용 가능 목록에서 스킬을 숨길 뿐입니다. 스킬은 계속 등록되어 있으며 ID로 명시적으로 로드할 수 있습니다. `disable-model-invocation`과 `openplan/autoinvoke`가 모두 설정되면 `openplan/autoinvoke`가 우선합니다. V2는 `license`, `compatibility` 같은 이식성 필드를 받아들이지만 해석하지는 않습니다.
 
 ## ID
 
@@ -164,11 +164,11 @@ ID는 정확히 일치해야 하며 대소문자를 구분합니다. 이식 가�
 
 ## 우선순위
 
-스킬은 ID로 선택됩니다. 두 소스가 `git-release`를 정의하면 나중에 등록된 소스가 OpenCode가 로드하는 스킬을 제공합니다.
+스킬은 ID로 선택됩니다. 두 소스가 `git-release`를 정의하면 나중에 등록된 소스가 OpenPlan가 로드하는 스킬을 제공합니다.
 
 ```text
-~/.config/opencode/skills/git-release/SKILL.md  ← lower precedence
-.opencode/skills/git-release/SKILL.md           ← loaded
+~/.config/openplan/skills/git-release/SKILL.md  ← lower precedence
+.openplan/skills/git-release/SKILL.md           ← loaded
 ```
 
 소스는 우선순위가 낮은 것부터 높은 것 순서로 등록됩니다.
@@ -176,15 +176,15 @@ ID는 정확히 일치해야 하며 대소문자를 구분합니다. 이식 가�
 1. 내장 스킬
 2. `.claude/skills`, 전역을 먼저 등록한 뒤 가장 상위 디렉터리부터 현재 디렉터리까지
 3. `.agents/skills`, 전역을 먼저 등록한 뒤 가장 상위 디렉터리부터 현재 디렉터리까지
-4. `~/.config/opencode/skills`
-5. 프로젝트 `.opencode/skills`, 가장 상위 디렉터리부터 현재 디렉터리까지
+4. `~/.config/openplan/skills`
+5. 프로젝트 `.openplan/skills`, 가장 상위 디렉터리부터 현재 디렉터리까지
 6. 명시적 `skills` 구성 항목, 구성 우선순위와 배열 순서대로
 
 이전 스킬을 재정의하려는 것이 아니라면 중복 ID를 피하세요.
 
 ## 로드
 
-각 모델 단계에서 OpenCode는 설명이 있고 `opencode/autoinvoke`가 `false`가 아닌 허용된 스킬을 나열합니다. 목록에는 ID, 이름, 설명만 포함되고 Markdown 본문 전체는 포함되지 않습니다.
+각 모델 단계에서 OpenPlan는 설명이 있고 `openplan/autoinvoke`가 `false`가 아닌 허용된 스킬을 나열합니다. 목록에는 ID, 이름, 설명만 포함되고 Markdown 본문 전체는 포함되지 않습니다.
 
 모델은 정확한 ID로 `skill` 도구를 호출해 스킬을 로드합니다.
 
@@ -194,7 +194,7 @@ ID는 정확히 일치해야 하며 대소문자를 구분합니다. 이식 가�
 }
 ```
 
-그러면 OpenCode는 다음과 같이 합니다.
+그러면 OpenPlan는 다음과 같이 합니다.
 
 1. 해당 ID의 현재 정의를 선택합니다.
 2. 선택한 에이전트의 `skill` 권한을 확인합니다.
@@ -209,7 +209,7 @@ ID는 정확히 일치해야 하며 대소문자를 구분합니다. 이식 가�
 
 `skill` 액션을 사용하고 스킬 ID를 리소스로 사용합니다. 규칙은 순서대로 실행되며 마지막으로 일치한 규칙이 우선합니다.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "permissions": [
     { "action": "skill", "resource": "*", "effect": "allow" },
@@ -232,7 +232,7 @@ ID는 정확히 일치해야 하며 대소문자를 구분합니다. 이식 가�
 예를 들어 이 스킬의 ID는 `release`이며 프런트매터 이름 `Git Release`가 아닙니다.
 
 ```text
-.opencode/skills/release/SKILL.md
+.openplan/skills/release/SKILL.md
                       └─ ID: release
 ```
 
@@ -241,7 +241,7 @@ ID는 정확히 일치해야 하며 대소문자를 구분합니다. 이식 가�
 1. 파일이 루트 수준의 `*.md`이거나 이름이 정확히 `SKILL.md`인 중첩 파일인지 확인합니다.
 2. 프런트매터 `name`이 아니라 경로에서 파생된 대소문자 구분 ID를 확인합니다.
 3. 모델이 스킬을 발견해야 한다면 `description`을 추가합니다.
-4. `opencode/autoinvoke`와 선택한 에이전트의 `skill` 권한을 확인합니다.
+4. `openplan/autoinvoke`와 선택한 에이전트의 `skill` 권한을 확인합니다.
 5. 같은 ID를 정의하는 나중 소스가 있는지 확인합니다.
 6. HTTP 카탈로그라면 `index.json`, 동일 출처 파일 경로, 변경된 `version`을 확인합니다.
 

@@ -1,6 +1,6 @@
 //! Deterministic scenes and Storybook story for the Automations screen (`--scene automations`).
 
-use opencode_kit::model::{
+use openplan_kit::model::{
     AutomationAction, AutomationInfo, AutomationOutcome, AutomationStatus, AutomationTarget,
     AutomationTime, AutomationTrigger,
 };

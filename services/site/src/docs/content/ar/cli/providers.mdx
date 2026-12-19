@@ -32,20 +32,20 @@ description: "اربط حسابات المزوّدين وأدر بيانات ا�
 منتقي مزوّدين تفاعليًا.
 
 ```bash
-opencode auth login
+openplan auth login
 ```
 
 ومرّر معرّف تكامل أو اسمًا لتخطي المنتقي الأول. واستخدم `--method key` لاختيار إدخال مفتاح API صراحةً.
 
 ```bash
-opencode auth login anthropic --method key
+openplan auth login anthropic --method key
 ```
 
 ومعرّفات الطرق خاصة بكل مزوّد. شغّل الأمر دون `--method` لرؤية الطرق المتاحة عندما يكون للمزوّد
 أكثر من طريقة.
 
 ```bash
-opencode auth login openai
+openplan auth login openai
 ```
 
 ويشترط إدخال مفتاح API ونماذج المزوّدين طرفية تفاعلية. كذلك تشترط طرق OAuth التي تطلب منك لصق رمز
@@ -53,7 +53,7 @@ opencode auth login openai
 
 ## الطرق
 
-يتلقى OpenCode بيانات اعتماد المزوّدين عبر أربع طرق تكامل:
+يتلقى OpenPlan بيانات اعتماد المزوّدين عبر أربع طرق تكامل:
 
 | الطريقة | السلوك |
 | --- | --- |
@@ -71,15 +71,15 @@ GitHub Enterprise. ويعرض CLI وTUI تلك النماذج قبل بدء ال
 لمرة واحدة، مرّره عند بدء الوضع المستقل.
 
 ```bash
-ANTHROPIC_API_KEY=sk-ant-... opencode --standalone
+ANTHROPIC_API_KEY=sk-ant-... openplan --standalone
 ```
 
 وللخادم الخلفي المشترك، أضف المتغيّر إلى بيئته المُدارة. وهذا يوقف خدمة عاملة؛ ويبدأها أمر
-OpenCode التالي بالقيمة الجديدة.
+OpenPlan التالي بالقيمة الجديدة.
 
 ```bash
-opencode service set env ANTHROPIC_API_KEY sk-ant-...
-opencode auth list
+openplan service set env ANTHROPIC_API_KEY sk-ant-...
+openplan auth list
 ```
 
 وتظهر اتصالات البيئة في `auth list` بالنوع `environment`. وهي ليست حسابات: فلا يستطيع `auth logout`
@@ -87,8 +87,8 @@ opencode auth list
 للتكامل نفسه.
 
 ```bash
-opencode auth list
-opencode service unset env ANTHROPIC_API_KEY
+openplan auth list
+openplan service unset env ANTHROPIC_API_KEY
 ```
 
 يعتمد بعض المزوّدين أيضًا على تسلسلهم المعتاد للبحث عن بيانات الاعتماد المتاحة في البيئة بدلًا من متغيّر مفتاح API:
@@ -102,7 +102,7 @@ opencode service unset env ANTHROPIC_API_KEY
 
 ```bash
 gcloud auth application-default login
-GOOGLE_CLOUD_PROJECT=my-project opencode
+GOOGLE_CLOUD_PROJECT=my-project openplan
 ```
 
 راجع [المزوّدون](/providers) لإعدادات كل مزوّد وإعداد الخادم.
@@ -113,15 +113,15 @@ GOOGLE_CLOUD_PROJECT=my-project opencode
 الحساب النشط بتسميته أو معرّف بيانات اعتماده.
 
 ```bash
-opencode auth list
-opencode auth switch anthropic work
+openplan auth list
+openplan auth switch anthropic work
 ```
 
 وأزل حسابًا محفوظًا بـ`auth logout`. وكلا الأمرين يفتح منتقيًا عندما تُغفل وسائطه. ومن دون طرفية تفاعلية، مرّر
 كلًا من التكامل وتسمية الحساب أو معرّف بيانات الاعتماد.
 
 ```bash
-opencode auth logout anthropic work
+openplan auth logout anthropic work
 ```
 
 وفي TUI، يوفّر `/connect` عمليات الإضافة والتفعيل وإعادة التسمية والحذف نفسها للحسابات المحفوظة.
@@ -131,11 +131,11 @@ opencode auth logout anthropic work
 تُحفَظ مفاتيح API ورموز OAuth في قاعدة بيانات SQLite الخاصة بالخادم. لعرض مسار قاعدة بيانات الخادم المحلي، شغّل:
 
 ```bash
-opencode debug paths db
+openplan debug paths db
 ```
 
-والمسار المعتاد في الإصدار هو `~/.local/share/opencode/opencode.db`؛ ويمكن أن تغيّره `XDG_DATA_HOME` وقناة الإصدار و`OPENCODE_DB`.
+والمسار المعتاد في الإصدار هو `~/.local/share/openplan/openplan.db`؛ ويمكن أن تغيّره `XDG_DATA_HOME` وقناة الإصدار و`OPENPLAN_DB`.
 ولا تحرّر قاعدة البيانات لإدارة بيانات الاعتماد؛ استخدم `/connect` أو أوامر `auth`.
 
-ويستورد V2 بيانات الاعتماد المدعومة من `auth.json` القديم في مجلد بيانات OpenCode أثناء ترحيل
+ويستورد V2 بيانات الاعتماد المدعومة من `auth.json` القديم في مجلد بيانات OpenPlan أثناء ترحيل
 قاعدة بياناته. وتُخزَّن بيانات الاعتماد الجديدة والمحدّثة في SQLite بدل كتابتها مجددًا في ذلك الملف.

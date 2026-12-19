@@ -193,7 +193,7 @@ pub(crate) fn visibility_stamp(app: &App) -> Option<u64> {
         app.checkout.version(),
         surfaces_ver,
         mcp_len,
-        opencode_i18n::I18N.locale_untracked(),
+        openplan_i18n::I18N.locale_untracked(),
         app.narrow(),
         app.narrow_view(),
         Tracked::untracked(&app.fixture_run.stage).is_some(),

@@ -12,8 +12,8 @@ use std::path::{Component, Path};
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::{Mutex, OnceLock};
 
-use opencode_plugin_runtime::bindings::{Bytes, TypedCompleter};
-use opencode_plugin_spec as spec;
+use openplan_plugin_runtime::bindings::{Bytes, TypedCompleter};
+use openplan_plugin_spec as spec;
 
 #[cfg(not(target_arch = "wasm32"))]
 use super::super::app_meta;
@@ -200,7 +200,7 @@ pub(super) fn write_file(
             let _guard = lock.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             let res = (|| -> Result<(), String> {
                 std::fs::create_dir_all(&root).map_err(|e| format!("cannot prepare plugin directory: {e}"))?;
-                let (canon_root, target) = opencode_plugin_runtime::watcher::confine_parent(&root, &rel_path, create_dirs)?;
+                let (canon_root, target) = openplan_plugin_runtime::watcher::confine_parent(&root, &rel_path, create_dirs)?;
                 let skip = std::fs::canonicalize(&target).ok();
                 let mut used = dir_usage_bytes(&canon_root, skip.as_deref())?;
                 if let Some(other) = other_root.as_deref() {
@@ -247,7 +247,7 @@ pub(super) fn list_dir(plugin_id: &str, rel_path: Option<String>, opts: Option<s
         };
         crate::plugin_host::tasks::run(move || {
             if std::fs::create_dir_all(&root).is_err()
-                || opencode_plugin_runtime::watcher::confine_path(&root, &rel, false).is_err()
+                || openplan_plugin_runtime::watcher::confine_path(&root, &rel, false).is_err()
             {
                 done.resolve(None);
                 return;

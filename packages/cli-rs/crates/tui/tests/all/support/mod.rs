@@ -12,14 +12,14 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use bytes::Bytes;
-use opencode_api::client::Client;
-use opencode_api::generated::SessionID;
-use opencode_api::memory;
-use opencode_api::transport::{BoxFuture, Request, Response, Transport};
-use opencode_local::cli_config::{self, Info, Resolved};
-use opencode_local::paths::Paths;
-use opencode_tui::app::Roots;
-use opencode_tui::{Args, Deps, Route, Tui};
+use openplan_api::client::Client;
+use openplan_api::generated::SessionID;
+use openplan_api::memory;
+use openplan_api::transport::{BoxFuture, Request, Response, Transport};
+use openplan_local::cli_config::{self, Info, Resolved};
+use openplan_local::paths::Paths;
+use openplan_tui::app::Roots;
+use openplan_tui::{Args, Deps, Route, Tui};
 use opentui::AppOptions;
 use opentui::prelude::*;
 use opentui::testing::TestApp;
@@ -192,7 +192,7 @@ pub fn location(directory: &str) -> Value {
 }
 
 /// The durable event `kind` of `session`, number `seq` in its aggregate.
-pub fn event(session: &str, kind: &str, seq: u64, data: Value) -> opencode_api::generated::V2Event {
+pub fn event(session: &str, kind: &str, seq: u64, data: Value) -> openplan_api::generated::V2Event {
     serde_json::from_value(json!({
         "id": format!("evt_{seq}"), "created": 10_000 + seq, "type": kind,
         "durable": { "aggregateID": session, "seq": seq, "version": 1 },
@@ -257,14 +257,14 @@ pub fn model(provider: &str, id: &str, name: &str) -> Value {
 
 pub fn deps(transport: Arc<dyn Transport>) -> Deps {
     Deps {
-        client: Client::with_transport("http://opencode.local", transport).unwrap(),
+        client: Client::with_transport("http://openplan.local", transport).unwrap(),
         directory: DIRECTORY.into(),
         config: config(Info::default()),
         roots: None,
         route: session_route("ses_a"),
         continue_: false,
         events: false,
-        builtins: vec![opencode_mermaid::plugin().into(), opencode_latex::plugin().into()],
+        builtins: vec![openplan_mermaid::plugin().into(), openplan_latex::plugin().into()],
     }
 }
 
@@ -328,13 +328,13 @@ pub fn roots(paths: Paths, channel: &str) -> Option<Roots> {
 
 /// Clear with the dark page background so dialog backdrop blending matches the fixture.
 /// A store the thread of `app` owns, drained in `app`'s turns.
-pub fn store(app: &App, client: Client, options: opencode_store::Options) -> opencode_store::Data {
+pub fn store(app: &App, client: Client, options: openplan_store::Options) -> openplan_store::Data {
     struct Mail;
     let proxy = app.proxy();
-    let data = opencode_store::Data::new(client, options, app.runtime(), move || match proxy.send(Mail) {
+    let data = openplan_store::Data::new(client, options, app.runtime(), move || match proxy.send(Mail) {
         Ok(()) => Ok(()),
-        Err(opentui::app::ProxyError::Full) => Err(opencode_store::Unwoken::Busy),
-        Err(opentui::app::ProxyError::Closed) => Err(opencode_store::Unwoken::Gone),
+        Err(opentui::app::ProxyError::Full) => Err(openplan_store::Unwoken::Busy),
+        Err(opentui::app::ProxyError::Closed) => Err(openplan_store::Unwoken::Gone),
     });
     let owner = data.clone();
     app.on_message(move |_, _: &Mail| owner.drain());
@@ -342,8 +342,8 @@ pub fn store(app: &App, client: Client, options: opencode_store::Options) -> ope
 }
 
 pub fn dark_app(width: u16, height: u16) -> TestApp {
-    let theme = opencode_tui_ui::theme::Catalog::default()
-        .load("opencode", opencode_tui_ui::theme::ThemeMode::Dark)
+    let theme = openplan_tui_ui::theme::Catalog::default()
+        .load("openplan", openplan_tui_ui::theme::ThemeMode::Dark)
         .unwrap()
         .theme;
     TestApp::with_options(
@@ -358,18 +358,18 @@ pub fn dark_app(width: u16, height: u16) -> TestApp {
 }
 
 pub fn ts_root() -> Option<PathBuf> {
-    let root = std::env::var_os("OPENCODE_TS_ROOT")
+    let root = std::env::var_os("OPENPLAN_TS_ROOT")
         .map(PathBuf::from)
         .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../.."));
     let present =
         root.join("node_modules").is_dir() && std::process::Command::new("bun").arg("--version").output().is_ok();
     if !present {
         assert!(
-            std::env::var_os("OPENCODE_RS_REQUIRE_TS").is_none(),
-            "OPENCODE_RS_REQUIRE_TS is set, but skipped: needs bun and {}/node_modules; set OPENCODE_TS_ROOT",
+            std::env::var_os("OPENPLAN_RS_REQUIRE_TS").is_none(),
+            "OPENPLAN_RS_REQUIRE_TS is set, but skipped: needs bun and {}/node_modules; set OPENPLAN_TS_ROOT",
             root.display()
         );
-        eprintln!("skipped: needs bun and {}/node_modules; set OPENCODE_TS_ROOT", root.display());
+        eprintln!("skipped: needs bun and {}/node_modules; set OPENPLAN_TS_ROOT", root.display());
     }
     present.then_some(root)
 }
@@ -412,7 +412,7 @@ pub fn bun_json(command: &mut std::process::Command, input: Option<&Value>) -> V
 
 pub fn component_info(extra: Value) -> Info {
     cli_config::merge(&[
-        Some(json!({ "theme": { "name": "opencode", "mode": "dark" }, "animations": false })),
+        Some(json!({ "theme": { "name": "openplan", "mode": "dark" }, "animations": false })),
         Some(extra),
     ])
 }
@@ -434,14 +434,14 @@ pub fn xdg_paths(home: &Path) -> Paths {
 }
 
 /// Compares the screen with the P-COMP fixture `name` inside the bounding box of the fixture cells `inside` picks; the
-/// cells outside it are taken from the fixture. A mismatch writes the screen to `<temp>/opencode-parity/<name>.json`.
+/// cells outside it are taken from the fixture. A mismatch writes the screen to `<temp>/openplan-parity/<name>.json`.
 pub fn panel_diff(
     app: &TestApp,
     name: &str,
-    expected: &opencode_parity::Fixture,
+    expected: &openplan_parity::Fixture,
     inside: impl Fn(&opentui::native::Cell) -> bool,
 ) -> Result<(), String> {
-    let mut actual = opencode_parity::Fixture::from_capture(&app.render());
+    let mut actual = openplan_parity::Fixture::from_capture(&app.render());
     let inside: Vec<(u32, u32)> = (0..expected.height)
         .flat_map(|y| (0..expected.width).map(move |x| (x, y)))
         .filter(|&(x, y)| inside(expected.cell(x, y).unwrap()))
@@ -455,11 +455,11 @@ pub fn panel_diff(
             }
         }
     }
-    let comparison = opencode_parity::compare(expected, &actual);
+    let comparison = openplan_parity::compare(expected, &actual);
     if comparison.is_equal() {
         return Ok(());
     }
-    let path = std::env::temp_dir().join("opencode-parity").join(format!("{name}.json"));
+    let path = std::env::temp_dir().join("openplan-parity").join(format!("{name}.json"));
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, actual.to_json()).unwrap();
     Err(format!("P-COMP {name} (panel {left}..={right} x {top}..={bottom}): {comparison}"))
@@ -475,9 +475,9 @@ pub fn ts_config(home: &Path, op: Value) -> Option<Value> {
             .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../parity/oracle/F.5-config.ts"))
             .arg(&root)
             .arg("config")
-            .env_remove("OPENCODE_CLI_CONFIG_CONTENT")
-            .env_remove("OPENCODE_CONFIG_DIR")
-            .env("BUN_RUNTIME_TRANSPILER_CACHE_PATH", std::env::temp_dir().join("opencode-rs-f5-bun-cache"))
+            .env_remove("OPENPLAN_CLI_CONFIG_CONTENT")
+            .env_remove("OPENPLAN_CONFIG_DIR")
+            .env("BUN_RUNTIME_TRANSPILER_CACHE_PATH", std::env::temp_dir().join("openplan-rs-f5-bun-cache"))
             .envs(xdg_env(home)),
         Some(&json!([op])),
     );
@@ -504,11 +504,11 @@ pub fn mount_still(width: u16, height: u16, deps: Deps) -> Harness {
 }
 
 pub fn mount_empty(app: &TestApp, info: Info, roots: Option<Roots>) -> Rc<Tui> {
-    opencode_tui::mount(app, Deps { config: config(info), roots, route: Route::Home, ..deps(Arc::new(empty())) })
+    openplan_tui::mount(app, Deps { config: config(info), roots, route: Route::Home, ..deps(Arc::new(empty())) })
 }
 
 pub fn mount_on(app: TestApp, deps: Deps, args: Args) -> Harness {
-    let tui = opencode_tui::mount_with(&app, deps, args);
+    let tui = openplan_tui::mount_with(&app, deps, args);
     Harness { app, tui }
 }
 
@@ -646,12 +646,12 @@ pub fn wait_for_all(app: &TestApp, texts: &[&str]) -> String {
 /// for can still lack rows that land later.
 #[track_caller]
 pub fn wait_fixture(app: &TestApp, name: &str) {
-    let expected = opencode_parity::Fixture::load(opencode_parity::fixtures_dir().join(format!("{name}.json")))
+    let expected = openplan_parity::Fixture::load(openplan_parity::fixtures_dir().join(format!("{name}.json")))
         .unwrap_or_else(|error| panic!("{error}"));
     app.wait_until(WAIT, || {
-        opencode_parity::compare(&expected, &opencode_parity::Fixture::from_capture(&app.render())).is_equal()
+        openplan_parity::compare(&expected, &openplan_parity::Fixture::from_capture(&app.render())).is_equal()
     });
-    opencode_parity::assert_fixture(&app.render(), name);
+    openplan_parity::assert_fixture(&app.render(), name);
 }
 
 const SWITCHED: &str = "tokyonight";
@@ -719,9 +719,9 @@ pub fn at(screen: &str, needle: &str) -> Option<(u16, u16)> {
 }
 
 /// Temporarily lift host limits for fixtures that measure work above the default limits.
-pub fn unlimited() -> opencode_plugin::limits::Restore {
+pub fn unlimited() -> openplan_plugin::limits::Restore {
     let most = u64::MAX;
-    opencode_plugin::limits::set(opencode_plugin::limits::Limits {
+    openplan_plugin::limits::set(openplan_plugin::limits::Limits {
         nodes: most,
         rows: most,
         text: most,

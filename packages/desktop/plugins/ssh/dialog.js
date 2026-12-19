@@ -3,7 +3,7 @@
 // passphrase, a host's fingerprint to trust), until the server is up. The dialog follows the app
 // half's state for its server; closing it while its attempt runs cancels it.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 const command = require("./command");
 
 const dialog = {};

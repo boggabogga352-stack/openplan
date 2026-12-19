@@ -1,25 +1,25 @@
 import { expect, test } from "bun:test"
-import { selectTheme, selectThemeMode, supportsThemeMode, themeModes } from "@opencode/theme/tui"
-import { getOpenCodeClassicTheme } from "../../../src/theme"
+import { selectTheme, selectThemeMode, supportsThemeMode, themeModes } from "@openplan/theme/tui"
+import { getOpenPlanClassicTheme } from "../../../src/theme"
 
 test("selects complete light and dark themes independently", () => {
-  const light = selectTheme(getOpenCodeClassicTheme(), "light")
-  const dark = selectTheme(getOpenCodeClassicTheme(), "dark")
-  expect(selectTheme(getOpenCodeClassicTheme())).toEqual(light)
-  expect(light.hue).toEqual(getOpenCodeClassicTheme().light.hue)
-  expect(dark.text).toEqual(getOpenCodeClassicTheme().base.text)
-  expect(dark.hue).toEqual(getOpenCodeClassicTheme().dark.hue)
-  expect(selectThemeMode(getOpenCodeClassicTheme(), "dark")).toEqual({ theme: dark, mode: "dark" })
+  const light = selectTheme(getOpenPlanClassicTheme(), "light")
+  const dark = selectTheme(getOpenPlanClassicTheme(), "dark")
+  expect(selectTheme(getOpenPlanClassicTheme())).toEqual(light)
+  expect(light.hue).toEqual(getOpenPlanClassicTheme().light.hue)
+  expect(dark.text).toEqual(getOpenPlanClassicTheme().base.text)
+  expect(dark.hue).toEqual(getOpenPlanClassicTheme().dark.hue)
+  expect(selectThemeMode(getOpenPlanClassicTheme(), "dark")).toEqual({ theme: dark, mode: "dark" })
 })
 
 test("selects the available mode when the requested mode is missing", () => {
-  const lightOnly = { base: getOpenCodeClassicTheme().base, light: getOpenCodeClassicTheme().light } as const
-  const darkOnly = { base: getOpenCodeClassicTheme().base, dark: getOpenCodeClassicTheme().dark } as const
+  const lightOnly = { base: getOpenPlanClassicTheme().base, light: getOpenPlanClassicTheme().light } as const
+  const darkOnly = { base: getOpenPlanClassicTheme().base, dark: getOpenPlanClassicTheme().dark } as const
 
   expect(themeModes(lightOnly)).toEqual(["light"])
   expect(themeModes(darkOnly)).toEqual(["dark"])
   expect(supportsThemeMode(lightOnly, "light")).toBeTrue()
   expect(supportsThemeMode(lightOnly, "dark")).toBeFalse()
-  expect(selectThemeMode(lightOnly, "dark")).toEqual({ theme: selectTheme(getOpenCodeClassicTheme(), "light"), mode: "light" })
-  expect(selectThemeMode(darkOnly, "light")).toEqual({ theme: selectTheme(getOpenCodeClassicTheme(), "dark"), mode: "dark" })
+  expect(selectThemeMode(lightOnly, "dark")).toEqual({ theme: selectTheme(getOpenPlanClassicTheme(), "light"), mode: "light" })
+  expect(selectThemeMode(darkOnly, "light")).toEqual({ theme: selectTheme(getOpenPlanClassicTheme(), "dark"), mode: "dark" })
 })

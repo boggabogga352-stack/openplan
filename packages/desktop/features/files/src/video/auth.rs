@@ -7,14 +7,14 @@ use super::{FileVideo, remote_read_request};
 use crate::FilesHost;
 
 /// Mark a ticketed machine-file stream URL stale one minute before expiry so reloads near the
-/// deadline fetch a working ticket (`packages/app/src/workspaces/files/model.tsx:239,254`, `opencode#68279`).
+/// deadline fetch a working ticket (`packages/app/src/workspaces/files/model.tsx:239,254`, `openplan#68279`).
 const TICKET_REFRESH_MARGIN_MS: u64 = 60_000;
 
 /// Resolved media source for an authenticated remote video: either a signed ticket stream URL
-/// (for paired-machine files, `opencode#68279`) or an authenticated `TempMediaFile` download.
+/// (for paired-machine files, `openplan#68279`) or an authenticated `TempMediaFile` download.
 pub(crate) enum AuthVideoSource {
     Stream { url: String, expires_in: Option<std::time::Duration> },
-    Temp(opencode_kit::client::TempMediaFile),
+    Temp(openplan_kit::client::TempMediaFile),
 }
 
 type AuthVideoDone = (String, String, u64, String, Result<AuthVideoSource, String>);
@@ -72,7 +72,7 @@ impl AuthVideoDownloads {
     /// Starts downloading an authenticated remote video if not already loading or failed.
     /// Returns `true` if a download is running (newly started or already in flight), or `false`
     /// if spawning failed or the video already failed and should fall back to `read_file`.
-    pub(crate) fn start(&mut self, server: &opencode_kit::client::Server, directory: &str, sid: &str, path: &str, waker: Option<rune::Waker>) -> bool {
+    pub(crate) fn start(&mut self, server: &openplan_kit::client::Server, directory: &str, sid: &str, path: &str, waker: Option<rune::Waker>) -> bool {
         let AuthVideoEffect::Spawn { attempt } = self.step(sid, path, AuthVideoEvent::Start) else { return self.is_loading(sid, path) };
         let srv = server.clone();
         let server_base = server.base.clone();
@@ -81,7 +81,7 @@ impl AuthVideoDownloads {
         let is_machine = crate::data::is_machine_file(path);
         let tx = self.tx.clone();
         if std::thread::Builder::new()
-            .name("opencode-auth-video".into())
+            .name("openplan-auth-video".into())
             .spawn(move || {
                 let guard = AuthVideoGuard {
                     tx,
@@ -93,9 +93,9 @@ impl AuthVideoDownloads {
                     done: false,
                 };
                 // Paired-machine videos on password-protected servers stream via signed ticket URLs
-                // when supported, falling back to full authenticated download on failure (`opencode#68279`).
+                // when supported, falling back to full authenticated download on failure (`openplan#68279`).
                 let res = if is_machine
-                    && let Ok(ticket) = opencode_kit::async_task::block_on_fast(srv.machine_file_ticket(&guard.path))
+                    && let Ok(ticket) = openplan_kit::async_task::block_on_fast(srv.machine_file_ticket(&guard.path))
                     && let Some(server_now_ms) = srv.head_ticket(&ticket.url)
                 {
                     let expires_in = ticket.expires.map(|ms| {

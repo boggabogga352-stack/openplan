@@ -1,8 +1,8 @@
 //! Non-panel helper functions backing [`super::surface`] (`impl BrowserSurfaceHost for App`).
 
-use opencode_feature_annotations::quote::QuoteHost as _;
-use opencode_kit::model::NoteComment;
-use opencode_kit::servers::ServerKey;
+use openplan_feature_annotations::quote::QuoteHost as _;
+use openplan_kit::model::NoteComment;
+use openplan_kit::servers::ServerKey;
 use rune::{Tracked, Tx};
 
 use crate::panels::SIDE;
@@ -17,7 +17,7 @@ pub(super) fn cell<T>(t: &Tracked<T>) -> CellStamp {
 }
 
 #[inline]
-fn slot_cell<T: 'static>(app: &App, s: &'static opencode_kernel::Slot<T>) -> CellStamp {
+fn slot_cell<T: 'static>(app: &App, s: &'static openplan_kernel::Slot<T>) -> CellStamp {
     (app.kernel.slots.cell_id(s), app.kernel.slots.version(s))
 }
 
@@ -118,7 +118,7 @@ pub(super) fn vis_host_cells(app: &App) -> VisHostCells {
         store_gen: crate::plugin_host::services::store::generation(),
         console_ver: crate::plugin_host::console::version(),
         updater_rev: crate::updater::revision_untracked(app),
-        locale: opencode_i18n::I18N.locale_untracked(),
+        locale: openplan_i18n::I18N.locale_untracked(),
         flags,
     }
 }
@@ -153,7 +153,7 @@ pub(super) fn submit_browser_note(
         if App::send_comment(app, key, false, Some(from), tx).is_some() {
             app.quotes_mut().remove(key);
         }
-    } else if !opencode_ui::style::touch_controls() {
+    } else if !openplan_ui::style::touch_controls() {
         app.composer.focused = true;
         if app.kernel.slots.try_untracked(&SIDE).is_some_and(|s| s.focus.is_focused()) {
             app.kernel.slots.get_mut(&SIDE).focus.blur();

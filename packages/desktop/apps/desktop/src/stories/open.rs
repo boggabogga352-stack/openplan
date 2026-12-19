@@ -1,6 +1,6 @@
 //! The actual session page and opening path, with deterministic page and image delivery.
 use std::sync::{Arc, mpsc::Sender};
-use opencode_kit::model::{self, Message, Transcript};
+use openplan_kit::model::{self, Message, Transcript};
 use rune::{El, Play, col, text};
 use serde_json::json;
 use crate::{App, Route, palette::Pal, session_pages::{Key, Page, PageResult, Pages}};
@@ -10,7 +10,7 @@ const TARGET: &str = "ses_open_story";
 const MEDIA: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
 /// Kernel state slot for the Session opening story's active replay state.
-pub(crate) static OPEN_DEMO: opencode_kernel::Slot<Option<Demo>> = opencode_kernel::Slot::new();
+pub(crate) static OPEN_DEMO: openplan_kernel::Slot<Option<Demo>> = openplan_kernel::Slot::new();
 
 pub struct Demo {
     page: Arc<Page>,
@@ -48,13 +48,13 @@ pub fn setup(s: &mut App, at: usize) {
     s.transcripts.insert("ses_open_previous".into(), Transcript::new("ses_open_previous".into(), vec![Message::User { id:"story_previous".into(), text:"Keep this session visible while the dashboard review gets ready.".into() }]));
     if !s.sessions.iter().any(|i| i.id == TARGET) {
         let mut info = s.sessions.first().cloned().unwrap_or_default();
-        info.id = TARGET.into(); info.title = "Dashboard review".into(); info.parent = opencode_kit::model::OptParentId::NONE;
+        info.id = TARGET.into(); info.title = "Dashboard review".into(); info.parent = openplan_kit::model::OptParentId::NONE;
         s.sessions.push(info.clone());
         info.id = "ses_open_previous".into(); info.title = "Current session".into();
         s.sessions.push(info);
     }
     if let Some(info) = s.sessions.iter_mut().find(|i| i.id == TARGET) {
-        info.parent = opencode_kit::model::intern_parent_opt((at == 3).then_some("ses_open_previous"));
+        info.parent = openplan_kit::model::intern_parent_opt((at == 3).then_some("ses_open_previous"));
     }
     s.composer.focused = false;
     *s.kernel.slots.get_mut(&OPEN_DEMO) = Some(Demo { page, send, png, at, before: false });

@@ -16,7 +16,7 @@ import {
   type CliRenderer,
   type ScrollbackWriter,
 } from "@opentui/core"
-import { isFallbackTitle } from "@opencode/util/session-title-fallback"
+import { isFallbackTitle } from "@openplan/util/session-title-fallback"
 import { createSignal } from "solid-js"
 import { setTerminalTitle } from "../util/renderer"
 import { monoSnapshot } from "./mono"
@@ -180,7 +180,7 @@ export async function createRuntimeLifecycle(input: LifecycleInput): Promise<Lif
   const setTitle = (title?: string) => {
     setSession({ id: input.getSessionID?.() ?? input.sessionID, title })
     if (input.host.platform !== "linux") return
-    if (!title || isFallbackTitle(title)) return setTerminalTitle(renderer, "OpenCode")
+    if (!title || isFallbackTitle(title)) return setTerminalTitle(renderer, "OpenPlan")
     setTerminalTitle(renderer, `OC | ${title.length > 40 ? title.slice(0, 37) + "…" : title}`)
   }
   setTitle(input.sessionTitle)

@@ -1,5 +1,5 @@
 //! Process-global controller and RAII slot-lease manager for the optional cross-process GPU frame
-//! lane between `opencode-feature-office` and `opencode-office-engine`.
+//! lane between `openplan-feature-office` and `openplan-office-engine`.
 //!
 //! - Windows: D3D12 named shared textures + per-slot `ID3D12Fence` release fences via Rune's safe
 //!   `rune::native_surface::windows` API (zero `unsafe`).
@@ -178,7 +178,7 @@ pub(crate) fn host_adapter_luid() -> Option<AdapterLuid> {
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 #[allow(clippy::disallowed_methods)]
 fn gpu_lane_enabled() -> bool {
-    !std::env::var("OPENCODE_OFFICE_GPU_LANE")
+    !std::env::var("OPENPLAN_OFFICE_GPU_LANE")
         .is_ok_and(|v| v == "0" || v.eq_ignore_ascii_case("false"))
 }
 
@@ -295,7 +295,7 @@ fn dispatch_effects(initial: (Vec<GpuLaneEffect>, bool, Option<u32>)) -> bool {
                     let _ = (epoch, slot_id, generation);
                 }
                 GpuLaneEffect::LogWarning(msg) => {
-                    opencode_kernel::diag_eprintln!("{msg}");
+                    openplan_kernel::diag_eprintln!("{msg}");
                 }
             }
         }

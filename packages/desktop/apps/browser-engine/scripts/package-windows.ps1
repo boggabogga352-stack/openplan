@@ -1,13 +1,13 @@
 # Builds the browser engine for Windows and packages it as the app downloads it:
 #   -Component Combined (default):
-#     <out>\OpenCode-Browser-Engine-<version>-windows-<arch>.tar.zst (target windows-<arch>)
+#     <out>\OpenPlan-Browser-Engine-<version>-windows-<arch>.tar.zst (target windows-<arch>)
 #   -Component Cef:
-#     <out>\OpenCode-Browser-CEF-<cef>-windows-<arch>.tar.zst (target windows-<arch>-cef;
+#     <out>\OpenPlan-Browser-CEF-<cef>-windows-<arch>.tar.zst (target windows-<arch>-cef;
 #     libcef.dll, dxcompiler.dll, resources, locales — no Cargo build required)
 #   -Component Wrapper:
-#     <out>\OpenCode-Browser-Engine-Wrapper-<version>-windows-<arch>.tar.zst (target windows-<arch>-wrapper;
-#     stack-patched bootstrap.exe as opencode-browser-engine.exe, chrome_elf.dll, and
-#     opencode-browser-engine.dll so CEF's CheckDllCodeSigning leaf-cert thumbprint matches across all 3 PEs)
+#     <out>\OpenPlan-Browser-Engine-Wrapper-<version>-windows-<arch>.tar.zst (target windows-<arch>-wrapper;
+#     stack-patched bootstrap.exe as openplan-browser-engine.exe, chrome_elf.dll, and
+#     openplan-browser-engine.dll so CEF's CheckDllCodeSigning leaf-cert thumbprint matches across all 3 PEs)
 #
 # Nothing here signs or publishes. With a publisher trust rule, every .exe and .dll in the stage
 # folder is signed between a -StageOnly run and an -ArchiveOnly run.
@@ -132,7 +132,7 @@ if (-not (Test-Path $archiveJson)) {
 
 # 2. The engine client DLL (skipped for -Component Cef).
 if ($Component -ne 'Cef' -and -not $SkipBuild) {
-  Write-Host "Building opencode-browser-engine $Version ($($T.Triple))"
+  Write-Host "Building openplan-browser-engine $Version ($($T.Triple))"
   $cargoArgs = @('build', '--release', '--locked', '--manifest-path', (Join-Path $Engine 'Cargo.toml'), '--lib', '--target', $T.Triple, '--target-dir', $TargetDir)
   $rustflags = $env:RUSTFLAGS
   $env:RUSTFLAGS = '-C target-feature=+crt-static -C link-arg=/NODEFAULTLIB:libucrt.lib -C link-arg=/DEFAULTLIB:ucrt.lib'
@@ -141,21 +141,21 @@ if ($Component -ne 'Cef' -and -not $SkipBuild) {
 }
 $bin = Join-Path $TargetDir "$($T.Triple)\release"
 
-# 3. Stage the requested component under `OpenCode Browser Engine`.
+# 3. Stage the requested component under `OpenPlan Browser Engine`.
 $stageName = switch ($Component) {
   'Combined' { "stage-$Arch" }
   'Cef'      { "stage-cef-$Arch" }
   'Wrapper'  { "stage-wrapper-$Arch" }
 }
 $stage = Join-Path $Out $stageName
-$app = Join-Path $stage 'OpenCode Browser Engine'
+$app = Join-Path $stage 'OpenPlan Browser Engine'
 Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $app | Out-Null
 
 $locales = @()
 if ($Component -ne 'Wrapper') {
   New-Item -ItemType Directory -Force (Join-Path $app 'locales') | Out-Null
-  $appLocales = (Get-Content -Raw (Join-Path $Repo 'crates\opencode-i18n\locales\locales.json') | ConvertFrom-Json).locales.id
+  $appLocales = (Get-Content -Raw (Join-Path $Repo 'crates\openplan-i18n\locales\locales.json') | ConvertFrom-Json).locales.id
   $alias = @{ en = 'en-US'; zh = 'zh-CN'; zht = 'zh-TW'; no = 'nb' }
   $locales = @($appLocales | ForEach-Object { if ($alias[$_]) { $alias[$_] } else { $_ } } |
     Where-Object { Test-Path (Join-Path $cefDir "locales\$_.pak") } | Sort-Object -Unique)
@@ -164,21 +164,21 @@ if ($Component -ne 'Wrapper') {
 }
 if ($Component -ne 'Cef') {
   # CEF's CheckDllCodeSigning requires exact leaf-cert SHA-1 thumbprint equality across
-  # opencode-browser-engine.exe (bootstrap.exe), chrome_elf.dll, and opencode-browser-engine.dll,
+  # openplan-browser-engine.exe (bootstrap.exe), chrome_elf.dll, and openplan-browser-engine.dll,
   # so all three are packaged and signed together in Wrapper (and Combined).
-  $engineExe = Join-Path $app 'opencode-browser-engine.exe'
+  $engineExe = Join-Path $app 'openplan-browser-engine.exe'
   Copy-Item (Join-Path $cefDir 'bootstrap.exe') $engineExe
   Patch-BootstrapStack $engineExe
   Copy-Item (Join-Path $cefDir 'chrome_elf.dll') $app
-  Copy-Item (Join-Path $bin 'opencode_browser_engine.dll') (Join-Path $app 'opencode-browser-engine.dll')
+  Copy-Item (Join-Path $bin 'openplan_browser_engine.dll') (Join-Path $app 'openplan-browser-engine.dll')
 }
 
 $entries = switch ($Component) {
-  'Combined' { @($cefRuntimeFiles + @('chrome_elf.dll', 'opencode-browser-engine.exe', 'opencode-browser-engine.dll') + ($locales | ForEach-Object { "locales/$_.pak" })) }
+  'Combined' { @($cefRuntimeFiles + @('chrome_elf.dll', 'openplan-browser-engine.exe', 'openplan-browser-engine.dll') + ($locales | ForEach-Object { "locales/$_.pak" })) }
   'Cef'      { @($cefRuntimeFiles + ($locales | ForEach-Object { "locales/$_.pak" })) }
-  'Wrapper'  { @('opencode-browser-engine.exe', 'chrome_elf.dll', 'opencode-browser-engine.dll') }
+  'Wrapper'  { @('openplan-browser-engine.exe', 'chrome_elf.dll', 'openplan-browser-engine.dll') }
 }
-$entries = @($entries | ForEach-Object { "OpenCode Browser Engine/$_" })
+$entries = @($entries | ForEach-Object { "OpenPlan Browser Engine/$_" })
 if ($StageOnly) {
   Write-Host "staged $stage"
   return
@@ -186,24 +186,24 @@ if ($StageOnly) {
 } else {
   $stage = $ArchiveOnly
   New-Item -ItemType Directory -Force $Out | Out-Null
-  $app = Join-Path $stage 'OpenCode Browser Engine'
+  $app = Join-Path $stage 'OpenPlan Browser Engine'
   $order = switch ($Component) {
-    'Combined' { @('libcef.dll', 'dxcompiler.dll', 'resources.pak', 'icudtl.dat', 'chrome_elf.dll', 'chrome_200_percent.pak', 'v8_context_snapshot.bin', 'chrome_100_percent.pak', 'CREDITS.html', 'LICENSE.txt', 'opencode-browser-engine.exe', 'opencode-browser-engine.dll') }
+    'Combined' { @('libcef.dll', 'dxcompiler.dll', 'resources.pak', 'icudtl.dat', 'chrome_elf.dll', 'chrome_200_percent.pak', 'v8_context_snapshot.bin', 'chrome_100_percent.pak', 'CREDITS.html', 'LICENSE.txt', 'openplan-browser-engine.exe', 'openplan-browser-engine.dll') }
     'Cef'      { @('libcef.dll', 'dxcompiler.dll', 'resources.pak', 'icudtl.dat', 'chrome_200_percent.pak', 'v8_context_snapshot.bin', 'chrome_100_percent.pak', 'CREDITS.html', 'LICENSE.txt') }
-    'Wrapper'  { @('opencode-browser-engine.exe', 'chrome_elf.dll', 'opencode-browser-engine.dll') }
+    'Wrapper'  { @('openplan-browser-engine.exe', 'chrome_elf.dll', 'openplan-browser-engine.dll') }
   }
   $locales = if ($Component -ne 'Wrapper' -and (Test-Path (Join-Path $app 'locales'))) {
     @(Get-ChildItem (Join-Path $app 'locales') -Filter *.pak | Sort-Object Name)
   } else { @() }
   $entries = @($order | Where-Object { Test-Path (Join-Path $app $_) }) + @($locales | ForEach-Object { "locales/$($_.Name)" })
-  $entries = @($entries | ForEach-Object { "OpenCode Browser Engine/$_" })
+  $entries = @($entries | ForEach-Object { "OpenPlan Browser Engine/$_" })
 }
 
 # 4. The archive: ustar, zstd level 19 (an 8 MB window, so unpacking needs little memory).
 $name = switch ($Component) {
-  'Combined' { "OpenCode-Browser-Engine-$Version-windows-$Arch.tar.zst" }
-  'Cef'      { "OpenCode-Browser-CEF-$CefBuild-windows-$Arch.tar.zst" }
-  'Wrapper'  { "OpenCode-Browser-Engine-Wrapper-$Version-windows-$Arch.tar.zst" }
+  'Combined' { "OpenPlan-Browser-Engine-$Version-windows-$Arch.tar.zst" }
+  'Cef'      { "OpenPlan-Browser-CEF-$CefBuild-windows-$Arch.tar.zst" }
+  'Wrapper'  { "OpenPlan-Browser-Engine-Wrapper-$Version-windows-$Arch.tar.zst" }
 }
 $zst = Join-Path $Out $name
 Remove-Item $zst -ErrorAction SilentlyContinue

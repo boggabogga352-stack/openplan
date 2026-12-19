@@ -43,7 +43,7 @@
   vulkan-loader,
   wayland,
   zstd,
-  opencode,
+  openplan,
   rev ? "dirty",
   desktopHashes ?
     (lib.pipe ./hashes.json [
@@ -333,7 +333,7 @@ let
   # Extra shared libraries required by the optional runtime-downloaded CEF browser engine and
   # Office preview engine (matching apps/desktop/scripts/package-linux.sh). Because both engines
   # are downloaded at runtime as FHS glibc executables, stock NixOS needs `programs.nix-ld` with
-  # `programs.nix-ld.libraries = pkgs.opencode-desktop.passthru.nixLdLibraries;` to launch them.
+  # `programs.nix-ld.libraries = pkgs.openplan-desktop.passthru.nixLdLibraries;` to launch them.
   linuxEngineLibs = [
     stdenv.cc.cc.lib
     at-spi2-core
@@ -350,8 +350,8 @@ let
   ];
 in
 rustPlatform.buildRustPackage (finalAttrs: {
-  pname = "opencode-desktop";
-  inherit (opencode) version;
+  pname = "openplan-desktop";
+  inherit (openplan) version;
 
   src = lib.cleanSource ../packages/desktop;
 
@@ -362,7 +362,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   cargoBuildFlags = [
     "-p"
-    "opencode-desktop"
+    "openplan-desktop"
   ];
 
   # packages/desktop has no unit/integration tests by repo policy.
@@ -386,27 +386,27 @@ rustPlatform.buildRustPackage (finalAttrs: {
   buildInputs = [ sqlite zstd ] ++ lib.optionals stdenv.hostPlatform.isLinux linuxRuntimeLibs;
 
   desktopItems = lib.optional stdenv.hostPlatform.isLinux (makeDesktopItem {
-    name = "ai.opencode.desktop";
-    desktopName = "OpenCode";
-    exec = "opencode-desktop %u";
-    icon = "ai.opencode.desktop";
-    startupWMClass = "ai.opencode.desktop";
+    name = "ai.openplan.desktop";
+    desktopName = "OpenPlan";
+    exec = "openplan-desktop %u";
+    icon = "ai.openplan.desktop";
+    startupWMClass = "ai.openplan.desktop";
     categories = [ "Development" ];
-    mimeTypes = [ "x-scheme-handler/opencode" ];
+    mimeTypes = [ "x-scheme-handler/openplan" ];
   });
 
   env = {
-    OPENCODE_RUNE_VERSION = finalAttrs.version;
-    OPENCODE_RUNE_BUILD_CHANNEL = "stable";
+    OPENPLAN_RUNE_VERSION = finalAttrs.version;
+    OPENPLAN_RUNE_BUILD_CHANNEL = "stable";
     # Match the bundled CLI's prod channel without moving existing service config or TUI state.
-    OPENCODE_RUNE_SERVICE_FILE = "service-prod.json";
+    OPENPLAN_RUNE_SERVICE_FILE = "service-prod.json";
     # Use thin LTO + 16 CGUs so local Nix builds don't require fat-LTO's ~10+ GB single-rustc RAM.
     CARGO_PROFILE_RELEASE_LTO = "thin";
     CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";
     ZIG = "${zigToolchain}/zig";
   }
   // lib.optionalAttrs (rev != "dirty") {
-    OPENCODE_RUNE_COMMIT = rev;
+    OPENPLAN_RUNE_COMMIT = rev;
   };
 
   postPatch = ''
@@ -454,27 +454,27 @@ rustPlatform.buildRustPackage (finalAttrs: {
     lib.optionalString stdenv.hostPlatform.isLinux ''
       for size in 16 22 24 32 48 64 128 256; do
         install -Dm644 "apps/desktop/assets/icon-prod/linux/$size.png" \
-          "$out/share/icons/hicolor/''${size}x''${size}/apps/ai.opencode.desktop.png"
+          "$out/share/icons/hicolor/''${size}x''${size}/apps/ai.openplan.desktop.png"
       done
       install -Dm644 apps/desktop/assets/icon-prod/art-512.png \
-        "$out/share/icons/hicolor/512x512/apps/ai.opencode.desktop.png"
+        "$out/share/icons/hicolor/512x512/apps/ai.openplan.desktop.png"
 
       # Bundled CLI discovered by apps/desktop/src/workspace/servers/sidecar/cli.rs (`find_bundled_cli`).
-      install -Dm755 ${lib.getExe opencode} "$out/share/opencode/opencode-cli"
-      printf '%s\n' "${opencode.version}" > "$out/share/opencode/opencode-cli.version"
+      install -Dm755 ${lib.getExe openplan} "$out/share/openplan/openplan-cli"
+      printf '%s\n' "${openplan.version}" > "$out/share/openplan/openplan-cli.version"
 
-      install -Dm644 LICENSE "$out/share/doc/opencode-desktop/LICENSE"
-      install -Dm644 THIRD_PARTY_NOTICES.md "$out/share/doc/opencode-desktop/THIRD_PARTY_NOTICES.md"
+      install -Dm644 LICENSE "$out/share/doc/openplan-desktop/LICENSE"
+      install -Dm644 THIRD_PARTY_NOTICES.md "$out/share/doc/openplan-desktop/THIRD_PARTY_NOTICES.md"
     ''
     + lib.optionalString stdenv.hostPlatform.isDarwin ''
-      app="$out/Applications/OpenCode.app/Contents"
+      app="$out/Applications/OpenPlan.app/Contents"
       mkdir -p "$app/MacOS" "$app/Resources"
-      mv "$out/bin/opencode-desktop" "$app/MacOS/opencode-desktop"
-      makeWrapper "$app/MacOS/opencode-desktop" "$out/bin/opencode-desktop"
+      mv "$out/bin/openplan-desktop" "$app/MacOS/openplan-desktop"
+      makeWrapper "$app/MacOS/openplan-desktop" "$out/bin/openplan-desktop"
 
       install -Dm644 apps/desktop/assets/icon-prod/icon.icns "$app/Resources/icon.icns"
-      install -Dm755 ${lib.getExe opencode} "$app/Resources/opencode-cli"
-      printf '%s\n' "${opencode.version}" > "$app/Resources/opencode-cli.version"
+      install -Dm755 ${lib.getExe openplan} "$app/Resources/openplan-cli"
+      printf '%s\n' "${openplan.version}" > "$app/Resources/openplan-cli.version"
       install -Dm644 LICENSE "$app/Resources/LICENSE"
       install -Dm644 THIRD_PARTY_NOTICES.md "$app/Resources/THIRD_PARTY_NOTICES.md"
 
@@ -482,10 +482,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
       <?xml version="1.0" encoding="UTF-8"?>
       <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
       <plist version="1.0"><dict>
-        <key>CFBundleName</key><string>OpenCode</string>
-        <key>CFBundleDisplayName</key><string>OpenCode</string>
-        <key>CFBundleIdentifier</key><string>ai.opencode.desktop.nix</string>
-        <key>CFBundleExecutable</key><string>opencode-desktop</string>
+        <key>CFBundleName</key><string>OpenPlan</string>
+        <key>CFBundleDisplayName</key><string>OpenPlan</string>
+        <key>CFBundleIdentifier</key><string>ai.openplan.desktop.nix</string>
+        <key>CFBundleExecutable</key><string>openplan-desktop</string>
         <key>CFBundleIconFile</key><string>icon</string>
         <key>CFBundlePackageType</key><string>APPL</string>
         <key>CFBundleShortVersionString</key><string>${finalAttrs.version}</string>
@@ -495,11 +495,11 @@ rustPlatform.buildRustPackage (finalAttrs: {
         <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
         <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
         <key>CFBundleURLTypes</key><array><dict>
-          <key>CFBundleURLName</key><string>ai.opencode.desktop</string>
-          <key>CFBundleURLSchemes</key><array><string>opencode</string></array>
+          <key>CFBundleURLName</key><string>ai.openplan.desktop</string>
+          <key>CFBundleURLSchemes</key><array><string>openplan</string></array>
         </dict></array>
-        <key>NSLocalNetworkUsageDescription</key><string>OpenCode connects to devices on your local network for SSH servers you add, commands you run in its terminals, and sites you open in the browser pane.</string>
-        <key>NSMicrophoneUsageDescription</key><string>OpenCode uses the microphone when you dictate prompts or join voice sessions.</string>
+        <key>NSLocalNetworkUsageDescription</key><string>OpenPlan connects to devices on your local network for SSH servers you add, commands you run in its terminals, and sites you open in the browser pane.</string>
+        <key>NSMicrophoneUsageDescription</key><string>OpenPlan uses the microphone when you dictate prompts or join voice sessions.</string>
       </dict></plist>
       EOF
     '';
@@ -507,7 +507,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # Add dlopen runtime libraries (Wayland, libxkbcommon, Vulkan, EGL, X11, fontconfig, D-Bus)
   # directly to DT_RUNPATH after fixupPhase's shrink-rpath so child terminals don't inherit LD_LIBRARY_PATH.
   postFixup = lib.optionalString stdenv.hostPlatform.isLinux ''
-    patchelf --add-rpath "${lib.makeLibraryPath linuxRuntimeLibs}" "$out/bin/opencode-desktop"
+    patchelf --add-rpath "${lib.makeLibraryPath linuxRuntimeLibs}" "$out/bin/openplan-desktop"
   '';
 
   passthru = {
@@ -520,14 +520,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
   };
 
   meta = {
-    description = "OpenCode Desktop App";
+    description = "OpenPlan Desktop App";
     longDescription = ''
-      Native Rust/Rune OpenCode Desktop application with bundled OpenCode CLI sidecar and
+      Native Rust/Rune OpenPlan Desktop application with bundled OpenPlan CLI sidecar and
       embedded Ghostty VT terminal. On stock NixOS, the optional runtime-downloaded Chromium/CEF
       browser pane and Office preview engines require `programs.nix-ld.enable = true` with
-      `programs.nix-ld.libraries = pkgs.opencode-desktop.passthru.nixLdLibraries`.
+      `programs.nix-ld.libraries = pkgs.openplan-desktop.passthru.nixLdLibraries`.
     '';
-    mainProgram = "opencode-desktop";
-    inherit (opencode.meta) homepage license platforms;
+    mainProgram = "openplan-desktop";
+    inherit (openplan.meta) homepage license platforms;
   };
 })

@@ -9,8 +9,8 @@
 //
 // The TUI uses Solid's browser build, whose effects and stores react; the script runs itself again under
 // `bun --conditions=browser` when started without it.
-import type { CreateDataInput } from "@opencode/client/solid"
-import type { OpenCodeEvent, SessionMessageInfo } from "@opencode/client/promise"
+import type { CreateDataInput } from "@openplan/client/solid"
+import type { OpenPlanEvent, SessionMessageInfo } from "@openplan/client/promise"
 import { records } from "../lib/records"
 
 if (process.env.F7_BROWSER !== "1") {
@@ -23,8 +23,8 @@ if (process.env.F7_BROWSER !== "1") {
 }
 
 const { createRoot } = await import("solid-js")
-const { createData } = await import("@opencode/client/solid")
-const { OpenCode } = await import("@opencode/client/promise")
+const { createData } = await import("@openplan/client/solid")
+const { OpenPlan } = await import("@openplan/client/promise")
 
 type Schema = Record<string, unknown> & {
   $ref?: string
@@ -323,7 +323,7 @@ function eventOf(variant: { type: string; schema: Schema }, patch: unknown) {
     ...(variant.schema.properties?.location ? { location } : {}),
     data: ids,
   }
-  return merge(merge(base, common), patch) as OpenCodeEvent
+  return merge(merge(base, common), patch) as OpenPlanEvent
 }
 
 const cases = [
@@ -334,10 +334,10 @@ const cases = [
   })),
 ]
 
-async function run(event: OpenCodeEvent, loaded: boolean) {
+async function run(event: OpenPlanEvent, loaded: boolean) {
   const requests: string[] = []
-  const api = OpenCode.make({
-    baseUrl: "http://opencode.local",
+  const api = OpenPlan.make({
+    baseUrl: "http://openplan.local",
     fetch: async (input, init) => {
       const request = input instanceof Request ? input : new Request(input, init)
       const url = new URL(request.url)
@@ -368,7 +368,7 @@ async function run(event: OpenCodeEvent, loaded: boolean) {
     dispose,
   }))
   const data = setup.data
-  const apply = (event: OpenCodeEvent) => listeners.forEach((listener) => listener({ name: event.type, details: event }))
+  const apply = (event: OpenPlanEvent) => listeners.forEach((listener) => listener({ name: event.type, details: event }))
   const quiet = (promise: Promise<unknown>) => void promise.catch(() => {})
   const strip = (value: unknown) => JSON.parse(JSON.stringify(value ?? null)) as Json
 
@@ -423,7 +423,7 @@ async function run(event: OpenCodeEvent, loaded: boolean) {
   }
 
   if (loaded) {
-    apply({ id: "evt_connected", type: "server.connected", data: {} } as unknown as OpenCodeEvent)
+    apply({ id: "evt_connected", type: "server.connected", data: {} } as unknown as OpenPlanEvent)
     await settle()
     quiet(data.session.sync("ses_a"))
     quiet(data.session.message.sync("ses_a"))

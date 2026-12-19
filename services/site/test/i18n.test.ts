@@ -12,7 +12,7 @@ for (const locale of LOCALES.slice(1) as Exclude<(typeof LOCALES)[number], "en">
 
 test("dictionary-backed page copy needs only the dictionary stamp", async () => {
   const report = await checkLocale("ja")
-  const question = "content:download.faq.items.what-is-opencode.question"
+  const question = "content:download.faq.items.what-is-openplan.question"
   expect(report.untranslated).not.toContain(question)
   expect(report.stamps).not.toHaveProperty(question)
   expect(report.stamps["home.faq.q1"]).toBeDefined()

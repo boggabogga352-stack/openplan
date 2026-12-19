@@ -3,7 +3,7 @@
 
 use std::rc::Rc;
 
-use opencode_kit::model::{Attachment, Transcript};
+use openplan_kit::model::{Attachment, Transcript};
 use rune::{AnimExt, Image, Key, KeyEvent, Spring, Tx};
 use rune_knobs::Knobs;
 
@@ -156,7 +156,7 @@ pub(super) fn reply_strip(s: &dyn ViewerOps, target_id: &str) -> Option<GalleryS
 }
 
 /// ← and →: the reply's or gallery's previous or next picture, fitted, stopping at either end
-/// (`packages/ui/src/components/image-preview.tsx`, `opencode#68452`). Zoomed in, the arrows
+/// (`packages/ui/src/components/image-preview.tsx`, `openplan#68452`). Zoomed in, the arrows
 /// leave the current image alone. The viewer takes every bare arrow, so none moves the timeline's
 /// focus behind it.
 #[inline(never)]

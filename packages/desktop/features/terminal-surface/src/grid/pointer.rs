@@ -1,14 +1,14 @@
 //! Non-generic viewport pointer, drag, wheel, scrollbar, and quote handlers with thin `El`
 //! callback adapters.
 
-use opencode_ui::keymap::{logo_held, modifier_label};
+use openplan_ui::keymap::{logo_held, modifier_label};
 use rune::{
     Anim, Cursor, Drag, El, KeyEvent, Phase, PointerButton, PointerEvent, RegionToken, Spring,
     TextStyle, Transition, Tx, WheelEvent, el, icon, row, text,
 };
-use opencode_ui::style::composer_fill;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::style::OUTLINE_QUOTE;
+use openplan_ui::style::composer_fill;
+use openplan_ui::palette::{Elevate as _, Pal};
+use openplan_ui::style::OUTLINE_QUOTE;
 use terminal::{
     GhosttyKey, GridPoint, KeyInput, MouseBtn, MouseInput, MouseKind, ScrollOp, ScrollbarSnapshot,
     SelectionOp,
@@ -716,8 +716,8 @@ fn quote_button_shell(p: &Pal) -> El {
     row()
         .key("quote-add")
         .role("button")
-        .label_static(opencode_i18n::t!("session.quote.add"))
-        .help(opencode_i18n::t!("session.quote.addWithoutComment"))
+        .label_static(openplan_i18n::t!("session.quote.add"))
+        .help(openplan_i18n::t!("session.quote.addWithoutComment"))
         .help_keys([modifier_label(rune::ChordMod::Alt)])
         .h(24.0)
         .px(9.0)
@@ -727,14 +727,14 @@ fn quote_button_shell(p: &Pal) -> El {
         .hover(p.hover)
         .press(p.pressed)
         .child(icon(&OUTLINE_QUOTE, 16.0).color(p.text))
-        .child(text(opencode_i18n::t!("session.quote.add")).font(QUOTE_BUTTON).color(p.text))
+        .child(text(openplan_i18n::t!("session.quote.add")).font(QUOTE_BUTTON).color(p.text))
 }
 
 fn quote_toolbar_shell(p: &Pal, button: El) -> El {
     row()
         .key("quote-toolbar")
         .role("toolbar")
-        .label_static(opencode_i18n::t!("session.quote.actions"))
+        .label_static(openplan_i18n::t!("session.quote.actions"))
         .padding(2.0)
         .gap(2.0)
         .center_y()

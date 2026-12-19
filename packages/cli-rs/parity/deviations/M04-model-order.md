@@ -1,6 +1,6 @@
 # M04: mini's model list keeps the server's order inside a provider
 
-**TypeScript.** `RunModelSelectBody` (`packages/tui/src/mini/footer.command.tsx`) lists opencode first, then the
+**TypeScript.** `RunModelSelectBody` (`packages/tui/src/mini/footer.command.tsx`) lists openplan first, then the
 providers by name, and inside a provider the models by title with `localeCompare`. Titles with version numbers sort
 by character, so GPT-5.6 comes before GPT-6 and GPT-6.2.
 

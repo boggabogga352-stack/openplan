@@ -2,8 +2,8 @@
 //! server, as the Inbox's Unarchive does (`App::unarchive_session`, which puts it back if the
 //! server refuses); Show archived sessions' restore waits for the server, then opens it.
 
-use opencode_kit::model::{OptTimestamp, SessionInfo};
-use opencode_kit::servers::ServerKey;
+use openplan_kit::model::{OptTimestamp, SessionInfo};
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::entries::{Action, Entry};
@@ -163,7 +163,7 @@ pub fn restore_replied_on(host: &mut dyn SwitcherHost, server: &ServerKey, id: S
         {
             host.switcher_mut().restore = Restore::Detached { server: server.clone(), session: id, fallback };
         }
-        let title = opencode_i18n::t!("common.requestFailed");
+        let title = openplan_i18n::t!("common.requestFailed");
         host.toast_fail(title.to_owned(), (if why.is_empty() { title } else { why }).to_owned());
         return;
     }

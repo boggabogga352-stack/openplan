@@ -7,7 +7,7 @@ Codex использует OpenAI Responses API. Подключите его к 
 
 <Callout>
   [Console CLI](/console/harnesses#console-cli) настраивает Codex одной командой, включая политики, MCP-серверы, навыки
-  и инструкции рабочего пространства. Выполните `npx @opencode/console setup codex`. Ниже описана ручная настройка.
+  и инструкции рабочего пространства. Выполните `npx @openplan/console setup codex`. Ниже описана ручная настройка.
 </Callout>
 
 ## Настройка
@@ -16,12 +16,12 @@ Codex использует OpenAI Responses API. Подключите его к 
 
 ```toml title="~/.codex/config.toml"
 model = "gpt-6.1-sol"
-model_provider = "opencode"
+model_provider = "openplan"
 
-[model_providers.opencode]
-name = "OpenCode Console"
-base_url = "https://opencode.ai/inference/openai/v1"
-env_key = "OPENCODE_API_KEY"
+[model_providers.openplan]
+name = "OpenPlan Console"
+base_url = "https://openplan.ai/inference/openai/v1"
+env_key = "OPENPLAN_API_KEY"
 wire_api = "responses"
 ```
 
@@ -29,7 +29,7 @@ Codex добавляет `/responses` к базовому URL и читает к
 [личный API-ключ](/console/harnesses#get-an-api-key), затем экспортируйте его.
 
 ```bash
-export OPENCODE_API_KEY="oc_sk_..."
+export OPENPLAN_API_KEY="oc_sk_..."
 codex
 ```
 
@@ -43,12 +43,12 @@ codex
 
 ```toml title="~/.codex/config.toml"
 model = "kimi-k3"
-model_provider = "opencode-go"
+model_provider = "openplan-go"
 
-[model_providers.opencode-go]
-name = "OpenCode Go"
-base_url = "https://opencode.ai/inference/go/openai/v1"
-env_key = "OPENCODE_API_KEY"
+[model_providers.openplan-go]
+name = "OpenPlan Go"
+base_url = "https://openplan.ai/inference/go/openai/v1"
+env_key = "OPENPLAN_API_KEY"
 wire_api = "responses"
 ```
 
@@ -68,7 +68,7 @@ Codex не знает контекстное окно и настройки ра
 
 ```toml title="~/.codex/go.config.toml"
 model = "kimi-k3"
-model_provider = "opencode-go"
+model_provider = "openplan-go"
 ```
 
 ```bash
@@ -80,11 +80,11 @@ codex --profile go
 Добавьте сервер [MCP Console](/console/harnesses#console-mcp) и войдите из браузера.
 
 ```bash
-codex mcp add opencode-console --url https://opencode.ai/console/mcp
+codex mcp add openplan-console --url https://openplan.ai/console/mcp
 ```
 
 Если вход не начался автоматически, запустите его сами.
 
 ```bash
-codex mcp login opencode-console
+codex mcp login openplan-console
 ```

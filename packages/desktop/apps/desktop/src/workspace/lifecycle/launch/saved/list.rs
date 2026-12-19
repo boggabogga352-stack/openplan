@@ -10,7 +10,7 @@
 //! the time the state is read) and hasn't answered. With no server running the window is what
 //! it was without the list: Home's setup card, not a list that shows and then gives way to it.
 //!
-//! OpenCode Desktop keeps no such copy: its window shows a splash until its server is ready
+//! OpenPlan Desktop keeps no such copy: its window shows a splash until its server is ready
 //! (`packages/desktop/src/renderer/startup/machine.ts`), and Home's list shows placeholder rows
 //! while it loads (`packages/app/src/home/sessions/load-machine.ts`).
 //!
@@ -23,16 +23,16 @@
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::{Mutex, PoisonError};
 
-use opencode_kit::model::SessionInfo;
-pub use opencode_runtime::saved_list::SavedList;
-use opencode_runtime::saved_list::{
+use openplan_kit::model::SessionInfo;
+pub use openplan_runtime::saved_list::SavedList;
+use openplan_runtime::saved_list::{
     DecodedProject, decode, encode_payload, encode_sessions, materialize_projects,
 };
 
 use crate::App;
 
 /// Desktop's global storage name: what every window shares, all of it in the boot record.
-const GLOBAL: &str = "opencode.global.dat";
+const GLOBAL: &str = "openplan.global.dat";
 const KEY: &str = "rune.launch.list";
 /// Matches Home's visible root session cap (`HOME_SESSION_LIMIT = 64`, `packages/app/src/home/sessions/index.ts`).
 const SESSIONS: usize = crate::home_search::HOME_SESSION_LIMIT;

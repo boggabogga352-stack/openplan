@@ -2,13 +2,13 @@
 
 use std::ops::Range;
 
-use opencode_kit::mention::{self, MentionKind};
-pub use opencode_kit::mention::{
+use openplan_kit::mention::{self, MentionKind};
+pub use openplan_kit::mention::{
     BubbleMark, bubble_marks, mention_bubble, mention_kind_of, recorded_mentions, session_link,
     session_of_link, session_of_raw_link, session_raw_link, short_session_id,
 };
-use opencode_kit::model::{FileComment, PromptComment, Quote};
-use opencode_ui::virtual_key::with_u64_key;
+use openplan_kit::model::{FileComment, PromptComment, Quote};
+use openplan_ui::virtual_key::with_u64_key;
 use rune::{Color, El, Icon, LinkPaint, PillStyle, Span, TextStyle, Tx, col, el, icon, row, text};
 
 use crate::TimelineHost;
@@ -24,7 +24,7 @@ const PREVIEW: usize = 200;
 const TOOLTIP: usize = 600;
 const BOUNDED: usize = 5;
 
-pub use opencode_ui::style::{OUTLINE_QUOTE, SESSION};
+pub use openplan_ui::style::{OUTLINE_QUOTE, SESSION};
 
 pub static COMMENT: Icon = Icon {
     name: "comment",
@@ -37,7 +37,7 @@ pub static COMMENT: Icon = Icon {
 
 /// Leading glyph distinguishing each `@` mention kind inside the calm neutral whisper chip.
 pub fn mention_glyph(kind: MentionKind) -> &'static Icon {
-    use rune_theme_opencode::icons as ic;
+    use rune_theme_openplan::icons as ic;
     match kind {
         MentionKind::Image => &ic::OUTLINE_PHOTO,
         MentionKind::File => &ic::FILE_DOCUMENT,
@@ -69,11 +69,11 @@ pub fn mention_style(p: &Pal, kind: MentionKind) -> PillStyle {
 pub fn composer_pill_style(
     p: &Pal,
     edit: &rune::TextEdit,
-    inline: &[opencode_kit::model::Attachment],
-    paths: &[opencode_kit::prompt::PathAttachment],
+    inline: &[openplan_kit::model::Attachment],
+    paths: &[openplan_kit::prompt::PathAttachment],
 ) -> impl Fn(&str) -> PillStyle + 'static {
-    use opencode_kit::mention::has_image_ext;
-    use opencode_kit::prompt::{inline_attachment_key, path_attachment_key};
+    use openplan_kit::mention::has_image_ext;
+    use openplan_kit::prompt::{inline_attachment_key, path_attachment_key};
     let mut dirs = std::collections::HashSet::new();
     let mut images = std::collections::HashSet::new();
     for f in inline {
@@ -82,7 +82,7 @@ pub fn composer_pill_style(
         }
     }
     for f in paths {
-        if f.mime == opencode_kit::prompt::DIRECTORY_MIME {
+        if f.mime == openplan_kit::prompt::DIRECTORY_MIME {
             dirs.insert(path_attachment_key(&f.path));
         } else if f.mime.starts_with("image/") || has_image_ext(&f.name) || has_image_ext(&f.path) {
             images.insert(path_attachment_key(&f.path));
@@ -110,8 +110,8 @@ pub fn composer_pill_style(
 /// What resting on a session badge says.
 pub fn session_tip(id: &str, title: Option<&str>) -> String {
     match title {
-        Some(t) => opencode_i18n::t!("rune.session.mention.openTitled", title = t, id = id),
-        None => opencode_i18n::t!("rune.session.mention.open", id = id),
+        Some(t) => openplan_i18n::t!("rune.session.mention.openTitled", title = t, id = id),
+        None => openplan_i18n::t!("rune.session.mention.open", id = id),
     }
 }
 
@@ -126,7 +126,7 @@ pub type BubbleBadges = (
 /// Single-pass ASCII pre-scan of `body` for the exact byte triggers that can produce a mention
 /// badge (`@`, `ses_`) or a plain URL link (`http://`, `https://`).
 ///
-/// Every recorded mention in `opencode_kit::mention::recorded_mentions` requires its slice to
+/// Every recorded mention in `openplan_kit::mention::recorded_mentions` requires its slice to
 /// start with `'@'`, `@session:ses_` and `plain_session_ids` require `"ses_"`, and
 /// `crate::tools::plain::urls` requires `"http://"` or `"https://"`. Because all trigger bytes
 /// are ASCII (`< 0x80`), they never appear inside multi-byte UTF-8 sequences.
@@ -288,9 +288,9 @@ pub fn comment_card(p: &Pal, c: &PromptComment, hint: bool, active: bool, wide: 
 }
 
 /// A note's two-line card (`packages/session-ui/src/message/comment-card.tsx:57-88,140-147`,
-/// `opencode#67505`): when commented, shows the comment over the note's `title` (selector) or
+/// `openplan#67505`): when commented, shows the comment over the note's `title` (selector) or
 /// `label`; when uncommented, shows `title` (selector) or `label` over `subtitle` or `label`.
-fn note_card(p: &Pal, n: &opencode_kit::model::NoteComment, active: bool, wide: bool) -> El {
+fn note_card(p: &Pal, n: &openplan_kit::model::NoteComment, active: bool, wide: bool) -> El {
     let comment = n.comment.trim();
     let title_trimmed = n.title.as_deref().map(str::trim).filter(|t| !t.is_empty());
     let subtitle_trimmed = n.subtitle.as_deref().map(str::trim).filter(|s| !s.is_empty());
@@ -305,8 +305,8 @@ fn note_card(p: &Pal, n: &opencode_kit::model::NoteComment, active: bool, wide: 
         title_trimmed.unwrap_or(&n.label)
     };
     let glyph = match n.icon.as_deref() {
-        Some("select-element") => &rune_theme_opencode::icons::SELECT_ELEMENT,
-        _ => &rune_theme_opencode::icons::GLOBE,
+        Some("select-element") => &rune_theme_openplan::icons::SELECT_ELEMENT,
+        _ => &rune_theme_openplan::icons::GLOBE,
     };
     let title = text(crate::tools::plain::one_line(heading_raw)).key("title").font(CARD_TITLE).color(p.text).truncate().w_full();
     let subtitle = row()
@@ -365,7 +365,7 @@ fn file_card(p: &Pal, f: &FileComment, active: bool, wide: bool) -> El {
         .gap(4.0)
         .center_y()
         .min_w(0.0)
-        .child(icon(rune_theme_opencode::file_icons::file(&f.path), 12.0))
+        .child(icon(rune_theme_openplan::file_icons::file(&f.path), 12.0))
         .child(rune::el::text_fmt(format_args!("{}{}", filename_truncated(&f.path, 14), f.lines_label())).font(CARD_SUBTITLE).color(p.muted).truncate());
     comment_card_frame(p, active, wide, title, subtitle).help(f.comment.clone()).help_above()
 }
@@ -375,8 +375,8 @@ fn file_card(p: &Pal, f: &FileComment, active: bool, wide: bool) -> El {
 /// icon ours doesn't have, has none.
 pub fn source_glyph(q: &Quote) -> Option<&'static Icon> {
     match q.source_icon() {
-        Some("terminal") => Some(&rune_theme_opencode::icons::TERMINAL),
-        Some("file") => Some(&rune_theme_opencode::icons::FILE_DOCUMENT),
+        Some("terminal") => Some(&rune_theme_openplan::icons::TERMINAL),
+        Some("file") => Some(&rune_theme_openplan::icons::FILE_DOCUMENT),
         _ => None,
     }
 }
@@ -389,7 +389,7 @@ pub fn quote_card(p: &Pal, q: &Quote, hint: bool, active: bool, wide: bool) -> E
     // A quote from outside the timeline names its source (`comment-card.tsx:135-137`): the
     // source's icon in place of the quote glyph, and its label while there's no comment.
     let glyph: &Icon = source_glyph(q).unwrap_or(&OUTLINE_QUOTE);
-    let label = if comment.is_some() { quote } else { q.source_label().unwrap_or(opencode_i18n::t!("ui.commentCard.quote")).to_owned() };
+    let label = if comment.is_some() { quote } else { q.source_label().unwrap_or(openplan_i18n::t!("ui.commentCard.quote")).to_owned() };
     // The quoted text starts as it is, whatever its first letter: official's card draws it as
     // plain text (`packages/session-ui/src/message/attachment-card.css`,
     // `attachment-card-title`; `comment-card.tsx:54`), with nothing over its start.
@@ -406,7 +406,7 @@ pub fn quote_card(p: &Pal, q: &Quote, hint: bool, active: bool, wide: bool) -> E
     };
     let mut subtitle = el().key("subtitle").w_full().h(16.0);
     if hint {
-        let edit = if comment.is_some() { opencode_i18n::t!("ui.commentCard.editComment") } else { opencode_i18n::t!("ui.commentCard.addComment") };
+        let edit = if comment.is_some() { openplan_i18n::t!("ui.commentCard.editComment") } else { openplan_i18n::t!("ui.commentCard.addComment") };
         subtitle = if crate::style::hover_none() && comment.is_none() {
             subtitle.child(line("comment-line", &COMMENT, edit.to_owned(), p.text))
         } else {
@@ -426,7 +426,7 @@ pub fn quotes_on_message<S: TimelineHost>(s: &S, p: &Pal, session: &str, id: &st
     if s.inline_quotes() {
         return crate::user_quotes::view(s, p, session, id, pending);
     }
-    let quotes = opencode_kit::model::user_comments(id);
+    let quotes = openplan_kit::model::user_comments(id);
     if quotes.is_empty() {
         return None;
     }
@@ -444,7 +444,7 @@ pub fn quotes_on_message<S: TimelineHost>(s: &S, p: &Pal, session: &str, id: &st
             row()
                 .key("show-more")
                 .role("button")
-                .label_static(opencode_i18n::t!("ui.common.showMore"))
+                .label_static(openplan_i18n::t!("ui.common.showMore"))
                 .h(24.0)
                 .px(9.0)
                 .center_y()
@@ -456,7 +456,7 @@ pub fn quotes_on_message<S: TimelineHost>(s: &S, p: &Pal, session: &str, id: &st
                     tx.instant();
                     s.open_quote_more(id.clone());
                 })
-                .child(text(opencode_i18n::t!("ui.common.showMore")).font(BUTTON).color(p.muted)),
+                .child(text(openplan_i18n::t!("ui.common.showMore")).font(BUTTON).color(p.muted)),
         );
     }
     Some(c)

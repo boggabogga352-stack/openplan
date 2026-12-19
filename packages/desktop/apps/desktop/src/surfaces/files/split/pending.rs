@@ -2,8 +2,8 @@
 
 use std::rc::Rc;
 
-use opencode_feature_files::ReplyFileClick;
-use opencode_feature_review::{Anchor, ChangeMode};
+use openplan_feature_files::ReplyFileClick;
+use openplan_feature_review::{Anchor, ChangeMode};
 use rune::{Mods, PointerButton, Tx};
 use rune_kit::diff::DiffMode;
 
@@ -322,7 +322,7 @@ defer_action!(tx true, filter_open_review(sid: &str, path: &str) => |m, s, tx| (
 
 pub(crate) fn open_reply_link(s: &mut App, href: &str, tx: &mut Tx) {
     if let Some(m) = ready_module(s) { (m.open_reply_link)(s, href, tx); return; }
-    let sid = opencode_kernel::AppEnv::active_session_id(s).map(str::to_owned);
+    let sid = openplan_kernel::AppEnv::active_session_id(s).map(str::to_owned);
     if try_handle_immediate_link(s, sid.as_deref(), href, false, tx) { return; }
     let origin = ActionOrigin::capture(s);
     enqueue(s, Some(PA::OpenReplyLink { origin, href: href.to_owned(), button: tx.button(), mods: tx.mods() }), true, Some(tx));
@@ -330,7 +330,7 @@ pub(crate) fn open_reply_link(s: &mut App, href: &str, tx: &mut Tx) {
 
 pub(crate) fn click_reply_link(s: &mut App, url: &str, click: ReplyFileClick, tx: &mut Tx) {
     if let Some(m) = ready_module(s) { (m.click_reply_link)(s, url, click, tx); return; }
-    let sid = opencode_kernel::AppEnv::active_session_id(s).map(str::to_owned);
+    let sid = openplan_kernel::AppEnv::active_session_id(s).map(str::to_owned);
     if try_handle_immediate_link(s, sid.as_deref(), url, false, tx) { return; }
     let origin = ActionOrigin::capture(s);
     enqueue(s, Some(PA::ClickReplyLink { origin, url: url.to_owned(), click, button: tx.button(), mods: tx.mods() }), true, Some(tx));

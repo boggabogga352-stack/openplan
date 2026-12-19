@@ -93,8 +93,8 @@ fn truncate_chars(mut s: String, max_chars: usize) -> String {
     s
 }
 
-pub(crate) const MSG_NOTIF: &str = "opencode.notif";
-pub(crate) const MSG_NOTIF_EVENT: &str = "opencode.notif_event";
+pub(crate) const MSG_NOTIF: &str = "openplan.notif";
+pub(crate) const MSG_NOTIF_EVENT: &str = "openplan.notif_event";
 pub(crate) const NOTIF_OP_SHOW: i32 = 0;
 pub(crate) const NOTIF_OP_CLOSE: i32 = 1;
 

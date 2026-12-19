@@ -1,12 +1,12 @@
 ---
 title: "Effect SDK"
-description: "Kør OpenCode i et Effect-program med @opencode/sdk/effect, det indlejrede SDK skrevet til Effect."
+description: "Kør OpenPlan i et Effect-program med @openplan/sdk/effect, det indlejrede SDK skrevet til Effect."
 ---
 
-`@opencode/sdk/effect` er det indlejrede SDK skrevet til Effect. Operationerne returnerer typede Effects og Streams. Når det Scope, de hører til, lukkes, frigives routeren, Location-tjenesterne, fibers og pluginregistreringerne.
+`@openplan/sdk/effect` er det indlejrede SDK skrevet til Effect. Operationerne returnerer typede Effects og Streams. Når det Scope, de hører til, lukkes, frigives routeren, Location-tjenesterne, fibers og pluginregistreringerne.
 
 ```sh
-bun add @opencode/sdk effect@4.0.1
+bun add @openplan/sdk effect@4.0.1
 ```
 
 ## Opret en vært
@@ -14,16 +14,16 @@ bun add @opencode/sdk effect@4.0.1
 Opret værten i `Effect.scoped`, og brug derefter de genererede API-grupper eller aliaset `sessions`.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/sdk/effect"
+import { AbsolutePath, Location, OpenPlan } from "@openplan/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.scoped(
   Effect.gen(function* () {
-    const opencode = yield* OpenCode.create()
-    const session = yield* opencode.sessions.create({
+    const openplan = yield* OpenPlan.create()
+    const session = yield* openplan.sessions.create({
       location: Location.Ref.make({ directory: AbsolutePath.make("/workspace") }),
     })
-    yield* opencode.sessions.prompt({
+    yield* openplan.sessions.prompt({
       sessionID: session.id,
       text: "Review the current changes",
     })
@@ -35,11 +35,11 @@ const session = await Effect.runPromise(program)
 ```
 
 Den indlejrede vært bruger samme skemaværdier, erklærede fejl, indstillinger for anmodningen og Streams som
-`@opencode/client/effect`.
+`@openplan/client/effect`.
 
 ```ts
-const info = yield* opencode.server.info()
-const sessions = yield* opencode.sessions.list()
+const info = yield* openplan.server.info()
+const sessions = yield* openplan.sessions.list()
 ```
 
 ## Stream hændelser
@@ -49,19 +49,19 @@ Streaming-endpoints returnerer Effect-`Stream`-værdier. Start de læsere, der s
 ```ts
 import { Effect, Stream } from "effect"
 
-yield* opencode.events.subscribe().pipe(
-  Stream.runForEach((event) => Effect.logInfo("OpenCode event", { type: event.type })),
+yield* openplan.events.subscribe().pipe(
+  Stream.runForEach((event) => Effect.logInfo("OpenPlan event", { type: event.type })),
   Effect.forkScoped,
 )
 ```
 
 ## Tilpas
 
-Tilpas din OpenCode-instans ved at registrere Effect-plugins. Brug den indlejrede
+Tilpas din OpenPlan-instans ved at registrere Effect-plugins. Brug den indlejrede
 host til at tilpasse agenter, modeller, værktøjer og anden adfærd:
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 const plugin = Plugin.define({
@@ -77,7 +77,7 @@ const plugin = Plugin.define({
     }),
 })
 
-yield* opencode.plugin(plugin)
+yield* openplan.plugin(plugin)
 ```
 
 Se den [fulde Effect-plugindokumentation](/build/plugins/effect) for plugin-
@@ -85,16 +85,16 @@ hooks, transforms, værktøjer og den komplette plugin-kontekst.
 
 ## Layer
 
-Brug `OpenCode.layer()`, når den indlejrede vært skal være en applikationstjeneste.
+Brug `OpenPlan.layer()`, når den indlejrede vært skal være en applikationstjeneste.
 
 ```ts
-import { OpenCode } from "@opencode/sdk/effect"
+import { OpenPlan } from "@openplan/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.gen(function* () {
-  const opencode = yield* OpenCode.Service
-  return yield* opencode.server.info()
+  const openplan = yield* OpenPlan.Service
+  return yield* openplan.server.info()
 })
 
-const health = await Effect.runPromise(program.pipe(Effect.provide(OpenCode.layer())))
+const health = await Effect.runPromise(program.pipe(Effect.provide(OpenPlan.layer())))
 ```

@@ -31,7 +31,7 @@ export const Plugin = WebSearchProvider.definePlugin({
         { query: input.query, max_results: 8 },
         {
           "User-Agent": App.useragent(ctx.app),
-          "X-Pplx-Integration": `opencode/${ctx.app.version}`,
+          "X-Pplx-Integration": `openplan/${ctx.app.version}`,
           ...(credential?.type === "key" ? { Authorization: `Bearer ${credential.key}` } : {}),
         },
         "application/json",

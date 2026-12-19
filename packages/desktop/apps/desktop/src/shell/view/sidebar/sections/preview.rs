@@ -8,7 +8,7 @@ use super::*;
 use crate::tabs::sections::drag::{DragState, Settling};
 use crate::tabs::sections::model::{Drop, Item};
 use crate::tabs::sections::{self as sec, model};
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_ui::virtual_key::with_prefixed_key;
 
 /// Whether the sidebar sections surface is onscreen (story stage, docked open, or hover-peek open).
 /// Closing the sidebar or leaving hover-peek immediately hides the overlay preview and restores

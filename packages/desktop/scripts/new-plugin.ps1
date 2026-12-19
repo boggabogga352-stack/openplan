@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  5-second scaffolder for OpenCode (Rune) PsychoScript plugins (.ts, .tsx, or .js).
+  5-second scaffolder for OpenPlan (Rune) PsychoScript plugins (.ts, .tsx, or .js).
 
 .DESCRIPTION
   Thin PowerShell wrapper around scripts/new-plugin.mjs using Bun (preferred) or Node.js >= 18.

@@ -13,18 +13,18 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
 use std::sync::Arc;
 
-use opencode_api::generated::{
+use openplan_api::generated::{
     AgentInfo, ModelInfo, ModelRef, SessionInboxInfo, SessionInfo, SessionMessageAssistant,
     SessionMessageAssistantContentItem, SessionMessageAssistantFinish, SessionMessageCompaction,
     SessionStructuredError,
 };
-use opencode_local::cli_config::{Markdown as MarkdownMode, Resolved, TurnTokens, Visibility};
-use opencode_plugin::claim::ToolClaims;
-use opencode_store::location::{Catalog, Location};
-use opencode_store::{Keep, LoadMore, MAX_MESSAGES, MessageKey, PAGE_SIZE, Parts, State, Window};
-use opencode_tui_ui::markdown::CodeBlockRenderers;
-use opencode_tui_ui::theme::ThemeMode;
-use opencode_tui_ui::tool_info::ToolKind;
+use openplan_local::cli_config::{Markdown as MarkdownMode, Resolved, TurnTokens, Visibility};
+use openplan_plugin::claim::ToolClaims;
+use openplan_store::location::{Catalog, Location};
+use openplan_store::{Keep, LoadMore, MAX_MESSAGES, MessageKey, PAGE_SIZE, Parts, State, Window};
+use openplan_tui_ui::markdown::CodeBlockRenderers;
+use openplan_tui_ui::theme::ThemeMode;
+use openplan_tui_ui::tool_info::ToolKind;
 use opentui::input::MouseEventKind;
 use opentui::syntax::SyntaxTheme;
 use opentui::widget::{ScrollCause, ScrollEdge};
@@ -125,7 +125,7 @@ struct Hooks {
     /// The layout handler, which places the pinned group header.
     layout: Option<HandlerId>,
     /// The plugin viewport.
-    published: Option<opencode_plugin::behave::Publication>,
+    published: Option<openplan_plugin::behave::Publication>,
     /// See [`Transcript::on_placed`].
     placed: Option<Rc<dyn Fn()>>,
 }
@@ -325,7 +325,7 @@ struct Paint {
 
 impl Paint {
     fn new(theme: Theme) -> Self {
-        let syntax = opencode_tui_ui::code::syntax_theme(&theme);
+        let syntax = openplan_tui_ui::code::syntax_theme(&theme);
         let mut palette = Vec::new();
         for color in theme.categorical().iter().map(|scale| scale.step(400)) {
             if !palette.contains(&color) {
@@ -541,16 +541,16 @@ impl Transcript {
 
     /// Publishes the transcript with `scroll` as its mover. Its moves, whatever moved it, and its resizes run the
     /// host's behaviors; a pointer that only moves over it does not.
-    pub fn publish(&self, tui: &Tui, scroll: Rc<dyn Fn(&opencode_plugin::abi::v2::Scroll)>) {
+    pub fn publish(&self, tui: &Tui, scroll: Rc<dyn Fn(&openplan_plugin::abi::v2::Scroll)>) {
         let read = bind!(self.0.this.clone(), |inner| inner.viewport());
-        let published = opencode_plugin::behave::Published { read: Rc::new(read), scroll };
-        let published = opencode_plugin::behave::publish_transcript(&tui.app, published);
+        let published = openplan_plugin::behave::Published { read: Rc::new(read), scroll };
+        let published = openplan_plugin::behave::publish_transcript(&tui.app, published);
         self.0.hooks.borrow_mut().published = Some(published);
         let app = tui.app.clone();
-        self.0.scroll.on_scroll(move |_, _| opencode_plugin::behave::transcript_moved(&app));
+        self.0.scroll.on_scroll(move |_, _| openplan_plugin::behave::transcript_moved(&app));
         for resized in [self.0.scroll.as_any(), self.0.scroll.content_view().as_any()] {
             let app = tui.app.clone();
-            resized.on_resize(move |_, _| opencode_plugin::behave::transcript_moved(&app));
+            resized.on_resize(move |_, _| openplan_plugin::behave::transcript_moved(&app));
         }
     }
 
@@ -868,7 +868,7 @@ impl Transcript {
         self.0.grow(tui, down)
     }
 
-    /// The oldest and newest message of the mounted rows (see [`opencode_store::LoadMore::keep`]).
+    /// The oldest and newest message of the mounted rows (see [`openplan_store::LoadMore::keep`]).
     pub fn keep(&self, tui: &Tui) -> Option<Keep> {
         self.0.keep(tui)
     }
@@ -1604,7 +1604,7 @@ impl Inner {
         self.register(tui);
     }
 
-    fn viewport(&self) -> opencode_plugin::abi::v2::TranscriptView {
+    fn viewport(&self) -> openplan_plugin::abi::v2::TranscriptView {
         // Counted again only when the specs or the window's start change: a key or a wheel step costs nothing
         // proportional to the history.
         let above = {
@@ -1663,7 +1663,7 @@ impl Inner {
             }
             None => Vec::new(),
         };
-        let published: Vec<opencode_plugin::abi::v2::TranscriptRow> = model
+        let published: Vec<openplan_plugin::abi::v2::TranscriptRow> = model
             .mounted
             .iter()
             .zip(names)
@@ -1678,7 +1678,7 @@ impl Inner {
                     Body::Group(_) => "group",
                     _ => "other",
                 };
-                (rect.height > 0.0).then(|| opencode_plugin::abi::v2::TranscriptRow {
+                (rect.height > 0.0).then(|| openplan_plugin::abi::v2::TranscriptRow {
                     kind: kind.to_owned(),
                     message,
                     part,
@@ -1689,7 +1689,7 @@ impl Inner {
             .collect();
         let mut revision = DefaultHasher::new();
         published.hash(&mut revision);
-        opencode_plugin::abi::v2::TranscriptView {
+        openplan_plugin::abi::v2::TranscriptView {
             offset: self.scroll.scroll_position().1.round() as i32,
             viewport: self.scroll.rect().height as i32,
             extent: self.scroll.content_view().rect().height as i32,
@@ -2290,7 +2290,7 @@ impl Inner {
     }
 
     /// Loads an older page, which mounts at once unless it is a `prefetch` the window reaches later. Past
-    /// [`opencode_store::MAX_MESSAGES`], the newest pages a page below the mounted rows drop.
+    /// [`openplan_store::MAX_MESSAGES`], the newest pages a page below the mounted rows drop.
     fn load_older(&self, tui: &Tui, prefetch: bool) -> bool {
         let Some(session) = self.model.borrow().session.clone() else { return false };
         if !tui.data.read(|state| state.has_more_messages(&session)) {
@@ -2318,7 +2318,7 @@ impl Inner {
 
     /// Ends an older-page load the reader asked for, or reached the loaded top during: its page mounts, the history
     /// hint hides and the rows far below drop.
-    fn older_landed(&self, result: Result<(), opencode_store::Error>) {
+    fn older_landed(&self, result: Result<(), openplan_store::Error>) {
         let mut model = self.model.borrow_mut();
         (model.loading_older, model.older_waiting) = (false, false);
         // `Home` or `End` moved the window meanwhile, and owns the hint and the rows now.
@@ -2339,7 +2339,7 @@ impl Inner {
 
     /// Loads the next newer page while the loaded messages stop short of the tail, or waits for the one loading, then
     /// runs `done` with whether it published (`End`, a cancel or another window read ends it). Returns whether a page
-    /// loads. Past [`opencode_store::MAX_MESSAGES`], the oldest pages a page above the mounted rows drop.
+    /// loads. Past [`openplan_store::MAX_MESSAGES`], the oldest pages a page above the mounted rows drop.
     fn load_newer(&self, tui: &Tui, done: impl FnOnce(&Tui, bool) + 'static) -> bool {
         let Some(session) = self.model.borrow().session.clone() else { return false };
         if !tui.data.read(|state| state.has_newer_messages(&session)) {
@@ -2465,7 +2465,7 @@ impl<'a> Visible<'a> {
 #[derive(Clone, Copy)]
 pub struct Messages<'a> {
     /// `None` for messages outside the store, whose keys are their positions.
-    transcript: Option<&'a opencode_store::Transcript>,
+    transcript: Option<&'a openplan_store::Transcript>,
     pub visible: &'a [SessionMessageInfo],
 }
 

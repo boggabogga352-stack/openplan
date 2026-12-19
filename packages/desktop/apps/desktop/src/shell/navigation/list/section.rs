@@ -1,15 +1,15 @@
 use std::rc::Rc;
 
-use opencode_i18n::{plural, t};
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::{self, Item, Menu};
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_i18n::{plural, t};
+use openplan_kit::model::Project;
+use openplan_kit::servers::ServerKey;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::Pal;
+use openplan_ui::popup::{self, Item, Menu};
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{El, Tx, el, icon, row, spacer, text};
 use rune_kit::shell::TabItemStatus;
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::super::view_model::{DateSection, HiddenMark, Section, SectionHeading, StatusBucket};
 use super::super::state_mut;
@@ -80,9 +80,9 @@ pub(super) fn render_section_header(s: &App, p: &Pal, sec: &Section) -> El {
         }
         let mut h = DefaultHasher::new();
         (
-            (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-            opencode_i18n::locale().id(),
-            opencode_ui::scroller::device_scale().to_bits(),
+            (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp()),
+            openplan_i18n::locale().id(),
+            openplan_ui::scroller::device_scale().to_bits(),
             icons_ver,
             (sec.id.as_str(), sec.collapsible, sec.collapsed, sec.running, sec.hidden_mark.map(|m| m as u8)),
             (sec.hidden_sessions.len(), sec.rows.len()),
@@ -180,7 +180,7 @@ pub(super) fn render_section_header(s: &App, p: &Pal, sec: &Section) -> El {
                 .radius(if tray { 0.0 } else { section_head::RADIUS }),
         );
         // A header that can't fold (Group by Date's Today) is only its name (`SectionHeader`'s
-        // fallback, `list.tsx`, `opencode#69418`).
+        // fallback, `list.tsx`, `openplan#69418`).
         if sec.collapsible {
             hdr = hdr.role("button").hover(p.hover).focus_inset(p);
         }

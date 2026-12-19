@@ -3,7 +3,7 @@ import { credentialWrites, integrationRoutes, sink } from "./fixture"
 
 // `auth switch` for an integration without stored credentials.
 export default defineCli({
-  args: ["auth", "switch", "opencode-go", "x"],
+  args: ["auth", "switch", "openplan-go", "x"],
   env: sink,
   server: { routes: [...integrationRoutes(), ...credentialWrites] },
 })

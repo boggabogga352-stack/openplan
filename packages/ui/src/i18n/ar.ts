@@ -79,7 +79,7 @@ export const dict = {
 
   "dialog.usageExceeded.freeTier.title": "تم الوصول إلى الحد المجاني",
   "dialog.usageExceeded.freeTier.description":
-    "اشترك في OpenCode Go مقابل $10/شهر للحصول على وصول موثوق إلى أفضل النماذج مفتوحة المصدر.",
+    "اشترك في OpenPlan Go مقابل $10/شهر للحصول على وصول موثوق إلى أفضل النماذج مفتوحة المصدر.",
   "dialog.usageExceeded.freeTier.actionLabel": "اشترك",
 
   "ui.sessionTurn.status.delegating": "جارٍ تفويض العمل",
@@ -343,8 +343,8 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "تم بلوغ ميزانية النموذج · هذا النموذج متوقف مؤقتًا حتى إعادة التعيين",
   "ui.sessionTurn.budgetLimit.useFreeModel": "استخدام نموذج مجاني",
   "ui.sessionTurn.budgetLimit.switchModel": "تبديل النموذج",
-  "ui.sessionTurn.goLimit.title": "لقد بلغت حد استخدام OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "لقد بلغت حد استخدام OpenCode Go. يُعاد تعيينه في {{time}}.",
+  "ui.sessionTurn.goLimit.title": "لقد بلغت حد استخدام OpenPlan Go.",
+  "ui.sessionTurn.goLimit.lineReset": "لقد بلغت حد استخدام OpenPlan Go. يُعاد تعيينه في {{time}}.",
   "ui.sessionTurn.goLimit.titleWindow": "لقد بلغت حد استخدام {{product}} ({{window}}).",
   "ui.sessionTurn.goLimit.lineWindowReset": "لقد بلغت حد استخدام {{product}} ({{window}}). يُعاد تعيينه في {{time}}.",
   "ui.sessionTurn.goLimit.window.fiveHour": "5 ساعات",
@@ -361,7 +361,7 @@ export const dict = {
   "ui.sessionTurn.goAccess.paused": "{{product}} متوقف مؤقتًا حتى {{date}}.",
   "ui.sessionTurn.goAccess.pausedUndated": "{{product}} متوقف مؤقتًا.",
   "ui.sessionTurn.goAction.addBalance": "إضافة رصيد",
-  "ui.sessionTurn.goBalance.goTitle": "تم استخدام حد OpenCode Go بالكامل.",
+  "ui.sessionTurn.goBalance.goTitle": "تم استخدام حد OpenPlan Go بالكامل.",
   "ui.sessionTurn.goBalance.empty": "نفد رصيدك.",
   "ui.sessionTurn.goBalance.title": "رصيدك فارغ.",
   "ui.sessionTurn.goBalance.ownerOrAdmin": "يمكن للمالك أو المسؤول إضافة رصيد.",

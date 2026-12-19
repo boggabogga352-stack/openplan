@@ -1,12 +1,12 @@
 ---
 title: "테마"
-description: "라이트 및 다크 모드, 색상 계열, 상태 색상, 토큰을 갖춘 커스텀 OpenCode 터미널 테마를 JSON 파일로 만드세요."
+description: "라이트 및 다크 모드, 색상 계열, 상태 색상, 토큰을 갖춘 커스텀 OpenPlan 터미널 테마를 JSON 파일로 만드세요."
 ---
 
 터미널 UI에서 `Ctrl+P`를 누르고 **Open settings**를 선택한 뒤 **Theme**을 열어 테마를 고르세요. 전역 CLI
 구성에서 직접 설정할 수도 있습니다.
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "tokyonight",
@@ -15,17 +15,17 @@ description: "라이트 및 다크 모드, 색상 계열, 상태 색상, 토큰�
 }
 ```
 
-테마는 터미널 클라이언트에 속합니다. 테마 선택은 `cli.json`에 넣고 `opencode.json`에는 넣지 마세요. 구성 위치와 다른
+테마는 터미널 클라이언트에 속합니다. 테마 선택은 `cli.json`에 넣고 `openplan.json`에는 넣지 마세요. 구성 위치와 다른
 터미널 설정은 [CLI 설정](/cli/config)을 참고하세요.
 
 ## 모드
 
 `system`을 쓰면 터미널 모양을 따르고, 테마를 한 가지 모드로 고정할 수도 있습니다.
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
-    "name": "opencode",
+    "name": "openplan",
     "mode": "dark"
   }
 }
@@ -37,13 +37,13 @@ description: "라이트 및 다크 모드, 색상 계열, 상태 색상, 토큰�
 | `dark`   | 항상 다크 테마를 사용합니다.                  |
 | `light`  | 항상 라이트 테마를 사용합니다.                |
 
-커스텀 테마가 한 가지 모드만 제공하면, 다른 모드를 선택해도 OpenCode는 테마가 제공하는 모드를 사용합니다.
+커스텀 테마가 한 가지 모드만 제공하면, 다른 모드를 선택해도 OpenPlan는 테마가 제공하는 모드를 사용합니다.
 
 ## 내장 테마
 
 이름으로 내장 테마를 선택하세요.
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "catppuccin"
@@ -56,17 +56,17 @@ description: "라이트 및 다크 모드, 색상 계열, 상태 색상, 토큰�
 - `aura`, `ayu`, `carbonfox`, `cobalt2`, `cursor`, `dracula`, `everforest`, `flexoki`
 - `catppuccin`, `catppuccin-frappe`, `catppuccin-macchiato`
 - `github`, `gruvbox`, `kanagawa`, `material`, `matrix`, `mercury`, `monokai`, `nightowl`, `nord`
-- `one-dark`, `opencode`, `opencode-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
+- `one-dark`, `openplan`, `openplan-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
 - `solarized`, `synthwave84`, `tokyonight`, `vercel`, `vesper`, `zenburn`
 
-`system` 테마는 OpenCode가 터미널 팔레트를 읽을 수 있을 때 사용할 수 있습니다.
+`system` 테마는 OpenPlan가 터미널 팔레트를 읽을 수 있을 때 사용할 수 있습니다.
 
 ## 파일
 
 `ocean`이라는 전역 테마를 만들려면 테마 도구로 전역 테마 디렉터리에 완전한 파일을 생성하세요. 관련 구조는
 다음과 같습니다.
 
-```json title="~/.config/opencode/themes/ocean.json (excerpt)"
+```json title="~/.config/openplan/themes/ocean.json (excerpt)"
 {
   "base": {
     "text": {
@@ -86,15 +86,15 @@ description: "라이트 및 다크 모드, 색상 계열, 상태 색상, 토큰�
 
 | 범위     | 디렉터리                                |
 | -------- | --------------------------------------- |
-| 전역     | `~/.config/opencode/themes/`            |
-| 프로젝트 | 프로젝트 트리의 `.opencode/themes/`     |
+| 전역     | `~/.config/openplan/themes/`            |
+| 프로젝트 | 프로젝트 트리의 `.openplan/themes/`     |
 
-OpenCode는 `.json` 파일만 읽습니다. 현재 디렉터리에 가까운 테마가 같은 이름의 전역 또는 상위 테마를 대체합니다.
+OpenPlan는 `.json` 파일만 읽습니다. 현재 디렉터리에 가까운 테마가 같은 이름의 전역 또는 상위 테마를 대체합니다.
 
 ## 형식
 
 모든 V2 테마는 완전한 `base` 토큰 트리 하나와 `light` 또는 `dark` 색상 팔레트를 하나 이상 선언합니다.
-모드는 해당 파일의 base에서만 상속하며, OpenCode 기본 제공 테마나 서로에게서 상속하지 않습니다. 커스터마이즈하기
+모드는 해당 파일의 base에서만 상속하며, OpenPlan 기본 제공 테마나 서로에게서 상속하지 않습니다. 커스터마이즈하기
 전에 테마 도구로 완전한 base를 생성하세요.
 
 아래 예제는 각 개념과 관련된 섹션만 보여 주며 완전한 테마 파일이 아닙니다.

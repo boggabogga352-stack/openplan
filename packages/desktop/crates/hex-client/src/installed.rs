@@ -1,4 +1,4 @@
-//! Install-tip signals from `anomalyco/opencode@141be750b2`,
+//! Install-tip signals from `anomalyco/openplan@141be750b2`,
 //! `packages/desktop/src/main/files/hex.ts` (`hexPaths` and `detectHex`).
 
 #[cfg(any(unix, windows))]

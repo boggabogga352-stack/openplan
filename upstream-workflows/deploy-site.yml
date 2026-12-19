@@ -1,6 +1,6 @@
 name: deploy-site
 
-# Deploys the opencode.ai site (services/site) to dev.opencode.ai or opencode.ai.
+# Deploys the openplan.ai site (services/site) to dev.openplan.ai or openplan.ai.
 #
 # - build runs repository code (bun install, services/site/script/build.ts) with
 #   no environment and no secrets. The workflow's own read-only GITHUB_TOKEN is
@@ -28,7 +28,7 @@ permissions:
 
 jobs:
   site-build:
-    if: github.repository == 'anomalyco/opencode' && (github.ref_name == 'dev' || github.ref_name == 'production')
+    if: github.repository == 'anomalyco/openplan' && (github.ref_name == 'dev' || github.ref_name == 'production')
     runs-on: blacksmith-4vcpu-ubuntu-2404
     outputs:
       digest: ${{ steps.upload.outputs.digest }}
@@ -58,7 +58,7 @@ jobs:
 
   site-deploy:
     needs: site-build
-    if: github.repository == 'anomalyco/opencode' && (github.ref_name == 'dev' || github.ref_name == 'production')
+    if: github.repository == 'anomalyco/openplan' && (github.ref_name == 'dev' || github.ref_name == 'production')
     runs-on: blacksmith-4vcpu-ubuntu-2404
     environment: ${{ github.ref_name }}
     permissions:
@@ -91,8 +91,8 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
-          role-to-assume: arn:aws:iam::604439173067:role/github/opencode-${{ github.ref_name }}
-          role-session-name: opencode-${{ github.run_id }}
+          role-to-assume: arn:aws:iam::604439173067:role/github/openplan-${{ github.ref_name }}
+          role-session-name: openplan-${{ github.run_id }}
           aws-region: us-east-1
 
       # A 15-minute token for this stage, minted by the token issuer (anomalyco/secrets) from the role above.

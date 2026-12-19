@@ -1,6 +1,6 @@
 import { describe, expect } from "bun:test"
 import { Duration, Effect } from "effect"
-import { ServerHandoff } from "@opencode/core/codemode/handoff-signal"
+import { ServerHandoff } from "@openplan/core/codemode/handoff-signal"
 import { it } from "./lib/effect"
 
 describe("ServerHandoff", () => {

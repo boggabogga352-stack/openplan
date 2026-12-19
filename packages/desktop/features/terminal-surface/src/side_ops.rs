@@ -3,12 +3,12 @@
 //! between them; key and IME dispatch to the terminal that has the keyboard, and the server's
 //! `pty.*` events.
 
-use opencode_kit::persistent_pty::parse_persistent_pty_info;
-use opencode_ui::keymap::{Bind, overrides, sequence};
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_kit::persistent_pty::parse_persistent_pty_info;
+use openplan_ui::keymap::{Bind, overrides, sequence};
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{Drag, El, Ime, Key, KeyEvent, KeyPlatform, PointerPress, Tx, icon, row, text};
 use serde_json::Value;
-use opencode_ui::palette::Pal;
+use openplan_ui::palette::Pal;
 use terminal::ScrollOp;
 
 use crate::{

@@ -19,8 +19,8 @@ use std::ops::Range;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 
-use opencode_kit::client::PathAttachment;
-use opencode_kit::model::{Attachment, PromptComment};
+use openplan_kit::client::PathAttachment;
+use openplan_kit::model::{Attachment, PromptComment};
 use serde::Deserialize;
 use serde_json::Value;
 

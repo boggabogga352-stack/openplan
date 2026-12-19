@@ -3,8 +3,8 @@
 // New terminal (Ctrl+Alt+T), the + menu's Terminal row, and the narrow window's Terminal view.
 // The shells, their screens and their keys are the host's terminal engine's (`Terminal`).
 
-const plugin = require("@opencode/plugin");
-const ui = require("@opencode/ui");
+const plugin = require("@openplan/plugin");
+const ui = require("@openplan/ui");
 
 // Default titles, including those of releases that created them in the interface language
 // (title.ts): "Terminal 2" reads as the language's own.
@@ -150,7 +150,7 @@ module.exports = plugin.defineWindow((ctx) => {
     // Shows the session's terminal for the agent, answering with the terminal it shows.
     ctx.AddMcpTool({
         name: "open_terminal",
-        description: "Show the integrated terminal dock in OpenCode (Rune) for this session's workspace.",
+        description: "Show the integrated terminal dock in OpenPlan (Rune) for this session's workspace.",
         inputSchema: {
             type: "object",
             properties: {

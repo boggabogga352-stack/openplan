@@ -2,15 +2,15 @@
 
 use std::io::Write;
 
-use opencode_api::client::Client;
-use opencode_api::generated::{
+use openplan_api::client::Client;
+use openplan_api::generated::{
     ExperimentalMediaGetInput, ExperimentalSessionExportInput, ExperimentalSessionWaitInput, FileNotFoundError,
     MediaHash, MessageListInputType, ModelRef, PromptAgentAttachment, PromptFileAttachment, PromptFileSource,
     PromptMention, PromptSkillAttachment, ProviderID, SessionInboxCancelInput, SessionInboxInfo, SessionInfo,
     SessionInterruptInput, SessionMessageAssistantContentItem, SessionMessageCompaction, SessionMessageID,
     SessionMessageUser, SessionRevertClearInput, SessionRevertStageInput, SessionUpdateInput,
 };
-use opencode_tui_ui::keymap::Slash;
+use openplan_tui_ui::keymap::Slash;
 
 use super::find_view::{self, FindInner};
 use super::history::{self, Scan};
@@ -459,7 +459,7 @@ pub(crate) fn append_prompt(tui: &Tui, session: &SessionID, prompt: Value, redoa
         drafts.record(session, text, prompt["text"].as_str().unwrap_or_default());
     }
     let prompt = match &before {
-        Some(before) => append(before, prompt, opencode_tui_ui::prompt_input::parse::measure(&tui.app, text)),
+        Some(before) => append(before, prompt, openplan_tui_ui::prompt_input::parse::measure(&tui.app, text)),
         None => prompt,
     };
     if let Some(inner) = mounted {
@@ -503,8 +503,8 @@ pub(crate) fn read_back(tui: &Tui, mut prompt: Value, strict: bool, then: impl F
     });
     tui.app.spawn(
         futures_util::future::join_all(reads),
-        bind!(tui, |tui, _, mut read: Vec<Result<String, opencode_api::error::Error>>| {
-            let missing = |error: &opencode_api::error::Error| {
+        bind!(tui, |tui, _, mut read: Vec<Result<String, openplan_api::error::Error>>| {
+            let missing = |error: &openplan_api::error::Error| {
                 error.declared().is_some_and(|declared| declared.is::<FileNotFoundError>())
             };
             let failed = read.iter().find_map(|read| read.as_ref().err().filter(|error| !missing(error)));
@@ -566,7 +566,7 @@ fn append(prompt: &Value, following: Value, end: u32) -> Value {
 pub(crate) fn restored(app: &App, mut prompt: Value) -> Value {
     let units: Vec<u16> = prompt["text"].as_str().unwrap_or_default().encode_utf16().collect();
     let cells =
-        |index: usize| opencode_tui_ui::prompt_input::parse::measure(app, &String::from_utf16_lossy(&units[..index]));
+        |index: usize| openplan_tui_ui::prompt_input::parse::measure(app, &String::from_utf16_lossy(&units[..index]));
     for key in ["files", "agents", "skills"] {
         let Some(list) = prompt.get_mut(key).and_then(Value::as_array_mut) else { continue };
         for part in list {
@@ -653,7 +653,7 @@ fn transcript(
     tui: &Tui,
     session: &SessionID,
     sanitize: Option<bool>,
-) -> impl std::future::Future<Output = Result<Value, opencode_api::error::Error>> + Send + 'static {
+) -> impl std::future::Future<Output = Result<Value, openplan_api::error::Error>> + Send + 'static {
     let client = tui.data.client().clone();
     let session = session.clone();
     async move {
@@ -684,9 +684,9 @@ fn save(transcript: &Value, choice: export::Choice) -> Option<Exported> {
     let extension = if choice.format == export::Format::Json { "json" } else { "md" };
     let directory = match choice.location {
         export::Location::Project => std::env::current_dir().unwrap_or_default(),
-        export::Location::Temp => opencode_local::paths::temp(),
+        export::Location::Temp => openplan_local::paths::temp(),
     };
-    let path = directory.join(format!("session-{}.{extension}", opencode_local::id::v4()));
+    let path = directory.join(format!("session-{}.{extension}", openplan_local::id::v4()));
     let saved = std::fs::File::create(&path).and_then(|file| {
         let mut out = std::io::BufWriter::new(file);
         write(&mut out)?;
@@ -783,7 +783,7 @@ fn locale_string(ms: f64) -> String {
     if !ms.is_finite() {
         return "Invalid Date".to_owned();
     }
-    opencode_util::time::Zone::Local
+    openplan_util::time::Zone::Local
         .at(ms as i64)
         .map_or_else(|| "Invalid Date".to_owned(), |date| date.locale_string())
 }

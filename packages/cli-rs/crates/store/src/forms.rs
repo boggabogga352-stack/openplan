@@ -1,5 +1,5 @@
 //! Pending forms of sessions, and of [`GLOBAL`] for elicitations without one.
-use opencode_api::generated::*;
+use openplan_api::generated::*;
 
 use crate::asks::Waiting;
 use crate::core::{Asks, Effect};

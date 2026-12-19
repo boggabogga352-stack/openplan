@@ -1,8 +1,8 @@
-//! Desktop `Askpass` service adapter over `opencode_plugin_runtime::askpass`.
+//! Desktop `Askpass` service adapter over `openplan_plugin_runtime::askpass`.
 
 use std::rc::Rc;
 
-pub use opencode_plugin_runtime::askpass::{close, has_listeners};
+pub use openplan_plugin_runtime::askpass::{close, has_listeners};
 
 use super::{Data, Held, HostCtx, JsResult, Val, make_signal, spec_half};
 use crate::plugin_host::cx;
@@ -14,11 +14,11 @@ pub fn build(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> JsResult<()> {
     let v_sig = vmx.clone();
     let v_held = vmx.clone();
     let v_close = vmx.clone();
-    opencode_plugin_runtime::askpass::build(
+    openplan_plugin_runtime::askpass::build(
         ctx,
         obj,
         spec_half(vmx.half.kind),
-        opencode_plugin_runtime::askpass::Bindings {
+        openplan_plugin_runtime::askpass::Bindings {
             owner: vmx.half.token.clone(),
             get_vm: Box::new(move || v_vm.vm.get()),
             script_signal: vmx.script_signal.clone(),
@@ -45,5 +45,5 @@ pub fn build(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> JsResult<()> {
 
 /// The prompts that came and went for the listeners of `half`'s VM `vm` since the last poll.
 pub fn drain(half: &Rc<Half>, vm: u64) -> Vec<(String, Data)> {
-    opencode_plugin_runtime::askpass::drain(&half.token, vm)
+    openplan_plugin_runtime::askpass::drain(&half.token, vm)
 }

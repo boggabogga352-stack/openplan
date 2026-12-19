@@ -61,7 +61,7 @@ function v1Address(locale: Locale, slug: string, file: boolean, slash: boolean, 
 }
 
 /**
- * docs.opencode.ai (and docs.dev.opencode.ai) served the V1 docs from their own app, under /docs and
+ * docs.openplan.ai (and docs.dev.openplan.ai) served the V1 docs from their own app, under /docs and
  * at its root: every address there is the same path under /docs here, permanently, which takes it to
  * its V2 page or on to the V1 docs as for any other /docs path.
  */
@@ -113,7 +113,7 @@ function v1Fallback(slug: string, file: boolean, search: string) {
   if (locale !== undefined && locale !== first) return redirect(href(locale ? `${locale}/${page}` : page), 301)
   const target = moved.get(page)
   if (target) return redirect(docsHref(target, latestDocs), 301)
-  // Share links (docs.opencode.ai/s/<id>). Sharing is discontinued; opncd.ai explains it (lib/legacy.ts).
+  // Share links (docs.openplan.ai/s/<id>). Sharing is discontinued; opncd.ai explains it (lib/legacy.ts).
   if (first === "s" && rest.length === 1) return redirect(`https://opncd.ai/share/${rest[0]}`, 301)
   // The config schemas the V1 app served beside its pages are the site's.
   if (slug === "config.json" || slug === "tui.json") return redirect(`/${slug}`, 301)

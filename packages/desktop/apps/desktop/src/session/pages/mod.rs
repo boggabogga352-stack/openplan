@@ -6,10 +6,10 @@ use std::sync::{Arc, mpsc::{Receiver, Sender, channel}};
 use std::time::Duration;
 use rune::time::Instant;
 
-use opencode_kit::{client::Server, model::{Message, WireMessagePage}};
+use openplan_kit::{client::Server, model::{Message, WireMessagePage}};
 use rune::Waker;
 
-const STILL_TRYING: &str = "OpenCode isn't answering. Still trying.";
+const STILL_TRYING: &str = "OpenPlan isn't answering. Still trying.";
 #[cfg(not(target_arch = "wasm32"))]
 const ENTRIES: usize = 6;
 #[cfg(target_arch = "wasm32")]
@@ -72,7 +72,7 @@ pub(crate) struct State {
     /// Sessions that already triggered a one-shot cursor-less fallback after `400 InvalidCursorError`.
     cursor_recovered: HashSet<String>,
     /// Pre-revert message IDs to drop when the next `ReadOf::Newest` lands after an unloaded
-    /// `session.revert.committed` boundary (`opencode#68219`).
+    /// `session.revert.committed` boundary (`openplan#68219`).
     revert_replace: HashMap<String, HashSet<Box<str>>>,
     /// O(1) mirror of whether `histories` holds any timed entry (`Expanding`, `Filling`, or
     /// `Loading`) so steady `poll_pages` and `parked_readiness` skip scanning `histories`.
@@ -122,7 +122,7 @@ impl State {
         }
         let dropped_bridges: Vec<_> = self.bridges.extract_if(|id, _| !keep(id)).map(|(_, h)| h).collect();
         if sync_drop { drop((dropped, dropped_bridges)); }
-        else if !dropped.is_empty() || !dropped_bridges.is_empty() { opencode_ui::drop_off_ui((dropped, dropped_bridges)); }
+        else if !dropped.is_empty() || !dropped_bridges.is_empty() { openplan_ui::drop_off_ui((dropped, dropped_bridges)); }
         self.gaps.retain(|id, _| keep(id));
         self.cursor_recovered.retain(|id| keep(id));
         self.revert_replace.retain(|id, _| keep(id));
@@ -400,8 +400,8 @@ use shared::SharedQueue;
 type Shared = Arc<SharedQueue>;
 type DeliveredPage = ((u64, DeliveredOutcome), Option<shared::PageFlight>);
 type WorkerIo = (Fetch, Sender<DeliveredPage>, Waker, Arc<rune::ImageCache>);
-pub(crate) type Fetch = Arc<dyn Fn(&str, FetchOpts) -> opencode_kit::async_task::BoxFuture<'static, Result<WireMessagePage, opencode_kit::wire_error::WireError>> + Send + Sync>;
-pub(crate) type PageOutcome = Result<Arc<Page>, (Key, bridge::ReadOf, bool, opencode_kit::wire_error::WireError)>;
+pub(crate) type Fetch = Arc<dyn Fn(&str, FetchOpts) -> openplan_kit::async_task::BoxFuture<'static, Result<WireMessagePage, openplan_kit::wire_error::WireError>> + Send + Sync>;
+pub(crate) type PageOutcome = Result<Arc<Page>, (Key, bridge::ReadOf, bool, openplan_kit::wire_error::WireError)>;
 pub(crate) type PageResult = (u64, PageOutcome);
 
 pub(crate) struct Pages {
@@ -501,22 +501,22 @@ impl Pages {
     fn settle_unadopted_delivery(&self, slot_id: u64) {
         let mut evicted = Vec::new();
         self.with_queue_mut((), |q| ready::settle_unadopted_delivery(&mut q.ready, &q.protected_tabs, slot_id, ENTRIES, MEMORY_BYTES, &mut evicted));
-        if !evicted.is_empty() { opencode_ui::drop_off_ui(evicted); }
+        if !evicted.is_empty() { openplan_ui::drop_off_ui(evicted); }
     }
     fn cache_delivered(&self, entry: Box<OwnedPage>, loaded_at: Instant) {
         let mut evicted = Vec::new();
         self.with_queue_mut((), |q| ready::cache_delivered(&mut q.ready, &q.protected_tabs, q.epoch, entry, loaded_at, ENTRIES, MEMORY_BYTES, &mut evicted));
-        if !evicted.is_empty() { opencode_ui::drop_off_ui(evicted); }
+        if !evicted.is_empty() { openplan_ui::drop_off_ui(evicted); }
     }
     fn adopt_meta(&self, page: &Page) {
         let mut evicted = Vec::new();
         self.with_queue_mut((), |q| ready::adopt_meta(&mut q.ready, &q.protected_tabs, page, &mut evicted));
-        if !evicted.is_empty() { opencode_ui::drop_off_ui(evicted); }
+        if !evicted.is_empty() { openplan_ui::drop_off_ui(evicted); }
     }
     fn evict_ready(&self, id: &str) {
         let mut evicted = Vec::new();
         self.with_queue_mut((), |q| ready::evict_id(&mut q.ready, id, &mut evicted));
-        if !evicted.is_empty() { opencode_ui::drop_off_ui(evicted); }
+        if !evicted.is_empty() { openplan_ui::drop_off_ui(evicted); }
     }
     fn set_bridge_users(&self, id: String, uids: Vec<String>) {
         self.with_queue_mut((), |q| if uids.is_empty() { q.bridge_users.remove(&id); } else { q.bridge_users.insert(id, uids); });
@@ -560,8 +560,8 @@ impl Pages {
                 cb_job.flight = Some(shared.begin_flight());
                 Box::new(move |answer, ended| {
                     if let Some(value) = answer { cb_job.preloaded = Some((value, asked, ended)); }
-                    #[cfg(not(target_arch = "wasm32"))] let _ = opencode_kit::async_task::block_on_fast(worker::read(&shared, &fetch, &out, &wake, &images, true, cb_job));
-                    #[cfg(target_arch = "wasm32")] let _ = opencode_kit::async_task::spawn_async("session-pages", async move { let _ = worker::read(&shared, &fetch, &out, &wake, &images, true, cb_job).await; });
+                    #[cfg(not(target_arch = "wasm32"))] let _ = openplan_kit::async_task::block_on_fast(worker::read(&shared, &fetch, &out, &wake, &images, true, cb_job));
+                    #[cfg(target_arch = "wasm32")] let _ = openplan_kit::async_task::spawn_async("session-pages", async move { let _ = worker::read(&shared, &fetch, &out, &wake, &images, true, cb_job).await; });
                 })
             }) {
                 early::Claim::Ready { value, asked, ended } => {
@@ -724,7 +724,7 @@ impl crate::App {
                 if unpacked_cold || cold_prepended || t.messages.len() != prev_len { 0 } else { usize::MAX }
             } else if disjoint_preview {
                 if !stale_cache && let Some(gapped) = stream_gap {
-                    let unseen = gapped.remove(opencode_kit::model::UNSEEN);
+                    let unseen = gapped.remove(openplan_kit::model::UNSEEN);
                     for m in &messages {
                         let Message::Assistant(new) = m else { continue };
                         let open = new.completed.is_none() && !new.has_error();

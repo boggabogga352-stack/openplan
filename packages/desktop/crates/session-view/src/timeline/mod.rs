@@ -1,7 +1,7 @@
 //! Shared virtualized session timeline: message rows, assistant turn folding, streamed line
 //! reveal, disclosure glides, scroll follower, and edge fades (`p255`).
 
-use opencode_kit::model::{self, Message, Part, Transcript};
+use openplan_kit::model::{self, Message, Part, Transcript};
 use rune::{El, Tx, col, el};
 
 use crate::TimelineHost;
@@ -255,13 +255,13 @@ pub fn turn_words((turn, turns): (usize, usize), more: bool, text: &str) -> Stri
         .take(TURN_WORDS)
         .collect();
     if more {
-        return opencode_i18n::t!(
+        return openplan_i18n::t!(
             "rune.a11y.turnFromEnd",
             back = turns + 1 - turn,
             text = first
         );
     }
-    opencode_i18n::t!("rune.a11y.turn", turn = turn, turns = turns, text = first)
+    openplan_i18n::t!("rune.a11y.turn", turn = turn, turns = turns, text = first)
 }
 
 /// Desktop's `tailSize`, the room under the timeline's last row (`virtualizer.tsx:156-160`, its
@@ -614,8 +614,8 @@ fn timeline_inner<S: TimelineHost>(
         if let Some(head) = s.partial_output(id) {
             let copy_label = format!(
                 "{} · {}",
-                opencode_i18n::t!("ui.message.copy"),
-                opencode_i18n::t!("plugin.file.view.preview")
+                openplan_i18n::t!("ui.message.copy"),
+                openplan_i18n::t!("plugin.file.view.preview")
             );
             let session = std::rc::Rc::clone(&session_id);
             let copy_btn = chrome::copy_preview_button_face(p, &copy_label).on_press(

@@ -5,17 +5,17 @@ pub mod format;
 
 use std::collections::HashSet;
 
-use opencode_api::generated::{
+use openplan_api::generated::{
     AutomationAction, AutomationInfo, AutomationOutcome, AutomationStatus, AutomationTarget, CommandListInput,
     ExperimentalAutomationDeleteInput, ExperimentalAutomationListInput, ExperimentalAutomationPauseInput,
     ExperimentalAutomationResumeInput, ExperimentalAutomationRunInput, LocationQueryInput,
 };
-use opencode_tui_ui::dialog::{
+use openplan_tui_ui::dialog::{
     DIALOG_INSET, DIALOG_LIST_INSET, DialogCx, FooterAction, FooterProps, footer, layout_view,
 };
-use opencode_tui_ui::motion::Spinner;
-use opencode_tui_ui::select::{ActionDisabled, ActionRun, Gutter, Select, SelectAction, Truncate};
-use opencode_util::time::{self, Zone};
+use openplan_tui_ui::motion::Spinner;
+use openplan_tui_ui::select::{ActionDisabled, ActionRun, Gutter, Select, SelectAction, Truncate};
+use openplan_util::time::{self, Zone};
 
 use crate::dialogs::execute::{self, guttered};
 use crate::dialogs::session_list::{basename, dialog_theme};
@@ -611,7 +611,7 @@ impl Automations {
                         *last = format!("{}…", select::truncate(last, room.saturating_sub(1)).trim_end_matches('…'));
                     }
                     cut |= source.len() > shown;
-                    let syntax = opencode_tui_ui::code::syntax_theme(theme);
+                    let syntax = openplan_tui_ui::code::syntax_theme(theme);
                     let block = View::new(app)
                         .child(&heading("Code".to_owned(), source.len(), shown))
                         .child(&guttered(app, theme, &syntax, &preview.join("\n"), "typescript", digits, room));
@@ -879,7 +879,7 @@ fn draft(tui: &Tui, text: String) {
     crate::features::location::navigate_home(tui, location);
     let composer = tui.prompt.current.borrow().upgrade();
     if let Some(composer) = composer {
-        let mut value = opencode_local::jsonl::empty_prompt();
+        let mut value = openplan_local::jsonl::empty_prompt();
         value["text"] = Value::String(text);
         composer.history.reset();
         composer.restore(value);
@@ -924,7 +924,7 @@ fn first_line(text: &str) -> &str {
 mod tests {
     use super::*;
     use format::tests::{NOW, automation};
-    use opencode_util::rng::SplitMix64;
+    use openplan_util::rng::SplitMix64;
 
     #[test]
     fn a_rows_cells_fill_their_columns_and_fit_the_row_at_any_width() {

@@ -26,7 +26,7 @@
   "memory.env": "ENV",
   "memory.label": "MEMLOG",
   "memory.tip": "Diagnosticare memorie: înregistrează memoria aplicației în jurnalele desktop la fiecare 30 de secunde. Rămâne activă după reporniri până când o dezactivezi; bara rămâne deschisă cât timp rulează.",
-  "memory.tipEnv": "Diagnosticarea memoriei este activă pentru această lansare: OPENCODE_DESKTOP_MEMORY_LOG este setat.",
+  "memory.tipEnv": "Diagnosticarea memoriei este activă pentru această lansare: OPENPLAN_DESKTOP_MEMORY_LOG este setat.",
   "motion.close": "Închide Knobs",
   "motion.enabled": "Activat",
   "motion.focus": "Focalizează",

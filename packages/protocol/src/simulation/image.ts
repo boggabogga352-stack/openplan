@@ -3,7 +3,7 @@ import { RpcGroup } from "effect/rpc"
 import { type Handshake, JsonRpc, request } from "../simulation.js"
 
 /**
- * The image surface: a frontend that draws pixels (OpenCode in Rune). Coordinates and sizes in the core
+ * The image surface: a frontend that draws pixels (OpenPlan in Rune). Coordinates and sizes in the core
  * protocol are logical points.
  */
 export const Surface = "image" satisfies Handshake.Surface

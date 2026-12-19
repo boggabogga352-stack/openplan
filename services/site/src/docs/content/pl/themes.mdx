@@ -1,12 +1,12 @@
 ---
 title: "Motywy"
-description: "Twórz własne motywy terminala OpenCode jako pliki JSON, z trybami jasnym i ciemnym, odcieniami, kolorami stanów i tokenami."
+description: "Twórz własne motywy terminala OpenPlan jako pliki JSON, z trybami jasnym i ciemnym, odcieniami, kolorami stanów i tokenami."
 ---
 
 Wybierz motyw w interfejsie terminalowym, naciskając `Ctrl+P`, wybierając **Open settings** i otwierając **Theme**.
 Możesz też ustawić go bezpośrednio w globalnej konfiguracji CLI:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "tokyonight",
@@ -15,17 +15,17 @@ Możesz też ustawić go bezpośrednio w globalnej konfiguracji CLI:
 }
 ```
 
-Motywy należą do klienta terminalowego. Wybór motywu umieszczaj w `cli.json`, a nie w `opencode.json`. Zobacz
+Motywy należą do klienta terminalowego. Wybór motywu umieszczaj w `cli.json`, a nie w `openplan.json`. Zobacz
 [Ustawienia CLI](/cli/config), aby poznać lokalizację konfiguracji i inne ustawienia terminala.
 
 ## Tryby
 
 Użyj `system`, aby podążać za wyglądem terminala, albo zablokuj motyw w jednym trybie:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
-    "name": "opencode",
+    "name": "openplan",
     "mode": "dark"
   }
 }
@@ -37,13 +37,13 @@ Użyj `system`, aby podążać za wyglądem terminala, albo zablokuj motyw w jed
 | `dark`   | Zawsze używa ciemnego motywu.                   |
 | `light`  | Zawsze używa jasnego motywu.                    |
 
-Jeśli własny motyw udostępnia tylko jeden tryb, OpenCode używa go, gdy żądany jest drugi.
+Jeśli własny motyw udostępnia tylko jeden tryb, OpenPlan używa go, gdy żądany jest drugi.
 
 ## Wbudowane
 
 Wybierz wbudowany motyw po nazwie:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "catppuccin"
@@ -56,17 +56,17 @@ Dostępne motywy to między innymi:
 - `aura`, `ayu`, `carbonfox`, `cobalt2`, `cursor`, `dracula`, `everforest`, `flexoki`
 - `catppuccin`, `catppuccin-frappe`, `catppuccin-macchiato`
 - `github`, `gruvbox`, `kanagawa`, `material`, `matrix`, `mercury`, `monokai`, `nightowl`, `nord`
-- `one-dark`, `opencode`, `opencode-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
+- `one-dark`, `openplan`, `openplan-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
 - `solarized`, `synthwave84`, `tokyonight`, `vercel`, `vesper`, `zenburn`
 
-Motyw `system` jest dostępny, gdy OpenCode może odczytać paletę terminala.
+Motyw `system` jest dostępny, gdy OpenPlan może odczytać paletę terminala.
 
 ## Pliki
 
 Aby utworzyć globalny motyw o nazwie `ocean`, użyj narzędzia motywów, aby wygenerować kompletny plik w globalnym
 katalogu motywów. Jego istotna struktura wygląda tak:
 
-```json title="~/.config/opencode/themes/ocean.json (excerpt)"
+```json title="~/.config/openplan/themes/ocean.json (excerpt)"
 {
   "base": {
     "text": {
@@ -86,16 +86,16 @@ nazwa motywu.
 
 | Zakres   | Katalog                                 |
 | -------- | --------------------------------------- |
-| Globalny | `~/.config/opencode/themes/`            |
-| Projekt  | `.opencode/themes/` w drzewie projektu  |
+| Globalny | `~/.config/openplan/themes/`            |
+| Projekt  | `.openplan/themes/` w drzewie projektu  |
 
-OpenCode odczytuje tylko pliki `.json`. Motyw bliżej bieżącego katalogu zastępuje globalny lub nadrzędny motyw o tej
+OpenPlan odczytuje tylko pliki `.json`. Motyw bliżej bieżącego katalogu zastępuje globalny lub nadrzędny motyw o tej
 samej nazwie.
 
 ## Format
 
 Każdy motyw V2 deklaruje jedno kompletne drzewo tokenów `base` i co najmniej jedną paletę odcieni `light` lub `dark`.
-Tryby dziedziczą tylko z base tego pliku; nie dziedziczą z wbudowanego motywu OpenCode ani z siebie nawzajem. Przed
+Tryby dziedziczą tylko z base tego pliku; nie dziedziczą z wbudowanego motywu OpenPlan ani z siebie nawzajem. Przed
 dostosowaniem wygeneruj kompletne base w narzędziu motywów.
 
 Poniższe przykłady pokazują tylko sekcje istotne dla danego pojęcia; nie są kompletnymi plikami motywów.

@@ -11,10 +11,10 @@ use std::rc::Rc;
 use super::*;
 use super::super::project_head::{self, Place};
 use super::super::section_head;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use crate::tabs::sections::{self as sec, Drop, FIELD, LIVE, SECTIONS, Section, naming};
-use opencode_i18n::t;
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_i18n::t;
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{Drag, Key};
 use rune_kit::shell::TabItemStatus;
 
@@ -184,9 +184,9 @@ fn group_avatar(s: &App, p: &Pal, section: &Section, project: Option<&model::Pro
 
 fn hash_env(p: &Pal, h: &mut DefaultHasher) {
     (
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-        opencode_i18n::locale().id(),
-        opencode_ui::scroller::device_scale().to_bits(),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp()),
+        openplan_i18n::locale().id(),
+        openplan_ui::scroller::device_scale().to_bits(),
         session_view::style::hover_none(),
         session_view::style::settled_software(),
     )

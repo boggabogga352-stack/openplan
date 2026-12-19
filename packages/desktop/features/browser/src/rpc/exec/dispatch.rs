@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use opencode_kit::browser_rpc::{AttachEvent, Command, Outcome, failure_code};
+use openplan_kit::browser_rpc::{AttachEvent, Command, Outcome, failure_code};
 use rune::time::Instant;
 use rune::{Tx, Waker};
 

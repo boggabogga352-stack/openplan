@@ -6,10 +6,10 @@ use std::collections::VecDeque;
 use std::fmt;
 use std::rc::Rc;
 
-use opencode_kit::json::lenient::{
+use openplan_kit::json::lenient::{
     KeyStr, StrictIgnored, StrictLenientStr, lenient_arms, strict_drain_map, strict_drain_seq,
 };
-use opencode_kit::model::ToolPayload;
+use openplan_kit::model::ToolPayload;
 use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::{Number, Value, value::RawValue};
 

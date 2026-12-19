@@ -3,9 +3,9 @@
 //! draft. Focus leaving it for the draft keeps the preview to edit (`popover.close`); leaving
 //! it for anywhere else puts the draft back (`popover.dismiss`).
 
-use opencode_search::case_fold::{contains_fold, lower_query};
-use opencode_ui::popover::ViewportWindow;
-use opencode_ui::virtual_key::{with_prefixed_key, with_u64_key};
+use openplan_search::case_fold::{contains_fold, lower_query};
+use openplan_ui::popover::ViewportWindow;
+use openplan_ui::virtual_key::{with_prefixed_key, with_u64_key};
 use rune::{Color, Cx, El, TextStyle, Transition, Tx, col, el, row, text};
 use session_view::composer::composer_fill;
 use session_view::palette::{Elevate as _, Pal};
@@ -131,7 +131,7 @@ fn row_shell(p: &Pal, id: &str, title: String, font: TextStyle, is_active: bool,
 }
 
 fn frame_shell(p: &Pal, width: f32, list_h: f32, search: El, row_els: Vec<El>, windowed: bool) -> El {
-    let mut items = col().key("history-list").role("listbox").label_static(opencode_i18n::t!("ui.promptInput.history")).w_full();
+    let mut items = col().key("history-list").role("listbox").label_static(openplan_i18n::t!("ui.promptInput.history")).w_full();
     if row_els.is_empty() {
         items = items.child(
             row()
@@ -139,7 +139,7 @@ fn frame_shell(p: &Pal, width: f32, list_h: f32, search: El, row_els: Vec<El>, w
                 .h(28.0)
                 .px(8.0)
                 .center_y()
-                .child(text(opencode_i18n::t!("ui.promptInput.noMatchingItems")).font(UI).color(p.muted)),
+                .child(text(openplan_i18n::t!("ui.promptInput.noMatchingItems")).font(UI).color(p.muted)),
         );
     } else {
         items = items.children(row_els);
@@ -199,7 +199,7 @@ pub fn view<H: SuggestionsHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Option<
         let id = format!("history:{entry_idx}");
         let pick = id.clone();
         let title = if title.is_empty() {
-            opencode_i18n::t!("ui.promptInput.history.contextOnly").to_owned()
+            openplan_i18n::t!("ui.promptInput.history.contextOnly").to_owned()
         } else {
             title.replace('\n', " ")
         };
@@ -215,8 +215,8 @@ pub fn view<H: SuggestionsHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Option<
     let search = suggest_search::<H>(
         p,
         &s.suggest().search,
-        opencode_i18n::t!("ui.promptInput.history"),
-        opencode_i18n::t!("ui.promptInput.history.search"),
+        openplan_i18n::t!("ui.promptInput.history"),
+        openplan_i18n::t!("ui.promptInput.history.search"),
         active_key.as_deref(),
     );
     Some(frame_shell(p, width, prepared.list_h, search, row_els, window.is_some()).on_press(|_: &mut H| {}))

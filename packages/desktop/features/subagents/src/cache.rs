@@ -6,7 +6,7 @@ use std::cell::{Cell, RefCell};
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_kit::model::{Message, Part};
+use openplan_kit::model::{Message, Part};
 use rustc_hash::FxHashMap;
 
 use crate::{Running, SubagentsHost, ancestors, descends, jobs};
@@ -239,7 +239,7 @@ fn scan_subagent_calls(messages: &[Message], from: usize, out: &mut Vec<CachedSu
         for p in &a.parts {
             if let Part::Tool(t) = p
                 && matches!(t.name.as_str(), "task" | "subagent")
-                && !(t.status == opencode_kit::model::ToolStatus::Error && t.payload.summary().meta_session_id().is_none())
+                && !(t.status == openplan_kit::model::ToolStatus::Error && t.payload.summary().meta_session_id().is_none())
                 && let Some(child) = t.payload.summary().subagent_session()
             {
                 let agent = t.payload.summary().agent_or_subagent_type();
@@ -278,7 +278,7 @@ fn store_running_cache(
 
 /// The sessions running below `id`, and idle descendants whose tree still runs a background job,
 /// oldest first, named and dated by their latest call in `id`'s transcript when there is one
-/// (`requests/background.ts`'s `subagents`, anomalyco/opencode#64790, #64951).
+/// (`requests/background.ts`'s `subagents`, anomalyco/openplan#64790, #64951).
 pub fn running_subagents(host: &dyn SubagentsHost, id: &str) -> Vec<Running> {
     running_subagents_rc(host, id).to_vec()
 }

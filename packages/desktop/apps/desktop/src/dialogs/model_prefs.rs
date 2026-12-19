@@ -1,4 +1,4 @@
-//! The model list's Favorites and Recent, each model's effort (`opencode_pickers::prefs`),
+//! The model list's Favorites and Recent, each model's effort (`openplan_pickers::prefs`),
 //! and the explicit state machine coordinating deferred post-Frame-0 launch hydration.
 //!
 //! Model preferences live in Desktop's global `model` and `model.presets` keys
@@ -12,14 +12,14 @@
 //! active session already carries an explicit model) stay [`HydrationState::Deferred`] until
 //! either `on_ready` runs immediately after Frame 0 or a caller demands them earlier.
 
-use opencode_kernel::Slot;
-pub use opencode_pickers::{ModelPrefs, ModelPresetsStore};
+use openplan_kernel::Slot;
+pub use openplan_pickers::{ModelPrefs, ModelPresetsStore};
 
 use crate::pickers::Effort;
 use crate::{App, Route};
 
 /// Desktop's global store, which holds both keys.
-const GLOBAL: &str = "opencode.global.dat";
+const GLOBAL: &str = "openplan.global.dat";
 
 pub fn load() -> ModelPrefs {
     let v = crate::storage::json(GLOBAL, "model").unwrap_or_default();

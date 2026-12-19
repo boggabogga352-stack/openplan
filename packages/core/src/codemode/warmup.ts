@@ -1,8 +1,8 @@
 export * as CodeModeWarmup from "./warmup.js"
 
-import { CodeMode } from "@opencode/codemode"
+import { CodeMode } from "@openplan/codemode"
 import { Effect, Layer } from "effect"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { makeLocationNode } from "@openplan/util/effect/app-node"
 import { Flag } from "../flag.js"
 
 /**

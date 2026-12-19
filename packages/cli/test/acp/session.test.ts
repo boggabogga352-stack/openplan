@@ -31,27 +31,27 @@ describe("acp session lifecycle over the wire", () => {
         mcpCapabilities: { http: true, sse: false },
         promptCapabilities: { embeddedContext: true, image: true },
         sessionCapabilities: { additionalDirectories: {}, close: {}, delete: {}, fork: {}, list: {}, resume: {} },
-        _meta: { "opencode/child-session-updates": true },
+        _meta: { "openplan/child-session-updates": true },
       },
-      agentInfo: { name: "OpenCode" },
+      agentInfo: { name: "OpenPlan" },
       _meta: { steering: { supported: true } },
     })
     expect(plain.authMethods).toEqual([
-      { id: "opencode-login", name: "Login with opencode", description: "Run `opencode auth login` in the terminal" },
+      { id: "openplan-login", name: "Login with openplan", description: "Run `openplan auth login` in the terminal" },
     ])
     expect(terminal.authMethods?.[0]?._meta).toEqual({
-      "terminal-auth": { command: "opencode", args: ["auth", "login"], label: "OpenCode Login" },
+      "terminal-auth": { command: "openplan", args: ["auth", "login"], label: "OpenPlan Login" },
     })
     expect(standard.authMethods).toEqual([
       {
-        id: "opencode-login",
-        name: "Login with opencode",
-        description: "Run `opencode auth login` in the terminal",
+        id: "openplan-login",
+        name: "Login with openplan",
+        description: "Run `openplan auth login` in the terminal",
         type: "terminal",
         args: ["--login"],
       },
     ])
-    expect(await acp.request("authenticate", { methodId: "opencode-login" })).toEqual({})
+    expect(await acp.request("authenticate", { methodId: "openplan-login" })).toEqual({})
     expect(await rpcError(acp.request("authenticate", { methodId: "missing" }))).toMatchObject({
       code: -32602,
       data: { methodId: "missing" },
@@ -253,20 +253,20 @@ describe("acp session lifecycle over the wire", () => {
     const changed = (sessionID: string, value: typeof goal | null) => ({
       id: "",
       created: 0,
-      type: "rpc.opencode.goal.changed" as const,
+      type: "rpc.openplan.goal.changed" as const,
       location: { directory: "/workspace" },
       data: { sessionID, goal: value },
     })
-    const goalUpdates = () => acp.updates.filter((item) => item.update._meta?.["opencode/goal"] !== undefined)
+    const goalUpdates = () => acp.updates.filter((item) => item.update._meta?.["openplan/goal"] !== undefined)
 
     acp.server.send(changed("ses_other", goal), changed(acp.sessionId, goal))
-    await acp.waitForUpdate((item) => item.update._meta?.["opencode/goal"] !== undefined, "goal update")
+    await acp.waitForUpdate((item) => item.update._meta?.["openplan/goal"] !== undefined, "goal update")
     acp.server.send(changed(acp.sessionId, null))
-    await acp.waitForUpdate((item) => item.update._meta?.["opencode/goal"] === null, "goal cleared")
+    await acp.waitForUpdate((item) => item.update._meta?.["openplan/goal"] === null, "goal cleared")
 
     expect(goalUpdates()).toEqual([
-      { sessionId: acp.sessionId, update: { sessionUpdate: "session_info_update", _meta: { "opencode/goal": goal } } },
-      { sessionId: acp.sessionId, update: { sessionUpdate: "session_info_update", _meta: { "opencode/goal": null } } },
+      { sessionId: acp.sessionId, update: { sessionUpdate: "session_info_update", _meta: { "openplan/goal": goal } } },
+      { sessionId: acp.sessionId, update: { sessionUpdate: "session_info_update", _meta: { "openplan/goal": null } } },
     ])
   })
 
@@ -285,7 +285,7 @@ describe("acp session lifecycle over the wire", () => {
       ["ses_root", undefined],
       [
         "ses_child",
-        { "opencode/child-session": { id: "ses_child", parentID: "ses_root", title: "Session ses_child" } },
+        { "openplan/child-session": { id: "ses_child", parentID: "ses_root", title: "Session ses_child" } },
       ],
     ])
   })

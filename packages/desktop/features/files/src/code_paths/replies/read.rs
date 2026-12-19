@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use opencode_kit::async_task::spawn_async;
+use openplan_kit::async_task::spawn_async;
 use rune::Waker;
 use rune::time::Instant;
 use rustc_hash::FxHashSet;

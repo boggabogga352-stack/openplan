@@ -6,7 +6,7 @@ pub use crate::tool_info::titlecase;
 /// `Locale.duration`: `850ms`, `12.4s`, `3m 5s`, `2h 10m`, `1d 4h`.
 pub fn duration(input: f64) -> String {
     if input < 1000.0 {
-        return format!("{}ms", opencode_api_types::js::number_to_string(input));
+        return format!("{}ms", openplan_api_types::js::number_to_string(input));
     }
     if input < 60_000.0 {
         return format!("{}s", to_fixed_1(input / 1000.0));
@@ -76,7 +76,7 @@ pub fn cache_hit_percent(input: f64, cache_read: f64, cache_write: f64) -> Optio
 
 /// Formats a percentage as JavaScript template interpolation does (e.g. `99%`, `99.5%`, `100%`).
 pub fn format_percent(value: f64) -> String {
-    format!("{}%", opencode_api_types::js::number_to_string(value))
+    format!("{}%", openplan_api_types::js::number_to_string(value))
 }
 
 /// `value.toFixed(1)`: like `{:.1}`, except that an exact tie rounds up, not to even.

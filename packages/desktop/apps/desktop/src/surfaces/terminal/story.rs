@@ -1,7 +1,7 @@
 //! Storybook stage (`⌘⇧D`) for `"Terminal/Pane"` with recorded streams (`Build output`, `htop`,
 //! `Colors & Unicode`, and `Scrollback`).
 
-use opencode_feature_terminal_surface::TerminalTab;
+use openplan_feature_terminal_surface::TerminalTab;
 use rune::{El, Play, col, el};
 use rune_knobs::Group;
 use terminal::{RestoreState, ScrollOp, TerminalConfig};
@@ -119,7 +119,7 @@ fn paste_script(s: &mut App, play: &mut Play<'_, App>) {
 
 /// A mismatched OSC 8 hyperlink clicked in the terminal (`osc8.rs`).
 fn spoofed_osc8_link(s: &mut App, play: &mut Play<'_, App>) {
-    use opencode_feature_terminal_surface::osc8;
+    use openplan_feature_terminal_surface::osc8;
     let pending = osc8::Pending {
         ws: STORY_WS.to_owned(),
         sid: "story".to_owned(),

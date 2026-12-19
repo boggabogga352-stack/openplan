@@ -3,9 +3,9 @@ title: "Befehle"
 description: "Mach Prompts zu wiederverwendbaren Slash-Befehlen in Markdown oder JSON, mit Argumenten, Shell-Ausgabe und Anhängen."
 ---
 
-Erstelle `.opencode/commands/review.md`, um einen Prompt zu `/review` zu machen:
+Erstelle `.openplan/commands/review.md`, um einen Prompt zu `/review` zu machen:
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 Review $ARGUMENTS for bugs and missing tests.
 ```
 
@@ -15,20 +15,20 @@ Führe ihn aus der TUI mit einem Ziel aus:
 /review src/auth.ts
 ```
 
-OpenCode übermittelt `Review src/auth.ts for bugs and missing tests.` als Nutzer-Prompt.
+OpenPlan übermittelt `Review src/auth.ts for bugs and missing tests.` als Nutzer-Prompt.
 
 ## Markdown
 
-Lege globale Befehle in `~/.config/opencode/commands/` und Projektbefehle in `.opencode/commands/` ab.
+Lege globale Befehle in `~/.config/openplan/commands/` und Projektbefehle in `.openplan/commands/` ab.
 
 ```text
-~/.config/opencode/commands/review.md
-.opencode/commands/review.md
+~/.config/openplan/commands/review.md
+.openplan/commands/review.md
 ```
 
 Nur `.md`-Dateien werden entdeckt. Verschachtelte Pfade werden zu Befehlsnamen mit `/`-Trennern:
 
-```md title=".opencode/commands/team/review.md"
+```md title=".openplan/commands/team/review.md"
 Review $ARGUMENTS using the team's checklist.
 ```
 
@@ -38,7 +38,7 @@ wird ebenfalls entdeckt, nutze für neue Dateien aber `commands/`.
 Füge YAML-Frontmatter hinzu, wenn der Befehl Metadaten braucht. Der getrimmte Markdown-Text ist immer die
 Prompt-Vorlage.
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 ---
 description: Review code for correctness
 agent: plan
@@ -50,12 +50,12 @@ Review $ARGUMENTS. Report bugs first.
 
 ## JSON
 
-Definiere Befehle unter `commands` in jeder OpenCode-JSON- oder JSONC-[Konfigurationsdatei](/config). Jeder Befehl
+Definiere Befehle unter `commands` in jeder OpenPlan-JSON- oder JSONC-[Konfigurationsdatei](/config). Jeder Befehl
 erfordert ein `template`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "commands": {
     "review": {
       "description": "Review code for correctness",
@@ -81,7 +81,7 @@ bezieht.
 
 Dieser JSON-Befehl setzt zum Beispiel jedes aktuelle optionale Feld:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "commands": {
     "audit": {
@@ -101,7 +101,7 @@ Setze `template` nicht in Markdown-Frontmatter; der Text liefert es.
 
 Nutze `$ARGUMENTS` für die vollständige Argumentzeichenkette genau wie eingegeben.
 
-```md title=".opencode/commands/component.md"
+```md title=".openplan/commands/component.md"
 Create a typed React component named $ARGUMENTS.
 ```
 
@@ -112,7 +112,7 @@ Bei `/component Account Settings` wird der Platzhalter zu `Account Settings`.
 Nutze `$1`, `$2` und höhere Zahlen für geparste Positionsargumente. Einfache oder doppelte Anführungszeichen gruppieren
 Wörter und werden entfernt.
 
-```md title=".opencode/commands/check.md"
+```md title=".openplan/commands/check.md"
 Check $1. Focus on $2.
 ```
 
@@ -121,18 +121,18 @@ Bei `/check src/auth.ts "error handling"` wird `$1` zu `src/auth.ts` und `$2` zu
 Der Platzhalter mit der höchsten Nummer verbraucht sein Argument und alles danach. Fehlende Positionen werden zu leeren
 Strings.
 
-```md title=".opencode/commands/compare.md"
+```md title=".openplan/commands/compare.md"
 Compare $1 with $2.
 ```
 
-Bei `/compare api stable branch` übermittelt OpenCode `Compare api with stable branch.`
+Bei `/compare api stable branch` übermittelt OpenPlan `Compare api with stable branch.`
 
 ## Fallback
 
-Wenn eine Vorlage kein `$ARGUMENTS` und keinen Positionsplatzhalter hat, hängt OpenCode nicht leere Argumente nach einer
+Wenn eine Vorlage kein `$ARGUMENTS` und keinen Positionsplatzhalter hat, hängt OpenPlan nicht leere Argumente nach einer
 Leerzeile an.
 
-```md title=".opencode/commands/explain.md"
+```md title=".openplan/commands/explain.md"
 Explain this code clearly.
 ```
 
@@ -149,16 +149,16 @@ src/cache.ts
 Schließe einen Shell-Befehl in `!` gefolgt von Backticks ein, um seine Ausgabe einzufügen, bevor der Prompt übermittelt
 wird.
 
-```md title=".opencode/commands/review-diff.md"
+```md title=".openplan/commands/review-diff.md"
 Review this diff:
 
 !`git diff --stat && git diff`
 ```
 
-OpenCode führt jeden Block mit der konfigurierten Shell am aktiven Projektort aus und fügt seine kombinierte Ausgabe
+OpenPlan führt jeden Block mit der konfigurierten Shell am aktiven Projektort aus und fügt seine kombinierte Ausgabe
 ein. Argument-Platzhalter werden zuerst expandiert:
 
-```md title=".opencode/commands/history.md"
+```md title=".openplan/commands/history.md"
 Summarize these commits:
 
 !`git log --oneline -$1`
@@ -168,7 +168,7 @@ Bei `/history 5` erhält die Shell `git log --oneline -5`. Setze keine nicht ver
 Shell-Blöcke.
 
 <Callout type="warning">
-  Shell-Blöcke laufen, wenn OpenCode den Befehl auswertet, außerhalb des Tool-Berechtigungsablaufs des Agenten. Nutze
+  Shell-Blöcke laufen, wenn OpenPlan den Befehl auswertet, außerhalb des Tool-Berechtigungsablaufs des Agenten. Nutze
   nur Befehle aus Quellen, denen du vertraust.
 </Callout>
 
@@ -176,11 +176,11 @@ Shell-Blöcke.
 
 Gespeicherte Vorlagen expandieren `@path` nicht; es bleibt normaler Prompt-Text.
 
-```md title=".opencode/commands/readme.md"
+```md title=".openplan/commands/readme.md"
 Review @README.md.
 ```
 
-Füge Dateien beim Aufrufen des Befehls über das Eingabefeld hinzu. OpenCode übernimmt diese Anhänge, wenn es den
+Füge Dateien beim Aufrufen des Befehls über das Eingabefeld hinzu. OpenPlan übernimmt diese Anhänge, wenn es den
 ausgewerteten Prompt übermittelt.
 
 ## Ausführung
@@ -188,7 +188,7 @@ ausgewerteten Prompt übermittelt.
 Befehle expandieren Argumente und Shell-Blöcke, bevor sie einen dauerhaften Nutzer-Prompt übermitteln. Sie laufen
 standardmäßig in der aktuellen Session.
 
-```md title=".opencode/commands/plan.md"
+```md title=".openplan/commands/plan.md"
 ---
 agent: plan
 ---
@@ -206,7 +206,7 @@ Die Modellwahl folgt diesen Regeln:
 
 Dieser Befehl wählt zum Beispiel sowohl seinen Agenten als auch ein ausdrückliches Modell:
 
-```md title=".opencode/commands/design.md"
+```md title=".openplan/commands/design.md"
 ---
 agent: plan
 model: openai/gpt-6.1-sol#high
@@ -219,7 +219,7 @@ Design $ARGUMENTS.
 
 Setze `subagent: true`, um einen Befehl in einer untergeordneten Hintergrund-Session auszuführen.
 
-```md title=".opencode/commands/audit.md"
+```md title=".openplan/commands/audit.md"
 ---
 description: Audit changes
 agent: general
@@ -230,7 +230,7 @@ Audit $ARGUMENTS for bugs and missing tests.
 ```
 
 Die übergeordnete Session bleibt verfügbar und behält ihren Agenten und ihr Modell. Sobald die untergeordnete Session
-fertig ist, meldet OpenCode ihr Ergebnis oder ihren Fehler an die übergeordnete Session zurück.
+fertig ist, meldet OpenPlan ihr Ergebnis oder ihren Fehler an die übergeordnete Session zurück.
 
 | Wert | Verhalten |
 | --- | --- |
@@ -254,16 +254,16 @@ Dieses Beispiel läuft in der aktuellen Session, weil `subagent` Vorrang hat.
 Markdown- und JSON-Befehle teilen sich eine Registry. Spätere Quellen ersetzen frühere Befehle mit demselben Namen.
 
 ```text
-~/.config/opencode/commands/review.md   # Lower priority
-.opencode/commands/review.md           # Replaces the global command
+~/.config/openplan/commands/review.md   # Lower priority
+.openplan/commands/review.md           # Replaces the global command
 ```
 
 Projektquellen haben Vorrang vor globalen Quellen, und nähere Projektquellen haben Vorrang vor übergeordneten Quellen.
-Eine eigene Definition kann auch einen früheren eingebauten Befehl ersetzen. OpenCode lädt Befehlsdateien und
+Eine eigene Definition kann auch einen früheren eingebauten Befehl ersetzen. OpenPlan lädt Befehlsdateien und
 Konfigurationsänderungen automatisch neu.
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 Review only the staged changes: !`git diff --cached`
 ```
 
-Das Speichern dieser Datei aktualisiert `/review`, ohne OpenCode neu zu starten.
+Das Speichern dieser Datei aktualisiert `/review`, ohne OpenPlan neu zu starten.

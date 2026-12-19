@@ -4,8 +4,8 @@
 //! in the "e"; the rest exists only while the egg is out.
 
 use rune::{Anim, Curve, Cursor, El, Easing, PointerEvent, Transition, Tx, el, row, text};
-use opencode_ui::palette::Pal;
-use opencode_ui::virtual_key::with_u64_key;
+use openplan_ui::palette::Pal;
+use openplan_ui::virtual_key::with_u64_key;
 
 use super::lodger::{HOLE, Stage};
 use super::wordmark::{self, Grip, State};
@@ -70,7 +70,7 @@ fn wordmark_parts(s: &dyn EggHost, p: &Pal, width: f32, top: Option<f32>, dark: 
             // The keyboard's way in, where the pointer's is: in the tab order (Desktop's egg is
             // the pointer's alone), Enter or Space plays it as a hand would.
             .role("button")
-            .label(opencode_i18n::t!("rune.egg.play"))
+            .label(openplan_i18n::t!("rune.egg.play"))
             .focusable(true)
             // A pull with the pointer leaves the composer focused, as Desktop's grip (its
             // `pointerdown` prevents the default) doesn't take focus.
@@ -162,7 +162,7 @@ fn rest_geo(width: f32, top: Option<f32>, dark: bool) -> Geo {
     let content = (width - 48.0).min(880.0);
     let x = 24.0 + (width - 48.0 - content) / 2.0 + (content - span) / 2.0;
     let y = f64::from(top.unwrap_or(0.0));
-    Geo { panel: [0.0, 0.0, width, 0.0], logo: [x, y, span, span * 42.0 / 234.0], composer: None, wrap: None, radius: f64::from(opencode_ui::style::COMPOSER_RADIUS), dark }
+    Geo { panel: [0.0, 0.0, width, 0.0], logo: [x, y, span, span * 42.0 / 234.0], composer: None, wrap: None, radius: f64::from(openplan_ui::style::COMPOSER_RADIUS), dark }
 }
 
 /// The geometry the last layout put on screen, read while the egg is out (each read re-runs
@@ -256,7 +256,7 @@ fn over_parts(s: &dyn EggHost, p: &Pal) -> Option<(El, El)> {
         .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
         // What a reader says as the game takes focus: the keys it plays with.
         .role("group")
-        .label(opencode_i18n::t!("rune.egg.help"))
+        .label(openplan_i18n::t!("rune.egg.help"))
         .cursor(if live.page.cursor_hidden { Cursor::Hidden } else { Cursor::Default })
         // It holds the keyboard while the game plays, as Desktop's window-wide key listener does.
         .focusable(true)

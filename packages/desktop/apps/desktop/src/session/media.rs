@@ -1,9 +1,9 @@
 //! The displayed session alone owns a snapshot. Requests run in server jobs, never during paint.
 //! A failed, disabled, oversized or unsupported listing leaves the existing client resolver in charge.
 
-use opencode_kernel::Slot;
-use opencode_kit::{client::Server, servers::ServerKey};
-use opencode_search::query::percent_encode;
+use openplan_kernel::Slot;
+use openplan_kit::{client::Server, servers::ServerKey};
+use openplan_search::query::percent_encode;
 use session_view::media::index::{ReplyAsset, ReplyIndex};
 
 use crate::{App, servers::runtime};

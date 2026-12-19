@@ -32,20 +32,20 @@ Bruk `auth login` for de samme leverandørmetodene uten å åpne TUI-en. Uten et
 interaktiv leverandørvelger.
 
 ```bash
-opencode auth login
+openplan auth login
 ```
 
 Oppgi integrasjons-ID eller navn for å hoppe over det første valget. Bruk `--method key` for å velge innlogging med API-nøkkel direkte.
 
 ```bash
-opencode auth login anthropic --method key
+openplan auth login anthropic --method key
 ```
 
 Metode-ID-er er leverandørspesifikke. Kjør kommandoen uten `--method` for å se de tilgjengelige metodene når en leverandør har
 mer enn én.
 
 ```bash
-opencode auth login openai
+openplan auth login openai
 ```
 
 API-nøkkelinnskriving og leverandørskjemaer krever en interaktiv terminal. OAuth-metoder som ber deg lime inn en autorisasjonskode,
@@ -53,7 +53,7 @@ krever også en.
 
 ## Metoder
 
-OpenCode kan hente tilgangsopplysninger til leverandører på fire måter:
+OpenPlan kan hente tilgangsopplysninger til leverandører på fire måter:
 
 | Metode | Virkemåte |
 | --- | --- |
@@ -71,15 +71,15 @@ Angi leverandørens støttede miljøvariabel på serverprosessen som kjører mod
 send den når du starter frittstående modus.
 
 ```bash
-ANTHROPIC_API_KEY=sk-ant-... opencode --standalone
+ANTHROPIC_API_KEY=sk-ant-... openplan --standalone
 ```
 
 For den delte bakgrunnsserveren legger du variabelen til i det administrerte miljøet. Dette stopper en kjørende tjeneste; den neste
-OpenCode-kommandoen starter den med den nye verdien.
+OpenPlan-kommandoen starter den med den nye verdien.
 
 ```bash
-opencode service set env ANTHROPIC_API_KEY sk-ant-...
-opencode auth list
+openplan service set env ANTHROPIC_API_KEY sk-ant-...
+openplan auth list
 ```
 
 Miljøtilkoblinger vises i `auth list` med typen `environment`. De er ikke kontoer: `auth logout` kan ikke
@@ -87,8 +87,8 @@ fjerne dem, så fjern variabelen for å koble fra. En lagret konto har forrang o
 samme integrasjon.
 
 ```bash
-opencode auth list
-opencode service unset env ANTHROPIC_API_KEY
+openplan auth list
+openplan service unset env ANTHROPIC_API_KEY
 ```
 
 Enkelte leverandører kan også hente tilgangsopplysninger fra sine vanlige kilder i miljøet i stedet for å bruke en miljøvariabel med en API-nøkkel:
@@ -102,7 +102,7 @@ Enkelte leverandører kan også hente tilgangsopplysninger fra sine vanlige kild
 
 ```bash
 gcloud auth application-default login
-GOOGLE_CLOUD_PROJECT=my-project opencode
+GOOGLE_CLOUD_PROJECT=my-project openplan
 ```
 
 Se [Leverandører](/providers) for leverandørspesifikt oppsett og oppsett på serversiden.
@@ -113,15 +113,15 @@ Hver vellykkede API-nøkkel-, OAuth- eller kommandopålogging oppretter en lagre
 aktiv konto med etiketten eller ID-en til tilgangsopplysningene.
 
 ```bash
-opencode auth list
-opencode auth switch anthropic work
+openplan auth list
+openplan auth switch anthropic work
 ```
 
 Fjern en lagret konto med `auth logout`. Begge kommandoene åpner velgere når argumentene utelates. Uten en interaktiv
 terminal må du oppgi både integrasjonen og kontoens etikett eller ID-en til tilgangsopplysningen.
 
 ```bash
-opencode auth logout anthropic work
+openplan auth logout anthropic work
 ```
 
 I TUI-en gir `/connect` de samme handlingene for å legge til, aktivere, gi nytt navn til og slette lagrede kontoer.
@@ -131,10 +131,10 @@ I TUI-en gir `/connect` de samme handlingene for å legge til, aktivere, gi nytt
 Lagrede API-nøkler og OAuth-tokens ligger i serverens SQLite-database. For den lokale serveren skriver du ut databasebanen med:
 
 ```bash
-opencode debug paths db
+openplan debug paths db
 ```
 
-Den vanlige utgivelsesbanen er `~/.local/share/opencode/opencode.db`; `XDG_DATA_HOME`, utgivelseskanalen og `OPENCODE_DB`
+Den vanlige utgivelsesbanen er `~/.local/share/openplan/openplan.db`; `XDG_DATA_HOME`, utgivelseskanalen og `OPENPLAN_DB`
 kan endre den. Bruk `/connect` eller `auth`-kommandoene til å administrere tilgangsopplysninger. Ikke rediger databasen.
 
-Når databasen migreres, importerer V2 tilgangsopplysningene som støttes, fra den eldre `auth.json` i OpenCodes datakatalog. Nye og oppdaterte tilgangsopplysninger lagres i SQLite, ikke i den gamle filen.
+Når databasen migreres, importerer V2 tilgangsopplysningene som støttes, fra den eldre `auth.json` i OpenPlans datakatalog. Nye og oppdaterte tilgangsopplysninger lagres i SQLite, ikke i den gamle filen.

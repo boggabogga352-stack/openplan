@@ -10,7 +10,7 @@ Effect 플러그인은 타입이 지정된 Effect와 Stream을 반환하는 메�
 Effect Schema를 사용해 `Rpc.define`으로 RPC를 정의하세요.
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@openplan/plugin/rpc"
 import { Schema } from "effect"
 
 export const Acme = Rpc.define({
@@ -83,7 +83,7 @@ events: {
 플러그인 Effect에서 구현을 등록하세요.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 import { Acme } from "./rpc.js"
 
@@ -121,13 +121,13 @@ RPC가 등록되면 HTTP로 또는 다른 플러그인에서 호출할 수 있�
 Effect 클라이언트를 만든 다음 RPC 서브클라이언트를 만드세요.
 
 ```ts
-import { OpenCode } from "@opencode/client/effect"
+import { OpenPlan } from "@openplan/client/effect"
 import { Effect } from "effect"
 import { FetchHttpClient } from "effect/http"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 const program = Effect.gen(function* () {
-  const client = yield* OpenCode.make({ baseUrl: "http://localhost:4096" })
+  const client = yield* OpenPlan.make({ baseUrl: "http://localhost:4096" })
   const acme = client.rpc(Acme)
   return yield* acme.search({ query: "hello" })
 })

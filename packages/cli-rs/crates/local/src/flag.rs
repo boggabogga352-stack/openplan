@@ -5,13 +5,13 @@ use indexmap::IndexMap;
 
 use crate::generated::flags::{FLAGS, LOCAL_ONLY, OPT_IN_ONLY};
 
-/// The `OPENCODE_FLAGS` entry that turns on every flag but the opt-in-only ones.
+/// The `OPENPLAN_FLAGS` entry that turns on every flag but the opt-in-only ones.
 const WILDCARD: &str = "all";
 
 /// What decided a flag, highest priority first, as core's `FlagResolve.State` names it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Source {
-    /// `OPENCODE_FLAGS`, which no setting overrides.
+    /// `OPENPLAN_FLAGS`, which no setting overrides.
     Env,
     Config,
     Default,
@@ -37,7 +37,7 @@ pub fn enabled(
     state(key, experimental, channel, overrides).0
 }
 
-/// `flagState`: whether the flag is on, and what decided it. `OPENCODE_FLAGS` (`key` or `-key`, then `all`), then
+/// `flagState`: whether the flag is on, and what decided it. `OPENPLAN_FLAGS` (`key` or `-key`, then `all`), then
 /// `experimental.<key>`, then `experimental.all_flags`, then on in `local` and `dev` builds. An opt-in-only flag skips
 /// `all`, `all_flags` and the build default, so only its own name turns it on, and a local-only flag is off outside
 /// local and dev builds whatever sets it.

@@ -16,7 +16,7 @@ import { records } from "../lib/records"
 type State = Parameters<typeof canonicalToolPart>[1]
 
 const output = new URL("../fixtures/U.5/tool-info.json", import.meta.url).pathname
-const raw = "https://raw.githubusercontent.com/opencode-ai/opencode/v1.0.0/code/lib/cli/src/generate.ts"
+const raw = "https://raw.githubusercontent.com/openplan-ai/openplan/v1.0.0/code/lib/cli/src/generate.ts"
 const directory = "/work/project"
 const text = (value: string) => [{ type: "text" as const, text: value }]
 const completed = (input: Record<string, unknown>, metadata: Record<string, unknown> = {}, content = text("")) => ({
@@ -138,7 +138,7 @@ const cases: Array<[string, string, unknown, string?]> = [
   ["webfetch", "webfetch", completed({ url: "https://example.com", format: "markdown" })],
   ["webfetch none", "webfetch", running({})],
   ["websearch exa", "websearch", completed({ query: "rust serde" }, { provider: "exa" })],
-  ["websearch opencode", "websearch", completed({ query: "x" }, { provider: "opencode" })],
+  ["websearch openplan", "websearch", completed({ query: "x" }, { provider: "openplan" })],
   ["websearch none", "websearch", running({})],
   ["skill metadata", "skill", completed({ id: "tigerstyle" }, { name: "effect" })],
   ["skill input", "skill", completed({ id: "tigerstyle" })],
@@ -253,7 +253,7 @@ const helpers = {
     width,
     expected: fitExecuteCallSummary({ tool: "fetch", status: "completed", input }, width),
   })),
-  webSearchProviderLabel: ["exa", "opencode", "", null, 3, "ñandu"].map((provider) => ({
+  webSearchProviderLabel: ["exa", "openplan", "", null, 3, "ñandu"].map((provider) => ({
     provider,
     expected: webSearchProviderLabel(provider),
   })),

@@ -1,5 +1,5 @@
 [package]
-name = "opencode-office-engine"
+name = "openplan-office-engine"
 version = "0.5.1"
 description = "Standalone lazy-downloaded sidecar for Word, Excel and PowerPoint previews (BetterOffice + Vello)"
 edition = "2024"
@@ -7,7 +7,7 @@ license = "MIT"
 publish = false
 
 [[bin]]
-name = "opencode-office-engine"
+name = "openplan-office-engine"
 path = "src/main.rs"
 test = false
 

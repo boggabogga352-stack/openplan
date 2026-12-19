@@ -59,7 +59,7 @@ pub fn offset(width: u16, openness: f64) -> u16 {
 /// Whether a floating panel slides: motion runs, and the terminal shows frames whole. A multiplexer or a remote link can tear a frame, and without synchronized output any terminal
 /// can; there the panel appears at once.
 pub(crate) fn slides(tui: &Tui) -> bool {
-    opencode_tui_ui::motion::enabled(tui.config().info.animations)
+    openplan_tui_ui::motion::enabled(tui.config().info.animations)
         && (tui.frame.atomic_frames.get() || atomic(&tui.app))
 }
 

@@ -1,12 +1,12 @@
 // The SSH plugin's app half (Desktop's `main.ts`, `controller.ts`, `bootstrap.ts`): once per
 // process. It owns the connections' machine (`machine.js`) and runs its effects: a connect
 // parses the target, opens a sign-in listener (`Askpass`), resolves where `ssh` goes
-// (`ssh -G`), finds or installs and starts the host's OpenCode service and reads its
+// (`ssh -G`), finds or installs and starts the host's OpenPlan service and reads its
 // registration, forwards a free local port to it through an `ssh -L` tunnel, and waits for
 // `/api/info` to answer. Every step is a process the host supervises; a stop kills them and
 // closes the listener. Windows reach it through the `ssh` contract.
 
-const plugin = require("@opencode/plugin");
+const plugin = require("@openplan/plugin");
 const machine = require("./machine");
 const command = require("./command");
 const decode = require("./decode");
@@ -306,7 +306,7 @@ module.exports = plugin.defineApp((ctx) => {
             timeout: 2,
         };
         if (typeof http.password === "string" && http.password.length > 0) {
-            req.basicAuth = { user: "opencode", password: http.password };
+            req.basicAuth = { user: "openplan", password: http.password };
         }
         return req;
     }

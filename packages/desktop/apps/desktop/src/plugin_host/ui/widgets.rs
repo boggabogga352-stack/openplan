@@ -6,7 +6,7 @@
 
 use std::cell::RefCell;
 
-use opencode_kernel::Slot;
+use openplan_kernel::Slot;
 use rune::shape::{LineCap, Shape};
 use rune::{Color, El, Tx, el};
 use rune_kit::{BarChart, LineChart};

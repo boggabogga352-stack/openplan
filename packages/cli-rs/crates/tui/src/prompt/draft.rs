@@ -1,6 +1,6 @@
 //! Preserve the in-progress prompt for each session and for home across navigation.
 
-use opencode_tui_ui::prompt_input::parse::measure;
+use openplan_tui_ui::prompt_input::parse::measure;
 use unicode_segmentation::UnicodeSegmentation;
 
 use crate::prelude::*;

@@ -7,11 +7,11 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Weak};
 
-use opencode_i18n::t;
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::{Route, ServerKey};
-use opencode_kit::wire_error::WireError;
-use opencode_servers::health::is_unauthorized;
+use openplan_i18n::t;
+use openplan_kit::model::SessionInfo;
+use openplan_kit::servers::{Route, ServerKey};
+use openplan_kit::wire_error::WireError;
+use openplan_servers::health::is_unauthorized;
 use rune::machine::{Attempt, Effects, Seq};
 use rune::{FileDialogOptions, Tx};
 use serde_json::{Value, json};

@@ -176,7 +176,7 @@ fn start(cmd: &mut Command) -> Result<(), String> {
 
 /// Launches an editor executable on verified path `clean` (inside verified folder `root`, which
 /// it opens as the project) with working directory `dir`.
-/// Strips `ELECTRON_RUN_AS_NODE` (which breaks `Code.exe`/`Cursor.exe` when OpenCode was started
+/// Strips `ELECTRON_RUN_AS_NODE` (which breaks `Code.exe`/`Cursor.exe` when OpenPlan was started
 /// from an editor terminal), prefers Zed's GUI binary over `bin\Zed.exe`, and suppresses console
 /// flashes for CLI wrappers.
 fn start_editor(exe: &Path, root: Option<&str>, clean: &str, dir: &Path) -> Result<(), String> {

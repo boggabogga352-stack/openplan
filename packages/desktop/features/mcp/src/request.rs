@@ -1,5 +1,5 @@
-use opencode_kit::client::Server;
-use opencode_kit::integration::{McpServer, McpStatus, MethodKind};
+use openplan_kit::client::Server;
+use openplan_kit::integration::{McpServer, McpStatus, MethodKind};
 
 use super::{McpReply, McpRequest, ToggleOutcome, sign_in};
 
@@ -33,10 +33,10 @@ pub async fn execute_request(srv: &Server, request: McpRequest) -> McpReply {
         McpRequest::OauthStatus { dir, integration, attempt, poll } => {
             let at = (!dir.is_empty()).then_some(dir.as_str());
             let outcome = match srv.oauth_status(&integration, &attempt, at).await {
-                Ok(opencode_kit::integration::AttemptStatus::Pending(_)) => sign_in::PollOutcome::Pending,
-                Ok(opencode_kit::integration::AttemptStatus::Complete) => sign_in::PollOutcome::Complete,
-                Ok(opencode_kit::integration::AttemptStatus::Failed(m)) => sign_in::PollOutcome::Failed(m),
-                Ok(opencode_kit::integration::AttemptStatus::Expired) => sign_in::PollOutcome::Expired,
+                Ok(openplan_kit::integration::AttemptStatus::Pending(_)) => sign_in::PollOutcome::Pending,
+                Ok(openplan_kit::integration::AttemptStatus::Complete) => sign_in::PollOutcome::Complete,
+                Ok(openplan_kit::integration::AttemptStatus::Failed(m)) => sign_in::PollOutcome::Failed(m),
+                Ok(openplan_kit::integration::AttemptStatus::Expired) => sign_in::PollOutcome::Expired,
                 Err(e) => sign_in::PollOutcome::Unreachable(e),
             };
             McpReply::SignInPolled { attempt, poll, outcome }

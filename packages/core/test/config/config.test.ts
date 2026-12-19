@@ -3,34 +3,34 @@ import fs from "fs/promises"
 import { describe, expect, test } from "bun:test"
 import { Duration, Arbitrary, Clock, Context, Effect, Fiber, Layer, Logger, Schema, Stream, Tracer } from "effect"
 import { TestClock } from "effect/testing"
-import { Config } from "@opencode/core/config"
-import { ConfigDiscovery } from "@opencode/core/config/discovery"
-import { ConfigHost } from "@opencode/core/config/host"
-import { ConfigIntegration } from "@opencode/core/config/integration"
-import { Directory, Document, type Entry, Event, Info } from "@opencode/schema/config"
-import { ConfigModel } from "@opencode/schema/config/model"
-import { ConfigProvider } from "@opencode/schema/config/provider"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Credential } from "@opencode/core/credential"
+import { Config } from "@openplan/core/config"
+import { ConfigDiscovery } from "@openplan/core/config/discovery"
+import { ConfigHost } from "@openplan/core/config/host"
+import { ConfigIntegration } from "@openplan/core/config/integration"
+import { Directory, Document, type Entry, Event, Info } from "@openplan/schema/config"
+import { ConfigModel } from "@openplan/schema/config/model"
+import { ConfigProvider } from "@openplan/schema/config/provider"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { makeGlobalNode } from "@openplan/util/effect/app-node"
+import { LayerNode } from "@openplan/util/effect/layer-node"
+import { Credential } from "@openplan/core/credential"
 import { ConfigV1 } from "../fixture/v1-config/config"
-import { ConfigPermissionV1 } from "@opencode/core/v1/config/permission"
-import { ConfigNormalize } from "@opencode/core/config/normalize"
-import { ConfigVariable } from "@opencode/core/config/variable"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Watcher } from "@opencode/core/filesystem/watcher"
-import { Bus } from "@opencode/core/bus"
-import { Global } from "@opencode/util/global"
-import { Location } from "@opencode/core/location"
-import { Project } from "@opencode/core/project"
-import { Provider } from "@opencode/core/provider"
-import { AbsolutePath } from "@opencode/core/schema"
-import { WellKnown } from "@opencode/core/wellknown"
-import { KV } from "@opencode/core/kv"
-import { ManagedPolicy } from "@opencode/core/managed-policy"
-import { Wildcard } from "@opencode/core/util/wildcard"
-import { Integration } from "@opencode/schema/integration"
+import { ConfigPermissionV1 } from "@openplan/core/v1/config/permission"
+import { ConfigNormalize } from "@openplan/core/config/normalize"
+import { ConfigVariable } from "@openplan/core/config/variable"
+import { FSUtil } from "@openplan/util/fs-util"
+import { Watcher } from "@openplan/core/filesystem/watcher"
+import { Bus } from "@openplan/core/bus"
+import { Global } from "@openplan/util/global"
+import { Location } from "@openplan/core/location"
+import { Project } from "@openplan/core/project"
+import { Provider } from "@openplan/core/provider"
+import { AbsolutePath } from "@openplan/core/schema"
+import { WellKnown } from "@openplan/core/wellknown"
+import { KV } from "@openplan/core/kv"
+import { ManagedPolicy } from "@openplan/core/managed-policy"
+import { Wildcard } from "@openplan/core/util/wildcard"
+import { Integration } from "@openplan/schema/integration"
 import { emptyCredentialNode, emptyWellknownNode } from "../fixture/config-nodes"
 import { withEnv } from "../fixture/env"
 import { location } from "../fixture/location"
@@ -218,12 +218,12 @@ describe("Config", () => {
     Effect.acquireDisposable(Effect.promise(() => tmpdir())).pipe(
       Effect.flatMap((tmp) => {
         // The location sits BENEATH the global config dir, so the upward walk
-        // reaches the global opencode.json as a direct file.
+        // reaches the global openplan.json as a direct file.
         const global = path.join(tmp.path, "global")
         const project = path.join(global, "plugins", "demo")
         return Effect.promise(async () => {
           await fs.mkdir(project, { recursive: true })
-          await fs.writeFile(path.join(global, "opencode.json"), JSON.stringify({ shell: "global-sentinel" }))
+          await fs.writeFile(path.join(global, "openplan.json"), JSON.stringify({ shell: "global-sentinel" }))
         }).pipe(
           Effect.andThen(
             // Fixture control: with global enabled the file loads.
@@ -259,9 +259,9 @@ describe("Config", () => {
         return Effect.promise(async () => {
           await fs.mkdir(path.join(locked, "agents"), { recursive: true })
           await fs.mkdir(project, { recursive: true })
-          await fs.writeFile(path.join(project, "opencode.json"), JSON.stringify({ shell: "project" }))
+          await fs.writeFile(path.join(project, "openplan.json"), JSON.stringify({ shell: "project" }))
           await fs.symlink(path.join(locked, "agents"), path.join(home, ".agents"))
-          await fs.symlink(path.join(locked, "agents"), path.join(project, ".opencode"))
+          await fs.symlink(path.join(locked, "agents"), path.join(project, ".openplan"))
           await fs.chmod(locked, 0o000)
         }).pipe(
           Effect.andThen(Effect.addFinalizer(() => Effect.promise(() => fs.chmod(locked, 0o755)))),
@@ -280,19 +280,19 @@ describe("Config", () => {
     ),
   )
 
-  it.live("loads the project .opencode inside the global config directory when it is the location", () =>
+  it.live("loads the project .openplan inside the global config directory when it is the location", () =>
     Effect.acquireDisposable(Effect.promise(() => tmpdir())).pipe(
       Effect.flatMap((tmp) => {
         const global = AbsolutePath.make(path.join(tmp.path, "global"))
-        const project = AbsolutePath.make(path.join(global, ".opencode"))
+        const project = AbsolutePath.make(path.join(global, ".openplan"))
         return Effect.promise(async () => {
           await fs.mkdir(project, { recursive: true })
-          await fs.mkdir(path.join(tmp.path, ".opencode"), { recursive: true })
-          await fs.writeFile(path.join(global, "opencode.json"), JSON.stringify({ shell: "global" }))
-          await fs.writeFile(path.join(project, "opencode.json"), JSON.stringify({ shell: "project" }))
+          await fs.mkdir(path.join(tmp.path, ".openplan"), { recursive: true })
+          await fs.writeFile(path.join(global, "openplan.json"), JSON.stringify({ shell: "global" }))
+          await fs.writeFile(path.join(project, "openplan.json"), JSON.stringify({ shell: "project" }))
           // The global dir is also the server's base configuration, so its ancestors stay out.
-          await fs.writeFile(path.join(tmp.path, "opencode.json"), JSON.stringify({ shell: "ancestor" }))
-          await fs.writeFile(path.join(tmp.path, ".opencode", "opencode.json"), JSON.stringify({ shell: "ancestor" }))
+          await fs.writeFile(path.join(tmp.path, "openplan.json"), JSON.stringify({ shell: "ancestor" }))
+          await fs.writeFile(path.join(tmp.path, ".openplan", "openplan.json"), JSON.stringify({ shell: "ancestor" }))
         }).pipe(
           Effect.andThen(
             Effect.gen(function* () {
@@ -316,13 +316,13 @@ describe("Config", () => {
   it.live("discovers the global config directory once when the project walk reaches it", () =>
     Effect.acquireDisposable(Effect.promise(() => tmpdir())).pipe(
       Effect.flatMap((tmp) => {
-        // The global config dir is the project's own .opencode (as isolated
-        // hosts pin OPENCODE_CONFIG_DIR), and the location is the project under
+        // The global config dir is the project's own .openplan (as isolated
+        // hosts pin OPENPLAN_CONFIG_DIR), and the location is the project under
         // a symlinked spelling, so the walk reaches the same directory under a
         // different string than the global root.
         const real = path.join(tmp.path, "real")
         const link = path.join(tmp.path, "link")
-        const global = AbsolutePath.make(path.join(real, ".opencode"))
+        const global = AbsolutePath.make(path.join(real, ".openplan"))
         const once = Effect.gen(function* () {
           const config = yield* Config.Service
           const watcher = yield* Watcher.Test
@@ -336,13 +336,13 @@ describe("Config", () => {
           ).toEqual([global])
           expect(
             (yield* watcher.subscriptions()).filter((subscription) =>
-              subscription.path.includes(`${path.sep}.opencode${path.sep}`),
+              subscription.path.includes(`${path.sep}.openplan${path.sep}`),
             ),
           ).toEqual([])
         })
         return Effect.promise(async () => {
           await fs.mkdir(global, { recursive: true })
-          await fs.writeFile(path.join(global, "opencode.json"), JSON.stringify({ shell: "global" }))
+          await fs.writeFile(path.join(global, "openplan.json"), JSON.stringify({ shell: "global" }))
           await fs.symlink(real, link, process.platform === "win32" ? "junction" : undefined)
         }).pipe(
           Effect.andThen(once.pipe(Effect.provide(testLayer(link, global, real)))),
@@ -364,12 +364,12 @@ describe("Config", () => {
           await fs.mkdir(global, { recursive: true })
           await fs.mkdir(project, { recursive: true })
           await fs.writeFile(
-            path.join(system, "opencode.json"),
+            path.join(system, "openplan.json"),
             JSON.stringify({ shell: "system", username: "system-user", experimental: { policies: [tool("deny")] } }),
           )
-          await fs.writeFile(path.join(global, "opencode.json"), JSON.stringify({ shell: "global" }))
+          await fs.writeFile(path.join(global, "openplan.json"), JSON.stringify({ shell: "global" }))
           await fs.writeFile(
-            path.join(project, "opencode.json"),
+            path.join(project, "openplan.json"),
             JSON.stringify({ shell: "project", experimental: { policies: [tool("allow")] } }),
           )
         }).pipe(
@@ -416,24 +416,24 @@ describe("Config", () => {
   )
 
   test("resolves the system configuration directory per platform", () => {
-    expect(ConfigDiscovery.systemDirectory("darwin")).toBe(AbsolutePath.make("/Library/Application Support/opencode"))
-    expect(ConfigDiscovery.systemDirectory("linux")).toBe(AbsolutePath.make("/etc/opencode"))
+    expect(ConfigDiscovery.systemDirectory("darwin")).toBe(AbsolutePath.make("/Library/Application Support/openplan"))
+    expect(ConfigDiscovery.systemDirectory("linux")).toBe(AbsolutePath.make("/etc/openplan"))
   })
 
   it.effect("resolves the Windows system directory from the Windows directory, never the environment", () =>
     withEnv({ ProgramData: "D:\\Redirected", ALLUSERSPROFILE: "D:\\Redirected", SystemDrive: "D:" }, () =>
       Effect.sync(() =>
         expect(ConfigDiscovery.systemDirectory("win32", () => "E:\\WINDOWS")).toBe(
-          AbsolutePath.make("E:\\ProgramData\\opencode"),
+          AbsolutePath.make("E:\\ProgramData\\openplan"),
         ),
       ),
     ),
   )
 
   test("checks per-user managed preferences only for a name that is one path segment", () => {
-    const machine = AbsolutePath.make("/Library/Managed Preferences/ai.opencode.managed.plist")
+    const machine = AbsolutePath.make("/Library/Managed Preferences/ai.openplan.managed.plist")
     expect(ConfigDiscovery.preferencePaths("alex")).toEqual([
-      AbsolutePath.make("/Library/Managed Preferences/alex/ai.opencode.managed.plist"),
+      AbsolutePath.make("/Library/Managed Preferences/alex/ai.openplan.managed.plist"),
       machine,
     ])
     for (const user of ["", ".", "..", "../../tmp/evil", "a/b", "a\0b"]) {
@@ -461,9 +461,9 @@ describe("Config", () => {
       JSON.parse(
         ConfigDiscovery.stripPreferenceMetadata(
           JSON.stringify({
-            PayloadDisplayName: "OpenCode",
-            PayloadIdentifier: "ai.opencode.managed",
-            PayloadType: "ai.opencode.managed",
+            PayloadDisplayName: "OpenPlan",
+            PayloadIdentifier: "ai.openplan.managed",
+            PayloadType: "ai.openplan.managed",
             PayloadUUID: "00000000-0000-0000-0000-000000000000",
             PayloadVersion: 1,
             _manualProfile: true,
@@ -477,7 +477,7 @@ describe("Config", () => {
   test("reads the Config value from reg.exe output", () => {
     expect(
       ConfigHost.parseRegistryConfig(
-        '\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\opencode\r\n    Config    REG_SZ    {\r\n  "share": "disabled"\r\n}\r\n\r\n',
+        '\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\openplan\r\n    Config    REG_SZ    {\r\n  "share": "disabled"\r\n}\r\n\r\n',
       ),
     ).toBe('{\r\n  "share": "disabled"\r\n}')
     expect(ConfigHost.parseRegistryConfig("")).toBeUndefined()
@@ -486,13 +486,13 @@ describe("Config", () => {
   // Writes HKLM, so it runs only on Windows CI runners, never on a developer's machine.
   describe.skipIf(process.platform !== "win32" || !process.env.CI)("Windows policy registry", () => {
     test("reads the Config value in the Bun and Node builds", async () => {
-      const native = await import("@opencode/core/config/host.bun")
+      const native = await import("@openplan/core/config/host.bun")
       const reg = (...args: string[]) =>
         Bun.spawnSync([path.join(native.ConfigHost.windowsDirectory(), "System32", "reg.exe"), ...args])
-      const remove = () => reg("delete", "HKLM\\SOFTWARE\\Policies\\opencode", "/f", "/reg:64")
+      const remove = () => reg("delete", "HKLM\\SOFTWARE\\Policies\\openplan", "/f", "/reg:64")
       const write = (text: string) =>
         expect(
-          reg("add", "HKLM\\SOFTWARE\\Policies\\opencode", "/v", "Config", "/t", "REG_SZ", "/d", text, "/f", "/reg:64")
+          reg("add", "HKLM\\SOFTWARE\\Policies\\openplan", "/v", "Config", "/t", "REG_SZ", "/d", text, "/f", "/reg:64")
             .exitCode,
         ).toBe(0)
       remove()
@@ -519,9 +519,9 @@ describe("Config", () => {
         return Effect.promise(async () => {
           await fs.mkdir(global, { recursive: true })
           await fs.mkdir(project, { recursive: true })
-          await fs.writeFile(path.join(global, "opencode.json"), JSON.stringify({ shell: "global" }))
+          await fs.writeFile(path.join(global, "openplan.json"), JSON.stringify({ shell: "global" }))
           await fs.writeFile(explicit, JSON.stringify({ shell: "explicit" }))
-          await fs.writeFile(path.join(project, "opencode.json"), JSON.stringify({ shell: "project" }))
+          await fs.writeFile(path.join(project, "openplan.json"), JSON.stringify({ shell: "project" }))
         }).pipe(
           Effect.andThen(
             Effect.gen(function* () {
@@ -554,8 +554,8 @@ describe("Config", () => {
         yield* Effect.promise(async () => {
           await fs.mkdir(global, { recursive: true })
           await fs.mkdir(project, { recursive: true })
-          await fs.writeFile(path.join(global, "opencode.json"), JSON.stringify(named("global")))
-          await fs.writeFile(path.join(project, "opencode.json"), JSON.stringify(named("project")))
+          await fs.writeFile(path.join(global, "openplan.json"), JSON.stringify(named("global")))
+          await fs.writeFile(path.join(project, "openplan.json"), JSON.stringify(named("project")))
         })
         const integrationID = Integration.ID.make("https://example.com")
         const credentialNode = makeGlobalNode({
@@ -601,7 +601,7 @@ describe("Config", () => {
             expect(yield* Fiber.join(event)).toHaveLength(1)
             return names(yield* config.entries())
           })
-          const integration = Integration.ID.make("opencode")
+          const integration = Integration.ID.make("openplan")
           expect(names(yield* config.entries())).toEqual(["wellknown", "global", "project"])
           expect(
             yield* updated(
@@ -609,7 +609,7 @@ describe("Config", () => {
                 integration,
                 ConfigIntegration.make({
                   integrationID: integration,
-                  connection: { type: "env", name: "OPENCODE_API_KEY" },
+                  connection: { type: "env", name: "OPENPLAN_API_KEY" },
                   info: decodeInfo(named("console")),
                 }),
               ),
@@ -637,7 +637,7 @@ describe("Config", () => {
         const write = (directory: string, policies: unknown[]) =>
           fs
             .mkdir(directory, { recursive: true })
-            .then(() => fs.writeFile(path.join(directory, "opencode.json"), JSON.stringify({ policies })))
+            .then(() => fs.writeFile(path.join(directory, "openplan.json"), JSON.stringify({ policies })))
         return Effect.promise(() =>
           Promise.all([
             write(system, [shell("shell:rm*", "deny")]),
@@ -648,12 +648,12 @@ describe("Config", () => {
           Effect.andThen(
             Effect.gen(function* () {
               const config = yield* Config.Service
-              const integration = Integration.ID.make("opencode")
+              const integration = Integration.ID.make("openplan")
               yield* config.integration!(
                 integration,
                 ConfigIntegration.make({
                   integrationID: integration,
-                  connection: { type: "env", name: "OPENCODE_API_KEY" },
+                  connection: { type: "env", name: "OPENPLAN_API_KEY" },
                   organization: "Acme",
                   info: decodeInfo({ policies: [shell("shell:rm*", "allow"), shell("shell:*", "deny")] }),
                 }),
@@ -690,17 +690,17 @@ describe("Config", () => {
         yield* Effect.promise(async () => {
           await fs.mkdir(bare, { recursive: true })
           await fs.mkdir(project, { recursive: true })
-          await fs.writeFile(path.join(project, "opencode.json"), JSON.stringify(userSettings))
+          await fs.writeFile(path.join(project, "openplan.json"), JSON.stringify(userSettings))
         })
         const merged = (directory: string) =>
           Effect.gen(function* () {
             const config = yield* Config.Service
-            const integration = Integration.ID.make("opencode")
+            const integration = Integration.ID.make("openplan")
             yield* config.integration!(
               integration,
               ConfigIntegration.make({
                 integrationID: integration,
-                connection: { type: "env", name: "OPENCODE_API_KEY" },
+                connection: { type: "env", name: "OPENPLAN_API_KEY" },
                 info: decodeRemote({ ...consoleSettings, providers: { remote: {} } }),
               }),
             )
@@ -735,8 +735,8 @@ describe("Config", () => {
   test("keeps an integration's model only when it names one of the integration's own providers", () => {
     const document = (model: string) =>
       ConfigIntegration.make({
-        integrationID: Integration.ID.make("opencode"),
-        connection: { type: "env", name: "OPENCODE_API_KEY" },
+        integrationID: Integration.ID.make("openplan"),
+        connection: { type: "env", name: "OPENPLAN_API_KEY" },
         info: decodeRemote({
           model,
           providers: { remote: { models: { chat: {} } } },
@@ -756,8 +756,8 @@ describe("Config", () => {
     const deny = { action: "shell", resource: "rm *", effect: "deny" }
     const ask = { action: "edit", resource: "*", effect: "ask" }
     const info = ConfigIntegration.make({
-      integrationID: Integration.ID.make("opencode"),
-      connection: { type: "env", name: "OPENCODE_API_KEY" },
+      integrationID: Integration.ID.make("openplan"),
+      connection: { type: "env", name: "OPENPLAN_API_KEY" },
       info: decodeRemote({
         providers: { remote: { models: { chat: {} } } },
         agents: {
@@ -785,8 +785,8 @@ describe("Config", () => {
     const deny = { action: "shell", resource: "rm *", effect: "deny" }
     const ask = { action: "edit", resource: "*", effect: "ask" }
     const info = ConfigIntegration.make({
-      integrationID: Integration.ID.make("opencode"),
-      connection: { type: "env", name: "OPENCODE_API_KEY" },
+      integrationID: Integration.ID.make("openplan"),
+      connection: { type: "env", name: "OPENPLAN_API_KEY" },
       info: decodeRemote({
         agents: { build: { permissions: [deny, { action: "edit", resource: "*", effect: "warn" }, {}, ask] } },
       }),
@@ -797,8 +797,8 @@ describe("Config", () => {
   test("drops only the integration agents and agent fields it can't parse", () => {
     const document = (agents: unknown) =>
       ConfigIntegration.make({
-        integrationID: Integration.ID.make("opencode"),
-        connection: { type: "env", name: "OPENCODE_API_KEY" },
+        integrationID: Integration.ID.make("openplan"),
+        connection: { type: "env", name: "OPENPLAN_API_KEY" },
         info: decodeRemote({ agents, tool_output: { max_lines: 100 }, policies: [tool("deny")] }),
       }).info
     const partial = document({
@@ -820,7 +820,7 @@ describe("Config", () => {
         const global = path.join(tmp.path, "global")
         const project = path.join(tmp.path, "project")
         const allowed = "org_allowed"
-        const opencode = Integration.ID.make("opencode")
+        const openplan = Integration.ID.make("openplan")
         const origin = "https://ai.acme.com"
         const credentialID = Credential.ID.create()
         let org = "org_personal"
@@ -840,7 +840,7 @@ describe("Config", () => {
               Effect.succeed(
                 new Credential.Info({
                   id,
-                  integrationID: opencode,
+                  integrationID: openplan,
                   label: "Console",
                   value: Credential.Key.make({ type: "key", key: "secret", metadata: { orgID: org } }),
                 }),
@@ -877,11 +877,11 @@ describe("Config", () => {
         return Effect.promise(() =>
           fs.mkdir(system, { recursive: true }).then(() =>
             fs.writeFile(
-              path.join(system, "opencode.json"),
+              path.join(system, "openplan.json"),
               JSON.stringify({
                 policies: [
                   { action: "integration.use", resource: "*", effect: "deny" },
-                  { action: "integration.use", resource: `opencode#${allowed}`, effect: "allow" },
+                  { action: "integration.use", resource: `openplan#${allowed}`, effect: "allow" },
                 ],
               }),
             ),
@@ -892,9 +892,9 @@ describe("Config", () => {
               const config = yield* Config.Service
               const install = (policiesOnly = false) =>
                 config.integration!(
-                  opencode,
+                  openplan,
                   ConfigIntegration.make({
-                    integrationID: opencode,
+                    integrationID: openplan,
                     connection: { type: "credential", id: credentialID, label: "Console", method: "key" },
                     organization: org,
                     info: decodeInfo({
@@ -915,7 +915,7 @@ describe("Config", () => {
               expect(withheld._tag).toBe("Withheld")
               expect(yield* install(true)).toEqual(withheld)
               org = allowed
-              expect(yield* config.integration!(opencode, undefined)).toEqual({ _tag: "Cleared" })
+              expect(yield* config.integration!(openplan, undefined)).toEqual({ _tag: "Cleared" })
               expect((yield* install())._tag).toBe("Applied")
               expect(supplied(yield* config.entries())).toEqual([
                 { servers: ["docs"], policies: 1 },
@@ -942,8 +942,8 @@ describe("Config", () => {
         return Effect.promise(async () => {
           await fs.mkdir(global, { recursive: true })
           await fs.mkdir(project, { recursive: true })
-          await fs.writeFile(path.join(global, "opencode.json"), JSON.stringify({ shell: "global" }))
-          await fs.writeFile(path.join(project, "opencode.json"), JSON.stringify({ shell: "project" }))
+          await fs.writeFile(path.join(global, "openplan.json"), JSON.stringify({ shell: "global" }))
+          await fs.writeFile(path.join(project, "openplan.json"), JSON.stringify({ shell: "project" }))
         }).pipe(
           Effect.andThen(
             Effect.gen(function* () {
@@ -989,7 +989,7 @@ describe("Config", () => {
         Effect.gen(function* () {
           const global = path.join(tmp.path, "global")
           const project = path.join(tmp.path, "project")
-          const file = path.join(global, "opencode.json")
+          const file = path.join(global, "openplan.json")
           const source = path.join(global, "shell.txt")
           yield* Effect.promise(async () => {
             await fs.mkdir(global, { recursive: true })
@@ -1141,7 +1141,7 @@ describe("Config", () => {
         Effect.gen(function* () {
           const global = path.join(tmp.path, "global")
           const project = path.join(tmp.path, "project")
-          const file = path.join(global, "opencode.json")
+          const file = path.join(global, "openplan.json")
           yield* Effect.promise(async () => {
             await fs.mkdir(path.join(global, "skills", "demo"), { recursive: true })
             await fs.mkdir(project, { recursive: true })
@@ -1160,10 +1160,10 @@ describe("Config", () => {
             // The config file changed on disk, but only unrelated paths report updates.
             yield* Effect.promise(() => fs.writeFile(file, JSON.stringify({ shell: "two" })))
             yield* watcher.emit({ type: "update", path: path.join(global, "skills", "demo", "SKILL.md") })
-            yield* watcher.emit({ type: "update", path: path.join(global, "opencode.json.bak") })
+            yield* watcher.emit({ type: "update", path: path.join(global, "openplan.json.bak") })
             expect(Array.from(yield* Fiber.join(changes)).map((update) => update.path)).toEqual([
               path.join(global, "skills", "demo", "SKILL.md"),
-              path.join(global, "opencode.json.bak"),
+              path.join(global, "openplan.json.bak"),
             ])
             // Outlasts the 5 ms reload debounce; proving no reload needs a wait.
             yield* Effect.sleep("50 millis")
@@ -1184,7 +1184,7 @@ describe("Config", () => {
       Effect.gen(function* () {
         const real = path.join(tmp.path, "real")
         const link = path.join(tmp.path, "link")
-        const file = path.join(real, process.platform === "linux" ? "opencode.json" : "OpenCode.JSON")
+        const file = path.join(real, process.platform === "linux" ? "openplan.json" : "OpenPlan.JSON")
         yield* Effect.promise(async () => {
           await fs.mkdir(real)
           await fs.symlink(real, link, "junction")
@@ -1270,7 +1270,7 @@ describe("Config", () => {
         Effect.gen(function* () {
           const global = path.join(tmp.path, "global")
           const project = path.join(tmp.path, "project")
-          const file = path.join(project, "opencode.json")
+          const file = path.join(project, "openplan.json")
           yield* Effect.promise(async () => {
             await fs.mkdir(global, { recursive: true })
             await fs.mkdir(project, { recursive: true })
@@ -1342,8 +1342,8 @@ describe("Config", () => {
         yield* Effect.promise(async () => {
           await fs.mkdir(global, { recursive: true })
           await fs.mkdir(project, { recursive: true })
-          await fs.writeFile(path.join(global, "opencode.json"), JSON.stringify({ shell: "global" }))
-          await fs.writeFile(path.join(project, "opencode.json"), JSON.stringify({ shell: "project" }))
+          await fs.writeFile(path.join(global, "openplan.json"), JSON.stringify({ shell: "global" }))
+          await fs.writeFile(path.join(project, "openplan.json"), JSON.stringify({ shell: "project" }))
         })
 
         const integrationID = Integration.ID.make("https://example.com")
@@ -1438,7 +1438,7 @@ describe("Config", () => {
         port: 0,
         fetch(request) {
           const url = new URL(request.url)
-          if (url.pathname === "/.well-known/opencode") {
+          if (url.pathname === "/.well-known/openplan") {
             if (manifestStatus !== 200) return new Response("Unavailable", { status: manifestStatus })
             return Response.json({
               auth: { command: ["login"], env: "TOKEN" },
@@ -1513,7 +1513,7 @@ describe("Config", () => {
             const updated = yield* bus
               .subscribe(Event.Updated)
               .pipe(Stream.take(1), Stream.runCollect, Effect.forkScoped({ startImmediately: true }))
-            yield* Effect.promise(() => fs.writeFile(path.join(project, "opencode.json"), JSON.stringify({ shell })))
+            yield* Effect.promise(() => fs.writeFile(path.join(project, "openplan.json"), JSON.stringify({ shell })))
             yield* trigger
             yield* Fiber.join(updated)
             return remote(yield* config.entries())
@@ -1582,8 +1582,8 @@ describe("Config", () => {
         yield* Effect.promise(async () => {
           await fs.mkdir(global, { recursive: true })
           await fs.mkdir(project, { recursive: true })
-          await fs.writeFile(path.join(global, "opencode.json"), "null")
-          await fs.writeFile(path.join(project, "opencode.json"), "")
+          await fs.writeFile(path.join(global, "openplan.json"), "null")
+          await fs.writeFile(path.join(project, "openplan.json"), "")
           await fs.writeFile(malformed, '{ "credential": "file-secret"')
         })
         const integrationID = Integration.ID.make("https://invalid.example.com")
@@ -1647,11 +1647,11 @@ describe("Config", () => {
 
         expect(output.map((item) => `${item.source}:${item.path}:${item.kind}`).toSorted()).toEqual(
           [
-            `${path.join(global, "opencode.json")}:$:invalid`,
-            `${path.join(project, "opencode.json")}:$:invalid`,
+            `${path.join(global, "openplan.json")}:$:invalid`,
+            `${path.join(project, "openplan.json")}:$:invalid`,
             `${malformed}:$:invalid`,
             "https://invalid.example.com:$:invalid",
-            "OPENCODE_CONFIG_CONTENT:$:invalid",
+            "OPENPLAN_CONFIG_CONTENT:$:invalid",
           ].toSorted(),
         )
         expect(JSON.stringify(output)).not.toContain("secret")
@@ -1961,7 +1961,7 @@ describe("Config", () => {
               {
                 type: "entries",
                 path: tmp.path,
-                names: [".agents", ".claude", ".opencode", "opencode.json", "opencode.jsonc"],
+                names: [".agents", ".claude", ".openplan", "openplan.json", "openplan.jsonc"],
               },
             ])
           }).pipe(Effect.provide(testLayer(tmp.path, undefined, undefined, undefined, Watcher.testLayer)))
@@ -1970,18 +1970,18 @@ describe("Config", () => {
     ),
   )
 
-  it.live("loads opencode JSON and JSONC files from lowest to highest priority", () =>
+  it.live("loads openplan JSON and JSONC files from lowest to highest priority", () =>
     Effect.acquireDisposable(Effect.promise(() => tmpdir())).pipe(
       Effect.flatMap((tmp) =>
         Effect.gen(function* () {
           yield* Effect.promise(() =>
             Promise.all([
               fs.writeFile(
-                path.join(tmp.path, "opencode.json"),
+                path.join(tmp.path, "openplan.json"),
                 JSON.stringify({ $schema: "base", providers: { base: provider } }),
               ),
               fs.writeFile(
-                path.join(tmp.path, "opencode.jsonc"),
+                path.join(tmp.path, "openplan.jsonc"),
                 `{
                   // Later global files override scalar fields while retaining providers.
                   "$schema": "last",
@@ -1998,11 +1998,11 @@ describe("Config", () => {
             expect(documents.map((document) => document.type)).toEqual(["document", "document"])
             expect(documents.map((document) => document.info.$schema)).toEqual(["base", "last"])
             expect(documents[0]).toBeInstanceOf(Document)
-            expect(documents[0]?.path).toBe(AbsolutePath.make(path.join(tmp.path, "opencode.json")))
+            expect(documents[0]?.path).toBe(AbsolutePath.make(path.join(tmp.path, "openplan.json")))
             expect(documents[1]?.info.providers?.last).toBeInstanceOf(ConfigProvider.Info)
 
             yield* Effect.promise(() =>
-              fs.writeFile(path.join(tmp.path, "opencode.jsonc"), JSON.stringify({ $schema: "changed" })),
+              fs.writeFile(path.join(tmp.path, "openplan.jsonc"), JSON.stringify({ $schema: "changed" })),
             )
             expect(
               (yield* config.entries())
@@ -2018,9 +2018,9 @@ describe("Config", () => {
   it.live("substitutes environment variables and relative file contents", () =>
     withEnv(
       {
-        OPENCODE_TEST_FLAG: "false",
-        OPENCODE_TEST_MCP_TOKEN: String.raw`C:\Users\new\"secret"`,
-        OPENCODE_TEST_MISSING: undefined,
+        OPENPLAN_TEST_FLAG: "false",
+        OPENPLAN_TEST_MCP_TOKEN: String.raw`C:\Users\new\"secret"`,
+        OPENPLAN_TEST_MISSING: undefined,
       },
       () =>
         withTempDir((tmp) =>
@@ -2029,20 +2029,20 @@ describe("Config", () => {
               Promise.all([
                 fs.writeFile(path.join(tmp.path, "token.txt"), 'file\n"token"\n'),
                 fs.writeFile(
-                  path.join(tmp.path, "opencode.jsonc"),
+                  path.join(tmp.path, "openplan.jsonc"),
                   `{
                       // Ignored reference: {file:.}
-                      "username": "user-{env:OPENCODE_TEST_MISSING}",
-                      "snapshots": {env:OPENCODE_TEST_FLAG},
+                      "username": "user-{env:OPENPLAN_TEST_MISSING}",
+                      "snapshots": {env:OPENPLAN_TEST_FLAG},
                       "mcp": {
                         "servers": {
                           "remote": {
                             "type": "remote",
                             "url": "https://example.com/mcp",
                             "headers": {
-                              "Authorization": "Bearer {env:OPENCODE_TEST_MCP_TOKEN}",
+                              "Authorization": "Bearer {env:OPENPLAN_TEST_MCP_TOKEN}",
                               "X-Token": "{file:token.txt}",
-                              "X-Missing": "Bearer {file:~/.opencode-test-missing/key}",
+                              "X-Missing": "Bearer {file:~/.openplan-test-missing/key}",
                               "X-Folder": "{file:.}"
                             }
                           }
@@ -2109,7 +2109,7 @@ describe("Config", () => {
     Effect.acquireDisposable(Effect.promise(() => tmpdir())).pipe(
       Effect.flatMap((tmp) =>
         Effect.gen(function* () {
-          const file = path.join(tmp.path, "opencode.json")
+          const file = path.join(tmp.path, "openplan.json")
           const contents = JSON.stringify({
             shell: "/bin/zsh",
             providers: { local: provider },
@@ -2135,7 +2135,7 @@ describe("Config", () => {
         Effect.gen(function* () {
           yield* Effect.promise(() =>
             fs.writeFile(
-              path.join(tmp.path, "opencode.json"),
+              path.join(tmp.path, "openplan.json"),
               JSON.stringify({
                 shell: "/bin/zsh",
                 default_agent: "reviewer",
@@ -2319,8 +2319,8 @@ describe("Config", () => {
         Effect.gen(function* () {
           yield* Effect.promise(() =>
             Promise.all([
-              fs.writeFile(path.join(tmp.path, "opencode.json"), JSON.stringify({ $schema: "base" })),
-              fs.writeFile(path.join(tmp.path, "opencode.jsonc"), "{ invalid"),
+              fs.writeFile(path.join(tmp.path, "openplan.json"), JSON.stringify({ $schema: "base" })),
+              fs.writeFile(path.join(tmp.path, "openplan.jsonc"), "{ invalid"),
             ]),
           )
           return yield* Effect.gen(function* () {
@@ -2332,7 +2332,7 @@ describe("Config", () => {
             expect(yield* watcher.subscriptions()).toContainEqual({
               path: tmp.path,
               type: "entries",
-              names: [".agents", ".claude", ".opencode", "opencode.json", "opencode.jsonc"],
+              names: [".agents", ".claude", ".openplan", "openplan.json", "openplan.jsonc"],
             })
           }).pipe(Effect.provide(testLayer(tmp.path)))
         }),
@@ -2357,19 +2357,19 @@ describe("Config", () => {
             await fs.mkdir(directory, { recursive: true })
             await fs.mkdir(path.join(root, ".agents"), { recursive: true })
             await fs.mkdir(path.join(root, ".claude"), { recursive: true })
-            await fs.mkdir(path.join(root, ".opencode"), { recursive: true })
+            await fs.mkdir(path.join(root, ".openplan"), { recursive: true })
             await fs.mkdir(path.join(directory, ".agents"), { recursive: true })
             await fs.mkdir(path.join(directory, ".claude"), { recursive: true })
-            await fs.mkdir(path.join(directory, ".opencode"), { recursive: true })
+            await fs.mkdir(path.join(directory, ".openplan"), { recursive: true })
             await Promise.all([
-              fs.writeFile(path.join(tmp.path, "opencode.json"), JSON.stringify({ $schema: "outside" })),
-              fs.writeFile(path.join(global, "opencode.json"), JSON.stringify({ $schema: "global" })),
-              fs.writeFile(path.join(root, "opencode.json"), JSON.stringify({ $schema: "root" })),
-              fs.writeFile(path.join(parent, "opencode.jsonc"), JSON.stringify({ $schema: "parent" })),
-              fs.writeFile(path.join(directory, "opencode.json"), JSON.stringify({ $schema: "directory" })),
-              fs.writeFile(path.join(root, ".opencode", "opencode.json"), JSON.stringify({ $schema: "root-dot" })),
+              fs.writeFile(path.join(tmp.path, "openplan.json"), JSON.stringify({ $schema: "outside" })),
+              fs.writeFile(path.join(global, "openplan.json"), JSON.stringify({ $schema: "global" })),
+              fs.writeFile(path.join(root, "openplan.json"), JSON.stringify({ $schema: "root" })),
+              fs.writeFile(path.join(parent, "openplan.jsonc"), JSON.stringify({ $schema: "parent" })),
+              fs.writeFile(path.join(directory, "openplan.json"), JSON.stringify({ $schema: "directory" })),
+              fs.writeFile(path.join(root, ".openplan", "openplan.json"), JSON.stringify({ $schema: "root-dot" })),
               fs.writeFile(
-                path.join(directory, ".opencode", "opencode.jsonc"),
+                path.join(directory, ".openplan", "openplan.jsonc"),
                 JSON.stringify({ $schema: "directory-dot" }),
               ),
             ])
@@ -2383,8 +2383,8 @@ describe("Config", () => {
 
             expect(entries.filter((entry) => entry.type === "directory").map((entry) => entry.path)).toEqual([
               AbsolutePath.make(global),
-              AbsolutePath.make(path.join(root, ".opencode")),
-              AbsolutePath.make(path.join(directory, ".opencode")),
+              AbsolutePath.make(path.join(root, ".openplan")),
+              AbsolutePath.make(path.join(directory, ".openplan")),
             ])
             expect(compatibility.agents.filter((path) => inFixture(tmp.path, path))).toEqual([
               AbsolutePath.make(globalAgents),
@@ -2413,9 +2413,9 @@ describe("Config", () => {
               "parent",
               "directory",
               "root-dot",
-              AbsolutePath.make(path.join(root, ".opencode")),
+              AbsolutePath.make(path.join(root, ".openplan")),
               "directory-dot",
-              AbsolutePath.make(path.join(directory, ".opencode")),
+              AbsolutePath.make(path.join(directory, ".openplan")),
             ])
           }).pipe(
             Effect.provide(
@@ -2524,12 +2524,12 @@ describe("Config", () => {
               expect(config.update).toBeDefined()
               yield* config.update!({ shell: null, experimental: { mcp_apps: null, env_secrets: false } })
               const afterFirst = JSON.parse(
-                yield* Effect.promise(() => fs.readFile(path.join(global, "opencode.jsonc"), "utf8")),
+                yield* Effect.promise(() => fs.readFile(path.join(global, "openplan.jsonc"), "utf8")),
               )
               expect(afterFirst).toEqual({ experimental: { env_secrets: false } })
               yield* config.update!({ experimental: { env_secrets: null } })
               const afterSecond = JSON.parse(
-                yield* Effect.promise(() => fs.readFile(path.join(global, "opencode.jsonc"), "utf8")),
+                yield* Effect.promise(() => fs.readFile(path.join(global, "openplan.jsonc"), "utf8")),
               )
               expect(afterSecond).toEqual({ experimental: {} })
             }).pipe(Effect.provide(testLayer(project, global))),

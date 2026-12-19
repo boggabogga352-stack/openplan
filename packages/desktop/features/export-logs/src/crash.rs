@@ -26,7 +26,7 @@ struct LastFaultInfo {
     version: Option<String>,
 }
 
-/// Builds the anonymized `opencode.export.crash.v1` JSON payload for `Export Logs`.
+/// Builds the anonymized `openplan.export.crash.v1` JSON payload for `Export Logs`.
 pub(super) fn build_crash_json(
     previous_in_memory: Option<PreviousExit>,
     iso: &str,
@@ -40,7 +40,7 @@ pub(super) fn build_crash_json(
         let bytes = read_small_file_nofollow(&path, worker.last_exit_record_bytes)?;
         (worker.decode_last_exit)(&bytes)
     };
-    let holds = opencode_storage::holds_profile();
+    let holds = openplan_storage::holds_profile();
     let holds_profile = holds == Some(true);
     let (source, previous) = match previous_in_memory {
         Some(prev) => ("in_memory", Some(prev)),
@@ -106,7 +106,7 @@ pub(super) fn build_crash_json(
         (kind, Value::Null, record)
     };
     json!({
-        "schema": "opencode.export.crash.v1",
+        "schema": "openplan.export.crash.v1",
         "capturedAt": iso,
         "version": worker.build.version,
         "channel": worker.build.channel,
@@ -150,12 +150,12 @@ fn inspect_last_fault(
     Some(LastFaultInfo { modified_at, bytes, version })
 }
 
-/// Parses the validated build version from a `last-fault.txt` header line (`opencode-rune <ver>:`).
+/// Parses the validated build version from a `last-fault.txt` header line (`openplan-rune <ver>:`).
 fn read_last_fault_version(file: File) -> Option<String> {
     let mut buf = Vec::new();
     file.take(LAST_FAULT_PROBE_BYTES).read_to_end(&mut buf).ok()?;
     let line_end = buf.iter().position(|&b| b == b'\n' || b == b'\r').unwrap_or(buf.len());
-    let rest = buf[..line_end].strip_prefix(b"opencode-rune ")?;
+    let rest = buf[..line_end].strip_prefix(b"openplan-rune ")?;
     let colon = rest.iter().position(|&b| b == b':')?;
     let before_colon = &rest[..colon];
     let token_end =

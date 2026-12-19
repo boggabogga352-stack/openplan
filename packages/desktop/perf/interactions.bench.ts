@@ -1,10 +1,10 @@
-// Headed interactive workloads against the real desktop binary via `native("opencode-rune")`.
+// Headed interactive workloads against the real desktop binary via `native("openplan-rune")`.
 // Works on any signed release or dev artifact without `--features frame-profile`, measuring real
 // OS presents (`ui.cpu`, `frames.dropped.pct`, `frames.interval.p95`, `interaction.p95`,
 // `memory.app.host`, `cpu.wakes`). For headless `--features frame-profile` stage breakdowns, run
 // `perf/interactions-headless.bench.ts`.
 //
-//   strobe bench perf/interactions.bench.ts --base exe:<old>/opencode-desktop.exe --head exe:<new>/opencode-desktop.exe
+//   strobe bench perf/interactions.bench.ts --base exe:<old>/openplan-desktop.exe --head exe:<new>/openplan-desktop.exe
 //   strobe bench perf/interactions.bench.ts --head exe:<exe> --check --filter scroll-busy
 import { bench, native } from "@hona/strobe"
 
@@ -25,13 +25,13 @@ const INTERACTIVE_METRICS = [
 ]
 
 function desktopTarget(name: string, extraArgs: string[] = []) {
-  return native("opencode-rune", {
+  return native("openplan-rune", {
     name,
     output: true,
     viewport: { width: 1280, height: 820 },
     args: ["--fixture", busyFixture, "--scene", "session", ...extraArgs],
     env: {
-      OPENCODE_RUNE_HOLD_UPDATER_DORMANT: "1",
+      OPENPLAN_RUNE_HOLD_UPDATER_DORMANT: "1",
       RUNE_PERF_WARN: "0",
     },
   })
@@ -39,9 +39,9 @@ function desktopTarget(name: string, extraArgs: string[] = []) {
 
 export default bench({
   targets: {
-    desktop: desktopTarget("OpenCode (Rune), busy fixture"),
+    desktop: desktopTarget("OpenPlan (Rune), busy fixture"),
     // Sidebar resize requires vertical/side-tab layout (`TabLayout::has_sidebar`).
-    "desktop-side": desktopTarget("OpenCode (Rune), busy fixture (side tabs)", ["--tab-layout", "vertical"]),
+    "desktop-side": desktopTarget("OpenPlan (Rune), busy fixture (side tabs)", ["--tab-layout", "vertical"]),
   },
   setupKey() {
     // Runs before Strobe spawns the native app, while avoiding disk I/O during module import or `strobe plan`.

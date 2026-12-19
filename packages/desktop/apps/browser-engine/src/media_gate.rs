@@ -4,7 +4,7 @@
 //!
 //! Blink reads the capabilities of every microphone before it asks the browser for permission
 //! (`UserMediaProcessor::SetupAudioInput`), and on macOS reading them opens the device, so the
-//! system would ask whether OpenCode may use it before the site's bar appears. The page's
+//! system would ask whether OpenPlan may use it before the site's bar appears. The page's
 //! `getUserMedia` therefore asks the pane first through a hidden CDP binding and reaches Blink
 //! only after the user's Allow. The engine then lets the same origin's following CEF media
 //! request through without a second bar (`TabPrompts::take_media_gate_allow`).
@@ -26,7 +26,7 @@ use crate::wire::PermissionKind;
 /// Internal CDP message IDs (`1_550_000_000..1_575_000_000`, disjoint between `TabPasskeyGate`
 /// and `TabClipboardGate`, swallowed by the passkey-range reply check in `cdp_ledger`).
 const MEDIA_GATE_ID_BASE: i32 = 1_550_000_000;
-pub(crate) const PLAYBACK_MSG: &str = "opencode.playback";
+pub(crate) const PLAYBACK_MSG: &str = "openplan.playback";
 
 pub fn media_gate_script(binding: &str, answer: &str) -> String {
     let (binding_json, answer_json) = (js_quote(binding, "_b"), js_quote(answer, "_a"));

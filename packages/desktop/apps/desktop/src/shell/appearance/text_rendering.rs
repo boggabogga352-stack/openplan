@@ -11,7 +11,7 @@
 use rune::machine::Effects;
 use rune::{FontSmoothing, SmoothingSupport, Tx};
 
-pub use opencode_feature_settings::TextRenderer;
+pub use openplan_feature_settings::TextRenderer;
 
 pub use super::adapter::text_rendering_poll as poll;
 use super::host::{self, AppearanceHost};
@@ -128,7 +128,7 @@ fn apply_rendering(host: &mut dyn AppearanceHost, effects: Effects<RenderingEffe
     for e in effects {
         match e {
             RenderingEffect::Announce(name) => {
-                host.announce_text_renderer(opencode_i18n::t!("rune.textRendering.toast", name = name));
+                host.announce_text_renderer(openplan_i18n::t!("rune.textRendering.toast", name = name));
             }
             RenderingEffect::Log(line) => eprintln!("{line}"),
         }

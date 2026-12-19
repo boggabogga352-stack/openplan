@@ -80,7 +80,7 @@ export const dict = {
 
   "dialog.usageExceeded.freeTier.title": "Dostignut besplatan limit",
   "dialog.usageExceeded.freeTier.description":
-    "Pretplati se na OpenCode Go za $10/mjesec i ostvari pouzdan pristup najboljim modelima otvorenog koda.",
+    "Pretplati se na OpenPlan Go za $10/mjesec i ostvari pouzdan pristup najboljim modelima otvorenog koda.",
   "dialog.usageExceeded.freeTier.actionLabel": "Pretplati se",
 
   "ui.sessionTurn.status.delegating": "Delegiranje posla",
@@ -304,8 +304,8 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Budžet modela je dostignut · ovaj model je pauziran do resetovanja",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Koristi besplatni model",
   "ui.sessionTurn.budgetLimit.switchModel": "Promijeni model",
-  "ui.sessionTurn.goLimit.title": "Dostigli ste limit potrošnje za OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Dostigli ste limit potrošnje za OpenCode Go. Resetuje se u {{time}}.",
+  "ui.sessionTurn.goLimit.title": "Dostigli ste limit potrošnje za OpenPlan Go.",
+  "ui.sessionTurn.goLimit.lineReset": "Dostigli ste limit potrošnje za OpenPlan Go. Resetuje se u {{time}}.",
   "ui.sessionTurn.goLimit.titleWindow": "Dostigli ste limit potrošnje za {{product}} ({{window}}).",
   "ui.sessionTurn.goLimit.lineWindowReset": "Dostigli ste limit potrošnje za {{product}} ({{window}}). Resetuje se u {{time}}.",
   "ui.sessionTurn.goLimit.window.fiveHour": "5-satni",
@@ -322,7 +322,7 @@ export const dict = {
   "ui.sessionTurn.goAccess.paused": "{{product}} je pauziran do {{date}}.",
   "ui.sessionTurn.goAccess.pausedUndated": "{{product}} je pauziran.",
   "ui.sessionTurn.goAction.addBalance": "Dodaj stanje",
-  "ui.sessionTurn.goBalance.goTitle": "OpenCode Go limit je potrošen.",
+  "ui.sessionTurn.goBalance.goTitle": "OpenPlan Go limit je potrošen.",
   "ui.sessionTurn.goBalance.empty": "Vaše stanje je potrošeno.",
   "ui.sessionTurn.goBalance.title": "Vaše stanje je prazno.",
   "ui.sessionTurn.goBalance.ownerOrAdmin": "Vlasnik ili administrator može dodati stanje.",

@@ -12,7 +12,7 @@ import { formerModelName } from "../lib/model-name"
 import { providerIconId } from "../lib/provider-icon"
 
 describe("model catalog pricing", () => {
-  test("prefers OpenCode Go pricing over a zero-cost coding plan with the same model id", () => {
+  test("prefers OpenPlan Go pricing over a zero-cost coding plan with the same model id", () => {
     const catalog = buildModelCatalog(
       {
         models: {
@@ -23,8 +23,8 @@ describe("model catalog pricing", () => {
         },
       },
       {
-        "opencode-go": {
-          id: "opencode-go",
+        "openplan-go": {
+          id: "openplan-go",
           models: {
             "glm-5.3": {
               id: "glm-5.3",

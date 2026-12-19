@@ -1,11 +1,11 @@
-import logoTransparentLight from "../../asset/brand/opencode-logo-transparent-light.svg?no-inline"
-import logoTransparentDark from "../../asset/brand/opencode-logo-transparent-dark.svg?no-inline"
-import logoSolidLight from "../../asset/brand/opencode-logo-solid-light.svg?no-inline"
-import logoSolidDark from "../../asset/brand/opencode-logo-solid-dark.svg?no-inline"
-import wordmarkTransparentLight from "../../asset/brand/opencode-wordmark-transparent-light.svg?no-inline"
-import wordmarkTransparentDark from "../../asset/brand/opencode-wordmark-transparent-dark.svg?no-inline"
-import wordmarkSolidLight from "../../asset/brand/opencode-wordmark-solid-light.svg?no-inline"
-import wordmarkSolidDark from "../../asset/brand/opencode-wordmark-solid-dark.svg?no-inline"
+import logoTransparentLight from "../../asset/brand/openplan-logo-transparent-light.svg?no-inline"
+import logoTransparentDark from "../../asset/brand/openplan-logo-transparent-dark.svg?no-inline"
+import logoSolidLight from "../../asset/brand/openplan-logo-solid-light.svg?no-inline"
+import logoSolidDark from "../../asset/brand/openplan-logo-solid-dark.svg?no-inline"
+import wordmarkTransparentLight from "../../asset/brand/openplan-wordmark-transparent-light.svg?no-inline"
+import wordmarkTransparentDark from "../../asset/brand/openplan-wordmark-transparent-dark.svg?no-inline"
+import wordmarkSolidLight from "../../asset/brand/openplan-wordmark-solid-light.svg?no-inline"
+import wordmarkSolidDark from "../../asset/brand/openplan-wordmark-solid-dark.svg?no-inline"
 
 /**
  * The extra logo files for the logo menus, by style, logo or wordmark, and tone. "transparent" lets the

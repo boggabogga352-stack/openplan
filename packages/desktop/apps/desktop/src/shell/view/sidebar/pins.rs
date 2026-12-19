@@ -1,10 +1,10 @@
 //! Shared muted-tab and unsent-draft indicator helpers for sidebar rows, tabs, and pinned items.
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rune_kit::shell::TabItemStatus;
 
 use super::*;
-use opencode_i18n::t;
+use openplan_i18n::t;
 
 /// Display-only check for non-whitespace composer draft text on an existing inactive session.
 /// Read strictly untracked and O(1) without decompressing settled drafts (`draft_first_line`).
@@ -88,7 +88,7 @@ pub(crate) fn marked_slot(slot: El, mark: El, status: Option<TabItemStatus>) -> 
 }
 
 /// Which browser pages you hear, as a stamp (`App::note_browser_heard`).
-pub(crate) static HEARD: opencode_kernel::Slot<u64> = opencode_kernel::Slot::new();
+pub(crate) static HEARD: openplan_kernel::Slot<u64> = openplan_kernel::Slot::new();
 
 /// A speaker drawn like the other 16 pt outline icons.
 pub(crate) static SPEAKER: Icon = Icon {

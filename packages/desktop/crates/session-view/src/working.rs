@@ -123,7 +123,7 @@ pub fn status<S: TimelineHost>(s: &S, run: SessionRunState) -> &'static str { op
 
 /// Whether the running turn ends in thoughts (`message-timeline.tsx:495-500` `liveThought`): the
 /// thought the model is writing, or the finished thoughts the turn ends on while nothing else
-/// shows after them (`turns::fold_with`, anomalyco/opencode#66349). Where thoughts group, the
+/// shows after them (`turns::fold_with`, anomalyco/openplan#66349). Where thoughts group, the
 /// tail's status line reads Thinking; where they stand apart, their row stands in for it. For a
 /// session that is busy: read from the turn's last parts, never a fold of the turn, as each poll
 /// asks.
@@ -230,7 +230,7 @@ impl Working {
     }
 
     pub fn label(&self) -> &'static str {
-        self.label.unwrap_or(opencode_i18n::t!("session.timeline.status.working"))
+        self.label.unwrap_or(openplan_i18n::t!("session.timeline.status.working"))
     }
     /// When `session`'s run started, while the host counts it live; the sweep keeps its rhythm
     /// from then.
@@ -391,7 +391,7 @@ fn row_with_face(p: &Pal, live: bool, quiet: bool, words: &'static str, drum_key
     };
     // Each face keeps a stable key (`{key}.f{p}`): outgoing faces retain their synchronized
     // shimmer as they roll through the top mask instead of flashing dark on frame 0.
-    opencode_ui::drum::Drum::new(format!("status/{key}"), words, font, p.muted).reduced(quiet).face(face).build()
+    openplan_ui::drum::Drum::new(format!("status/{key}"), words, font, p.muted).reduced(quiet).face(face).build()
 }
 
 /// The label alone, as wide as its `words`, as Desktop's Working is. Hidden, it is drawn still:

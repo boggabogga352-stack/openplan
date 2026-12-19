@@ -42,7 +42,7 @@ export type DocsV1 = {
 
 // Before first paint, inside the site root: the saved theme, as on the site (preload-settings.ts),
 // after taking over a choice saved by the docs before they shared the site's theme ("docs-theme").
-const themeMigration = `try{const o=localStorage.getItem("docs-theme");if(o){if(!localStorage.getItem("opencode-theme")&&(o==="light"||o==="dark"))localStorage.setItem("opencode-theme",o);localStorage.removeItem("docs-theme")}}catch{}`
+const themeMigration = `try{const o=localStorage.getItem("docs-theme");if(o){if(!localStorage.getItem("openplan-theme")&&(o==="light"||o==="dark"))localStorage.setItem("openplan-theme",o);localStorage.removeItem("docs-theme")}}catch{}`
 
 // Pages load as plain documents (no client router). The browser prerenders a docs link in the
 // page's language once the pointer rests on it, and docs.css turns on cross-document view
@@ -87,8 +87,8 @@ export function DocsLayout(props: {
   const previous = at > 0 ? pages[at - 1] : undefined
   const next = at >= 0 ? pages[at + 1] : undefined
   const current = pages[at]
-  const description = props.description ?? `${props.title} documentation for OpenCode.`
-  const title = `${props.title} | OpenCode${props.set.id === "v1" ? " V1" : ""}`
+  const description = props.description ?? `${props.title} documentation for OpenPlan.`
+  const title = `${props.title} | OpenPlan${props.set.id === "v1" ? " V1" : ""}`
   const locale = props.locale
   const docsBase = docsLocaleBase(locale, props.set)
   const canonical = new URL(docsCanonicalHref(props.currentSlug, props.set, locale, props.translated), config.baseUrl)

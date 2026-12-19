@@ -1,9 +1,9 @@
 import { fileURLToPath } from "node:url"
-import { AI } from "@opencode/ai"
+import { AI } from "@openplan/ai"
 // #region docs
-import { ai } from "@opencode/ai"
+import { ai } from "@openplan/ai"
 // #region decisions
-import { openai } from "@opencode/ai/providers"
+import { openai } from "@openplan/ai/providers"
 // #endregion decisions
 // #endregion docs
 

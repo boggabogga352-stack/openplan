@@ -8,7 +8,7 @@
 
 use std::cell::RefCell;
 
-use opencode_plugin_runtime::js::JsFn;
+use openplan_plugin_runtime::js::JsFn;
 use rune::{KeyEvent, Keybind, Tx};
 use rustc_hash::FxHashMap;
 

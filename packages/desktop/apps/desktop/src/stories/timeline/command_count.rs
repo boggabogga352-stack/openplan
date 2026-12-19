@@ -1,5 +1,5 @@
 //! The storybook's Command count story (Timeline › Command count): a run whose tool group's
-//! "Ran N commands" grows one call at a time, so its count rolls (`opencode_ui::odometer`) and
+//! "Ran N commands" grows one call at a time, so its count rolls (`openplan_ui::odometer`) and
 //! its noun's plural fades in rather than jumping. Variants: plain shells; Code Mode scripts whose
 //! nested shells arrive as progress (`full_codemode`); scripts counted one command each; and
 //! shells with an edit landing in front ("Edited a.rs · Ran 3 commands"). R replays.
@@ -19,7 +19,7 @@ const VARIANTS: &[(&str, usize)] = &[("Shells", 0), ("Code Mode", 1), ("Scripts"
 
 thread_local! {
     /// Bumped on each replay so every run's message and call ids are new: the label caches
-    /// (`opencode_ui::inline`, the group's seen set) outlive the stage, and a reused id would
+    /// (`openplan_ui::inline`, the group's seen set) outlive the stage, and a reused id would
     /// replay last run's plural fade or car wipe.
     static RUN: Cell<u64> = const { Cell::new(0) };
 }

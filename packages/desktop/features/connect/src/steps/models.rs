@@ -1,7 +1,7 @@
 //! Searchable model picker shown after connecting a provider
-//! (packages/app/src/providers/connect/connected-models.tsx, opencode#66608).
+//! (packages/app/src/providers/connect/connected-models.tsx, openplan#66608).
 //!
-//! Reuses the model picker's SearchList presentation (opencode_ui::popover::LIST) scoped strictly
+//! Reuses the model picker's SearchList presentation (openplan_ui::popover::LIST) scoped strictly
 //! to the models the new connection brought: single-provider connections omit section headers;
 //! multi-provider connections (such as Console workspaces) show sticky provider headers. Choosing
 //! a model by click or Enter immediately confirms it and closes the dialog.
@@ -11,10 +11,10 @@ use std::borrow::Cow;
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_kit::model::Model;
-use opencode_ui::palette::Pal;
-use opencode_ui::popover::{self as pop, LIST};
-use opencode_ui::style::UI;
+use openplan_kit::model::Model;
+use openplan_ui::palette::Pal;
+use openplan_ui::popover::{self as pop, LIST};
+use openplan_ui::style::UI;
 use rune::{El, Key, KeyEvent, Span, Transition, Tx, col, el, rich, row, text};
 
 use super::connection_groups_ref;
@@ -232,8 +232,8 @@ pub fn view<H: ConnectHost + 'static>(s: &H, open: &Open, p: &Pal, id: &str, pro
         .filter(|a| groups.iter().any(|(_, list)| list.iter().any(|m| m.key.as_ref() == *a)))
         .or_else(|| groups.first().and_then(|(_, list)| list.first()).map(|m| m.key.as_ref()));
 
-    let placeholder = opencode_i18n::t!("provider.connect.models.search", provider = provider_name);
-    let list_label = opencode_i18n::t!("provider.connect.models.list", provider = provider_name);
+    let placeholder = openplan_i18n::t!("provider.connect.models.search", provider = provider_name);
+    let list_label = openplan_i18n::t!("provider.connect.models.list", provider = provider_name);
     let field = pop::search_field(p, "connect-models-search", &open.search, &placeholder)
         .label(list_label)
         .active_descendant(active_key.map(|k| format!("connected-model-{k}")).unwrap_or_default())
@@ -251,10 +251,10 @@ pub fn view<H: ConnectHost + 'static>(s: &H, open: &Open, p: &Pal, id: &str, pro
         p.dark,
         p.forced,
         p.readable,
-        opencode_ui::readability::stamp(),
+        openplan_ui::readability::stamp(),
         rune::text::font_epoch(),
-        opencode_i18n::locale().id(),
-        opencode_i18n::direction() as u8,
+        openplan_i18n::locale().id(),
+        openplan_i18n::direction() as u8,
     );
     let mut row_key = String::new();
     let mut last_group = "";
@@ -285,7 +285,7 @@ pub fn view<H: ConnectHost + 'static>(s: &H, open: &Open, p: &Pal, id: &str, pro
                 .h(EMPTY_H)
                 .center()
                 .transition(Transition::none())
-                .child(text(opencode_i18n::t!("dialog.model.empty")).font(UI).color(p.muted)),
+                .child(text(openplan_i18n::t!("dialog.model.empty")).font(UI).color(p.muted)),
             EMPTY_H,
         );
     }

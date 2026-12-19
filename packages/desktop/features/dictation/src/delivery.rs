@@ -31,9 +31,9 @@ pub(super) fn deliver(host: &mut dyn DictationHost, tx: &mut Tx) -> bool {
         }
         Delivery::TimedOut => {
             let says = if text.is_empty() {
-                opencode_i18n::t!("rune.dictation.timedOutEmpty")
+                openplan_i18n::t!("rune.dictation.timedOutEmpty")
             } else {
-                opencode_i18n::t!("rune.dictation.timedOut")
+                openplan_i18n::t!("rune.dictation.timedOut")
             };
             host.dictation_mut().fail(Problem { says: says.to_owned(), fix: None }, tx.clock());
         }

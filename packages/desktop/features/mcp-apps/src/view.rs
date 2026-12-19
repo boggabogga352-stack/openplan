@@ -4,17 +4,17 @@
 use std::rc::Rc;
 
 use browser_pane::{BrowserHost, ENGINE_DOWNLOAD_MB, EngineStatus};
-use opencode_i18n::t;
-use opencode_kit::model::ToolStatus;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{UI, UI_MED};
-use opencode_ui::widgets::button;
+use openplan_i18n::t;
+use openplan_kit::model::ToolStatus;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::style::{UI, UI_MED};
+use openplan_ui::widgets::button;
 use rune::{Align, El, Icon, Tx, col, icon, row, text};
 #[allow(deprecated)]
 use rune_kit::ButtonSize;
 use rune_kit::{ButtonVariant, Loader};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::host::{EngineProgressKeys, McpAppsHost};
 use super::machine::{Placement, ReadyView, ViewPhase};

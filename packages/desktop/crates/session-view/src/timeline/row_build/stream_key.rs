@@ -1,4 +1,4 @@
-//! Per-view [`StreamSourceKey`] derivation linking `opencode-kit`'s verified `TextAppendProof`
+//! Per-view [`StreamSourceKey`] derivation linking `openplan-kit`'s verified `TextAppendProof`
 //! into `rune-kit`'s zero-copy verified-append Markdown streaming cache.
 
 use std::any::TypeId;
@@ -6,7 +6,7 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_kit::model::{Message, TextAppendProof, Transcript};
+use openplan_kit::model::{Message, TextAppendProof, Transcript};
 use rune_kit::markdown::StreamSourceKey;
 
 use super::super::row_height::{TextScan, text_scan, text_scan_prefix, thought_facts};

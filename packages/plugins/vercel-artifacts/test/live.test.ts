@@ -1,16 +1,16 @@
 import { describe, expect } from "bun:test"
 import { Effect, Layer } from "effect"
-import { Artifact } from "@opencode/core/artifact"
-import { Flag } from "@opencode/core/flag"
-import { Plugin } from "@opencode/core/plugin"
-import { PluginHost } from "@opencode/core/plugin/host"
-import { PluginPromise } from "@opencode/core/plugin/promise"
+import { Artifact } from "@openplan/core/artifact"
+import { Flag } from "@openplan/core/flag"
+import { Plugin } from "@openplan/core/plugin"
+import { PluginHost } from "@openplan/core/plugin/host"
+import { PluginPromise } from "@openplan/core/plugin/promise"
 import { ArtifactConformance } from "../../../core/test/lib/artifact-conformance"
 import { testEffect } from "../../../core/test/lib/effect"
 import { PluginTestLayer } from "../../../core/test/plugin/fixture"
 import VercelArtifacts from "../index"
 
-// Publishes to a real Vercel test team, in projects named opencode-artifacts-test-*, and deletes what it made.
+// Publishes to a real Vercel test team, in projects named openplan-artifacts-test-*, and deletes what it made.
 const token = process.env.VERCEL_TOKEN
 const team = process.env.VERCEL_TEAM_ID
 if (!token)
@@ -29,7 +29,7 @@ const start = Effect.fnUntraced(function* () {
   const host = yield* PluginHost.make(yield* Plugin.Service, "test")
   yield* PluginPromise.fromPromise(VercelArtifacts).effect({
     ...host,
-    options: { token, teamId: team, projectPrefix: "opencode-artifacts-test" },
+    options: { token, teamId: team, projectPrefix: "openplan-artifacts-test" },
   })
 })
 

@@ -3,7 +3,7 @@
 // Retry start (`server.row`) and the add dialog. The app half (`app.js`) runs the servers and
 // answers through the `wsl` contract.
 
-const plugin = require("@opencode/plugin");
+const plugin = require("@openplan/plugin");
 let _dialog = null;
 function getDialog() {
     return _dialog || (_dialog = require("./dialog.js"));

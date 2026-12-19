@@ -1,10 +1,10 @@
 //! Folder confirmation dialog for untrusted project deep links
-//! (`packages/app/src/shell/deep-links/{deep-links.tsx,prompt-preview.ts}`, `opencode#65803`, `#67170`).
+//! (`packages/app/src/shell/deep-links/{deep-links.tsx,prompt-preview.ts}`, `openplan#65803`, `#67170`).
 
-use opencode_i18n::t;
-use opencode_ui::dialog::TITLE;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window};
+use openplan_i18n::t;
+use openplan_ui::dialog::TITLE;
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window};
 use rune::{Cx, Direction, El, Key, KeyEvent, TextStyle, Tx, col, el, row, spacer, text};
 use rune_kit::ButtonVariant;
 
@@ -28,7 +28,7 @@ pub(crate) fn accept(s: &mut App, attempt: u64, tx: &mut Tx) {
         .deep_links
         .step(DeepLinkEvent::Accepted { attempt }, |server| ready.iter().any(|r| r == server));
     let _ = run(s, effects, tx);
-    // Reset focus to Cancel whenever advancing directly to a queued confirmation (`deep-links.tsx:129`, opencode#65803).
+    // Reset focus to Cancel whenever advancing directly to a queued confirmation (`deep-links.tsx:129`, openplan#65803).
     if asking(s) {
         tx.focus("deep-link-cancel", false);
     }
@@ -61,7 +61,7 @@ pub(crate) fn key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
 }
 
 /// How many Unicode scalar values of a deep-link prompt the confirmation dialog previews
-/// (`packages/app/src/shell/deep-links/prompt-preview.ts:4`, `opencode#67170`).
+/// (`packages/app/src/shell/deep-links/prompt-preview.ts:4`, `openplan#67170`).
 const PREVIEW_LENGTH: usize = 240;
 /// How many lines the confirmation dialog shows before cutting with an ellipsis.
 const PREVIEW_LINES: usize = 4;
@@ -71,7 +71,7 @@ fn is_bidi_formatting(c: char) -> bool {
 }
 
 /// The prompt preview shown in `DialogOpenDeepLink`, stripped of bidi formatting controls and
-/// capped at 240 characters and 4 lines (`prompt-preview.ts:13-26`, `opencode#67170`).
+/// capped at 240 characters and 4 lines (`prompt-preview.ts:13-26`, `openplan#67170`).
 pub(crate) fn prompt_preview(raw: Option<&str>) -> Option<String> {
     let raw = raw?;
     let mut iter = raw.chars().filter(|c| !is_bidi_formatting(*c)).skip_while(|c| c.is_whitespace());
@@ -104,8 +104,8 @@ pub(crate) fn prompt_preview(raw: Option<&str>) -> Option<String> {
     Some(out)
 }
 
-/// `DialogOpenDeepLink` (`packages/app/src/shell/deep-links/deep-links.tsx:96-153`, `opencode#65803`, `#67170`):
-/// asks before opening a folder from an `opencode-rune://` link, showing any pre-filled prompt
+/// `DialogOpenDeepLink` (`packages/app/src/shell/deep-links/deep-links.tsx:96-153`, `openplan#65803`, `#67170`):
+/// asks before opening a folder from an `openplan-rune://` link, showing any pre-filled prompt
 /// preview with Cancel focused by default so a stray Enter can never open an untrusted folder.
 pub(crate) fn dialog(s: &App, p: &Pal, cx: &Cx<App>) -> Vec<El> {
     let Some((attempt, link)) = s.services.deep_links.asking() else {
@@ -133,7 +133,7 @@ pub(crate) fn dialog(s: &App, p: &Pal, cx: &Cx<App>) -> Vec<El> {
         .py(2.0)
         .fill(p.text.alpha(0.08))
         .child(text(dir).font(FOLDER_CODE).color(p.text).dir(Direction::Ltr).wrap());
-    let card = opencode_ui::widgets::dialog_card(p, opencode_ui::widgets::DialogKind::Form)
+    let card = openplan_ui::widgets::dialog_card(p, openplan_ui::widgets::DialogKind::Form)
         .key("deep-link-card")
         .role("dialog")
         .label(title.clone())
@@ -184,7 +184,7 @@ pub(crate) fn dialog(s: &App, p: &Pal, cx: &Cx<App>) -> Vec<El> {
                 .child(text(t!("deepLink.open.warning")).font(BODY).color(p.muted).wrap().w_full()),
         )
         .child(row().key("deep-link-footer").w_full().padding(16.0).gap(8.0).child(spacer()).child(cancel).child(open_btn));
-    opencode_ui::widgets::sized_modal("deep-link", p, DialogSize::Normal, Fit::Content, dialog_window(cx, s.effective_zoom()), card)
+    openplan_ui::widgets::sized_modal("deep-link", p, DialogSize::Normal, Fit::Content, dialog_window(cx, s.effective_zoom()), card)
 }
 
 fn folder_name(dir: &str) -> String {

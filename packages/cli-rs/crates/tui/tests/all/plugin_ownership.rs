@@ -8,11 +8,11 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use opencode_plugin::abi;
-use opencode_plugin::abi::interact::{Anchor, Bind, Event, Handled, Interact, Layer, LayerScope, Overlay};
-use opencode_plugin::abi::v2;
-use opencode_tui::plugins::host::{External, external_with};
-use opencode_tui::{Deps, Route};
+use openplan_plugin::abi;
+use openplan_plugin::abi::interact::{Anchor, Bind, Event, Handled, Interact, Layer, LayerScope, Overlay};
+use openplan_plugin::abi::v2;
+use openplan_tui::plugins::host::{External, external_with};
+use openplan_tui::{Deps, Route};
 
 use crate::plugin_pipe::{Pipe, config};
 use crate::plugin_surface::held;
@@ -64,7 +64,7 @@ enum Close {
     /// the turn to start. Setup's fetch is in flight while the route opens and closes.
     InFlight,
     /// Over the pipe, the host navigates away as soon as the call is delivered, and only then handles the JS host's
-    /// answer ([`opencode_plugin::pipe::Scripts::hold_answers`]).
+    /// answer ([`openplan_plugin::pipe::Scripts::hold_answers`]).
     Racing,
     Other,
     /// The program ran, and the route's mount closes before its reply goes (`foreground::on_exit`).
@@ -236,20 +236,20 @@ fn parked(carrier: Carrier) {
     let definition = match carrier {
         #[cfg(script)]
         Carrier::Script => {
-            let sources = opencode_plugin::script::Sources::from_files([
+            let sources = openplan_plugin::script::Sources::from_files([
                 ("plugin.toml", "id = \"test.parked\""),
                 ("init.js", &parked_script()),
             ]);
-            opencode_plugin::script::define(&sources, None).unwrap().0
+            openplan_plugin::script::define(&sources, None).unwrap().0
         }
         _ => abi::Plugin { id: "test.parked", setup: parked_plugin }.into(),
     };
-    opencode_tui::plugins::host::add(&h.tui, definition);
+    openplan_tui::plugins::host::add(&h.tui, definition);
     let route = Route::Plugin { id: "test.parked".into(), name: "probe".into() };
     let resumed = || match carrier {
         #[cfg(script)]
         Carrier::Script => {
-            let stored = opencode_plugin::Host::storage_read(&*h.tui, "plugin.test.parked.seen");
+            let stored = openplan_plugin::Host::storage_read(&*h.tui, "plugin.test.parked.seen");
             let seen: Vec<String> = stored.and_then(|json| serde_json::from_str(&json).ok()).unwrap_or_default();
             seen
         }
@@ -310,7 +310,7 @@ fn a_task_a_mount_wakes_keeps_the_activations_owner() {
     WOKEN.with_borrow_mut(|woken| *woken = (false, None));
     let h = support::mount(80, 24, Deps { route: Route::Home, ..support::deps(Arc::new(fake)) });
     let definition = abi::Plugin { id: "test.woken", setup: woken_plugin }.into();
-    opencode_tui::plugins::host::add(&h.tui, definition);
+    openplan_tui::plugins::host::add(&h.tui, definition);
     h.tui.navigate(Route::Plugin { id: "test.woken".into(), name: "probe".into() });
     turns(&h, 3);
     h.app.press("x");
@@ -400,7 +400,7 @@ fn run(carrier: Carrier, row: Row) -> Result<(), String> {
     if !row.kind.request() {
         return run_effect(carrier, row);
     }
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = openplan_util::temp::tempdir().unwrap();
     let mark = root.path().join("launched");
     let (fake, gate, served, asked) = held();
     let release = || {
@@ -409,8 +409,8 @@ fn run(carrier: Carrier, row: Row) -> Result<(), String> {
     };
     let launched = || std::fs::read_to_string(&mark).unwrap_or_default().lines().count();
     // The route closes the moment a program exited, before its reply goes.
-    let closing = Rc::new(move |tui: &opencode_tui::app::Tui| close_mount(tui, row.place));
-    opencode_tui::features::foreground::on_exit((row.close == Close::Launched).then_some(closing as _));
+    let closing = Rc::new(move |tui: &openplan_tui::app::Tui| close_mount(tui, row.place));
+    openplan_tui::features::foreground::on_exit((row.close == Close::Launched).then_some(closing as _));
     let probe = Probe::start(carrier, row, root.path(), &mark, support::deps(Arc::new(fake)));
     let h = probe.harness();
     let (open, close) = (|| open_mount(h, probe.id(), row.place), || close_mount(&h.tui, row.place));
@@ -433,8 +433,8 @@ fn run(carrier: Carrier, row: Row) -> Result<(), String> {
     // pipe a dialog's first tree comes on the JS host's time, which a racing row's hold does not stop: a key before it
     // waits for the dialog's field, and then goes to the composer once the row closed the dialog.
     if !matches!(row.origin, Origin::Setup | Origin::MountBegin) {
-        let mounts = || opencode_plugin::behave::mounts(h.app.app(), probe.id(), "probe");
-        let typing = || row.origin == Origin::Input && opencode_plugin::Host::composer_focused(&*h.tui);
+        let mounts = || openplan_plugin::behave::mounts(h.app.app(), probe.id(), "probe");
+        let typing = || row.origin == Origin::Input && openplan_plugin::Host::composer_focused(&*h.tui);
         let ready = h.app.wait_until(support::WAIT, || {
             probe.turn();
             let mounts = mounts();
@@ -506,7 +506,7 @@ fn run(carrier: Carrier, row: Row) -> Result<(), String> {
         probe.turn();
         false
     });
-    opencode_tui::features::foreground::on_exit(None);
+    openplan_tui::features::foreground::on_exit(None);
     let seen = Seen {
         asked: probe.asked(),
         replies: probe.replies(),
@@ -573,26 +573,26 @@ fn check(carrier: Carrier, row: Row, seen: &Seen) -> Result<(), String> {
 /// effect did is read from the host: the overlays and modes it holds, and the route's last live mount's focus and
 /// scroll.
 fn run_effect(carrier: Carrier, row: Row) -> Result<(), String> {
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = openplan_util::temp::tempdir().unwrap();
     let mark = root.path().join("launched");
     let probe = Probe::start(carrier, row, root.path(), &mark, support::deps(Arc::new(support::empty())));
     let h = probe.harness();
     let plugin = probe.id();
     let (open, close) = (|| open_mount(h, plugin, row.place), || close_mount(&h.tui, row.place));
-    let mounts = || opencode_plugin::behave::mounts(h.app.app(), plugin, "probe");
+    let mounts = || openplan_plugin::behave::mounts(h.app.app(), plugin, "probe");
     let shows = |count: usize| {
         h.app.wait_until(support::WAIT, || {
             probe.turn();
             mounts().len() == count && mounts().last().is_some_and(|mount| !mount.offsets.is_empty())
         })
     };
-    let ledger = || opencode_plugin::interact::ledger(&*h.tui);
+    let ledger = || openplan_plugin::interact::ledger(&*h.tui);
     // The session transcript, as the host publishes it: what moved it is recorded.
     let moved = Rc::new(Cell::new(0));
     let recorded = moved.clone();
-    let _published = opencode_plugin::behave::publish_transcript(
+    let _published = openplan_plugin::behave::publish_transcript(
         h.app.app(),
-        opencode_plugin::behave::Published {
+        openplan_plugin::behave::Published {
             read: Rc::new(|| v2::TranscriptView { offset: 0, viewport: 10, extent: 40, ..Default::default() }),
             scroll: Rc::new(move |_| recorded.set(recorded.get() + 1)),
         },
@@ -692,13 +692,13 @@ fn open_mount(h: &Harness, plugin: &str, place: Place) {
             let generation = (0..100_000).find(|generation| h.tui.plugins.live(plugin, *generation));
             let generation = generation.expect("the probe has a running activation");
             let dialog = abi::Dialog::Surface(abi::DialogSurface::new("probe"));
-            opencode_tui::plugins::panel::show(&h.tui, plugin, generation, dialog);
+            openplan_tui::plugins::panel::show(&h.tui, plugin, generation, dialog);
         }
     }
 }
 
 /// Closes the probe's mount, as the user does: navigates home, or closes the dialog.
-fn close_mount(tui: &opencode_tui::app::Tui, place: Place) {
+fn close_mount(tui: &openplan_tui::app::Tui, place: Place) {
     match place {
         Place::Route => tui.navigate(Route::Home),
         Place::Dialog => tui.dialogs.clear(),
@@ -739,7 +739,7 @@ impl Probe {
             let harness = support::mount(80, 24, Deps { route: Route::Home, ..deps });
             let external = External { config_dir: root.join("config"), cwd: root.to_path_buf() };
             external_with(&harness.tui, external, config());
-            let pipe = Pipe { harness, root: opencode_util::temp::tempdir().unwrap() };
+            let pipe = Pipe { harness, root: openplan_util::temp::tempdir().unwrap() };
             pipe.active("example.probe");
             return Probe::Pipe(pipe, log);
         }
@@ -747,12 +747,12 @@ impl Probe {
         if carrier == Carrier::Script {
             let harness = support::mount(80, 24, Deps { route: Route::Home, ..deps });
             let init = script_probe(row, mark);
-            let sources = opencode_plugin::script::Sources::from_files([
+            let sources = openplan_plugin::script::Sources::from_files([
                 ("plugin.toml", "id = \"test.probe\""),
                 ("init.js", &init),
             ]);
-            let definition = opencode_plugin::script::define(&sources, None).unwrap().0;
-            opencode_tui::plugins::host::add(&harness.tui, definition);
+            let definition = openplan_plugin::script::define(&sources, None).unwrap().0;
+            openplan_tui::plugins::host::add(&harness.tui, definition);
             return Probe::Script(harness);
         }
         ROW.set(Some(row));
@@ -760,7 +760,7 @@ impl Probe {
         SEEN.with_borrow_mut(|seen| *seen = Default::default());
         OTHER.with_borrow_mut(Vec::clear);
         let harness = support::mount(80, 24, Deps { route: Route::Home, ..deps });
-        opencode_tui::plugins::host::add(&harness.tui, abi::Plugin { id: "test.probe", setup: probe }.into());
+        openplan_tui::plugins::host::add(&harness.tui, abi::Plugin { id: "test.probe", setup: probe }.into());
         Probe::Native(harness)
     }
 
@@ -1015,7 +1015,7 @@ const [KIND, ORIGIN, CLOSE, LOG, COMMAND, ARGS, PLACE] = {params}
 const PAGE = {page}
 const log = (line) => appendFileSync(LOG, line + "\n")
 export default {{ id: "example.probe", setup(api) {{
-  const carrier = api[Symbol.for("opencode.carrier")]
+  const carrier = api[Symbol.for("openplan.carrier")]
   let asked = false
   const home = () =>
     PLACE === "Dialog"
@@ -1069,7 +1069,7 @@ export default {{ id: "example.probe", setup(api) {{
 
 #[cfg(script)]
 fn storage_seen(harness: &Harness, field: &str) -> Vec<serde_json::Value> {
-    let stored = opencode_plugin::Host::storage_read(&*harness.tui, "plugin.test.probe.seen");
+    let stored = openplan_plugin::Host::storage_read(&*harness.tui, "plugin.test.probe.seen");
     let seen: serde_json::Value = stored.and_then(|json| serde_json::from_str(&json).ok()).unwrap_or_default();
     seen[field].as_array().cloned().unwrap_or_default()
 }
@@ -1078,7 +1078,7 @@ fn storage_seen(harness: &Harness, field: &str) -> Vec<serde_json::Value> {
 fn parked_script() -> String {
     let page = serde_json::to_string(&page()).unwrap();
     format!(
-        r#"import {{ define }} from "opencode:plugin"
+        r#"import {{ define }} from "openplan:plugin"
 const PAGE = {page}
 export default define((setup) => {{
   setup.storageKey("seen")
@@ -1113,7 +1113,7 @@ fn script_probe(row: Row, mark: &Path) -> String {
     let page = serde_json::to_string(&page()).unwrap();
     let args = serde_json::to_string(&args).unwrap();
     format!(
-        r#"import {{ define, sleep, spawn }} from "opencode:plugin"
+        r#"import {{ define, sleep, spawn }} from "openplan:plugin"
 const KIND = {kind:?}, ORIGIN = {origin:?}, CLOSE = {close:?}, PLACE = {place:?}
 function leave(host) {{
   if (PLACE === "Dialog") host.dialog({{ type: "close", key: "probe" }})

@@ -1,14 +1,14 @@
 ---
 title: "Server"
-description: "Baue den Server-Teil eines OpenCode-Plugins: Tools, Hooks, Integrationen, Befehle und Agenten."
+description: "Baue den Server-Teil eines OpenPlan-Plugins: Tools, Hooks, Integrationen, Befehle und Agenten."
 ---
 
-Der Server-Teil eines Plugins läuft im OpenCode-Server. Er verändert das Verhalten von OpenCode und fügt Funktionen hinzu: Tools,
+Der Server-Teil eines Plugins läuft im OpenPlan-Server. Er verändert das Verhalten von OpenPlan und fügt Funktionen hinzu: Tools,
 Hooks, Integrationen, Befehle und Agenten. Siehe die [Übersicht](/build/plugins) für Aufbau, Laden und
 Veröffentlichen eines Plugin-Pakets.
 
-```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+```ts title=".openplan/plugins/example/index.ts"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -23,12 +23,12 @@ export default Plugin.define({
 `setup` läuft, wenn das Plugin lädt. Es kann eine Cleanup-Funktion zurückgeben, die beim Entladen des Plugins läuft.
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
   setup(ctx) {
-    console.log(`loaded in OpenCode ${ctx.app.version}`)
+    console.log(`loaded in OpenPlan ${ctx.app.version}`)
     return () => console.log("unloaded")
   },
 })
@@ -36,7 +36,7 @@ export default Plugin.define({
 
 ### Kontext
 
-Der Plugin-Kontext ist im Wesentlichen ein [OpenCode-Server-Client](/build/client).
+Der Plugin-Kontext ist im Wesentlichen ein [OpenPlan-Server-Client](/build/client).
 Seine Lese- und Aktionsmethoden nutzen dieselben Eingaben und Antworten wie der Client. Er
 ergänzt Plugin-eigene Methoden für Transforms, Runtime-Hooks, Reloads, Registrierungen
 und Plugin-Optionen.
@@ -62,9 +62,9 @@ setup(ctx) {
 
 ### Optionen
 
-Übergib Plugin-Optionen mit der Objektform in `opencode.json(c)`.
+Übergib Plugin-Optionen mit der Objektform in `openplan.json(c)`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": [
     {
@@ -80,7 +80,7 @@ setup(ctx) {
 Lies diese Werte während `setup` aus `ctx.options`.
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -92,9 +92,9 @@ export default Plugin.define({
 
 ## Transforms
 
-Transforms ändern den Zustand eines API-Bereichs von OpenCode synchron und bauen auf den dortigen
+Transforms ändern den Zustand eines API-Bereichs von OpenPlan synchron und bauen auf den dortigen
 Registrierungen auf. Lesezugriffe auf die Registry wie `ctx.model.list()` berücksichtigen alle bisherigen
-Registrierungen, auch während des Plugin-Setups. Beim Start fasst OpenCode nur die Änderungsbenachrichtigungen
+Registrierungen, auch während des Plugin-Setups. Beim Start fasst OpenPlan nur die Änderungsbenachrichtigungen
 zusammen; Lesezugriffe werden dadurch nie verzögert. Status-APIs melden weiterhin den Zustand laufender
 Ressourcen. Eine registrierte Definition bedeutet nicht, dass bereits eine Verbindung besteht oder dass andere
 Arbeiten an der Ressource abgeschlossen sind.
@@ -102,7 +102,7 @@ Arbeiten an der Ressource abgeschlossen sind.
 Quellen stellen Anbieter und unveränderliche Modelldefinitionen über `ctx.provider.transform` bereit.
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -115,7 +115,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@openplan/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -131,12 +131,12 @@ Jede Registrierung, Entfernung oder `reload()` markiert die Registry als geände
 aktiven Transform in Registrierungsreihenfolge auf einen frischen Wert anwendet. Halte Transforms günstig und wiederholbar. Ein Wert, den du
 bereits gelesen hast, wird durch spätere Neuaufbauten nie geändert.
 
-Nachdem Anbieter-Transforms und Verfügbarkeit aufgelöst sind, materialisiert OpenCode die Modelle der aktiven Anbieter und wiederholt
+Nachdem Anbieter-Transforms und Verfügbarkeit aufgelöst sind, materialisiert OpenPlan die Modelle der aktiven Anbieter und wiederholt
 jeden Modell-Transform der Reihe nach. Eine Modell-Policy kann die gesamte Kandidatensammlung prüfen, einschließlich neu aktualisierter
 Quellen.
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -158,7 +158,7 @@ Erfasste Eingaben werden nicht automatisch beobachtet. Lade externe Daten vor de
 Einträge `{ info: Provider.Info, models: readonly Model.Info[] }` zurück.
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -293,7 +293,7 @@ await ctx.provider.reload()
 ```
 
 Wenn du den Modellbestand für ein bestimmtes Konto ermittelst, übergib die dafür verwendete Verbindung als
-`sourceConnection`. Ist eine andere Verbindung ausgewählt, schließt OpenCode den Anbieter aus, bis dein Plugin
+`sourceConnection`. Ist eine andere Verbindung ausgewählt, schließt OpenPlan den Anbieter aus, bis dein Plugin
 seinen aktualisierten Modellbestand veröffentlicht.
 
 ```ts
@@ -359,7 +359,7 @@ await ctx.model.transform((editor) => {
 })
 ```
 
-Callbacks bearbeiten rohe Modell-Overrides. Anbieterstandards werden einmal zusammengeführt, wenn OpenCode das Ergebnis festschreibt; unveränderte Lesevorgänge
+Callbacks bearbeiten rohe Modell-Overrides. Anbieterstandards werden einmal zusammengeführt, wenn OpenPlan das Ergebnis festschreibt; unveränderte Lesevorgänge
 verwenden dieses Ergebnis wieder. `editor.provider` stellt unveränderliche Quelldefinitionen bereit, einschließlich inaktiver Vorlagen, statt
 der Ausgabe von Modell-Transforms.
 
@@ -621,7 +621,7 @@ await ctx.mcp.transform((editor) => {
 ```
 
 Setze `disabled: true` in einem Transform, um einen Server zu deaktivieren und zu trennen, oder `disabled: false`, um ihn zu aktivieren und
-OpenCode die Verbindung zu erlauben. OpenCode gleicht den Server-Lebenszyklus anhand der transformierten Konfiguration ab.
+OpenPlan die Verbindung zu erlauben. OpenPlan gleicht den Server-Lebenszyklus anhand der transformierten Konfiguration ab.
 
 Rufe `reload()` auf, nachdem sich externer Zustand ändert, den ein Transform nutzt, um Transforms erneut anzuwenden und die Server abzugleichen.
 
@@ -733,7 +733,7 @@ const { images } = await ctx.experimental.generate.image({
 })
 
 const { answers } = await ctx.experimental.generate.decisions({
-  model: { providerID: "opencode", id: "jev-1.13" },
+  model: { providerID: "openplan", id: "jev-1.13" },
   input: [{ type: "text", text: "I was charged twice, please refund one." }],
   questions: [{ type: "predicate", name: "refund", instructions: "Is this a refund request?" }],
 })
@@ -742,7 +742,7 @@ const { answers } = await ctx.experimental.generate.decisions({
 ### Berechtigungen
 
 Hole vor einer Aktion die Berechtigung ein. `assert` wertet die [Berechtigungsregeln](/permissions) der
-Session einschließlich gespeicherter Zustimmungen aus. Ergibt eine Regel `ask`, fragt OpenCode beim Nutzer nach.
+Session einschließlich gespeicherter Zustimmungen aus. Ergibt eine Regel `ask`, fragt OpenPlan beim Nutzer nach.
 Sobald die Aktion erlaubt ist, wird das Promise erfüllt.
 
 ```ts
@@ -759,13 +759,13 @@ execute: async (input, context) => {
 }
 ```
 
-- OpenCode gleicht `action` und `resources` mit den Regeln ab. Sobald `deny` gilt, blockiert OpenCode die Aktion.
-  Andernfalls genügt ein `ask`, damit OpenCode nachfragt.
+- OpenPlan gleicht `action` und `resources` mit den Regeln ab. Sobald `deny` gilt, blockiert OpenPlan die Aktion.
+  Andernfalls genügt ein `ask`, damit OpenPlan nachfragt.
 - `save` listet die Muster, die gespeichert werden, wenn der Nutzer „immer erlauben“ wählt.
 - `agent` wählt, wessen Regeln gelten, und ist standardmäßig der Agent der Session. `source` hängt die Abfrage an einen Tool-Aufruf.
 - `metadata` übergibt zusätzliche Details an Berechtigungsabfragen und `evaluate`-Hooks.
 
-Bei einer deny-Regel oder einer Ablehnung mit Rückmeldung gibt OpenCode einen `Tool.Error` mit der Begründung weiter.
+Bei einer deny-Regel oder einer Ablehnung mit Rückmeldung gibt OpenPlan einen `Tool.Error` mit der Begründung weiter.
 Das Modell sieht die Begründung und arbeitet weiter. Eine einfache Ablehnung beendet den aktuellen Schritt.
 Lass diese Fehler bis zum Aufrufer gelangen, statt sie als Tool-Ausgabe zurückzugeben.
 
@@ -904,7 +904,7 @@ Registriere einen Transform, um Skills zu prüfen, hinzuzufügen, zu aktualisier
 wenn der Skill fehlt.
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@openplan/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -912,7 +912,7 @@ await ctx.skill.transform((editor) => {
     id: Skill.ID.make("review"),
     name: Skill.Name.make("Review"),
     description: "Review the current changes",
-    path: Skill.Info.fields.path.make("/workspace/.opencode/skills/review/SKILL.md"),
+    path: Skill.Info.fields.path.make("/workspace/.openplan/skills/review/SKILL.md"),
     content: "Review the current changes for correctness and missing tests.",
   })
   const review = editor.get("review")
@@ -1146,11 +1146,11 @@ await ctx.vcs.transform((editor) => {
 
 Anbieter-Callbacks erhalten die aktuelle Location, die Wurzel der Arbeitskopie, die kanonische Projektwurzel und optional den Repository-
 Store. Diff-Callbacks erhalten außerdem den gewählten Modus, den angeforderten Kontext und das Byte-Budget der Ausgabe. Die Repository-Entdeckung
-nutzt weiterhin die eingebauten Git- und Mercurial-Detektoren von OpenCode.
+nutzt weiterhin die eingebauten Git- und Mercurial-Detektoren von OpenPlan.
 
 Anbieter können optional `init(scope, { signal })` implementieren, um ein Repository in `scope.worktree` zu erstellen. Die Initialisierung
 wählt den Anbieter über die ID (standardmäßig Git), nicht über den erkannten Repository-Typ. Registriere einen Anbieter mit `init` auch dann,
-wenn die Location noch kein Repository hat; OpenCode prüft, ob das Verzeichnis existiert und kein Repository hat, bevor es ihn aufruft,
+wenn die Location noch kein Repository hat; OpenPlan prüft, ob das Verzeichnis existiert und kein Repository hat, bevor es ihn aufruft,
 und entdeckt dann das Projekt neu. Neue Repository-Formate brauchen weiterhin Entdeckungsunterstützung über diesen Callback hinaus.
 
 #### Referenz
@@ -1191,7 +1191,7 @@ diesem Beispiel ist für die Validierung der Optionen und die Backend-Operatione
 zuständig.
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1207,7 +1207,7 @@ export default Plugin.define({
 
 Lade das Plugin über `plugins` und konfiguriere das gemeinsame Ziel separat:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "worktree": { "directory": "../worktrees" },
   "plugins": [{ "package": "./plugins/worktrees", "options": {} }],
@@ -1234,17 +1234,17 @@ await ctx.worktree.refresh({ projectID })
 await ctx.worktree.remove({ projectID, directory: created.directory, force: false })
 ```
 
-Beim Erstellen lädt OpenCode Konfiguration und Plugins aus dem gespeicherten `canonical`-Verzeichnis des Projekts und nutzt
+Beim Erstellen lädt OpenPlan Konfiguration und Plugins aus dem gespeicherten `canonical`-Verzeichnis des Projekts und nutzt
 die dort gewählte Strategie. Du kannst ein übergeordnetes `directory`, eine Quelle `from`, einen Start-`branch` und einen `name` angeben.
 Die Quelle ist standardmäßig der kanonische Checkout, und ein `from`-Override muss zu diesem Projekt gehören. Die Wahl einer Quelle
 ändert das Konfigurationsstammverzeichnis nicht.
 Ein übergebener Start-Ref muss von der gewählten Strategie unterstützt werden;
 Rifts native Snapshot-Operation hat zum Beispiel keine Option zur Ref-Wahl.
 
-Beim Erstellen und Aktualisieren wartet OpenCode, bis die Plugins des kanonischen Checkouts aktiviert sind.
+Beim Erstellen und Aktualisieren wartet OpenPlan, bis die Plugins des kanonischen Checkouts aktiviert sind.
 Aufrufe während des Plugin-Setups dieses Checkouts sehen die bisherigen Registrierungen und warten nicht auf ihre eigene Aktivierung.
 
-Beim Entfernen lädt OpenCode die kanonische Konfiguration und aktiviert deren Plugins. Dann nutzt es die für den Worktree
+Beim Entfernen lädt OpenPlan die kanonische Konfiguration und aktiviert deren Plugins. Dann nutzt es die für den Worktree
 gespeicherte Strategie statt der aktuellen Standardstrategie. Ist die zuständige Strategie nicht verfügbar, schlägt das Entfernen fehl.
 Das Zielverzeichnis des Worktrees kann an einem anderen Ort liegen:
 
@@ -1259,13 +1259,13 @@ await ctx.worktree.remove({
 Ist die zuständige Strategie nicht verfügbar, schlägt das Entfernen fehl, statt auf Git zurückzugreifen. Eine
 Strategie kann `new Worktree.OperationError({
 message: "Uncommitted changes", forceRequired: true })` auslösen
-und dazu `Worktree` aus `@opencode/plugin` importieren. So fordert sie eine Bestätigung an, bevor das
+und dazu `Worktree` aus `@openplan/plugin` importieren. So fordert sie eine Bestätigung an, bevor das
 Entfernen erzwungen wird, ohne sich auf Fehler aus Core oder Git zu stützen.
 
-Beim Aktualisieren lädt OpenCode die kanonische Konfiguration und lässt alle verfügbaren Strategien in den bekannten
+Beim Aktualisieren lädt OpenPlan die kanonische Konfiguration und lässt alle verfügbaren Strategien in den bekannten
 Checkout-Wurzeln nach Worktrees suchen. Es führt die Ergebnisse zusammen, behält die Zuordnung zu den zuständigen Strategien
 bei und entfernt nicht mehr vorhandene Verzeichnisse aus der Liste. Schlägt die Suche bei einer Quelle fehl, protokolliert
-OpenCode den Fehler, während die anderen Suchen weiterlaufen. Bestehende Verzeichnisse bleiben gespeichert, auch wenn sie
+OpenPlan den Fehler, während die anderen Suchen weiterlaufen. Bestehende Verzeichnisse bleiben gespeichert, auch wenn sie
 keine verfügbare Strategie meldet. Achte auf `worktree.updated` und rufe `list` erneut auf, um die aktualisierte Liste abzurufen.
 
 ```ts
@@ -1275,10 +1275,10 @@ await ctx.worktree.refresh({ projectID })
 #### Referenz
 
 Implementierungen erhalten ein vorgeschlagenes Ziel nach Benennung und Kollisionsbehandlung. Gib das tatsächliche Verzeichnis aus
-`create` zurück; es kann abweichen, wenn ein Backend sein eigenes Layout braucht. OpenCode löst den zurückgegebenen Pfad auf und nutzt ihn für
+`create` zurück; es kann abweichen, wenn ein Backend sein eigenes Layout braucht. OpenPlan löst den zurückgegebenen Pfad auf und nutzt ihn für
 Inventar, Startbefehle und das API-Ergebnis. Das zurückgegebene Verzeichnis muss existieren.
 
-Strategien, die ein anderes Ziel wählen, behandeln Namenskollisionen dort. OpenCode erstellt weiterhin das vorgeschlagene übergeordnete
+Strategien, die ein anderes Ziel wählen, behandeln Namenskollisionen dort. OpenPlan erstellt weiterhin das vorgeschlagene übergeordnete
 Verzeichnis, bevor es die Strategie aufruft. `list` darf nur Verzeichnisse melden, die der Strategie gehören, plus alle Repository-Wurzeln.
 
 ```ts
@@ -1316,7 +1316,7 @@ Liste Websuche-Anbieter auf oder führe eine Abfrage über den gewählten Anbiet
 
 ```ts
 const providers = await ctx.websearch.providers()
-const results = await ctx.websearch.query({ query: "OpenCode plugins", providerID: "internal" })
+const results = await ctx.websearch.query({ query: "OpenPlan plugins", providerID: "internal" })
 ```
 
 Registriere einen Anbieter und wähle den Standardanbieter mit einem Transform.
@@ -1383,13 +1383,13 @@ return () => controller.abort()
 Schema: [`V2EventEncoded`](/build/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<OpenPlanEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<OpenPlanEvent, { type: Type }>>
 }
 ```
 
@@ -1403,7 +1403,7 @@ const registration = await ctx.session.hook("context", () => {})
 await registration.dispose()
 ```
 
-Mehrere Plugins können denselben Hook registrieren. OpenCode führt sie in Plugin-Reihenfolge aus,
+Mehrere Plugins können denselben Hook registrieren. OpenPlan führt sie in Plugin-Reihenfolge aus,
 sodass spätere Hooks Änderungen früherer Hooks sehen.
 
 ### Sessions
@@ -1412,7 +1412,7 @@ Session-Hooks fangen Prompt-Annahme, Modellaufrufe, natives HTTP und Retries ab.
 
 #### Forks
 
-Der Hook `fork` läuft, nachdem OpenCode die Historie kopiert hat und bevor der Fork-Aufruf zurückkehrt. `sessionID` identifiziert die neue Session.
+Der Hook `fork` läuft, nachdem OpenPlan die Historie kopiert hat und bevor der Fork-Aufruf zurückkehrt. `sessionID` identifiziert die neue Session.
 
 ```ts
 await ctx.session.hook("fork", ({ sessionID }) => console.log(sessionID))
@@ -1420,7 +1420,7 @@ await ctx.session.hook("fork", ({ sessionID }) => console.log(sessionID))
 
 #### Prompt-Annahme
 
-Fange eingehende Nutzer-Prompts ab, bevor OpenCode Anhänge und Skills auflöst und die Prompts in den
+Fange eingehende Nutzer-Prompts ab, bevor OpenPlan Anhänge und Skills auflöst und die Prompts in den
 dauerhaften Posteingang aufnimmt:
 
 ```ts
@@ -1450,11 +1450,11 @@ Prompt-Hooks laufen unter diesen Bedingungen:
 - Befehle, die über `session.prompt` übermitteln, führen den Hook aus.
 - Synthetische Nachrichten, Shell-Nachrichten, Compaction-Steuerungen und Move-Steuerungen nicht.
 - Der Hook läuft einmal während der Annahme, nicht vor jedem Modellaufruf.
-- Der Hook lässt sich nicht auf einen Anbieter beschränken, weil OpenCode das Modell erst nach der Annahme
+- Der Hook lässt sich nicht auf einen Anbieter beschränken, weil OpenPlan das Modell erst nach der Annahme
   ermittelt.
 
 Änderungen werden zur kanonischen gespeicherten Nutzereingabe. Wenn die Vorbereitung fehlschlägt oder
-unterbrochen wird, nimmt OpenCode den Prompt nicht an.
+unterbrochen wird, nimmt OpenPlan den Prompt nicht an.
 
 Schreibe Prompt-Hooks so, dass sie Wiederholungen vertragen. Nebenwirkungen sind nicht auf eine einmalige Ausführung beschränkt:
 
@@ -1469,7 +1469,7 @@ Art von Anfrage, die eine Session stellt, hat ihren eigenen Hook, sodass ein Plu
 unterschiedlich behandeln kann:
 
 - `context` läuft für die Agenten-Schleife, einschließlich toolgetriebener Fortsetzungen.
-- `compaction` läuft für Checkpoint-Zusammenfassungen. `messages` ist das Transkript, das zusammengefasst wird; OpenCode hängt seinen
+- `compaction` läuft für Checkpoint-Zusammenfassungen. `messages` ist das Transkript, das zusammengefasst wird; OpenPlan hängt seinen
   Zusammenfassungs-Prompt an, nachdem die Hooks gelaufen sind. Setze `result`, um die Compaction selbst aufzuzeichnen und den Modellaufruf zu überspringen; es nimmt dieselben
   Felder wie eine abgeschlossene Compaction-Nachricht.
 - `generate` läuft für flüchtige `ctx.session.generate`-Aufrufe.
@@ -1494,7 +1494,7 @@ jede Anfrage gelten soll, muss sich für jede Art registrieren.
 Nachrichten in den Hooks `context`, `compaction` und `generate` tragen die `metadata` ihrer gespeicherten Nachricht, schreibgeschützt
 (zum Beispiel, was ein `prompt`-Hook gesetzt hat). Sie werden nicht an das Modell gesendet.
 
-Der `system`-Teil, der die Anweisungen von OpenCode enthält, listet außerdem jede Quelle in `metadata.experimental.instructions` als
+Der `system`-Teil, der die Anweisungen von OpenPlan enthält, listet außerdem jede Quelle in `metadata.experimental.instructions` als
 `{ key, text }`, etwa `core/date` oder `core/environment`, sodass ein Hook die Quellen unterscheiden kann. Die Liste ist eine Kopie:
 Das Bearbeiten von `text` des Teils aktualisiert sie nicht. Das ist experimentell und kann sich ändern.
 
@@ -1611,7 +1611,7 @@ Bearbeiten eines HTTP-Request- oder Response-Bodys. `send` läuft, nachdem der A
 geschrieben wird; `receive` läuft bei jedem eingehenden Frame, bevor der Treiber ihn beobachtet. Beide tragen den Frame als String und
 senden, was `frame` enthält, wenn der Hook zurückkehrt.
 
-OpenCode validiert umgeschriebene Frames nicht. Der Treiber verfolgt den Zustand aus den Antworten des Anbieters, daher liegt ein Rewrite, der
+OpenPlan validiert umgeschriebene Frames nicht. Der Treiber verfolgt den Zustand aus den Antworten des Anbieters, daher liegt ein Rewrite, der
 die Protokollbedeutung ändert, in der Verantwortung des Plugins, genau wie ein umgeschriebener HTTP-Body.
 
 ```ts
@@ -1634,8 +1634,8 @@ Diese Hooks sind experimentell, und ihre Namen oder Formen können sich ändern.
 
 #### Retry-Policy
 
-Überschreibe die Retry-Entscheidung für einen Anbieterfehler oder ersetze seine Verzögerung in Millisekunden. Der Hook läuft, nachdem OpenCode
-den Fehler klassifiziert und seine Policy vorgeschlagen hat, aber bevor ein Retry geplant wird. Er legt nicht offen, wie OpenCode
+Überschreibe die Retry-Entscheidung für einen Anbieterfehler oder ersetze seine Verzögerung in Millisekunden. Der Hook läuft, nachdem OpenPlan
+den Fehler klassifiziert und seine Policy vorgeschlagen hat, aber bevor ein Retry geplant wird. Er legt nicht offen, wie OpenPlan
 den nächsten Versuch intern ausführt.
 
 ```ts
@@ -1652,7 +1652,7 @@ await ctx.session.hook("retry", (event) => {
 })
 ```
 
-Retry-Hooks können die anfängliche `decision` von OpenCode ändern, indem sie einen endgültigen Fehler
+Retry-Hooks können die anfängliche `decision` von OpenPlan ändern, indem sie einen endgültigen Fehler
 wiederholbar machen oder einen vorgeschlagenen Retry ablehnen.
 
 Retry-Entscheidungen folgen diesen Regeln:
@@ -1662,13 +1662,13 @@ Retry-Entscheidungen folgen diesen Regeln:
 - `attempt` bezeichnet den anstehenden konkreten Versuch. Die erste Anfrage ist Versuch `1`, die erste
   Wiederholung also Versuch `2`.
 - Ungültige Verzögerungen wie `NaN`, Unendlich oder negative Werte fallen auf die berechnete Verzögerung zurück.
-- Ein Kontextüberlauf wird separat behandelt: OpenCode kompaktiert die Unterhaltung, statt dieselbe Anfrage zu
+- Ein Kontextüberlauf wird separat behandelt: OpenPlan kompaktiert die Unterhaltung, statt dieselbe Anfrage zu
   wiederholen.
 
 #### Session-Referenz
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@openplan/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1878,7 +1878,7 @@ Ein Plugin kann V1 und V2 über denselben Paket-Einstiegspunkt unterstützen. Ex
 Objekt mit einer V1-Funktion `server()` und einer V2-Funktion `setup()`:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -1905,5 +1905,5 @@ export default {
 - Füge `Plugin.define(...)` per Spread-Syntax in das exportierte Objekt ein, damit die Typen der V2-Definition
   getrennt von `server()` geprüft werden.
 
-Die V1-Objektform wird in OpenCode `1.18.29` unterstützt. Ältere V1-Releases erwarten möglicherweise
+Die V1-Objektform wird in OpenPlan `1.18.29` unterstützt. Ältere V1-Releases erwarten möglicherweise
 Funktionsexporte; teste das installierte Paket mit dem ältesten V1-Release, das du unterstützen willst, und mit V2.

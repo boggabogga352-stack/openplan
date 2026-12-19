@@ -1,12 +1,12 @@
-//! View rendering for the OpenCode Go usage-limit & subscription-standing composer tray.
+//! View rendering for the OpenPlan Go usage-limit & subscription-standing composer tray.
 
-use opencode_i18n::t;
-use opencode_kit::model::{GoActionKind, GoProduct, GoWindow};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI, UI_MED, dock_w};
+use openplan_i18n::t;
+use openplan_kit::model::{GoActionKind, GoProduct, GoWindow};
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::Pal;
+use openplan_ui::style::{UI, UI_MED, dock_w};
 use rune::{El, LocalTime, Span, Tx, col, icon, row, text};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 use session_view::composer::submit_surface;
 use session_view::turn_errors::{date_time, month_day, short_time};
 
@@ -58,8 +58,8 @@ fn action_label(kind: GoActionKind, product: GoProduct) -> String {
 }
 
 fn next_title_and_body(next: &GoNext) -> (String, Option<String>) {
-    // Titles name OpenCode, as the TUI's notices do; action labels keep short `Go` / `Go Plus` / `Go Teams`.
-    let plan = next.product.opencode_name();
+    // Titles name OpenPlan, as the TUI's notices do; action labels keep short `Go` / `Go Plus` / `Go Teams`.
+    let plan = next.product.openplan_name();
     match next.kind {
         GoNextKind::EmptyBalance { go_balance, admin_only } => {
             let title = if go_balance {
@@ -226,7 +226,7 @@ pub(crate) fn tray(s: &App, p: &Pal, session_id: &str) -> Option<El> {
                 .key("session-go-limit-message")
                 .grow(1.0)
                 .shrink()
-                .min_w(WRAP_MIN_W.min((opencode_ui::style::content_w() - 18.0).max(0.0)))
+                .min_w(WRAP_MIN_W.min((openplan_ui::style::content_w() - 18.0).max(0.0)))
                 .child(text(title.clone()).key("title").font(UI_MED.features("\"tnum\"")).color(p.text).wrap().w_full())
                 .children(detail.as_ref().map(|d| {
                     text(d.clone()).key("body").font(UI.features("\"tnum\"")).color(p.muted).wrap().w_full()

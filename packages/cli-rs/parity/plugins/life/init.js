@@ -1,13 +1,13 @@
 // @ts-check
-// The plugin of the life machine (parity/machines/plugins.json), opencode-native script side, checked against
+// The plugin of the life machine (parity/machines/plugins.json), openplan-native script side, checked against
 // the machine fixture and its frozen trace. A line in home.footer shows A or B, its build,
 // then the pending keys while a sequence is pending. Life flip flips the line, Life throw throws, Life stall spins
 // past the slice (stopped by the script budget), Life arm makes the next setup throw, Life dialog opens a
 // prompt, Life confirm asks whether to flip the line, and Life alert flips it once it closes. With the option fail its
 // setup throws, for the views machine. crates/tui/tests/all/plugin_machines.rs copies this file and rewrites `BUILD`
 // to reload it.
-import { define, show, text } from "opencode:plugin"
-/** @import { CommandSpec } from "opencode:plugin" */
+import { define, show, text } from "openplan:plugin"
+/** @import { CommandSpec } from "openplan:plugin" */
 
 const BUILD = 1
 

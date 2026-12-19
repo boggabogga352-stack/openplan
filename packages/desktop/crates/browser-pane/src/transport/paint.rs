@@ -62,7 +62,7 @@ fn take_field<'a>(s: &'a [u8], key: &[u8]) -> Option<(u64, &'a [u8])> {
     take_ascii_u64(s.strip_prefix(key)?)
 }
 
-/// Parses the canonical `serde_json` layout emitted by `opencode-browser-engine` for `CpuFrame`
+/// Parses the canonical `serde_json` layout emitted by `openplan-browser-engine` for `CpuFrame`
 /// without scanning the multi-megabyte base64 payload for escapes (`base64::decode` validates it).
 pub(super) fn parse_cpu_frame_bytes(line: &[u8]) -> Option<WirePaintBytes<'_>> {
     let trimmed = line.strip_suffix(b"\n").unwrap_or(line);

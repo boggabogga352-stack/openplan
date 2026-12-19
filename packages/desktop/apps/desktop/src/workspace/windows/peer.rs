@@ -26,8 +26,8 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::client::{EventHub, EventReceiver, Incoming};
-use opencode_kit::model::{Inbox, Pending, Project, SessionInfo, Transcript};
+use openplan_kit::client::{EventHub, EventReceiver, Incoming};
+use openplan_kit::model::{Inbox, Pending, Project, SessionInfo, Transcript};
 use rune::Tracked;
 
 #[cfg(not(target_arch = "wasm32"))]

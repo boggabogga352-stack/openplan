@@ -1,28 +1,28 @@
 ---
 title: "Cloudflare"
-description: "Запускайте OpenCode усередині Cloudflare Durable Object за допомогою @opencode/sdk/workerd на сховищі SQLite цього об'єкта."
+description: "Запускайте OpenPlan усередині Cloudflare Durable Object за допомогою @openplan/sdk/workerd на сховищі SQLite цього об'єкта."
 ---
 
-Використовуйте `@opencode/sdk/workerd` усередині Cloudflare Durable Object. Цей профіль використовує сховище SQLite
+Використовуйте `@openplan/sdk/workerd` усередині Cloudflare Durable Object. Цей профіль використовує сховище SQLite
 об'єкта, зберігає події, потрібні для відновлення після вивантаження об'єкта, і замінює недоступні локальні
 служби роботи з файловою системою та процесами.
 
 ```sh
-bun add @opencode/sdk
+bun add @openplan/sdk
 ```
 
 Утримуйте один хост протягом життя екземпляра Durable Object, а не створюйте його на кожен запит.
 
 ```ts
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { OpenPlanWorkerd } from "@openplan/sdk/workerd"
 import myPlugin from "./my-plugin"
 
-export class OpenCodeDO {
-  private readonly opencode: Promise<OpenCodeWorkerd.Interface>
+export class OpenPlanDO {
+  private readonly openplan: Promise<OpenPlanWorkerd.Interface>
 
   constructor(state: DurableObjectState) {
-    this.opencode = state.blockConcurrencyWhile(() =>
-      OpenCodeWorkerd.create({
+    this.openplan = state.blockConcurrencyWhile(() =>
+      OpenPlanWorkerd.create({
         storage: state.storage,
         config: { default_agent: "build" },
         plugins: [myPlugin],
@@ -31,8 +31,8 @@ export class OpenCodeDO {
   }
 
   async fetch() {
-    const opencode = await this.opencode
-    return Response.json(await opencode.server.info())
+    const openplan = await this.openplan
+    return Response.json(await openplan.server.info())
   }
 }
 ```
@@ -42,13 +42,13 @@ export class OpenCodeDO {
 
 ```ts
 constructor(state: DurableObjectState) {
-  this.opencode = state.blockConcurrencyWhile(() =>
-    OpenCodeWorkerd.create({ storage: state.storage }),
+  this.openplan = state.blockConcurrencyWhile(() =>
+    OpenPlanWorkerd.create({ storage: state.storage }),
   )
 }
 ```
 
-Wrangler вибирає безпечні для Workerd реалізації OpenCode через умову пакета `workerd`. Cloudflare може витіснити
+Wrangler вибирає безпечні для Workerd реалізації OpenPlan через умову пакета `workerd`. Cloudflare може витіснити
 Durable Object, не виконавши очищення, тож коректність не залежить від виклику `close()`.
 
 ```jsonc title="wrangler.jsonc"
@@ -59,12 +59,12 @@ Durable Object, не виконавши очищення, тож коректн�
 
 ## Маршрутизація вихідних запитів
 
-Передайте `fetch`, щоб маршрутизувати вихідні HTTP-запити OpenCode (конфігурація OpenCode Console, запити до моделей, вебзавантаження й
+Передайте `fetch`, щоб маршрутизувати вихідні HTTP-запити OpenPlan (конфігурація OpenPlan Console, запити до моделей, вебзавантаження й
 пошук, well-known конфігурація та віддалені MCP-сервери) через власний обробник, як-от Service Binding. Код агента в
 Code Mode і далі використовує `globalThis.fetch`.
 
 ```ts
-OpenCodeWorkerd.create({
+OpenPlanWorkerd.create({
   storage: state.storage,
   fetch: (input, init) => {
     const request = new Request(input, init)
@@ -75,13 +75,13 @@ OpenCodeWorkerd.create({
 
 ## Налаштування
 
-Налаштуйте свій екземпляр OpenCode, зареєструвавши плагіни, зібрані у вашому
-Worker. Передайте плагіни в `OpenCodeWorkerd.create()`, щоб налаштувати агентів, моделі,
+Налаштуйте свій екземпляр OpenPlan, зареєструвавши плагіни, зібрані у вашому
+Worker. Передайте плагіни в `OpenPlanWorkerd.create()`, щоб налаштувати агентів, моделі,
 інструменти та іншу поведінку:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { Plugin } from "@openplan/plugin"
+import { OpenPlanWorkerd } from "@openplan/sdk/workerd"
 
 const plugin = Plugin.define({
   id: "customize-agent",
@@ -94,7 +94,7 @@ const plugin = Plugin.define({
   },
 })
 
-await OpenCodeWorkerd.create({
+await OpenPlanWorkerd.create({
   storage: state.storage,
   config: { default_agent: "build" },
   plugins: [plugin],

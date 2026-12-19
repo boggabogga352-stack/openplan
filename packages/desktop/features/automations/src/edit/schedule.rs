@@ -1,9 +1,9 @@
 //! The schedule and end time as the dialog edits them: one set of fields per kind, read from an
 //! automation's trigger and written back in the server's own syntax.
 
-use opencode_i18n::date;
-use opencode_i18n::t;
-use opencode_kit::model::{AutomationInfo, AutomationTrigger};
+use openplan_i18n::date;
+use openplan_i18n::t;
+use openplan_kit::model::{AutomationInfo, AutomationTrigger};
 use rune::TextEdit;
 use rune_kit::{DateTimeFieldState, DateTimeValue, DateValue, NumberFieldState, TimeFieldState, TimeValue};
 

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="486" viewBox="0 0 960 486" fill="none" role="img" aria-label="OpenCode (Rune) four-tier architecture diagram">
-  <!-- Outer OpenCode diagram surface -->
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="486" viewBox="0 0 960 486" fill="none" role="img" aria-label="OpenPlan (Rune) four-tier architecture diagram">
+  <!-- Outer OpenPlan diagram surface -->
   <rect x="0.5" y="0.5" width="959" height="485" rx="10" fill="#fafafa" stroke="#e4e4e4" stroke-width="1"/>
 
   <!-- Connectors between left tiers -->
@@ -35,7 +35,7 @@
     <text x="48" y="57" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="14" font-weight="600" fill="#161616">plugins/*</text>
     <text x="140" y="57" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#808080">Tier 1 · Default lane</text>
     <text x="582" y="57" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#5c5c5c">0 ms hot reload</text>
-    <text x="48" y="80" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#5c5c5c">Psychoscript JS plugins targeting opencode-plugin-spec (contract.json).</text>
+    <text x="48" y="80" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#5c5c5c">Psychoscript JS plugins targeting openplan-plugin-spec (contract.json).</text>
     <text x="48" y="99" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#808080">Panels, dialogs, commands, slash actions, and server sources without touching Rust.</text>
   </g>
 
@@ -56,18 +56,18 @@
     <text x="132" y="272" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#808080">Tier 3 · Core and embeddable libraries</text>
     
     <rect x="48" y="286" width="131" height="24" rx="5" fill="#f5f5f5" stroke="#e4e4e4" stroke-width="1"/>
-    <text x="113.5" y="301.5" text-anchor="middle" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5c5c5c">opencode-kernel</text>
+    <text x="113.5" y="301.5" text-anchor="middle" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5c5c5c">openplan-kernel</text>
     <rect x="187" y="286" width="103" height="24" rx="5" fill="#f5f5f5" stroke="#e4e4e4" stroke-width="1"/>
-    <text x="238.5" y="301.5" text-anchor="middle" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5c5c5c">opencode-ui</text>
+    <text x="238.5" y="301.5" text-anchor="middle" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5c5c5c">openplan-ui</text>
     <rect x="298" y="286" width="138" height="24" rx="5" fill="#f5f5f5" stroke="#e4e4e4" stroke-width="1"/>
-    <text x="367" y="301.5" text-anchor="middle" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5c5c5c">opencode-runtime</text>
+    <text x="367" y="301.5" text-anchor="middle" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5c5c5c">openplan-runtime</text>
     <rect x="444" y="286" width="138" height="24" rx="5" fill="#f5f5f5" stroke="#e4e4e4" stroke-width="1"/>
-    <text x="513" y="301.5" text-anchor="middle" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5c5c5c">opencode-storage</text>
+    <text x="513" y="301.5" text-anchor="middle" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5c5c5c">openplan-storage</text>
     
     <rect x="48" y="317" width="113" height="24" rx="5" fill="#f5f5f5" stroke="#e4e4e4" stroke-width="1"/>
     <text x="104.5" y="332.5" text-anchor="middle" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5c5c5c">session-view</text>
     <rect x="169" y="317" width="113" height="24" rx="5" fill="#f5f5f5" stroke="#e4e4e4" stroke-width="1"/>
-    <text x="225.5" y="332.5" text-anchor="middle" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5c5c5c">opencode-kit</text>
+    <text x="225.5" y="332.5" text-anchor="middle" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5c5c5c">openplan-kit</text>
     <rect x="290" y="317" width="92" height="24" rx="5" fill="#f5f5f5" stroke="#e4e4e4" stroke-width="1"/>
     <text x="336" y="332.5" text-anchor="middle" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5c5c5c">code-view</text>
     <rect x="390" y="317" width="99" height="24" rx="5" fill="#f5f5f5" stroke="#e4e4e4" stroke-width="1"/>
@@ -93,10 +93,10 @@
   </g>
 
   <!-- ==================== RIGHT COLUMN: EXTERNAL BOUNDARIES ==================== -->
-  <!-- 1. OpenCode server -->
+  <!-- 1. OpenPlan server -->
   <g>
     <rect x="690" y="40" width="242" height="112" rx="8" fill="#ffffff" stroke="#dbdbdb" stroke-width="1"/>
-    <text x="708" y="68" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#161616">OpenCode server</text>
+    <text x="708" y="68" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#161616">OpenPlan server</text>
     <text x="708" y="90" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11.5" fill="#5c5c5c">127.0.0.1:4096</text>
     <text x="708" y="110" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#808080">Auto-discovers local server or</text>
     <text x="708" y="128" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#808080"><tspan font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11">service.json</tspan> · never auto-started</text>
@@ -108,7 +108,7 @@
     <text x="708" y="242" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#161616">Other Rune apps</text>
     <text x="708" y="264" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#5c5c5c">Embed live timelines, diffs, and</text>
     <text x="708" y="281" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#5c5c5c">terminals in any Rune host via</text>
-    <text x="708" y="304" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#808080">session-view + opencode-kit</text>
+    <text x="708" y="304" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#808080">session-view + openplan-kit</text>
   </g>
 
   <!-- 3. Rune -->

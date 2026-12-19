@@ -7,9 +7,9 @@ use super::*;
 use crate::popup::{self, Item, Menu};
 use crate::session_menu::{self, Line};
 use crate::tabs::sections as sec;
-use opencode_i18n::{plural, t};
+use openplan_i18n::{plural, t};
 use super::super::project_head;
-use opencode_kit::model::SharedStr;
+use openplan_kit::model::SharedStr;
 use rune::{PointerPress, PopupAnchor};
 use rune_kit::shell::TabItemStatus;
 

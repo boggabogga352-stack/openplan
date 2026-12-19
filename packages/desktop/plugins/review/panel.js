@@ -4,7 +4,7 @@
 // unchanged lines and Unified / Split; and the preview of one file: the one picked, else the
 // newest change. With no changes, Desktop's empty view.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 const kinds = require("./kinds");
 
 const panel = {};

@@ -1,8 +1,8 @@
 //! The radio cards of Settings › General's layout and navigation rows (`interface-mode.tsx`'s `ModeSketch` and `ModeCheck`, `interface-mode.css`;
-//! one style for both since opencode#65800): a 120 pt card whose window shows only its navigation and fades into the card's name.
+//! one style for both since openplan#65800): a 120 pt card whose window shows only its navigation and fades into the card's name.
 
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::{Pal, kit};
 use rune::{Color, Direction, El, col, el, row, text};
 
 
@@ -58,7 +58,7 @@ pub(crate) fn card(p: &Pal, key: &'static str, label: &'static str, sketch: Sket
     // reset does not name.
     el().key(key).role("radio").label_static(label).focusable(true).focus_selected(checked).focus_default(p)
         .w(CARD_W).items_stretch().shrink().min_w(0.0).radius(8.0).fill(c.bg_base).cursor(rune::Cursor::Pointer)
-        .hover_group().hover_motion(opencode_ui::style::INSTANT, opencode_ui::style::INSTANT).child(body)
+        .hover_group().hover_motion(openplan_ui::style::INSTANT, openplan_ui::style::INSTANT).child(body)
         .children((!checked).then(|| ring("border", c.border_muted, 1.0).group_opacity(1.0, 0.0)))
         .children((!checked).then(|| ring("hover-border", c.border_strong, 1.0).group_opacity(0.0, 1.0)))
         .child(ring("checked-border", c.border_strong, 2.0).opacity(if checked { 1.0 } else { 0.0 }).opacity_motion(ease))
@@ -72,7 +72,7 @@ fn check_badge(p: &Pal) -> El {
     let c = &k.c;
     el().key("check").pin(None, Some(6.0), Some(6.0), None).size(16.0, 16.0).radius(8.0).center().fill(c.bg_accent)
         .box_shadow(rune::Shadow { spread: 2.0, color: c.bg_base, ..rune::Shadow::default() }).a11y_hidden()
-        .child(rune::icon(&rune_theme_opencode::icons::CHECK_SMALL, 16.0).color(c.text_contrast))
+        .child(rune::icon(&rune_theme_openplan::icons::CHECK_SMALL, 16.0).color(c.text_contrast))
 }
 
 /// `interface-mode-sketch`, `navigation-mode-sketch`: colour gives the structure, the window on `layer-01`, its navigation on `layer-02`, the

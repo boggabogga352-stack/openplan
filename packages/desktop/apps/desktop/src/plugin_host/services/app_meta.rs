@@ -1,7 +1,7 @@
 //! Host-level metadata and state for Contract 1.15 `App` & `Workspace` features:
-//! - Window visibility state machine (`App.VisibilityChanged`) stored in an `opencode_kernel::Slot`
+//! - Window visibility state machine (`App.VisibilityChanged`) stored in an `openplan_kernel::Slot`
 //! - Memoized per-plugin `PluginDataDir` (`<data>/plugin-data/<id>`) and random-suffixed `0700` `TempDir`
-//! - Cached `App:PluginOptions()` from `/api/config` + local `opencode.json` / `opencode.jsonc`
+//! - Cached `App:PluginOptions()` from `/api/config` + local `openplan.json` / `openplan.jsonc`
 //! - `App:SetBadge(count?)` keyed per `(half_token, vm)` feeding `windows::taskbar`
 //! - Process-wide `App.HostWindowClosed` and `Workspace.Removed` event rings
 
@@ -14,7 +14,7 @@ use std::rc::Rc;
 use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 
-use opencode_kernel::Slot;
+use openplan_kernel::Slot;
 #[cfg(not(target_arch = "wasm32"))]
 use rustc_hash::FxHashMap;
 use serde_json::{Map, Value};
@@ -134,7 +134,7 @@ fn process_temp_root() -> Option<&'static PathBuf> {
                 suffix.push(char::from(HEX[usize::from(b >> 4)]));
                 suffix.push(char::from(HEX[usize::from(b & 0x0f)]));
             }
-            let dir = std::env::temp_dir().join(format!("opencode-plugin-{}-{suffix}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("openplan-plugin-{}-{suffix}", std::process::id()));
             create_dir_private(&dir).ok()?;
             Some(dir)
         })
@@ -359,7 +359,7 @@ pub fn workspace_removed_since(after_seq: u64) -> (u64, Vec<(String, String)>) {
     })
 }
 
-// ── Plugin options from opencode.json / /api/config ──────────────────────────────────────────────
+// ── Plugin options from openplan.json / /api/config ──────────────────────────────────────────────
 
 #[derive(Default)]
 struct ServerOptions {
@@ -382,7 +382,7 @@ static LOCAL_OPTIONS_REV: std::sync::atomic::AtomicU64 = std::sync::atomic::Atom
 #[cfg(not(target_arch = "wasm32"))]
 static LOCAL_OPTIONS: Mutex<Option<CachedLocalOptions>> = Mutex::new(None);
 
-/// Marks cached local `opencode.json` plugin options stale so the next read re-checks file mtimes.
+/// Marks cached local `openplan.json` plugin options stale so the next read re-checks file mtimes.
 pub fn invalidate_local_options() {
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -455,7 +455,7 @@ pub fn update_from_config_str(content_id: u64, raw: &str) {
     guard.content_id = content_id;
 }
 
-/// Returns the user-configured options object for `plugin_id` from cached `opencode.json` +
+/// Returns the user-configured options object for `plugin_id` from cached `openplan.json` +
 /// `/api/config`, or an empty JSON object `{}` when none are configured (zero disk I/O after
 /// first read).
 pub fn plugin_options(plugin_id: &str) -> Value {
@@ -551,12 +551,12 @@ fn merge_into(out: &mut BTreeMap<String, Value>, id: &str, val: &Value) {
 #[cfg(not(target_arch = "wasm32"))]
 fn local_option_dirs() -> Vec<PathBuf> {
     let mut dirs = Vec::new();
-    if let Some(cfg_dir) = std::env::var_os("OPENCODE_CONFIG_DIR").filter(|v| !v.is_empty()) {
+    if let Some(cfg_dir) = std::env::var_os("OPENPLAN_CONFIG_DIR").filter(|v| !v.is_empty()) {
         dirs.push(PathBuf::from(cfg_dir));
     }
     let home = crate::dirs::home();
     if !home.is_empty() {
-        dirs.push(PathBuf::from(&home).join(".config").join("opencode"));
+        dirs.push(PathBuf::from(&home).join(".config").join("openplan"));
     }
     if let Some(cfg) = crate::dirs::config() {
         dirs.push(cfg);
@@ -569,7 +569,7 @@ fn local_options_stamp() -> u64 {
     use std::hash::{Hash, Hasher};
     let mut h = std::hash::DefaultHasher::new();
     for dir in local_option_dirs() {
-        for name in ["opencode.json", "opencode.jsonc"] {
+        for name in ["openplan.json", "openplan.jsonc"] {
             let path = dir.join(name);
             path.hash(&mut h);
             if let Ok(meta) = std::fs::metadata(&path) {
@@ -592,7 +592,7 @@ fn local_options_stamp() -> u64 {
 fn load_all_local_options() -> BTreeMap<String, Value> {
     let mut merged: BTreeMap<String, Value> = BTreeMap::new();
     for dir in local_option_dirs() {
-        for name in ["opencode.json", "opencode.jsonc"] {
+        for name in ["openplan.json", "openplan.jsonc"] {
             let path = dir.join(name);
             let Ok(raw) = std::fs::read_to_string(&path) else { continue };
             let stripped = strip_jsonc(&raw);

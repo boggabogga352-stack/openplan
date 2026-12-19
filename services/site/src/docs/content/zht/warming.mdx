@@ -5,24 +5,24 @@ description: "在提示詞之間暫停時，傳送週期性請求，避免工作
 
 工作階段預熱會定期向模型發出請求，讓你暫停輸入提示詞時，也能保留供應商端的提示詞快取或其他短暫狀態。預熱預設停用。
 
-在任意 [OpenCode 設定檔](/config)中啟用預熱：
+在任意 [OpenPlan 設定檔](/config)中啟用預熱：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": true,
 }
 ```
 
-使用此設定時，OpenCode 會在近期使用過的工作階段中，在提示詞快取即將到期前預熱。預熱間隔為模型 [`cache.ttl`](/models#cache-lifetime) 的 90%；若模型沒有這項設定，就每四分鐘預熱一次。距上次非預熱請求滿 30 分鐘後就會停止。
+使用此設定時，OpenPlan 會在近期使用過的工作階段中，在提示詞快取即將到期前預熱。預熱間隔為模型 [`cache.ttl`](/models#cache-lifetime) 的 90%；若模型沒有這項設定，就每四分鐘預熱一次。距上次非預熱請求滿 30 分鐘後就會停止。
 
 ## 選項
 
 使用物件形式可變更預熱提示詞、閒置間隔或預熱期間：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": {
     "prompt": "Do not perform any work. Reply with exactly: OK",
     "interval": "5 minutes",
@@ -40,7 +40,7 @@ description: "在提示詞之間暫停時，傳送週期性請求，避免工作
 省略的物件欄位會保留其預設值。例如，下列設定只變更
 間隔：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "2 minutes",
@@ -51,10 +51,10 @@ description: "在提示詞之間暫停時，傳送週期性請求，避免工作
 ## 自動間隔
 
 `interval` 預設為 `"auto"`，會在每個模型的
-提示詞快取到期前進行預熱。OpenCode 會使用模型
+提示詞快取到期前進行預熱。OpenPlan 會使用模型
 [`cache.ttl`](/models#cache-lifetime) 設定的 90%，因此 `"5m"` 的快取會每 4.5 分鐘預熱一次。沒有 `cache.ttl` 的模型會每四分鐘預熱一次。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": { "duration": "2 hours" },
   "providers": {
@@ -64,7 +64,7 @@ description: "在提示詞之間暫停時，傳送週期性請求，避免工作
 ```
 
 比 `duration` 更長的快取（例如 `"1h"` 搭配 30 分鐘的
-預設值）不會預熱，因為它的存留時間本來就超過預熱視窗。OpenCode 會為每個工作階段記錄一次。請提高 `duration` 來預熱它。
+預設值）不會預熱，因為它的存留時間本來就超過預熱視窗。OpenPlan 會為每個工作階段記錄一次。請提高 `duration` 來預熱它。
 
 ## 依供應商與模型
 
@@ -73,7 +73,7 @@ description: "在提示詞之間暫停時，傳送週期性請求，避免工作
 `warming` 相同的值（`prompt` 除外），並會覆寫它。模型設定會覆寫
 供應商設定。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "anthropic": {
@@ -94,9 +94,9 @@ description: "在提示詞之間暫停時，傳送週期性請求，避免工作
 
 `interval` 與 `duration` 接受持續時間字串。兩者都必須解析為大於零的有限
 值，且 `interval` 必須短於 `duration`；
-否則 OpenCode 會略過預熱並記錄警告。
+否則 OpenPlan 會略過預熱並記錄警告。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "30 seconds",
@@ -132,7 +132,7 @@ subagent 工作階段不會預熱。每個間隔會從最近一次
 00:50  warming stops
 ```
 
-OpenCode 絕不會在模型請求（包括
+OpenPlan 絕不會在模型請求（包括
 壓縮）執行時傳送預熱請求。若間隔到期時請求仍在執行，
 預熱會等待它完成，然後立即傳送，前提是該請求的快取
 尚未過期。若已過期，預熱會停止，直到下一次
@@ -148,7 +148,7 @@ OpenCode 絕不會在模型請求（包括
 ## 請求
 
 預熱請求會使用工作階段目前的模型、agent、指示與
-對話上下文。OpenCode 會短暫附加設定的提示詞、
+對話上下文。OpenPlan 會短暫附加設定的提示詞、
 進行一次模型呼叫，然後捨棄回應。
 
 ```text
@@ -158,12 +158,12 @@ OpenCode 絕不會在模型請求（包括
 ```
 
 此請求不會接納輸入、將訊息加入記錄，或變更持久的
-工作階段狀態。OpenCode 不會派送本機工具呼叫，也不會繼續工具
+工作階段狀態。OpenPlan 不會派送本機工具呼叫，也不會繼續工具
 迴圈；預設提示詞也會告訴模型不要使用工具。
 
 ## 失敗
 
-預熱失敗會記錄在日誌中，不會使工作階段失敗或改變其狀態。OpenCode 會等到下一個間隔再重試，原本的預熱期間仍會繼續倒數。
+預熱失敗會記錄在日誌中，不會使工作階段失敗或改變其狀態。OpenPlan 會等到下一個間隔再重試，原本的預熱期間仍會繼續倒數。
 
 ```text
 00:04  warming request fails; session is unchanged
@@ -196,7 +196,7 @@ OpenCode 絕不會在模型請求（包括
 將 `warming` 設為 `false` 即可明確停用。省略該欄位也會
 讓預熱保持停用。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": false,
 }

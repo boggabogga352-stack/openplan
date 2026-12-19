@@ -7,7 +7,7 @@ description: "Создавайте асинхронные задачи гене�
 когда провайдер завершит работу. Запросы создания никогда не возвращают байты видео.
 [API изображений](/console/api/images) отвечает одним запросом.
 
-В примерах используются платные модели из OpenCode Models. Задачи видео списывают средства с баланса рабочего
+В примерах используются платные модели из OpenPlan Models. Задачи видео списывают средства с баланса рабочего
 пространства. Значения JSON в примерах приведены для иллюстрации.
 [Каталог моделей](/console/models#video-models) перечисляет модели видео xAI и их цены.
 [Актуальный список моделей](/console/api/models#inference-model-lists) возвращает каждую модель видео и её запись
@@ -26,7 +26,7 @@ Google также принимает `x-goog-api-key`. В примерах дл�
 
 ## Эндпоинты
 
-Каждый путь начинается с `https://opencode.ai/inference`. Разделы провайдеров ниже перечисляют их модели и показывают
+Каждый путь начинается с `https://openplan.ai/inference`. Разделы провайдеров ниже перечисляют их модели и показывают
 каждый запрос.
 
 | Семейство  | Создание                           | Опрос                                  |
@@ -78,8 +78,8 @@ API Grok Imagine от xAI запускает задачу и сообщает е
 ### Создание задачи xAI
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/videos/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/videos/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-video-1.5",
@@ -130,8 +130,8 @@ Grok Imagine Video 1.5 поддерживает генерацию видео п
 ### Опрос задачи xAI
 
 ```bash
-curl "https://opencode.ai/inference/xai/v1/videos/req-9f2c1a8b" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/xai/v1/videos/req-9f2c1a8b" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 Ответ на опрос — это сама задача в плоском виде, без обёртки. Пока задача выполняется, она сообщает статус и прогресс.
@@ -155,7 +155,7 @@ curl "https://opencode.ai/inference/xai/v1/videos/req-9f2c1a8b" \
   },
   "usage": {
     "cost": 0.84,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.84,
       "tokens": {
@@ -203,8 +203,8 @@ Console нет эндпоинта отмены или удаления для з
 ### Создание задачи OpenRouter
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/videos" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/videos" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "veo-3.1",
@@ -264,8 +264,8 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/videos" \
 ### Опрос задачи OpenRouter
 
 ```bash
-curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 Выполняющаяся задача сообщает статус и может сообщить прогресс и подробности статуса.
@@ -287,11 +287,11 @@ curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7"
   "id": "gen-vid-01HZX9Q2R7",
   "status": "completed",
   "generation_id": "gen-1787000000-abc",
-  "unsigned_urls": ["https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
+  "unsigned_urls": ["https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
   "expires_at": 1787086400,
   "usage": {
     "cost": 3.2,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 3.2,
       "tokens": {
@@ -308,13 +308,13 @@ curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7"
 }
 ```
 
-`usage` сообщает оплаченную стоимость и тот же блок `opencode`, что и пример xAI. Скачайте результат тем же ключом. Путь
+`usage` сообщает оплаченную стоимость и тот же блок `openplan`, что и пример xAI. Скачайте результат тем же ключом. Путь
 контента возвращает `404`, пока не рассчитается плата за задачу, поэтому повторите попытку после того, как опрос
 сообщит `usage`.
 
 ```bash
 curl -L "$CONTENT_URL" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -o clip.mp4
 ```
 
@@ -345,8 +345,8 @@ Gemini Omni использует API задач Interactions. Создание �
 ### Создание взаимодействия Google
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemini-omni-1.2-flash",
@@ -399,8 +399,8 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/interactions" \
 ### Опрос взаимодействия Google
 
 ```bash
-curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 Опрос возвращает нативное взаимодействие. Завершённое взаимодействие содержит видео в шаге `model_output`.
@@ -431,7 +431,7 @@ curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWk
     "total_thought_tokens": 1223,
     "output_tokens_by_modality": [{ "modality": "video", "tokens": 23168 }],
     "cost": 0.29,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.29,
       "tokens": {
@@ -447,7 +447,7 @@ curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWk
 }
 ```
 
-Ответ на опрос после расчёта добавляет `cost` и `opencode` в `usage`. Для задачи видео `opencode.tokens` равен нулю, а
+Ответ на опрос после расчёта добавляет `cost` и `openplan` в `usage`. Для задачи видео `openplan.tokens` равен нулю, а
 собственные счётчики токенов модели указаны выше. Декодируйте `steps[].content[].data` из base64 и сохраните
 `mime_type`.
 
@@ -484,8 +484,8 @@ await writeFile(`clip.${extension}`, bytes)
 если взаимодействие не завершилось раньше. Завершение, которое опережает отмену, побеждает и оплачивается.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 ```json
@@ -541,5 +541,5 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcD
 
 - [Каталог моделей](/console/models#video-models) перечисляет модели видео xAI и их цены.
 - [Актуальный список моделей](/console/api/models#inference-model-lists) возвращает каждую модель видео и её запись `api`.
-- [API инференса](/console/api/inference) описывает аутентификацию и общие поля `cost` и `opencode`.
+- [API инференса](/console/api/inference) описывает аутентификацию и общие поля `cost` и `openplan`.
 - [API изображений](/console/api/images) описывает синхронные запросы изображений.

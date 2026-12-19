@@ -1,5 +1,5 @@
-use opencode_service::delegate;
-use opencode_util::error;
+use openplan_service::delegate;
+use openplan_util::error;
 
 use super::Context;
 use crate::args::UninstallArgs;

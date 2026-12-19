@@ -1,12 +1,12 @@
 ---
 title: "主題"
-description: "以 JSON 檔案建立自訂 OpenCode 終端機主題，包含淺色與深色模式、色相、狀態顏色與 token。"
+description: "以 JSON 檔案建立自訂 OpenPlan 終端機主題，包含淺色與深色模式、色相、狀態顏色與 token。"
 ---
 
 在終端機介面按 `Ctrl+P`、選擇 **Open settings**，然後開啟 **Theme** 來選擇主題。你也可以
 直接在全域 CLI 設定中設定：
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "tokyonight",
@@ -15,17 +15,17 @@ description: "以 JSON 檔案建立自訂 OpenCode 終端機主題，包含淺�
 }
 ```
 
-主題屬於終端機用戶端。請將主題選擇放在 `cli.json`，而不是 `opencode.json`。設定位置與其他終端機設定請參閱
+主題屬於終端機用戶端。請將主題選擇放在 `cli.json`，而不是 `openplan.json`。設定位置與其他終端機設定請參閱
 [CLI 設定](/cli/config)。
 
 ## 模式
 
 使用 `system` 跟隨終端機的外觀，或將主題鎖定為一種模式：
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
-    "name": "opencode",
+    "name": "openplan",
     "mode": "dark"
   }
 }
@@ -37,13 +37,13 @@ description: "以 JSON 檔案建立自訂 OpenCode 終端機主題，包含淺�
 | `dark` | 一律使用深色主題。 |
 | `light` | 一律使用淺色主題。 |
 
-若自訂主題只提供一種模式，OpenCode 會在要求另一種模式時使用該模式。
+若自訂主題只提供一種模式，OpenPlan 會在要求另一種模式時使用該模式。
 
 ## 內建主題
 
 依名稱選取內建主題：
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "catppuccin"
@@ -56,17 +56,17 @@ description: "以 JSON 檔案建立自訂 OpenCode 終端機主題，包含淺�
 - `aura`、`ayu`、`carbonfox`、`cobalt2`、`cursor`、`dracula`、`everforest`、`flexoki`
 - `catppuccin`、`catppuccin-frappe`、`catppuccin-macchiato`
 - `github`、`gruvbox`、`kanagawa`、`material`、`matrix`、`mercury`、`monokai`、`nightowl`、`nord`
-- `one-dark`、`opencode`、`opencode-classic`、`orng`、`lucent-orng`、`osaka-jade`、`palenight`、`rosepine`
+- `one-dark`、`openplan`、`openplan-classic`、`orng`、`lucent-orng`、`osaka-jade`、`palenight`、`rosepine`
 - `solarized`、`synthwave84`、`tokyonight`、`vercel`、`vesper`、`zenburn`
 
-當 OpenCode 能讀取你的終端機調色盤時，`system` 主題即可使用。
+當 OpenPlan 能讀取你的終端機調色盤時，`system` 主題即可使用。
 
 ## 檔案
 
 若要建立名為 `ocean` 的全域主題，請使用主題工具在全域主題目錄中產生完整檔案。
 其相關結構如下：
 
-```json title="~/.config/opencode/themes/ocean.json (excerpt)"
+```json title="~/.config/openplan/themes/ocean.json (excerpt)"
 {
   "base": {
     "text": {
@@ -86,15 +86,15 @@ description: "以 JSON 檔案建立自訂 OpenCode 終端機主題，包含淺�
 
 | 範圍 | 目錄 |
 | --- | --- |
-| 全域 | `~/.config/opencode/themes/` |
-| 專案 | 專案樹狀目錄中的 `.opencode/themes/` |
+| 全域 | `~/.config/openplan/themes/` |
+| 專案 | 專案樹狀目錄中的 `.openplan/themes/` |
 
-OpenCode 只會讀取 `.json` 檔案。較接近目前目錄的主題會取代同名的全域或上層主題。
+OpenPlan 只會讀取 `.json` 檔案。較接近目前目錄的主題會取代同名的全域或上層主題。
 
 ## 格式
 
 每個 V2 主題都宣告一個完整的 `base` token 樹，以及至少一個 `light` 或 `dark` 色相調色盤。
-模式只會從該檔案的 base 繼承；它們不會從內建 OpenCode 主題或彼此繼承。請使用
+模式只會從該檔案的 base 繼承；它們不會從內建 OpenPlan 主題或彼此繼承。請使用
 主題工具產生完整的 base 後再自訂。
 
 下列範例只顯示各概念相關的區段，並不是完整的主題檔案。

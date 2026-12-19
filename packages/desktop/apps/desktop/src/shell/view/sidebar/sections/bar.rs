@@ -4,7 +4,7 @@
 
 use super::*;
 use crate::tabs::sections as sec;
-use opencode_i18n::t;
+use openplan_i18n::t;
 
 const COUNT: TextStyle = TextStyle::new(12.0, 500.0).lh(16.0).features("\"tnum\"");
 const BUTTON: TextStyle = TextStyle::new(12.0, 520.0).lh(16.0);
@@ -16,7 +16,7 @@ const BUTTON_H: f32 = 24.0;
 fn group_button(p: &Pal, h: f32) -> El {
     let keys = crate::keymap::Bind::GroupTabs.keycaps();
     let hint = (!keys.is_empty()).then(|| {
-        opencode_ui::keycap::chord(p, &keys, opencode_ui::keycap::Size::Sm, opencode_ui::keycap::Tone::Row).key("keys")
+        openplan_ui::keycap::chord(p, &keys, openplan_ui::keycap::Size::Sm, openplan_ui::keycap::Tone::Row).key("keys")
     });
     let group_fill = if p.dark && p.theme == 0 { Color::WHITE.alpha(0.06) } else { p.q.neutral };
     row()
@@ -32,7 +32,7 @@ fn group_button(p: &Pal, h: f32) -> El {
         .radius(6.0)
         .focus_inset(p)
         .fill(group_fill)
-        .elevate(opencode_ui::toast::neutral_lift(p))
+        .elevate(openplan_ui::toast::neutral_lift(p))
         .hover(p.hover)
         .press(p.pressed)
         .hover_motion(INSTANT, INSTANT)

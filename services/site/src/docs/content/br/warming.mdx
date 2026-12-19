@@ -7,16 +7,16 @@ O aquecimento de sessão envia requisições periódicas ao modelo para preserva
 de estado de curta duração enquanto você faz uma pausa entre prompts. Ele vem
 desativado por padrão.
 
-Ative o aquecimento em qualquer [arquivo de configuração do OpenCode](/config):
+Ative o aquecimento em qualquer [arquivo de configuração do OpenPlan](/config):
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": true,
 }
 ```
 
-Com essa configuração, o OpenCode aquece uma sessão que esteve ativa recentemente pouco antes de o cache de prompts expirar:
+Com essa configuração, o OpenPlan aquece uma sessão que esteve ativa recentemente pouco antes de o cache de prompts expirar:
 quando passa 90% do [`cache.ttl`](/models#cache-lifetime) do modelo, ou a cada quatro minutos se o modelo não definir esse valor.
 O aquecimento continua por até 30 minutos após a última requisição que não foi de aquecimento.
 
@@ -25,9 +25,9 @@ O aquecimento continua por até 30 minutos após a última requisição que não
 Use a forma de objeto para mudar o prompt de aquecimento, o intervalo de ociosidade ou a janela
 ativa:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": {
     "prompt": "Do not perform any work. Reply with exactly: OK",
     "interval": "5 minutes",
@@ -45,7 +45,7 @@ ativa:
 Campos omitidos do objeto mantêm os padrões. Por exemplo, isto muda apenas o
 intervalo:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "2 minutes",
@@ -56,11 +56,11 @@ intervalo:
 ## Intervalo automático
 
 Por padrão, `interval` é `"auto"`, que aquece logo antes de o cache de prompt de cada modelo
-expirar. O OpenCode usa 90% da configuração
+expirar. O OpenPlan usa 90% da configuração
 [`cache.ttl`](/models#cache-lifetime) do modelo, então um cache de `"5m"` é aquecido
 a cada 4,5 minutos. Modelos sem `cache.ttl` são aquecidos a cada quatro minutos.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": { "duration": "2 hours" },
   "providers": {
@@ -70,7 +70,7 @@ a cada 4,5 minutos. Modelos sem `cache.ttl` são aquecidos a cada quatro minutos
 ```
 
 Um cache que dura mais que `duration`, como `"1h"` com o padrão de 30 minutos,
-não é aquecido, já que sobrevive à janela de aquecimento de qualquer forma. O OpenCode
+não é aquecido, já que sobrevive à janela de aquecimento de qualquer forma. O OpenPlan
 registra isso uma vez por sessão. Aumente `duration` para aquecê-lo.
 
 ## Por provedor e modelo
@@ -79,7 +79,7 @@ Defina `settings.cache.warming` em um provedor ou modelo para aquecer apenas as 
 ou para dar a elas um tempo próprio. Aceita os mesmos valores do `warming` de nível superior,
 exceto `prompt`, e o substitui. Uma configuração de modelo substitui a do provedor.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "anthropic": {
@@ -101,9 +101,9 @@ aviso e recorre ao `warming` de nível superior.
 
 `interval` e `duration` aceitam strings de duração. As duas precisam resultar em valores finitos
 maiores que zero, e `interval` precisa ser menor que `duration`;
-caso contrário, o OpenCode pula o aquecimento e registra um aviso.
+caso contrário, o OpenPlan pula o aquecimento e registra um aviso.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "30 seconds",
@@ -140,7 +140,7 @@ sobrevive à janela.
 00:50  warming stops
 ```
 
-O OpenCode nunca envia uma requisição de aquecimento enquanto uma requisição de modelo, incluindo uma
+O OpenPlan nunca envia uma requisição de aquecimento enquanto uma requisição de modelo, incluindo uma
 compactação, está rodando. Se uma ainda estiver rodando quando o intervalo chegar,
 o aquecimento espera ela terminar e então envia na hora, desde que o cache
 dessa requisição não tenha expirado. Se tiver, o aquecimento para até a próxima
@@ -156,7 +156,7 @@ requisição normal.
 ## Requisições
 
 Uma requisição de aquecimento usa o modelo, o agente, as instruções e o
-contexto de conversa atuais da sessão. O OpenCode acrescenta o prompt configurado de forma transitória,
+contexto de conversa atuais da sessão. O OpenPlan acrescenta o prompt configurado de forma transitória,
 faz uma chamada ao modelo e descarta a resposta.
 
 ```text
@@ -166,12 +166,12 @@ faz uma chamada ao modelo e descarta a resposta.
 ```
 
 A requisição não admite entrada, não adiciona mensagens ao histórico nem altera o estado durável
-da sessão. O OpenCode não dispara chamadas de ferramentas locais nem continua um loop de ferramentas; o prompt padrão
+da sessão. O OpenPlan não dispara chamadas de ferramentas locais nem continua um loop de ferramentas; o prompt padrão
 também diz ao modelo para não usar ferramentas.
 
 ## Falhas
 
-O OpenCode registra as falhas de aquecimento sem interromper nem alterar a sessão. Ele só tenta de novo no próximo intervalo,
+O OpenPlan registra as falhas de aquecimento sem interromper nem alterar a sessão. Ele só tenta de novo no próximo intervalo,
 sem reiniciar a contagem da janela ativa.
 
 ```text
@@ -181,7 +181,7 @@ sem reiniciar a contagem da janela ativa.
 
 Se uma requisição de aquecimento ler menos do cache do que gravar, isso conta como um cache miss. O aquecimento da sessão
 fica suspenso até a próxima requisição que não seja de aquecimento. Se o provedor não informar o uso do cache,
-o OpenCode não considera a requisição um cache miss.
+o OpenPlan não considera a requisição um cache miss.
 
 ```text
 00:04  warming request misses the cache; warming stops
@@ -207,7 +207,7 @@ tentativas de aquecimento durante uma janela ininterrupta de 30 minutos: nos min
 Defina `warming` como `false` para desativá-lo explicitamente. Omitir o campo também
 deixa o aquecimento desativado.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": false,
 }

@@ -48,10 +48,10 @@ import {
   Stream,
   type Types,
 } from "effect"
-import { ConfigMCP } from "@opencode/schema/config/mcp"
-import { Mcp } from "@opencode/schema/mcp"
-import type { Session } from "@opencode/schema/session"
-import { isRecord } from "@opencode/util/record"
+import { ConfigMCP } from "@openplan/schema/config/mcp"
+import { Mcp } from "@openplan/schema/mcp"
+import type { Session } from "@openplan/schema/session"
+import { isRecord } from "@openplan/util/record"
 import { codecFor } from "../tool/runtime.js"
 import { McpStdio } from "./stdio.js"
 import { McpTarget } from "./target.js"
@@ -82,7 +82,7 @@ const DEFAULT_EXECUTION_TIMEOUT = 12 * 60 * 60 * 1_000 // 12 hours
 const ATTACHED_EXECUTION_TIMEOUT = 10 * 60 * 1_000 // 10 minutes
 const TERMINATE_TIMEOUT = 1_000
 /** How long a server has to answer the version probe before it is taken for a legacy one. */
-export const ProbeTimeout = Context.Reference<number>("@opencode/McpClient/ProbeTimeout", {
+export const ProbeTimeout = Context.Reference<number>("@openplan/McpClient/ProbeTimeout", {
   defaultValue: () => 5_000,
 })
 // SEP-2243 HeaderMismatch; the SDK does not export the constant.
@@ -443,11 +443,11 @@ export const connect = Effect.fnUntraced(function* (options: ConnectOptions) {
     const context = yield* Effect.context()
     const runFork = Effect.runForkWith(context)
     const runPromise = Effect.runPromiseWith(context)
-    const client = new Client(options.clientInfo ?? { name: "opencode", version: "unknown" }, {
+    const client = new Client(options.clientInfo ?? { name: "openplan", version: "unknown" }, {
       capabilities: {
         ...(elicitation ? { elicitation: { form: {}, url: {} } } : {}),
         // Legacy era only: roots are deprecated as of 2026-07-28 and modern servers cannot request them.
-        // Some legacy servers refuse to run without one (https://github.com/anomalyco/opencode/issues/2308).
+        // Some legacy servers refuse to run without one (https://github.com/boggabogga352-stack/openplan/issues/2308).
         ...(options.roots === false ? {} : { roots: {} }),
         ...(options.events || options.skills || options.apps
           ? {
@@ -585,7 +585,7 @@ export const connect = Effect.fnUntraced(function* (options: ConnectOptions) {
           args: target.args,
           cwd: McpStdio.resolveCwd(options.directory, target.config.cwd),
           environment: {
-            ...(command === "opencode" ? { BUN_BE_BUN: "1" } : {}),
+            ...(command === "openplan" ? { BUN_BE_BUN: "1" } : {}),
             ...target.config.environment,
           },
         }).pipe(Effect.flatMap((transport) => initialize(transport, protocol)))
@@ -980,7 +980,7 @@ export const connect = Effect.fnUntraced(function* (options: ConnectOptions) {
               {
                 name: input.name,
                 arguments: input.args ?? {},
-                ...(input.sessionID === undefined ? {} : { _meta: { "ai.opencode/sessionID": input.sessionID } }),
+                ...(input.sessionID === undefined ? {} : { _meta: { "ai.openplan/sessionID": input.sessionID } }),
               },
               {
                 signal: claim(signal, input),

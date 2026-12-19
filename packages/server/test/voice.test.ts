@@ -1,9 +1,9 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import { expect } from "bun:test"
-import { Voice } from "@opencode/core/voice"
-import { makeGlobalNode, makeLocationNode } from "@opencode/util/effect/app-node"
-import { httpClient } from "@opencode/util/effect/app-node-platform"
+import { Voice } from "@openplan/core/voice"
+import { makeGlobalNode, makeLocationNode } from "@openplan/util/effect/app-node"
+import { httpClient } from "@openplan/util/effect/app-node-platform"
 import { Effect, Layer } from "effect"
 import { HttpClient, HttpClientResponse } from "effect/http"
 import { tmpdir } from "../../core/test/fixture/tmpdir"
@@ -76,7 +76,7 @@ const voice = makeLocationNode({
 
 it.live("routes experimental voice models and session endpoints", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-voice-endpoint-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-voice-endpoint-")))
     const global = path.join(tmp.path, "global")
     yield* Effect.promise(() => fs.mkdir(global))
     const handler = yield* ServerFetch.make(
@@ -89,7 +89,7 @@ it.live("routes experimental voice models and session endpoints", () =>
       { overrides: [Voice.node.replace(voice)] },
     )
     const modelsRes = yield* Effect.promise(() =>
-      handler(new Request("http://opencode.local/api/experimental/voice/models")),
+      handler(new Request("http://openplan.local/api/experimental/voice/models")),
     )
     expect(modelsRes.status).toBe(200)
     expect(yield* Effect.promise(() => modelsRes.json())).toEqual({
@@ -135,7 +135,7 @@ it.live("routes experimental voice models and session endpoints", () =>
     const post = (body: unknown) =>
       Effect.promise(() =>
         handler(
-          new Request("http://opencode.local/api/experimental/voice/session", {
+          new Request("http://openplan.local/api/experimental/voice/session", {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify(body),
@@ -173,14 +173,14 @@ it.live("routes experimental voice models and session endpoints", () =>
 
 const liveModelConfig = JSON.stringify({
   providers: {
-    opencode: {
+    openplan: {
       models: {
         "jeff-live": {
           name: "Jeff Live",
           type: "realtime",
           family: "gpt-live",
           realtime: { protocol: "openai-live", transports: ["webrtc"] },
-          settings: { baseURL: "https://opencode.ai/inference/openai/v1" },
+          settings: { baseURL: "https://openplan.ai/inference/openai/v1" },
           capabilities: { tools: true, input: ["text", "audio"], output: ["text", "audio"] },
         },
       },
@@ -196,7 +196,7 @@ const waitForVoiceModel = (
   Effect.gen(function* () {
     for (let attempt = 0; attempt < 30; attempt++) {
       const res = yield* Effect.promise(() =>
-        handler(new Request("http://opencode.local/api/experimental/voice/models", { headers })),
+        handler(new Request("http://openplan.local/api/experimental/voice/models", { headers })),
       )
       const body = (yield* Effect.promise(() => res.json())) as {
         data?: {
@@ -241,21 +241,21 @@ const mockConsoleHttp = (consoleConfig: unknown) =>
 
 it.live("discovers private realtime models from Console config with empty user overrides and from project config via directory header", () =>
   Effect.gen(function* () {
-    const prevOpencode = process.env.OPENCODE_API_KEY
+    const prevOpenplan = process.env.OPENPLAN_API_KEY
     const prevOpenai = process.env.OPENAI_API_KEY
-    process.env.OPENCODE_API_KEY = "test-opencode-key"
+    process.env.OPENPLAN_API_KEY = "test-openplan-key"
     process.env.OPENAI_API_KEY = "test-openai-key"
     yield* Effect.addFinalizer(() =>
       Effect.sync(() => {
-        if (prevOpencode === undefined) delete process.env.OPENCODE_API_KEY
-        else process.env.OPENCODE_API_KEY = prevOpencode
+        if (prevOpenplan === undefined) delete process.env.OPENPLAN_API_KEY
+        else process.env.OPENPLAN_API_KEY = prevOpenplan
         if (prevOpenai === undefined) delete process.env.OPENAI_API_KEY
         else process.env.OPENAI_API_KEY = prevOpenai
       }),
     )
 
     // 1. Console /api/v2/config supplies realtime metadata; user global config and project overrides are both empty.
-    const tmpConsole = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-voice-console-")))
+    const tmpConsole = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-voice-console-")))
     const emptyGlobalConsole = path.join(tmpConsole.path, "global")
     yield* Effect.promise(() => fs.mkdir(emptyGlobalConsole, { recursive: true }))
     const consoleHandler = yield* ServerFetch.make(
@@ -267,26 +267,26 @@ it.live("discovers private realtime models from Console config with empty user o
       },
       { overrides: [mockConsoleHttp(JSON.parse(liveModelConfig))] },
     )
-    const fromConsole = yield* waitForVoiceModel(consoleHandler, "opencode/jeff-live")
+    const fromConsole = yield* waitForVoiceModel(consoleHandler, "openplan/jeff-live")
     expect(fromConsole).toEqual({
-      default: "opencode/jeff-live",
+      default: "openplan/jeff-live",
       match: {
-        model: "opencode/jeff-live",
+        model: "openplan/jeff-live",
         name: "Jeff Live",
         engine: "openai-live",
-        provider: "opencode",
+        provider: "openplan",
         transports: ["webrtc"],
         available: true,
       },
     })
 
-    // 2. Console and global config have no realtime models; project .opencode/opencode.json defines one.
-    const tmpProject = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-voice-project-")))
+    // 2. Console and global config have no realtime models; project .openplan/openplan.json defines one.
+    const tmpProject = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-voice-project-")))
     const emptyGlobal = path.join(tmpProject.path, "global")
     const workspace = path.join(tmpProject.path, "workspace")
     yield* Effect.promise(() => fs.mkdir(emptyGlobal, { recursive: true }))
-    yield* Effect.promise(() => fs.mkdir(path.join(workspace, ".opencode"), { recursive: true }))
-    yield* Effect.promise(() => fs.writeFile(path.join(workspace, ".opencode", "opencode.json"), liveModelConfig))
+    yield* Effect.promise(() => fs.mkdir(path.join(workspace, ".openplan"), { recursive: true }))
+    yield* Effect.promise(() => fs.writeFile(path.join(workspace, ".openplan", "openplan.json"), liveModelConfig))
     const projectHandler = yield* ServerFetch.make(
       {
         database: { path: ":memory:" },
@@ -296,16 +296,16 @@ it.live("discovers private realtime models from Console config with empty user o
       },
       { overrides: [mockConsoleHttp({ providers: {} })] },
     )
-    const fromProject = yield* waitForVoiceModel(projectHandler, "opencode/jeff-live", {
-      "x-opencode-directory": encodeURIComponent(workspace),
+    const fromProject = yield* waitForVoiceModel(projectHandler, "openplan/jeff-live", {
+      "x-openplan-directory": encodeURIComponent(workspace),
     })
     expect(fromProject).toEqual({
-      default: "opencode/jeff-live",
+      default: "openplan/jeff-live",
       match: {
-        model: "opencode/jeff-live",
+        model: "openplan/jeff-live",
         name: "Jeff Live",
         engine: "openai-live",
-        provider: "opencode",
+        provider: "openplan",
         transports: ["webrtc"],
         available: true,
       },

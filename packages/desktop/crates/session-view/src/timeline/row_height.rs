@@ -6,7 +6,7 @@ mod summary;
 mod text_scan;
 mod text_scan_bytes;
 
-use opencode_kit::model::Transcript;
+use openplan_kit::model::Transcript;
 use crate::{TimelineHost, palette::Pal};
 use super::RowSpec;
 
@@ -254,8 +254,8 @@ fn plain_visible_tenths(line: &str) -> usize {
 fn estimate_user(id: &str, text: &str, col_w: f32, fold_user: bool) -> Option<f32> {
     let slice = cap_utf8(text, ESTIMATE_MAX_BYTES).trim_end();
     // Narrow comment-card bubbles use a fixed 342 pt width (`parts.rs`, > `col_w * 0.82` when `col_w < 417.1`).
-    if slice.is_empty() || slice.contains("ses_") || !opencode_kit::mention::user_mentions(id).is_empty()
-        || (col_w * 0.82 < 342.0 && !opencode_kit::model::user_comments(id).is_empty()) { return None; }
+    if slice.is_empty() || slice.contains("ses_") || !openplan_kit::mention::user_mentions(id).is_empty()
+        || (col_w * 0.82 < 342.0 && !openplan_kit::model::user_comments(id).is_empty()) { return None; }
     let bubble_w = (col_w * 0.82).min(crate::style::bubble_max()) - 24.0;
     if !bubble_w.is_finite() || bubble_w <= 0.0 { return None; }
     let bubble_w_tenths = (bubble_w * 10.0).ceil() as usize;

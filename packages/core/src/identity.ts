@@ -1,10 +1,10 @@
 export * as Identity from "./identity.js"
 
-import { makeLocationNode } from "@opencode/util/effect/app-node"
-import { httpFetch } from "@opencode/util/effect/app-node-platform"
-import { AppProcess } from "@opencode/util/process"
-import type { Entry } from "@opencode/schema/config"
-import { ConfigIdentity } from "@opencode/schema/config/identity"
+import { makeLocationNode } from "@openplan/util/effect/app-node"
+import { httpFetch } from "@openplan/util/effect/app-node-platform"
+import { AppProcess } from "@openplan/util/process"
+import type { Entry } from "@openplan/schema/config"
+import { ConfigIdentity } from "@openplan/schema/config/identity"
 import { Clock, Context, Duration, Effect, Layer, Option, Predicate, Schema } from "effect"
 import { FetchHttpClient } from "effect/http"
 import { ChildProcess } from "effect/process"
@@ -72,7 +72,7 @@ export interface Interface {
   ) => Effect.Effect<Record<string, string> | undefined, Error>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/Identity") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/Identity") {}
 
 /** Identities from every config document, a later document replacing an earlier one's identity of the same ID. */
 export const configured = (entries: readonly Entry[]): Record<string, ConfigIdentity.Info> =>

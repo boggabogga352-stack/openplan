@@ -1,6 +1,6 @@
-//! Thin OpenCode desktop updater host adapter over `rune-update`.
+//! Thin OpenPlan desktop updater host adapter over `rune-update`.
 //!
-//! Keeps OpenCode's per-window `Lifecycle::WaitingProfile` lease gate, `QuitRequester`
+//! Keeps OpenPlan's per-window `Lifecycle::WaitingProfile` lease gate, `QuitRequester`
 //! integration (`AppHandle::request_quit_then(QuitReason::Update, ...)`), distinct
 //! `handoff_quit()` vs `installs_on_quit()` teardown latches, and dormant-VM-safe `revision()`
 //! vs `progress_revision()` separation in `#![forbid(unsafe_code)]` Rust.
@@ -97,7 +97,7 @@ pub struct UpdaterConfig {
 
 /// Host window hooks the updater drives on the UI thread.
 #[cfg(not(target_arch = "wasm32"))]
-pub trait UpdaterHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait UpdaterHost: openplan_kernel::AppEnv + openplan_kernel::AppFeedback {
     fn updater(&self) -> &Updater;
     fn updater_mut(&mut self) -> &mut Updater;
     fn app_focused(&self) -> bool {
@@ -113,10 +113,10 @@ const DEFAULT_BUILD: BuildInfo = BuildInfo {
     channel: "local",
     version: "0.0.0",
     commit: None,
-    product_name: match option_env!("OPENCODE_RUNE_BUILD_CHANNEL") {
-        Some(ch) if matches!(ch.as_bytes(), b"stable") => "OpenCode",
-        Some(ch) if matches!(ch.as_bytes(), b"beta") => "OpenCode (Rune) Beta",
-        _ => "OpenCode Dev",
+    product_name: match option_env!("OPENPLAN_RUNE_BUILD_CHANNEL") {
+        Some(ch) if matches!(ch.as_bytes(), b"stable") => "OpenPlan",
+        Some(ch) if matches!(ch.as_bytes(), b"beta") => "OpenPlan (Rune) Beta",
+        _ => "OpenPlan Dev",
     },
 };
 

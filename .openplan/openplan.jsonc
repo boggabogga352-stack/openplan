@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openplan.ai/config.json",
+  "provider": {},
+  "permission": {},
+  "references": {
+    "effect": {
+      "repository": "github.com/Effect-TS/effect-smol",
+      "description": "Use for Effect v4 and effect-smol implementation details",
+    },
+    "openplan-local": {
+      "path": "~/.local/share/openplan",
+      "description": "Contains openplan logs and data",
+    },
+  },
+  "mcp": {},
+  "tools": {
+    "github-pr-search": false,
+  },
+}

@@ -5,7 +5,7 @@ import { expect, test } from "bun:test"
 import { Effect, Scope } from "effect"
 import { tmpdir } from "../../core/test/fixture/tmpdir"
 import { startServer } from "./fixture/server"
-import { OpenCode } from "@opencode/client"
+import { OpenPlan } from "@openplan/client"
 import { initRepo } from "../../core/test/fixture/git"
 
 const live = <A, E>(name: string, body: () => Effect.Effect<A, E, Scope.Scope>, timeout?: number) =>
@@ -13,14 +13,14 @@ const live = <A, E>(name: string, body: () => Effect.Effect<A, E, Scope.Scope>, 
 
 live("list and refresh read saved inventory even when its checkout is missing, without booting a location", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-worktree-list-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-worktree-list-")))
     const directory = path.join(tmp.path, "repo")
     yield* Effect.promise(async () => {
       await fs.mkdir(directory)
       await initRepo(directory)
     })
     const server = yield* startServer(path.join(tmp.path, "config"))
-    const api = OpenCode.make({ baseUrl: server.base, headers: server.headers })
+    const api = OpenPlan.make({ baseUrl: server.base, headers: server.headers })
     yield* Effect.promise(async () => {
       const session = await api.session.create({ location: { directory } })
       const loaded = await api.debug.location.list()
@@ -46,7 +46,7 @@ live("list and refresh read saved inventory even when its checkout is missing, w
 
 live("refresh discovers both clones while list alone never discovers external worktrees", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-worktree-clones-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-worktree-clones-")))
     const first = path.join(tmp.path, "first")
     const second = path.join(tmp.path, "second")
     const a = path.join(tmp.path, "a")
@@ -59,7 +59,7 @@ live("refresh discovers both clones while list alone never discovers external wo
       await $`git remote set-url origin https://github.com/example/clones.git`.cwd(second).quiet()
     })
     const server = yield* startServer(path.join(tmp.path, "config"))
-    const api = OpenCode.make({ baseUrl: server.base, headers: server.headers })
+    const api = OpenPlan.make({ baseUrl: server.base, headers: server.headers })
     yield* Effect.promise(async () => {
       const session = await api.session.create({ location: { directory: first } })
       const other = await api.session.create({ location: { directory: second } })
@@ -90,7 +90,7 @@ live("refresh discovers both clones while list alone never discovers external wo
 
 live("remove loads canonical strategies and enforces project ownership", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-worktree-remove-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-worktree-remove-")))
     const directory = path.join(tmp.path, "repo")
     const other = path.join(tmp.path, "other")
     const linked = path.join(tmp.path, "linked")
@@ -104,7 +104,7 @@ live("remove loads canonical strategies and enforces project ownership", () =>
       await $`git worktree add --detach ${linked} HEAD`.cwd(directory).quiet()
     })
     const server = yield* startServer(path.join(tmp.path, "config"))
-    const api = OpenCode.make({ baseUrl: server.base, headers: server.headers })
+    const api = OpenPlan.make({ baseUrl: server.base, headers: server.headers })
     yield* Effect.promise(async () => {
       const session = await api.session.create({ location: { directory: linked } })
       const foreign = await api.session.create({ location: { directory: other } })
@@ -123,7 +123,7 @@ live(
   "uses project configuration independently of default location headers",
   () =>
     Effect.gen(function* () {
-      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-worktree-default-location-")))
+      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-worktree-default-location-")))
       const project = path.join(tmp.path, "project")
       const config = path.join(tmp.path, "config")
       const destination = path.join(tmp.path, "copies")
@@ -131,12 +131,12 @@ live(
         await fs.mkdir(project)
         await initRepo(project)
         await fs.mkdir(config)
-        await Bun.write(path.join(config, "opencode.json"), JSON.stringify({ worktree: { directory: destination } }))
+        await Bun.write(path.join(config, "openplan.json"), JSON.stringify({ worktree: { directory: destination } }))
       })
       const server = yield* startServer(config)
-      const api = OpenCode.make({
+      const api = OpenPlan.make({
         baseUrl: server.base,
-        headers: { ...server.headers, "x-opencode-directory": encodeURIComponent("/unrelated-missing-directory") },
+        headers: { ...server.headers, "x-openplan-directory": encodeURIComponent("/unrelated-missing-directory") },
       })
       yield* Effect.promise(async () => {
         const session = await api.session.create({ location: { directory: project } })
@@ -159,7 +159,7 @@ live(
   "uses canonical plugins for shared clones and recorded strategy removal",
   () =>
     Effect.gen(function* () {
-      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-worktree-plugins-")))
+      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-worktree-plugins-")))
       const first = path.join(tmp.path, "first")
       const second = path.join(tmp.path, "second")
       const nested = path.join(first, "nested")
@@ -173,9 +173,9 @@ live(
         await $`git remote set-url origin https://github.com/example/worktree-fixture.git`.cwd(second).quiet()
         await fs.mkdir(nested)
         await fs.mkdir(config)
-        await Bun.write(path.join(config, "opencode.json"), JSON.stringify({ worktree: { directory: destination } }))
+        await Bun.write(path.join(config, "openplan.json"), JSON.stringify({ worktree: { directory: destination } }))
         await Bun.write(
-          path.join(first, "opencode.json"),
+          path.join(first, "openplan.json"),
           JSON.stringify({
             plugins: [
               { package: path.join(import.meta.dir, "fixture/worktree-plugin"), options: { strategy: "test-copy" } },
@@ -184,7 +184,7 @@ live(
         )
       })
       const server = yield* startServer(config)
-      const api = OpenCode.make({ baseUrl: server.base, headers: server.headers })
+      const api = OpenPlan.make({ baseUrl: server.base, headers: server.headers })
       yield* Effect.promise(async () => {
         const a = await api.session.create({ location: { directory: nested } })
         const b = await api.session.create({ location: { directory: second } })
@@ -241,7 +241,7 @@ live(
   "canonical plugin setup can create using registrations made so far",
   () =>
     Effect.gen(function* () {
-      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-worktree-delegate-")))
+      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-worktree-delegate-")))
       const source = path.join(tmp.path, "source")
       const destination = path.join(tmp.path, "copies")
       yield* Effect.promise(async () => {
@@ -251,7 +251,7 @@ live(
           await $`git remote add origin git@github.com:example/delegate-fixture.git`.cwd(directory).quiet()
         }
         await Bun.write(
-          path.join(source, "opencode.json"),
+          path.join(source, "openplan.json"),
           JSON.stringify({
             worktree: { directory: destination },
             plugins: [
@@ -262,7 +262,7 @@ live(
         )
       })
       const server = yield* startServer(path.join(tmp.path, "config"))
-      const api = OpenCode.make({ baseUrl: server.base, headers: server.headers })
+      const api = OpenPlan.make({ baseUrl: server.base, headers: server.headers })
       yield* Effect.promise(async () => {
         const session = await api.session.create({ location: { directory: source } })
         await api.worktree.refresh({ projectID: session.projectID })

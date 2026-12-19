@@ -175,11 +175,11 @@ pub(crate) fn log(profile: Option<&Path>, message: &str) {
     .ok();
 }
 
-/// Returns `Stdio::inherit()` when `OPENCODE_BROWSER_ENGINE_TRACE` is set, else `Stdio::piped()`
+/// Returns `Stdio::inherit()` when `OPENPLAN_BROWSER_ENGINE_TRACE` is set, else `Stdio::piped()`
 /// so the host drains stderr into a bounded file + in-memory ring without leaking a file handle
 /// into sandboxed Chromium subprocesses.
 pub(crate) fn stderr_stdio() -> Stdio {
-    if std::env::var_os("OPENCODE_BROWSER_ENGINE_TRACE").is_some() {
+    if std::env::var_os("OPENPLAN_BROWSER_ENGINE_TRACE").is_some() {
         Stdio::inherit()
     } else {
         Stdio::piped()
@@ -192,7 +192,7 @@ pub(crate) fn capture_stderr(mut stderr: ChildStderr, profile: PathBuf) -> Stder
     let tail = StderrTail::default();
     let writer_tail = tail.clone();
     std::thread::Builder::new()
-        .name("opencode-browser-stderr".into())
+        .name("openplan-browser-stderr".into())
         .spawn(move || {
             let mut file = {
                 let _guard = LOG_LOCK.lock().unwrap_or_else(PoisonError::into_inner);

@@ -3,7 +3,7 @@
 // (`McpErrorDialog`), and the sign-in dialog that also takes the redirect URL pasted from the
 // browser (`McpSignInDialog`, driven by `signin`).
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 const machine = require("./machine");
 let _signin = null;
 function getSignin() {

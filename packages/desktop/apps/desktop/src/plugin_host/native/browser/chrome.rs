@@ -1,7 +1,7 @@
 //! Native JS bindings for browser chrome Phase 1c features (`Find`, `StopFinding`, `FindResult`,
 //! `ReloadIgnoreCache`, `ClearCacheAsync`, `Favicon`) and conversation app-link review draining.
 
-use opencode_plugin_runtime::js::{
+use openplan_plugin_runtime::js::{
     Completer, Data, DirectArgs, HostCtx, JsError, JsResult, Val, arg_bool, arg_decode,
     arg_opt_bool, arg_str, arg_u64, data_to_val, map, method, record,
 };
@@ -71,12 +71,12 @@ pub(super) fn service_methods(ctx: &mut HostCtx<'_>, obj: Val) -> JsResult<()> {
             o.bool("pasted", pasted);
         }))
     });
-    let raw_open_or_reuse = opencode_plugin_runtime::js::tracked_async_fn(
+    let raw_open_or_reuse = openplan_plugin_runtime::js::tracked_async_fn(
         ctx,
         "Browser.OpenOrReuseAgentTabAsync",
         open_or_reuse_agent_tab,
     )?;
-    let wrapped = opencode_plugin_runtime::chunk::eval_call(
+    let wrapped = openplan_plugin_runtime::chunk::eval_call(
         ctx,
         "=Browser.OpenOrReuseAgentTabAsync",
         OPEN_OR_REUSE_WRAPPER,
@@ -112,7 +112,7 @@ fn open_or_reuse_agent_tab(
     args: DirectArgs<'_>,
     done: Completer,
 ) -> JsResult<()> {
-    let spec: opencode_plugin_spec::BrowserOpenSpec = arg_decode(ctx, args, 0, "BrowserOpenSpec")?;
+    let spec: openplan_plugin_spec::BrowserOpenSpec = arg_decode(ctx, args, 0, "BrowserOpenSpec")?;
     let scope = scope::TabScope::capture(ctx);
     app_later("Browser.OpenOrReuseAgentTabAsync", move |s, tx| {
         if !scope.is_builtin_browser || scope.tool_sid.is_none() || s.browser_unsupported() {
@@ -312,7 +312,7 @@ pub(super) fn tab_methods(ctx: &mut HostCtx<'_>, obj: Val, id: u64) -> JsResult<
             } else {
                 crate::status_toast::fail(
                     s,
-                    opencode_i18n::t!("rune.browser.menu.pageUnavailable").to_owned(),
+                    openplan_i18n::t!("rune.browser.menu.pageUnavailable").to_owned(),
                     String::new(),
                 );
             }

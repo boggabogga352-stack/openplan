@@ -1,5 +1,5 @@
 //! Pure row-layout model and operations for New navigation's Detailed and Custom rows
-//! (`packages/app/src/shell/navigation/{model,row-layout}.ts`, `opencode#67795`).
+//! (`packages/app/src/shell/navigation/{model,row-layout}.ts`, `openplan#67795`).
 
 use serde_json::{Value, json};
 
@@ -67,7 +67,7 @@ named_enum! {
 pub struct RowLayout {
     pub line1: Vec<RowItem>,
     pub line2: Vec<RowItem>,
-    /// The server's line by default (`opencode#69404`).
+    /// The server's line by default (`openplan#69404`).
     pub line3: Vec<RowItem>,
     pub hidden: Vec<RowItem>,
     pub branch_form: ItemForm,
@@ -93,7 +93,7 @@ impl Default for RowLayout {
 
 impl RowLayout {
     /// A Custom layout before edits: Detailed's lines, with Branch as an icon whose name is its
-    /// tooltip (`DEFAULT_CUSTOM_LAYOUT`, `opencode#68891`).
+    /// tooltip (`DEFAULT_CUSTOM_LAYOUT`, `openplan#68891`).
     pub fn default_custom() -> Self {
         Self { branch_form: ItemForm::Icon, ..Self::default() }
     }

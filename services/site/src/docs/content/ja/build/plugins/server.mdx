@@ -1,12 +1,12 @@
 ---
 title: "サーバー"
-description: "OpenCode プラグインのサーバー部分を作成します。ツール、フック、連携、コマンド、エージェントを扱います。"
+description: "OpenPlan プラグインのサーバー部分を作成します。ツール、フック、連携、コマンド、エージェントを扱います。"
 ---
 
-プラグインのサーバー部分は OpenCode サーバーで実行されます。OpenCode の動作を変更し、ツール、フック、連携、コマンド、エージェントといった機能を追加します。プラグインパッケージの構成、読み込み、公開については[概要](/build/plugins)を参照してください。
+プラグインのサーバー部分は OpenPlan サーバーで実行されます。OpenPlan の動作を変更し、ツール、フック、連携、コマンド、エージェントといった機能を追加します。プラグインパッケージの構成、読み込み、公開については[概要](/build/plugins)を参照してください。
 
-```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+```ts title=".openplan/plugins/example/index.ts"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -21,12 +21,12 @@ export default Plugin.define({
 `setup` はプラグインの読み込み時に実行されます。プラグインのアンロード時に実行されるクリーンアップ関数を返すこともできます。
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
   setup(ctx) {
-    console.log(`loaded in OpenCode ${ctx.app.version}`)
+    console.log(`loaded in OpenPlan ${ctx.app.version}`)
     return () => console.log("unloaded")
   },
 })
@@ -34,7 +34,7 @@ export default Plugin.define({
 
 ### コンテキスト
 
-プラグインのコンテキストは、基本的には [OpenCode サーバークライアント](/build/client)と同じです。読み取りや操作を行うメソッドの入力とレスポンスも、クライアントと同じです。さらに、トランスフォーム、ランタイムフック、再読み込み、登録、プラグインのオプションを扱う専用メソッドが用意されています。
+プラグインのコンテキストは、基本的には [OpenPlan サーバークライアント](/build/client)と同じです。読み取りや操作を行うメソッドの入力とレスポンスも、クライアントと同じです。さらに、トランスフォーム、ランタイムフック、再読み込み、登録、プラグインのオプションを扱う専用メソッドが用意されています。
 
 ```ts
 setup(ctx) {
@@ -53,9 +53,9 @@ setup(ctx) {
 
 ### オプション
 
-プラグインのオプションは、`opencode.json(c)` のオブジェクト形式で渡します。
+プラグインのオプションは、`openplan.json(c)` のオブジェクト形式で渡します。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": [
     {
@@ -71,7 +71,7 @@ setup(ctx) {
 `setup` の中で `ctx.options` からそれらの値を読み取ります。
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -83,12 +83,12 @@ export default Plugin.define({
 
 ## トランスフォーム
 
-トランスフォームは OpenCode の各ドメインの状態を同期的に変更する処理です。同じドメインに先に登録された処理の結果に対して、変更を重ねていきます。`ctx.model.list()` などでレジストリを読むと、プラグインのセットアップ中でも、それまでの登録がすべて反映されています。起動時のバッチ処理でまとめるのは更新通知だけで、変更内容は待たずに読み取れます。リソースの状態を取得する API が返すのは、実際に動作しているリソースの状態です。定義が登録されていても、リソースの接続などの処理が完了したとは限りません。
+トランスフォームは OpenPlan の各ドメインの状態を同期的に変更する処理です。同じドメインに先に登録された処理の結果に対して、変更を重ねていきます。`ctx.model.list()` などでレジストリを読むと、プラグインのセットアップ中でも、それまでの登録がすべて反映されています。起動時のバッチ処理でまとめるのは更新通知だけで、変更内容は待たずに読み取れます。リソースの状態を取得する API が返すのは、実際に動作しているリソースの状態です。定義が登録されていても、リソースの接続などの処理が完了したとは限りません。
 
 ソースは `ctx.provider.transform` を通じてプロバイダーと不変のモデル定義を提供します。
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -101,7 +101,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@openplan/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -115,10 +115,10 @@ export default Plugin.define({
 
 登録、削除、`reload()` のいずれかが行われると、レジストリに変更があったことが記録されます。次に読み取るときに、アクティブなすべてのトランスフォームを新しい値に対して登録順に適用し直し、レジストリを再構築します。トランスフォームは、負荷が小さく、同じ入力から同じ結果を得られるようにしてください。すでに読み取った値は、後から再構築しても変わりません。
 
-プロバイダーのトランスフォームを適用し、利用できるプロバイダーが確定すると、OpenCode はアクティブなプロバイダーのモデルを展開し、モデルのトランスフォームをすべて順に適用します。モデルのポリシーでは、更新されたばかりのソースを含む候補全体を検査できます。
+プロバイダーのトランスフォームを適用し、利用できるプロバイダーが確定すると、OpenPlan はアクティブなプロバイダーのモデルを展開し、モデルのトランスフォームをすべて順に適用します。モデルのポリシーでは、更新されたばかりのソースを含む候補全体を検査できます。
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -138,7 +138,7 @@ export default Plugin.define({
 取り込んだ入力は自動的には監視されません。外部データは同期のコールバックの前に読み込み、それらの入力が変わったら `reload()` を呼び出してください。ここで `loadFromSource()` は `{ info: Provider.Info, models: readonly Model.Info[] }` のエントリを返します。
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -267,7 +267,7 @@ source.models = await loadModels()
 await ctx.provider.reload()
 ```
 
-アカウント固有の検出では、一覧の読み込みに使用した接続を `sourceConnection` として渡します。別の接続が選択されている間、プラグインが更新された一覧を公開するまで、OpenCode はそのプロバイダーを除外します。
+アカウント固有の検出では、一覧の読み込みに使用した接続を `sourceConnection` として渡します。別の接続が選択されている間、プラグインが更新された一覧を公開するまで、OpenPlan はそのプロバイダーを除外します。
 
 ```ts
 const connection = await ctx.integration.connection.active("acme")
@@ -331,7 +331,7 @@ await ctx.model.transform((editor) => {
 })
 ```
 
-コールバックは、マージする前のモデルの上書き設定を編集します。OpenCode は結果を確定するときにプロバイダーのデフォルトと一度だけマージし、変更がない限り、読み取り時に同じ結果を返します。`editor.provider` が公開するのは、モデルのトランスフォームの出力ではなく、非アクティブなテンプレートも含む変更不可のソース定義です。
+コールバックは、マージする前のモデルの上書き設定を編集します。OpenPlan は結果を確定するときにプロバイダーのデフォルトと一度だけマージし、変更がない限り、読み取り時に同じ結果を返します。`editor.provider` が公開するのは、モデルのトランスフォームの出力ではなく、非アクティブなテンプレートも含む変更不可のソース定義です。
 
 ```ts
 await ctx.model.transform((editor) => {
@@ -587,7 +587,7 @@ await ctx.mcp.transform((editor) => {
 })
 ```
 
-トランスフォームで `disabled: true` を設定すると、サーバーが無効になり、接続が切れます。`disabled: false` を設定すると、サーバーが有効になり、OpenCode が接続できるようになります。OpenCode はトランスフォーム後の設定に基づいて、サーバーのライフサイクルを管理します。
+トランスフォームで `disabled: true` を設定すると、サーバーが無効になり、接続が切れます。`disabled: false` を設定すると、サーバーが有効になり、OpenPlan が接続できるようになります。OpenPlan はトランスフォーム後の設定に基づいて、サーバーのライフサイクルを管理します。
 
 トランスフォームが参照する外部の状態が変わったら、`reload()` を呼び出します。トランスフォームが再適用され、サーバーの状態が設定に合わせて更新されます。
 
@@ -695,7 +695,7 @@ const { images } = await ctx.experimental.generate.image({
 })
 
 const { answers } = await ctx.experimental.generate.decisions({
-  model: { providerID: "opencode", id: "jev-1.13" },
+  model: { providerID: "openplan", id: "jev-1.13" },
   input: [{ type: "text", text: "I was charged twice, please refund one." }],
   questions: [{ type: "predicate", name: "refund", instructions: "Is this a refund request?" }],
 })
@@ -851,7 +851,7 @@ const skills = await ctx.skill.list()
 トランスフォームを登録して、スキルを確認、追加、更新、削除します。`get(id)` はエディタで現在使われているスキルの定義を返し、そのスキルがなければ `undefined` を返します。
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@openplan/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -859,7 +859,7 @@ await ctx.skill.transform((editor) => {
     id: Skill.ID.make("review"),
     name: Skill.Name.make("Review"),
     description: "Review the current changes",
-    path: Skill.Info.fields.path.make("/workspace/.opencode/skills/review/SKILL.md"),
+    path: Skill.Info.fields.path.make("/workspace/.openplan/skills/review/SKILL.md"),
     content: "Review the current changes for correctness and missing tests.",
   })
   const review = editor.get("review")
@@ -1073,9 +1073,9 @@ await ctx.vcs.transform((editor) => {
 })
 ```
 
-プロバイダーのコールバックは、現在の location、作業コピーのルート、カノニカルなプロジェクトルート、任意のリポジトリのストアを受け取ります。Diff のコールバックはさらに、選択されたモード、要求されたコンテキスト、出力のバイトバジェットを受け取ります。リポジトリの検出は、引き続き OpenCode 組み込みの Git と Mercurial の検出器を使用します。
+プロバイダーのコールバックは、現在の location、作業コピーのルート、カノニカルなプロジェクトルート、任意のリポジトリのストアを受け取ります。Diff のコールバックはさらに、選択されたモード、要求されたコンテキスト、出力のバイトバジェットを受け取ります。リポジトリの検出は、引き続き OpenPlan 組み込みの Git と Mercurial の検出器を使用します。
 
-プロバイダーは任意で `init(scope, { signal })` を実装し、`scope.worktree` にリポジトリを作成できます。初期化は検出されたリポジトリの種類ではなく、ID（デフォルトは Git）でプロバイダーを選択します。location にまだリポジトリがない場合でも、`init` を持つプロバイダーを登録してください。OpenCode は呼び出す前にディレクトリが存在しリポジトリがないことを確認し、その後プロジェクトを再検出します。新しいリポジトリ形式には、このコールバックとは別に検出のサポートが必要です。
+プロバイダーは任意で `init(scope, { signal })` を実装し、`scope.worktree` にリポジトリを作成できます。初期化は検出されたリポジトリの種類ではなく、ID（デフォルトは Git）でプロバイダーを選択します。location にまだリポジトリがない場合でも、`init` を持つプロバイダーを登録してください。OpenPlan は呼び出す前にディレクトリが存在しリポジトリがないことを確認し、その後プロジェクトを再検出します。新しいリポジトリ形式には、このコールバックとは別に検出のサポートが必要です。
 
 #### リファレンス
 
@@ -1112,7 +1112,7 @@ interface VcsDefinition {
 ローカルのワークツリーを扱うストラテジーは、通常のプラグインのライフサイクル内で登録します。この例の実装モジュールは、オプションの検証と、バックエンドの `create`、`remove`、`list` の各操作を担当します。
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1128,7 +1128,7 @@ export default Plugin.define({
 
 プラグインは `plugins` で読み込み、共通の移動先は別に設定します。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "worktree": { "directory": "../worktrees" },
   "plugins": [{ "package": "./plugins/worktrees", "options": {} }],
@@ -1168,7 +1168,7 @@ await ctx.worktree.remove({
 ```
 
 管理元のストラテジーが見つからない場合は、Git にフォールバックせずに削除が失敗します。ストラテジーでは `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })` をスローして、強制削除の確認を要求できます。`Worktree` は `@opencode/plugin` からインポートでき、Core や Git のエラーに依存する必要はありません。
+message: "Uncommitted changes", forceRequired: true })` をスローして、強制削除の確認を要求できます。`Worktree` は `@openplan/plugin` からインポートでき、Core や Git のエラーに依存する必要はありません。
 
 更新時は正規の設定を読み込み、利用可能なすべてのストラテジーで既知のチェックアウトルートからワークツリーを検出します。結果をまとめ、記録済みの管理元はそのままに、存在しないディレクトリだけを一覧から取り除きます。いずれかの検出元で処理に失敗した場合、その検出元をログに記録し、残りの処理は続けます。どのストラテジーでも検出されなかったディレクトリも、実際に存在する限り一覧に残ります。`worktree.updated` を監視し、変更後の一覧は `list` を再度呼び出して取得してください。
 
@@ -1178,9 +1178,9 @@ await ctx.worktree.refresh({ projectID })
 
 #### リファレンス
 
-実装は、名前付けと衝突処理の後に推奨される移動先を受け取ります。`create` からは実際のディレクトリを返してください。バックエンドが独自のレイアウトを必要とする場合は異なることがあります。OpenCode は返されたパスを解決し、一覧、起動コマンド、API の結果に使用します。返されたディレクトリは存在している必要があります。
+実装は、名前付けと衝突処理の後に推奨される移動先を受け取ります。`create` からは実際のディレクトリを返してください。バックエンドが独自のレイアウトを必要とする場合は異なることがあります。OpenPlan は返されたパスを解決し、一覧、起動コマンド、API の結果に使用します。返されたディレクトリは存在している必要があります。
 
-別の移動先を選ぶストラテジーは、そこで名前の衝突を処理します。OpenCode はストラテジーを呼び出す前に、推奨される親ディレクトリを引き続き作成します。`list` は、そのストラテジーが所有するディレクトリと、リポジトリのルートだけを報告する必要があります。
+別の移動先を選ぶストラテジーは、そこで名前の衝突を処理します。OpenPlan はストラテジーを呼び出す前に、推奨される親ディレクトリを引き続き作成します。`list` は、そのストラテジーが所有するディレクトリと、リポジトリのルートだけを報告する必要があります。
 
 ```ts
 interface WorktreeDefinition {
@@ -1214,7 +1214,7 @@ Web 検索のプロバイダーを一覧表示するか、選択されたプロ�
 
 ```ts
 const providers = await ctx.websearch.providers()
-const results = await ctx.websearch.query({ query: "OpenCode plugins", providerID: "internal" })
+const results = await ctx.websearch.query({ query: "OpenPlan plugins", providerID: "internal" })
 ```
 
 トランスフォームでプロバイダーを登録し、デフォルトのプロバイダーを選びます。
@@ -1281,13 +1281,13 @@ return () => controller.abort()
 スキーマ：[`V2EventEncoded`](/build/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<OpenPlanEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<OpenPlanEvent, { type: Type }>>
 }
 ```
 
@@ -1300,7 +1300,7 @@ const registration = await ctx.session.hook("context", () => {})
 await registration.dispose()
 ```
 
-複数のプラグインが同じフックを登録できます。OpenCode はプラグインの順に実行するため、後のフックは以前のフックによる変更を認識します。
+複数のプラグインが同じフックを登録できます。OpenPlan はプラグインの順に実行するため、後のフックは以前のフックによる変更を認識します。
 
 ### セッション
 
@@ -1308,7 +1308,7 @@ await registration.dispose()
 
 #### フォーク
 
-`fork` フックは、OpenCode が履歴をコピーした後、フォークの呼び出しが戻る前に実行されます。`sessionID` は新しいセッションを識別します。
+`fork` フックは、OpenPlan が履歴をコピーした後、フォークの呼び出しが戻る前に実行されます。`sessionID` は新しいセッションを識別します。
 
 ```ts
 await ctx.session.hook("fork", ({ sessionID }) => console.log(sessionID))
@@ -1345,7 +1345,7 @@ await ctx.session.hook("prompt", (event) => {
 - フックは受け付け時に 1 回だけ実行され、モデル呼び出しのたびに実行されるわけではありません。
 - モデルの解決は受け付けの後に行われるため、プロバイダーによるスコープは利用できません。
 
-編集内容は、正規の永続化されたユーザー入力になります。準備に失敗した、または中断された場合、OpenCode はプロンプトを受け付けません。
+編集内容は、正規の永続化されたユーザー入力になります。準備に失敗した、または中断された場合、OpenPlan はプロンプトを受け付けません。
 
 プロンプトのフックは再試行に対して安全に保ってください。これらは副作用の exactly-once の境界ではありません。
 
@@ -1358,7 +1358,7 @@ await ctx.session.hook("prompt", (event) => {
 モデルのディスパッチ直前に、組み立てられたシステム指示、メッセージ、ツール、リクエストオプションを変更します。セッションが発行するリクエストの種類ごとにフックがあるため、プラグインはエージェントのループと補助的なリクエストを別々に扱えます。
 
 - `context` は、ツールによる継続を含むエージェントのループで実行されます。
-- `compaction` はチェックポイントの要約で実行されます。`messages` は要約対象のトランスクリプトで、OpenCode はフックの実行後に要約のプロンプトを追加します。`result` を設定すると自分でコンパクションを記録してモデル呼び出しをスキップできます。完了したコンパクションメッセージと同じフィールドを取ります。
+- `compaction` はチェックポイントの要約で実行されます。`messages` は要約対象のトランスクリプトで、OpenPlan はフックの実行後に要約のプロンプトを追加します。`result` を設定すると自分でコンパクションを記録してモデル呼び出しをスキップできます。完了したコンパクションメッセージと同じフィールドを取ります。
 - `generate` は一時的な `ctx.session.generate` の呼び出しで実行されます。
 - `title` はタイトルの生成で実行されます。`agent` や `tools` はありません。`result` を設定すると自分でタイトルを指定できます。
 
@@ -1379,7 +1379,7 @@ await ctx.session.hook("compaction", async (event) => {
 
 `context`、`compaction`、`generate` フックのメッセージは、保存されたメッセージの `metadata` を読み取り専用で持ちます（たとえば `prompt` フックが設定した内容）。これはモデルには送信されません。
 
-OpenCode の指示を保持する `system` パーツは、各ソースを `metadata.experimental.instructions` に `{ key, text }` として列挙します（`core/date` や `core/environment` など）。フックはこれでソースを区別できます。リストはコピーであるため、パーツの `text` を編集しても更新されません。これは実験的な機能で変更される可能性があります。
+OpenPlan の指示を保持する `system` パーツは、各ソースを `metadata.experimental.instructions` に `{ key, text }` として列挙します（`core/date` や `core/environment` など）。フックはこれでソースを区別できます。リストはコピーであるため、パーツの `text` を編集しても更新されません。これは実験的な機能で変更される可能性があります。
 
 リクエストの上書きは次のルールに従います。
 
@@ -1478,7 +1478,7 @@ await ctx.session.hook(
 
 `experimental.ws.send` と `experimental.ws.receive` は、HTTP のリクエストやレスポンスのボディを編集するのに対応する WebSocket の機能として、フレーム自体を公開します。`send` はプロバイダードライバーが送信フレームを構築した後、書き込まれる前に実行され、`receive` はドライバーが観測する前に各受信フレームで実行されます。どちらもフレームを文字列として受け取り、フックが戻ったときに `frame` が保持している内容を送信します。
 
-OpenCode は書き換えられたフレームを検証しません。ドライバーはプロバイダーの応答から状態を追跡するため、プロトコルの意味を変える書き換えは、書き換えた HTTP ボディと同様にプラグインの責任です。
+OpenPlan は書き換えられたフレームを検証しません。ドライバーはプロバイダーの応答から状態を追跡するため、プロトコルの意味を変える書き換えは、書き換えた HTTP ボディと同様にプラグインの責任です。
 
 ```ts
 await ctx.session.hook(
@@ -1500,7 +1500,7 @@ await ctx.session.hook("experimental.ws.receive", (event) => {
 
 #### 再試行ポリシー
 
-プロバイダーの失敗に対する再試行の判断を上書きするか、その遅延をミリ秒で置き換えます。フックは、OpenCode が失敗を分類してポリシーを提案した後、再試行がスケジュールされる前に実行されます。OpenCode が次の試行を内部でどのように行うかは公開しません。
+プロバイダーの失敗に対する再試行の判断を上書きするか、その遅延をミリ秒で置き換えます。フックは、OpenPlan が失敗を分類してポリシーを提案した後、再試行がスケジュールされる前に実行されます。OpenPlan が次の試行を内部でどのように行うかは公開しません。
 
 ```ts
 await ctx.session.hook("retry", (event) => {
@@ -1516,7 +1516,7 @@ await ctx.session.hook("retry", (event) => {
 })
 ```
 
-再試行のフックは、通常は打ち切られる失敗を再試行可能にしたり、提案された再試行を拒否したりして、OpenCode の最初の `decision` を変更できます。
+再試行のフックは、通常は打ち切られる失敗を再試行可能にしたり、提案された再試行を拒否したりして、OpenPlan の最初の `decision` を変更できます。
 
 再試行の判断は次のルールに従います。
 
@@ -1529,7 +1529,7 @@ await ctx.session.hook("retry", (event) => {
 #### セッションのリファレンス
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@openplan/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1737,7 +1737,7 @@ interface ToolHookContext {
 プラグインは、同じパッケージのエントリポイントから V1 と V2 の両方をサポートできます。V1 の `server()` 関数と V2 の `setup()` 関数を持つ 1 つのオブジェクトをデフォルトエクスポートします。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -1763,4 +1763,4 @@ export default {
 - 各実装はそれぞれの API の上に保ってください。エクスポートを共有しても、V1 のフックが V2 のフックに変換されるわけではありません。
 - `Plugin.define(...)` をエクスポートするオブジェクトに展開すると、`server()` とは別に V2 の定義が型チェックされます。
 
-V1 のオブジェクト形式は OpenCode `1.18.29` でサポートされています。より古い V1 のリリースは代わりに関数のエクスポートを期待する場合があります。サポートする予定の最も古い V1 のリリースと V2 の両方で、インストールしたパッケージをテストしてください。
+V1 のオブジェクト形式は OpenPlan `1.18.29` でサポートされています。より古い V1 のリリースは代わりに関数のエクスポートを期待する場合があります。サポートする予定の最も古い V1 のリリースと V2 の両方で、インストールしたパッケージをテストしてください。

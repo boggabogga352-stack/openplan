@@ -1,9 +1,9 @@
-import { FileAccess } from "@opencode/core/file-access"
-import { Shell } from "@opencode/core/shell"
-import { Location } from "@opencode/core/location"
+import { FileAccess } from "@openplan/core/file-access"
+import { Shell } from "@openplan/core/shell"
+import { Location } from "@openplan/core/location"
 import { Effect } from "effect"
 import { HttpApiBuilder, HttpApiSchema } from "effect/http-api"
-import { ServiceUnavailableError, ShellNotFoundError } from "@opencode/protocol/errors"
+import { ServiceUnavailableError, ShellNotFoundError } from "@openplan/protocol/errors"
 import { Api } from "../api"
 import { response } from "../location"
 

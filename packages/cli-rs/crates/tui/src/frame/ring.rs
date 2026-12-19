@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use base64::Engine;
-use opencode_plugin::abi;
+use openplan_plugin::abi;
 use opentui::native::{CapabilityFlags, Multiplexer};
 
 use crate::prelude::*;

@@ -1,6 +1,6 @@
 ---
 title: "SSO"
-description: "سجّل الدخول إلى مساحة عمل OpenCode Console عبر مزوّد الهوية باستخدام OIDC أو SAML."
+description: "سجّل الدخول إلى مساحة عمل OpenPlan Console عبر مزوّد الهوية باستخدام OIDC أو SAML."
 ---
 
 يوجّه تسجيل الدخول الموحّد (SSO) أعضاء مساحة العمل عبر مزوّد هوية شركتك عند تسجيل الدخول. ويُعدّه المالكون
@@ -22,7 +22,7 @@ description: "سجّل الدخول إلى مساحة عمل OpenCode Console ع
 4. انسخ **Callback URL** من إعدادات الاتصال وأضفه إلى قائمة عناوين URI المسموح بإعادة التوجيه إليها لدى المزوّد.
 
 ```text
-https://opencode.ai/console/auth/sso/ssoconn_.../callback
+https://openplan.ai/console/auth/sso/ssoconn_.../callback
 ```
 
 تتحقق Console من إمكانية الوصول إلى المُصدر عند الحفظ. وينشط SSO بمجرد حفظ الاتصال.
@@ -37,8 +37,8 @@ https://opencode.ai/console/auth/sso/ssoconn_.../callback
 4. راجع التفاصيل وانقر **Activate SSO**.
 
 ```text
-ACS URL:       https://opencode.ai/console/auth/sso/ssoconn_.../callback
-SP Entity ID:  https://opencode.ai/console/auth/sso/ssoconn_.../metadata
+ACS URL:       https://openplan.ai/console/auth/sso/ssoconn_.../callback
+SP Entity ID:  https://openplan.ai/console/auth/sso/ssoconn_.../metadata
 ```
 
 يجب أن يوقّع مزوّد الهوية استجابة SAML أو بيان المصادقة (assertion)، وأن يرسل عنوان بريد المستخدم الإلكتروني في السمة `email` أو في
@@ -46,12 +46,12 @@ NameID.
 
 ## التحقق من نطاقات البريد الإلكتروني
 
-يُوجَّه من يسجّل الدخول إلى [Console](https://opencode.ai/console) ببريد على نطاق موثّق إلى
+يُوجَّه من يسجّل الدخول إلى [Console](https://openplan.ai/console) ببريد على نطاق موثّق إلى
 مزوّد هويتك. وبعد تفعيل SSO، انقر **Add domain** تحت **Email domains**، وأدخل نطاقك، وانشر
 سجل TXT المعروض.
 
 ```text
-Name:   _opencode-console-challenge.example.com
+Name:   _openplan-console-challenge.example.com
 Type:   TXT
 Value:  oc-verify=...
 ```
@@ -62,7 +62,7 @@ Value:  oc-verify=...
 ## فرض SSO
 
 بعد تفعيل SSO لمساحة العمل، لا يستطيع المسؤولون والأعضاء فتحها إلا بعد تسجيل الدخول عبره. وتعيد Console
-توجيههم تلقائيًا. وتسري القاعدة نفسها عند ربط OpenCode بالأمر `/connect`.
+توجيههم تلقائيًا. وتسري القاعدة نفسها عند ربط OpenPlan بالأمر `/connect`.
 
 ويمكن للمالكين أيضًا تسجيل الدخول دون SSO حتى يظلّ بإمكانهم الوصول إلى إعدادات مساحة العمل إذا كان إعداد مزوّد الهوية غير صحيح.
 

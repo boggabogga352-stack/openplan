@@ -1,9 +1,9 @@
 ---
 title: "GUI"
-description: "Build the GUI part of an OpenCode plugin for OpenCode Desktop with a plugin.toml manifest."
+description: "Build the GUI part of an OpenPlan plugin for OpenPlan Desktop with a plugin.toml manifest."
 ---
 
-A GUI plugin adds panels, slots, menus, commands, settings pages, graphics, and native integrations to OpenCode
+A GUI plugin adds panels, slots, menus, commands, settings pages, graphics, and native integrations to OpenPlan
 Desktop. It is the `./gui-experimental` part of a [plugin package](/build/plugins), alone or beside a
 [server part](/build/plugins/server) and a [TUI part](/build/plugins/cli).
 
@@ -16,7 +16,7 @@ A plugin is a folder with a `plugin.toml` manifest and JavaScript or TypeScript 
 directly.
 
 <Callout type="warning">
-  OpenCode Desktop no longer loads legacy Electron `.cjs` bundles built with `@opencode/plugin/gui`. The server ignores
+  OpenPlan Desktop no longer loads legacy Electron `.cjs` bundles built with `@openplan/plugin/gui`. The server ignores
   them and logs a warning. Rewrite the GUI part and point `./gui-experimental` at `./gui/plugin.toml`. There is no
   separate export or dual-host mode.
 </Callout>
@@ -27,7 +27,7 @@ Point `./gui-experimental` at the folder's `plugin.toml`, and publish the folder
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-plugin",
+  "name": "openplan-acme-plugin",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -43,16 +43,16 @@ Point `./gui-experimental` at the folder's `plugin.toml`, and publish the folder
 
 Users install it like any other plugin, with no separate GUI step.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "plugins": ["opencode-acme-plugin"],
+  "plugins": ["openplan-acme-plugin"],
 }
 ```
 
 - The export must resolve to a file named `plugin.toml`. Anything else is ignored.
 - A local plugin directory without `exports` loads the `plugin.toml` at its root.
-- OpenCode Desktop picks up GUI plugins from global and active local project `opencode.json(c)` files on its own server,
-  plus `~/.config/opencode/plugins`, `<data>/plugins`, and the shared `rune-opencode/plugins` folder. See
+- OpenPlan Desktop picks up GUI plugins from global and active local project `openplan.json(c)` files on its own server,
+  plus `~/.config/openplan/plugins`, `<data>/plugins`, and the shared `rune-openplan/plugins` folder. See
   [Configure plugins](/plugins#desktop).
 
 ## Lay out the folder
@@ -73,7 +73,7 @@ gui/
 Describe the plugin in `plugin.toml`.
 
 ```toml title="gui/plugin.toml"
-#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
+#:schema ../node_modules/@openplan/plugin/gui-experimental/plugin.schema.json
 id = "acme"
 name = "Acme"
 version = "1.0.0"
@@ -116,8 +116,8 @@ A plugin has a window half, an app half, or both.
 Write the window half in `init.ts` with ESM imports, or in `init.js` with CommonJS.
 
 ```ts title="gui/init.ts"
-import plugin from "@opencode/plugin"
-import ui from "@opencode/ui"
+import plugin from "@openplan/plugin"
+import ui from "@openplan/ui"
 
 export default plugin.defineWindow((ctx) => {
   const Layout = ctx.GetService("Layout")
@@ -143,7 +143,7 @@ export default plugin.defineWindow((ctx) => {
 - The `wasm32` web build ships only the bytecode runtime and runs precompiled `.psbc` built-in bundles. It does not
   compile TypeScript or load third-party folders.
 - `ctx.GetService("Name")` returns a typed host service such as `Layout`, `Server`, `Workspace`, or `Terminal`.
-- `ctx.options` holds the read-only `options` object from the plugin's `opencode.json(c)` entry, or `{}`.
+- `ctx.options` holds the read-only `options` object from the plugin's `openplan.json(c)` entry, or `{}`.
 - Every `ctx.Add*` call returns a handle whose contribution is removed automatically when the half stops or reloads.
 
 ### Contributions
@@ -179,7 +179,7 @@ ctx.AddTitlebarItem({
 | `AddFileViewer` | Window | A viewer for matching files |
 | `AddLinkHandler` | Window | A handler for matching links |
 | `AddTheme` | Window | A color theme |
-| `AddServerSource` | Window, app | A source of OpenCode servers |
+| `AddServerSource` | Window, app | A source of OpenPlan servers |
 | `AddMcpTool` | Window, app | An MCP tool |
 | `AddMentionProvider` | Window | A synchronous `@` mention provider |
 
@@ -457,7 +457,7 @@ Contracts.Register("acme.checks", { id: "lint", label: "Lint passed" })
 const checks = Contracts.List("acme.checks")
 
 const browser = Contracts.Use("browser").Get()
-if (browser?.canOpen(sessionId)) browser.open(sessionId, "https://opencode.ai")
+if (browser?.canOpen(sessionId)) browser.open(sessionId, "https://openplan.ai")
 ```
 
 Window-half registry entries are scoped to the calling window. App-half entries are visible across all windows.
@@ -596,12 +596,12 @@ applies only to bundled plugins; installed plugins stay running while enabled.
 
 ## Editor types and bundling
 
-`@opencode/plugin` ships type declarations for both `.js` and `.ts` plugins. Add a `tsconfig.json` inside the GUI
+`@openplan/plugin` ships type declarations for both `.js` and `.ts` plugins. Add a `tsconfig.json` inside the GUI
 folder.
 
 ```json title="gui/tsconfig.json"
 {
-  "extends": "@opencode/plugin/gui-experimental/tsconfig.json"
+  "extends": "@openplan/plugin/gui-experimental/tsconfig.json"
 }
 ```
 
@@ -610,7 +610,7 @@ file, bundle it with `esbuild`.
 
 ```sh
 esbuild src/gui.ts --bundle --format=cjs --target=es2021 \
-  --external:@opencode/* --external:@rune/* --outfile=gui/init.js
+  --external:@openplan/* --external:@rune/* --outfile=gui/init.js
 ```
 
 - Keep every file under 2 MiB and target `ES2021` (avoid `#private` fields and `static {}` blocks).
@@ -619,9 +619,9 @@ esbuild src/gui.ts --bundle --format=cjs --target=es2021 \
 
 ## Porting from Electron
 
-Legacy `@opencode/plugin/gui` exports map to the desktop API as shown below.
+Legacy `@openplan/plugin/gui` exports map to the desktop API as shown below.
 
-| Legacy Electron | OpenCode Desktop |
+| Legacy Electron | OpenPlan Desktop |
 | --- | --- |
 | `./gui-experimental` (`.cjs`) | Point `./gui-experimental` at `./gui/plugin.toml` |
 | `Plugin.define` | `plugin.defineWindow` in `entry` and `plugin.defineApp` in `app` |
@@ -642,13 +642,13 @@ Legacy `@opencode/plugin/gui` exports map to the desktop API as shown below.
 ## Run and reload
 
 - Saving a file reloads the plugin in place when the app runs with `--plugin-hot`.
-- `opencode-desktop --plugin-dir <folder>` runs a plugin folder, or a folder of them, for one launch without asking.
+- `openplan-desktop --plugin-dir <folder>` runs a plugin folder, or a folder of them, for one launch without asking.
 - [**Settings > Extensions > Plugins**](/plugins#desktop) lists the plugin with a switch that turns its GUI off and a
   **Reload** button.
-- `opencode-desktop --plugin-index` prints every plugin, where it runs from, its state, and what it contributed.
+- `openplan-desktop --plugin-index` prints every plugin, where it runs from, its state, and what it contributed.
 
 ## Reference
 
 The full API lives in the
-[plugin API reference](https://github.com/anomalyco/opencode/blob/dev/packages/desktop/crates/opencode-plugin-spec/docs/api.md),
+[plugin API reference](https://github.com/boggabogga352-stack/openplan/blob/dev/packages/desktop/crates/openplan-plugin-spec/docs/api.md),
 covering every context method, contribution, service, UI node, semantic token, and `plugin.toml` key.

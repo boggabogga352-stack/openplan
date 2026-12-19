@@ -1,12 +1,12 @@
 ---
 title: Serveur
-description: "Créez la partie serveur d’un plugin OpenCode : outils, hooks, intégrations, commandes et agents."
+description: "Créez la partie serveur d’un plugin OpenPlan : outils, hooks, intégrations, commandes et agents."
 ---
 
-La partie serveur d’un plugin s’exécute dans le serveur OpenCode. Elle modifie le comportement d’OpenCode et ajoute des fonctionnalités : outils, hooks, intégrations, commandes et agents. Consultez la [présentation](/build/plugins) pour savoir comment structurer, charger et publier un paquet de plugin.
+La partie serveur d’un plugin s’exécute dans le serveur OpenPlan. Elle modifie le comportement d’OpenPlan et ajoute des fonctionnalités : outils, hooks, intégrations, commandes et agents. Consultez la [présentation](/build/plugins) pour savoir comment structurer, charger et publier un paquet de plugin.
 
-```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+```ts title=".openplan/plugins/example/index.ts"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -21,12 +21,12 @@ export default Plugin.define({
 `setup` s’exécute au chargement du plugin. Il peut renvoyer une fonction de nettoyage exécutée au déchargement du plugin.
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
   setup(ctx) {
-    console.log(`loaded in OpenCode ${ctx.app.version}`)
+    console.log(`loaded in OpenPlan ${ctx.app.version}`)
     return () => console.log("unloaded")
   },
 })
@@ -34,7 +34,7 @@ export default Plugin.define({
 
 ### Contexte
 
-Le contexte de plugin est essentiellement un [client de serveur OpenCode](/build/client). Ses méthodes de lecture et d’action utilisent les mêmes entrées et réponses que le client. Il ajoute des méthodes réservées aux plugins pour les transforms, hooks d’exécution, rechargements, enregistrements et options de plugin.
+Le contexte de plugin est essentiellement un [client de serveur OpenPlan](/build/client). Ses méthodes de lecture et d’action utilisent les mêmes entrées et réponses que le client. Il ajoute des méthodes réservées aux plugins pour les transforms, hooks d’exécution, rechargements, enregistrements et options de plugin.
 
 ```ts
 setup(ctx) {
@@ -53,9 +53,9 @@ setup(ctx) {
 
 ### Options
 
-Passez des options de plugin avec la forme objet dans `opencode.json(c)`.
+Passez des options de plugin avec la forme objet dans `openplan.json(c)`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": [
     {
@@ -71,7 +71,7 @@ Passez des options de plugin avec la forme objet dans `opencode.json(c)`.
 Lisez ces valeurs depuis `ctx.options` pendant `setup`.
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -83,12 +83,12 @@ export default Plugin.define({
 
 ## Transforms
 
-Les transforms sont des modifications synchrones de l’état de domaine d’OpenCode, et chacun s’appuie sur les enregistrements précédents de son domaine. Les lectures de registre comme `ctx.model.list()` reflètent tous les enregistrements effectués jusqu’ici, y compris pendant le setup du plugin ; au démarrage, seules les notifications de mise à jour sont regroupées. Les lectures restent immédiates. Les API d’état des ressources indiquent toujours l’état des ressources en cours : l’enregistrement d’une définition ne garantit pas que la connexion ou les autres opérations nécessaires sont terminées.
+Les transforms sont des modifications synchrones de l’état de domaine d’OpenPlan, et chacun s’appuie sur les enregistrements précédents de son domaine. Les lectures de registre comme `ctx.model.list()` reflètent tous les enregistrements effectués jusqu’ici, y compris pendant le setup du plugin ; au démarrage, seules les notifications de mise à jour sont regroupées. Les lectures restent immédiates. Les API d’état des ressources indiquent toujours l’état des ressources en cours : l’enregistrement d’une définition ne garantit pas que la connexion ou les autres opérations nécessaires sont terminées.
 
 Les sources fournissent les fournisseurs et les définitions de modèles immuables via `ctx.provider.transform`.
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -101,7 +101,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@openplan/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -115,10 +115,10 @@ export default Plugin.define({
 
 Tout enregistrement, retrait ou `reload()` marque le registre comme modifié ; la lecture suivante le reconstruit en rejouant tous les transforms actifs dans l’ordre d’enregistrement sur une valeur neuve. Gardez les transforms peu coûteux et rejouables. Une valeur que vous avez déjà lue n’est jamais modifiée par les reconstructions ultérieures.
 
-Après résolution des transforms de fournisseur et de la disponibilité, OpenCode matérialise les modèles des fournisseurs actifs et rejoue chaque transform de modèle dans l’ordre. Une politique de modèle peut inspecter toute la collection de candidats, y compris les sources qui viennent d’être actualisées.
+Après résolution des transforms de fournisseur et de la disponibilité, OpenPlan matérialise les modèles des fournisseurs actifs et rejoue chaque transform de modèle dans l’ordre. Une politique de modèle peut inspecter toute la collection de candidats, y compris les sources qui viennent d’être actualisées.
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -138,7 +138,7 @@ export default Plugin.define({
 Les entrées capturées ne sont pas surveillées automatiquement. Chargez les données externes avant le callback synchrone, puis appelez `reload()` après le changement de ces entrées. Ici, `loadFromSource()` renvoie des entrées `{ info: Provider.Info, models: readonly Model.Info[] }`.
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -267,7 +267,7 @@ source.models = await loadModels()
 await ctx.provider.reload()
 ```
 
-Pour une découverte propre à un compte, passez la connexion utilisée pour charger l’inventaire comme `sourceConnection`. OpenCode exclut ce fournisseur tant qu’une autre connexion est sélectionnée, jusqu’à ce que votre plugin publie son inventaire rafraîchi.
+Pour une découverte propre à un compte, passez la connexion utilisée pour charger l’inventaire comme `sourceConnection`. OpenPlan exclut ce fournisseur tant qu’une autre connexion est sélectionnée, jusqu’à ce que votre plugin publie son inventaire rafraîchi.
 
 ```ts
 const connection = await ctx.integration.connection.active("acme")
@@ -331,7 +331,7 @@ await ctx.model.transform((editor) => {
 })
 ```
 
-Les callbacks modifient les surcharges brutes des réglages du modèle. Les valeurs par défaut du fournisseur sont fusionnées une fois lorsque OpenCode valide le résultat ; tant que rien ne change, les lectures réutilisent ce résultat. `editor.provider` expose les définitions de source immuables, y compris les gabarits inactifs, plutôt que la sortie des transforms de modèle.
+Les callbacks modifient les surcharges brutes des réglages du modèle. Les valeurs par défaut du fournisseur sont fusionnées une fois lorsque OpenPlan valide le résultat ; tant que rien ne change, les lectures réutilisent ce résultat. `editor.provider` expose les définitions de source immuables, y compris les gabarits inactifs, plutôt que la sortie des transforms de modèle.
 
 ```ts
 await ctx.model.transform((editor) => {
@@ -587,7 +587,7 @@ await ctx.mcp.transform((editor) => {
 })
 ```
 
-Définissez `disabled: true` dans un transform pour désactiver un serveur et le déconnecter, ou `disabled: false` pour l’activer et permettre à OpenCode de se connecter. OpenCode aligne l’état de chaque serveur sur la configuration obtenue après application des transforms.
+Définissez `disabled: true` dans un transform pour désactiver un serveur et le déconnecter, ou `disabled: false` pour l’activer et permettre à OpenPlan de se connecter. OpenPlan aligne l’état de chaque serveur sur la configuration obtenue après application des transforms.
 
 Appelez `reload()` après un changement de l’état externe utilisé par un transform pour réappliquer les transforms et mettre à jour l’état des serveurs.
 
@@ -695,7 +695,7 @@ const { images } = await ctx.experimental.generate.image({
 })
 
 const { answers } = await ctx.experimental.generate.decisions({
-  model: { providerID: "opencode", id: "jev-1.13" },
+  model: { providerID: "openplan", id: "jev-1.13" },
   input: [{ type: "text", text: "I was charged twice, please refund one." }],
   questions: [{ type: "predicate", name: "refund", instructions: "Is this a refund request?" }],
 })
@@ -851,7 +851,7 @@ const skills = await ctx.skill.list()
 Enregistrez un transform pour inspecter, ajouter, mettre à jour ou retirer des skills. `get(id)` renvoie l’entrée actuelle de l’éditeur, ou `undefined` lorsque le skill est absent.
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@openplan/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -859,7 +859,7 @@ await ctx.skill.transform((editor) => {
     id: Skill.ID.make("review"),
     name: Skill.Name.make("Review"),
     description: "Review the current changes",
-    path: Skill.Info.fields.path.make("/workspace/.opencode/skills/review/SKILL.md"),
+    path: Skill.Info.fields.path.make("/workspace/.openplan/skills/review/SKILL.md"),
     content: "Review the current changes for correctness and missing tests.",
   })
   const review = editor.get("review")
@@ -1004,7 +1004,7 @@ Appelez `reload()` après avoir changé les données de source capturées par le
 await ctx.tool.reload()
 ```
 
-Utilisez `list()` et `get()` pour inspecter les outils actuellement dans l’éditeur. Les outils ont un `id` contenant leur nom effectif, et `get()` renvoie `undefined` lorsque cet ID n’est pas présent. Utilisez `update` et `remove` avec le nom d’outil effectif, espace de noms compris (`acme_greeting` ci-dessus). Les points des espaces de noms deviennent `_`. Dans les noms d’outils, OpenCode conserve les lettres, les chiffres, `_` et `-` et remplace tout autre caractère par `_`. Les noms absents sont ignorés. Pour créer un outil, appelez `add` avec une définition complète. Les mises à jour conservent le nom et l’espace de noms. Pour remplacer les schémas ou les options, affectez-leur de nouvelles valeurs plutôt que de modifier les valeurs imbriquées sur place. Les mises à jour non valides sont consignées dans les journaux et laissent la définition précédente intacte.
+Utilisez `list()` et `get()` pour inspecter les outils actuellement dans l’éditeur. Les outils ont un `id` contenant leur nom effectif, et `get()` renvoie `undefined` lorsque cet ID n’est pas présent. Utilisez `update` et `remove` avec le nom d’outil effectif, espace de noms compris (`acme_greeting` ci-dessus). Les points des espaces de noms deviennent `_`. Dans les noms d’outils, OpenPlan conserve les lettres, les chiffres, `_` et `-` et remplace tout autre caractère par `_`. Les noms absents sont ignorés. Pour créer un outil, appelez `add` avec une définition complète. Les mises à jour conservent le nom et l’espace de noms. Pour remplacer les schémas ou les options, affectez-leur de nouvelles valeurs plutôt que de modifier les valeurs imbriquées sur place. Les mises à jour non valides sont consignées dans les journaux et laissent la définition précédente intacte.
 
 ```ts
 await ctx.tool.transform((editor) => {
@@ -1073,9 +1073,9 @@ await ctx.vcs.transform((editor) => {
 })
 ```
 
-Les callbacks de fournisseur reçoivent la Location actuelle, la racine de la copie de travail, la racine canonique du projet et le magasin de dépôt facultatif. Les callbacks de diff reçoivent aussi le mode sélectionné, le contexte demandé et le budget d’octets de sortie. La découverte de dépôt continue d’utiliser les détecteurs Git et Mercurial intégrés d’OpenCode.
+Les callbacks de fournisseur reçoivent la Location actuelle, la racine de la copie de travail, la racine canonique du projet et le magasin de dépôt facultatif. Les callbacks de diff reçoivent aussi le mode sélectionné, le contexte demandé et le budget d’octets de sortie. La découverte de dépôt continue d’utiliser les détecteurs Git et Mercurial intégrés d’OpenPlan.
 
-Les fournisseurs peuvent implémenter `init(scope, { signal })` pour créer un dépôt dans `scope.worktree`. L’initialisation sélectionne le fournisseur par ID (Git par défaut), pas par le type de dépôt détecté. Enregistrez un fournisseur avec `init` même si la Location ne contient pas encore de dépôt. OpenCode vérifie que le répertoire existe et n’a pas de dépôt avant d’appeler cette méthode, puis redétecte le projet. Les nouveaux formats de dépôt nécessitent toujours un mécanisme de détection en plus de ce callback.
+Les fournisseurs peuvent implémenter `init(scope, { signal })` pour créer un dépôt dans `scope.worktree`. L’initialisation sélectionne le fournisseur par ID (Git par défaut), pas par le type de dépôt détecté. Enregistrez un fournisseur avec `init` même si la Location ne contient pas encore de dépôt. OpenPlan vérifie que le répertoire existe et n’a pas de dépôt avant d’appeler cette méthode, puis redétecte le projet. Les nouveaux formats de dépôt nécessitent toujours un mécanisme de détection en plus de ce callback.
 
 #### Référence
 
@@ -1112,7 +1112,7 @@ interface VcsDefinition {
 Enregistrez une stratégie de worktree locale avec le cycle de vie normal des plugins. Le module d’implémentation de cet exemple gère la validation des options et les opérations `create`, `remove` et `list` du backend.
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1128,7 +1128,7 @@ export default Plugin.define({
 
 Chargez le plugin via `plugins` et configurez la destination commune séparément :
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "worktree": { "directory": "../worktrees" },
   "plugins": [{ "package": "./plugins/worktrees", "options": {} }],
@@ -1138,7 +1138,7 @@ Chargez le plugin via `plugins` et configurez la destination commune séparémen
 - Ajouter une stratégie la sélectionne automatiquement. Le dernier enregistrement actif l’emporte ; aucune configuration de sélection n’est nécessaire.
 - Libérer son enregistrement ou décharger le plugin restaure l’implémentation précédente, finalement la stratégie Git intégrée.
 - `reload()` rejoue les transforms après un changement des entrées capturées ; il ne relance pas le setup du plugin.
-- Si la création échoue, OpenCode ne réessaie pas avec Git. Chaque worktree existant reste associé à la stratégie enregistrée, même si la stratégie par défaut change.
+- Si la création échoue, OpenPlan ne réessaie pas avec Git. Chaque worktree existant reste associé à la stratégie enregistrée, même si la stratégie par défaut change.
 - Les stratégies gèrent des répertoires locaux. Le provisionnement d’espaces de travail distants ne fait pas partie de cette interface.
 
 #### Opérations
@@ -1168,7 +1168,7 @@ await ctx.worktree.remove({
 ```
 
 Si la stratégie associée est absente, la suppression échoue au lieu d’utiliser Git en repli. Une stratégie peut lever `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })`, en important `Worktree` depuis `@opencode/plugin`, pour demander à l’utilisateur de confirmer qu’il souhaite forcer l’opération sans dépendre des erreurs Core ou Git.
+message: "Uncommitted changes", forceRequired: true })`, en important `Worktree` depuis `@openplan/plugin`, pour demander à l’utilisateur de confirmer qu’il souhaite forcer l’opération sans dépendre des erreurs Core ou Git.
 
 Le rafraîchissement charge la configuration canonique et demande à toutes les stratégies disponibles de trouver des worktrees dans les racines de checkout connues. Il combine les résultats, conserve les associations aux stratégies enregistrées et retire de l’inventaire les répertoires manquants. Une source de découverte en échec est journalisée pendant que les autres continuent. Les répertoires existants restent enregistrés même si aucune stratégie disponible ne les signale. Observez `worktree.updated` et appelez à nouveau `list` pour lire l’inventaire modifié.
 
@@ -1178,9 +1178,9 @@ await ctx.worktree.refresh({ projectID })
 
 #### Référence
 
-Les implémentations reçoivent une destination suggérée après nommage et gestion des collisions. Renvoyez le répertoire réel depuis `create` ; il peut différer lorsqu’un backend exige sa propre disposition. OpenCode résout le chemin renvoyé et l’utilise pour l’inventaire, les commandes de démarrage et le résultat de l’API. Le répertoire renvoyé doit exister.
+Les implémentations reçoivent une destination suggérée après nommage et gestion des collisions. Renvoyez le répertoire réel depuis `create` ; il peut différer lorsqu’un backend exige sa propre disposition. OpenPlan résout le chemin renvoyé et l’utilise pour l’inventaire, les commandes de démarrage et le résultat de l’API. Le répertoire renvoyé doit exister.
 
-Les stratégies qui choisissent une autre destination y gèrent les collisions de noms. OpenCode crée tout de même le répertoire parent suggéré avant d’appeler la stratégie. `list` ne doit signaler que les répertoires gérés par la stratégie, plus les racines de dépôt éventuelles.
+Les stratégies qui choisissent une autre destination y gèrent les collisions de noms. OpenPlan crée tout de même le répertoire parent suggéré avant d’appeler la stratégie. `list` ne doit signaler que les répertoires gérés par la stratégie, plus les racines de dépôt éventuelles.
 
 ```ts
 interface WorktreeDefinition {
@@ -1214,7 +1214,7 @@ Listez les fournisseurs de recherche web ou exécutez une requête via le fourni
 
 ```ts
 const providers = await ctx.websearch.providers()
-const results = await ctx.websearch.query({ query: "OpenCode plugins", providerID: "internal" })
+const results = await ctx.websearch.query({ query: "OpenPlan plugins", providerID: "internal" })
 ```
 
 Enregistrez un fournisseur et sélectionnez le fournisseur par défaut avec un transform.
@@ -1281,13 +1281,13 @@ return () => controller.abort()
 Schéma : [`V2EventEncoded`](/build/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<OpenPlanEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<OpenPlanEvent, { type: Type }>>
 }
 ```
 
@@ -1300,7 +1300,7 @@ const registration = await ctx.session.hook("context", () => {})
 await registration.dispose()
 ```
 
-Plusieurs plugins peuvent enregistrer le même hook. OpenCode les exécute dans l’ordre des plugins, afin que les hooks ultérieurs voient les changements des précédents.
+Plusieurs plugins peuvent enregistrer le même hook. OpenPlan les exécute dans l’ordre des plugins, afin que les hooks ultérieurs voient les changements des précédents.
 
 ### Sessions
 
@@ -1308,7 +1308,7 @@ Les hooks de session interceptent l’admission des prompts, les appels au modè
 
 #### Forks
 
-Le hook `fork` s’exécute après la copie de l’historique par OpenCode et avant le retour de l’appel de fork. `sessionID` identifie la nouvelle session.
+Le hook `fork` s’exécute après la copie de l’historique par OpenPlan et avant le retour de l’appel de fork. `sessionID` identifie la nouvelle session.
 
 ```ts
 await ctx.session.hook("fork", ({ sessionID }) => console.log(sessionID))
@@ -1345,7 +1345,7 @@ Les hooks de prompt s’exécutent dans ces conditions :
 - Le hook s’exécute une fois pendant l’admission, pas avant chaque appel au modèle.
 - La portée par fournisseur est indisponible, car la résolution du modèle a lieu après l’admission.
 
-Les modifications deviennent l’entrée utilisateur persistée canonique. Si la préparation échoue ou est interrompue, OpenCode n’admet pas le prompt.
+Les modifications deviennent l’entrée utilisateur persistée canonique. Si la préparation échoue ou est interrompue, OpenPlan n’admet pas le prompt.
 
 Gardez les hooks de prompt sûrs en cas de nouvelle tentative. Rien ne garantit que leurs effets de bord ne s’exécutent qu’une seule fois :
 
@@ -1358,7 +1358,7 @@ Gardez les hooks de prompt sûrs en cas de nouvelle tentative. Rien ne garantit 
 Modifiez les instructions système assemblées, les messages, les outils ou les options de requête juste avant l’envoi au modèle. Chaque type de requête d’une session a son propre hook, afin qu’un plugin puisse traiter différemment la boucle de l’agent et les requêtes auxiliaires :
 
 - `context` s’exécute pour la boucle de l’agent, y compris les continuations pilotées par les outils.
-- `compaction` s’exécute pour les résumés de point de contrôle. `messages` contient la transcription à résumer ; OpenCode ajoute son prompt de résumé après l’exécution des hooks. Définissez `result` pour enregistrer vous-même le compactage et ne pas appeler le modèle ; il prend les mêmes champs qu’un message de compactage terminé.
+- `compaction` s’exécute pour les résumés de point de contrôle. `messages` contient la transcription à résumer ; OpenPlan ajoute son prompt de résumé après l’exécution des hooks. Définissez `result` pour enregistrer vous-même le compactage et ne pas appeler le modèle ; il prend les mêmes champs qu’un message de compactage terminé.
 - `generate` s’exécute pour les appels transitoires `ctx.session.generate`.
 - `title` s’exécute pour la génération de titre. Il n’a ni `agent` ni `tools`. Définissez `result` pour fournir le titre vous-même.
 
@@ -1379,7 +1379,7 @@ Les changements n’affectent que l’appel au modèle sortant, pas l’historiq
 
 Les messages des hooks `context`, `compaction` et `generate` portent les `metadata` de leur message stocké, en lecture seule (par exemple ce qu’un hook `prompt` a défini). Elles ne sont pas envoyées au modèle.
 
-La partie `system` qui contient les instructions d’OpenCode liste aussi chaque source dans `metadata.experimental.instructions` sous `{ key, text }`, comme `core/date` ou `core/environment`, afin qu’un hook distingue les sources. La liste est une copie : modifier le `text` de la partie ne la met pas à jour. C’est expérimental et susceptible de changer.
+La partie `system` qui contient les instructions d’OpenPlan liste aussi chaque source dans `metadata.experimental.instructions` sous `{ key, text }`, comme `core/date` ou `core/environment`, afin qu’un hook distingue les sources. La liste est une copie : modifier le `text` de la partie ne la met pas à jour. C’est expérimental et susceptible de changer.
 
 Les remplacements de requête suivent ces règles :
 
@@ -1478,7 +1478,7 @@ await ctx.session.hook(
 
 `experimental.ws.send` et `experimental.ws.receive` exposent les trames elles-mêmes, l’équivalent WebSocket de la modification d’un corps de requête ou de réponse HTTP. `send` s’exécute après que le pilote du fournisseur a construit une trame sortante et avant son écriture ; `receive` s’exécute sur chaque trame entrante avant que le pilote ne l’observe. Les deux portent la trame comme chaîne et envoient ce que `frame` contient au retour du hook.
 
-OpenCode ne valide pas les trames réécrites. Le pilote suit l’état à partir des réponses du fournisseur : une réécriture qui change le sens du protocole est donc la responsabilité du plugin, comme un corps HTTP réécrit.
+OpenPlan ne valide pas les trames réécrites. Le pilote suit l’état à partir des réponses du fournisseur : une réécriture qui change le sens du protocole est donc la responsabilité du plugin, comme un corps HTTP réécrit.
 
 ```ts
 await ctx.session.hook(
@@ -1500,7 +1500,7 @@ Ces hooks sont expérimentaux et leurs noms ou formes peuvent changer.
 
 #### Politique de nouvelle tentative
 
-En cas d’erreur du fournisseur, décidez s’il faut réessayer ou modifiez le délai avant la prochaine tentative, en millisecondes. Le hook s’exécute après qu’OpenCode a classé l’erreur et proposé une décision, mais avant de planifier une nouvelle tentative. Il ne donne pas accès au mécanisme interne d’OpenCode qui exécute la tentative suivante.
+En cas d’erreur du fournisseur, décidez s’il faut réessayer ou modifiez le délai avant la prochaine tentative, en millisecondes. Le hook s’exécute après qu’OpenPlan a classé l’erreur et proposé une décision, mais avant de planifier une nouvelle tentative. Il ne donne pas accès au mécanisme interne d’OpenPlan qui exécute la tentative suivante.
 
 ```ts
 await ctx.session.hook("retry", (event) => {
@@ -1516,7 +1516,7 @@ await ctx.session.hook("retry", (event) => {
 })
 ```
 
-Les hooks de nouvelle tentative peuvent changer la `decision` initiale d’OpenCode en rendant réessayable un échec définitif ou en annulant une nouvelle tentative proposée.
+Les hooks de nouvelle tentative peuvent changer la `decision` initiale d’OpenPlan en rendant réessayable un échec définitif ou en annulant une nouvelle tentative proposée.
 
 Les décisions de nouvelle tentative suivent ces règles :
 
@@ -1529,7 +1529,7 @@ Les décisions de nouvelle tentative suivent ces règles :
 #### Référence des sessions
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@openplan/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1737,7 +1737,7 @@ interface ToolHookContext {
 Un plugin peut prendre en charge V1 et V2 depuis le même point d’entrée de paquet. Exportez par défaut un objet avec une fonction V1 `server()` et une fonction V2 `setup()` :
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -1763,4 +1763,4 @@ export default {
 - Gardez chaque implémentation sur sa propre API ; partager un export ne traduit pas les hooks V1 en hooks V2.
 - Utilisez l’opérateur de décomposition pour intégrer `Plugin.define(...)` à l’objet exporté. La définition V2 est ainsi vérifiée indépendamment de `server()`.
 
-La forme objet V1 est prise en charge dans OpenCode `1.18.29`. Les versions V1 plus anciennes peuvent attendre des exports de fonction ; testez le paquet installé avec la plus ancienne version V1 que vous comptez prendre en charge et avec V2.
+La forme objet V1 est prise en charge dans OpenPlan `1.18.29`. Les versions V1 plus anciennes peuvent attendre des exports de fonction ; testez le paquet installé avec la plus ancienne version V1 que vous comptez prendre en charge et avec V2.

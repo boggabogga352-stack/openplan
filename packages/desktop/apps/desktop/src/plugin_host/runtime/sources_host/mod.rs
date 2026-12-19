@@ -19,14 +19,14 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::client::Server;
+use openplan_kit::client::Server;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::servers::ServerKey;
-use opencode_plugin_runtime::machines::Trust;
+use openplan_kit::servers::ServerKey;
+use openplan_plugin_runtime::machines::Trust;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_plugin_runtime::sources::Found;
-use opencode_plugin_runtime::sources::{Origin, Tier};
-use opencode_plugin_spec::Manifest;
+use openplan_plugin_runtime::sources::Found;
+use openplan_plugin_runtime::sources::{Origin, Tier};
+use openplan_plugin_spec::Manifest;
 use rune::Tx;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::Waker;
@@ -44,7 +44,7 @@ pub(in crate::plugin_host::runtime) fn env() -> PluginSourcesEnv {
     adapter::sources_env()
 }
 
-/// Per-window reconciliation watermark stored in `opencode_kernel::StateSlots` (zero fields
+/// Per-window reconciliation watermark stored in `openplan_kernel::StateSlots` (zero fields
 /// added to `struct App`).
 #[cfg(not(target_arch = "wasm32"))]
 #[derive(Default)]
@@ -141,7 +141,7 @@ pub(in crate::plugin_host::runtime) struct PluginSourcesEnv {
     /// Wakes all live application windows (safe to call from background threads).
     #[cfg(not(target_arch = "wasm32"))]
     pub(in crate::plugin_host::runtime) wake_all_windows: fn(),
-    /// Clears cached local `opencode.json` plugin options after a sidecar snapshot swap.
+    /// Clears cached local `openplan.json` plugin options after a sidecar snapshot swap.
     #[cfg(not(target_arch = "wasm32"))]
     pub(in crate::plugin_host::runtime) invalidate_local_options: fn(),
     /// Monotonic generation counter for the local sidecar process or connection (UI thread only).

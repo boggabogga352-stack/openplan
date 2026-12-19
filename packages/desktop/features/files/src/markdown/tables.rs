@@ -10,8 +10,8 @@ use std::mem::size_of;
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{markdown_mark, markdown_style};
+use openplan_ui::palette::Pal;
+use openplan_ui::style::{markdown_mark, markdown_style};
 use rune::{Direction, El, el};
 use rune_kit::Markdown;
 use rune_kit::markdown::TablePlan;

@@ -1,13 +1,13 @@
 ---
 title: "壓縮"
-description: "壓縮會自動或依要求摘要較早的對話，讓 OpenCode 工作階段不會因模型的上下文上限而中斷。"
+description: "壓縮會自動或依要求摘要較早的對話，讓 OpenPlan 工作階段不會因模型的上下文上限而中斷。"
 ---
 
 壓縮會用摘要取代較早的對話，為內容較長的工作階段騰出空間，讓對話不會因模型的上下文上限而中斷。
 
 ## 運作方式
 
-當工作階段接近模型的上下文上限時，OpenCode 會摘要
+當工作階段接近模型的上下文上限時，OpenPlan 會摘要
 目前的整段對話。它也會在摘要旁保留最近的對話，預設約
 15,000 token，讓最近的確切細節仍然可用。
 
@@ -25,9 +25,9 @@ after    [ system prompt ][ summary of older + recent ][ recent 15k ][ pending w
 
 自動壓縮預設為開啟：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": true,
     "keep": { "tokens": 15000 },
@@ -43,7 +43,7 @@ after    [ system prompt ][ summary of older + recent ][ recent 15k ][ pending w
 隨時可以要求壓縮，即使對話很短：
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{}'
+openplan api post /api/session/ses_example/compact --data '{}'
 ```
 
 `api` 指令會探索背景服務並向其驗證。其回應會確認請求已接受，
@@ -60,16 +60,16 @@ opencode api post /api/session/ses_example/compact --data '{}'
 請求會回傳衝突。
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
+openplan api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
 ```
 
 ## 設定
 
-在任意 [OpenCode 設定檔](/config)中加入 `compaction`：
+在任意 [OpenPlan 設定檔](/config)中加入 `compaction`：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": false,
     "keep": { "tokens": 24000 },
@@ -103,11 +103,11 @@ opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_on
 
 ### 上下文視窗
 
-視窗大小取模型的輸入上限（`limit.input`），但不超過上下文上限（`limit.context`）。模型若只有其中一項上限，就採用該值。兩項上限都未設定時，不會自動壓縮；若供應商因請求過長而拒絕，OpenCode 會壓縮一次。
+視窗大小取模型的輸入上限（`limit.input`），但不超過上下文上限（`limit.context`）。模型若只有其中一項上限，就採用該值。兩項上限都未設定時，不會自動壓縮；若供應商因請求過長而拒絕，OpenPlan 會壓縮一次。
 
 設定會逐欄覆寫上限。若目錄已提供兩項上限，只調高 `limit.context`，視窗仍受目錄中的輸入上限限制，因此也要設定 `limit.input`：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -123,23 +123,23 @@ opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_on
 
 ## 模型
 
-OpenCode 預設會使用工作階段的模型自行撰寫摘要。設定
+OpenPlan 預設會使用工作階段的模型自行撰寫摘要。設定
 `agents.compaction.model` 以使用另一個模型撰寫摘要：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "compaction": { "model": "anthropic/claude-sonnet-5-5" },
   },
 }
 ```
 
-若無法解析該模型，OpenCode 會改用工作階段的模型。
+若無法解析該模型，OpenPlan 會改用工作階段的模型。
 
 ## 背景壓縮
 
-OpenCode 會在工作階段繼續進行時預先撰寫摘要，並在需要壓縮時替換進去。
+OpenPlan 會在工作階段繼續進行時預先撰寫摘要，並在需要壓縮時替換進去。
 自動壓縮因此不必暫停工作階段來撰寫摘要：
 
 ```text
@@ -160,9 +160,9 @@ threshold                         the held summary is swapped in; everything sin
 
 關閉它，即可只在需要壓縮時撰寫摘要：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "background": false,
   },
@@ -173,9 +173,9 @@ threshold                         the held summary is swapped in; everything sin
 
 有些供應商可在供應商端壓縮對話。使用 `settings.compaction` 為個別供應商或模型啟用此功能：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "compaction": { "type": "native" } },
@@ -188,9 +188,9 @@ threshold                         the held summary is swapped in; everything sin
 ```
 
 模型設定會覆寫供應商設定。`native` 使用供應商的
-壓縮；`summary` 使用 OpenCode 自己的壓縮。
+壓縮；`summary` 使用 OpenPlan 自己的壓縮。
 
-使用原生壓縮時，OpenCode 會將對話傳送到供應商的
+使用原生壓縮時，OpenPlan 會將對話傳送到供應商的
 壓縮端點。供應商會回傳一個不透明、加密的項目，代替
 較舊的對話。你的最近訊息與附件（最多 `keep.tokens`）會保留在它旁邊：
 
@@ -204,7 +204,7 @@ after    [ encrypted checkpoint + recent user messages ]
 | 支援 | OpenAI Responses 模型。支援程度依部署與模型而異。 |
 | 門檻 | 與摘要壓縮相同的 `auto` 與 `buffer` 設定。手動請求也可使用。 |
 | 可攜性 | 加密檢查點只能搭配相同的供應商與模型使用。若切換模型，工作階段會改從原始對話繼續。 |
-| 過長 | 若供應商以壓縮內容過長為由拒絕，OpenCode 會以較小的請求重試。它不會改用摘要。 |
+| 過長 | 若供應商以壓縮內容過長為由拒絕，OpenPlan 會以較小的請求重試。它不會改用摘要。 |
 
 ## 摘要
 
@@ -232,7 +232,7 @@ Finish the authentication migration.
 | --- | --- |
 | 模型 | 摘要壓縮會遵循 `agents.compaction.model`；否則使用工作階段的模型。原生壓縮一律使用工作階段的模型。 |
 | 記錄 | 壓縮需要較舊的對話可供取代。當請求大多是指示與工具 schema 等固定內容時，無法騰出空間。 |
-| 大小 | 若待壓縮的對話本身過長，OpenCode 會傳送縮短的文字版本，並可能省略最舊的交流。 |
+| 大小 | 若待壓縮的對話本身過長，OpenPlan 會傳送縮短的文字版本，並可能省略最舊的交流。 |
 | 復原 | 以過長為由被拒絕的請求會先壓縮並重試一次。第二次拒絕會作為錯誤回傳。 |
 | 儲存 | 較早的訊息仍會儲存，即使不再傳送給模型。 |
 

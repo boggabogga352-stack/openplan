@@ -27,7 +27,7 @@ on:
 jobs:
   close-linked:
     if: >
-      github.repository == 'anomalyco/opencode' &&
+      github.repository == 'anomalyco/openplan' &&
       (github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true)
     runs-on: ubuntu-latest
     timeout-minutes: 10

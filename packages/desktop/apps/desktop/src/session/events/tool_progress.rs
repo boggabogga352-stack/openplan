@@ -11,9 +11,9 @@ use std::rc::Rc;
 use std::sync::{Arc, OnceLock};
 
 #[cfg(feature = "perf-monitor")]
-use opencode_kit::client::{Incoming, StreamPartLifecycle, StreamUsageUpdated};
-use opencode_kit::client::{EventLocation, PreparedToolEvent, StreamDelta, StreamStep};
-use opencode_kit::model::PreparedToolProgress;
+use openplan_kit::client::{Incoming, StreamPartLifecycle, StreamUsageUpdated};
+use openplan_kit::client::{EventLocation, PreparedToolEvent, StreamDelta, StreamStep};
+use openplan_kit::model::PreparedToolProgress;
 use serde_json::{Map, Value};
 
 use super::{Done, Heard, StreamEvent};
@@ -54,7 +54,7 @@ impl RawToolProgress {
     /// Returns `None` instead of fabricating `"metadata": null` if `raw_metadata` cannot parse.
     pub(super) fn materialize_data(&self, session_id: &str) -> Option<Value> {
         let raw_metadata = self.raw_metadata.as_deref()?;
-        let meta_val = opencode_kit::json::from_str::<Value>(raw_metadata).ok()?;
+        let meta_val = openplan_kit::json::from_str::<Value>(raw_metadata).ok()?;
         let mut map = Map::with_capacity(4 + usize::from(self.location.is_some()));
         map.insert("sessionID".to_owned(), Value::String(session_id.to_owned()));
         map.insert(
@@ -99,7 +99,7 @@ impl Drop for RawToolProgress {
         if let Some(raw) = self.raw_metadata.take()
             && raw.len() >= LARGE_RAW_META_DROP_BYTES
         {
-            opencode_ui::drop_off_ui(raw);
+            openplan_ui::drop_off_ui(raw);
         }
     }
 }
@@ -134,7 +134,7 @@ impl Drop for RawPreparedTool {
             && (ev.raw_data.as_ref().is_some_and(|r| r.len() >= LARGE_RAW_META_DROP_BYTES)
                 || ev.payload.as_ref().is_some_and(|p| p.heap_bytes() >= LARGE_RAW_META_DROP_BYTES))
         {
-            opencode_ui::drop_off_ui(ev);
+            openplan_ui::drop_off_ui(ev);
         }
     }
 }
@@ -182,7 +182,7 @@ impl EventDataWants {
     #[cfg(not(target_arch = "wasm32"))]
     #[inline]
     pub(crate) const fn raw_stream_mask(self) -> u8 {
-        use opencode_kit::client::SseStreamFilter;
+        use openplan_kit::client::SseStreamFilter;
         (if self.tool_progress_meta { SseStreamFilter::TOOL_PROGRESS_META } else { 0 })
             | (if self.tool_event_data { SseStreamFilter::TOOL_EVENT_DATA } else { 0 })
             | (if self.part_lifecycle_data { SseStreamFilter::PART_LIFECYCLE_DATA } else { 0 })
@@ -212,7 +212,7 @@ struct ToolWantsCache {
     entry: Cell<Option<(ToolWantsKey, EventDataWants)>>,
 }
 
-static TOOL_WANTS_CACHE: opencode_kernel::Slot<ToolWantsCache> = opencode_kernel::Slot::new();
+static TOOL_WANTS_CACHE: openplan_kernel::Slot<ToolWantsCache> = openplan_kernel::Slot::new();
 
 impl ToolWantsKey {
     #[inline]
@@ -423,14 +423,14 @@ impl App {
             self.reload_session(&delta.session_id);
         }
         let hub_at = want_text
-            .then(|| delta.hub_at_us.and_then(opencode_kit::client::heard_at_us))
+            .then(|| delta.hub_at_us.and_then(openplan_kit::client::heard_at_us))
             .flatten();
         let (session_id, raw_delta) = if keep_delta_data {
             (Box::from(delta.session_id.as_str()), Some(Box::new(delta)))
         } else {
             let StreamDelta { session_id, delta: text, .. } = delta;
             if text.len() >= LARGE_RAW_META_DROP_BYTES {
-                opencode_ui::drop_off_ui(text);
+                openplan_ui::drop_off_ui(text);
             }
             (session_id.into_boxed_str(), None)
         };
@@ -484,7 +484,7 @@ impl App {
                 },
             )
             .unwrap_or((false, false));
-        let hub_at = step.hub_at_us.and_then(opencode_kit::client::heard_at_us);
+        let hub_at = step.hub_at_us.and_then(openplan_kit::client::heard_at_us);
         let (session_id, raw_step) = if keep_step_data {
             (Box::from(step.session_id.as_str()), Some(Box::new(step)))
         } else {
@@ -551,7 +551,7 @@ impl App {
             && (raw_metadata.as_ref().is_some_and(|r| r.len() >= LARGE_RAW_META_DROP_BYTES)
                 || leftover.heap_bytes() >= LARGE_RAW_META_DROP_BYTES)
         {
-            opencode_ui::drop_off_ui(leftover);
+            openplan_ui::drop_off_ui(leftover);
         }
         let done = Done {
             transcript,
@@ -567,7 +567,7 @@ impl App {
             })),
             (_, Some(raw_metadata)) => {
                 if raw_metadata.len() >= LARGE_RAW_META_DROP_BYTES {
-                    opencode_ui::drop_off_ui(raw_metadata);
+                    openplan_ui::drop_off_ui(raw_metadata);
                 }
                 None
             }
@@ -642,7 +642,7 @@ impl App {
             if ev.raw_data.as_ref().is_some_and(|r| r.len() >= LARGE_RAW_META_DROP_BYTES)
                 || ev.payload.as_ref().is_some_and(|p| p.heap_bytes() >= LARGE_RAW_META_DROP_BYTES)
             {
-                opencode_ui::drop_off_ui(ev);
+                openplan_ui::drop_off_ui(ev);
             }
             None
         };
@@ -675,7 +675,7 @@ pub(super) fn strip_tool_progress_metadata(data: &mut Value, keep_meta: bool) {
         && let Some(old_meta) = map.remove("metadata")
         && !old_meta.is_null()
     {
-        opencode_ui::drop_off_ui(old_meta);
+        openplan_ui::drop_off_ui(old_meta);
     }
 }
 
@@ -687,7 +687,7 @@ impl Heard {
             Self::Event(e) => {
                 let data_bytes = if seen.insert(Arc::as_ptr(&e.data) as usize) {
                     std::mem::size_of::<Value>()
-                        .saturating_add(opencode_kit::json::value_heap_bytes_capped(&e.data, 65_536))
+                        .saturating_add(openplan_kit::json::value_heap_bytes_capped(&e.data, 65_536))
                 } else {
                     0
                 };

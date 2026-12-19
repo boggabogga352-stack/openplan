@@ -19,7 +19,7 @@ description: "انقل أدوات ملحق V1 وخطافاته إلى API ملح
 // V1
 {
   "plugin": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     ["./plugin/local.ts", { "enabled": true }]
   ]
 }
@@ -27,7 +27,7 @@ description: "انقل أدوات ملحق V1 وخطافاته إلى API ملح
 // V2
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugin/local",
       "options": { "enabled": true }
@@ -36,9 +36,9 @@ description: "انقل أدوات ملحق V1 وخطافاته إلى API ملح
 }
 ```
 
-يكتشف V2 الملحقات المحلية من `.opencode/plugin/` و`.opencode/plugins/` معًا؛ فاستخدم `.opencode/plugins/` لملفات V2.
+يكتشف V2 الملحقات المحلية من `.openplan/plugin/` و`.openplan/plugins/` معًا؛ فاستخدم `.openplan/plugins/` لملفات V2.
 يجب أن تشير المسارات المحلية في الإعدادات إلى مجلدات. في المثال السابق، ضع الشيفرة بعد ترحيلها في
-`./plugin/local/index.ts`؛ فإذا حدّدت الملف `./plugin/local.ts` في الإعدادات، يتخطّاه OpenCode ويسجّل تحذيرًا.
+`./plugin/local/index.ts`؛ فإذا حدّدت الملف `./plugin/local.ts` في الإعدادات، يتخطّاه OpenPlan ويسجّل تحذيرًا.
 وأبقِ الوحدات المساندة بجانب الملحق عند نقله. وتستخدم الملحقات المحلية وملحقات الحزم واجهة التطبيق
 نفسها.
 
@@ -48,7 +48,7 @@ description: "انقل أدوات ملحق V1 وخطافاته إلى API ملح
 `setup`.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
   await client.app.log({
@@ -62,7 +62,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -74,12 +74,12 @@ export default Plugin.define({
 ```
 
 ويحتاج كل ملحق V2 معرّفًا ثابتًا `id`. فتخزين الملحق محدود النطاق بهذا المعرّف، ويميّز المعرّف الملحق في الحالة
-والتشخيصات أيضًا. وينبغي للملحقات المنشورة أن تعتمد على إصدار من `@opencode/plugin` متوافق مع إصدار OpenCode
+والتشخيصات أيضًا. وينبغي للملحقات المنشورة أن تعتمد على إصدار من `@openplan/plugin` متوافق مع إصدار OpenPlan
 الذي تستهدفه.
 
 ## ترحيل السياق
 
-يؤدّي سياق V2 دور عميل OpenCode وواجهة API للملحق معًا. وتُجمّع معظم العمليات حسب نطاقها بدلًا من
+يؤدّي سياق V2 دور عميل OpenPlan وواجهة API للملحق معًا. وتُجمّع معظم العمليات حسب نطاقها بدلًا من
 وضعها في خاصية `client` منفصلة.
 
 | V1                                      | V2                                                                  |
@@ -100,7 +100,7 @@ export default Plugin.define({
 
 ### ترحيل نطاق الكتالوج
 
-كانت الإصدارات السابقة من الملحقات تنشر المزوّدين والنماذج عبر `ctx.catalog`. يتيح OpenCode الآن `ctx.provider` و`ctx.model` كنطاقين منفصلين، لذا يفشل تحميل أي ملحق يستدعي `ctx.catalog.transform`.
+كانت الإصدارات السابقة من الملحقات تنشر المزوّدين والنماذج عبر `ctx.catalog`. يتيح OpenPlan الآن `ctx.provider` و`ctx.model` كنطاقين منفصلين، لذا يفشل تحميل أي ملحق يستدعي `ctx.catalog.transform`.
 
 | واجهة API السابقة للكتالوج                   | البديل الحالي |
 | --------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -128,7 +128,7 @@ await ctx.provider.transform((editor) => {
 واحدًا قابلًا للتغيير بدل كائني `input` و`output` المنفصلين.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const GuardPlugin: Plugin = async () => ({
   "tool.execute.before": async (input, output) => {
@@ -143,7 +143,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -206,7 +206,7 @@ export default Plugin.define({
 طبقة يحتاجها ملحقك.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const RequestPlugin: Plugin = async () => ({
   "chat.params": async (_input, output) => {
@@ -223,7 +223,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -251,7 +251,7 @@ export default Plugin.define({
 `ctx.tool.transform` متزامن. وتستخدم مخططات الأدوات JSON Schema، ويعيد التنفيذ محتوى منظّمًا.
 
 ```ts title="V1"
-import { tool } from "@opencode-ai/plugin"
+import { tool } from "@openplan-ai/plugin"
 
 export const ToolsPlugin = async () => ({
   tool: {
@@ -267,7 +267,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -321,7 +321,7 @@ await ctx.model.transform((editor) => {
 التي يعيدها `setup`.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -359,7 +359,7 @@ const settings = await ctx.storage.get("settings")
 `setup()`. وتبقى الواجهتان منفصلتين؛ ولا يترجم هذا الشكل الخطافات تلقائيًا.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -380,7 +380,7 @@ export default {
 }
 ```
 
-وتُدعم نقاط دخول كائنات V1 في OpenCode `1.18.29` وما بعده. وإذا كنت تدعم إصدارات V1 أقدم، فاستخدم إصدارات
+وتُدعم نقاط دخول كائنات V1 في OpenPlan `1.18.29` وما بعده. وإذا كنت تدعم إصدارات V1 أقدم، فاستخدم إصدارات
 حزم أو نقاط دخول منفصلة واختبر أقدم إصدار تدّعي دعمه. وأزل تطبيق V1 بعد
 انتهاء فترة الدعم التي حدّدتها.
 

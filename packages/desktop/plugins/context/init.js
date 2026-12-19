@@ -2,7 +2,7 @@
 // tab (compact proportional Map + temporal strip + granular Ledger). Its `session.header` ring
 // trigger is rendered natively by the desktop shell and wakes this plugin on demand.
 
-const plugin = require("@opencode/plugin");
+const plugin = require("@openplan/plugin");
 const indicator = require("./indicator");
 
 let _tab = null;

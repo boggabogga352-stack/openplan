@@ -3,7 +3,7 @@
 use browser_pane::tools::field_value::{DESCRIBE_FIELD_JS, FieldInfo, readable_field};
 use browser_pane::tools::frames::parse_frame_tree;
 use browser_pane::tools::snapshot::{PreparedSnapshot, prepare_snapshot};
-use opencode_kit::browser_rpc::{Outcome, failure_code};
+use openplan_kit::browser_rpc::{Outcome, failure_code};
 use rustc_hash::FxHashMap;
 use serde_json::{Value, json};
 

@@ -8,8 +8,8 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use opencode_kit::browser_rpc::{BrowserState, LocationRef, Outcome, RpcCallErrorKind, failure_code};
-use opencode_kit::client::Server;
+use openplan_kit::browser_rpc::{BrowserState, LocationRef, Outcome, RpcCallErrorKind, failure_code};
+use openplan_kit::client::Server;
 use rune::Waker;
 
 /// Monotonic counter bumped whenever any `OutboundWorker` drains its last queued/in-flight

@@ -6,11 +6,11 @@ description: "在 Claude Code 中使用控制台和 Go 模型。"
 Claude Code 使用 Anthropic Messages API。用两个环境变量将它指向控制台，即可使用任何付费或 Go 模型，包括 GPT、Gemini 和开源模型。对不接受 Anthropic Messages 的模型，控制台会转换请求。
 
 <Callout>
-  [控制台 CLI](/console/harnesses#console-cli) 可以用一条命令设置好 Claude Code，包括工作区的策略、MCP 服务器、技能和指令。运行 `npx @opencode/console setup claude-code`。以下步骤介绍如何手动设置。
+  [控制台 CLI](/console/harnesses#console-cli) 可以用一条命令设置好 Claude Code，包括工作区的策略、MCP 服务器、技能和指令。运行 `npx @openplan/console setup claude-code`。以下步骤介绍如何手动设置。
 </Callout>
 
 ```bash
-export ANTHROPIC_BASE_URL="https://opencode.ai/inference/anthropic"
+export ANTHROPIC_BASE_URL="https://openplan.ai/inference/anthropic"
 export ANTHROPIC_AUTH_TOKEN="oc_sk_..."
 claude --model claude-sonnet-5-5
 ```
@@ -24,7 +24,7 @@ claude --model claude-sonnet-5-5
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
@@ -46,7 +46,7 @@ Claude Code 会在基础 URL 后追加 `/v1/messages`，因此不要写这个路
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/go/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/go/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "minimax-m3",
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-5-5"
@@ -67,7 +67,7 @@ claude --model gpt-6.1-sol
 为你的所有项目添加 [控制台 MCP](/console/harnesses#console-mcp) 服务器。
 
 ```bash
-claude mcp add --transport http --scope user opencode-console https://opencode.ai/console/mcp
+claude mcp add --transport http --scope user openplan-console https://openplan.ai/console/mcp
 ```
 
-在 Claude Code 中运行 `/mcp`，选择 `opencode-console`，然后在浏览器中登录。
+在 Claude Code 中运行 `/mcp`，选择 `openplan-console`，然后在浏览器中登录。

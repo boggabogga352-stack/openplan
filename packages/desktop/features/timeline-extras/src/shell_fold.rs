@@ -3,7 +3,7 @@
 
 use std::collections::HashSet;
 
-use opencode_kit::model::{Assistant, Message, Part, ToolPayload, ToolStatus, Transcript};
+use openplan_kit::model::{Assistant, Message, Part, ToolPayload, ToolStatus, Transcript};
 use serde_json::json;
 
 /// What the shell printed, so pressed open it shows a console as in Kit's capture (t1484).

@@ -1,0 +1,15 @@
+[package]
+name = "openplan-servers"
+version = "0.0.1"
+description = "Desktop shell multi-server registry, health, controller, Home, Settings, tab, and legacy migration state machines for OpenPlan (Rune)"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+openplan-kit = { path = "../openplan-kit" }
+rune-core.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

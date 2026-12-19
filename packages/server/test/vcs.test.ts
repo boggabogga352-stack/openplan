@@ -1,7 +1,7 @@
 import path from "node:path"
 import { $ } from "bun"
 import { describe, expect } from "bun:test"
-import { SdkPlugins } from "@opencode/core/plugin/sdk"
+import { SdkPlugins } from "@openplan/core/plugin/sdk"
 import { Effect, Layer, Schedule } from "effect"
 import { initGit } from "../../core/test/fixture/git"
 import { tmpdir } from "../../core/test/fixture/tmpdir"
@@ -14,7 +14,7 @@ it.live(
   "initializes Git in a markerless project and refreshes its location",
   () =>
     Effect.gen(function* () {
-      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-vcs-init-")))
+      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-vcs-init-")))
       yield* Effect.promise(() => Bun.write(path.join(tmp.path, "hello.txt"), "hello\n"))
       const server = yield* serveRoutes({
         database: { path: ":memory:" },
@@ -23,10 +23,10 @@ it.live(
         models: { fetch: false },
       })
       yield* server.pluginsLoaded(tmp.path)
-      const url = new URL("/api/vcs/init", "http://opencode.local")
+      const url = new URL("/api/vcs/init", "http://openplan.local")
       url.searchParams.set("location[directory]", tmp.path)
       const before = yield* Effect.promise(() =>
-        server.fetch(new URL(`/api/location${url.search}`, "http://opencode.local")),
+        server.fetch(new URL(`/api/location${url.search}`, "http://openplan.local")),
       )
       expect(before.status).toBe(200)
       const original = yield* Effect.promise(() => before.json())
@@ -40,7 +40,7 @@ it.live(
       expect(refreshed).toMatchObject({ project: { directory: tmp.path } })
       expect(refreshed.project.id).toBe(original.project.id)
       expect(refreshed.project.id).not.toBe("global")
-      const projects = yield* Effect.promise(() => server.fetch(new URL("/api/project", "http://opencode.local")))
+      const projects = yield* Effect.promise(() => server.fetch(new URL("/api/project", "http://openplan.local")))
       expect(yield* Effect.promise(() => projects.json())).toContainEqual(
         expect.objectContaining({ id: refreshed.project.id, vcs: "git" }),
       )
@@ -68,7 +68,7 @@ it.live(
   "does not create a project directory while initializing Git",
   () =>
     Effect.gen(function* () {
-      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-vcs-missing-")))
+      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-vcs-missing-")))
       const server = yield* startServer(path.join(tmp.path, "config"))
       const directory = path.join(tmp.path, "absent")
       const url = new URL("/api/vcs/init", server.base)
@@ -84,7 +84,7 @@ it.live(
   "accepts an explicit Git provider and rejects unknown providers without initializing",
   () =>
     Effect.gen(function* () {
-      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-vcs-provider-")))
+      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-vcs-provider-")))
       const server = yield* serveRoutes({
         database: { path: ":memory:" },
         config: { directory: path.join(tmp.path, "config") },
@@ -92,7 +92,7 @@ it.live(
         models: { fetch: false },
       })
       yield* server.pluginsLoaded(tmp.path)
-      const url = new URL("/api/vcs/init", "http://opencode.local")
+      const url = new URL("/api/vcs/init", "http://openplan.local")
       url.searchParams.set("location[directory]", tmp.path)
       url.searchParams.set("provider", "unknown")
       const unsupported = yield* Effect.promise(() => server.fetch(url, { method: "POST" }))
@@ -113,7 +113,7 @@ it.live(
 
 it.live("returns 501 when a registered VCS provider has no initializer", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-vcs-no-init-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-vcs-no-init-")))
     const server = yield* serveRoutes(
       {
         database: { path: ":memory:" },
@@ -152,7 +152,7 @@ it.live("returns 501 when a registered VCS provider has no initializer", () =>
       ],
     )
     yield* server.pluginsLoaded(tmp.path)
-    const url = new URL("http://opencode.local/api/vcs/init")
+    const url = new URL("http://openplan.local/api/vcs/init")
     url.searchParams.set("location[directory]", tmp.path)
     url.searchParams.set("provider", "read-only")
     const response = yield* Effect.promise(() => server.handler(new Request(url, { method: "POST" })))
@@ -171,7 +171,7 @@ const describeHg = Bun.which("hg") ? describe : describe.skip
 describeHg("Mercurial initialization", () => {
   it.live("initializes and serves an untracked-file diff through the Hg provider", () =>
     Effect.gen(function* () {
-      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-vcs-hg-init-")))
+      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-vcs-hg-init-")))
       yield* Effect.promise(() => Bun.write(path.join(tmp.path, "hello.txt"), "hello\n"))
       const server = yield* serveRoutes({
         database: { path: ":memory:" },
@@ -180,7 +180,7 @@ describeHg("Mercurial initialization", () => {
         models: { fetch: false },
       })
       yield* server.pluginsLoaded(tmp.path)
-      const url = new URL("/api/vcs/init", "http://opencode.local")
+      const url = new URL("/api/vcs/init", "http://openplan.local")
       url.searchParams.set("location[directory]", tmp.path)
       url.searchParams.set("provider", "hg")
       const initialized = yield* Effect.promise(() => server.fetch(url, { method: "POST" }))
@@ -211,7 +211,7 @@ it.live(
   "serves lazy review bases, committed diffs, and unavailable-base errors",
   () =>
     Effect.gen(function* () {
-      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-vcs-endpoint-")))
+      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-vcs-endpoint-")))
       yield* Effect.promise(async () => {
         await initGit(tmp.path, "-b", "main")
         await Bun.write(path.join(tmp.path, "file.txt"), "base\n")
@@ -275,7 +275,7 @@ it.live(
 
 it.live("maps a failing base provider to HTTP 503 instead of null metadata", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-vcs-failure-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-vcs-failure-")))
     const handler = yield* ServerFetch.make(
       {
         database: { path: ":memory:" },
@@ -317,7 +317,7 @@ it.live("maps a failing base provider to HTTP 503 instead of null metadata", () 
         ],
       },
     )
-    const url = new URL("http://opencode.local/api/vcs/base")
+    const url = new URL("http://openplan.local/api/vcs/base")
     url.searchParams.set("location[directory]", tmp.path)
     const response = yield* Effect.promise(() => handler(new Request(url))).pipe(
       Effect.filterOrFail((response) => response.status === 503),

@@ -4,9 +4,9 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use opencode_api::memory::{Logged, Memory, Route as MemoryRoute};
-use opencode_api::pty::{self, Incoming, Remote};
-use opencode_tui::Deps;
+use openplan_api::memory::{Logged, Memory, Route as MemoryRoute};
+use openplan_api::pty::{self, Incoming, Remote};
+use openplan_tui::Deps;
 use opentui::keymap::RunResult;
 use serde_json::{Value, json};
 
@@ -57,7 +57,7 @@ struct Terminal {
     remotes: Arc<Mutex<Vec<Remote>>>,
     attachments: Arc<Mutex<Vec<String>>>,
     state: PathBuf,
-    _home: opencode_util::temp::TempDir,
+    _home: openplan_util::temp::TempDir,
 }
 
 deref_harness!(Terminal);
@@ -67,7 +67,7 @@ fn mount(persistent_pty: bool, selection: Option<Value>) -> Terminal {
 }
 
 fn mount_at(width: u16, persistent_pty: bool, selection: Option<Value>) -> Terminal {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let paths = support::home_paths(home.path());
     let tui_state = paths.state.join(CHANNEL).join("tui");
     std::fs::create_dir_all(&tui_state).unwrap();
@@ -201,7 +201,7 @@ fn the_terminal_and_the_docked_sidebar_take_turns() {
     assert!(harness.wait(|harness| harness.selection()["sessions"]["ses_a"].is_null()));
     assert!(harness.wait(docked), "{}", harness.app.text());
     // Neither key reaches the panes behind the media viewer.
-    opencode_tui::media::viewer::open(&harness.tui, vec![crate::media::media_item()], 0, Default::default());
+    openplan_tui::media::viewer::open(&harness.tui, vec![crate::media::media_item()], 0, Default::default());
     ["t", "b"].into_iter().for_each(|key| harness.leader(key));
     let moved = || !harness.selection()["sessions"]["ses_a"].is_null() || !harness.tui.frame.sidebar_shown();
     assert!(!harness.app.wait_until(Duration::from_secs(1), moved), "{}", harness.app.text());

@@ -5,7 +5,7 @@ import type {
   MachineInvite,
   MachineStatus,
   MachineUpdateResult,
-} from "@opencode/client/promise"
+} from "@openplan/client/promise"
 import { describe, expect, test } from "bun:test"
 import { Console, Duration, Effect, Option, Stdio } from "effect"
 import { EOL } from "node:os"
@@ -173,7 +173,7 @@ describe("machine output formatting", () => {
         "gpu     online        linux/x64",
         "laptop  offline",
         "worker  unpaired",
-        "pro     incompatible  worker speaks protocol 2, this server needs 3; update opencode-worker on that machine",
+        "pro     incompatible  worker speaks protocol 2, this server needs 3; update openplan-worker on that machine",
       ].join(EOL),
     )
   })
@@ -232,12 +232,12 @@ describe("machine output formatting", () => {
       'No machine named "x".',
     )
     expect(formatMachineUpdateError({ _tag: "ForbiddenError", message: "disabled" })).toContain(
-      "OPENCODE_FLAGS=machines",
+      "OPENPLAN_FLAGS=machines",
     )
   })
 
   test("formats actionable error messages", () => {
-    expect(formatMachineError({ _tag: "ForbiddenError", message: "disabled" })).toContain("OPENCODE_FLAGS=machines")
+    expect(formatMachineError({ _tag: "ForbiddenError", message: "disabled" })).toContain("OPENPLAN_FLAGS=machines")
     expect(formatMachineError({ _tag: "ForbiddenError", message: "disabled" })).toContain("experimental.machines: true")
     expect(formatMachineError({ _tag: "InvalidRequestError", kind: "invalid_name", message: "bad" }, "Bad")).toContain(
       "2 to 63",
@@ -315,7 +315,7 @@ describe("machine update", () => {
     expect(result.stdout).toEqual([
       "Skipping laptop: offline.",
       "Skipping fresh: unpaired.",
-      "Skipping pro: incompatible, worker speaks protocol 2, this server needs 3; update opencode-worker on that machine.",
+      "Skipping pro: incompatible, worker speaks protocol 2, this server needs 3; update openplan-worker on that machine.",
       "gpu has worker 0.2.0 ready and restarts once 2 running commands and 0 port forwards finish.",
     ])
     expect(result.stderr).toEqual(["cpu did not answer"])
@@ -372,7 +372,7 @@ describe("machine update", () => {
     )
     expect(result.lists).toBe(1)
     expect(result.stderr).toEqual([
-      "gpu came back incompatible: worker sent a first message this server can't read; update opencode-worker on that machine.",
+      "gpu came back incompatible: worker sent a first message this server can't read; update openplan-worker on that machine.",
     ])
     expect(result.failed).toBe(true)
   })

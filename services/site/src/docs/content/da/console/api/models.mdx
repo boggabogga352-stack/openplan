@@ -4,44 +4,44 @@ description: "Vis de modeller, et arbejdsområde kan bruge, med deres grænser, 
 ---
 
 Der findes to slags modellister. [Console-listen](#console-model-list) returnerer alt, som et arbejdsområde kan bruge,
-herunder de udbydere, det har forbundet. [Inferenslisterne](#inference-model-lists) returnerer de offentlige OpenCode Models- og
+herunder de udbydere, det har forbundet. [Inferenslisterne](#inference-model-lists) returnerer de offentlige OpenPlan Models- og
 Go-kataloger i OpenAIs listestruktur.
 
 | Liste                                                | Returnerer                                                                                     | Nøgle    |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------- |
 | [`/console/api/v1/models`](#console-model-list)      | Alle udbydere og modeller, som den, der foretager kaldet, har adgang til, med arbejdsområdets ændringer. | Påkrævet |
-| [`/inference/v1/models`](#inference-model-lists)     | OpenCode Models. Alle offentlige modeller uden en nøgle; med en nøgle de modeller, som arbejdsområdet kan bruge. | Valgfri  |
+| [`/inference/v1/models`](#inference-model-lists)     | OpenPlan Models. Alle offentlige modeller uden en nøgle; med en nøgle de modeller, som arbejdsområdet kan bruge. | Valgfri  |
 | [`/inference/go/v1/models`](#inference-model-lists)  | [Go](/console/go)-modeller i samme strukturer.                                                  | Valgfri  |
 
-Brug Console-listen, når din klient skal tilbyde de samme modeller som OpenCode, inklusive forbundne udbydere. Brug en
-inferensliste, når du kun har brug for OpenCode Models eller Go, eller når du endnu ikke har en nøgle og vil have det
+Brug Console-listen, når din klient skal tilbyde de samme modeller som OpenPlan, inklusive forbundne udbydere. Brug en
+inferensliste, når du kun har brug for OpenPlan Models eller Go, eller når du endnu ikke har en nøgle og vil have det
 offentlige katalog.
 
 ## Console-modelliste
 
-`GET https://opencode.ai/console/api/v1/models` returnerer alle udbydere, som den, der foretager kaldet, har adgang til, med de modeller, vedkommende kan kalde, under hver udbyder.
+`GET https://openplan.ai/console/api/v1/models` returnerer alle udbydere, som den, der foretager kaldet, har adgang til, med de modeller, vedkommende kan kalde, under hver udbyder.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
+curl --fail-with-body "https://openplan.ai/console/api/v1/models" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
-Ethvert medlem af arbejdsområdet kan kalde den: fra en browsersession, et OpenCode-login, en
+Ethvert medlem af arbejdsområdet kan kalde den: fra en browsersession, et OpenPlan-login, en
 [personlig API-nøgle](/console/api#personal-api-keys) eller en [nøgle til en tjenestekonto](/console/api#service-accounts)
-med **Models › Read**. Den bruger samme regler som den OpenCode config, Console genererer, så listen svarer til
-det, `/models` viser i OpenCode. Svaret caches aldrig (`Cache-Control: private, no-store`).
+med **Models › Read**. Den bruger samme regler som den OpenPlan config, Console genererer, så listen svarer til
+det, `/models` viser i OpenPlan. Svaret caches aldrig (`Cache-Control: private, no-store`).
 
 ### Udbydere
 
-Svaret er et objekt med udbyder-ID som nøgle, og det er det ID, OpenCode bruger.
+Svaret er et objekt med udbyder-ID som nøgle, og det er det ID, OpenPlan bruger.
 
 | Udbyder-ID                 | Udbyder                                                                                                                          |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `opencode`                 | [OpenCode Models](/console/models), betalt fra arbejdsområdets kredit.                                                            |
-| `opencode-go`              | [Go](/console/go)-modeller. Kun til stede med et Go-abonnement.                                                                  |
+| `openplan`                 | [OpenPlan Models](/console/models), betalt fra arbejdsområdets kredit.                                                            |
+| `openplan-go`              | [Go](/console/go)-modeller. Kun til stede med et Go-abonnement.                                                                  |
 | `console-<connection slug>` | En [forbindelse](/console/providers), som arbejdsområdet har tilføjet, f.eks. `console-openai`, `console-anthropic` eller `console-aws-bedrock`. |
 
-Hver udbyder har `id`, `name` og `models`. `name` er det navn, OpenCode viser, normalt arbejdsområdets navn efterfulgt af
+Hver udbyder har `id`, `name` og `models`. `name` er det navn, OpenPlan viser, normalt arbejdsområdets navn efterfulgt af
 udbyderens navn. `models` er et objekt med model-ID som nøgle.
 
 ### Eksempel
@@ -50,9 +50,9 @@ Reduceret til én udbyder og én model:
 
 ```json
 {
-  "opencode": {
-    "id": "opencode",
-    "name": "Acme Inc. / OpenCode",
+  "openplan": {
+    "id": "openplan",
+    "name": "Acme Inc. / OpenPlan",
     "models": {
       "claude-sonnet-5-5": {
         "type": "chat",
@@ -91,10 +91,10 @@ Reduceret til én udbyder og én model:
         },
         "api": {
           "messages": {
-            "base_url": "https://opencode.ai/inference/anthropic/v1",
+            "base_url": "https://openplan.ai/inference/anthropic/v1",
             "sdk": {
               "aisdk": "@ai-sdk/anthropic",
-              "opencodeai": "@opencode/ai/providers/anthropic"
+              "openplanai": "@openplan/ai/providers/anthropic"
             }
           }
         }
@@ -125,9 +125,9 @@ For hver model bruges v2-posten fra [models.dev](https://models.dev) med arbejds
 
 | Felt             | Betydning                                                                                                                                                                                                                                          |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `base_url`       | Hvor anmodninger for denne model skal sendes hen. OpenCode Models bruger `https://opencode.ai/inference/...`, Go bruger `https://opencode.ai/inference/go/...`, og en forbindelse bruger dens Console-API-URL, `https://opencode.ai/inference/custom/<connection_id>`. |
+| `base_url`       | Hvor anmodninger for denne model skal sendes hen. OpenPlan Models bruger `https://openplan.ai/inference/...`, Go bruger `https://openplan.ai/inference/go/...`, og en forbindelse bruger dens Console-API-URL, `https://openplan.ai/inference/custom/<connection_id>`. |
 | `sdk.aisdk`      | AI SDK-pakken til protokollen, den samme som i tabellen [model-endpoints](/console/models#endpoints).                                                                                                                                              |
-| `sdk.opencodeai` | Det matchende udbyder-modul, som OpenCode indlæser.                                                                                                                                                                                                |
+| `sdk.openplanai` | Det matchende udbyder-modul, som OpenPlan indlæser.                                                                                                                                                                                                |
 
 En model på en forbindelse, du har tilføjet, ser sådan ud. Tilføj protokollens sti, f.eks. `/chat/completions` eller
 `/responses`, som beskrevet i [API'et til udbydere](/console/api/providers#endpoints).
@@ -135,10 +135,10 @@ En model på en forbindelse, du har tilføjet, ser sådan ud. Tilføj protokolle
 ```json
 "api": {
   "responses": {
-    "base_url": "https://opencode.ai/inference/custom/conn_...",
+    "base_url": "https://openplan.ai/inference/custom/conn_...",
     "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai/responses"
+      "openplanai": "@openplan/ai/providers/openai/responses"
     }
   }
 }
@@ -146,11 +146,11 @@ En model på en forbindelse, du har tilføjet, ser sådan ud. Tilføj protokolle
 
 ## Inferenslister
 
-`GET https://opencode.ai/inference/v1/models` viser OpenCode Models, og `GET https://opencode.ai/inference/go/v1/models`
+`GET https://openplan.ai/inference/v1/models` viser OpenPlan Models, og `GET https://openplan.ai/inference/go/v1/models`
 viser Go-modeller. Begge returnerer OpenAIs listestruktur.
 
 ```bash
-curl https://opencode.ai/inference/v1/models
+curl https://openplan.ai/inference/v1/models
 ```
 
 Reduceret til én model og dens fælles felter:
@@ -163,7 +163,7 @@ Reduceret til én model og dens fælles felter:
       "id": "claude-sonnet-5-5",
       "object": "model",
       "created": 1795006281,
-      "owned_by": "opencode",
+      "owned_by": "openplan",
       "name": "Claude Sonnet 5.5",
       "type": "chat",
       "limit": { "context": 1000000, "output": 128000 },

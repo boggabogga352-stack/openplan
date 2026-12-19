@@ -1,9 +1,9 @@
-import { Artifact } from "@opencode/core/artifact"
-import { Database } from "@opencode/core/database/database"
-import { Location } from "@opencode/core/location"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Session } from "@opencode/core/session"
+import { Artifact } from "@openplan/core/artifact"
+import { Database } from "@openplan/core/database/database"
+import { Location } from "@openplan/core/location"
+import { LocationServiceMap } from "@openplan/core/location-service-map"
+import { AbsolutePath } from "@openplan/core/schema"
+import { Session } from "@openplan/core/session"
 import {
   ArtifactNotFoundError,
   FileNotFoundError,
@@ -11,7 +11,7 @@ import {
   InvalidRequestError,
   ProviderNotFoundError,
   ServiceUnavailableError,
-} from "@opencode/protocol/errors"
+} from "@openplan/protocol/errors"
 import { Effect } from "effect"
 import { type HttpServerRequest, HttpServerResponse } from "effect/http"
 import { HttpApiSchema } from "effect/http-api"
@@ -31,7 +31,7 @@ export const makeArtifact = Effect.gen(function* () {
     if (location?.directory !== undefined) return location.directory
     const query = new URL(request.url, "http://localhost").searchParams.get("location[directory]")
     if (query) return query
-    const header = request.headers["x-opencode-directory"]
+    const header = request.headers["x-openplan-directory"]
     if (!header) return undefined
     try {
       return decodeURIComponent(header)

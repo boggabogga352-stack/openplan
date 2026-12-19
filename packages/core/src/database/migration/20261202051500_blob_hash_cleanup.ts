@@ -2,7 +2,7 @@ import { unlink } from "node:fs/promises"
 import path from "node:path"
 import { sql } from "drizzle-orm"
 import { Effect } from "effect"
-import { Global } from "@opencode/util/global"
+import { Global } from "@openplan/util/global"
 import type { DatabaseMigration } from "../migration.js"
 
 /** Removes the files `20261202041631_blob_hash` linked to their hash, once that has committed. Safe to rerun. */

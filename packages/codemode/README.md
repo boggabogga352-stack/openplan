@@ -1,4 +1,4 @@
-# @opencode/codemode
+# @openplan/codemode
 
 This is our take on code mode: a lightweight, pure interpreter for a JavaScript-like language built around calling
 tools. The language itself is [psychoscript](https://github.com/anomalyco/psychoscript); see its interpreter support
@@ -34,7 +34,7 @@ and Extension.make.
 ## Quick Start
 
 ```ts
-import { CodeMode, Namespace, Tool } from "@opencode/codemode"
+import { CodeMode, Namespace, Tool } from "@openplan/codemode"
 import { Effect, Schema } from "effect"
 
 const lookupOrder = Tool.make({
@@ -238,7 +238,7 @@ suspend, a function with snapshot hooks, or a constructible one. An Effect's req
 environment the same way a tool's do, so the host can provide per-execution services such as the calling session:
 
 ```ts
-import { Extension, Host } from "@opencode/codemode"
+import { Extension, Host } from "@openplan/codemode"
 
 const web = Extension.make({
   name: "web",
@@ -323,7 +323,7 @@ create namespaces:
 
 ```ts
 const api = OpenAPI.fromSpec({ spec, auth: { resolve } })
-const runtime = CodeMode.make({ tools: { opencode: api.tools } })
+const runtime = CodeMode.make({ tools: { openplan: api.tools } })
 ```
 
 The synchronous result is `{ tools, skipped }`. Operations with unsupported parameter encodings, request bodies

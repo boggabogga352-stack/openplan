@@ -250,6 +250,6 @@ pub(crate) fn classify(info: &AcceleratedPaintInfo, tex_w: u32, tex_h: u32) -> P
 pub(crate) fn trace_enabled() -> bool {
     static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ENABLED.get_or_init(|| {
-        std::env::var("OPENCODE_BROWSER_FRAME_TRACE").is_ok_and(|v| !v.is_empty() && v != "0")
+        std::env::var("OPENPLAN_BROWSER_FRAME_TRACE").is_ok_and(|v| !v.is_empty() && v != "0")
     })
 }

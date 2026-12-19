@@ -1,9 +1,9 @@
 ---
 title: "Ferramentas"
-description: "As ferramentas integradas do OpenCode leem e editam arquivos, executam comandos de shell, buscam e pesquisam na web, iniciam subagentes e controlam um navegador."
+description: "As ferramentas integradas do OpenPlan leem e editam arquivos, executam comandos de shell, buscam e pesquisam na web, iniciam subagentes e controlam um navegador."
 ---
 
-Descreva o resultado que você quer. O OpenCode escolhe entre as ferramentas disponíveis, pede
+Descreva o resultado que você quer. O OpenPlan escolhe entre as ferramentas disponíveis, pede
 aprovação quando necessário e retorna o resultado.
 
 ```text
@@ -74,7 +74,7 @@ seja true.
 In src/config.ts, replace the unique text "timeout: 60" with "timeout: 30".
 ```
 
-Use `edit` para uma mudança pontual. O OpenCode pode formatar o arquivo depois de gravá-lo.
+Use `edit` para uma mudança pontual. O OpenPlan pode formatar o arquivo depois de gravá-lo.
 Permissão: `edit` com o caminho de destino como recurso.
 
 ### Write
@@ -98,7 +98,7 @@ O `patchText` dele usa as seções `*** Add File`, `*** Update File` e `*** Dele
 Use patch to rename src/old.ts to src/new.ts and update its exported name.
 ```
 
-O OpenCode expõe `patch` para modelos GPT compatíveis; outros modelos recebem `edit`
+O OpenPlan expõe `patch` para modelos GPT compatíveis; outros modelos recebem `edit`
 e `write` em vez disso. Permissão: `edit` com todos os caminhos afetados como recursos.
 
 Caminhos fora do local ativo ou do worktree do projeto dele também são verificados
@@ -242,8 +242,8 @@ aplicam as permissões que declaram.
 
 ### Sessions
 
-O namespace `opencode.session` do Code Mode contém utilitários de sessão. Sem o Code
-Mode, eles são listados como `opencode_session_rename` e `opencode_session_move`.
+O namespace `openplan.session` do Code Mode contém utilitários de sessão. Sem o Code
+Mode, eles são listados como `openplan_session_rename` e `openplan_session_move`.
 
 - `rename` muda o título da sessão atual, ou de outra sessão
   selecionada por `sessionID`.
@@ -257,13 +257,13 @@ Rename this session to "Timeout cleanup", then move it to the new worktree.
 
 ### Worktrees
 
-O namespace `opencode` gerencia worktrees do projeto da sessão:
+O namespace `openplan` gerencia worktrees do projeto da sessão:
 
 - `worktree_create` cria um worktree a partir de um `name` e retorna o
   `directory` dele. A configuração de worktree do projeto seleciona o destino e a
   estratégia.
 - `worktree_list` lista os worktrees do projeto.
-- `worktree_remove` remove um worktree que o OpenCode registrou para o projeto. Defina
+- `worktree_remove` remove um worktree que o OpenPlan registrou para o projeto. Defina
   `force` para descartar mudanças não commitadas.
 
 ```text
@@ -277,7 +277,7 @@ integrada.
 ## Navegador
 
 O namespace `browser` do Code Mode controla o navegador conectado pelo app desktop
-do OpenCode. Abra uma aba, guarde o `tabID` retornado e passe esse ID explícito a
+do OpenPlan. Abra uma aba, guarde o `tabID` retornado e passe esse ID explícito a
 toda operação de página.
 
 ```text

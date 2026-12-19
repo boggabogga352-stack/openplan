@@ -5,7 +5,7 @@ description: "กำหนดเอเจนต์ที่ใช้ซ้ำไ
 
 สร้างไฟล์ Markdown เพื่อเพิ่มเอเจนต์ที่ใช้ซ้ำได้ ตัวอย่างนี้เพิ่มรีวิวเวอร์แบบอ่านอย่างเดียวที่เอเจนต์หลักเปิดใช้สำหรับรีวิวโค้ดได้
 
-```md title=".opencode/agents/reviewer.md"
+```md title=".openplan/agents/reviewer.md"
 ---
 description: Reviews changes for correctness and regressions
 mode: subagent
@@ -35,14 +35,14 @@ Use the reviewer subagent to review my current changes.
 บันทึกเอเจนต์ Markdown ส่วนกลางสำหรับทุกโปรเจกต์หรือในโปรเจกต์
 
 ```text
-~/.config/opencode/agents/<name>.md
-.opencode/agents/<name>.md
+~/.config/openplan/agents/<name>.md
+.openplan/agents/<name>.md
 ```
 
-OpenCode ค้นหาไดเรกทอรี `.opencode` ของโปรเจกต์จากไดเรกทอรีปัจจุบันขึ้นไปจนถึงรากของระบบไฟล์ หากไฟล์อยู่ในไดเรกทอรีย่อย พาธส่วนนั้นจะเป็นส่วนหนึ่งของ ID เอเจนต์
+OpenPlan ค้นหาไดเรกทอรี `.openplan` ของโปรเจกต์จากไดเรกทอรีปัจจุบันขึ้นไปจนถึงรากของระบบไฟล์ หากไฟล์อยู่ในไดเรกทอรีย่อย พาธส่วนนั้นจะเป็นส่วนหนึ่งของ ID เอเจนต์
 
 ```text
-.opencode/agents/team/reviewer.md  →  team/reviewer
+.openplan/agents/team/reviewer.md  →  team/reviewer
 ```
 
 ## รูปแบบ
@@ -51,7 +51,7 @@ OpenCode ค้นหาไดเรกทอรี `.opencode` ของโป�
 
 frontmatter รับฟิลด์เดียวกับรายการกำหนดค่า `agents` เนื้อหา Markdown กลายเป็นพรอมต์ `system` ของเอเจนต์
 
-```md title=".opencode/agents/explainer.md"
+```md title=".openplan/agents/explainer.md"
 ---
 description: Explains code without changing it
 mode: subagent
@@ -64,11 +64,11 @@ Explain the relevant code with short examples. Do not edit files.
 
 ### JSONC
 
-กำหนดเอเจนต์ภายใต้ `agents` ใน[ไฟล์กำหนดค่า OpenCode](/config)ใดก็ได้
+กำหนดเอเจนต์ภายใต้ `agents` ใน[ไฟล์กำหนดค่า OpenPlan](/config)ใดก็ได้
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "reviewer": {
       "description": "Reviews current changes",
@@ -86,9 +86,9 @@ Explain the relevant code with short examples. Do not edit files.
 
 ตั้งเอเจนต์หลักที่ใช้เมื่อเซสชันยังไม่ได้เลือก
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "default_agent": "writer",
   "agents": {
     "writer": { "mode": "primary" },
@@ -96,7 +96,7 @@ Explain the relevant code with short examples. Do not edit files.
 }
 ```
 
-ค่าเริ่มต้นที่เลือกต้องมีอยู่ มองเห็นได้ และรองรับการใช้เป็นหลัก มิฉะนั้น OpenCode จะใช้ `build`
+ค่าเริ่มต้นที่เลือกต้องมีอยู่ มองเห็นได้ และรองรับการใช้เป็นหลัก มิฉะนั้น OpenPlan จะใช้ `build`
 แล้วจึงเอเจนต์แรกที่มองเห็นได้และรองรับโหมดหลัก การเปลี่ยนการตั้งค่านี้ไม่แทนที่เอเจนต์ที่เก็บไว้ในเซสชันที่มีอยู่
 
 ## โหมด
@@ -136,12 +136,12 @@ Explain the relevant code with short examples. Do not edit files.
 
 ## เอเจนต์ในตัว
 
-OpenCode มีเอเจนต์ที่มองเห็นได้เหล่านี้
+OpenPlan มีเอเจนต์ที่มองเห็นได้เหล่านี้
 
 | เอเจนต์ | โหมด | จุดประสงค์ |
 | --- | --- | --- |
 | **Build** (`build`) | `primary` | เอเจนต์เขียนโค้ดเริ่มต้น เครื่องมือและการเข้าถึงนอกเวิร์กสเปซอนุญาตโดยค่าเริ่มต้น การอ่านไฟล์สภาพแวดล้อมที่ละเอียดอ่อนจะขออนุมัติ |
-| **Plan** (`plan`) | `primary` | สำรวจและวางแผนโดยไม่แก้ไขไฟล์โปรเจกต์ปกติ อาจเขียนไฟล์แผนของ OpenCode เมื่อขอ และคำสั่ง shell ยังถูกควบคุมด้วยสิทธิ์ |
+| **Plan** (`plan`) | `primary` | สำรวจและวางแผนโดยไม่แก้ไขไฟล์โปรเจกต์ปกติ อาจเขียนไฟล์แผนของ OpenPlan เมื่อขอ และคำสั่ง shell ยังถูกควบคุมด้วยสิทธิ์ |
 | **General** (`general`) | `subagent` | จัดการงานวิจัยและงานหลายขั้นตอนด้วยการเข้าถึงเครื่องมือกว้าง แต่เปิดซับเอเจนต์เพิ่มไม่ได้ |
 | **Explore** (`explore`) | `subagent` | ค้นหาและอ่านโค้ดหรือแหล่งเว็บโดยไม่แก้ไขไฟล์ |
 
@@ -186,7 +186,7 @@ OpenCode มีเอเจนต์ที่มองเห็นได้เ�
 
 ### คำอธิบาย
 
-`description` อธิบายจุดประสงค์ของเอเจนต์ เพิ่มให้ซับเอเจนต์เพราะ OpenCode แสดงให้โมเดลที่เลือกว่าจะเปิดเอเจนต์ใด
+`description` อธิบายจุดประสงค์ของเอเจนต์ เพิ่มให้ซับเอเจนต์เพราะ OpenPlan แสดงให้โมเดลที่เลือกว่าจะเปิดเอเจนต์ใด
 
 ```yaml
 description: Reviews database migrations for safety
@@ -275,7 +275,7 @@ model: anthropic/claude-sonnet-5-5#high
 | `webfetch`, `websearch` | เครื่องมือเว็บ |
 | `skill` | การโหลดสกิล |
 
-สำหรับทรัพยากร `read`, `edit` และ `external_directory` OpenCode จะขยาย `~` และ `$HOME`
+สำหรับทรัพยากร `read`, `edit` และ `external_directory` OpenPlan จะขยาย `~` และ `$HOME`
 
 ```jsonc
 { "action": "read", "resource": "~/notes/**", "effect": "allow" }
@@ -291,7 +291,7 @@ model: anthropic/claude-sonnet-5-5#high
 steps: 8
 ```
 
-ในขั้นสุดท้าย OpenCode จะไม่ให้โมเดลใช้เครื่องมือและจะขอให้สรุปเป็นข้อความ เมื่อผู้ใช้ส่งข้อมูลใหม่ จำนวนขั้นที่ใช้ได้จะกลับเป็นค่าเดิม
+ในขั้นสุดท้าย OpenPlan จะไม่ให้โมเดลใช้เครื่องมือและจะขอให้สรุปเป็นข้อความ เมื่อผู้ใช้ส่งข้อมูลใหม่ จำนวนขั้นที่ใช้ได้จะกลับเป็นค่าเดิม
 
 ### การซ่อน
 

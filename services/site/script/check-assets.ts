@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // Checks that the captured product screenshots are fresh: compares the manifest written by
-// script/capture-assets.ts with the latest stable OpenCode release on GitHub. Run from packages/console/app:
+// script/capture-assets.ts with the latest stable OpenPlan release on GitHub. Run from packages/console/app:
 //   bun script/check-assets.ts [--manifest public/product-assets/manifest.json] [--max-behind 3]
 // Fails (exit 1) when the manifest is missing, shows an older major.minor than the latest release,
 // or is more than --max-behind stable releases behind. Warns when it is behind by fewer.
@@ -10,13 +10,13 @@ const args = parseArgs({
   options: {
     manifest: { type: "string", default: "public/product-assets/manifest.json" },
     "max-behind": { type: "string", default: "3" },
-    repo: { type: "string", default: "anomalyco/opencode" },
+    repo: { type: "string", default: "anomalyco/openplan" },
   },
 }).values
 
 const file = Bun.file(args.manifest)
 if (!(await file.exists())) fail(`No capture manifest at ${args.manifest}. Run script/capture-assets.ts.`)
-const manifest: { opencodeVersion: string; capturedAt: string } = await file.json()
+const manifest: { openplanVersion: string; capturedAt: string } = await file.json()
 
 const response = await fetch(`https://api.github.com/repos/${args.repo}/releases?per_page=100`, {
   headers: {
@@ -33,7 +33,7 @@ const versions = releases
   .map((release) => parse(release.tag_name))
   .sort((a, b) => compare(b, a))
 const latest = versions[0]
-const captured = parse(manifest.opencodeVersion)
+const captured = parse(manifest.openplanVersion)
 const behind = versions.filter((version) => compare(version, captured) > 0).length
 const summary = `Captured from v${format(captured)} on ${manifest.capturedAt.slice(0, 10)}; latest is v${format(latest)} (${behind} release${behind === 1 ? "" : "s"} behind).`
 

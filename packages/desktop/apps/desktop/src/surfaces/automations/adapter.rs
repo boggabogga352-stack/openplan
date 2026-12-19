@@ -1,8 +1,8 @@
 //! Desktop host adapter implementing [`AutomationsHost`] and [`Feature<App>`] for Automations.
 
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
+use openplan_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
+use openplan_kit::model::SessionInfo;
+use openplan_kit::servers::ServerKey;
 use rune::{El, TextEdit, Tx, Waker};
 
 use crate::slash::{CommandRead, SlashHost};
@@ -267,7 +267,7 @@ impl Feature<App> for AutomationsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "automations.open",
-                opencode_i18n::key!("automations.title"),
+                openplan_i18n::key!("automations.title"),
                 crate::commands::order::AUTOMATIONS,
                 |s, tx| toggle(s, tx),
             )

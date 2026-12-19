@@ -1,9 +1,9 @@
-//! Shell kernel assembly: wires extracted feature crates into `opencode_kernel::Kernel<App>`.
+//! Shell kernel assembly: wires extracted feature crates into `openplan_kernel::Kernel<App>`.
 //!
 //! New Rust features register here via `Feature::register` instead of adding fields to `App` or
 //! editing central dispatch chains in `lib.rs`, `tick.rs`, `shell/input/keys.rs`, or `shell/view/mod.rs`.
 
-use opencode_kernel::{
+use openplan_kernel::{
     AppEnv, AppFeedback, AppOverlays, EscapeLayer, Kernel, KernelBuilder, OverlayEntry,
     OverlayEvent, OverlayKind, OverlayRegistration,
 };
@@ -11,14 +11,14 @@ use opencode_kernel::{
 use crate::{App, Route};
 
 impl App {
-    pub(crate) fn live_server_ref(&self) -> Option<&opencode_kit::client::Server> {
+    pub(crate) fn live_server_ref(&self) -> Option<&openplan_kit::client::Server> {
         match &*self.source {
             crate::Source::Live { server, .. } => Some(server),
             crate::Source::Fixture => None,
         }
     }
 
-    pub(crate) fn live_server_cloned(&self) -> Option<opencode_kit::client::Server> {
+    pub(crate) fn live_server_cloned(&self) -> Option<openplan_kit::client::Server> {
         self.live_server_ref().cloned()
     }
 }
@@ -107,8 +107,8 @@ pub(crate) use forward_stateless_to;
 /// Expands standard repeated `*Host` trait methods on `App`.
 macro_rules! delegate_app_host_methods {
     ($($item:ident),+ $(,)?) => { $($crate::kernel::delegate_app_host_methods!(@one $item);)+ };
-    (@one live_server_ref) => { fn live_server(&self) -> Option<&opencode_kit::client::Server> { crate::App::live_server_ref(self) } };
-    (@one live_server_cloned) => { fn live_server(&self) -> Option<opencode_kit::client::Server> { crate::App::live_server_cloned(self) } };
+    (@one live_server_ref) => { fn live_server(&self) -> Option<&openplan_kit::client::Server> { crate::App::live_server_ref(self) } };
+    (@one live_server_cloned) => { fn live_server(&self) -> Option<openplan_kit::client::Server> { crate::App::live_server_cloned(self) } };
     (@one settings_open) => { fn settings_open(&self) -> bool { crate::App::settings_open(self) } };
     (@one can_write) => { fn can_write(&self) -> bool { crate::App::can_write(self) } };
     (@one narrow) => { fn narrow(&self) -> bool { crate::App::narrow(self) } };
@@ -118,31 +118,31 @@ macro_rules! delegate_app_host_methods {
     (@one is_story_stage) => { fn is_story_stage(&self) -> bool { self.fixture_run.stage.is_some() } };
     (@one is_home) => { fn is_home(&self) -> bool { *self.route == crate::Route::Home } };
     (@one is_home_route) => { fn is_home_route(&self) -> bool { *self.route == crate::Route::Home } };
-    (@one active_server) => { fn active_server(&self) -> opencode_kit::servers::ServerKey { crate::servers::runtime::active(self).clone() } };
-    (@one switch_server) => { fn switch_server(&mut self, key: &opencode_kit::servers::ServerKey) { crate::servers::runtime::switch(self, key); } };
-    (@one server_health) => { fn server_health(&self, key: &opencode_kit::servers::ServerKey) -> Option<opencode_servers::health::Health> { crate::servers::health::get(key) } };
+    (@one active_server) => { fn active_server(&self) -> openplan_kit::servers::ServerKey { crate::servers::runtime::active(self).clone() } };
+    (@one switch_server) => { fn switch_server(&mut self, key: &openplan_kit::servers::ServerKey) { crate::servers::runtime::switch(self, key); } };
+    (@one server_health) => { fn server_health(&self, key: &openplan_kit::servers::ServerKey) -> Option<openplan_servers::health::Health> { crate::servers::health::get(key) } };
     (@one server_label_active) => { fn server_label(&self) -> String { crate::servers::runtime::label(crate::servers::runtime::active(self)) } };
     (@one format_wire_error_user) => {
-        fn format_wire_error(&self, what: &str, error: &opencode_kit::wire_error::WireError) -> String {
+        fn format_wire_error(&self, what: &str, error: &openplan_kit::wire_error::WireError) -> String {
             let server = crate::servers::runtime::label(crate::servers::runtime::active(self));
             crate::errors::UserError::from_wire(what, &server, error).description()
         }
     };
-    (@one format_wire_error_said) => { fn format_wire_error(&self, what: &str, error: &opencode_kit::wire_error::WireError) -> String { crate::errors::said(self, what, error) } };
-    (@one sessions) => { fn sessions(&self) -> &[opencode_kit::model::SessionInfo] { &self.sessions } };
-    (@one sessions_mut_opt) => { fn sessions_mut(&mut self) -> Option<&mut Vec<opencode_kit::model::SessionInfo>> { Some(&mut self.sessions) } };
-    (@one session) => { fn session(&self, id: &str) -> Option<&opencode_kit::model::SessionInfo> { crate::App::session(self, id) } };
+    (@one format_wire_error_said) => { fn format_wire_error(&self, what: &str, error: &openplan_kit::wire_error::WireError) -> String { crate::errors::said(self, what, error) } };
+    (@one sessions) => { fn sessions(&self) -> &[openplan_kit::model::SessionInfo] { &self.sessions } };
+    (@one sessions_mut_opt) => { fn sessions_mut(&mut self) -> Option<&mut Vec<openplan_kit::model::SessionInfo>> { Some(&mut self.sessions) } };
+    (@one session) => { fn session(&self, id: &str) -> Option<&openplan_kit::model::SessionInfo> { crate::App::session(self, id) } };
     (@one session_directory) => { fn session_directory(&self, sid: &str) -> Option<&str> { crate::App::session_untracked(self, sid).map(|s| s.directory.as_str()) } };
-    (@one session_active_ms) => { fn session_active_ms(&self, session: &opencode_kit::model::SessionInfo) -> i64 { self.recent_page.active_ms(session) } };
-    (@one push_session) => { fn push_session(&mut self, session: opencode_kit::model::SessionInfo) { self.sessions.push(session); } };
+    (@one session_active_ms) => { fn session_active_ms(&self, session: &openplan_kit::model::SessionInfo) -> i64 { self.recent_page.active_ms(session) } };
+    (@one push_session) => { fn push_session(&mut self, session: openplan_kit::model::SessionInfo) { self.sessions.push(session); } };
     (@one prefetch_session) => { fn prefetch_session(&self, id: &str) { crate::App::prefetch_session(self, id); } };
-    (@one transcript) => { fn transcript(&self, id: &str) -> Option<&opencode_kit::model::Transcript> { self.transcripts.get(id) } };
-    (@one projects) => { fn projects(&self) -> &[opencode_kit::model::Project] { &self.projects } };
-    (@one projects_mut) => { fn projects_mut(&mut self) -> &mut Vec<opencode_kit::model::Project> { &mut self.projects } };
-    (@one project) => { fn project(&self, id: &str) -> Option<&opencode_kit::model::Project> { crate::App::project(self, id) } };
-    (@one project_for_session) => { fn project_for_session(&self, session: &opencode_kit::model::SessionInfo) -> Option<&opencode_kit::model::Project> { crate::App::project_for_session(self, session) } };
+    (@one transcript) => { fn transcript(&self, id: &str) -> Option<&openplan_kit::model::Transcript> { self.transcripts.get(id) } };
+    (@one projects) => { fn projects(&self) -> &[openplan_kit::model::Project] { &self.projects } };
+    (@one projects_mut) => { fn projects_mut(&mut self) -> &mut Vec<openplan_kit::model::Project> { &mut self.projects } };
+    (@one project) => { fn project(&self, id: &str) -> Option<&openplan_kit::model::Project> { crate::App::project(self, id) } };
+    (@one project_for_session) => { fn project_for_session(&self, session: &openplan_kit::model::SessionInfo) -> Option<&openplan_kit::model::Project> { crate::App::project_for_session(self, session) } };
     (@one project_navigation) => { fn project_navigation(&self) -> bool { crate::App::project_navigation(self) } };
-    (@one project_badge) => { fn project_badge(&self, p: &session_view::palette::Pal, project: Option<&opencode_kit::model::Project>, name: &str) -> rune::El { crate::icons::badge(self, p, project, name) } };
+    (@one project_badge) => { fn project_badge(&self, p: &session_view::palette::Pal, project: Option<&openplan_kit::model::Project>, name: &str) -> rune::El { crate::icons::badge(self, p, project, name) } };
     (@one list_worktrees) => { fn list_worktrees(&mut self, project_id: &str) { crate::App::list_worktrees(self, project_id); } };
     (@one composer) => {
         fn composer(&self) -> &rune::TextEdit { &self.composer }
@@ -168,8 +168,8 @@ macro_rules! delegate_app_host_methods {
     (@one toast_fail) => { fn toast_fail(&mut self, title: &str, description: &str) { crate::status_toast::fail(self, title, description); } };
     (@one toast_say) => { fn toast_say(&mut self, title: &str, description: &str) { crate::status_toast::say(self, title, description); } };
     (@one toast_succeed) => { fn toast_succeed(&mut self, title: &str, description: &str) { crate::status_toast::succeed(self, title, description); } };
-    (@one write_server) => { fn write_server(&mut self, write: opencode_kit::client::Write) -> bool { crate::App::write(self, write) } };
-    (@one models) => { fn models(&self) -> &[opencode_pickers::Model] { &self.composer_ext.pickers.catalog.models } };
+    (@one write_server) => { fn write_server(&mut self, write: openplan_kit::client::Write) -> bool { crate::App::write(self, write) } };
+    (@one models) => { fn models(&self) -> &[openplan_pickers::Model] { &self.composer_ext.pickers.catalog.models } };
     (@one close_side_tab) => { fn close_side_tab(&mut self, key: &str, tx: &mut rune::Tx) { crate::App::close_side_tab(self, key, tx); } };
 }
 pub(crate) use delegate_app_host_methods;
@@ -289,7 +289,7 @@ pub fn build() -> Kernel<App> {
             })
         };
     }
-    b.register_overlay(pal_overlay!("overlay.pickers", layer::SURFACE_POPOVER, |s, p| opencode_pickers::view::layer(s, &p)).above("narrow.sheet"));
+    b.register_overlay(pal_overlay!("overlay.pickers", layer::SURFACE_POPOVER, |s, p| openplan_pickers::view::layer(s, &p)).above("narrow.sheet"));
     b.register_overlay(
         pal_overlay!("overlay.diagram", layer::MEDIA_LIGHTBOX, |s, p, cx| crate::diagram::view(s, &p, cx))
             .with_is_open(|s| rune::Tracked::untracked(&s.timeline_fx.diagram).is_open()).above("overlay.attachments.viewer")
@@ -500,7 +500,7 @@ fn register_core_systems(b: &mut KernelBuilder<App>) {
             .as_ref()
             .and_then(|(_, rx)| rx.try_recv().ok())
         {
-            crate::status_toast::fail(s, opencode_i18n::t!("common.requestFailed"), why);
+            crate::status_toast::fail(s, openplan_i18n::t!("common.requestFailed"), why);
             changed = true;
         }
         changed
@@ -654,7 +654,7 @@ struct WorkingStamp {
 #[derive(Default)]
 struct WorkingStampCell(std::cell::Cell<Option<WorkingStamp>>);
 
-static WORKING_STAMP: opencode_kernel::Slot<WorkingStampCell> = opencode_kernel::Slot::new();
+static WORKING_STAMP: openplan_kernel::Slot<WorkingStampCell> = openplan_kernel::Slot::new();
 
 enum WorkingSyncMode { Idle, ActiveOnly, Full }
 
@@ -701,7 +701,7 @@ struct DockMorphStamp {
 #[derive(Default)]
 struct DockMorphStampCell(std::cell::Cell<Option<DockMorphStamp>>);
 
-static DOCK_MORPH_STAMP: opencode_kernel::Slot<DockMorphStampCell> = opencode_kernel::Slot::new();
+static DOCK_MORPH_STAMP: openplan_kernel::Slot<DockMorphStampCell> = openplan_kernel::Slot::new();
 
 fn dock_morph_stamp(s: &App) -> DockMorphStamp {
     use rune::Tracked;

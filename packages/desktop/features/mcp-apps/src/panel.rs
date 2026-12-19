@@ -1,8 +1,8 @@
 //! Native transient `"mcp-app"` side-panel provider (parity with
 //! `packages/gui-plugins/src/mcp-app/renderer.tsx` and `packages/session-ui/src/tools/mcp-app-panel.ts`).
 
-use opencode_i18n::t;
-use opencode_ui::palette::Pal;
+use openplan_i18n::t;
+use openplan_ui::palette::Pal;
 use rune::{El, Tx, col};
 
 use super::host::McpAppsHost;

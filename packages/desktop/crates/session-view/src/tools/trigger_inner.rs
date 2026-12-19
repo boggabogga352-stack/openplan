@@ -4,10 +4,10 @@
 use std::borrow::Cow;
 use std::hash::{DefaultHasher, Hash};
 
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{El, TextStyle, col, el, icon, row, text};
 use rune_knobs::Knobs;
-use rune_theme_opencode::icons;
+use rune_theme_openplan::icons;
 
 use super::Call;
 use crate::disclosure::{Disclosure, Disclosures};
@@ -16,7 +16,7 @@ use crate::palette::Pal;
 use crate::style::{INSTANT, TOOL_CODE, UI};
 
 /// `--execute-line-trim`: `(var(--line-height-base) - var(--line-height-compact)) / 2`
-/// = `(20 - 16) / 2 = 2 pt` (`timeline-next.css:74-77`, `opencode#67434`).
+/// = `(20 - 16) / 2 = 2 pt` (`timeline-next.css:74-77`, `openplan#67434`).
 const EXECUTE_LINE_TRIM: f32 = 2.0;
 
 struct StackKey {
@@ -249,7 +249,7 @@ pub(super) fn execute_calls_list(id: &str) -> El {
 
 #[inline(never)]
 pub(super) fn execute_more_face(p: &Pal, hidden: usize) -> El {
-    let label = opencode_i18n::plural!("ui.common.moreCount", hidden);
+    let label = openplan_i18n::plural!("ui.common.moreCount", hidden);
     row()
         .key("calls-more")
         .role("button")
@@ -369,13 +369,13 @@ pub(super) fn execute_output_line(p: &Pal, id: &str, lines: usize, open: bool, f
     let name_font = if flat { UI.lh(20.0) } else { TOOL_CODE };
     let name_color = if flat { p.muted } else { p.text };
     line.child(
-        text(opencode_i18n::t!("ui.tool.execute.output"))
+        text(openplan_i18n::t!("ui.tool.execute.output"))
             .key("name")
             .font(name_font)
             .color(name_color),
     )
     .child(
-        text(opencode_i18n::plural!("ui.tool.execute.lines", lines))
+        text(openplan_i18n::plural!("ui.tool.execute.lines", lines))
             .key("args")
             .font(TOOL_CODE)
             .color(p.muted)
@@ -417,8 +417,8 @@ pub(super) fn execute_view_code_face(p: &Pal) -> El {
     row()
         .key("view-code")
         .role("button")
-        .label_static(opencode_i18n::t!("ui.tool.execute.viewCode"))
-        .help(opencode_i18n::t!("ui.tool.execute.viewCode"))
+        .label_static(openplan_i18n::t!("ui.tool.execute.viewCode"))
+        .help(openplan_i18n::t!("ui.tool.execute.viewCode"))
         .help_above()
         .size(20.0, 20.0)
         .center()

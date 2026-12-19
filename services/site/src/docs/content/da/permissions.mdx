@@ -1,6 +1,6 @@
 ---
 title: "Tilladelser"
-description: "Styr, hvad OpenCode-agenter må, med allow-, deny- og ask-regler i en bestemt rækkefølge. Reglerne matcher handlinger og ressourcer som stier og kommandoer."
+description: "Styr, hvad OpenPlan-agenter må, med allow-, deny- og ask-regler i en bestemt rækkefølge. Reglerne matcher handlinger og ressourcer som stier og kommandoer."
 ---
 
 Tilladelser styrer, om en agent må udføre en handling på en ressource.
@@ -8,11 +8,11 @@ Tilladelser styrer, om en agent må udføre en handling på en ressource.
 ## Konfiguration
 
 En almindelig opsætning er at bede om godkendelse, før der køres shellkommandoer, tillade rutinemæssige opslag i Git
-og altid blokere pushes. Tilføj reglerne i denne rækkefølge i `opencode.jsonc`:
+og altid blokere pushes. Tilføj reglerne i denne rækkefølge i `openplan.jsonc`:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
@@ -54,7 +54,7 @@ Hver regel kræver tre strengfelter:
 | `deny`  | Blokér handlingen                   |
 | `ask`   | Vent på en beslutning fra klienten  |
 
-Hvis ingen regel matcher, bruger OpenCode `ask`.
+Hvis ingen regel matcher, bruger OpenPlan `ask`.
 
 ## Matchning
 
@@ -85,7 +85,7 @@ Et shellmønster, der slutter med ` *`, matcher også kommandoen uden argumenter
 
 Dette matcher både `git status` og `git status --short`.
 
-OpenCode samler reglerne i rækkefølge og bruger den sidste, der matcher. Konfigurationer med lavere prioritet
+OpenPlan samler reglerne i rækkefølge og bruger den sidste, der matcher. Konfigurationer med lavere prioritet
 indlæses først, efterfulgt af globale regler og til sidst agentregler.
 
 ```jsonc
@@ -98,7 +98,7 @@ indlæses først, efterfulgt af globale regler og til sidst agentregler.
 ```
 
 En handling kan omfatte flere ressourcer, f.eks. hvis en patch ændrer flere
-filer. Hvis bare én ressource giver `deny`, afvises hele handlingen. Hvis ingen afvises, men mindst én giver `ask`, spørger OpenCode. Ellers tillades handlingen.
+filer. Hvis bare én ressource giver `deny`, afvises hele handlingen. Hvis ingen afvises, men mindst én giver `ask`, spørger OpenPlan. Ellers tillades handlingen.
 
 ## Handlinger
 
@@ -120,8 +120,8 @@ bruger i øjeblikket disse handlinger og ressourcer:
 | `generate_image`       | Den valgte billedmodel som `providerID/modelID` plus `#variant`, når den er angivet |
 | `external_directory`   | Kanonisk grænse for ekstern mappe, normalt med `/*` til sidst                |
 | `<server>_<tool>`      | `*` for et MCP-værktøj. Bogstaver, cifre, `_` og `-` bevares i begge navne, mens alle andre tegn erstattes med `_`. |
-| `opencode_list_mcp_resources` | MCP-servernavn                                                         |
-| `opencode_read_mcp_resource`  | `<server>:<uri>`                                                       |
+| `openplan_list_mcp_resources` | MCP-servernavn                                                         |
+| `openplan_read_mcp_resource`  | `<server>:<uri>`                                                       |
 | `execute`              | `*`; ved afvisning deaktiveres Code Mode, og værktøjerne vises direkte. Indlejrede værktøjer håndhæver fortsat deres egne regler. |
 
 MCP-handlinger bevarer bindestreger, så værktøjer fra en server med navnet `mcp-atlassian` matcher `mcp-atlassian_*`, ikke
@@ -143,13 +143,13 @@ Tillad f.eks. én skill og afvis alle andre skills:
 ## Mapper
 
 Hvis en sti ligger uden for både den aktive Location og projektets worktree (forudsat at worktreen ikke er filsystemets rod),
-kontrollerer OpenCode `external_directory` før reglerne for `read` eller `edit`. Standardpolitikken
-tillader `external_directory`, så OpenCode ikke beder om godkendelse til eksterne stier, medmindre du tilføjer en regel.
+kontrollerer OpenPlan `external_directory` før reglerne for `read` eller `edit`. Standardpolitikken
+tillader `external_directory`, så OpenPlan ikke beder om godkendelse til eksterne stier, medmindre du tilføjer en regel.
 Brug følgende for at blive spurgt, hver gang en agent vil tilgå noget uden for projektet:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "external_directory", "resource": "*", "effect": "ask" },
   ],
@@ -160,7 +160,7 @@ Du kan tilføje mere specifikke regler bagefter for at tillade eller afvise adga
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "external_directory", "resource": "~/projects/reference/*", "effect": "allow" },
     { "action": "read", "resource": "~/projects/reference/*", "effect": "allow" },
@@ -183,21 +183,21 @@ For `external_directory`, `read` og `edit` udvides et indledende `~`, `~/`, `$HO
 Shell-ressourcer forbliver rå kommandotekst og udvides ikke med hjemmemappen.
 
 <Callout type="warning">
-  `shell` kører med værtssystemets brugers filsystem-, proces- og netværksrettigheder. OpenCode kan ikke altid udlede mapperne
+  `shell` kører med værtssystemets brugers filsystem-, proces- og netværksrettigheder. OpenPlan kan ikke altid udlede mapperne
   af kommandoteksten, så brug en snæver liste over tilladte shellkommandoer frem for mønstre, der skal genkende alle farlige kommandoer.
 </Callout>
 
 Relative stier til ændringer kan pege uden for den aktive Location, men stadig inden for
-projektets worktree. OpenCode omsætter eksplicitte eksterne stier til deres kanoniske form, før de matches mod reglerne,
+projektets worktree. OpenPlan omsætter eksplicitte eksterne stier til deres kanoniske form, før de matches mod reglerne,
 så giv kun adgang til mapper, du har tillid til.
 
 ## Scanner
 
-OpenCode bruger sin indbyggede shellscanner til at kontrollere tilladelser i Bash, Zsh, POSIX `sh` og PowerShell. Kommandoer med f.eks. ugyldig syntaks eller dynamisk evaluering som `eval` kan ikke analyseres sikkert. Hvis en afvisningsregel for `shell` gælder, stopper kommandoen med en scannerfejl, fordi underkommandoerne ikke kan kontrolleres mod reglen. Ellers kræves der godkendelse af hele kommandoen som én `shell`-ressource og af `external_directory` `*`. Den anden godkendelse kan kun komme fra brugeren eller en regel, der tillader alle mapper. Ingen af godkendelserne gemmes som mønster.
+OpenPlan bruger sin indbyggede shellscanner til at kontrollere tilladelser i Bash, Zsh, POSIX `sh` og PowerShell. Kommandoer med f.eks. ugyldig syntaks eller dynamisk evaluering som `eval` kan ikke analyseres sikkert. Hvis en afvisningsregel for `shell` gælder, stopper kommandoen med en scannerfejl, fordi underkommandoerne ikke kan kontrolleres mod reglen. Ellers kræves der godkendelse af hele kommandoen som én `shell`-ressource og af `external_directory` `*`. Den anden godkendelse kan kun komme fra brugeren eller en regel, der tillader alle mapper. Ingen af godkendelserne gemmes som mønster.
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [
     {
       "permissions": [
@@ -209,7 +209,7 @@ OpenCode bruger sin indbyggede shellscanner til at kontrollere tilladelser i Bas
 }
 ```
 
-OpenCode anvender tilladelsesregler og gemte godkendelsesmønstre på hver udtrukket underkommando og hvert `cd`-mål og forsøger at udlede de relevante mapper. Der er ingen særskilt godkendelsestilstand eller generel begrænsning for ukendte mapper.
+OpenPlan anvender tilladelsesregler og gemte godkendelsesmønstre på hver udtrukket underkommando og hvert `cd`-mål og forsøger at udlede de relevante mapper. Der er ingen særskilt godkendelsestilstand eller generel begrænsning for ukendte mapper.
 
 ## Standarder
 
@@ -229,7 +229,7 @@ Medfølgende agenter tilføjer disse politikker:
 | Agent        | Ekstra politik                                                                 |
 | ------------ | ------------------------------------------------------------------------------- |
 | `build`      | Tillader spørgsmål                                                              |
-| `plan`       | Tillader spørgsmål. Tillader kun at redigere filer under `~/.opencode/plan`. |
+| `plan`       | Tillader spørgsmål. Tillader kun at redigere filer under `~/.openplan/plan`. |
 | `general`    | Afviser spørgsmål og start af subagenter                                        |
 | `explore`    | Afviser alt undtagen shellkommandoer, fillæsning, globs, grep, hentning fra nettet, websøgning og adgang til eksterne mapper. Spørger før læsning af `.env`. |
 | `title`      | Afviser alle handlinger                                                         |
@@ -248,7 +248,7 @@ Læg fælles regler på topniveau og mere specifikke regler under
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
@@ -288,7 +288,7 @@ shell: git status * → allow
 Gemte godkendelser er varige `allow`-regler afgrænset til projektet. De tilsidesætter aldrig
 en konfigureret `deny`. Værktøjerne foreslår selv, hvilket mønster der skal gemmes: Nogle foreslår `*`,
 shellværktøjet foreslår kommandopræfikser, og værktøjet til at hente websider foreslår webstedet fra URL'en (f.eks.
-`https://opencode.ai/*`), og skills og subagenter foreslår deres ID'er.
+`https://openplan.ai/*`), og skills og subagenter foreslår deres ID'er.
 Gennemgå brede godkendelser, og fjern dem, der ikke længere er nødvendige.
 
 Klienter kan vedhæfte feedback, når de afviser. Ikke-interaktive klienter skal beslutte,
@@ -296,7 +296,7 @@ hvordan de håndterer godkendelsesanmodninger; konfigurerede `deny`-regler hånd
 
 ## Politikker
 
-En [politik](/policies) kan blokere en handling, efter at OpenCode har evalueret disse regler og gemte
+En [politik](/policies) kan blokere en handling, efter at OpenPlan har evalueret disse regler og gemte
 godkendelser. Den ændrer `allow` eller `ask` til `deny` og giver aldrig adgang.
 
 ```jsonc

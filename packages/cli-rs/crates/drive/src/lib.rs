@@ -1,4 +1,4 @@
-//! `OPENCODE_DRIVE` serves a headless app over WebSocket. Each action runs on the UI thread and paints one frame
+//! `OPENPLAN_DRIVE` serves a headless app over WebSocket. Each action runs on the UI thread and paints one frame
 //! before the next request.
 
 pub mod capture;

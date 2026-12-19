@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds and assembles `OpenCode Office Engine.app` for macOS (arm64 or x64).
+# Builds and assembles `OpenPlan Office Engine.app` for macOS (arm64 or x64).
 #
 #   package-macos.sh [--arch arm64|x64] [--assemble-only] <out-zip-or-dir>
 set -euo pipefail
@@ -41,17 +41,17 @@ revision=$(sed -n 's/^pub const OFFICE_ENGINE_REVISION: u32 = \([0-9][0-9]*\);$/
 version="$bo_ver.$revision"
 release_version="$bo_ver-$revision"
 
-OPENCODE_OFFICE_ENGINE_VERSION="$version" cargo build --release --locked --manifest-path "$engine/Cargo.toml" --target "$triple"
-bin="$engine/target/$triple/release/opencode-office-engine"
+OPENPLAN_OFFICE_ENGINE_VERSION="$version" cargo build --release --locked --manifest-path "$engine/Cargo.toml" --target "$triple"
+bin="$engine/target/$triple/release/openplan-office-engine"
 [ -x "$bin" ] || { echo "Missing built binary $bin" >&2; exit 1; }
 strip -x "$bin"
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-app="$work/OpenCode Office Engine.app"
+app="$work/OpenPlan Office Engine.app"
 mkdir -p "$app/Contents/MacOS"
-cp "$bin" "$app/Contents/MacOS/opencode-office-engine"
-chmod 755 "$app/Contents/MacOS/opencode-office-engine"
+cp "$bin" "$app/Contents/MacOS/openplan-office-engine"
+chmod 755 "$app/Contents/MacOS/openplan-office-engine"
 
 cat > "$app/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -61,13 +61,13 @@ cat > "$app/Contents/Info.plist" <<EOF
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleExecutable</key>
-  <string>opencode-office-engine</string>
+  <string>openplan-office-engine</string>
   <key>CFBundleIdentifier</key>
-  <string>co.anomaly.opencode.office-engine</string>
+  <string>co.anomaly.openplan.office-engine</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>OpenCode Office Engine</string>
+  <string>OpenPlan Office Engine</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -92,7 +92,7 @@ fi
 out=${out:-"$engine/dist"}
 mkdir -p "$out"
 codesign --force --sign - "$app"
-name="OpenCode-Office-Engine-$version-macos-$arch.zip"
+name="OpenPlan-Office-Engine-$version-macos-$arch.zip"
 zip="$out/$name"
 rm -f "$zip"
 /usr/bin/ditto -c -k --norsrc --keepParent "$app" "$zip"

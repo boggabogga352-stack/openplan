@@ -35,8 +35,8 @@ pub(crate) struct SidebarTopAnchors {
     pub nav_sessions: TopAnchor,
 }
 
-pub(crate) static SIDEBAR_TOP_ANCHORS: opencode_kernel::Slot<SidebarTopAnchors> =
-    opencode_kernel::Slot::new();
+pub(crate) static SIDEBAR_TOP_ANCHORS: openplan_kernel::Slot<SidebarTopAnchors> =
+    openplan_kernel::Slot::new();
 
 /// A new draft and its first send replace rows above the viewport. Pin before layout
 /// so Rune doesn't restore the old visible row or follow it when the list reorders.

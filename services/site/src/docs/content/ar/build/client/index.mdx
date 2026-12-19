@@ -1,17 +1,17 @@
 ---
 title: "JavaScript"
-description: "اربط تطبيقك بخادم OpenCode باستخدام @opencode/client، عميل TypeScript لواجهة HTTP API في OpenCode."
+description: "اربط تطبيقك بخادم OpenPlan باستخدام @openplan/client، عميل TypeScript لواجهة HTTP API في OpenPlan."
 ---
 
-`@opencode/client` هو عميل TypeScript لواجهة HTTP API في OpenCode.
-استخدمه عندما يتصل تطبيقك بخادم OpenCode عبر
+`@openplan/client` هو عميل TypeScript لواجهة HTTP API في OpenPlan.
+استخدمه عندما يتصل تطبيقك بخادم OpenPlan عبر
 الشبكة. وتُولَّد أنواعه الأصلية وطرقه من العقد نفسه الذي يولّد
 [مرجع API](/build/api). وتأتي أنواع RPC للملحقات من تعريفات RPC المستوردة.
 
 ## التثبيت
 
 ```sh
-bun add @opencode/client
+bun add @openplan/client
 ```
 
 ## إنشاء عميل
@@ -19,9 +19,9 @@ bun add @opencode/client
 أنشئ عميلًا باستخدام عنوان URL للخادم. ستجد الطرق مجمّعة حسب موارد API:
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { OpenPlan } from "@openplan/client"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -37,17 +37,17 @@ await client.session.prompt({
 
 ## الترويسات والطلبات
 
-مرّر ترويسات المصادقة أو التطبيق الافتراضية إلى `OpenCode.make` بـ
+مرّر ترويسات المصادقة أو التطبيق الافتراضية إلى `OpenPlan.make` بـ
 `headers`. ويمكنك أيضًا تمرير تنفيذ مخصّص لـ `fetch`. وتقبل كل عملية
 خيارات طلب كوسيطها الأخير لـ`AbortSignal` أو ترويسات
 خاصة بالطلب. أما اشتراكات الأحداث فلا تقبل سوى إلغاء اشتراك المتلقّي نفسه،
 وتستخدم ترويسات العميل الأساسي.
 
 ```ts
-const client = OpenCode.make({
-  baseUrl: "https://opencode.example.com",
+const client = OpenPlan.make({
+  baseUrl: "https://openplan.example.com",
   headers: {
-    authorization: `Bearer ${process.env.OPENCODE_TOKEN}`,
+    authorization: `Bearer ${process.env.OPENPLAN_TOKEN}`,
   },
 })
 
@@ -91,8 +91,8 @@ for await (const event of client.event.subscribe({ types: ["config.updated"] }))
 استورد العقد المشترك لملحق ومرّره إلى `client.rpc`:
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
 const result = await acme.search(
@@ -149,7 +149,7 @@ for await (const event of acme.events.subscribe("updated")) {
 
 نقاط دخول العميل الرئيسية متوافقة مع المتصفح ولا تتضمن إدارة
 العمليات المحلية. وفي تطبيق Node، استورد واجهة خدمة Promise
-الأصلية من `@opencode/client/service`.
+الأصلية من `@openplan/client/service`.
 
 - يعيد `Service.discover()` نقطة نهاية مسجّلة سليمة دون بدء
   عملية.
@@ -158,11 +158,11 @@ for await (const event of acme.events.subscribe("updated")) {
 - وينشئ `Service.headers(endpoint)` ترويسات المصادقة لعميل.
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Service } from "@opencode/client/service"
+import { OpenPlan } from "@openplan/client"
+import { Service } from "@openplan/client/service"
 
 const endpoint = await Service.ensure()
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: endpoint.url,
   headers: Service.headers(endpoint),
 })
@@ -176,9 +176,9 @@ const info = await client.server.info()
 
 ```ts
 const endpoint = await Service.ensure({
-  file: "/var/run/opencode/service.json",
+  file: "/var/run/openplan/service.json",
   version: (version) => version.startsWith("2."),
-  command: ["opencode", "serve", "--service"],
+  command: ["openplan", "serve", "--service"],
   onStart(reason, previousVersion) {
     console.log(reason, previousVersion)
   },
@@ -186,4 +186,4 @@ const endpoint = await Service.ensure({
 ```
 
 أغفل هذه الخيارات لاستخدام مسار التسجيل القياسي وأمر
-`opencode serve --service`.
+`openplan serve --service`.

@@ -1,28 +1,28 @@
 import { describe, expect, test } from "bun:test"
 import { eq } from "drizzle-orm"
 import { Effect, Layer, Queue, Schema, Stream } from "effect"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Bus } from "@opencode/core/bus"
-import { Config } from "@opencode/core/config"
-import { Database } from "@opencode/core/database/database"
-import { EnvSecret } from "@opencode/core/env-secret"
-import { EnvSecretInstructions } from "@opencode/core/env-secret/instructions"
-import { EnvSecretRedact } from "@opencode/core/env-secret/redact"
-import { Flag } from "@opencode/core/flag"
-import { Form } from "@opencode/core/form"
-import { Instructions } from "@opencode/core/instructions/index"
-import { Location } from "@opencode/core/location"
-import { Permission } from "@opencode/core/permission"
-import { PluginHooks } from "@opencode/core/plugin/hooks"
-import { ProjectSchema } from "@opencode/core/project/schema"
-import { ProjectTable, upsertProject } from "@opencode/core/project/sql"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Session } from "@opencode/core/session"
-import { Shell } from "@opencode/core/shell"
-import { Tool } from "@opencode/core/tool"
-import { EnvSecretTool } from "@opencode/core/tool/plugin/env-secret"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
-import { LayerNode } from "@opencode/util/effect/layer-node"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { Bus } from "@openplan/core/bus"
+import { Config } from "@openplan/core/config"
+import { Database } from "@openplan/core/database/database"
+import { EnvSecret } from "@openplan/core/env-secret"
+import { EnvSecretInstructions } from "@openplan/core/env-secret/instructions"
+import { EnvSecretRedact } from "@openplan/core/env-secret/redact"
+import { Flag } from "@openplan/core/flag"
+import { Form } from "@openplan/core/form"
+import { Instructions } from "@openplan/core/instructions/index"
+import { Location } from "@openplan/core/location"
+import { Permission } from "@openplan/core/permission"
+import { PluginHooks } from "@openplan/core/plugin/hooks"
+import { ProjectSchema } from "@openplan/core/project/schema"
+import { ProjectTable, upsertProject } from "@openplan/core/project/sql"
+import { AbsolutePath } from "@openplan/core/schema"
+import { Session } from "@openplan/core/session"
+import { Shell } from "@openplan/core/shell"
+import { Tool } from "@openplan/core/tool"
+import { EnvSecretTool } from "@openplan/core/tool/plugin/env-secret"
+import { makeLocationNode } from "@openplan/util/effect/app-node"
+import { LayerNode } from "@openplan/util/effect/layer-node"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { it, testEffect } from "./lib/effect"
 import { permissionLayer } from "./lib/permission"
@@ -202,7 +202,7 @@ describe("EnvSecret.Service", () => {
 describe("EnvSecret runtime integration", () => {
   it.live("injects secrets into shell env, scrubs chunk boundaries & tool outputs, updates instructions, and handles request_secret", () =>
     Effect.gen(function* () {
-      const dir = (yield* tmpdirScoped("opencode-env-secret-")).path
+      const dir = (yield* tmpdirScoped("openplan-env-secret-")).path
       const secretValue = "sk_eleven_live_9876543210"
       const requestedValue = "sk_stripe_live_5555555555"
 
@@ -431,7 +431,7 @@ describe("EnvSecret runtime integration", () => {
 
   it.live("stays inert when env_secrets flag is disabled", () =>
     Effect.gen(function* () {
-      const dir = (yield* tmpdirScoped("opencode-env-secret-off-")).path
+      const dir = (yield* tmpdirScoped("openplan-env-secret-off-")).path
       const envSecretToolNode = makeLocationNode({
         name: "test/env-secret-plugin-off",
         layer: Layer.effectDiscard(

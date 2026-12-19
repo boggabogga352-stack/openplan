@@ -42,9 +42,9 @@ pub fn approves(artifact: &Artifact) -> bool {
     artifact.sha256.starts_with(TAG)
 }
 
-/// Script plugins are on unless `OPENCODE_PLUGIN_SCRIPT` is `0`, `false` or `off`.
+/// Script plugins are on unless `OPENPLAN_PLUGIN_SCRIPT` is `0`, `false` or `off`.
 pub fn enabled() -> bool {
-    !crate::turned_off(std::env::var_os("OPENCODE_PLUGIN_SCRIPT").as_deref())
+    !crate::turned_off(std::env::var_os("OPENPLAN_PLUGIN_SCRIPT").as_deref())
 }
 
 /// Reads `plugin.toml` and every `.js` file in `dir`, and any `.ts` left so [`parse_manifest`] can refuse it.
@@ -95,7 +95,7 @@ pub fn define_with(sources: &Sources, options: Option<&str>, memory: usize) -> R
 /// Live reachable heap bytes an idle activation of `sources` holds once setup ran.
 pub fn idle_memory(sources: &Sources) -> Result<u64, String> {
     let built = Built::new(sources)?;
-    let mut registered = opencode_plugin_abi::Registered::new(&built.manifest.id, None);
+    let mut registered = openplan_plugin_abi::Registered::new(&built.manifest.id, None);
     let limit = crate::contain::Limits::default().overrun;
     let plugin =
         vm::measuring_idle_heap(|| bind::setup(&built.compiled, &mut registered.setup(), limit, MEMORY, None))?;

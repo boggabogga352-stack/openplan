@@ -11,7 +11,7 @@ machine.COMMAND_TIMEOUT = 15;
 // Leading-edge cooldown and trailing debounce (seconds) when cycling sessions rapidly.
 machine.ATTACH_DEBOUNCE_S = 0.15;
 // Bounded cache of confirmed no-goal `(server, session)` pairs kept across detaches until
-// invalidated by `rpc.opencode.goal.changed` or `Server.Connected`.
+// invalidated by `rpc.openplan.goal.changed` or `Server.Connected`.
 const MAX_EMPTY_ENTRIES = 64;
 // Waits before the 1st, 2nd and 3rd refetch of a snapshot that failed; then the session shows no
 // goal.
@@ -369,7 +369,7 @@ function transition(state, event) {
     }
     if (c.action === "clear") {
         // The server confirmed `/goal clear` deleted the session's goal; clear local state right
-        // away so the pill never stays stuck if `rpc.opencode.goal.changed` is missed or delayed.
+        // away so the pill never stays stuck if `rpc.openplan.goal.changed` is missed or delayed.
         if (state.target != null && state.target.key === event.key) {
             forgetEmpty(state, event.key);
             state.sessions[event.key] = { kind: "live", goal: null };

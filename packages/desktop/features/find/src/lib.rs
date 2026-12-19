@@ -22,8 +22,8 @@ pub mod view;
 use std::borrow::Cow;
 use std::sync::Arc;
 
-use opencode_kit::model::Transcript;
-use opencode_ui::keymap::Bind;
+use openplan_kit::model::Transcript;
+use openplan_ui::keymap::Bind;
 use rune::{HighlightLayoutBatch, Key, KeyEvent, Latest, TextEdit, Tx, Waker};
 use session_view::disclosure::Disclosures;
 
@@ -39,7 +39,7 @@ pub use view::{bar, menu_items, preview_overlay};
 pub type HighlightBatchCallback = Box<dyn FnOnce(&mut dyn FindHost, HighlightLayoutBatch, &mut Tx)>;
 
 /// Object-safe host boundary for session timeline Find (`⌘F` / `Ctrl+F`).
-pub trait FindHost: opencode_kernel::AppEnv {
+pub trait FindHost: openplan_kernel::AppEnv {
     fn find(&self) -> &Find;
     fn find_mut(&mut self) -> &mut Find;
 
@@ -179,7 +179,7 @@ pub trait FindHost: opencode_kernel::AppEnv {
 
     /// BCP-47 language tag used for locale-aware search folding (e.g. Turkish/Azerbaijani `I`).
     fn search_fold_language(&self) -> &str {
-        opencode_i18n::locale().tag()
+        openplan_i18n::locale().tag()
     }
 }
 

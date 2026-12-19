@@ -1,7 +1,7 @@
 [package]
 name = "browser-pane"
 version = "0.0.1"
-description = "Embeddable Chromium browser pane for Rune apps via the OpenCode Browser Engine sidecar"
+description = "Embeddable Chromium browser pane for Rune apps via the OpenPlan Browser Engine sidecar"
 edition.workspace = true
 license.workspace = true
 
@@ -21,7 +21,7 @@ browser-extensions = { path = "../browser-extensions" }
 browser-policy = { path = "../browser-policy" }
 # The operating system's certificate check, as every request of the app (the engine download).
 net-trust = { path = "../net-trust", optional = true }
-opencode-i18n = { path = "../opencode-i18n" }
+openplan-i18n = { path = "../openplan-i18n" }
 rune.workspace = true
 rune-sha = { workspace = true, optional = true }
 serde = { version = "1", features = ["derive"] }

@@ -1,7 +1,7 @@
 //! Resolves global window edge slots (`window.bottom` and `window.right`) alongside the native
 //! `PerfPanel` for both the main shell and popped-out Settings windows.
 
-use opencode_plugin_spec::SlotName;
+use openplan_plugin_spec::SlotName;
 use rune::{Cx, col, row};
 
 use crate::App;

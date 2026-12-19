@@ -1,5 +1,5 @@
 //! Native Ghostty terminal core (`libghostty-vt` `v1.4.0`) and off-main-thread PTY session
-//! worker for OpenCode (Rune).
+//! worker for OpenPlan (Rune).
 
 // Unsafe FFI is confined to `ffi_fns`, `ghostty`, and the single native `polling::Poller::add`
 // call in `inbox`; every other module (and the entire `wasm32` host build) forbids unsafe code.

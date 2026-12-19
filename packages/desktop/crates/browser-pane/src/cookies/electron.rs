@@ -1,5 +1,5 @@
-//! Read-only, channel-aware Electron OpenCode (`ai.opencode.desktop*`) browser cookie discovery
-//! and silent per-OS decryption (`Partitions/opencode-browser`).
+//! Read-only, channel-aware Electron OpenPlan (`ai.openplan.desktop*`) browser cookie discovery
+//! and silent per-OS decryption (`Partitions/openplan-browser`).
 //!
 //! Safety invariants:
 //! - Strictly read-only: never writes to, locks, or creates files inside Electron's `userData`
@@ -22,10 +22,10 @@ use super::database::SnapshotScratch;
 use super::{CookieRead, ImportFailure, PROBE_COOKIE_HOST, PROBE_COOKIE_NAME};
 use crate::protocol::WireCookie;
 
-/// Electron's persistent in-app browser partition folder (`PARTITION = "persist:opencode-browser"`).
-pub const ELECTRON_PARTITION_DIR: &str = "opencode-browser";
+/// Electron's persistent in-app browser partition folder (`PARTITION = "persist:openplan-browser"`).
+pub const ELECTRON_PARTITION_DIR: &str = "openplan-browser";
 
-/// Electron OpenCode channel derived from its `userData` folder name.
+/// Electron OpenPlan channel derived from its `userData` folder name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ElectronChannel {
     Stable,
@@ -36,14 +36,14 @@ pub enum ElectronChannel {
 impl ElectronChannel {
     pub fn from_user_data_dir(user_data: &Path) -> Self {
         match user_data.file_name().and_then(|n| n.to_str()) {
-            Some("ai.opencode.desktop.beta") => Self::Beta,
-            Some("ai.opencode.desktop.dev") => Self::Dev,
+            Some("ai.openplan.desktop.beta") => Self::Beta,
+            Some("ai.openplan.desktop.dev") => Self::Dev,
             _ => Self::Stable,
         }
     }
 }
 
-/// A discovered Electron OpenCode browser partition holding a cookie SQLite database.
+/// A discovered Electron OpenPlan browser partition holding a cookie SQLite database.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ElectronCookieSource {
     pub user_data: PathBuf,
@@ -60,7 +60,7 @@ pub enum SilentElectronRead {
         source_dir: PathBuf,
         read: CookieRead,
     },
-    /// No Electron `Partitions/opencode-browser` cookie database exists in any candidate folder.
+    /// No Electron `Partitions/openplan-browser` cookie database exists in any candidate folder.
     NoSource,
     /// OS key store denied non-interactive access or lacked the item (e.g. macOS
     /// `errSecInteractionNotAllowed` / `errSecItemNotFound`, missing `Local State` DPAPI key, or
@@ -74,7 +74,7 @@ pub enum SilentElectronRead {
     Failed(ImportFailure),
 }
 
-/// True when `cookie` is OpenCode's internal startup persistence probe cookie.
+/// True when `cookie` is OpenPlan's internal startup persistence probe cookie.
 pub(super) fn is_probe_cookie(cookie: &WireCookie) -> bool {
     cookie.host.trim_start_matches('.').eq_ignore_ascii_case(PROBE_COOKIE_HOST)
         && cookie.name == PROBE_COOKIE_NAME
@@ -100,7 +100,7 @@ pub fn find_partition_cookie_db(partition_dir: &Path) -> Option<PathBuf> {
 
 /// Discovers the first Electron `userData` folder in `official_dirs` (caller-supplied channel
 /// priority order, e.g. `dirs::official()`) that contains a non-symlink
-/// `Partitions/opencode-browser` cookie database.
+/// `Partitions/openplan-browser` cookie database.
 pub fn discover_electron_source(official_dirs: &[PathBuf]) -> Option<ElectronCookieSource> {
     for user_data in official_dirs {
         let partition_dir = user_data.join("Partitions").join(ELECTRON_PARTITION_DIR);
@@ -116,25 +116,25 @@ pub fn discover_electron_source(official_dirs: &[PathBuf]) -> Option<ElectronCoo
     None
 }
 
-/// Channel-appropriate macOS login Keychain `(service, account)` pairs for Electron OpenCode.
-/// `<Name> Key` comes first because Electron's Safe Storage item stores `acct = "OpenCode Key"`
-/// (verified via metadata-only `security find-generic-password -s "OpenCode Safe Storage"`).
+/// Channel-appropriate macOS login Keychain `(service, account)` pairs for Electron OpenPlan.
+/// `<Name> Key` comes first because Electron's Safe Storage item stores `acct = "OpenPlan Key"`
+/// (verified via metadata-only `security find-generic-password -s "OpenPlan Safe Storage"`).
 #[cfg(target_os = "macos")]
 pub(super) fn macos_keychain_candidates(channel: ElectronChannel) -> &'static [(&'static str, &'static str)] {
     match channel {
         ElectronChannel::Stable => &[
-            ("OpenCode Safe Storage", "OpenCode Key"),
-            ("OpenCode Safe Storage", "OpenCode"),
+            ("OpenPlan Safe Storage", "OpenPlan Key"),
+            ("OpenPlan Safe Storage", "OpenPlan"),
         ],
         ElectronChannel::Beta => &[
-            ("OpenCode Beta Safe Storage", "OpenCode Beta Key"),
-            ("OpenCode Beta Safe Storage", "OpenCode Beta"),
-            ("OpenCode Beta Safe Storage", "OpenCode"),
+            ("OpenPlan Beta Safe Storage", "OpenPlan Beta Key"),
+            ("OpenPlan Beta Safe Storage", "OpenPlan Beta"),
+            ("OpenPlan Beta Safe Storage", "OpenPlan"),
         ],
         ElectronChannel::Dev => &[
-            ("OpenCode Dev Safe Storage", "OpenCode Dev Key"),
-            ("OpenCode Dev Safe Storage", "OpenCode Dev"),
-            ("OpenCode Dev Safe Storage", "OpenCode"),
+            ("OpenPlan Dev Safe Storage", "OpenPlan Dev Key"),
+            ("OpenPlan Dev Safe Storage", "OpenPlan Dev"),
+            ("OpenPlan Dev Safe Storage", "OpenPlan"),
         ],
     }
 }
@@ -144,23 +144,23 @@ pub(super) fn macos_keychain_candidates(channel: ElectronChannel) -> &'static [(
 pub(super) fn linux_keyring_candidates(channel: ElectronChannel) -> &'static [&'static str] {
     match channel {
         ElectronChannel::Stable => &[
-            "OpenCode Safe Storage",
-            "OpenCode",
-            "opencode",
+            "OpenPlan Safe Storage",
+            "OpenPlan",
+            "openplan",
             "Chromium Safe Storage",
             "chromium",
         ],
         ElectronChannel::Beta => &[
-            "OpenCode Beta Safe Storage",
-            "OpenCode Beta",
-            "opencode-beta",
+            "OpenPlan Beta Safe Storage",
+            "OpenPlan Beta",
+            "openplan-beta",
             "Chromium Safe Storage",
             "chromium",
         ],
         ElectronChannel::Dev => &[
-            "OpenCode Dev Safe Storage",
-            "OpenCode Dev",
-            "opencode-dev",
+            "OpenPlan Dev Safe Storage",
+            "OpenPlan Dev",
+            "openplan-dev",
             "Chromium Safe Storage",
             "chromium",
         ],

@@ -3,7 +3,7 @@ title: "Go"
 description: "وصول موثوق إلى نماذج برمجة مفتوحة عبر ثلاث خطط، لشخص واحد أو لفريق كامل."
 ---
 
-يمنحك OpenCode Go وصولًا موثوقًا إلى نماذج برمجة مفتوحة شائعة، عبر ثلاث خطط:
+يمنحك OpenPlan Go وصولًا موثوقًا إلى نماذج برمجة مفتوحة شائعة، عبر ثلاث خطط:
 
 | الخطة        | السعر                | الاستخدام المشمول                                                                |
 | ------------ | -------------------- | -------------------------------------------------------------------------------- |
@@ -14,14 +14,14 @@ description: "وصول موثوق إلى نماذج برمجة مفتوحة عب
 تتوفّر خطتا Go وGo Plus أيضًا بمدد 3 و6 و12 شهرًا، بتكلفة شهرية أقل بنسبة تصل إلى 10%. راجع
 [دورات الفوترة](#billing-cycles).
 
-يعمل Go مثل أي مزوّد آخر في OpenCode. والاشتراك **اختياري تمامًا**؛ يمكنك استخدام OpenCode من دونه.
+يعمل Go مثل أي مزوّد آخر في OpenPlan. والاشتراك **اختياري تمامًا**؛ يمكنك استخدام OpenPlan من دونه.
 
 والخدمة مصمّمة أساسًا للمستخدمين الدوليين وتوفّر وصولًا عالميًا مستقرًا.
 
 ## كيف يعمل
 
-1. سجّل الدخول إلى [OpenCode Console](https://opencode.ai/console)، واشترك في Go أو Go Plus أو Go Teams، وأضف تفاصيل الفوترة.
-2. شغّل `/connect` في TUI، واختر **OpenCode**، وسجّل الدخول بحسابك في OpenCode.
+1. سجّل الدخول إلى [OpenPlan Console](https://openplan.ai/console)، واشترك في Go أو Go Plus أو Go Teams، وأضف تفاصيل الفوترة.
+2. شغّل `/connect` في TUI، واختر **OpenPlan**، وسجّل الدخول بحسابك في OpenPlan.
 
    ```text
    /connect
@@ -41,7 +41,7 @@ description: "وصول موثوق إلى نماذج برمجة مفتوحة عب
   يغطي Go Teams حسابات الخدمة.
 </Callout>
 
-راجع [قائمة النماذج الحالية](https://opencode.ai/console/go#models). وقد تتغير مع اختبارنا نماذج جديدة وإضافتها.
+راجع [قائمة النماذج الحالية](https://openplan.ai/console/go#models). وقد تتغير مع اختبارنا نماذج جديدة وإضافتها.
 
 ### تفعيل النماذج المقيّدة
 
@@ -89,7 +89,7 @@ description: "وصول موثوق إلى نماذج برمجة مفتوحة عب
 
 ## أين يمكنني استخدامه؟
 
-صُمّم OpenCode Go لـ [OpenCode](https://opencode.ai) ووكلاء برمجة آخرين
+صُمّم OpenPlan Go لـ [OpenPlan](https://openplan.ai) ووكلاء برمجة آخرين
 يولّدون أنواعًا مشابهة من الطلبات. وتُراقب حركة المرور بحثًا عن إساءة استخدام
 تضعف تجربة المستخدمين الآخرين.
 
@@ -98,30 +98,30 @@ description: "وصول موثوق إلى نماذج برمجة مفتوحة عب
 1. يرسل طلبات من النوع المعتاد لدى وكلاء البرمجة.
 2. يعرّف بنفسه باستخدام قيمة User-Agent خاصة به، مثل `my-coding-agent/1.0`، بدلًا من
    استخدام اسم عام لحزمة SDK أو مكتبة HTTP.
-3. يرسل معرّف جلسة ثابتًا في `x-opencode-session` لكل محادثة، حتى نتمكن من تحسين التوجيه
+3. يرسل معرّف جلسة ثابتًا في `x-openplan-session` لكل محادثة، حتى نتمكن من تحسين التوجيه
    والتخزين المؤقت للمطالبات.
 
-لا تحتاج طلبات [القرار](#decision-models) و[التضمين](#embedding-models) إلى `x-opencode-session`، لذا يمكن لأي
+لا تحتاج طلبات [القرار](#decision-models) و[التضمين](#embedding-models) إلى `x-openplan-session`، لذا يمكن لأي
 عميل، مثل مكتبة RAG أو مزوّد ذاكرة أو برنامج نصي، استدعاؤها بمفتاح Go الخاص بك.
 
 راجع [أدوات harness](/console/harnesses) لإعداد Go في Claude Code وCodex وHermes وOpenClaw وPi وRaycast.
 
 ### تطبيقات عميل اختبرنا توافقها
 
-تحقّقنا من أن تطبيقات العميل التالية تعمل مع OpenCode Go، إلى جانب OpenCode نفسه.
+تحقّقنا من أن تطبيقات العميل التالية تعمل مع OpenPlan Go، إلى جانب OpenPlan نفسه.
 ولا نضمن استمرار توافقها في المستقبل.
 
 | العميل            | دعم الجلسات                                                                                                                                                                                                                        |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Hermes**        | حدّث إلى **v0.21.6 أو أحدث** لإرسال الترويسة في طلبات OpenCode الرئيسية والمساعدة ([PR #101864](https://github.com/NousResearch/hermes-agent/pull/101864)).                                                                        |
+| **Hermes**        | حدّث إلى **v0.21.6 أو أحدث** لإرسال الترويسة في طلبات OpenPlan الرئيسية والمساعدة ([PR #101864](https://github.com/NousResearch/hermes-agent/pull/101864)).                                                                        |
 | **Claude Code**   | يتعرّف Go على ترويسة الجلسة الأصلية لديه. فلا حاجة إلى غلاف ترويسة مخصّص.                                                                                                                                                          |
 | **Codex**         | يتعرّف Go على ترويسة الجلسة الأصلية لديه. وما زالت بعض الإصدارات وإعدادات الوسيط تحجبها؛ فحافظ على ترويسة الجلسة عند تمرير الطلبات.                                                                                                |
-| **ZCode**         | يتعرّف Go على ترويسة الجلسة الأصلية لديه. وما زال [طلبنا بشأن `x-opencode-session`](https://github.com/zai-org/feedback/issues/492) مفتوحًا، لكن إرسال تلك الترويسة تحديدًا لم يعد ضروريًا.                                        |
-| **Pi**            | ترسل الإصدارات الحالية معلومات الجلسة لـ OpenCode. فحدّث الإصدارات الأقدم.                                                                                                                                                         |
+| **ZCode**         | يتعرّف Go على ترويسة الجلسة الأصلية لديه. وما زال [طلبنا بشأن `x-openplan-session`](https://github.com/zai-org/feedback/issues/492) مفتوحًا، لكن إرسال تلك الترويسة تحديدًا لم يعد ضروريًا.                                        |
+| **Pi**            | ترسل الإصدارات الحالية معلومات الجلسة لـ OpenPlan. فحدّث الإصدارات الأقدم.                                                                                                                                                         |
 | **jcode**         | حدّث إلى **v0.81.6 أو أحدث**، إذ يتضمن هذا الإصدار [إصلاح ترويسة الجلسة](https://github.com/1jehuang/jcode/issues/1167).                                                                                                           |
-| **OpenClaw**      | ترسل الإصدارات الحالية `x-opencode-session` في طلبات Go. ويتطلب تسجيل الدخول عبر المتصفح الإصدار **2026.11.7 أو أحدث**.                                                                                                            |
-| **Kilo Code CLI** | تستعيد الإصدارات التي تتضمن [PR #13752](https://github.com/Kilo-Org/kilocode/pull/13752) ترويسات جلسة OpenCode. ويغطي هذا الإصلاح CLI لا امتداد VS Code. راجع [المسألة #13723](https://github.com/Kilo-Org/kilocode/issues/13723). |
-| **MiMo Code**     | حدّث إلى **v0.1.16 أو أحدث** لإرسال `x-opencode-session` في طلبات Go ([PR #2655](https://github.com/XiaomiMiMo/MiMo-Code/pull/2655)).                                                                                              |
+| **OpenClaw**      | ترسل الإصدارات الحالية `x-openplan-session` في طلبات Go. ويتطلب تسجيل الدخول عبر المتصفح الإصدار **2026.11.7 أو أحدث**.                                                                                                            |
+| **Kilo Code CLI** | تستعيد الإصدارات التي تتضمن [PR #13752](https://github.com/Kilo-Org/kilocode/pull/13752) ترويسات جلسة OpenPlan. ويغطي هذا الإصلاح CLI لا امتداد VS Code. راجع [المسألة #13723](https://github.com/Kilo-Org/kilocode/issues/13723). |
+| **MiMo Code**     | حدّث إلى **v0.1.16 أو أحدث** لإرسال `x-openplan-session` في طلبات Go ([PR #2655](https://github.com/XiaomiMiMo/MiMo-Code/pull/2655)).                                                                                              |
 
 ### عملاء معروفون بمشاكل
 
@@ -145,11 +145,11 @@ description: "وصول موثوق إلى نماذج برمجة مفتوحة عب
 ويُحتسب استخدامك ضمن الحدّ نفسه حتى بعد تبديل النموذج. وإذا بلغت حدًّا، يمكنك استخدام نموذج مجاني أو تفعيل
 [الاستخدام الإضافي](#usage-beyond-limits) للدفع من رصيد Console حتى يتجدّد الحد.
 
-ويوضّح [الحد الشهري](https://opencode.ai/console/go#limits) لكل نموذج مقدار الاستخدام الذي تغطيه خطتك إذا استخدمت هذا النموذج وحده على مدى الشهر.
+ويوضّح [الحد الشهري](https://openplan.ai/console/go#limits) لكل نموذج مقدار الاستخدام الذي تغطيه خطتك إذا استخدمت هذا النموذج وحده على مدى الشهر.
 فمثلًا، إذا استخدمت نموذجًا حدّه $15 بقيمة $1.50، فأنت تستهلك 10% من حدّك الشهري. وتنطبق النسبة نفسها إذا استخدمت نموذجًا
-حدّه $60 بقيمة $6. وتبيّن استجابات Go مقدار ما احتُسب من الحد لكل طلب في [`opencode.allowance`](/console/api/inference#cost).
+حدّه $60 بقيمة $6. وتبيّن استجابات Go مقدار ما احتُسب من الحد لكل طلب في [`openplan.allowance`](/console/api/inference#cost).
 
-[أسعار الرموز](https://opencode.ai/console/go#pricing) محسوبة لكل 1M رمز، وهي نفسها في Go وGo Plus وGo Teams.
+[أسعار الرموز](https://openplan.ai/console/go#pricing) محسوبة لكل 1M رمز، وهي نفسها في Go وGo Plus وGo Teams.
 
 تأتي نماذج [القرار](#decision-models) و[التضمين](#embedding-models) بسعر القائمة، دون خصم Go: فحدّها
 الشهري يطابق ما تدفعه، $10 على Go و$40 على Go Plus. وعلى Go Teams يكون $15، أي أعلى بـ $5 من Go كما في كل
@@ -161,10 +161,10 @@ description: "وصول موثوق إلى نماذج برمجة مفتوحة عب
 
 ### الطلبات التقديرية
 
-تقدّر صفحة Go في Console [عدد الطلبات لكل 5 ساعات](https://opencode.ai/console/go#limits) لكل نموذج، بناءً على
+تقدّر صفحة Go في Console [عدد الطلبات لكل 5 ساعات](https://openplan.ai/console/go#limits) لكل نموذج، بناءً على
 أنماط استخدام Go المعتادة. ويختلف الاستخدام الفعلي.
 
-ويمكنك تتبّع استخدامك الحالي في [console](https://opencode.ai/console)، أو عبر [نقطة نهاية الاستخدام](#usage).
+ويمكنك تتبّع استخدامك الحالي في [console](https://openplan.ai/console)، أو عبر [نقطة نهاية الاستخدام](#usage).
 
 <Callout type="tip">إذا بلغت حد الاستخدام، يمكنك متابعة استخدام النماذج المجانية.</Callout>
 
@@ -192,18 +192,18 @@ description: "وصول موثوق إلى نماذج برمجة مفتوحة عب
 
 ## نقاط النهاية
 
-يمكنك أيضًا الوصول إلى نماذج Go عبر API على `https://opencode.ai/inference/go`. راجع
-[المعرّف والمسار وحزمة AI SDK](https://opencode.ai/console/go#api) لكل نموذج. تُدرج API الأصلية لكل نموذج، لكن النماذج النصية
+يمكنك أيضًا الوصول إلى نماذج Go عبر API على `https://openplan.ai/inference/go`. راجع
+[المعرّف والمسار وحزمة AI SDK](https://openplan.ai/console/go#api) لكل نموذج. تُدرج API الأصلية لكل نموذج، لكن النماذج النصية
 تعمل أيضًا مع واجهات API الأخرى، إذ تحوّل Console الطلبات إلى الصيغة المناسبة. راجع
 [عناوين URL الأساسية](/console/harnesses#base-urls) للاطّلاع على القائمة الكاملة.
 
-حزم AI SDK هذه مخصّصة للتطبيقات التي تستدعي Go مباشرة. ولاستخدام Go في OpenCode، اتصل بـ `/connect` واضبط
-[النموذج](/models) بالصيغة `opencode-go/<model-id>`:
+حزم AI SDK هذه مخصّصة للتطبيقات التي تستدعي Go مباشرة. ولاستخدام Go في OpenPlan، اتصل بـ `/connect` واضبط
+[النموذج](/models) بالصيغة `openplan-go/<model-id>`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "model": "opencode-go/kimi-k3",
+  "$schema": "https://openplan.ai/config.json",
+  "model": "openplan-go/kimi-k3",
 }
 ```
 
@@ -212,7 +212,7 @@ description: "وصول موثوق إلى نماذج برمجة مفتوحة عب
 اجلب القائمة الكاملة للنماذج المتاحة وبياناتها الوصفية من نقطة نهاية النماذج:
 
 ```bash
-curl https://opencode.ai/inference/go/v1/models
+curl https://openplan.ai/inference/go/v1/models
 ```
 
 راجع [API قائمة النماذج](/console/api/models) لمعرفة معنى كل حقل في الاستجابة، بما في ذلك حدود الاستخدام الشهري في Go.
@@ -220,12 +220,12 @@ curl https://opencode.ai/inference/go/v1/models
 ### نماذج القرار
 
 تجيب نماذج القرار عن أسئلة محدّدة النوع حول `state` بدل توليد نص. أرسل طلب System One نفسه
-المستخدم في [نماذج Console](/console/models#jev) إلى `https://opencode.ai/inference/go/systemone/v1/systemone` بمفتاح Go
+المستخدم في [نماذج Console](/console/models#jev) إلى `https://openplan.ai/inference/go/systemone/v1/systemone` بمفتاح Go
 الخاص بك:
 
 ```bash
-curl https://opencode.ai/inference/go/systemone/v1/systemone \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/go/systemone/v1/systemone \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "jev-1.14",
@@ -247,7 +247,7 @@ curl https://opencode.ai/inference/go/systemone/v1/systemone \
 | GPT 6 Luna Decision (> 272K رمز) | gpt-6-luna-decision | $0.20   | مجاني   | $0.02                      | $0.25                       |
 
 - الأسعار لكل 1M رمز.
-- تعمل الطلبات بصيغة Decisions من OpenAI على `https://opencode.ai/inference/go/openai/v1/decisions`.
+- تعمل الطلبات بصيغة Decisions من OpenAI على `https://openplan.ai/inference/go/openai/v1/decisions`.
 - راجع [Jev](/console/models#jev) لأنواع الأسئلة، و
   [GPT 6 Luna Decision وGemini Decision 1](/console/models#gpt-6-luna-decision-and-gemini-decision-1) للصور
   والصوت والفيديو وملفات PDF في `state`.
@@ -255,11 +255,11 @@ curl https://opencode.ai/inference/go/systemone/v1/systemone \
 ### نماذج التضمين
 
 تحوّل نماذج التضمين النص إلى متجهات. استدعها عبر واجهة Embeddings من OpenAI على
-`https://opencode.ai/inference/go/openai/v1/embeddings` بمفتاح Go الخاص بك:
+`https://openplan.ai/inference/go/openai/v1/embeddings` بمفتاح Go الخاص بك:
 
 ```bash
-curl https://opencode.ai/inference/go/openai/v1/embeddings \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/go/openai/v1/embeddings \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "text-embedding-3-small",
@@ -281,7 +281,7 @@ curl https://opencode.ai/inference/go/openai/v1/embeddings \
 تحقق من مقدار ما استهلكته من [حدود استخدامك](#usage-limits)، مثلًا لعرضه في عميلك:
 
 ```bash
-curl https://opencode.ai/inference/go/v1/usage \
+curl https://openplan.ai/inference/go/v1/usage \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -311,12 +311,12 @@ Teams، هو مفتاح API الشخصي لأي عضو.
 السبب، مثل عدم وجود اشتراك Go نشط لمساحة العمل.
 
 ```json
-{ "type": "error", "error": { "type": "EntitlementError", "message": "OpenCode Go subscription required." } }
+{ "type": "error", "error": { "type": "EntitlementError", "message": "OpenPlan Go subscription required." } }
 ```
 
 ## الخصوصية
 
-اطّلع على ما إذا كانت [بياناتك تُستخدم لتدريب كل نموذج](https://opencode.ai/console/go#privacy).
+اطّلع على ما إذا كانت [بياناتك تُستخدم لتدريب كل نموذج](https://openplan.ai/console/go#privacy).
 
 | النموذج                    | الاحتفاظ بالبيانات |
 | -------------------------- | ------------------ |
@@ -365,7 +365,7 @@ Teams، هو مفتاح API الشخصي لأي عضو.
 
 لكن الوصول إليها بموثوقية وزمن استجابة قصير قد يكون صعبًا، إذ يتفاوت المزوّدون في الجودة والتوفّر.
 
-<Callout type="tip">اختبرنا مجموعة مختارة من النماذج والمزوّدين، وهي تعمل جيدًا مع OpenCode.</Callout>
+<Callout type="tip">اختبرنا مجموعة مختارة من النماذج والمزوّدين، وهي تعمل جيدًا مع OpenPlan.</Callout>
 
 ولمعالجة ذلك، قمنا بعدة أمور:
 
@@ -378,9 +378,9 @@ Teams لتغطية فريقك كاملًا.
 
 ## الأهداف
 
-أنشأنا OpenCode Go من أجل:
+أنشأنا OpenPlan Go من أجل:
 
 1. جعل البرمجة بالذكاء الاصطناعي **في متناول** مزيد من الناس باشتراك منخفض التكلفة.
 2. توفير وصول **موثوق** إلى أفضل نماذج البرمجة المفتوحة.
 3. انتقاء نماذج **مختبرة ومقاسة الأداء** لاستخدام وكلاء البرمجة.
-4. **عدم إلزامك بمزوّد بعينه**، إذ يمكنك أيضًا استخدام أي مزوّد آخر مع OpenCode.
+4. **عدم إلزامك بمزوّد بعينه**، إذ يمكنك أيضًا استخدام أي مزوّد آخر مع OpenPlan.

@@ -81,7 +81,7 @@ pub(crate) fn ping_renderer_pid(frame: &Frame) {
     if frame.is_main() == 0 {
         return;
     }
-    if let Some(mut msg) = cef::process_message_create(Some(&"opencode.renderer_pid_ping".into())) {
+    if let Some(mut msg) = cef::process_message_create(Some(&"openplan.renderer_pid_ping".into())) {
         frame.send_process_message(sys::cef_process_id_t::PID_RENDERER.into(), Some(&mut msg));
     }
 }
@@ -157,8 +157,8 @@ wrap_frame_handler! {
 }
 
 /// `extra_info` for a new browser:
-/// - `opencode.print_gated`: locks `window.print` in the renderer before any page script (#662-B1).
-/// - `opencode.host_clipboard`: routes `navigator.clipboard.writeText()` through the native V8
+/// - `openplan.print_gated`: locks `window.print` in the renderer before any page script (#662-B1).
+/// - `openplan.host_clipboard`: routes `navigator.clipboard.writeText()` through the native V8
 ///   bridge to the Wayland host clipboard without arming CDP on human tabs (#70903).
 pub fn browser_extra_info(print_gated: bool, host_clipboard: bool) -> Option<DictionaryValue> {
     if !print_gated && !host_clipboard {
@@ -166,7 +166,7 @@ pub fn browser_extra_info(print_gated: bool, host_clipboard: bool) -> Option<Dic
     }
     let dict = cef::dictionary_value_create()?;
     if print_gated {
-        dict.set_bool(Some(&CefString::from("opencode.print_gated")), 1);
+        dict.set_bool(Some(&CefString::from("openplan.print_gated")), 1);
     }
     if host_clipboard {
         dict.set_bool(
@@ -312,7 +312,7 @@ wrap_client! {
             let Some(frame) = frame else { return 0 };
             let Some(msg) = message else { return 0 };
             let msg_name = msg.name();
-            if crate::notification_gate::cef_string_eq_ascii(&msg_name, "opencode.renderer_pid") {
+            if crate::notification_gate::cef_string_eq_ascii(&msg_name, "openplan.renderer_pid") {
                 if frame.is_main() == 0 {
                     return 0;
                 }

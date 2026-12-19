@@ -1,7 +1,7 @@
 //! Home session search's state machine (`home/sessions/search-machine.ts`): focus, the settled
 //! query and scope, and the exact session-ID lookup's status, stepped by [`Event`]s into [`Effect`]s.
 
-use opencode_kit::model::SessionInfo;
+use openplan_kit::model::SessionInfo;
 use rune::machine::{Attempt, Effects, Seq};
 
 use super::looks_like_session_id;
@@ -11,7 +11,7 @@ const LOOKUP_TIMEOUT: f64 = 10.0;
 
 /// Home's session search: Desktop's `HomeSessionSearchState` (`home/sessions/search-machine.ts:
 /// 6-24`). Its value is the field's text (`App::search`), its highlight SM-7's
-/// [`Highlight`](opencode_search::query::Highlight).
+/// [`Highlight`](openplan_search::query::Highlight).
 #[derive(Clone, Debug, Default)]
 pub struct Search {
     /// The server and project the results belong to: an exact match from another is never shown.

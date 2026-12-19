@@ -7,15 +7,15 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use opencode_kit::client::PluginEndpoint;
-use opencode_kit::model::{PluginInfo, PluginSource, PluginState};
-use opencode_kit::path::same_directory_key;
-use opencode_plugin_runtime::sidecar_gui::{
+use openplan_kit::client::PluginEndpoint;
+use openplan_kit::model::{PluginInfo, PluginSource, PluginState};
+use openplan_kit::path::same_directory_key;
+use openplan_plugin_runtime::sidecar_gui::{
     PackageReloadRequest, SidecarGuiContent, SidecarGuiEffect, SidecarGuiEntry, SidecarGuiEvent,
     SidecarGuiMachine, SidecarGuiState,
 };
-use opencode_plugin_runtime::sources::Found;
-use opencode_plugin_spec::Manifest;
+use openplan_plugin_runtime::sources::Found;
+use openplan_plugin_spec::Manifest;
 use rune_psychoscript::LogLevel;
 
 use super::super::sources_host::PluginSourcesEnv;
@@ -194,7 +194,7 @@ pub(super) fn take_outcomes() -> Vec<FetchOutcome> {
 
 /// Resolves a required absolute user home directory for global-only sidecar discovery.
 /// Returns `None` if unavailable so discovery never falls back to an unscoped `dir: None`
-/// request that could leak an adopted daemon's working-directory `.opencode/opencode.json`.
+/// request that could leak an adopted daemon's working-directory `.openplan/openplan.json`.
 pub(super) fn require_home_dir(env: PluginSourcesEnv) -> Option<String> {
     let home = (env.home_dir)();
     let trimmed = home.trim();
@@ -309,7 +309,7 @@ pub(super) fn retain_failed_scope_packages(
 }
 
 pub(super) fn spawn_fetch(
-    server: opencode_kit::client::Server,
+    server: openplan_kit::client::Server,
     home_dir: String,
     project_dirs: Vec<String>,
     tag: FetchTag,
@@ -323,7 +323,7 @@ pub(super) fn spawn_fetch(
 }
 
 async fn fetch_on_worker(
-    server: &opencode_kit::client::Server,
+    server: &openplan_kit::client::Server,
     home_dir: &str,
     project_dirs: &[String],
     tag: FetchTag,
@@ -483,7 +483,7 @@ fn read_package_folder(
     dir: &Path,
     options: &serde_json::Value,
 ) -> Found {
-    if let Some(mut found) = opencode_plugin_runtime::sources::read(Tier::Package, dir) {
+    if let Some(mut found) = openplan_plugin_runtime::sources::read(Tier::Package, dir) {
         if found.error.is_none() && found.tier.needs_trust() {
             found.hash = Some(found.origin.content_hash());
         }
@@ -492,7 +492,7 @@ fn read_package_folder(
         return found;
     }
     Found {
-        manifest: opencode_plugin_runtime::sources::placeholder_manifest(
+        manifest: openplan_plugin_runtime::sources::placeholder_manifest(
             &sanitize_id(server_id),
             server_id,
         ),
@@ -550,7 +550,7 @@ fn alloc_refusal_id(
     let is_free = |cand: &str, real: &BTreeMap<String, String>, refused: &BTreeSet<String>| {
         !real.contains_key(cand)
             && !refused.contains(cand)
-            && cand != "opencode"
+            && cand != "openplan"
             && !is_builtin_id(cand)
     };
     if is_free(&base, claimed_real, reserved_refusals) {
@@ -594,7 +594,7 @@ pub(super) fn resolve_packages(
             continue;
         }
         let raw_id = pkg.found.manifest.id.as_str();
-        if raw_id == "opencode" || (env.is_builtin_id)(raw_id) {
+        if raw_id == "openplan" || (env.is_builtin_id)(raw_id) {
             continue;
         }
         claimed_real
@@ -610,7 +610,7 @@ pub(super) fn resolve_packages(
         let found = &pkg.found;
         let entry = &pkg.entry;
         let raw_id = found.manifest.id.as_str();
-        let is_builtin = raw_id == "opencode" || (env.is_builtin_id)(raw_id);
+        let is_builtin = raw_id == "openplan" || (env.is_builtin_id)(raw_id);
 
         let (plugin_id, manifest, error, hash) = if let Some(ref read_err) = found.error {
             let cid = alloc_refusal_id(

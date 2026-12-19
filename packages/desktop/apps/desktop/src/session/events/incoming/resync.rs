@@ -1,5 +1,5 @@
 //! Sleep, lock, wall-clock freeze, and obstruction backlog discard + resync coordinator
-//! (`anomalyco/opencode#70614`): executes pure [`machine`] effects without touching `s.inbox`,
+//! (`anomalyco/openplan#70614`): executes pure [`machine`] effects without touching `s.inbox`,
 //! reloads changed inactive resident tabs, lands open timelines settled, kicks candidate
 //! `Request::Pending` reads once shared index resync completes, and reconciles alerts to at most
 //! one notification per newly actionable unread session and one audio clip per tick.
@@ -7,10 +7,10 @@
 use std::collections::HashSet;
 use std::time::Duration;
 
-use opencode_kit::model::{OptTimestamp, Pending, Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
-pub(super) use opencode_runtime::machines::resync::PollAction;
-use opencode_runtime::machines::resync::{
+use openplan_kit::model::{OptTimestamp, Pending, Project, SessionInfo};
+use openplan_kit::servers::ServerKey;
+pub(super) use openplan_runtime::machines::resync::PollAction;
+use openplan_runtime::machines::resync::{
     self as machine, Effect, LockMask, Obstruction, PowerKind, ResumeProbe,
 };
 use rune::{Tracked, Tx, WakeKey};
@@ -231,8 +231,8 @@ fn settle_and_wake(s: &mut App, key: &ServerKey, tx: Option<&mut Tx>) {
 fn wake_native_streams() {
     #[cfg(not(target_arch = "wasm32"))]
     {
-        opencode_kit::client::Server::wake_reconnects();
-        opencode_kit::client::verify_streams();
+        openplan_kit::client::Server::wake_reconnects();
+        openplan_kit::client::verify_streams();
     }
 }
 
@@ -669,7 +669,7 @@ pub(super) fn apply_pending_kind(
         session != "global"
             || match (p.directory(), directory.filter(|d| !d.is_empty())) {
                 (Some(a), Some(b)) => {
-                    opencode_kit::path::same(opencode_kit::path::trim(a), opencode_kit::path::trim(b))
+                    openplan_kit::path::same(openplan_kit::path::trim(a), openplan_kit::path::trim(b))
                 }
                 (None, None) => true,
                 _ => false,

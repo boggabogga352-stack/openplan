@@ -4,7 +4,7 @@ import { Context, Duration, Effect, Layer, Option, Schema } from "effect"
 
 /** What a suspended run saves beside its program: its run state format, its run and session, and its call rows. */
 export const Header = Schema.Struct({
-  /** The run state format, which a resume must match. Builds before it saved their OpenCode version here instead. */
+  /** The run state format, which a resume must match. Builds before it saved their OpenPlan version here instead. */
   fingerprint: Schema.String,
   runID: Schema.String,
   sessionID: Schema.String,
@@ -57,7 +57,7 @@ export interface Interface {
 }
 
 /** Where suspended Code Mode runs are kept until a wait resumes them. */
-export class Service extends Context.Service<Service, Interface>()("@opencode/CodeModeSnapshots") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/CodeModeSnapshots") {}
 
 /** A store that lives as long as this process, for tests. */
 export const memory = (): Interface => {

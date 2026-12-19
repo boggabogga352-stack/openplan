@@ -32,21 +32,21 @@ TUI'yı açmadan aynı sağlayıcı yöntemleri için `auth login` kullanın. Sa
 sağlayıcı seçici açar.
 
 ```bash
-opencode auth login
+openplan auth login
 ```
 
 İlk seçiciyi atlamak için bir entegrasyon kimliği veya adı iletin. API anahtarı girişini açıkça seçmek için `--method key`
 kullanın.
 
 ```bash
-opencode auth login anthropic --method key
+openplan auth login anthropic --method key
 ```
 
 Yöntem kimlikleri sağlayıcıya özgüdür. Bir sağlayıcının birden fazla yöntemi olduğunda kullanılabilir yöntemleri görmek
 için komutu `--method` olmadan çalıştırın.
 
 ```bash
-opencode auth login openai
+openplan auth login openai
 ```
 
 API anahtarı girişi ve sağlayıcı formları etkileşimli bir terminal gerektirir. Sizden bir yetkilendirme kodu yapıştırmanızı
@@ -54,7 +54,7 @@ isteyen OAuth yöntemleri de bir terminal gerektirir.
 
 ## Yöntemler
 
-OpenCode sağlayıcı kimlik bilgilerini dört entegrasyon yöntemiyle alır:
+OpenPlan sağlayıcı kimlik bilgilerini dört entegrasyon yöntemiyle alır:
 
 | Yöntem | Davranış |
 | --- | --- |
@@ -72,23 +72,23 @@ Sağlayıcının desteklediği ortam değişkenini model isteklerini çalıştı
 sunucu için bağımsız modu başlatırken değişkeni iletin.
 
 ```bash
-ANTHROPIC_API_KEY=sk-ant-... opencode --standalone
+ANTHROPIC_API_KEY=sk-ant-... openplan --standalone
 ```
 
 Paylaşılan arka plan sunucusu için değişkeni onun yönetilen ortamına ekleyin. Bu, çalışan hizmeti durdurur; sonraki
-OpenCode komutu onu yeni değerle başlatır.
+OpenPlan komutu onu yeni değerle başlatır.
 
 ```bash
-opencode service set env ANTHROPIC_API_KEY sk-ant-...
-opencode auth list
+openplan service set env ANTHROPIC_API_KEY sk-ant-...
+openplan auth list
 ```
 
 Ortam bağlantıları `auth list` içinde `environment` türüyle görünür. Hesap değildirler: `auth logout` onları kaldıramaz;
 bağlantıyı kesmek için değişkeni kaldırın. Aynı entegrasyon için kaydedilmiş bir hesap, ortam bağlantısının önüne geçer.
 
 ```bash
-opencode auth list
-opencode service unset env ANTHROPIC_API_KEY
+openplan auth list
+openplan service unset env ANTHROPIC_API_KEY
 ```
 
 Bazı sağlayıcılar API anahtarı değişkeni yerine kendi yerel ortam kimlik bilgisi zincirlerini de kullanır:
@@ -102,7 +102,7 @@ Bazı sağlayıcılar API anahtarı değişkeni yerine kendi yerel ortam kimlik 
 
 ```bash
 gcloud auth application-default login
-GOOGLE_CLOUD_PROJECT=my-project opencode
+GOOGLE_CLOUD_PROJECT=my-project openplan
 ```
 
 Sağlayıcıya özgü ve sunucu tarafı kurulum için [Sağlayıcılar](/providers) sayfasına bakın.
@@ -113,15 +113,15 @@ Her başarılı API anahtarı, OAuth veya komut oturum açması kaydedilmiş bir
 etkin hesabı etiketiyle veya kimlik bilgisi kimliğiyle değiştirin.
 
 ```bash
-opencode auth list
-opencode auth switch anthropic work
+openplan auth list
+openplan auth switch anthropic work
 ```
 
 Kaydedilmiş bir hesabı `auth logout` ile kaldırın. Her iki komut da argümanları belirtilmediğinde seçiciler açar.
 Etkileşimli terminal yoksa hem entegrasyonu hem de hesabın etiketini veya kimlik bilgisi kimliğini verin.
 
 ```bash
-opencode auth logout anthropic work
+openplan auth logout anthropic work
 ```
 
 TUI'da `/connect`, kaydedilmiş hesaplar için aynı ekleme, etkinleştirme, yeniden adlandırma ve silme işlemlerini sunar.
@@ -132,11 +132,11 @@ Kaydedilmiş API anahtarları ve OAuth token'ları sunucunun SQLite veritabanın
 şununla yazdırın:
 
 ```bash
-opencode debug paths db
+openplan debug paths db
 ```
 
-Normal sürüm yolu `~/.local/share/opencode/opencode.db` şeklindedir; `XDG_DATA_HOME`, sürüm kanalı ve `OPENCODE_DB` bunu
+Normal sürüm yolu `~/.local/share/openplan/openplan.db` şeklindedir; `XDG_DATA_HOME`, sürüm kanalı ve `OPENPLAN_DB` bunu
 değiştirebilir. Kimlik bilgilerini yönetmek için veritabanını düzenlemeyin; `/connect` veya `auth` komutlarını kullanın.
 
-V2, veritabanı geçişi sırasında OpenCode veri dizinindeki eski `auth.json` dosyasından desteklenen kimlik bilgilerini içe
+V2, veritabanı geçişi sırasında OpenPlan veri dizinindeki eski `auth.json` dosyasından desteklenen kimlik bilgilerini içe
 aktarır. Yeni ve güncellenen kimlik bilgileri o dosyaya geri yazılmak yerine SQLite'ta saklanır.

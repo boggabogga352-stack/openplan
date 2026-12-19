@@ -1,19 +1,19 @@
 ---
 title: "Web araması"
-description: "OpenCode'un Exa, Firecrawl, Parallel, Tavily, TinyFish veya Claude planınızla web'de arama yapmasını sağlayın; aramalar için sağlayıcıyı ve izinleri seçin."
+description: "OpenPlan'un Exa, Firecrawl, Parallel, Tavily, TinyFish veya Claude planınızla web'de arama yapmasını sağlayın; aramalar için sağlayıcıyı ve izinleri seçin."
 ---
 
-OpenCode'dan güncel bilgi isteyin; web'de arama yapabilir, sonuçları okuyabilir ve yanıtına kaynak bağlantıları ekleyebilir.
+OpenPlan'dan güncel bilgi isteyin; web'de arama yapabilir, sonuçları okuyabilir ve yanıtına kaynak bağlantıları ekleyebilir.
 
 ```text
 Find the latest Bun release and summarize the changes.
 ```
 
-İlk aramada OpenCode web araması için izin ister ve bir sağlayıcı seçmenizi bekler. Seçiminizi sonraki oturumlar için hatırlar.
+İlk aramada OpenPlan web araması için izin ister ve bir sağlayıcı seçmenizi bekler. Seçiminizi sonraki oturumlar için hatırlar.
 
 ## Sağlayıcılar
 
-OpenCode beş arama sağlayıcısı içerir:
+OpenPlan beş arama sağlayıcısı içerir:
 
 | Sağlayıcı | Kimlik | Ortam değişkeni |
 | --- | --- | --- |
@@ -23,21 +23,21 @@ OpenCode beş arama sağlayıcısı içerir:
 | Tavily | `tavily` | `TAVILY_API_KEY` |
 | TinyFish | `tinyfish` | `TINYFISH_API_KEY` (isteğe bağlı) |
 
-TUI'da `/connect` ile bir hesap bağlayın veya OpenCode'u başlatmadan önce sağlayıcının ortam değişkenini ayarlayın.
+TUI'da `/connect` ile bir hesap bağlayın veya OpenPlan'u başlatmadan önce sağlayıcının ortam değişkenini ayarlayın.
 
 ```bash
-$ TAVILY_API_KEY=your-key opencode
+$ TAVILY_API_KEY=your-key openplan
 ```
 
 ### Claude Agent
 
 [Claude Agent](/claude-agent) bağlıysa `claude-agent` kimliğiyle bir arama sağlayıcısı da sunar. Claude Code'un WebSearch özelliğini çalıştırır; bu nedenle aramalar Claude planınıza sayılır ve arama API anahtarı gerekmez. Yalnızca Claude değil, her model bunu kullanabilir.
 
-Claude Agent asla otomatik olarak seçilmez. `opencode.jsonc` içinde seçin:
+Claude Agent asla otomatik olarak seçilmez. `openplan.jsonc` içinde seçin:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "claude-agent",
   },
@@ -50,11 +50,11 @@ ve sohbetlerinizin en son kullandığı hesabı kullanır.
 
 ## Seçim
 
-Seçim istemini atlamak için `opencode.jsonc` içinde bir sağlayıcı ayarlayın.
+Seçim istemini atlamak için `openplan.jsonc` içinde bir sağlayıcı ayarlayın.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "tavily",
   },
@@ -64,9 +64,9 @@ Seçim istemini atlamak için `opencode.jsonc` içinde bir sağlayıcı ayarlay�
 Kullanılabilir bir sağlayıcıyı otomatik seçmek için `"random"` kullanın. Her oturum, seçilen sağlayıcı hız limitine ulaşana
 kadar aynı sağlayıcıyı kullanır.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "random",
   },
@@ -81,7 +81,7 @@ sınırına takılan sağlayıcı `Retry-After` süresi kadar bekler; yanıt ge�
 ```text
 Exa returns HTTP 429
 → Exa enters cooldown
-→ OpenCode retries with another provider
+→ OpenPlan retries with another provider
 ```
 
 Tüm sağlayıcılar bekleme süresindeyse arama hemen başarısız olur. Bir oturumu taşımak veya sunucusunu yeniden başlatmak
@@ -92,9 +92,9 @@ hatırlanan sağlayıcıyı temizler; bekleme süreleri aynı çalışma alanın
 Web aramaları `websearch` izin eylemini ve arama sorgusunu kaynak olarak kullanır. Açıkça izin verilmeyen aramalarda önce
 onay istenir.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     {
       "action": "websearch",
@@ -111,9 +111,9 @@ Kural sırası ve eşleştirme için [İzinler](/permissions) sayfasına bakın.
 
 Web arama aracını model isteklerinden kaldırmak için `websearch` değerini `false` yapın.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": false,
 }
 ```

@@ -1,10 +1,10 @@
 import { expect, test } from "bun:test"
-import { ModalModels } from "@opencode/core/modal/models"
+import { ModalModels } from "@openplan/core/modal/models"
 import { Effect } from "effect"
 import { FetchHttpClient, HttpClient } from "effect/http"
-import { Model } from "@opencode/core/model"
-import { Provider } from "@opencode/core/provider"
-import { Money } from "@opencode/schema/money"
+import { Model } from "@openplan/core/model"
+import { Provider } from "@openplan/core/provider"
+import { Money } from "@openplan/schema/money"
 
 const run = <A, E>(effect: (http: HttpClient.HttpClient) => Effect.Effect<A, E>) =>
   Effect.runPromise(HttpClient.HttpClient.pipe(Effect.flatMap(effect), Effect.provide(FetchHttpClient.layer)))
@@ -65,7 +65,7 @@ test("maps live Modal models onto catalog templates", async () => {
     expect(model?.family).toBe(Model.Family.make("catalog-family"))
     expect(model?.providerID).toBe(providerID)
     expect(model?.modelID).toBe(Model.ID.make("live-model"))
-    expect(model?.package).toBe("@opencode/ai/providers/openai-compatible")
+    expect(model?.package).toBe("@openplan/ai/providers/openai-compatible")
     expect(model?.settings).toMatchObject({ baseURL: `${server.url.origin}/v1` })
     expect(model?.compatibility).toMatchObject({ reasoningField: "reasoning_content" })
     expect(model?.capabilities).toMatchObject({ tools: true, input: ["text", "image"], output: ["text"] })

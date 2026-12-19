@@ -4,7 +4,7 @@
 
 #![cfg(not(target_arch = "wasm32"))]
 
-use opencode_kit::model::parse_messages;
+use openplan_kit::model::parse_messages;
 use rune::Play;
 use serde_json::{Value, json};
 

@@ -1,5 +1,5 @@
 // Thin Context API client backed by:
-//   - GET /api/experimental/session/:id/context/usage (anomalyco/opencode#68429)
+//   - GET /api/experimental/session/:id/context/usage (anomalyco/openplan#68429)
 //   - GET /api/experimental/session/:id/context/raw?includePrompt=true
 //   - GET /api/session/:id/message/:mid (lazy single-part text & on-demand media)
 //
@@ -329,7 +329,7 @@ function finalizeSnapshot(o, win, limit, prevSnap) {
     };
 }
 
-// Direct single-pass mapping from slim `anomalyco/opencode#68429` `/context/usage` JSON.
+// Direct single-pass mapping from slim `anomalyco/openplan#68429` `/context/usage` JSON.
 function snapshotFromServer(sid, srv, limit, prevSnap) {
     const byId = Object.create(null);
     const rawBuckets = [];

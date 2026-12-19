@@ -25,7 +25,7 @@ Transcription.generate({
   model: deepgram,
   audio,
   timestamps: "word",
-  native: { keyterm: ["OpenCode"], diarize_model: "future-model", futureOption: true },
+  native: { keyterm: ["OpenPlan"], diarize_model: "future-model", futureOption: true },
 })
 Transcription.start({
   model: AssemblyAI.assemblyai({ apiKey: "test" }).transcription("universal-3-5-pro", {
@@ -35,7 +35,7 @@ Transcription.start({
 })
 
 // @ts-expect-error Known provider options are inferred from the selected model.
-Transcription.generate({ model: deepgram, audio, native: { keyterm: "OpenCode" } })
+Transcription.generate({ model: deepgram, audio, native: { keyterm: "OpenPlan" } })
 // @ts-expect-error Timestamp granularity is a closed set.
 Transcription.generate({ model: deepgram, audio, timestamps: "character" })
 // @ts-expect-error Audio is required.

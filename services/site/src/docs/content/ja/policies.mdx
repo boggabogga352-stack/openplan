@@ -1,19 +1,19 @@
 ---
 title: "ポリシー"
-description: "名前付きリソースに対する OpenCode の操作を許可または拒否します。マネージドポリシーと組織のポリシーは、ユーザー設定やプロジェクト設定より優先されます。"
+description: "名前付きリソースに対する OpenPlan の操作を許可または拒否します。マネージドポリシーと組織のポリシーは、ユーザー設定やプロジェクト設定より優先されます。"
 ---
 
-ポリシーは、名前付きリソースに対して OpenCode が操作を実行できるかどうかを決定します。`policies` の下に記述するほか、接続した [OpenCode Console](/console) のワークスペースから配信することもできます。
+ポリシーは、名前付きリソースに対して OpenPlan が操作を実行できるかどうかを決定します。`policies` の下に記述するほか、接続した [OpenPlan Console](/console) のワークスペースから配信することもできます。
 
 ポリシーは[権限](/permissions)とは別のものです。権限はエージェントごとのツールルールで、`allow`、`deny`、`ask` を指定できます。ポリシーは許可か拒否のどちらかで、ユーザーに確認を求めません。権限やプロバイダーが本来許可する範囲を狭めるだけです。
 
 ## 設定
 
-`opencode.jsonc` にステートメントを追加すると、特定のプロバイダーをどこでも拒否できます。
+`openplan.jsonc` にステートメントを追加すると、特定のプロバイダーをどこでも拒否できます。
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
@@ -71,13 +71,13 @@ Anthropic だけが利用可能になります。
 
 ## プロバイダー
 
-`provider.use` は、プロバイダーをそもそも使用できるかを制御します。リソースはプロバイダー ID で、`anthropic`、`openai`、`opencode`、または [`providers`](/providers) のカスタム ID です。
+`provider.use` は、プロバイダーをそもそも使用できるかを制御します。リソースはプロバイダー ID で、`anthropic`、`openai`、`openplan`、または [`providers`](/providers) のカスタム ID です。
 
 ```jsonc
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -88,7 +88,7 @@ Anthropic だけが利用可能になります。
 }
 ```
 
-`providers` のエントリがエンドポイントを設定し、ステートメントによってそれが OpenCode の唯一のプロバイダーになります。ポリシーは、プロバイダーがどのように認識されたか（カタログデータ、環境変数、保存済みアカウント、組み込みプラグイン、設定）に関係なく適用されます。
+`providers` のエントリがエンドポイントを設定し、ステートメントによってそれが OpenPlan の唯一のプロバイダーになります。ポリシーは、プロバイダーがどのように認識されたか（カタログデータ、環境変数、保存済みアカウント、組み込みプラグイン、設定）に関係なく適用されます。
 
 V1 の `enabled_providers` と `disabled_providers` のリストの代わりに `provider.use` を使用します。V1 のファイルも引き続き読み込まれます。[V1 からの移行](/migrate-v1#supported-fields-without-direct-native-equivalents)を参照してください。
 
@@ -132,11 +132,11 @@ V1 の `enabled_providers` と `disabled_providers` のリストの代わりに 
 
 ## 連携
 
-連携とは、`/connect` で接続するすべてのものです。OpenCode Console（`opencode`）、`anthropic` などのプロバイダー、`exa` などの Web 検索サービス、`https://ai.acme.com` などの well-known 設定のオリジンがあります。MCP サーバーへのサインインは連携ポリシーの影響を受けません。MCP サーバーを制御するには `mcp.use` を使用します。
+連携とは、`/connect` で接続するすべてのものです。OpenPlan Console（`openplan`）、`anthropic` などのプロバイダー、`exa` などの Web 検索サービス、`https://ai.acme.com` などの well-known 設定のオリジンがあります。MCP サーバーへのサインインは連携ポリシーの影響を受けません。MCP サーバーを制御するには `mcp.use` を使用します。
 
 `integration.connect` は、`/connect` に一覧表示される連携と、接続できる連携を制御します。リソースは連携 ID です。
 
-`integration.use` は、連携が提供するすべてを制御します。プロバイダーとモデル、Web 検索、Console のワークスペースや well-known 設定のオリジンが配信する MCP サーバーと設定が含まれます。リソースは `<integration>#<account>` で、account は接続した組織またはアカウントの ID（`opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1` など）です。接続したアカウントがない場合は連携 ID のみになります。サインアウト状態の無料枠は `opencode`、`ANTHROPIC_API_KEY` 環境変数は `anthropic`、`opencode.json` のプロバイダーはそのプロバイダー ID です。
+`integration.use` は、連携が提供するすべてを制御します。プロバイダーとモデル、Web 検索、Console のワークスペースや well-known 設定のオリジンが配信する MCP サーバーと設定が含まれます。リソースは `<integration>#<account>` で、account は接続した組織またはアカウントの ID（`openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1` など）です。接続したアカウントがない場合は連携 ID のみになります。サインアウト状態の無料枠は `openplan`、`ANTHROPIC_API_KEY` 環境変数は `anthropic`、`openplan.json` のプロバイダーはそのプロバイダー ID です。
 
 次の MDM ポリシーは、1 つの Console ワークスペースだけを許可し、それ以外を許可しません。その他の例は[エンタープライズ](/enterprise)を参照してください。
 
@@ -144,14 +144,14 @@ V1 の `enabled_providers` と `disabled_providers` のリストの代わりに 
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
-`/connect` には Console だけが表示され、メンバーはサインインできます。無料枠、個人の Console アカウント、他の組織、環境変数の API キー、`opencode.json` のプロバイダーはすべて利用できません。ワークスペースのプロバイダー、MCP サーバー、Web 検索は機能し、Console でそれらを変更しても新しい MDM プロファイルは不要です。
+`/connect` には Console だけが表示され、メンバーはサインインできます。無料枠、個人の Console アカウント、他の組織、環境変数の API キー、`openplan.json` のプロバイダーはすべて利用できません。ワークスペースのプロバイダー、MCP サーバー、Web 検索は機能し、Console でそれらを変更しても新しい MDM プロファイルは不要です。
 
 連携が配信する MCP サーバーと設定を差し止められるのはマネージドポリシーだけです。いずれの場合も、連携自身のポリシーは引き続き適用されます。
 
@@ -168,7 +168,7 @@ V1 の `enabled_providers` と `disabled_providers` のリストの代わりに 
   "policies": [
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
     { "action": "mcp.use", "resource": "github", "effect": "allow" },
-    { "action": "plugin.use", "resource": "opencode-acme-cli", "effect": "deny" },
+    { "action": "plugin.use", "resource": "openplan-acme-cli", "effect": "deny" },
   ],
 }
 ```
@@ -177,7 +177,7 @@ V1 の `enabled_providers` と `disabled_providers` のリストの代わりに 
 
 ### `integration.use` からのアップグレード
 
-OpenCode 2.2.3 より前は、`integration.use` が `mcp:`、`skill:`、`plugin:` のプレフィックスを通じて MCP サーバー、スキル、プラグインを対象にしていました。プレフィックス付きのステートメントも引き続き読み込まれ、`mcp.use`、`skill.use`、`plugin.use` に変換されます。
+OpenPlan 2.2.3 より前は、`integration.use` が `mcp:`、`skill:`、`plugin:` のプレフィックスを通じて MCP サーバー、スキル、プラグインを対象にしていました。プレフィックス付きのステートメントも引き続き読み込まれ、`mcp.use`、`skill.use`、`plugin.use` に変換されます。
 
 これらのプレフィックスのないステートメント（単独の `*` を含む）は、連携に適用されるようになりました。次のような広い拒否は
 
@@ -203,13 +203,13 @@ MCP サーバー、スキル、プラグインをブロックしなくなりま�
 
 ## Web 検索
 
-`websearch.use` は、`websearch` ツールが使用できる Web 検索プロバイダーを制御します。リソースはプロバイダー ID です。Console の OpenCode Web Search は `opencode`、組み込みプロバイダーは `exa`、`firecrawl`、`parallel`、`tavily`、`tinyfish` など、プラグインが追加するプロバイダーはその ID です。
+`websearch.use` は、`websearch` ツールが使用できる Web 検索プロバイダーを制御します。リソースはプロバイダー ID です。Console の OpenPlan Web Search は `openplan`、組み込みプロバイダーは `exa`、`firecrawl`、`parallel`、`tavily`、`tinyfish` など、プラグインが追加するプロバイダーはその ID です。
 
 ```jsonc
 {
   "policies": [
     { "action": "websearch.use", "resource": "*", "effect": "deny" },
-    { "action": "websearch.use", "resource": "opencode", "effect": "allow" },
+    { "action": "websearch.use", "resource": "openplan", "effect": "allow" },
   ],
 }
 ```
@@ -222,22 +222,22 @@ MCP サーバー、スキル、プラグインをブロックしなくなりま�
 
 | 優先度      | ソース                                                                                                         |
 | ----------- | -------------------------------------------------------------------------------------------------------------- |
-| 1（最高）   | macOS の管理対象の環境設定（`/Library/Managed Preferences/ai.opencode.managed.plist`）                         |
-| 2           | システムの `opencode.json(c)`（`/Library/Application Support/opencode`、`/etc/opencode`、`%ProgramData%\opencode`） |
-| 3           | 接続した OpenCode Console のワークスペース                                                                     |
-| 4           | グローバルの `~/.config/opencode/opencode.json(c)`                                                             |
-| 5           | 直接の `opencode.json(c)`。外側のディレクトリが内側より優先                                                    |
-| 6（最低）   | `.opencode/opencode.json(c)`。外側のディレクトリが内側より優先                                                 |
+| 1（最高）   | macOS の管理対象の環境設定（`/Library/Managed Preferences/ai.openplan.managed.plist`）                         |
+| 2           | システムの `openplan.json(c)`（`/Library/Application Support/openplan`、`/etc/openplan`、`%ProgramData%\openplan`） |
+| 3           | 接続した OpenPlan Console のワークスペース                                                                     |
+| 4           | グローバルの `~/.config/openplan/openplan.json(c)`                                                             |
+| 5           | 直接の `openplan.json(c)`。外側のディレクトリが内側より優先                                                    |
+| 6（最低）   | `.openplan/openplan.json(c)`。外側のディレクトリが内側より優先                                                 |
 
 リポジトリから、グローバルで拒否したプロバイダーを再度有効にすることはできません。
 
-```jsonc title="~/.config/opencode/opencode.jsonc"
+```jsonc title="~/.config/openplan/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
 
-```jsonc title="project/opencode.jsonc"
+```jsonc title="project/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "allow" }],
 }
@@ -247,7 +247,7 @@ MCP サーバー、スキル、プラグインをブロックしなくなりま�
 
 ## Console
 
-[OpenCode Console](/console) のワークスペースは、Providers と Tools のポリシーを通常の `policies` ステートメントとしてワークスペース設定にコンパイルします。OpenCode はその設定を、マネージドの環境設定とシステムファイルのすぐ下に位置する設定ファイルとしてマージするため、組織の `deny` をリポジトリやユーザーの `allow` で解除することはできず、組織の `allow` はより低い権限の `deny` を解除します。マネージドの環境設定とシステムファイルは、引き続きワークスペースより優先されます。
+[OpenPlan Console](/console) のワークスペースは、Providers と Tools のポリシーを通常の `policies` ステートメントとしてワークスペース設定にコンパイルします。OpenPlan はその設定を、マネージドの環境設定とシステムファイルのすぐ下に位置する設定ファイルとしてマージするため、組織の `deny` をリポジトリやユーザーの `allow` で解除することはできず、組織の `allow` はより低い権限の `deny` を解除します。マネージドの環境設定とシステムファイルは、引き続きワークスペースより優先されます。
 
 これらのステートメントによる拒否では、ワークスペース名が示されます。
 

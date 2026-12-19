@@ -54,7 +54,7 @@ pub(crate) fn run() {
         .state
         .projects
         .iter()
-        .map(|p| opencode_kit::model::project_sandboxes(&p.id).len())
+        .map(|p| openplan_kit::model::project_sandboxes(&p.id).len())
         .sum();
     println!("{}", serde_json::json!({ "phase": "workload", "sessions": rt.state.sessions.len(),
         "projects": rt.state.projects.len(), "plugins": rt.state.plugins.list.len(),
@@ -99,7 +99,7 @@ pub(crate) fn run() {
     for transcript in rt.state.transcripts.values() {
         let bytes = procwatch::alloc::thread_allocated_bytes().unwrap_or(0);
         let start = Instant::now();
-        let encoded = opencode_feature_restore::copies::encode(&transcript.messages);
+        let encoded = openplan_feature_restore::copies::encode(&transcript.messages);
         println!("{}", serde_json::json!({ "phase": "offline-copy", "elapsed_ms": start.elapsed().as_secs_f64() * 1000.0,
             "alloc_mb": (procwatch::alloc::thread_allocated_bytes().unwrap_or(0) - bytes) as f64 / 1_048_576.0,
             "encoded_bytes": encoded.len() }));

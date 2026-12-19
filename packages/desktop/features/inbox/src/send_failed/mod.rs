@@ -7,12 +7,12 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use opencode_kit::client::{PathAttachment, Prompt, Server, Write};
-use opencode_kit::model::{Attachment, Delivery, Inbox, InboxItem, Message, ModelRef, PromptComment, Transcript};
-use opencode_kit::wire_error::WireError;
+use openplan_kit::client::{PathAttachment, Prompt, Server, Write};
+use openplan_kit::model::{Attachment, Delivery, Inbox, InboxItem, Message, ModelRef, PromptComment, Transcript};
+use openplan_kit::wire_error::WireError;
 use rune::TextEdit;
-use opencode_kit::async_task::{AsyncLatest, AsyncQueue};
-use opencode_ui::prompt_history::Entry;
+use openplan_kit::async_task::{AsyncLatest, AsyncQueue};
+use openplan_ui::prompt_history::Entry;
 
 pub mod machine;
 pub mod outbox;
@@ -23,8 +23,8 @@ pub mod store;
 pub mod view;
 
 pub use machine::{AfterCheck, Phase, SLOW_SEND, SlowSend};
-pub use opencode_storage::StorageOp;
-pub use opencode_runtime::SendResult;
+pub use openplan_storage::StorageOp;
+pub use openplan_runtime::SendResult;
 pub use outbox::{
     enqueue_prepared, enqueue_prompt, enqueue_prompt_first, listen_outbox, open_outbox, outbox_action, pump_outbox, release_prepared, remap_first_after, restore_draft, retry_restored,
     show_outbox, steer_waiting_outbox, tick_outbox,
@@ -41,7 +41,7 @@ const KEEP: usize = 32;
 /// Every transition, poll, outbox action, and receipt check operates on `&dyn SendFailedHost` /
 /// `&mut dyn SendFailedHost`. Generic `H: SendFailedHost + 'static` bounds appear strictly on
 /// `rune::El` view wrappers in [`view`].
-pub trait SendFailedHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait SendFailedHost: openplan_kernel::AppEnv + openplan_kernel::AppFeedback {
     /// Durable outbox log (tracked read).
     fn unsent(&self) -> &Log;
     /// Durable outbox log without subscribing view regions to writes (used by `tick_outbox`).
@@ -65,18 +65,18 @@ pub trait SendFailedHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback
     fn window_id(&self) -> &str { "" }
     /// Window peer token identifying which window's writer sent an in-flight prompt.
     fn peer_token(&self) -> u64 { 0 }
-    /// Runs a storage-thread outbox operation (defaults to [`opencode_storage`] process runner).
-    fn with_storage(&self, op: StorageOp) { opencode_storage::with_storage(op); }
+    /// Runs a storage-thread outbox operation (defaults to [`openplan_storage`] process runner).
+    fn with_storage(&self, op: StorageOp) { openplan_storage::with_storage(op); }
     /// Active route's draft document key, cleared in the same transaction as the first outbox row.
     fn active_draft_document(&self) -> Option<String> { None }
     /// Hands off a draft document to an outbox row and returns the settled draft journal revision.
-    fn hand_off_draft_doc(&mut self, key: &str) -> u64 { opencode_platform::storage::hand_off_doc(key) }
+    fn hand_off_draft_doc(&mut self, key: &str) -> u64 { openplan_platform::storage::hand_off_doc(key) }
 
     /// Whether the app is running against an offline fixture.
     fn is_fixture(&self) -> bool { false }
     /// Whether the server link is currently down/reconnecting.
     fn is_reconnect_down(&self) -> bool { false }
-    /// Active live OpenCode server client, if connected to a live server.
+    /// Active live OpenPlan server client, if connected to a live server.
     fn live_server(&self) -> Option<Server>;
     /// Stable outbox storage key (`"sidecar"` for the managed local sidecar, else `server.base`).
     fn outbox_server(&self) -> Option<String> { self.live_server().map(|s| s.base) }
@@ -125,9 +125,9 @@ pub trait SendFailedHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback
     /// Appends a quote comment to the composer.
     fn push_composer_quote(&mut self, _: PromptComment) {}
     /// Attached environment secrets currently staged in the composer.
-    fn composer_secrets(&self) -> Vec<opencode_kit::model::AttachedSecret> { Vec::new() }
+    fn composer_secrets(&self) -> Vec<openplan_kit::model::AttachedSecret> { Vec::new() }
     /// Restores attached environment secrets into `session` (or the active composer when `None`).
-    fn restore_composer_secrets(&mut self, _session: Option<&str>, _: Vec<opencode_kit::model::AttachedSecret>) {}
+    fn restore_composer_secrets(&mut self, _session: Option<&str>, _: Vec<openplan_kit::model::AttachedSecret>) {}
     /// Drops any pending local mention echo entries associated with message `id`.
     fn retain_echoes_without(&mut self, _: &str) {}
     /// Removes a rejected/restored prompt from recall history (`removeHistoryEntry`, `model.ts:306`).
@@ -528,10 +528,10 @@ fn send_effect(host: &mut dyn SendFailedHost, id: &str, effect: Effect) {
         Effect::Run(action) => outbox::run_outbox_action(host, id, action),
         Effect::Accepted { late } => {
             if let Some(session) = host.unsent().get(id).filter(|s| s.journaled).map(|s| s.session.clone()) {
-                opencode_platform::telemetry::send_receipt(&session, id, "accepted", 0);
+                openplan_platform::telemetry::send_receipt(&session, id, "accepted", 0);
                 host.unsent_mut().retry = Retry::Ready;
             }
-            if late { host.toast_say(opencode_i18n::t!("rune.sendFailed.alreadySent.title").into(), opencode_i18n::t!("rune.sendFailed.alreadySent.description").into()); }
+            if late { host.toast_say(openplan_i18n::t!("rune.sendFailed.alreadySent.title").into(), openplan_i18n::t!("rune.sendFailed.alreadySent.description").into()); }
         }
         Effect::Slow => {}
     }
@@ -544,7 +544,7 @@ pub fn send_failed(host: &mut dyn SendFailedHost, id: &str, error: &WireError) -
         if sent.phase == Phase::Accepted {
             return true;
         }
-        opencode_kernel::diag_eprintln!("opencode-rune: prompt send failed: {error}");
+        openplan_kernel::diag_eprintln!("openplan-rune: prompt send failed: {error}");
         let why = if error.is_skill_load_error() {
             error.message().map(str::to_owned).unwrap_or_else(|| reason::words(error).to_owned())
         } else {
@@ -552,7 +552,7 @@ pub fn send_failed(host: &mut dyn SendFailedHost, id: &str, error: &WireError) -
         };
         if sent.journaled {
             let code = error.status();
-            opencode_platform::telemetry::send_receipt(&sent.session, id, "write failed", code.unwrap_or(0));
+            openplan_platform::telemetry::send_receipt(&sent.session, id, "write failed", code.unwrap_or(0));
             let not_started = match sent.operation {
                 outbox::Operation::Start(_) => error.method == "POST" && error.path == "/api/session",
                 outbox::Operation::Worktree { .. } | outbox::Operation::Revert => false,
@@ -670,7 +670,7 @@ fn apply_receipts(host: &mut dyn SendFailedHost, session: &str, batch: receipt::
             Ok(receipt::Receipt::Missing) => Found::Missing,
             Err(error) if error.status() == Some(404) => Found::NoSession,
             Err(error) => {
-                opencode_kernel::diag_eprintln!("opencode-rune: prompt receipt unavailable: {error}");
+                openplan_kernel::diag_eprintln!("openplan-rune: prompt receipt unavailable: {error}");
                 Found::Unknown(reason::words(&error))
             }
         };
@@ -770,7 +770,7 @@ fn fail_send(host: &mut dyn SendFailedHost, id: &str) {
     }
     host.retain_echoes_without(id);
     if !sent.journaled {
-        host.toast_fail(opencode_i18n::t!("prompt.toast.promptSendFailed.title").into(), reason::localize(sent.why()).into());
+        host.toast_fail(openplan_i18n::t!("prompt.toast.promptSendFailed.title").into(), reason::localize(sent.why()).into());
     }
 }
 

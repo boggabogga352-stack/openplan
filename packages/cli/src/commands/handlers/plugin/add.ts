@@ -3,9 +3,9 @@ import path from "node:path"
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises"
 import { Effect } from "effect"
 import { applyEdits, modify, parse, type ParseError } from "jsonc-parser"
-import { Global } from "@opencode/util/global"
-import { Npm } from "@opencode/util/npm"
-import { Host } from "@opencode/plugin/host"
+import { Global } from "@openplan/util/global"
+import { Npm } from "@openplan/util/npm"
+import { Host } from "@openplan/plugin/host"
 import { Commands } from "../../commands"
 import { Runtime } from "../../../framework/runtime"
 import { resolveConfigPath } from "../mcp/add"
@@ -56,7 +56,7 @@ export default Runtime.handler(
 )
 
 // The server lists packages with a server or GUI part, and the TUI loads their TUI parts from that list; the desktop
-// app reads GUI parts only from the global opencode.json. Only a TUI-only package belongs in the TUI's own config.
+// app reads GUI parts only from the global openplan.json. Only a TUI-only package belongs in the TUI's own config.
 export function configurationTarget(entrypoints: Host.Entrypoints) {
   if (entrypoints.server || entrypoints.gui) return "server" as const
   if (entrypoints.tui) return "tui" as const
@@ -64,7 +64,7 @@ export function configurationTarget(entrypoints: Host.Entrypoints) {
 
 export function legacyGuiWarning(spec: string, entrypoints: Host.Entrypoints) {
   if (entrypoints.gui?.format !== "legacy-cjs") return undefined
-  return `Warning: plugin "${spec}" exports a legacy CommonJS ./gui-experimental bundle that is no longer supported by OpenCode Desktop; export a Psychoscript plugin.toml manifest from ./gui-experimental instead.`
+  return `Warning: plugin "${spec}" exports a legacy CommonJS ./gui-experimental bundle that is no longer supported by OpenPlan Desktop; export a Psychoscript plugin.toml manifest from ./gui-experimental instead.`
 }
 
 export async function writePluginConfig(configPath: string, spec: string) {

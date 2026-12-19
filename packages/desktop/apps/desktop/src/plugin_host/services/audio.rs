@@ -3,10 +3,10 @@
 
 use std::rc::Rc;
 
-use opencode_plugin_runtime::audio::{Audio, AudioSource, CaptureConfig};
-use opencode_plugin_runtime::bindings::{TypedCompleter, services::audio as binding};
-use opencode_plugin_runtime::js;
-use opencode_plugin_spec as spec;
+use openplan_plugin_runtime::audio::{Audio, AudioSource, CaptureConfig};
+use openplan_plugin_runtime::bindings::{TypedCompleter, services::audio as binding};
+use openplan_plugin_runtime::js;
+use openplan_plugin_spec as spec;
 
 use super::video::{ResolvedMedia, resolve_media};
 use super::{
@@ -181,7 +181,7 @@ pub fn build(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> JsResult<()> {
     });
 
     let fns = [raw_start, raw_stop, take_buf, cancel_fn, recording_fn, make_level_fn];
-    let start_fn = opencode_plugin_runtime::chunk::eval_call(ctx, "=Audio.StartCaptureAsync", START_CAPTURE_JS, &fns)?;
+    let start_fn = openplan_plugin_runtime::chunk::eval_call(ctx, "=Audio.StartCaptureAsync", START_CAPTURE_JS, &fns)?;
     ctx.obj_set(obj, binding::KEY_START_CAPTURE_ASYNC, start_fn);
     Ok(())
 }
@@ -205,7 +205,7 @@ fn start_capture(ctx: &mut HostCtx<'_>, args: DirectArgs<'_>, done: Completer, v
     let opts = if raw_opts.is_nullish() {
         CaptureConfig::default()
     } else {
-        let spec: opencode_plugin_spec::AudioCaptureOptions =
+        let spec: openplan_plugin_spec::AudioCaptureOptions =
             js::decode_data(&Data::from_val(ctx, raw_opts)).map_err(|e| JsError::runtime(format!("AudioCaptureOptions: {e}")))?;
         CaptureConfig::from_spec(spec)
     };

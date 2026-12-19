@@ -1,5 +1,5 @@
 [package]
-name = "opencode-local"
+name = "openplan-local"
 description = "Client-local files shared with the TypeScript client: paths, locks, config, and state."
 version.workspace = true
 edition.workspace = true
@@ -15,8 +15,8 @@ workspace = true
 base64.workspace = true
 indexmap.workspace = true
 log.workspace = true
-opencode-api-types.workspace = true
-opencode-util.workspace = true
+openplan-api-types.workspace = true
+openplan-util.workspace = true
 rand.workspace = true
 serde.workspace = true
 serde_json.workspace = true

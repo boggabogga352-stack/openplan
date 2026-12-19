@@ -1,5 +1,5 @@
 //! The display language, as Desktop's language provider has it (`runtime/i18n/language.tsx`):
-//! Settings › Preferences › Language picks one of Desktop's locales (`opencode_i18n::locales`),
+//! Settings › Preferences › Language picks one of Desktop's locales (`openplan_i18n::locales`),
 //! and until one is picked the system's preferred languages choose (`detectLocale`). A pick
 //! switches every window at once: each rebuilds its memoized rows on its next poll.
 
@@ -25,21 +25,21 @@ pub(super) fn apply_host(host: &mut dyn AppearanceHost) {
     let id = match &host.settings().language {
         Some(id) => id.as_str(),
         None if rune::is_headless() => "en",
-        None => opencode_i18n::detect(),
+        None => openplan_i18n::detect(),
     };
-    opencode_i18n::set_locale(id);
-    host.applied_language_mut().0 = Some(opencode_i18n::I18N.locale());
+    openplan_i18n::set_locale(id);
+    host.applied_language_mut().0 = Some(openplan_i18n::I18N.locale());
     rune::set_labels(label);
     sync_runtime_locale(host);
 }
 
 /// Settings' Language row: saves `id` and switches to it, the macOS menu bar included.
 pub(super) fn set_host(host: &mut dyn AppearanceHost, id: &str) {
-    if opencode_i18n::locales().iter().all(|l| l.id() != id) {
+    if openplan_i18n::locales().iter().all(|l| l.id() != id) {
         return;
     }
     let id = id.to_owned();
-    if opencode_i18n::set_locale(&id) {
+    if openplan_i18n::set_locale(&id) {
         sync_runtime_locale(host);
         host.refresh_menubar();
         host.wake_all_windows();
@@ -53,9 +53,9 @@ pub(super) fn sync_setting_host(host: &mut dyn AppearanceHost, tx: &mut Tx) {
     let id = match &host.settings().language {
         Some(id) => id.as_str(),
         None if rune::is_headless() => "en",
-        None => opencode_i18n::detect(),
+        None => openplan_i18n::detect(),
     };
-    let changed = opencode_i18n::set_locale(id);
+    let changed = openplan_i18n::set_locale(id);
     sync_runtime_locale(host);
     host.refresh_menubar();
     let _ = poll_host(host, tx);
@@ -66,13 +66,13 @@ pub(super) fn sync_setting_host(host: &mut dyn AppearanceHost, tx: &mut Tx) {
 
 fn sync_runtime_locale(host: &dyn AppearanceHost) {
     text_language();
-    rune::labels::set_locale(opencode_i18n::t!("intl.names.locale"));
+    rune::labels::set_locale(openplan_i18n::t!("intl.names.locale"));
     // Rune's native menus (text fields', Windows' window menu, macOS's) read the language's way.
     rune::labels::set_direction(host.ui_direction());
 }
 
 fn text_language() {
-    rune::text::set_language(Some(opencode_i18n::locale().tag()));
+    rune::text::set_language(Some(openplan_i18n::locale().tag()));
 }
 
 /// Rune's own words in the chosen language, as Desktop translates them: the text menu's Cut,
@@ -83,30 +83,30 @@ fn text_language() {
 /// Window menus' role items stay in English, as Electron's are.
 fn label(label: rune::Label<'_>) -> Option<String> {
     let key = match label {
-        rune::Label::Language(tag) => return Some(opencode_i18n::names::language_name(tag)),
-        rune::Label::Cut => opencode_i18n::key!("desktop.menu.cut"),
-        rune::Label::Copy => opencode_i18n::key!("desktop.menu.copy"),
-        rune::Label::Paste => opencode_i18n::key!("desktop.menu.paste"),
-        rune::Label::SelectAll => opencode_i18n::key!("desktop.menu.selectAll"),
-        rune::Label::Undo => opencode_i18n::key!("desktop.menu.undo"),
-        rune::Label::Redo => opencode_i18n::key!("desktop.menu.redo"),
-        rune::Label::Spellcheck => opencode_i18n::key!("desktop.contextMenu.spellcheck"),
-        rune::Label::SpellcheckLanguages => opencode_i18n::key!("desktop.contextMenu.spellcheckLanguages"),
-        rune::Label::Menu("File") => opencode_i18n::key!("desktop.menu.file"),
-        rune::Label::Menu("Edit") => opencode_i18n::key!("desktop.menu.edit"),
-        rune::Label::Menu("View") => opencode_i18n::key!("desktop.menu.view"),
-        rune::Label::Menu("Go") => opencode_i18n::key!("desktop.menu.go"),
-        rune::Label::Menu("Window") => opencode_i18n::key!("desktop.menu.window"),
-        rune::Label::Menu("Help") => opencode_i18n::key!("desktop.menu.help"),
+        rune::Label::Language(tag) => return Some(openplan_i18n::names::language_name(tag)),
+        rune::Label::Cut => openplan_i18n::key!("desktop.menu.cut"),
+        rune::Label::Copy => openplan_i18n::key!("desktop.menu.copy"),
+        rune::Label::Paste => openplan_i18n::key!("desktop.menu.paste"),
+        rune::Label::SelectAll => openplan_i18n::key!("desktop.menu.selectAll"),
+        rune::Label::Undo => openplan_i18n::key!("desktop.menu.undo"),
+        rune::Label::Redo => openplan_i18n::key!("desktop.menu.redo"),
+        rune::Label::Spellcheck => openplan_i18n::key!("desktop.contextMenu.spellcheck"),
+        rune::Label::SpellcheckLanguages => openplan_i18n::key!("desktop.contextMenu.spellcheckLanguages"),
+        rune::Label::Menu("File") => openplan_i18n::key!("desktop.menu.file"),
+        rune::Label::Menu("Edit") => openplan_i18n::key!("desktop.menu.edit"),
+        rune::Label::Menu("View") => openplan_i18n::key!("desktop.menu.view"),
+        rune::Label::Menu("Go") => openplan_i18n::key!("desktop.menu.go"),
+        rune::Label::Menu("Window") => openplan_i18n::key!("desktop.menu.window"),
+        rune::Label::Menu("Help") => openplan_i18n::key!("desktop.menu.help"),
         _ => return None,
     };
-    Some(opencode_i18n::I18N.text(key).to_owned())
+    Some(openplan_i18n::I18N.text(key).to_owned())
 }
 
 /// A switch made in any window: rebuilds this window's memoized subtrees, which keep the strings
 /// they were built with.
 pub(super) fn poll_host(host: &mut dyn AppearanceHost, tx: &mut Tx) -> bool {
-    let now = opencode_i18n::I18N.locale();
+    let now = openplan_i18n::I18N.locale();
     if host.applied_language().0 == Some(now) {
         return false;
     }

@@ -1,9 +1,9 @@
 import path from "node:path"
 import fs from "node:fs/promises"
 import { describe, expect } from "bun:test"
-import { ConfigMCP } from "@opencode/schema/config/mcp"
-import { isRecord } from "@opencode/util/record"
-import { McpResilience } from "@opencode/core/mcp/resilience"
+import { ConfigMCP } from "@openplan/schema/config/mcp"
+import { isRecord } from "@openplan/util/record"
+import { McpResilience } from "@openplan/core/mcp/resilience"
 import { Deferred, Effect, Fiber, Layer } from "effect"
 import { TestClock } from "effect/testing"
 import { fakeStdio } from "./fixture/fake-stdio"
@@ -433,7 +433,7 @@ describe("MCP reconnect", () => {
         _tag: "Failure",
         failure: {
           message:
-            'MCP tool "echo" on server "fixture" was interrupted when the connection was replaced. It may already have run, and OpenCode did not repeat it. Check before calling it again.',
+            'MCP tool "echo" on server "fixture" was interrupted when the connection was replaced. It may already have run, and OpenPlan did not repeat it. Check before calling it again.',
         },
       })
       expect(b.isError).toBe(false)

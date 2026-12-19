@@ -39,7 +39,7 @@ fn chip<H: QuoteHost + 'static>(s: &H, p: &Pal, item: &Pending) -> El {
     let active = s.quotes().comment.key() == Some(key);
     let body = card(p, &item.comment, true, active, false)
         .role("button")
-        .label_static(opencode_i18n::t!("session.quote.add"))
+        .label_static(openplan_i18n::t!("session.quote.add"))
         .on_press(move |s: &mut H, tx: &mut Tx| on_quote_card_press(s, key, tx));
     let remove = remove_button(p, "", 160.0, move |s: &mut H| on_quote_card_remove(s, key));
     el().key(chip_key(key)).hover_group().child(body).child(remove)

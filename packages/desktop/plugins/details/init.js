@@ -5,8 +5,8 @@
 // error and sign-in dialogs; and in a narrow window the same card as More > Session details,
 // each row opening its list as a view of the drawer. Offered for sessions of a project only.
 
-const plugin = require("@opencode/plugin");
-const ui = require("@opencode/ui");
+const plugin = require("@openplan/plugin");
+const ui = require("@openplan/ui");
 const SERVICE_PATHS = Object.freeze({ mcp: "/api/mcp", plugins: "/api/plugin", skills: "/api/skill" });
 let _lists = null;
 let _mcp = null;

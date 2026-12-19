@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@opencode/data-server",
+  "name": "@openplan/data-server",
   "version": "2.6.4",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "typecheck:tsc": "tsc --noEmit"
   },
   "dependencies": {
-    "@opencode/data-core": "workspace:*",
+    "@openplan/data-core": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

@@ -1,5 +1,5 @@
 //! Chrome-style tab-width hold while closing side panel tabs with the mouse
-//! (`packages/app/src/runtime/plugin/tab-strip-widths.ts`, `opencode#66887`):
+//! (`packages/app/src/runtime/plugin/tab-strip-widths.ts`, `openplan#66887`):
 //!
 //! Closing a non-last tab with the mouse holds end padding equal to the closed tab's width plus
 //! the strip gap so the next tab's close button slides directly under the pointer. Closing the

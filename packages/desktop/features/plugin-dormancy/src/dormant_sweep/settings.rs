@@ -5,10 +5,10 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_plugin_runtime::contribs::Contribs;
-use opencode_plugin_runtime::dormant::Record;
-use opencode_plugin_runtime::machines::LifeEvent;
-use opencode_plugin_runtime::sources::Tier;
+use openplan_plugin_runtime::contribs::Contribs;
+use openplan_plugin_runtime::dormant::Record;
+use openplan_plugin_runtime::machines::LifeEvent;
+use openplan_plugin_runtime::sources::Tier;
 
 use super::activity::source_active;
 use super::super::dormant::core::{debug_held, wake_owners_with_id};

@@ -289,7 +289,7 @@ impl FilesPane {
             || !known_files.is_empty()
             || !known_dirs.is_empty()
         {
-            opencode_code_view::drop_off_ui((tables, html, pdfs, known_files, known_dirs));
+            openplan_code_view::drop_off_ui((tables, html, pdfs, known_files, known_dirs));
         }
         self.maybe_drop_image_cache();
         if !self.has_open_docs() && crate::markdown::has_trimmable_cache() {
@@ -322,14 +322,14 @@ impl SessionFiles {
     pub(crate) fn evict_preview(&mut self, path: &str) -> bool {
         if let Some(table) = self.tables.remove(path) {
             self.table_find.forget(&table);
-            opencode_code_view::drop_off_ui(table);
+            openplan_code_view::drop_off_ui(table);
             self.evicted_previews.insert(path.to_owned(), EvictedPreview::Table);
             crate::shrink_if_empty(&mut self.tables);
             return true;
         }
         if let Some(page) = self.html.remove(path) {
             self.html_find.forget(&page);
-            opencode_code_view::drop_off_ui(page);
+            openplan_code_view::drop_off_ui(page);
             self.evicted_previews.insert(path.to_owned(), EvictedPreview::Html);
             crate::shrink_if_empty(&mut self.html);
             return true;
@@ -380,11 +380,11 @@ impl SessionFiles {
         }
         if let Some(table) = self.tables.remove(path) {
             self.table_find.forget(&table);
-            opencode_code_view::drop_off_ui(table);
+            openplan_code_view::drop_off_ui(table);
         }
         if let Some(page) = self.html.remove(path) {
             self.html_find.forget(&page);
-            opencode_code_view::drop_off_ui(page);
+            openplan_code_view::drop_off_ui(page);
         }
         if let Some(view) = self.md.get_mut(path) {
             view.clear_find();
@@ -645,7 +645,7 @@ pub(crate) fn trim_hidden_caches(host: &mut dyn FilesHost, visible: &[(String, S
                         continue;
                     }
                     if !has_dir
-                        && (crate::data::is_virtual(path) || !opencode_kit::path::is_absolute(path))
+                        && (crate::data::is_virtual(path) || !openplan_kit::path::is_absolute(path))
                     {
                         continue;
                     }

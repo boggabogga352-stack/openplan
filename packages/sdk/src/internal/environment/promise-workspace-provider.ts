@@ -1,4 +1,4 @@
-import { Workspace } from "@opencode/schema/workspace"
+import { Workspace } from "@openplan/schema/workspace"
 import type { HostIdentity, PromiseWorkspaceProvider } from "./promise-types"
 
 export const Binding = Workspace.Binding

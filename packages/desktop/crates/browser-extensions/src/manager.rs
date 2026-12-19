@@ -2,7 +2,7 @@
 //! managed-directory lifecycle (`profile/index.ts` + `profile/install.ts`).
 //!
 //! Persisted `StoredExtension` lists are passed in and returned by value so the caller stores them
-//! through `opencode-storage` (never direct UI-thread JSON writes, honoring `holds_profile()`).
+//! through `openplan-storage` (never direct UI-thread JSON writes, honoring `holds_profile()`).
 //!
 //! Security invariants:
 //! - Managed root (`<userData>/browser-extensions`) is verified non-symlink and created user-only
@@ -129,7 +129,7 @@ impl ExtensionManager {
     }
 
     /// Verifies every enabled extension on disk before passing `--extension <id>:<sha256>:<dir>`
-    /// to `opencode-browser-engine` (`profile/index.ts:228-246`).
+    /// to `openplan-browser-engine` (`profile/index.ts:228-246`).
     pub fn verify_enabled_for_startup(&self, stored: &[StoredExtension]) -> StartupVerification {
         let mut out = StartupVerification::default();
         let canon_root = if is_real_dir(&self.root) {

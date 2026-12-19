@@ -6,9 +6,9 @@
 # █  █ █  █ █▀▀▀ █  █ █    █  █ █  █ █▀▀▀
 # ▀▀▀▀ █▀▀▀ ▀▀▀▀ ▀  ▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀
 #
-# OPENCODE.AI · SECURITY CONTACTS · RFC 9116
+# OPENPLAN.AI · SECURITY CONTACTS · RFC 9116
 # ------------------------------------------------------------------------------
-# OpenCode security contacts. Please report vulnerabilities privately.
+# OpenPlan security contacts. Please report vulnerabilities privately.
 # We do not accept AI-generated reports. Submitting one means an automatic ban.
 #
 # REPORTING CHANNELS
@@ -27,11 +27,11 @@
 # | Language           | English                                               |
 # +--------------------+-------------------------------------------------------+
 # ------------------------------------------------------------------------------
-Contact: https://github.com/anomalyco/opencode/security/advisories/new
+Contact: https://github.com/boggabogga352-stack/openplan/security/advisories/new
 Contact: mailto:security@anoma.ly
 Expires: 2027-11-04T00:00:00.000Z
-Policy: https://github.com/anomalyco/opencode/security/policy
+Policy: https://github.com/boggabogga352-stack/openplan/security/policy
 Preferred-Languages: en
-Canonical: https://opencode.ai/.well-known/security.txt
+Canonical: https://openplan.ai/.well-known/security.txt
 Hiring: mailto:engineering@anomaly.jobs
 # ------------------------------------------------------------------------------

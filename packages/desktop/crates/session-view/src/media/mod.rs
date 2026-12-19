@@ -1,5 +1,5 @@
 //! Experimental media galleries for files named in assistant inline code
-//! (`packages/session-ui/src/media/*`, `opencode#68464`): images and video in an aspect-aware
+//! (`packages/session-ui/src/media/*`, `openplan#68464`): images and video in an aspect-aware
 //! bento layout and audio as compact players, under each line or at the end of a reply, plus a
 //! turn-level summary gallery above the footer and tool-result deduplication.
 
@@ -314,7 +314,7 @@ pub(crate) fn failed_clip_button<S: TimelineHost>(
     focus_ring: bool,
     is_failed: impl Fn() -> bool + 'static,
 ) -> El {
-    let label = opencode_i18n::t!("common.open");
+    let label = openplan_i18n::t!("common.open");
     let btn = el()
         .key(key)
         .role("button")

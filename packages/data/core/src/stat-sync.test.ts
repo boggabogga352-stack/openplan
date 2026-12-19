@@ -21,7 +21,7 @@ const { CatalogUnavailableError, deterministicFailureAsResult, planDataSync, syn
 const { DatabaseError, DrizzleClient } = await import("./database")
 
 const catalog: CatalogSnapshot = {
-  offerings: [["opencode/model-a", "lab"]],
+  offerings: [["openplan/model-a", "lab"]],
   models: [["model-a", "lab"]],
   zen: ["model-b"],
 }
@@ -30,7 +30,7 @@ const loadCatalog = () =>
     catalog: {
       ...catalogIdentity({
         models: { "lab/model-a": {} },
-        providers: { opencode: { models: { "model-a": { canonical_model_id: "lab/model-a" } } } },
+        providers: { openplan: { models: { "model-a": { canonical_model_id: "lab/model-a" } } } },
       }),
       zen: ["model-b"],
     },

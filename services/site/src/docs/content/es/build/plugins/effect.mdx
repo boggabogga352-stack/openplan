@@ -3,21 +3,21 @@ title: "Plugins de Effect"
 description: "Escribe plugins de servidor con la API de plugins nativa de Effect."
 ---
 
-`@opencode/plugin/effect` es la versión nativa de Effect de la API de plugins de OpenCode. Sus operaciones de contexto devuelven
+`@openplan/plugin/effect` es la versión nativa de Effect de la API de plugins de OpenPlan. Sus operaciones de contexto devuelven
 Effects o Streams, los callbacks devuelven Effects y `Scope` representa el ciclo de vida del plugin.
 
-OpenCode proporciona `effect` (incluidas las subrutas exportadas `effect/*`) y `@opencode/plugin` en tiempo de ejecución al cargar
+OpenPlan proporciona `effect` (incluidas las subrutas exportadas `effect/*`) y `@openplan/plugin` en tiempo de ejecución al cargar
 plugins y sus dependencias de `node_modules`. Instálalos como dependencias peer/dev para la comprobación de tipos y las pruebas locales,
 en lugar de incluirlos en el bundle de tu plugin.
 
 ```sh
-bun add --peer @opencode/plugin effect@4.0.1
+bun add --peer @openplan/plugin effect@4.0.1
 ```
 
-Exporta un plugin de Effect desde `.opencode/plugins/` para cargarlo automáticamente.
+Exporta un plugin de Effect desde `.openplan/plugins/` para cargarlo automáticamente.
 
-```ts title=".opencode/plugins/concise/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+```ts title=".openplan/plugins/concise/index.ts"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -30,18 +30,18 @@ export default Plugin.define({
 })
 ```
 
-Los paquetes publicados y los directorios de plugins fuera de `.opencode/plugins/` usan la misma configuración `plugins` que otros plugins de servidor.
+Los paquetes publicados y los directorios de plugins fuera de `.openplan/plugins/` usan la misma configuración `plugins` que otros plugins de servidor.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "plugins": [
-    "opencode-acme-effect-plugin",
-    "opencode-acme-effect-plugin@1.2.0",
-    "@acme/opencode-effect-plugin",
+    "openplan-acme-effect-plugin",
+    "openplan-acme-effect-plugin@1.2.0",
+    "@acme/openplan-effect-plugin",
     "./plugins/local-effect",
     {
-      "package": "@acme/opencode-effect-plugin",
+      "package": "@acme/openplan-effect-plugin",
       "options": { "agent": "reviewer", "strict": true },
     },
   ],
@@ -51,7 +51,7 @@ Los paquetes publicados y los directorios de plugins fuera de `.opencode/plugins
 Consulta [Configurar plugins](/plugins) para la habilitación, la resolución de paquetes y la precedencia de configuración.
 
 ```ts title="plugins/local-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -69,7 +69,7 @@ El `effect` se ejecuta al cargar el plugin. Su ámbito se cierra al recargar o d
 asociadas a ese ámbito y los finalizadores se liberan juntos.
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -97,8 +97,8 @@ effect: (ctx) =>
 
 ### Contexto
 
-El contexto expone el cliente de Effect para el servidor de OpenCode conectado, además de transformaciones, hooks, almacenamiento,
-recargas y opciones exclusivos del plugin. No expone los servicios privados de Core de OpenCode.
+El contexto expone el cliente de Effect para el servidor de OpenPlan conectado, además de transformaciones, hooks, almacenamiento,
+recargas y opciones exclusivos del plugin. No expone los servicios privados de Core de OpenPlan.
 
 ```ts
 effect: (ctx) =>
@@ -152,9 +152,9 @@ interface Plugin<R = Scope.Scope> {
 
 ### Opciones
 
-Usa el formato de objeto en `opencode.json(c)` para pasar opciones.
+Usa el formato de objeto en `openplan.json(c)` para pasar opciones.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": [
     {
@@ -168,7 +168,7 @@ Usa el formato de objeto en `opencode.json(c)` para pasar opciones.
 Lee las opciones de `ctx.options`. Antes de usar los valores de tipo desconocido, comprueba su tipo para acotarlo.
 
 ```ts title="plugins/company-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -183,12 +183,12 @@ export default Plugin.define({
 
 ## Transformaciones
 
-Las transformaciones editan el estado de forma síncrona mediante un editor. OpenCode aplica las transformaciones en orden de registro dentro de cada
+Las transformaciones editan el estado de forma síncrona mediante un editor. OpenPlan aplica las transformaciones en orden de registro dentro de cada
 dominio. Las fuentes aportan primero proveedores y definiciones de modelo inmutables; luego las transformaciones de modelo editan los candidatos
 de los proveedores activos. Al obtener el registro mediante yield, este queda asociado al ámbito del plugin.
 
 ```ts title="plugins/models-effect/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin/effect"
+import { Model, Plugin, Provider } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -203,7 +203,7 @@ export default Plugin.define({
             ...Provider.Info.empty(providerID),
             name: "Acme",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@openplan/ai/providers/openai-compatible",
             settings: { baseURL: "http://127.0.0.1:8000/v1" },
           },
           models,
@@ -347,7 +347,7 @@ effect: (ctx) =>
   }),
 ```
 
-Para descubrir los modelos de una cuenta concreta, pasa en `sourceConnection` la conexión que usaste para cargar el inventario. OpenCode excluye
+Para descubrir los modelos de una cuenta concreta, pasa en `sourceConnection` la conexión que usaste para cargar el inventario. OpenPlan excluye
 ese proveedor mientras haya otra conexión seleccionada, hasta que tu plugin publique su inventario actualizado.
 
 {/* prettier-ignore */}
@@ -420,7 +420,7 @@ effect: (ctx) =>
   }),
 ```
 
-Los callbacks editan los valores sin procesar que sustituyen a los del modelo. Los valores predeterminados del proveedor se fusionan una sola vez, cuando OpenCode consolida el resultado;
+Los callbacks editan los valores sin procesar que sustituyen a los del modelo. Los valores predeterminados del proveedor se fusionan una sola vez, cuando OpenPlan consolida el resultado;
 las lecturas sin cambios reutilizan ese resultado. `editor.provider` lee definiciones de origen inmutables, incluidas plantillas inactivas, en lugar de
 la salida de la transformación de modelos.
 
@@ -672,7 +672,7 @@ effect: (ctx) =>
 ```
 
 Define `disabled: true` en una transformación para deshabilitar un servidor y desconectarlo, o `disabled: false` para habilitarlo y permitir
-que OpenCode se conecte. OpenCode ajusta el ciclo de vida del servidor a la configuración resultante.
+que OpenPlan se conecte. OpenPlan ajusta el ciclo de vida del servidor a la configuración resultante.
 
 Llama a `reload()` cuando cambie el estado externo que usa una transformación para volver a aplicar las transformaciones y ajustar el estado de los servidores.
 
@@ -927,7 +927,7 @@ effect: (ctx) =>
         id: Skill.ID.make("review"),
         name: Skill.Name.make("Review"),
         description: "Review the current changes",
-        path: Skill.Info.fields.path.make("/workspace/.opencode/skills/review/SKILL.md"),
+        path: Skill.Info.fields.path.make("/workspace/.openplan/skills/review/SKILL.md"),
         content: "Review the current changes for correctness and missing tests.",
       }))
       const review = editor.get("review")
@@ -1001,7 +1001,7 @@ Registra herramientas tipadas con `Schema` de Effect. El ejecutor recibe la entr
 tipada, el contenido de visualización o los metadatos.
 
 El editor admite `add`, `update` y `remove`. La devolución de llamada de transformación es síncrona: no debe devolver un Effect ni una Promise. Carga
-los datos externos antes de registrar o recargar. OpenCode repite las transformaciones activas en orden de registro sobre un editor
+los datos externos antes de registrar o recargar. OpenPlan repite las transformaciones activas en orden de registro sobre un editor
 nuevo; para el mismo nombre efectivo de herramienta, un registro válido posterior sobrescribe uno anterior.
 
 ```ts
@@ -1122,11 +1122,11 @@ effect: (ctx) =>
 
 Las devoluciones de llamada del proveedor reciben la ubicación actual, la raíz de la copia de trabajo, la raíz canónica del proyecto y el almacén de repositorios
 opcional. Las devoluciones de llamada de diff también reciben el modo seleccionado, el contexto solicitado y el presupuesto de bytes de salida. El descubrimiento de repositorios
-sigue usando los detectores integrados de Git y Mercurial de OpenCode.
+sigue usando los detectores integrados de Git y Mercurial de OpenPlan.
 
 Los proveedores pueden implementar opcionalmente `init(scope)` para crear un repositorio en `scope.worktree`. La inicialización selecciona
 el proveedor por ID (Git de forma predeterminada), no por el tipo de repositorio detectado. Registra un proveedor con `init` incluso cuando
-la ubicación aún no tenga repositorio; OpenCode comprueba que el directorio existe y no tiene repositorio antes de llamarlo,
+la ubicación aún no tenga repositorio; OpenPlan comprueba que el directorio existe y no tiene repositorio antes de llamarlo,
 y luego vuelve a descubrir el proyecto. Los formatos de repositorio nuevos aún necesitan compatibilidad de descubrimiento más allá de esta devolución de llamada.
 
 Esquemas: [`Vcs.Info`](/build/api#schema-Vcs.Info), [`Vcs.FileStatus`](/build/api#schema-Vcs.FileStatus),
@@ -1162,7 +1162,7 @@ effect: (ctx) =>
     const websearch = ctx.websearch
     const providers = yield* websearch.providers().pipe(Effect.orDie)
     const results = yield* websearch
-      .query({ query: "OpenCode plugins", providerID: WebSearch.ID.make("internal") })
+      .query({ query: "OpenPlan plugins", providerID: WebSearch.ID.make("internal") })
       .pipe(Effect.orDie)
     yield* Effect.logInfo("websearch", { providers: providers.data.length, results: results.data.results.length })
   }),
@@ -1220,7 +1220,7 @@ effect: (ctx) =>
   Effect.gen(function* () {
     const event = ctx.event
     yield* event.subscribe().pipe(
-      Stream.tap((item) => Effect.logDebug("OpenCode event", { type: item.type })),
+      Stream.tap((item) => Effect.logDebug("OpenPlan event", { type: item.type })),
       Stream.runDrain,
       Effect.forkScoped,
     )
@@ -1243,18 +1243,18 @@ effect: (ctx) =>
 Esquema: [`V2EventEncoded`](/build/api#schema-V2EventEncoded).
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<OpenPlanEvent["type"], "server.connected">
 
 interface EventDomain {
   readonly subscribe: <Type extends EventType = EventType>(input?: {
     readonly types?: ReadonlyArray<Type>
-  }) => Stream.Stream<Extract<OpenCodeEvent, { type: Type }>, unknown>
+  }) => Stream.Stream<Extract<OpenPlanEvent, { type: Type }>, unknown>
 }
 ```
 
 ## Hooks
 
-Los hooks interceptan operaciones en vivo. Varios plugins pueden registrar el mismo hook; OpenCode los ejecuta en orden de plugin, así que
+Los hooks interceptan operaciones en vivo. Varios plugins pueden registrar el mismo hook; OpenPlan los ejecuta en orden de plugin, así que
 los hooks posteriores ven los cambios anteriores. Los registros siguen activos durante el ámbito del plugin.
 
 ```ts
@@ -1292,7 +1292,7 @@ effect: (ctx) =>
 Los mensajes de los hooks `context`, `compaction` y `generate` llevan los `metadata` de su mensaje almacenado, de solo lectura
 (por ejemplo, lo que definió un hook `prompt`). No se envía al modelo.
 
-La parte `system` que contiene las instrucciones de OpenCode también enumera cada fuente en `metadata.experimental.instructions` como
+La parte `system` que contiene las instrucciones de OpenPlan también enumera cada fuente en `metadata.experimental.instructions` como
 `{ key, text }`, como `core/date` o `core/environment`, para que un hook pueda distinguir las fuentes. La lista es una copia:
 editar el `text` de la parte no la actualiza. Esto es experimental y puede cambiar.
 
@@ -1357,7 +1357,7 @@ effect: (ctx) =>
 
 `experimental.ws.send` y `experimental.ws.receive` exponen los propios frames: `send` se ejecuta después de que el controlador del proveedor
 construye un frame saliente; `receive` se ejecuta en cada frame entrante antes de que lo lea el controlador. El contenido de `frame` al
-terminar el hook es lo que se transmite por la conexión o se entrega al controlador. OpenCode no lo valida.
+terminar el hook es lo que se transmite por la conexión o se entrega al controlador. OpenPlan no lo valida.
 
 ```ts
 effect: (ctx) =>
@@ -1375,8 +1375,8 @@ effect: (ctx) =>
   }),
 ```
 
-Sobrescribe la decisión de reintento de un fallo del proveedor o sustituye su retardo en milisegundos. El hook se ejecuta después de que OpenCode
-clasifique el fallo y proponga su política, pero antes de programar ningún reintento. No expone cómo realiza OpenCode
+Sobrescribe la decisión de reintento de un fallo del proveedor o sustituye su retardo en milisegundos. El hook se ejecuta después de que OpenPlan
+clasifique el fallo y proponga su política, pero antes de programar ningún reintento. No expone cómo realiza OpenPlan
 internamente el siguiente intento.
 
 ```ts
@@ -1398,7 +1398,7 @@ effect: (ctx) =>
   }),
 ```
 
-La `decision` inicial refleja la política de OpenCode. Los hooks pueden permitir que se reintente tras un fallo del proveedor que normalmente sería definitivo o impedir un
+La `decision` inicial refleja la política de OpenPlan. Los hooks pueden permitir que se reintente tras un fallo del proveedor que normalmente sería definitivo o impedir un
 reintento propuesto. Varios hooks se ejecutan en orden de registro y los posteriores ven la decisión actual. El número máximo de intentos
 integrado sigue siendo un límite estricto. `attempt` identifica el intento real que se propone; la solicitud inicial es el intento `1`,
 así que el primer reintento es el intento `2`. Los retardos no válidos (`NaN`, infinito o valores negativos) recurren al retardo calculado.
@@ -1542,12 +1542,12 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 ## Publicar
 
 Un plugin de paquete usa la misma exportación predeterminada que un plugin de Effect local. Exporta la implementación de Effect desde el punto de entrada
-principal y declara `effect` como `peerDependency`. En `devDependencies`, fija la versión que usa `@opencode/plugin`
+principal y declara `effect` como `peerDependency`. En `devDependencies`, fija la versión que usa `@openplan/plugin`
 para que las instalaciones de desarrollo solo tengan una copia.
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-effect-plugin",
+  "name": "openplan-acme-effect-plugin",
   "version": "1.0.0",
   "type": "module",
   "exports": {
@@ -1565,24 +1565,24 @@ para que las instalaciones de desarrollo solo tengan una copia.
 }
 ```
 
-OpenCode redirige las importaciones de `effect`, las subrutas exportadas `effect/*` y `@opencode/plugin` (incluidas las importaciones de
+OpenPlan redirige las importaciones de `effect`, las subrutas exportadas `effect/*` y `@openplan/plugin` (incluidas las importaciones de
 dependencias en el `node_modules` del plugin) a las instancias del entorno de ejecución del host, para que las fibras, los loggers y los analizadores `Schema`
 compartan una copia del entorno de ejecución.
 
 - No incluyas `effect` en el artefacto publicado del plugin. Si compilas con un bundler, marca `effect` y `effect/*`
   como externos.
-- Los plugins y sus dependencias de `node_modules` siempre se ejecutan con la instancia de `effect` que incluye la versión de OpenCode del host.
-  Usa API y rutas de módulo de `effect` compatibles con la versión de OpenCode a la que apuntas; las dependencias basadas en otra
+- Los plugins y sus dependencias de `node_modules` siempre se ejecutan con la instancia de `effect` que incluye la versión de OpenPlan del host.
+  Usa API y rutas de módulo de `effect` compatibles con la versión de OpenPlan a la que apuntas; las dependencias basadas en otra
   versión mayor de `effect` (como Effect 3) también reciben el `effect` del host y no son compatibles.
 - Solo se proporcionan las subrutas públicas de `effect`. Un plugin que importa uno de los módulos `internal` privados de Effect no se
   carga, con un error que nombra la ruta.
-- El binario compilado de OpenCode no incluye los recursos de Scalar y Swagger UI que usan las páginas de documentación de la API HTTP de Effect;
+- El binario compilado de OpenPlan no incluye los recursos de Scalar y Swagger UI que usan las páginas de documentación de la API HTTP de Effect;
   servir esas páginas desde un plugin muestra un aviso en su lugar.
 
 El punto de entrada del paquete exporta `Plugin.define` con una función `effect`.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -1595,10 +1595,10 @@ export default Plugin.define({
 })
 ```
 
-Usa versiones compatibles con la versión de OpenCode a la que apuntas y prueba el paquete instalado, no solo una
+Usa versiones compatibles con la versión de OpenPlan a la que apuntas y prueba el paquete instalado, no solo una
 copia enlazada al espacio de trabajo.
 
 ```sh
 bun pm pack
-bun add ./opencode-acme-effect-plugin-1.0.0.tgz
+bun add ./openplan-acme-effect-plugin-1.0.0.tgz
 ```

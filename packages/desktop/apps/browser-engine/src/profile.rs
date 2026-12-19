@@ -1,7 +1,7 @@
 //! Where Chromium keeps cookies, logins and site data.
 //!
-//! The engine that holds the lock on its profile (`OPENCODE_BROWSER_PROFILE`, which the app always
-//! passes; else `co.anomaly.opencode/browser-profile` in Application Support on macOS,
+//! The engine that holds the lock on its profile (`OPENPLAN_BROWSER_PROFILE`, which the app always
+//! passes; else `co.anomaly.openplan/browser-profile` in Application Support on macOS,
 //! `%LOCALAPPDATA%` on Windows) keeps it across launches, so sign-ins stick. CEF allows one process
 //! per profile, so a second engine running at the same time gets a throwaway profile beside it
 //! (`<profile>-throwaway\pid-<pid>`), deleted when it exits.
@@ -26,7 +26,7 @@ pub struct Profile {
 
 impl Profile {
     pub fn open() -> Self {
-        let lasting_root = std::env::var_os("OPENCODE_BROWSER_PROFILE")
+        let lasting_root = std::env::var_os("OPENPLAN_BROWSER_PROFILE")
             .map(PathBuf::from)
             .unwrap_or_else(|| state_dir().join("browser-profile"));
         let isolated_downloads_base = isolated_downloads_dir(&lasting_root);
@@ -72,7 +72,7 @@ impl Profile {
 pub(crate) fn xdg_dir(variable: &str, fallback: &str) -> PathBuf {
     std::env::var_os(variable).map(PathBuf::from).filter(|p| p.is_absolute())
         .unwrap_or_else(|| PathBuf::from(std::env::var_os("HOME").expect("set HOME or XDG directories")).join(fallback))
-        .join("co.anomaly.opencode")
+        .join("co.anomaly.openplan")
 }
 
 #[cfg(target_os = "linux")]
@@ -83,14 +83,14 @@ fn state_dir() -> PathBuf {
 #[cfg(target_os = "macos")]
 fn state_dir() -> PathBuf {
     let home = PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| "/tmp".into()));
-    home.join("Library/Application Support/co.anomaly.opencode")
+    home.join("Library/Application Support/co.anomaly.openplan")
 }
 
 /// macOS: whether this run may use the lasting profile without making its saved sign-ins
 /// unreadable (READER-9 #378 should-fix 3). The key that encrypts the profile's cookies is recorded
-/// beside them in `opencode-cookie-key`, written only by a run that may use the profile:
+/// beside them in `openplan-cookie-key`, written only by a run that may use the profile:
 /// - A Developer ID build on the mock key (its keychain is locked or missing, or
-///   `OPENCODE_BROWSER_MOCK_KEYCHAIN=1`) never uses the lasting profile, whatever it holds, so it
+///   `OPENPLAN_BROWSER_MOCK_KEYCHAIN=1`) never uses the lasting profile, whatever it holds, so it
 ///   neither writes mock-key cookies into a Keychain profile nor records `mock` on a fresh one.
 /// - A run whose key differs from the recorded one never uses it.
 /// - A profile with cookies and no record is taken as written with the Keychain, as every
@@ -100,9 +100,9 @@ fn state_dir() -> PathBuf {
 fn lasting_key_check(root: &Path, decision: &crate::mac_app::KeyDecision) -> Result<(), String> {
     use crate::mac_app::CookieKey;
     if decision.signed && decision.key == CookieKey::Mock {
-        return Err("a Developer ID build without its Keychain (locked or missing keychain, or OPENCODE_BROWSER_MOCK_KEYCHAIN=1) never writes into the lasting profile".into());
+        return Err("a Developer ID build without its Keychain (locked or missing keychain, or OPENPLAN_BROWSER_MOCK_KEYCHAIN=1) never writes into the lasting profile".into());
     }
-    let marker = root.join("opencode-cookie-key");
+    let marker = root.join("openplan-cookie-key");
     let recorded = std::fs::read_to_string(&marker).ok().and_then(|s| CookieKey::parse(s.trim()));
     match recorded {
         Some(recorded) if recorded != decision.key => Err(format!(
@@ -160,7 +160,7 @@ pub(crate) fn isolated_downloads_dir(lasting_root: &Path) -> PathBuf {
 fn state_dir() -> PathBuf {
     std::env::var_os("LOCALAPPDATA")
         .map_or_else(std::env::temp_dir, PathBuf::from)
-        .join("co.anomaly.opencode")
+        .join("co.anomaly.openplan")
 }
 
 

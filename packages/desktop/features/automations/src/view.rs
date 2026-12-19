@@ -2,12 +2,12 @@
 
 use std::rc::Rc;
 
-use opencode_i18n::t;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::widgets::button;
+use openplan_i18n::t;
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::widgets::button;
 use rune::{Align, Color, El, TextStyle, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{ButtonVariant, ControlSize, IconButton, IconButtonVariant, Loader, TextInput};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::{AutomationsHost, detail, list, parts, source};
 

@@ -1,6 +1,6 @@
 ---
 title: "SSO"
-description: "透過 OIDC 或 SAML，以你的身分識別提供者登入 OpenCode 控制台工作區。"
+description: "透過 OIDC 或 SAML，以你的身分識別提供者登入 OpenPlan 控制台工作區。"
 ---
 
 單一登入（SSO）會在成員登入時，將其導向你公司的身分識別提供者。擁有者
@@ -22,7 +22,7 @@ description: "透過 OIDC 或 SAML，以你的身分識別提供者登入 OpenCo
 4. 將連線的 **Callback URL** 複製到提供者允許的重新導向 URI。
 
 ```text
-https://opencode.ai/console/auth/sso/ssoconn_.../callback
+https://openplan.ai/console/auth/sso/ssoconn_.../callback
 ```
 
 控制台會在儲存時檢查簽發者是否可連線。連線儲存後，SSO 會立即生效。
@@ -37,20 +37,20 @@ https://opencode.ai/console/auth/sso/ssoconn_.../callback
 4. 檢查詳細資料並點選 **Activate SSO**。
 
 ```text
-ACS URL:       https://opencode.ai/console/auth/sso/ssoconn_.../callback
-SP Entity ID:  https://opencode.ai/console/auth/sso/ssoconn_.../metadata
+ACS URL:       https://openplan.ai/console/auth/sso/ssoconn_.../callback
+SP Entity ID:  https://openplan.ai/console/auth/sso/ssoconn_.../metadata
 ```
 
 身分識別提供者必須簽署回應或 SAML 斷言，並透過 `email` 屬性或 NameID 傳送使用者的電子郵件地址。
 
 ## 驗證電子郵件網域
 
-使用驗證網域電子郵件登入[控制台](https://opencode.ai/console)的人員，會被導向你的
+使用驗證網域電子郵件登入[控制台](https://openplan.ai/console)的人員，會被導向你的
 身分識別提供者。SSO 生效後，請在 **Email domains** 下點選 **Add domain**、輸入你的網域，並發布
 顯示的 TXT 記錄。
 
 ```text
-Name:   _opencode-console-challenge.example.com
+Name:   _openplan-console-challenge.example.com
 Type:   TXT
 Value:  oc-verify=...
 ```
@@ -61,7 +61,7 @@ Value:  oc-verify=...
 ## SSO 強制執行
 
 工作區啟用 SSO 後，管理員與成員必須透過 SSO 登入才能開啟工作區，控制台會自動
-重新導向他們。使用 `/connect` 連接 OpenCode 也遵循相同規則。
+重新導向他們。使用 `/connect` 連接 OpenPlan 也遵循相同規則。
 
 擁有者也可以不透過 SSO 登入，因此即使身分識別提供者設定有誤，仍能存取工作區設定。
 

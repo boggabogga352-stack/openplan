@@ -6,11 +6,11 @@
 use std::collections::HashSet;
 
 use futures_util::StreamExt;
-use opencode_api::client::Client;
-use opencode_api::error::Error;
-use opencode_api::generated::LocationRef;
-use opencode_store::State;
-use opencode_tui_ui::prompt_input::attach::data_uri;
+use openplan_api::client::Client;
+use openplan_api::error::Error;
+use openplan_api::generated::LocationRef;
+use openplan_store::State;
+use openplan_tui_ui::prompt_input::attach::data_uri;
 use opentui::app::TaskHandle;
 
 use super::model::{self, MediaItem};

@@ -1,5 +1,5 @@
 import { Duration, Option, Schema, Struct } from "effect"
-import type { MaxTokensField } from "@opencode/schema/model-compatibility"
+import type { MaxTokensField } from "@openplan/schema/model-compatibility"
 import type { Api } from "../api.js"
 import type { ApiKeyInput } from "../secret.js"
 import { isModel, type Model } from "../model.js"

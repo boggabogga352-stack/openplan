@@ -1,13 +1,13 @@
-//! Desktop host adapter for `opencode_feature_switcher::project` (`features/switcher`).
+//! Desktop host adapter for `openplan_feature_switcher::project` (`features/switcher`).
 
-pub use opencode_feature_switcher::project::*;
+pub use openplan_feature_switcher::project::*;
 
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_servers::ServerConn;
+use openplan_kit::model::Project;
+use openplan_kit::servers::ServerKey;
+use openplan_servers::ServerConn;
 use rune::machine::Attempt;
 use rune::{El, KeyEvent, Tracked, Tx};
 use session_view::palette::Pal;
@@ -15,7 +15,7 @@ use session_view::palette::Pal;
 use crate::pickers::PickerHost as _;
 use crate::{App, Route, Source};
 
-pub(crate) static PROJECT_SWITCHER: opencode_kernel::Slot<ProjectSwitcher> = opencode_kernel::Slot::new();
+pub(crate) static PROJECT_SWITCHER: openplan_kernel::Slot<ProjectSwitcher> = openplan_kernel::Slot::new();
 
 impl ProjectSwitcherHost for App {
     fn project_switcher(&self) -> &ProjectSwitcher {
@@ -185,13 +185,13 @@ impl ProjectSwitcherHost for App {
             Tracked::version(&self.project_state.used),
         ]
         .hash(&mut h);
-        opencode_i18n::I18N.locale_untracked().hash(&mut h);
+        openplan_i18n::I18N.locale_untracked().hash(&mut h);
         let drilled = drilled_project.is_some();
         if drilled {
             (
                 self.kernel.slots.cell_id(&crate::new_worktree::NEW_WORKTREE),
                 self.kernel.slots.version(&crate::new_worktree::NEW_WORKTREE),
-                opencode_kit::project::project_sandboxes_version(),
+                openplan_kit::project::project_sandboxes_version(),
                 Tracked::untracked(&self.sidebar_inbox.branches).version(),
             )
                 .hash(&mut h);
@@ -227,7 +227,7 @@ impl ProjectSwitcherHost for App {
         let mut out = Vec::with_capacity(all.len());
         for e in all.into_iter().filter(|e| e.conn.http().is_some()) {
             let key = e.key();
-            if opencode_servers::health::is_failed(crate::servers::health::get(&key).as_ref()) {
+            if openplan_servers::health::is_failed(crate::servers::health::get(&key).as_ref()) {
                 continue;
             }
             let kind = match &e.conn {
@@ -297,7 +297,7 @@ impl ProjectSwitcherHost for App {
     fn pick_remote_project_folder(&mut self, server: &ServerKey, title: String, tx: &mut Tx) {
         let key = server.clone();
         crate::projects::remote_picker::pick_with(self, server, title, tx, move |h, dir, tx| {
-            if matches!(h.current_route(), opencode_kit::servers::Route::Draft(_)) {
+            if matches!(h.current_route(), openplan_kit::servers::Route::Draft(_)) {
                 let _ = crate::projects::on_server(h, &key, |h| crate::projects::open_project_dir(h, &dir, false, tx));
                 h.open_draft_in(&key, &dir, tx);
                 return;

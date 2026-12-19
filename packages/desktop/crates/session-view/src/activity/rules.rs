@@ -3,7 +3,7 @@
 //! setting that places it), a mode (what the agent was doing, which names its group: Explored,
 //! Edited, Ran, Used) and a layout (a line of activity, a file, or work that runs on).
 
-use opencode_kit::model::{ToolFileSummary, ToolStatus, ToolSummary};
+use openplan_kit::model::{ToolFileSummary, ToolStatus, ToolSummary};
 use serde_json::Value;
 
 use crate::detail::Category;

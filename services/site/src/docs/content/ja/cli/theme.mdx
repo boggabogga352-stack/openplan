@@ -1,19 +1,19 @@
 ---
 title: "CLI のテーマ"
-description: "OpenCode のターミナルインターフェースの組み込みテーマを選ぶか、ターミナル自身の色を使うか、独自のテーマを追加します。"
+description: "OpenPlan のターミナルインターフェースの組み込みテーマを選ぶか、ターミナル自身の色を使うか、独自のテーマを追加します。"
 ---
 
-OpenCode には、ライトモードとダークモード用の組み込みテーマが多数用意されています。設定で選ぶか、独自の色を組み合わせてください。
+OpenPlan には、ライトモードとダークモード用の組み込みテーマが多数用意されています。設定で選ぶか、独自の色を組み合わせてください。
 
 ## テーマを選ぶ
 
-`Ctrl+P` を押し、**Open settings** を選択して **Theme** を開きます。デフォルトのテーマは `opencode` です。以前のデフォルトは `opencode-classic` として引き続き利用できます。
+`Ctrl+P` を押し、**Open settings** を選択して **Theme** を開きます。デフォルトのテーマは `openplan` です。以前のデフォルトは `openplan-classic` として引き続き利用できます。
 
 グローバルの [CLI 設定](/cli/config)でテーマとモードを設定することもできます。
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
-  "$schema": "https://opencode.ai/v2/cli.json",
+  "$schema": "https://openplan.ai/v2/cli.json",
   "theme": {
     "name": "tokyonight",
     "mode": "dark"
@@ -25,7 +25,7 @@ OpenCode には、ライトモードとダークモード用の組み込みテ�
 
 ## システムの色
 
-OpenCode がターミナルのパレットを読み取れる場合、テーマの選択肢に `system` テーマが含まれます。ターミナルの前景色、背景色、ANSI パレットから色を導出します。
+OpenPlan がターミナルのパレットを読み取れる場合、テーマの選択肢に `system` テーマが含まれます。ターミナルの前景色、背景色、ANSI パレットから色を導出します。
 
 テーマ名を `system` にすると、ターミナルの配色を使います。モードを `system` にすると、ターミナルの外観に合わせてライトとダークを切り替えます。
 
@@ -46,21 +46,21 @@ OpenCode がターミナルのパレットを読み取れる場合、テーマ�
 ダウンロードしたテーマや他の人から受け取ったテーマを追加するには、その JSON ファイルをグローバルのテーマディレクトリにコピーします。
 
 ```bash
-cp theme.json ~/.config/opencode/themes/
+cp theme.json ~/.config/openplan/themes/
 ```
 
-プロジェクトの `.opencode/themes` ディレクトリに置くと、そのプロジェクトでのみ利用できるようにもできます。
+プロジェクトの `.openplan/themes` ディレクトリに置くと、そのプロジェクトでのみ利用できるようにもできます。
 
-ファイル名がテーマ名になります。たとえば `my-theme.json` は `my-theme` として表示されます。ファイルを追加した後に OpenCode を再起動し、`/themes` を実行して選択します。
+ファイル名がテーマ名になります。たとえば `my-theme.json` は `my-theme` として表示されます。ファイルを追加した後に OpenPlan を再起動し、`/themes` を実行して選択します。
 
-OpenCode は `.json` ファイルだけを読み取ります。カレントディレクトリに近いテーマは、同じ名前のグローバルテーマまたは親テーマを置き換えます。
+OpenPlan は `.json` ファイルだけを読み取ります。カレントディレクトリに近いテーマは、同じ名前のグローバルテーマまたは親テーマを置き換えます。
 
 ## プラグインでテーマを使う
 
 [TUI プラグイン](/build/plugins/cli)は、計算済みの色を `context.theme` から、使用中のモードを `context.themeMode` から取得します。選択中のテーマに合わせるには、セマンティックトークンを使ってください。
 
 ```tsx title="Inside a TUI plugin component"
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -72,7 +72,7 @@ function Status() {
 
 ## テーマを作成する
 
-テーマの作成や編集には[テーマツール](https://opencode.ai/theme/)を使用してください。このツールを使うと、構造を理解し、変更し、カスタムの色を定義するのが容易になります。以下の説明は参考情報です。
+テーマの作成や編集には[テーマツール](https://openplan.ai/theme/)を使用してください。このツールを使うと、構造を理解し、変更し、カスタムの色を定義するのが容易になります。以下の説明は参考情報です。
 
 テーマは、共有のセマンティックトークンとモード固有のパレットを分離します。
 
@@ -81,7 +81,7 @@ function Status() {
 | `base`         | すべてのモードで共有される完全なトークンツリー。               |
 | `light`, `dark` | そのモードの完全な色相パレットと、任意のトークンの上書き。     |
 
-すべてのテーマは完全な `base` を提供し、`light` または `dark` の少なくとも 1 つを定義します。モードはファイルの `base` から継承し、組み込みの OpenCode テーマや他のモードからは継承しません。
+すべてのテーマは完全な `base` を提供し、`light` または `dark` の少なくとも 1 つを定義します。モードはファイルの `base` から継承し、組み込みの OpenPlan テーマや他のモードからは継承しません。
 
 以下の例は各概念に関連するセクションのみを示しています。カスタマイズする前に、テーマエディタで完全なファイルを生成してください。
 
@@ -91,7 +91,7 @@ function Status() {
 
 ```json title="theme.json (excerpt)"
 {
-  "$schema": "https://opencode.ai/theme.json",
+  "$schema": "https://openplan.ai/theme.json",
   "base": {
     "text": {
       "base": "$hue.neutral.200",

@@ -1,7 +1,7 @@
 export * as WorkspaceProvider from "./provider.js"
 
-import { Workspace } from "@opencode/schema/workspace"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
+import { Workspace } from "@openplan/schema/workspace"
+import { makeGlobalNode } from "@openplan/util/effect/app-node"
 import { Context, Effect, Layer } from "effect"
 import type { Scope } from "effect"
 import type { EnvironmentDriver } from "../environment/driver.js"
@@ -71,7 +71,7 @@ export interface Registry {
 }
 
 export class RegistryService extends Context.Service<RegistryService, Registry>()(
-  "@opencode/WorkspaceProviderRegistry",
+  "@openplan/WorkspaceProviderRegistry",
 ) {}
 
 export const registry = (providers: Readonly<Record<string, Interface>>): Registry => ({

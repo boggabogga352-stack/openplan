@@ -1,5 +1,5 @@
 import { Link, Meta, Title } from "@solidjs/meta"
-import { ProviderIcon } from "@opencode/ui/provider-icon"
+import { ProviderIcon } from "@openplan/ui/provider-icon"
 import { scaleSqrt } from "d3-scale"
 import {
   type CacheRatioEntry,
@@ -8,7 +8,7 @@ import {
   type SessionCostEntry,
   type TokenCostEntry,
   type UsagePoint,
-} from "@opencode/data-core/domain/home"
+} from "@openplan/data-core/domain/home"
 import { createAsync, query } from "@solidjs/router"
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js"
 import { getRequestEvent } from "solid-js/web"
@@ -137,11 +137,11 @@ export default function StatsHome() {
               rel="alternate"
               type="application/json+oembed"
               href={`${baseUrl}/data/oembed?format=json&url=${encodeURIComponent(`${baseUrl}/data/`)}`}
-              title="OpenCode Data"
+              title="OpenPlan Data"
             />
             <LastModified value={stats().updatedAt} />
             <Meta property="og:type" content="website" />
-            <Meta property="og:site_name" content="OpenCode" />
+            <Meta property="og:site_name" content="OpenPlan" />
             <Meta property="og:title" content={i18n.t("app.title")} />
             <Meta property="og:description" content={i18n.t("app.description")} />
             <Meta property="og:url" content={statsHomeUrl} />
@@ -172,7 +172,7 @@ export default function StatsHome() {
           <Show when={data()} fallback={<StatsLoading />}>
             {(stats) => (
               <>
-                <ShareDialog updatedAt={stats().updatedAt} url="opencode.ai/data" />
+                <ShareDialog updatedAt={stats().updatedAt} url="openplan.ai/data" />
                 <Hero updatedAt={stats().updatedAt} summary={homeSummary(language.locale(), stats())} />
                 <TopModelsSection
                   data={stats().usage}

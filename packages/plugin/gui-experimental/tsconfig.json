@@ -17,10 +17,10 @@
     ],
     "types": [],
     "paths": {
-      "@opencode/plugin": [
+      "@openplan/plugin": [
         "./types/plugin.d.ts"
       ],
-      "@opencode/ui": [
+      "@openplan/ui": [
         "./types/ui.d.ts"
       ],
       "@rune/ui": [
@@ -29,7 +29,7 @@
     }
   },
   "files": [
-    "./opencode.d.ts"
+    "./openplan.d.ts"
   ],
   "include": [
     "${configDir}/**/*.js",

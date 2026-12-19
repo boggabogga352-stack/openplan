@@ -1,13 +1,13 @@
 import { describe, expect } from "bun:test"
 import { eq } from "drizzle-orm"
 import { Effect, Layer } from "effect"
-import { Artifact } from "@opencode/core/artifact"
-import { ArtifactTable } from "@opencode/core/artifact/sql"
-import { Database } from "@opencode/core/database/database"
-import { Flag } from "@opencode/core/flag"
-import { Plugin } from "@opencode/core/plugin"
-import { PluginHost } from "@opencode/core/plugin/host"
-import { PluginPromise } from "@opencode/core/plugin/promise"
+import { Artifact } from "@openplan/core/artifact"
+import { ArtifactTable } from "@openplan/core/artifact/sql"
+import { Database } from "@openplan/core/database/database"
+import { Flag } from "@openplan/core/flag"
+import { Plugin } from "@openplan/core/plugin"
+import { PluginHost } from "@openplan/core/plugin/host"
+import { PluginPromise } from "@openplan/core/plugin/promise"
 import { ArtifactConformance } from "../../../core/test/lib/artifact-conformance"
 import { testEffect } from "../../../core/test/lib/effect"
 import { PluginTestLayer } from "../../../core/test/plugin/fixture"
@@ -338,7 +338,7 @@ describe("Cloudflare artifacts", () => {
               "server.js": `export default class {
   constructor(ctx, env) { this.ctx = ctx }
   fetch(request) {
-    globalThis.cronRuns.push("fetch " + new URL(request.url).pathname + (request.headers.has("x-opencode-cron") ? " with the secret" : ""))
+    globalThis.cronRuns.push("fetch " + new URL(request.url).pathname + (request.headers.has("x-openplan-cron") ? " with the secret" : ""))
     return new Response("ran")
   }
   scheduled(controller) { this.ctx.waitUntil(Promise.resolve(globalThis.cronRuns.push("scheduled " + controller.cron))) }
@@ -352,7 +352,7 @@ describe("Cloudflare artifacts", () => {
         const refused = ["tasks/hourly", "tasks/hourly/", "tasks/%68ourly", "TASKS/Hourly", "/tasks//hourly"]
         for (const path of refused)
           expect(yield* text(fake, created.url + path), path).toEqual({ status: 404, body: "Not found" })
-        expect(yield* text(fake, created.url + "tasks/hourly", { headers: { "x-opencode-cron": "guess" } })).toEqual({
+        expect(yield* text(fake, created.url + "tasks/hourly", { headers: { "x-openplan-cron": "guess" } })).toEqual({
           status: 404,
           body: "Not found",
         })

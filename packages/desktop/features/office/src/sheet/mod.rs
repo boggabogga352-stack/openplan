@@ -13,8 +13,8 @@ pub mod select;
 pub mod state;
 
 use office_protocol::{LAST_CELL, Range};
-use opencode_ui::palette::Pal;
-use opencode_ui::virtual_key::with_u64_key;
+use openplan_ui::palette::Pal;
+use openplan_ui::virtual_key::with_u64_key;
 use rune::{Color, Cursor, El, Family, LineCap, ScrollPos, Shape, TextStyle, Tx, canvas, col, el, memo, row, text};
 
 use super::OfficeHost;

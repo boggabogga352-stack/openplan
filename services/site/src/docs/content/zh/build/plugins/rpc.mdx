@@ -10,7 +10,7 @@ description: "把插件的自定义方法和事件提供给其他插件和客户
 使用 `Rpc.define` 列出 RPC 的方法、错误和事件。
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@openplan/plugin/rpc"
 
 export const Acme = Rpc.define({
   id: "acme",
@@ -109,7 +109,7 @@ errors: {
 }
 ```
 
-以 `rpc.` 开头的错误名称由 OpenCode 保留。
+以 `rpc.` 开头的错误名称由 OpenPlan 保留。
 
 ### 事件
 
@@ -132,7 +132,7 @@ events: {
 在 `setup` 中注册实现：
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { Acme } from "./rpc.js"
 
 export default Plugin.define({
@@ -167,13 +167,13 @@ RPC 注册后，可以通过 HTTP 调用，也可以在其他插件中调用。
 
 ### HTTP
 
-创建一个 OpenCode 客户端，然后使用 `client.rpc` 为该 RPC 创建子客户端：
+创建一个 OpenPlan 客户端，然后使用 `client.rpc` 为该 RPC 创建子客户端：
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -183,11 +183,11 @@ const result = await acme.search({ query: "hello" })
 
 ### 插件
 
-插件本身已经持有一个 OpenCode 客户端。例如，TUI 插件可以通过 `context.client` 创建同样的 RPC 子客户端：
+插件本身已经持有一个 OpenPlan 客户端。例如，TUI 插件可以通过 `context.client` 创建同样的 RPC 子客户端：
 
 ```ts title="src/tui.ts"
-import { Plugin } from "@opencode/plugin/tui"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Plugin } from "@openplan/plugin/tui"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 export default Plugin.define({
   id: "acme-tui",
@@ -202,7 +202,7 @@ export default Plugin.define({
 [GUI 插件](/build/plugins/gui)通过 `Server` 服务按 id 调用 RPC。该调用需要 `server-write` 能力：
 
 ```js title="gui/init.js"
-const plugin = require("@opencode/plugin")
+const plugin = require("@openplan/plugin")
 
 module.exports = plugin.defineWindow((ctx) => {
   const Server = ctx.GetService("Server")

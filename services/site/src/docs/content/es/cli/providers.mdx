@@ -32,20 +32,20 @@ Usa `auth login` para los mismos métodos de proveedor sin abrir la TUI. Sin arg
 selector interactivo de proveedores.
 
 ```bash
-opencode auth login
+openplan auth login
 ```
 
 Pasa un ID o nombre de integración para omitir el primer selector. Usa `--method key` para seleccionar explícitamente la entrada de clave de API.
 
 ```bash
-opencode auth login anthropic --method key
+openplan auth login anthropic --method key
 ```
 
 Los ID de método son específicos de cada proveedor. Ejecuta el comando sin `--method` para ver los métodos disponibles cuando un proveedor tiene
 más de uno.
 
 ```bash
-opencode auth login openai
+openplan auth login openai
 ```
 
 La entrada de clave de API y los formularios de proveedor requieren un terminal interactivo. Los métodos OAuth que piden pegar un código de autorización
@@ -53,7 +53,7 @@ también lo requieren.
 
 ## Métodos
 
-OpenCode recibe las credenciales de los proveedores a través de cuatro métodos de integración:
+OpenPlan recibe las credenciales de los proveedores a través de cuatro métodos de integración:
 
 | Método | Comportamiento |
 | --- | --- |
@@ -71,15 +71,15 @@ Define la variable de entorno compatible de un proveedor en el proceso del servi
 puntual, pásala al iniciar el modo independiente.
 
 ```bash
-ANTHROPIC_API_KEY=sk-ant-... opencode --standalone
+ANTHROPIC_API_KEY=sk-ant-... openplan --standalone
 ```
 
 Para el servidor en segundo plano compartido, agrega la variable a su entorno gestionado. Esto detiene un servicio en ejecución; el siguiente
-comando de OpenCode lo inicia con el nuevo valor.
+comando de OpenPlan lo inicia con el nuevo valor.
 
 ```bash
-opencode service set env ANTHROPIC_API_KEY sk-ant-...
-opencode auth list
+openplan service set env ANTHROPIC_API_KEY sk-ant-...
+openplan auth list
 ```
 
 Las conexiones de entorno aparecen en `auth list` con el tipo `environment`. No son cuentas: `auth logout` no puede
@@ -87,8 +87,8 @@ eliminarlas, así que quita la variable para desconectarte. Una cuenta guardada 
 la misma integración.
 
 ```bash
-opencode auth list
-opencode service unset env ANTHROPIC_API_KEY
+openplan auth list
+openplan service unset env ANTHROPIC_API_KEY
 ```
 
 Algunos proveedores también usan su cadena de credenciales nativa del entorno en lugar de una variable de clave de API:
@@ -102,7 +102,7 @@ Algunos proveedores también usan su cadena de credenciales nativa del entorno e
 
 ```bash
 gcloud auth application-default login
-GOOGLE_CLOUD_PROJECT=my-project opencode
+GOOGLE_CLOUD_PROJECT=my-project openplan
 ```
 
 Consulta [Proveedores](/providers) para la configuración específica de cada proveedor y del lado del servidor.
@@ -113,15 +113,15 @@ Cada inicio de sesión correcto con clave de API, OAuth o comando crea una cuent
 cuenta activa por su etiqueta o ID de credencial.
 
 ```bash
-opencode auth list
-opencode auth switch anthropic work
+openplan auth list
+openplan auth switch anthropic work
 ```
 
 Elimina una cuenta guardada con `auth logout`. Ambos comandos abren selectores cuando se omiten sus argumentos. Sin un
 terminal interactivo, pasa tanto la integración como la etiqueta de la cuenta o el ID de credencial.
 
 ```bash
-opencode auth logout anthropic work
+openplan auth logout anthropic work
 ```
 
 En la TUI, `/connect` ofrece las mismas operaciones de agregar, activar, renombrar y eliminar para las cuentas guardadas.
@@ -131,11 +131,11 @@ En la TUI, `/connect` ofrece las mismas operaciones de agregar, activar, renombr
 Las claves de API y los tokens OAuth guardados viven en la base de datos SQLite del servidor. Para el servidor local, imprime la ruta de su base de datos con:
 
 ```bash
-opencode debug paths db
+openplan debug paths db
 ```
 
-La ruta habitual en las versiones es `~/.local/share/opencode/opencode.db`; `XDG_DATA_HOME`, el canal de versión y `OPENCODE_DB`
+La ruta habitual en las versiones es `~/.local/share/openplan/openplan.db`; `XDG_DATA_HOME`, el canal de versión y `OPENPLAN_DB`
 pueden cambiarla. No edites la base de datos para gestionar credenciales; usa `/connect` o los comandos `auth`.
 
-V2 importa las credenciales compatibles del `auth.json` heredado en el directorio de datos de OpenCode durante su migración
+V2 importa las credenciales compatibles del `auth.json` heredado en el directorio de datos de OpenPlan durante su migración
 de la base de datos. Las credenciales nuevas y actualizadas se guardan en SQLite en lugar de escribirse de nuevo en ese archivo.

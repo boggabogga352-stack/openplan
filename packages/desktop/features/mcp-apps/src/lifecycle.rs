@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use browser_pane::{ContextKind, EngineStatus};
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 use rune::time::Instant;
 use rustc_hash::FxHashSet;
@@ -69,7 +69,7 @@ pub(super) fn spawn_resource_load(
     if let Err(err) = std::thread::Builder::new()
         .name("mcp-app-load".into())
         .spawn(move || {
-            let result = opencode_kit::async_task::block_on_fast(client.mcp_app_resource(
+            let result = openplan_kit::async_task::block_on_fast(client.mcp_app_resource(
                 &mcp_server,
                 dir.as_deref(),
                 &sid,
@@ -126,7 +126,7 @@ pub(super) struct HostContext {
     pub(super) locale: &'static str,
 }
 
-/// Every input read by [`current_host_context`] and `opencode_ui::palette::pal` when resolving
+/// Every input read by [`current_host_context`] and `openplan_ui::palette::pal` when resolving
 /// `bg_base` (`pal`'s OS accent selection key feeds only `Pal::field_selection`, never `bg_base`).
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct HostContextKey {
@@ -153,16 +153,16 @@ impl CachedHostContext {
 
 pub(super) fn current_host_context(host: &dyn McpAppsHost) -> HostContext {
     let dark = host.dark_untracked();
-    let generation = opencode_ui::themes::generation();
-    let theme = opencode_ui::themes::active();
+    let generation = openplan_ui::themes::generation();
+    let theme = openplan_ui::themes::active();
     let key = HostContextKey {
         dark,
         theme,
         generation,
         srgb: rune::theme::blends_srgb(),
-        raised: opencode_ui::themes::raised_contrast(),
-        readable: opencode_ui::readability::active(),
-        locale: opencode_i18n::locale().id(),
+        raised: openplan_ui::themes::raised_contrast(),
+        readable: openplan_ui::readability::active(),
+        locale: openplan_i18n::locale().id(),
     };
     let slot = host.try_mcp_apps_untracked();
     if let Some(state) = slot {
@@ -175,12 +175,12 @@ pub(super) fn current_host_context(host: &dyn McpAppsHost) -> HostContext {
     }
     let value = HostContext {
         dark,
-        bg_hex: Rc::from(opencode_ui::palette::pal(dark).bg_base.hex()),
+        bg_hex: Rc::from(openplan_ui::palette::pal(dark).bg_base.hex()),
         locale: key.locale,
     };
     if let Some(state) = slot
-        && opencode_ui::themes::generation() == generation
-        && opencode_ui::themes::active() == theme
+        && openplan_ui::themes::generation() == generation
+        && openplan_ui::themes::active() == theme
     {
         *state.host_context.borrow_mut() = Some(CachedHostContext {
             key,

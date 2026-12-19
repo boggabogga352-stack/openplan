@@ -3,26 +3,26 @@ title: "OpenClaw"
 description: "Bruk Console- og Go-modeller fra OpenClaw."
 ---
 
-[OpenClaw](https://openclaw.ai) har OpenCode-leverandører for betaling etter bruk og Go. OpenClaw velger riktig API for hver
-betalte modell og Go-modell og sender en økt-ID med hver Go-forespørsel. Chatmodeller på gratisnivået krever OpenCode.
+[OpenClaw](https://openclaw.ai) har OpenPlan-leverandører for betaling etter bruk og Go. OpenClaw velger riktig API for hver
+betalte modell og Go-modell og sender en økt-ID med hver Go-forespørsel. Chatmodeller på gratisnivået krever OpenPlan.
 Bruker du dem fra OpenClaw, får du HTTP `403`.
 
 <Callout>
   [Console CLI](/console/harnesses#console-cli) setter opp OpenClaw med én kommando, inkludert arbeidsområdets
-  policyer, MCP-servere, skills og instruksjoner. Kjør `npx @opencode/console setup openclaw`, og deretter `openclaw gateway
+  policyer, MCP-servere, skills og instruksjoner. Kjør `npx @openplan/console setup openclaw`, og deretter `openclaw gateway
   restart`. Trinnene nedenfor setter det opp manuelt.
 </Callout>
 
 | Leverandør    | Plan          | Modellprefiks     |
 | ------------- | ------------- | ----------------- |
-| `opencode`    | Betaling etter bruk | `opencode/...`    |
-| `opencode-go` | Go            | `opencode-go/...` |
+| `openplan`    | Betaling etter bruk | `openplan/...`    |
+| `openplan-go` | Go            | `openplan-go/...` |
 
 Go-leverandøren følger med OpenClaw. Leverandøren for betaling etter bruk er en plugin; installer den hvis `openclaw models list`
 ikke viser den.
 
 ```bash
-openclaw plugins install @openclaw/opencode-provider
+openclaw plugins install @openclaw/openplan-provider
 ```
 
 ## Logg inn
@@ -30,36 +30,36 @@ openclaw plugins install @openclaw/opencode-provider
 Logg inn i nettleseren i stedet for å lime inn en nøkkel. Det krever OpenClaw 2026.11.7 eller nyere.
 
 ```bash
-openclaw models auth login --provider opencode-go --method oauth
+openclaw models auth login --provider openplan-go --method oauth
 ```
 
 Åpne lenken OpenClaw skriver ut, bekreft koden i Console og velg et arbeidsområde med [Go](/console/go)-abonnement.
 OpenClaw beholder og fornyer påloggingen selv.
 
-Du logger inn for hver leverandør separat. Logg også inn på `opencode` for modeller med betaling etter bruk.
+Du logger inn for hver leverandør separat. Logg også inn på `openplan` for modeller med betaling etter bruk.
 
 ```bash
-openclaw models auth login --provider opencode --method oauth
+openclaw models auth login --provider openplan --method oauth
 ```
 
-Du kan også velge **OpenCode Go (browser sign-in)** under `openclaw onboard`, med `/login` i chatten, eller fra
+Du kan også velge **OpenPlan Go (browser sign-in)** under `openclaw onboard`, med `/login` i chatten, eller fra
 **Settings › Models › Add account**.
 
 ## Bruk en API-nøkkel
 
-Begge leverandørene leser samme nøkkel fra `OPENCODE_API_KEY`. Opprett en [personlig API-nøkkel](/console/harnesses#get-an-api-key)
+Begge leverandørene leser samme nøkkel fra `OPENPLAN_API_KEY`. Opprett en [personlig API-nøkkel](/console/harnesses#get-an-api-key)
 og oppgi den under oppsettet.
 
 ```bash
-openclaw onboard --opencode-go-api-key "$OPENCODE_API_KEY"
+openclaw onboard --openplan-go-api-key "$OPENPLAN_API_KEY"
 ```
 
 Eller angi den i `~/.openclaw/openclaw.json`.
 
 ```json5 title="~/.openclaw/openclaw.json"
 {
-  env: { vars: { OPENCODE_API_KEY: "oc_sk_..." } },
-  agents: { defaults: { model: { primary: "opencode-go/kimi-k3" } } },
+  env: { vars: { OPENPLAN_API_KEY: "oc_sk_..." } },
+  agents: { defaults: { model: { primary: "openplan-go/kimi-k3" } } },
 }
 ```
 
@@ -71,13 +71,13 @@ Velg en modell som `<provider>/<model-id>`, med ID-er fra tabellen for [Console]
 [Go](/console/go#endpoints). OpenClaw leser modellisten fra Console, så nye modeller vises uten oppdatering.
 
 ```bash
-openclaw models list --provider opencode-go
+openclaw models list --provider openplan-go
 ```
 
 Angi standardmodellen for agentene dine.
 
 ```bash
-openclaw config set agents.defaults.model.primary "opencode-go/kimi-k3"
+openclaw config set agents.defaults.model.primary "openplan-go/kimi-k3"
 ```
 
 ## Console MCP
@@ -86,6 +86,6 @@ Legg til [Console MCP](/console/harnesses#console-mcp)-serveren med OAuth, og lo
 kjører.
 
 ```bash
-openclaw mcp set opencode-console '{"url":"https://opencode.ai/console/mcp","transport":"streamable-http","auth":"oauth"}'
-openclaw mcp login opencode-console
+openclaw mcp set openplan-console '{"url":"https://openplan.ai/console/mcp","transport":"streamable-http","auth":"oauth"}'
+openclaw mcp login openplan-console
 ```

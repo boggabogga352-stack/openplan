@@ -26,7 +26,7 @@
   "memory.env": "ENV",
   "memory.label": "MEMLOG",
   "memory.tip": "Minnisgreining: skráir minnisnotkun forritsins í atvikaskrár skjáborðsforritsins á 30 sekúndna fresti. Helst á milli endurræsinga þar til slökkt er á henni; stikan helst opin á meðan hún keyrir.",
-  "memory.tipEnv": "Minnisgreining er virk fyrir þessa ræsingu: OPENCODE_DESKTOP_MEMORY_LOG er stillt.",
+  "memory.tipEnv": "Minnisgreining er virk fyrir þessa ræsingu: OPENPLAN_DESKTOP_MEMORY_LOG er stillt.",
   "motion.close": "Loka stillihnöppum",
   "motion.enabled": "Virkt",
   "motion.focus": "Fókus",

@@ -3,18 +3,18 @@ import path from "path"
 import fs from "fs/promises"
 import { eq } from "drizzle-orm"
 import { Effect, Exit, Fiber, Stream, Tracer } from "effect"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Project } from "@opencode/core/project"
-import { ProjectIcon } from "@opencode/core/project/icon"
-import { ProjectSchema } from "@opencode/core/project/schema"
-import { ProjectTable } from "@opencode/core/project/sql"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { LayerNode } from "@openplan/util/effect/layer-node"
+import { Project } from "@openplan/core/project"
+import { ProjectIcon } from "@openplan/core/project/icon"
+import { ProjectSchema } from "@openplan/core/project/schema"
+import { ProjectTable } from "@openplan/core/project/sql"
 import photon from "@silvia-odwyer/photon-node"
-import { Database } from "@opencode/core/database/database"
-import { KV } from "@opencode/core/kv"
-import { Bus } from "@opencode/core/bus"
-import { AbsolutePath } from "@opencode/core/schema"
-import { FSUtil } from "@opencode/util/fs-util"
+import { Database } from "@openplan/core/database/database"
+import { KV } from "@openplan/core/kv"
+import { Bus } from "@openplan/core/bus"
+import { AbsolutePath } from "@openplan/core/schema"
+import { FSUtil } from "@openplan/util/fs-util"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { testEffect } from "./lib/effect"
 
@@ -92,7 +92,7 @@ for (const fixture of [
     file: "assets/AppIcon.icon/Assets/logo.svg",
     manifest: "assets/AppIcon.icon/icon.json",
   },
-  { name: "direct-child Xcode catalog", file: "OpenCode/Assets.xcassets/AppIcon.appiconset/icon128.svg" },
+  { name: "direct-child Xcode catalog", file: "OpenPlan/Assets.xcassets/AppIcon.appiconset/icon128.svg" },
   { name: "Windows nearest usable size", file: "resources/windows/icon-96.png" },
   { name: "Scrawl oversized flat icon", file: "site/public/icon.svg" },
 ]) {

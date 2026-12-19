@@ -69,9 +69,9 @@
  ],
  "skills": [
   {
-   "id": "opencode",
-   "name": "OpenCode",
-   "description": "Questions about OpenCode itself."
+   "id": "openplan",
+   "name": "OpenPlan",
+   "description": "Questions about OpenPlan itself."
   }
  ],
  "models": [
@@ -2024,7 +2024,7 @@
         }
        ],
        "metadata": {
-        "provider": "opencode"
+        "provider": "openplan"
        }
       },
       "time": {

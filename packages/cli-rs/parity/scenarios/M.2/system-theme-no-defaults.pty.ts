@@ -1,6 +1,6 @@
 // The `system` theme under a terminal that reports its palette (Tokyo Night's slots) but not its default colors (no
 // OSC 10 or 11 reply): TS takes the theme from slots 0 and 7, and Rust, which asks such a terminal for no palette, shows
-// `opencode`.
+// `openplan`.
 import { definePty } from "../../pty/run"
 import { opened, server, statusMask, leave } from "./fixture"
 import { tokyonight } from "./system-theme.pty"
@@ -12,7 +12,7 @@ export default definePty({
   server: server(),
   setup: async (root) => {
     await Bun.write(
-      `${root}/home/.config/opencode/cli.json`,
+      `${root}/home/.config/openplan/cli.json`,
       JSON.stringify({ theme: { name: "system", mode: "system" }, mini: { splash: "hide" } }),
     )
   },

@@ -2,7 +2,7 @@ import { internal } from "../src/api-internal.js"
 import { describe, expect, test } from "bun:test"
 import { Effect, Layer, Schema } from "effect"
 import { HttpClient } from "effect/http"
-import { ai, AI, AIError, Media, Provider, RawEvent, StreamEvent, WebSocket } from "@opencode/ai/effect"
+import { ai, AI, AIError, Media, Provider, RawEvent, StreamEvent, WebSocket } from "@openplan/ai/effect"
 import {
   alibaba,
   assemblyai,
@@ -16,7 +16,7 @@ import {
   google,
   meta,
   minimax,
-  opencode,
+  openplan,
   openai,
   openaiCompatible,
   openrouter,
@@ -24,8 +24,8 @@ import {
   vercelAIGateway,
   xai,
   zai,
-} from "@opencode/ai/providers"
-import { TestLLM } from "@opencode/ai/testing"
+} from "@openplan/ai/providers"
+import { TestLLM } from "@openplan/ai/testing"
 import { AnthropicMessages } from "../src/protocols/anthropic-messages.js"
 import { OpenAIChat } from "../src/protocols/openai-chat.js"
 import { OpenAIResponses } from "../src/protocols/openai-responses.js"
@@ -48,7 +48,7 @@ describe("public exports", () => {
   })
 
   test("models come only from providers", async () => {
-    const entries = [await import("@opencode/ai"), await import("@opencode/ai/effect")]
+    const entries = [await import("@openplan/ai"), await import("@openplan/ai/effect")]
     expect(entries.flatMap((entry) => Object.keys(entry).filter((name) => /Model$/.test(name)))).toEqual([])
   })
 
@@ -58,7 +58,7 @@ describe("public exports", () => {
   })
 
   test("root exposes app-facing runtime APIs", async () => {
-    const promise = await import("@opencode/ai")
+    const promise = await import("@openplan/ai")
     expect(ai.request).toBeFunction()
     expect(AI.Service).toBeFunction()
     expect(AI.layer).toBeDefined()
@@ -83,7 +83,7 @@ describe("public exports", () => {
     expect(promise.ai.speech.stream).toBeFunction()
     expect(promise.ai.transcription.start).toBeFunction()
     expect(promise.ai.dataUrl).toBeFunction()
-    const experimental = await import("@opencode/ai/experimental")
+    const experimental = await import("@openplan/ai/experimental")
     expect(Object.keys(experimental).filter((name) => /^(Speech|Transcription)/.test(name))).toEqual([])
     expect(experimental.Realtime).toBeDefined()
     expect(experimental.Extraction).toBeDefined()
@@ -95,7 +95,7 @@ describe("public exports", () => {
   })
 
   test("the Promise root exports only the constructor values a Promise caller uses", async () => {
-    const promise = await import("@opencode/ai")
+    const promise = await import("@openplan/ai")
     expect(
       Object.entries(promise)
         .filter(([, value]) => Schema.isSchema(value))
@@ -137,8 +137,8 @@ describe("public exports", () => {
   })
 
   test("both entry points build custom providers and APIs", async () => {
-    const promise = await import("@opencode/ai")
-    const effect = await import("@opencode/ai/effect")
+    const promise = await import("@openplan/ai")
+    const effect = await import("@openplan/ai/effect")
     expect(promise.Provider.make).toBe(Provider.make)
     expect(effect.Provider).toBe(Provider)
     expect(Object.keys(promise.Api).filter((name) => name !== "Api")).toEqual(["make"])
@@ -149,14 +149,14 @@ describe("public exports", () => {
     ).toEqual(["make", "with"])
     expect(effect.Api.make).toBe(Api.make)
     expect(promise.Api.make).not.toBe(Api.make)
-    const { ChatCompletions } = await import("@opencode/ai/apis")
+    const { ChatCompletions } = await import("@openplan/ai/apis")
     const lazy = effect.Api.with(ChatCompletions, { baseURL: Effect.succeed("https://lazy.example/v1") })
     const model = effect.Provider.make({ id: "lazy", apis: { language: lazy } })().model("m")
     expect(model.api.baseURL).toBe("https://lazy.example/v1")
   })
 
   test("apis entry exposes each wire API under its name", async () => {
-    const apis = await import("@opencode/ai/apis")
+    const apis = await import("@openplan/ai/apis")
     expect(Object.fromEntries(Object.entries(apis).map(([name, api]) => [name, `${api.kind}:${api.name}`]))).toEqual({
       ChatCompletions: "language:chat-completions",
       CohereChat: "language:cohere-chat",
@@ -176,7 +176,7 @@ describe("public exports", () => {
   })
 
   test("both entry points support RawEvent and string providers on CompactionPart.make", async () => {
-    const promise = await import("@opencode/ai")
+    const promise = await import("@openplan/ai")
     const event: RawEvent = promise.StreamEvent.raw({ data: { type: "ping" } })
     expect(event.type).toBe("raw")
     const part = promise.CompactionPart.make({ provider: "anthropic", text: "summary" })
@@ -203,7 +203,7 @@ describe("public exports", () => {
   })
 
   test("providers entry exports only built-in provider functions, not Provider", async () => {
-    const providers = await import("@opencode/ai/providers")
+    const providers = await import("@openplan/ai/providers")
     expect("Provider" in providers).toBe(false)
     const entries = Object.entries(providers)
     expect(entries.filter(([name, value]) => typeof value !== "function" || name[0] !== name[0].toLowerCase())).toEqual(
@@ -219,24 +219,24 @@ describe("public exports", () => {
   test("provider package paths keep model and leak no internals", async () => {
     const paths = Object.keys(manifest.exports).filter((path) => path.startsWith("./providers/"))
     const modules = await Promise.all(
-      paths.map(async (path) => [path, await import(`@opencode/ai${path.slice(1)}`)] as const),
+      paths.map(async (path) => [path, await import(`@openplan/ai${path.slice(1)}`)] as const),
     )
     const leaked = ["protocol", "api", "authEnvVars", "loadADCClient", "host", "extractionModel"]
     expect(
       modules.flatMap(([path, module]) => leaked.filter((name) => name in module).map((name) => `${path}: ${name}`)),
     ).toEqual([])
-    const { model } = await import("@opencode/ai/providers/openai")
+    const { model } = await import("@openplan/ai/providers/openai")
     expect(model("gpt-5.4", { apiKey: "fixture" }).api.name).toBe("responses")
   })
 
   test("every language provider path and subpath exports model, while media-only provider modules do not", async () => {
-    const providers = await import("@opencode/ai/providers")
+    const providers = await import("@openplan/ai/providers")
     const providerFns = new Set<unknown>(Object.values(providers).filter((value) => typeof value === "function"))
     const paths = Object.keys(manifest.exports).filter((path) => path.startsWith("./providers/"))
     const mismatches = (
       await Promise.all(
         paths.map(async (path) => {
-          const mod = (await import(`@opencode/ai${path.slice(1)}`)) as Record<string, unknown>
+          const mod = (await import(`@openplan/ai${path.slice(1)}`)) as Record<string, unknown>
           const provider = Object.values(mod).find((value) => providerFns.has(value)) as
             | ((settings: Record<string, never>) => { readonly apis: Record<string, unknown> })
             | undefined
@@ -257,7 +257,7 @@ describe("public exports", () => {
     expect(cloudflareAIGateway({ accountId: "fixture", gatewayApiKey: "fixture" }).model).toBeFunction()
     expect(cloudflareWorkersAI({ accountId: "fixture", apiKey: "fixture" }).model).toBeFunction()
     expect(typesafeAI().decision("jev-latest").api.name).toBe("system-one")
-    expect(opencode().decision("jev-latest").api.name).toBe("system-one")
+    expect(openplan().decision("jev-latest").api.name).toBe("system-one")
     expect(vercelAIGateway().decision("typesafe-ai/jev", { api: "openai-decisions" }).api.name).toBe("openai-decisions")
     expect(baseten().decision("m", { api: "baseten-system-one" }).api.name).toBe("baseten-system-one")
     expect(digitalocean().decision("m", { api: "system-one" }).api.name).toBe("system-one")

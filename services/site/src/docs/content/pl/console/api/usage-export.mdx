@@ -3,12 +3,12 @@ title: "API eksportu użycia"
 description: "Pobieraj dzienne użycie obszaru roboczego jako CSV, z żądaniami, tokenami i kosztem dla każdego dnia, osoby, dostawcy i modelu."
 ---
 
-`GET https://opencode.ai/console/api/v2/usage/export` zwraca użycie obszaru roboczego jako CSV, z jednym wierszem
+`GET https://openplan.ai/console/api/v2/usage/export` zwraca użycie obszaru roboczego jako CSV, z jednym wierszem
 na dzień UTC, członka lub konto usługowe, dostawcę i model. To ten sam plik, który pobiera przycisk **Export usage**
 w **Activity › Usage**.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v2/usage/export?range=30d" \
+curl --fail-with-body "https://openplan.ai/console/api/v2/usage/export?range=30d" \
   --header "Authorization: Bearer oc_sk_..." \
   --output usage-30d.csv
 ```
@@ -45,7 +45,7 @@ Dane za bieżący dzień są aktualizowane aż do północy UTC.
 Aby wyeksportować użycie jednego konta usługowego, przekaż jego ID z kolumny `user_id` wcześniejszego eksportu:
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v2/usage/export?range=7d&user_id=svcacct_01JD8Z4Q2W7N3K5M6P9R0S1T2V" \
+curl --fail-with-body "https://openplan.ai/console/api/v2/usage/export?range=7d&user_id=svcacct_01JD8Z4Q2W7N3K5M6P9R0S1T2V" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
@@ -58,9 +58,9 @@ się wiersze, od najnowszego dnia.
 
 ```csv
 day,user_type,user_id,user_name,provider,model,requests,input_tokens,output_tokens,cache_read_tokens,cache_write_5m_tokens,cache_write_1h_tokens,cost_micro_cents,cost_usd
-2026-11-24,service_account,svcacct_01JD8Z4Q2W7N3K5M6P9R0S1T2V,CI Pipeline,opencode,claude-sonnet-5-5,412,1830211,96402,5120330,210044,0,1512334800,15.123348
-2026-11-24,member,user_01JC2X7Y8Z9A0B1C2D3E4F5G6H,ada@example.com,opencode,claude-haiku-5-5,57,402118,31877,880012,0,0,214500000,2.145
-2026-11-23,member,user_01JC2X7Y8Z9A0B1C2D3E4F5G6H,ada@example.com,opencode,claude-sonnet-5-5,96,711560,48210,2204118,61022,0,587000000,5.87
+2026-11-24,service_account,svcacct_01JD8Z4Q2W7N3K5M6P9R0S1T2V,CI Pipeline,openplan,claude-sonnet-5-5,412,1830211,96402,5120330,210044,0,1512334800,15.123348
+2026-11-24,member,user_01JC2X7Y8Z9A0B1C2D3E4F5G6H,ada@example.com,openplan,claude-haiku-5-5,57,402118,31877,880012,0,0,214500000,2.145
+2026-11-23,member,user_01JC2X7Y8Z9A0B1C2D3E4F5G6H,ada@example.com,openplan,claude-sonnet-5-5,96,711560,48210,2204118,61022,0,587000000,5.87
 ```
 
 - Linie kończą się `\r\n`.
@@ -78,7 +78,7 @@ day,user_type,user_id,user_name,provider,model,requests,input_tokens,output_toke
 | `user_type`             | `member` lub `service_account`.                                                                               |
 | `user_id`               | ID członka lub konta usługowego.                                                                              |
 | `user_name`             | Adres e-mail członka lub nazwa konta usługowego. Może być pusty.                                              |
-| `provider`              | Dostawca, który obsłużył żądania, na przykład `opencode` dla [OpenCode Models](/console/models).              |
+| `provider`              | Dostawca, który obsłużył żądania, na przykład `openplan` dla [OpenPlan Models](/console/models).              |
 | `model`                 | Identyfikator modelu.                                                                                         |
 | `requests`              | Liczba żądań.                                                                                                 |
 | `input_tokens`          | Tokeny wejściowe.                                                                                             |
@@ -93,7 +93,7 @@ day,user_type,user_id,user_name,provider,model,requests,input_tokens,output_toke
 
 - Każde żądanie modelu wykonane przez członków i konta usługowe obszaru roboczego.
 - Żądania do darmowych modeli oraz żądania, które członkowie wykonują przez własne subskrypcje Claude Code, Codex lub
-  OpenCode, są uwzględniane z ich tokenami po zerowym koszcie.
+  OpenPlan, są uwzględniane z ich tokenami po zerowym koszcie.
 - [Wyszukiwanie w internecie](/console/websearch) i inne hostowane usługi nie są uwzględniane.
 - Sumy mogą pozostawać za nowymi żądaniami o około minutę.
 

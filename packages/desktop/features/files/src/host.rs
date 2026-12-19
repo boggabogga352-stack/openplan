@@ -1,18 +1,18 @@
 //! Object-safe host boundary and job/menu types for the Files panel feature.
 
-use opencode_code_view::KeyMatch;
-use opencode_kit::client::Server;
-use opencode_kit::wire_error::WireError;
-use opencode_ui::keymap::{Bind, is_bare_escape};
-use opencode_ui::popup::Menu;
+use openplan_code_view::KeyMatch;
+use openplan_kit::client::Server;
+use openplan_kit::wire_error::WireError;
+use openplan_ui::keymap::{Bind, is_bare_escape};
+use openplan_ui::popup::Menu;
 use rune::{DragItem, El, KeyEvent, PopupAnchor, Tx};
 use rune_kit::diff::FileStatus;
 use serde_json::Value;
-use opencode_ui::palette::Pal;
+use openplan_ui::palette::Pal;
 
 use crate::FilesPane;
 
-/// Keybind matcher for in-file Find and Copy selection shortcuts via `opencode_ui::keymap::Bind`.
+/// Keybind matcher for in-file Find and Copy selection shortcuts via `openplan_ui::keymap::Bind`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct FilesKeyMatch;
 
@@ -48,7 +48,7 @@ pub struct OpenInMenuOption {
     /// Action identifier (`"app:<id>"`) passed back to [`FilesHost::open_in_pick`].
     pub item_id: String,
     pub label: &'static str,
-    /// App icon identifier for `rune_theme_opencode::app_icons::named`.
+    /// App icon identifier for `rune_theme_openplan::app_icons::named`.
     pub icon: &'static str,
     pub checked: bool,
 }
@@ -57,7 +57,7 @@ pub struct OpenInMenuOption {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct OpenInCurrent {
     pub label: &'static str,
-    /// App icon identifier for `rune_theme_opencode::app_icons::named`.
+    /// App icon identifier for `rune_theme_openplan::app_icons::named`.
     pub icon: &'static str,
     pub busy: bool,
 }
@@ -118,9 +118,9 @@ pub enum FilesReply {
 /// live watching, previews, and media stages.
 ///
 /// Every state transition, watcher, loader, link resolver, key handler, and poll entrypoint in
-/// `opencode-feature-files` operates on `&dyn FilesHost` / `&mut dyn FilesHost`. Generic
+/// `openplan-feature-files` operates on `&dyn FilesHost` / `&mut dyn FilesHost`. Generic
 /// `H: FilesHost + 'static` bounds appear only at `rune::El` view/callback boundaries.
-pub trait FilesHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait FilesHost: openplan_kernel::AppEnv + openplan_kernel::AppFeedback {
     /// Files pane state (tracked read).
     fn files(&self) -> &FilesPane;
     /// Files pane state without subscribing the caller's tracked region (used by view-time
@@ -136,7 +136,7 @@ pub trait FilesHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
     /// Working directory of session `sid`, if loaded.
     fn session_directory(&self, sid: &str) -> Option<&str>;
     /// Active session ID only when the routed session belongs to the currently checked-out server
-    /// (outside live mode, equivalent to [`opencode_kernel::AppEnv::active_session_id`]).
+    /// (outside live mode, equivalent to [`openplan_kernel::AppEnv::active_session_id`]).
     fn checked_out_active_session_id(&self) -> Option<&str> {
         self.active_session_id()
     }
@@ -221,7 +221,7 @@ pub trait FilesHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
         let _ = (id, source, style, tx);
     }
 
-    /// Live OpenCode server handle when connected, or `None` in fixture mode.
+    /// Live OpenPlan server handle when connected, or `None` in fixture mode.
     fn live_server(&self) -> Option<&Server>;
     /// Fixture JSON root used when [`Self::live_server`] is `None`.
     fn fixture_root(&self) -> Option<&Value> {

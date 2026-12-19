@@ -28,26 +28,26 @@ Relancez `/connect` pour ajouter un autre compte. Sélectionner un fournisseur d
 Utilisez `auth login` pour accéder aux mêmes méthodes d’authentification sans ouvrir le TUI. Si vous n’indiquez pas de fournisseur, la commande vous propose d’en choisir un.
 
 ```bash
-opencode auth login
+openplan auth login
 ```
 
 Passez un ID ou un nom d’intégration pour sauter le premier sélecteur. Utilisez `--method key` pour choisir explicitement la saisie d’une clé d’API.
 
 ```bash
-opencode auth login anthropic --method key
+openplan auth login anthropic --method key
 ```
 
 Les ID de méthode sont propres à chaque fournisseur. Lancez la commande sans `--method` pour voir les méthodes disponibles lorsqu’un fournisseur en a plusieurs.
 
 ```bash
-opencode auth login openai
+openplan auth login openai
 ```
 
 La saisie de clé d’API et les formulaires de fournisseur nécessitent un terminal interactif. Les méthodes OAuth qui vous demandent de coller un code d’autorisation en nécessitent un aussi.
 
 ## Méthodes
 
-OpenCode reçoit les identifiants des fournisseurs via quatre méthodes d’intégration :
+OpenPlan reçoit les identifiants des fournisseurs via quatre méthodes d’intégration :
 
 | Méthode | Comportement |
 | --- | --- |
@@ -63,21 +63,21 @@ Les fournisseurs peuvent ajouter des formulaires aux méthodes par clé d’API 
 Définissez la variable d’environnement prise en charge par un fournisseur sur le processus serveur qui exécute les requêtes de modèle. Pour un serveur privé ponctuel, passez-la au démarrage en mode autonome.
 
 ```bash
-ANTHROPIC_API_KEY=sk-ant-... opencode --standalone
+ANTHROPIC_API_KEY=sk-ant-... openplan --standalone
 ```
 
-Pour le serveur d’arrière-plan partagé, ajoutez la variable à son environnement géré. Cela arrête un service en cours ; la prochaine commande OpenCode le démarre avec la nouvelle valeur.
+Pour le serveur d’arrière-plan partagé, ajoutez la variable à son environnement géré. Cela arrête un service en cours ; la prochaine commande OpenPlan le démarre avec la nouvelle valeur.
 
 ```bash
-opencode service set env ANTHROPIC_API_KEY sk-ant-...
-opencode auth list
+openplan service set env ANTHROPIC_API_KEY sk-ant-...
+openplan auth list
 ```
 
 Les connexions par environnement apparaissent dans `auth list` avec le type `environment`. Ce ne sont pas des comptes : `auth logout` ne peut pas les supprimer, il faut donc retirer la variable pour vous déconnecter. Un compte enregistré prime sur une connexion par environnement pour la même intégration.
 
 ```bash
-opencode auth list
-opencode service unset env ANTHROPIC_API_KEY
+openplan auth list
+openplan service unset env ANTHROPIC_API_KEY
 ```
 
 Certains fournisseurs peuvent aussi rechercher des identifiants dans leurs sources habituelles au lieu d’utiliser une variable contenant une clé d’API :
@@ -88,7 +88,7 @@ Certains fournisseurs peuvent aussi rechercher des identifiants dans leurs sourc
 
 ```bash
 gcloud auth application-default login
-GOOGLE_CLOUD_PROJECT=my-project opencode
+GOOGLE_CLOUD_PROJECT=my-project openplan
 ```
 
 Consultez [Fournisseurs](/providers) pour la configuration propre à chaque fournisseur et côté serveur.
@@ -98,14 +98,14 @@ Consultez [Fournisseurs](/providers) pour la configuration propre à chaque four
 Chaque connexion réussie par clé d’API, OAuth ou commande crée un compte enregistré. Le compte le plus récent devient actif ; changez de compte actif par son libellé ou son ID d’identifiant.
 
 ```bash
-opencode auth list
-opencode auth switch anthropic work
+openplan auth list
+openplan auth switch anthropic work
 ```
 
 Supprimez un compte enregistré avec `auth logout`. Les deux commandes ouvrent des sélecteurs lorsque leurs arguments sont omis. Sans terminal interactif, passez à la fois l’intégration et le libellé du compte ou l’ID de son identifiant.
 
 ```bash
-opencode auth logout anthropic work
+openplan auth logout anthropic work
 ```
 
 Dans le TUI, `/connect` propose les mêmes opérations d’ajout, d’activation, de renommage et de suppression pour les comptes enregistrés.
@@ -115,9 +115,9 @@ Dans le TUI, `/connect` propose les mêmes opérations d’ajout, d’activation
 Le serveur conserve les clés d’API et les tokens OAuth enregistrés dans sa base de données SQLite. Pour afficher le chemin de la base de données du serveur local :
 
 ```bash
-opencode debug paths db
+openplan debug paths db
 ```
 
-Le chemin habituel de la version est `~/.local/share/opencode/opencode.db` ; `XDG_DATA_HOME`, le canal de version et `OPENCODE_DB` peuvent le changer. Ne modifiez pas la base de données pour gérer les identifiants ; utilisez `/connect` ou les commandes `auth`.
+Le chemin habituel de la version est `~/.local/share/openplan/openplan.db` ; `XDG_DATA_HOME`, le canal de version et `OPENPLAN_DB` peuvent le changer. Ne modifiez pas la base de données pour gérer les identifiants ; utilisez `/connect` ou les commandes `auth`.
 
-V2 importe les identifiants pris en charge depuis l’ancien `auth.json` du répertoire de données OpenCode lors de sa migration de base de données. Les identifiants nouveaux et mis à jour sont stockés dans SQLite plutôt que réécrits dans ce fichier.
+V2 importe les identifiants pris en charge depuis l’ancien `auth.json` du répertoire de données OpenPlan lors de sa migration de base de données. Les identifiants nouveaux et mis à jour sont stockés dans SQLite plutôt que réécrits dans ce fichier.

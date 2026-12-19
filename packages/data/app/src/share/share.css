@@ -945,7 +945,7 @@ html:has([data-page="stats"] dialog[data-component="share-editor"][open]) {
     }
   }
 
-  /* The choices, as the OpenCode docs' menus set them: every name in the text colour; hover or keyboard focus gives a
+  /* The choices, as the OpenPlan docs' menus set them: every name in the text colour; hover or keyboard focus gives a
      grey row and a faint bar down its leading edge; the chosen one keeps a darker bar. No checkmarks. */
   [data-slot="dropdown-item"] {
     position: relative;
@@ -1533,7 +1533,7 @@ html:has([data-page="stats"] dialog[data-component="share-editor"][open]) {
   }
 }
 
-/* Design mode's controls, styled like opencode.ai's (services/site design-mode.css): blue, above the preview. */
+/* Design mode's controls, styled like openplan.ai's (services/site design-mode.css): blue, above the preview. */
 /* grey-ok: Design mode: an internal overlay, only in development */
 [data-page="stats"] [data-component="share-design"] {
   display: flex;

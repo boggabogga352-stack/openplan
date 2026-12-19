@@ -5,9 +5,9 @@
 
 use std::time::Duration;
 
-use opencode_kit::client::Server;
-use opencode_kit::integration::{AttemptStatus, Method, MethodKind};
-use opencode_kit::servers::ServerKey;
+use openplan_kit::client::Server;
+use openplan_kit::integration::{AttemptStatus, Method, MethodKind};
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 use rune::machine::Attempt;
 use serde_json::Value;
@@ -200,7 +200,7 @@ const _: () = {
 };
 
 pub(crate) fn read_only() -> String {
-    opencode_i18n::t!("rune.jobs.readOnly").to_owned()
+    openplan_i18n::t!("rune.jobs.readOnly").to_owned()
 }
 
 fn dialog_result(session: u32, provider: String, event: Answer) -> ConnectReply {
@@ -272,9 +272,9 @@ pub async fn execute_request(srv: &Server, request: ConnectRequest) -> ConnectRe
                 MethodKind::Command => srv.command_connect(&provider, dir.as_deref(), &method_id).await.map(|id| Answer::CommandStarted { attempt, id }),
                 MethodKind::External => srv.connect_external(&provider, dir.as_deref(), &method_id, answer.as_ref()).await.map(|()| Answer::ExternalSaved { attempt }),
                 _ => srv.oauth_connect(&provider, dir.as_deref(), &method_id, answer.as_ref()).await.map(|mut auth| {
-                    // Only ask Console to redirect back via `opencode://console/authorized` on
-                    // native builds that actually register the `opencode` URL scheme (not
-                    // dev/beta/local/wasm32, where `opencode://` would hijack into another app).
+                    // Only ask Console to redirect back via `openplan://console/authorized` on
+                    // native builds that actually register the `openplan` URL scheme (not
+                    // dev/beta/local/wasm32, where `openplan://` would hijack into another app).
                     if console && desktop_return && !cfg!(target_arch = "wasm32") {
                         append_console_desktop_params(&mut auth.url, &window_id);
                     }
@@ -380,10 +380,10 @@ pub fn apply_reply_on(host: &mut dyn ConnectHost, reply_server: &ServerKey, repl
             let AccountOpReply { session, attempt, dir, provider_name, account_label, result, .. } = *reply;
             match result {
                 Ok(()) => host.toast_succeed(
-                    opencode_i18n::t!("settings.providers.account.switched.title", provider = provider_name),
-                    opencode_i18n::t!("settings.providers.account.switched.description", account = account_label),
+                    openplan_i18n::t!("settings.providers.account.switched.title", provider = provider_name),
+                    openplan_i18n::t!("settings.providers.account.switched.description", account = account_label),
                 ),
-                Err(e) => host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), e),
+                Err(e) => host.toast_fail(openplan_i18n::t!("common.requestFailed").to_owned(), e),
             }
             settle_account(host, reply_server, dir, session, attempt);
         }
@@ -391,20 +391,20 @@ pub fn apply_reply_on(host: &mut dyn ConnectHost, reply_server: &ServerKey, repl
             let AccountOpReply { session, attempt, dir, provider_name, account_label, last, result } = *reply;
             match result {
                 Ok(()) if last => host.toast_succeed(
-                    opencode_i18n::t!("provider.disconnect.toast.disconnected.title", provider = provider_name),
-                    opencode_i18n::t!("provider.disconnect.toast.disconnected.description", provider = provider_name),
+                    openplan_i18n::t!("provider.disconnect.toast.disconnected.title", provider = provider_name),
+                    openplan_i18n::t!("provider.disconnect.toast.disconnected.description", provider = provider_name),
                 ),
                 Ok(()) => host.toast_succeed(
-                    opencode_i18n::t!("settings.providers.account.removed.title", account = account_label),
-                    opencode_i18n::t!("settings.providers.account.removed.description", provider = provider_name),
+                    openplan_i18n::t!("settings.providers.account.removed.title", account = account_label),
+                    openplan_i18n::t!("settings.providers.account.removed.description", provider = provider_name),
                 ),
-                Err(e) => host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), e),
+                Err(e) => host.toast_fail(openplan_i18n::t!("common.requestFailed").to_owned(), e),
             }
             settle_account(host, reply_server, dir, session, attempt);
         }
         ConnectReply::AccountRenamed { dir, result } => {
             if let Err(e) = result {
-                host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), e);
+                host.toast_fail(openplan_i18n::t!("common.requestFailed").to_owned(), e);
             }
             catalog::sync_catalogs_on(host, reply_server, dir);
         }
@@ -456,10 +456,10 @@ pub(crate) fn run_effect(host: &mut dyn ConnectHost, server: &ServerKey, dir: Op
             let description = if crate::connection_models(host, &provider).is_empty() {
                 String::new()
             } else {
-                opencode_i18n::t!("provider.connect.toast.connected.description", provider = name)
+                openplan_i18n::t!("provider.connect.toast.connected.description", provider = name)
             };
             host.toast_succeed(
-                opencode_i18n::t!("provider.connect.toast.connected.title", provider = name),
+                openplan_i18n::t!("provider.connect.toast.connected.title", provider = name),
                 description,
             );
         }
@@ -484,10 +484,10 @@ fn run_account_op(host: &mut dyn ConnectHost, server: &ServerKey, dir: Option<&s
     spawn_server_on(host, server, req);
 }
 
-/// Activates a stored credential outside an open Connect dialog (`opencode#66848`).
+/// Activates a stored credential outside an open Connect dialog (`openplan#66848`).
 pub(crate) fn activate_account(host: &mut dyn ConnectHost, provider_name: &str, account_id: &str, account_label: &str) {
     if !host.can_write() {
-        host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), read_only());
+        host.toast_fail(openplan_i18n::t!("common.requestFailed").to_owned(), read_only());
         return;
     }
     let server = host.server_key();
@@ -580,7 +580,7 @@ fn finish_refresh_connection(
     session: u32, attempt: u32, tries: Option<u32>, ok: bool, tx: &mut Tx,
 ) {
     if provider == CONSOLE && !ok {
-        let error = opencode_i18n::t!("provider.connect.console.refreshFailed").into();
+        let error = openplan_i18n::t!("provider.connect.console.refreshFailed").into();
         crate::connect_event(host, Event::Result { session, provider, event: Answer::RefreshFailed { attempt, error }, catalog: None }, tx);
         return;
     }
@@ -616,7 +616,7 @@ fn sign_in_model(host: &dyn ConnectHost, provider: &str) -> Option<crate::dialog
 }
 
 /// Whether the catalog sync that just landed (integrations, providers and models read together
-/// after the sign-in) shows OpenCode with an active credential, as the TUI continues after its
+/// after the sign-in) shows OpenPlan with an active credential, as the TUI continues after its
 /// one re-sync (`connected`, `packages/tui/src/component/dialog-integration.tsx`). A workspace may
 /// add no providers and, unfunded, no paid models, so neither is a signal.
 fn console_loaded(host: &dyn ConnectHost, server: &ServerKey, dir: Option<&str>) -> bool {
@@ -637,7 +637,7 @@ fn start_failed_event(attempt: u32, console: bool, kind: MethodKind, error: Stri
     Answer::StartFailed {
         attempt,
         error: if console && kind == MethodKind::Oauth {
-            opencode_i18n::t!("provider.connect.console.startFailed").into()
+            openplan_i18n::t!("provider.connect.console.startFailed").into()
         } else {
             error
         },
@@ -647,7 +647,7 @@ fn start_failed_event(attempt: u32, console: bool, kind: MethodKind, error: Stri
 fn submit_result_event(attempt: u32, code: bool, result: Result<(), String>) -> Answer {
     match result {
         Ok(()) => Answer::SubmitSucceeded { attempt },
-        Err(e) if e.is_empty() && code => Answer::SubmitFailed { attempt, error: opencode_i18n::t!("provider.connect.oauth.code.invalid").into() },
+        Err(e) if e.is_empty() && code => Answer::SubmitFailed { attempt, error: openplan_i18n::t!("provider.connect.oauth.code.invalid").into() },
         Err(error) => Answer::SubmitFailed { attempt, error },
     }
 }
@@ -656,13 +656,13 @@ fn key_method() -> Method {
     Method {
         kind: MethodKind::Key,
         id: None,
-        label: Some(opencode_i18n::t!("provider.connect.method.apiKey").into()),
+        label: Some(openplan_i18n::t!("provider.connect.method.apiKey").into()),
         form: vec![],
     }
 }
 
-/// Sets `client_id=opencode-desktop` (and `return_window` when set) on `url`, replacing any
-/// existing `client_id` / `return_window` parameter (such as the sidecar's `client_id=opencode-cli`)
+/// Sets `client_id=openplan-desktop` (and `return_window` when set) on `url`, replacing any
+/// existing `client_id` / `return_window` parameter (such as the sidecar's `client_id=openplan-cli`)
 /// and inserting before any `#fragment`.
 fn append_console_desktop_params(url: &mut String, window_id: &str) {
     let (base, frag) = match url.split_once('#') {
@@ -683,7 +683,7 @@ fn append_console_desktop_params(url: &mut String, window_id: &str) {
         })
         .map(str::to_owned)
         .collect();
-    params.push("client_id=opencode-desktop".to_owned());
+    params.push("client_id=openplan-desktop".to_owned());
     if !window_id.is_empty() {
         params.push(format!("return_window={}", encode_query(window_id)));
     }
@@ -746,7 +746,7 @@ async fn poll(srv: &Server, provider: &str, dir: Option<&str>, signin: &Signin, 
             Ok(AttemptStatus::Pending(output)) => Outcome::Pending(output),
             Ok(AttemptStatus::Complete) => Outcome::Complete,
             Ok(AttemptStatus::Failed(message)) => Outcome::Failed(message),
-            Ok(AttemptStatus::Expired) => Outcome::Failed(opencode_i18n::t!("provider.connect.command.expired").into()),
+            Ok(AttemptStatus::Expired) => Outcome::Failed(openplan_i18n::t!("provider.connect.command.expired").into()),
             Err(e) => Outcome::Failed(e),
         };
     }
@@ -755,9 +755,9 @@ async fn poll(srv: &Server, provider: &str, dir: Option<&str>, signin: &Signin, 
         _ => return Outcome::Failed(String::new()),
     };
     let expired = if console {
-        opencode_i18n::t!("provider.connect.console.expired")
+        openplan_i18n::t!("provider.connect.console.expired")
     } else {
-        opencode_i18n::t!("provider.connect.oauth.expired")
+        openplan_i18n::t!("provider.connect.oauth.expired")
     };
     match srv.oauth_status(provider, &attempt, dir).await {
         Ok(AttemptStatus::Pending(_)) => Outcome::Pending(String::new()),
@@ -765,10 +765,10 @@ async fn poll(srv: &Server, provider: &str, dir: Option<&str>, signin: &Signin, 
         Ok(AttemptStatus::Expired) => Outcome::Failed(expired.into()),
         Ok(AttemptStatus::Failed(m)) if console && m.contains("expired_token") => Outcome::Failed(expired.into()),
         Ok(AttemptStatus::Failed(m)) if console && m.contains("access_denied") => {
-            Outcome::Failed(opencode_i18n::t!("provider.connect.console.denied").into())
+            Outcome::Failed(openplan_i18n::t!("provider.connect.console.denied").into())
         }
         Ok(AttemptStatus::Failed(m)) => Outcome::Failed(m),
-        Err(_) if console => Outcome::Unreachable(opencode_i18n::t!("provider.connect.console.statusFailed").into()),
+        Err(_) if console => Outcome::Unreachable(openplan_i18n::t!("provider.connect.console.statusFailed").into()),
         Err(e) => Outcome::Unreachable(e),
     }
 }

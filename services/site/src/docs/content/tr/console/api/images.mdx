@@ -6,8 +6,8 @@ description: "OpenAI, Google, xAI ve OpenRouter modelleriyle Console'un inferenc
 Console görsel modellerini her sağlayıcının yerel görsel API'sinde sunar. Görsel oluşturma bir job değildir. Varsayılan olarak bir görsel isteği base64 görsel baytları içeren tek bir JSON yanıtı döndürür. OpenAI `stream: true` ile, Google ise `:streamGenerateContent` ile akış yapabilir; ikisi de aynı yanıt içinde tamamlanır. Video oluşturma ise bir job'dur; çıktı video olduğunda [Videos API'si](/console/api/videos) ile başlayın.
 
 ```bash
-curl https://opencode.ai/inference/openai/v1/images/generations \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/openai/v1/images/generations \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -18,7 +18,7 @@ curl https://opencode.ai/inference/openai/v1/images/generations \
 
 ## Kimlik doğrulama
 
-Kişisel bir [API anahtarını](/console/api#personal-api-keys) veya bir [hizmet hesabı anahtarını](/console/api#service-accounts) bearer token olarak gönderin. Görsel modelleri, ücretli OpenCode Models kapsamında olup çalışma alanı bakiyesinden ücretlendirilir. Bir Go aboneliği veya Free katman bu modelleri kapsamaz.
+Kişisel bir [API anahtarını](/console/api#personal-api-keys) veya bir [hizmet hesabı anahtarını](/console/api#service-accounts) bearer token olarak gönderin. Görsel modelleri, ücretli OpenPlan Models kapsamında olup çalışma alanı bakiyesinden ücretlendirilir. Bir Go aboneliği veya Free katman bu modelleri kapsamaz.
 
 ```text
 Authorization: Bearer oc_sk_...
@@ -37,7 +37,7 @@ Google alternatif olarak kendi `x-goog-api-key` başlığını kabul eder. Bu sa
 | xAI Images    | `grok-imagine-image-2.0`                         | `POST /inference/xai/v1/images/generations` ve `/edits`        |
 | OpenRouter    | `seedream-5.5`                                   | `POST /inference/openrouter/api/v1/images`                     |
 
-Tüm yollar `https://opencode.ai` ile başlar. [Canlı model listesini](/console/api/models#inference-model-lists) alın.
+Tüm yollar `https://openplan.ai` ile başlar. [Canlı model listesini](/console/api/models#inference-model-lists) alın.
 
 ## Yanıt akışı
 
@@ -46,8 +46,8 @@ OpenAI ve Google bir görsel yanıtını Server-Sent Events olarak akışa vereb
 OpenAI için `stream: true` değerini ve isteğe bağlı olarak 0 ile 3 arasında bir `partial_images` değerini ayarlayın. Her olay base64 baytları taşır, tamamlanan olay ise kullanım bilgisini taşır.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -62,7 +62,7 @@ event: image_generation.partial_image
 data: {"type":"image_generation.partial_image","partial_image_index":0,"b64_json":"..."}
 
 event: image_generation.completed
-data: {"type":"image_generation.completed","b64_json":"...","output_format":"png","usage":{"input_tokens":20,"output_tokens":10,"total_tokens":30,"cost":1.00046,"opencode":{"billing_source":"balance","list_cost":1.00046,"tokens":{"input":20,"output":10,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"type":"image_generation.completed","b64_json":"...","output_format":"png","usage":{"input_tokens":20,"output_tokens":10,"total_tokens":30,"cost":1.00046,"openplan":{"billing_source":"balance","list_cost":1.00046,"tokens":{"input":20,"output":10,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 Bir düzenleme bunun yerine `image_edit.partial_image` ve `image_edit.completed` akışı verir.
@@ -70,8 +70,8 @@ Bir düzenleme bunun yerine `image_edit.partial_image` ve `image_edit.completed`
 Google için model yolunda `:streamGenerateContent` çağırın. Console, SSE `data:` satırlarına yerel candidate parçalarıyla yanıt verir. Satır içi veriyi ve son `usageMetadata` bilgisini okuyun.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:streamGenerateContent" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:streamGenerateContent" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "contents": [{ "role": "user", "parts": [{ "text": "A paper-plane icon on a blue background" }] }],
@@ -82,7 +82,7 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-ban
 ```text
 data: {"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"..."}}]}}]}
 data: {"candidates":[{"finishReason":"STOP","content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"..."}}]}}]}
-data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalTokenCount":1674,"candidatesTokensDetails":[{"modality":"IMAGE","tokenCount":1667}],"cost":0.0500205,"opencode":{"billing_source":"balance","list_cost":0.0500205,"tokens":{"input":7,"output":1667,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalTokenCount":1674,"candidatesTokensDetails":[{"modality":"IMAGE","tokenCount":1667}],"cost":0.0500205,"openplan":{"billing_source":"balance","list_cost":0.0500205,"tokens":{"input":7,"output":1667,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 Tamamlanan olay veya son Google parçası, [Faturalandırma](#billing) bölümünde açıklanan faturalandırma alanlarını da taşır. Görsel parçasının `inlineData.mimeType` değeri çıktı biçimidir.
@@ -94,8 +94,8 @@ OpenAI görsel modelleri `b64_json` baytları döndürür. Console hiçbir zaman
 ### OpenAI görseli oluşturma
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -131,7 +131,7 @@ curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
     "output_tokens": 4160,
     "total_tokens": 4172,
     "cost": 1.124896,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 1.124896,
       "tokens": {
@@ -154,8 +154,8 @@ Yanıt, işlenen boyutu ve biçimi bildirir; `auto` bir varsayılan sağladığ�
 Düzenlemeler kaynak görselleri multipart form verisi olarak yükler. `image[]` içinde 1 ile 16 arası referans gönderin; `mask` içinde en fazla bir isteğe bağlı PNG maske bulunabilir.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/edits" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/edits" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -F model=gpt-image-2.5-sunburst \
   -F "image[]=@living-room.png" \
   -F "mask=@window-mask.png" \
@@ -172,8 +172,8 @@ Google görsel modelleri Gemini'nin yerel `generateContent` isteğini ve yanıt�
 ### Gemini görseli oluşturma
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "contents": [{ "role": "user", "parts": [{ "text": "A paper-plane icon on a blue background" }] }],
@@ -220,7 +220,7 @@ Gemini görsel modelleri normalde istek başına bir görsel döndürür, ancak 
     "totalTokenCount": 1674,
     "candidatesTokensDetails": [{ "modality": "IMAGE", "tokenCount": 1667 }],
     "cost": 0.0500205,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.0500205,
       "tokens": {
@@ -240,7 +240,7 @@ Son görsel parçalarının tümünü `candidates[].content.parts[].inlineData` 
 
 ### Gemini görselini düzenleme
 
-Kaynak görseli promptun yanına bir `inlineData` parçası olarak ekleyin. Veri base64 biçimindedir, data URL değildir. Bu JSON'u `https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent` adresine POST ile ve aynı Bearer başlığıyla gönderin.
+Kaynak görseli promptun yanına bir `inlineData` parçası olarak ekleyin. Veri base64 biçimindedir, data URL değildir. Bu JSON'u `https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent` adresine POST ile ve aynı Bearer başlığıyla gönderin.
 
 ```json
 {
@@ -266,8 +266,8 @@ xAI modelleri, istenen çıktı biçiminden bağımsız olarak base64 satırlar�
 ### xAI görseli oluşturma
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-image-2.0",
@@ -299,7 +299,7 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
   "usage": {
     "cost_in_usd_ticks": 800000000,
     "cost": 0.08,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.08,
       "tokens": { "input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cache_write_5m": 0, "cache_write_1h": 0 }
@@ -308,15 +308,15 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
 }
 ```
 
-xAI, moderasyon nedeniyle bir görseli geri tutabilir. Geri tutulan satırda `respect_moderation: false` bulunur ve bayt yoktur. Yalnızca teslim edilen satırlar ücretlendirilir. `cost_in_usd_ticks`, xAI'nin kendi bildirdiği ücret meta verisidir; Console'un ücretlendirdiği tutar değildir; `cost` ve `opencode` alanları Console faturalandırma alanlarıdır.
+xAI, moderasyon nedeniyle bir görseli geri tutabilir. Geri tutulan satırda `respect_moderation: false` bulunur ve bayt yoktur. Yalnızca teslim edilen satırlar ücretlendirilir. `cost_in_usd_ticks`, xAI'nin kendi bildirdiği ücret meta verisidir; Console'un ücretlendirdiği tutar değildir; `cost` ve `openplan` alanları Console faturalandırma alanlarıdır.
 
 ### xAI görselini düzenleme
 
 xAI düzenlemeleri JSON gövdesi kullanır. `image` içinde bir veya `images` içinde birkaç referans gönderin. Referans, herkese açık bir HTTPS URL'si veya base64 data URL'sidir.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/images/edits" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/images/edits" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-image-2.0",
@@ -335,8 +335,8 @@ OpenRouter görsel API'si Seedream görselleri oluşturur ve base64 satırları 
 ### Seedream görseli oluşturma
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/images" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "seedream-5.5",
@@ -367,7 +367,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
     "completion_tokens": 4096,
     "total_tokens": 4108,
     "cost": 0.02,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.02,
       "tokens": {
@@ -383,7 +383,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
 }
 ```
 
-Referans görsel bir düzenlemedir; bu nedenle aynı endpoint'e `input_references` olarak gönderin. Bu JSON'u `https://opencode.ai/inference/openrouter/api/v1/images` adresine POST ile ve aynı Bearer başlığıyla gönderin.
+Referans görsel bir düzenlemedir; bu nedenle aynı endpoint'e `input_references` olarak gönderin. Bu JSON'u `https://openplan.ai/inference/openrouter/api/v1/images` adresine POST ile ve aynı Bearer başlığıyla gönderin.
 
 ```json
 {
@@ -395,7 +395,7 @@ Referans görsel bir düzenlemedir; bu nedenle aynı endpoint'e `input_reference
 
 ### Seedream görselini katmanlara ayırma
 
-Seedream katmanlara ayrıştırma döndürebilir. Katman ayrıştırması tam olarak bir girdi referansı, `n` değerinin 1 olması veya atlanması ve 2 ile 16 arasında zorunlu bir `max_images` sayısı gerektirir. `background` alanını atlayın; katman ayrıştırması bunu kabul etmez. Bu JSON'u `https://opencode.ai/inference/openrouter/api/v1/images` adresine POST ile ve aynı Bearer başlığıyla gönderin.
+Seedream katmanlara ayrıştırma döndürebilir. Katman ayrıştırması tam olarak bir girdi referansı, `n` değerinin 1 olması veya atlanması ve 2 ile 16 arasında zorunlu bir `max_images` sayısı gerektirir. `background` alanını atlayın; katman ayrıştırması bunu kabul etmez. Bu JSON'u `https://openplan.ai/inference/openrouter/api/v1/images` adresine POST ile ve aynı Bearer başlığıyla gönderin.
 
 ```json
 {
@@ -432,7 +432,7 @@ Döndürülen her katman bir görsel olarak ücretlendirilir.
 
 ## Faturalandırma
 
-Görsel modelleri tamamlanan görsel veya görsel token'ı başına ücretlendirir. Faturalandırma alanları OpenAI, xAI ve OpenRouter için `usage` içinde, Gemini için `usageMetadata` içinde bulunur. `opencode.tokens`, aynı yanıttaki token sayılarını yansıtır. OpenAI görsel başına ücretini girdi ve çıktı token ücretlerine ekler; xAI örneği token sayısı bildirmez, bu nedenle sayaçları sıfırdır. Token sayıları ve tutarlar örnektir. [Maliyet](/console/api/inference#cost) bölümüne bakın.
+Görsel modelleri tamamlanan görsel veya görsel token'ı başına ücretlendirir. Faturalandırma alanları OpenAI, xAI ve OpenRouter için `usage` içinde, Gemini için `usageMetadata` içinde bulunur. `openplan.tokens`, aynı yanıttaki token sayılarını yansıtır. OpenAI görsel başına ücretini girdi ve çıktı token ücretlerine ekler; xAI örneği token sayısı bildirmez, bu nedenle sayaçları sıfırdır. Token sayıları ve tutarlar örnektir. [Maliyet](/console/api/inference#cost) bölümüne bakın.
 
 ## Hatalar
 
@@ -466,5 +466,5 @@ Başarısız bir görsel hiçbir zaman ücretlendirilmez. Console oluşturulan g
 ## İlgili
 
 - [Batch API](/console/api/batches#generate-images) batch destekli görsel modellerinde promptlardan batch fiyatıyla görsel oluşturur.
-- [`generate_image`](/tools#image-generate) bir OpenCode oturumundaki görsel modelini kullanır.
+- [`generate_image`](/tools#image-generate) bir OpenPlan oturumundaki görsel modelini kullanır.
 - [Videos API'si](/console/api/videos) asenkron video job'ları oluşturur.

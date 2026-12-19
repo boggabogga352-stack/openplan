@@ -5,7 +5,7 @@ description: "通过控制台推理，使用 xAI、OpenRouter 和 Google 模型�
 
 视频生成是任务。创建请求会立即返回一个任务 ID，视频要等提供商完成后由之后的轮询取得。创建请求从不返回视频字节。[图片 API](/console/api/images) 则在一次请求内给出结果。
 
-示例使用 OpenCode Models 中的付费模型。视频任务从工作区余额计费。示例中的模型 JSON 取值仅用于说明。[模型目录](/console/models#video-models)列出了 xAI 视频模型及其价格。[实时模型列表](/console/api/models#inference-model-lists)会返回所有视频模型及其 `api` 条目。
+示例使用 OpenPlan Models 中的付费模型。视频任务从工作区余额计费。示例中的模型 JSON 取值仅用于说明。[模型目录](/console/models#video-models)列出了 xAI 视频模型及其价格。[实时模型列表](/console/api/models#inference-model-lists)会返回所有视频模型及其 `api` 条目。
 
 ## 认证
 
@@ -19,7 +19,7 @@ Google 也接受 `x-goog-api-key`。示例对所有提供商都使用 bearer 请
 
 ## 端点
 
-所有路径都以 `https://opencode.ai/inference` 开头。下面各提供商小节会列出各自的模型，并展示每种请求。
+所有路径都以 `https://openplan.ai/inference` 开头。下面各提供商小节会列出各自的模型，并展示每种请求。
 
 | 系列       | 创建                               | 轮询                                   |
 | ---------- | ---------------------------------- | -------------------------------------- |
@@ -56,8 +56,8 @@ xAI 的 Grok Imagine API 运行任务并持续报告进度，直到任务到达 
 ### 创建 xAI 任务
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/videos/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/videos/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-video-1.5",
@@ -103,8 +103,8 @@ Grok Imagine Video 1.5 的文档中说明了参考图生视频和音频参考。
 ### 轮询 xAI 任务
 
 ```bash
-curl "https://opencode.ai/inference/xai/v1/videos/req-9f2c1a8b" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/xai/v1/videos/req-9f2c1a8b" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 轮询返回的就是任务本身，结构扁平，没有信封。任务运行时，它会报告状态和进度。
@@ -127,7 +127,7 @@ curl "https://opencode.ai/inference/xai/v1/videos/req-9f2c1a8b" \
   },
   "usage": {
     "cost": 0.84,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.84,
       "tokens": {
@@ -170,8 +170,8 @@ OpenRouter 运行 Seedance 和 Veo 任务。创建请求返回 ID 和状态，�
 ### 创建 OpenRouter 任务
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/videos" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/videos" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "veo-3.1",
@@ -228,8 +228,8 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/videos" \
 ### 轮询 OpenRouter 任务
 
 ```bash
-curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 运行中的任务会报告状态，还可能报告进度和状态详情。
@@ -250,11 +250,11 @@ curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7"
   "id": "gen-vid-01HZX9Q2R7",
   "status": "completed",
   "generation_id": "gen-1787000000-abc",
-  "unsigned_urls": ["https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
+  "unsigned_urls": ["https://openplan.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7/content?index=0"],
   "expires_at": 1787086400,
   "usage": {
     "cost": 3.2,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 3.2,
       "tokens": {
@@ -271,11 +271,11 @@ curl "https://opencode.ai/inference/openrouter/api/v1/videos/gen-vid-01HZX9Q2R7"
 }
 ```
 
-`usage` 报告计费金额，以及与 xAI 示例相同的 `opencode` 块。用同一个密钥下载输出。在任务的费用结算完成之前，内容路径会返回 `404`，因此请在轮询报告 `usage` 之后重试。
+`usage` 报告计费金额，以及与 xAI 示例相同的 `openplan` 块。用同一个密钥下载输出。在任务的费用结算完成之前，内容路径会返回 `404`，因此请在轮询报告 `usage` 之后重试。
 
 ```bash
 curl -L "$CONTENT_URL" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -o clip.mp4
 ```
 
@@ -300,8 +300,8 @@ Gemini Omni 使用 Interactions 任务 API。创建请求会启动一个后台�
 ### 创建 Google 交互
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemini-omni-1.2-flash",
@@ -349,8 +349,8 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/interactions" \
 ### 轮询 Google 交互
 
 ```bash
-curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 轮询返回原生交互。完成的交互会在 `model_output` 步骤中携带视频。
@@ -381,7 +381,7 @@ curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWk
     "total_thought_tokens": 1223,
     "output_tokens_by_modality": [{ "modality": "video", "tokens": 23168 }],
     "cost": 0.29,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.29,
       "tokens": {
@@ -397,7 +397,7 @@ curl "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWk
 }
 ```
 
-结算完成的轮询会在 `usage` 中加上 `cost` 和 `opencode`。视频任务的 `opencode.tokens` 为零，模型自己的 token 数在上方。请从 base64 解码 `steps[].content[].data`，并保留 `mime_type`。
+结算完成的轮询会在 `usage` 中加上 `cost` 和 `openplan`。视频任务的 `openplan.tokens` 为零，模型自己的 token 数在上方。请从 base64 解码 `steps[].content[].data`，并保留 `mime_type`。
 
 ```ts
 import { writeFile } from "node:fs/promises"
@@ -430,8 +430,8 @@ await writeFile(`clip.${extension}`, bytes)
 用 POST 取消正在运行的交互。响应是一个空对象。除非交互在此之前已经完成，否则之后的轮询会报告 `cancelled`。与取消竞争的完成结果会胜出，并正常计费。
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY"
+curl -X POST "https://openplan.ai/inference/google/v1beta/interactions/v1_ChdhcDcyYXFYWkRKLXN6N0lQdktTNTRRYx/cancel" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY"
 ```
 
 ```json
@@ -483,5 +483,5 @@ API 的消息文本使用 `task`。
 
 - [模型目录](/console/models#video-models)列出 xAI 视频模型及其价格。
 - [实时模型列表](/console/api/models#inference-model-lists)返回所有视频模型及其 `api` 条目。
-- [推理 API](/console/api/inference)介绍认证以及共用的 `cost` 和 `opencode` 字段。
+- [推理 API](/console/api/inference)介绍认证以及共用的 `cost` 和 `openplan` 字段。
 - [图片 API](/console/api/images)介绍同步图片请求。

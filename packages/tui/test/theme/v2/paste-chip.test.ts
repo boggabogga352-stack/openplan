@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 import { ResourceContext, RGBA, type TerminalColors } from "@opentui/core"
-import { contrast, generateSyntax, resolveThemeDocument } from "@opencode/theme/tui"
+import { contrast, generateSyntax, resolveThemeDocument } from "@openplan/theme/tui"
 import { parseTheme } from "../../../src/theme"
 import { generateSystem, terminalMode } from "../../../src/theme/system"
 

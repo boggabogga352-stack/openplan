@@ -6,16 +6,16 @@ description: "Envía solicitudes periódicas que evitan que la caché de prompts
 El calentamiento de sesión envía solicitudes periódicas al modelo para conservar las cachés de prompts del proveedor u otro estado de corta duración
 mientras haces pausas entre prompts. Está desactivado de forma predeterminada.
 
-Habilita el calentamiento en cualquier [archivo de configuración de OpenCode](/config):
+Habilita el calentamiento en cualquier [archivo de configuración de OpenPlan](/config):
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": true,
 }
 ```
 
-Con esta configuración, OpenCode calienta una sesión activa recientemente justo antes de que caduque su caché de prompts: al 90% del
+Con esta configuración, OpenPlan calienta una sesión activa recientemente justo antes de que caduque su caché de prompts: al 90% del
 [`cache.ttl`](/models#cache-lifetime) del modelo, o cada cuatro minutos cuando el modelo no tiene ninguno. Continúa hasta que pasan 30 minutos
 desde la última solicitud que no era de calentamiento.
 
@@ -23,9 +23,9 @@ desde la última solicitud que no era de calentamiento.
 
 Usa la forma de objeto para cambiar el prompt de calentamiento, el intervalo de inactividad o la ventana activa:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": {
     "prompt": "Do not perform any work. Reply with exactly: OK",
     "interval": "5 minutes",
@@ -42,7 +42,7 @@ Usa la forma de objeto para cambiar el prompt de calentamiento, el intervalo de 
 
 Los campos omitidos del objeto conservan sus valores predeterminados. Por ejemplo, esto solo cambia el intervalo:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "2 minutes",
@@ -52,10 +52,10 @@ Los campos omitidos del objeto conservan sus valores predeterminados. Por ejempl
 
 ## Intervalo automático
 
-De forma predeterminada, `interval` es `"auto"`, que calienta justo antes de que caduque la caché de prompts de cada modelo. OpenCode usa el 90% del ajuste
+De forma predeterminada, `interval` es `"auto"`, que calienta justo antes de que caduque la caché de prompts de cada modelo. OpenPlan usa el 90% del ajuste
 [`cache.ttl`](/models#cache-lifetime) del modelo, así que una caché de `"5m"` se calienta cada 4.5 minutos. Los modelos sin `cache.ttl` se calientan cada cuatro minutos.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": { "duration": "2 hours" },
   "providers": {
@@ -65,7 +65,7 @@ De forma predeterminada, `interval` es `"auto"`, que calienta justo antes de que
 ```
 
 Una caché que dura más que `duration`, como `"1h"` con el valor predeterminado de 30 minutos, no se calienta, ya que de todos modos
-sobrevive a la ventana de calentamiento. OpenCode lo registra una vez por sesión. Aumenta `duration` para calentarla.
+sobrevive a la ventana de calentamiento. OpenPlan lo registra una vez por sesión. Aumenta `duration` para calentarla.
 
 ## Por proveedor y modelo
 
@@ -73,7 +73,7 @@ Define `settings.cache.warming` en un proveedor o modelo para calentar solo sus 
 temporización. Acepta los mismos valores que el `warming` de nivel superior, excepto `prompt`, y lo sobrescribe. Un ajuste de modelo
 sobrescribe el ajuste de proveedor.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "anthropic": {
@@ -93,9 +93,9 @@ del `warming` de nivel superior y luego de los valores predeterminados. Un ajust
 ## Duraciones
 
 `interval` y `duration` aceptan cadenas de duración. Ambas deben resolverse en valores finitos
-mayores que cero, y `interval` debe ser menor que `duration`; de lo contrario, OpenCode omite el calentamiento y registra una advertencia.
+mayores que cero, y `interval` debe ser menor que `duration`; de lo contrario, OpenPlan omite el calentamiento y registra una advertencia.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "30 seconds",
@@ -130,7 +130,7 @@ sobrevive a la ventana.
 00:50  warming stops
 ```
 
-OpenCode nunca envía una solicitud de calentamiento mientras se ejecuta una solicitud al modelo, incluida una
+OpenPlan nunca envía una solicitud de calentamiento mientras se ejecuta una solicitud al modelo, incluida una
 compactación. Si una sigue en ejecución cuando vence el intervalo, el calentamiento espera a que termine y luego envía de inmediato, siempre que la caché
 de esa solicitud no haya caducado. Si ha caducado, el calentamiento se detiene hasta la siguiente solicitud normal.
 
@@ -143,7 +143,7 @@ de esa solicitud no haya caducado. Si ha caducado, el calentamiento se detiene h
 
 ## Solicitudes
 
-Una solicitud de calentamiento usa el modelo, el agente, las instrucciones y el contexto de conversación actuales de la sesión. OpenCode agrega el prompt configurado
+Una solicitud de calentamiento usa el modelo, el agente, las instrucciones y el contexto de conversación actuales de la sesión. OpenPlan agrega el prompt configurado
 de forma transitoria, hace una llamada al modelo y descarta la respuesta.
 
 ```text
@@ -152,12 +152,12 @@ de forma transitoria, hace una llamada al modelo y descarta la respuesta.
 → one model response, discarded
 ```
 
-La solicitud no admite entrada, no agrega mensajes al historial ni modifica el estado duradero de la sesión. OpenCode no despacha llamadas a herramientas
+La solicitud no admite entrada, no agrega mensajes al historial ni modifica el estado duradero de la sesión. OpenPlan no despacha llamadas a herramientas
 locales ni continúa un bucle de herramientas; el prompt predeterminado también indica al modelo que no use herramientas.
 
 ## Fallos
 
-OpenCode registra los fallos de calentamiento sin interrumpir ni modificar la sesión. No vuelve a intentarlo hasta el siguiente
+OpenPlan registra los fallos de calentamiento sin interrumpir ni modificar la sesión. No vuelve a intentarlo hasta el siguiente
 intervalo, y el tiempo de la ventana original sigue corriendo.
 
 ```text
@@ -166,7 +166,7 @@ intervalo, y el tiempo de la ventana original sigue corriendo.
 ```
 
 Si una solicitud de calentamiento lee menos datos de la caché de los que escribe en ella, el calentamiento de la sesión se detiene
-hasta la siguiente solicitud normal. Si el proveedor no informa del uso de la caché, OpenCode nunca lo considera un fallo de caché.
+hasta la siguiente solicitud normal. Si el proveedor no informa del uso de la caché, OpenPlan nunca lo considera un fallo de caché.
 
 ```text
 00:04  warming request misses the cache; warming stops
@@ -192,7 +192,7 @@ intentos de calentamiento durante una ventana ininterrumpida de 30 minutos: en l
 Define `warming` como `false` para deshabilitarlo explícitamente. Omitir el campo también
 deja el calentamiento desactivado.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": false,
 }

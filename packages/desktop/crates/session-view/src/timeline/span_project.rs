@@ -2,7 +2,7 @@
 
 use std::ops::Range;
 
-use opencode_kit::model::{self, Inbox, Message, Transcript};
+use openplan_kit::model::{self, Inbox, Message, Transcript};
 
 use super::super::{
     RowContent, RowSpec, TurnDiffDetail, TurnTailDetail, delivery, echoes_user_shell_in,
@@ -423,7 +423,7 @@ pub(super) fn project_inner(
             .waiting_notices()
             .filter(|n| !echoes_user_shell_in(t, shown, n) && notice_placement(n, detail) != Placement::Hidden)
             .map(|n| {
-                let subagent = matches!(n.kind, opencode_kit::model::NoticeKind::Finished(ref f) if f.subagent);
+                let subagent = matches!(n.kind, openplan_kit::model::NoticeKind::Finished(ref f) if f.subagent);
                 RowSpec {
                     key: turns::notice_row_key(n, detail),
                     content: RowContent::PendingNotice(Box::from(n.id.as_str()), subagent, rhythm::NOTICE_PT),

@@ -4,8 +4,8 @@
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_plugin_runtime::js::{HostCtx, JsError, JsResult, Val};
-use opencode_plugin_spec as spec;
+use openplan_plugin_runtime::js::{HostCtx, JsError, JsResult, Val};
+use openplan_plugin_spec as spec;
 use rune_kit::diff::{FileDiff, FileStatus};
 
 use super::document::document;

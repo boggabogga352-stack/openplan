@@ -1,10 +1,10 @@
 //! What the popovers and palettes share: the list popover, the highlight that follows a query,
 //! arrow-key stepping, and the server's `{ data: [..] }` lists.
 
-use opencode_kit::model::SessionInfo;
-use opencode_search::query::upsert_latest;
-use opencode_ui::palette::Pal;
-use opencode_ui::popover::{
+use openplan_kit::model::SessionInfo;
+use openplan_search::query::upsert_latest;
+use openplan_ui::palette::Pal;
+use openplan_ui::popover::{
     ComposerPopupRowRef, ComposerPopupSpec, ComposerPopupStyle, composer_popup_with,
     composer_search_row, composer_search_shell,
 };
@@ -12,7 +12,7 @@ use rune::{El, TextEdit, Tx};
 
 use crate::MentionsHost;
 
-pub use opencode_ui::popover::{
+pub use openplan_ui::popover::{
     Highlight, composer_boundary as boundary, composer_data_list as data_list, composer_max_height as max_height, cycle,
 };
 
@@ -45,7 +45,7 @@ pub struct Spec {
     /// The commands menu's own search field, over its rows and scrolling with them.
     pub search: Option<El>,
     /// Optional leading section header and divider after the first `count` rows (used for the
-    /// `Attached` section in the `@` mentions popover, `opencode#68157`).
+    /// `Attached` section in the `@` mentions popover, `openplan#68157`).
     pub section: Option<(String, usize)>,
 }
 

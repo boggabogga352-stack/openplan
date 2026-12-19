@@ -1,5 +1,5 @@
 //! Site-permission lifecycle tracker and hardware-device / File System Access guards for
-//! `opencode-browser-engine` (`notes/review-rd-engine.md` Fix PR 3 `#305`).
+//! `openplan-browser-engine` (`notes/review-rd-engine.md` Fix PR 3 `#305`).
 //!
 //! Lifecycle invariants:
 //! - `"Always allow"` / `"Never allow"` (`Default` profile only) keep Chromium's

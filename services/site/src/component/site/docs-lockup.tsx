@@ -21,7 +21,7 @@ export function docsSectionName(i18n: I18n, section: string) {
 }
 
 /**
- * The docs lockup word beside the OpenCode mark ("DOCS"): a plain link to the docs home with no
+ * The docs lockup word beside the OpenPlan mark ("DOCS"): a plain link to the docs home with no
  * dropdown, matching the Data and Console headers. Rendered server-side in both the sidebar and
  * the phone top bar so docs pages never hydrate. `home` is the home in the page's language.
  */

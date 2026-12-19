@@ -1,6 +1,6 @@
 //! Memoized and unmemoized row builders for assistant text parts (`RowContent::TurnText`).
 
-use opencode_kit::model::{self, Message, Part, Transcript};
+use openplan_kit::model::{self, Message, Part, Transcript};
 use rune::{El, col};
 
 use super::RowShell;
@@ -91,14 +91,14 @@ impl RowSpec {
         let (message, prompt) = (t.messages[mi].id(), prompt_dir(t, mi));
         let stream_key = super::stream_key::for_text_part(s, &t.session, message, part, &self.key, shown_body.len(), full_len, streaming, proof);
         let facts = reply_facts(shown_body, stream_key.map(|k| k.epoch));
-        let media_skip = if !streaming && s.transcript_media() && ((body_scan.is_none_or(|sc| sc.has(FLAG_TICK)) && opencode_kit::path::mentions_inline_media(shown_body)) || s.reply_index(&t.session).is_some_and(|i| i.contains(message)))
+        let media_skip = if !streaming && s.transcript_media() && ((body_scan.is_none_or(|sc| sc.has(FLAG_TICK)) && openplan_kit::path::mentions_inline_media(shown_body)) || s.reply_index(&t.session).is_some_and(|i| i.contains(message)))
             && crate::media::Config::read(true, s.knobs()).dedupe == crate::media::Dedupe::Tools {
             crate::media::turn::turn_tool_media(&t.messages[crate::media::turn::turn_range(t, mi)], s.timeline_detail())
         } else { Vec::new() };
         let (md_el, max_w, pl) = markdown_view_top(s, p, &t.session, &self.key, shown_body, reveal, streaming, (message, part), prompt, body_scan, &media_skip, stream_key, resolved_chips);
         // A late delimiter (or EOF) can replace prefix + tail with one document.
         // Keep its parent stable and retire the old blocks in the same paint.
-        let md_el = opencode_ui::virtual_key::with_prefixed_key(&self.key, "-markdown", |k| md_el.key(k))
+        let md_el = openplan_ui::virtual_key::with_prefixed_key(&self.key, "-markdown", |k| md_el.key(k))
             .child_exit(rune::Transition::none());
         let md_el = if facts.trim > 0.0 { md_el.mb(-facts.trim) } else { md_el };
         let landing = s.working_state().settling_owner_for(&t.session, &self.key, message, part)

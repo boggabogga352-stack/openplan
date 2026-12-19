@@ -1,16 +1,16 @@
 ---
 title: "ACP"
-description: "استخدم OpenCode مع عميل Agent Client Protocol."
+description: "استخدم OpenPlan مع عميل Agent Client Protocol."
 ---
 
-يشغّل `opencode acp` تطبيق OpenCode كوكيل [Agent Client Protocol](https://agentclientprotocol.com)، فيمكنك استخدامه
-من عميل ACP مثل Zed. وهذا المثال يضيف OpenCode إلى Zed:
+يشغّل `openplan acp` تطبيق OpenPlan كوكيل [Agent Client Protocol](https://agentclientprotocol.com)، فيمكنك استخدامه
+من عميل ACP مثل Zed. وهذا المثال يضيف OpenPlan إلى Zed:
 
 ```json title="~/.config/zed/settings.json"
 {
   "agent_servers": {
-    "OpenCode": {
-      "command": "opencode",
+    "OpenPlan": {
+      "command": "openplan",
       "args": ["acp"]
     }
   }
@@ -18,77 +18,77 @@ description: "استخدم OpenCode مع عميل Agent Client Protocol."
 ```
 
 ويستخدم عملاء ACP الآخرون الأمر نفسه والوسيط `acp`، لكن ملف إعداداتهم وأسماء حقولهم قد تختلف. وإذا تعذّر على
-عميل رسومي العثور على `opencode`، فاضبط `command` على المسار المطلق الذي يطبعه `which opencode`.
+عميل رسومي العثور على `openplan`، فاضبط `command` على المسار المطلق الذي يطبعه `which openplan`.
 
 ## المصادقة
 
-يستخدم OpenCode بيانات اعتماد المزوّد التي لديه أصلًا. سجّل الدخول من طرفية قبل بدء عميل ACP:
+يستخدم OpenPlan بيانات اعتماد المزوّد التي لديه أصلًا. سجّل الدخول من طرفية قبل بدء عميل ACP:
 
 ```bash
-opencode auth login
+openplan auth login
 ```
 
-ويعرض OpenCode طريقة مصادقة واحدة، `opencode-login`. وهي افتراضيًا طريقة مصادقة للوكيل. ويقبل طلب
+ويعرض OpenPlan طريقة مصادقة واحدة، `openplan-login`. وهي افتراضيًا طريقة مصادقة للوكيل. ويقبل طلب
 `authenticate` تلك الطريقة وحدها ولا يجمع بيانات اعتماد. وإذا فشلت مطالبة لأن مزوّدًا يحتاج مصادقة،
-يعيد OpenCode خطأ `auth_required` الخاص بـACP.
+يعيد OpenPlan خطأ `auth_required` الخاص بـACP.
 
 وإذا ضبط العميل `clientCapabilities.auth.terminal` على `true`، تصبح طريقة المصادقة طريقة مصادقة طرفية:
 
 ```json
 {
-  "id": "opencode-login",
-  "name": "Login with opencode",
-  "description": "Run `opencode auth login` in the terminal",
+  "id": "openplan-login",
+  "name": "Login with openplan",
+  "description": "Run `openplan auth login` in the terminal",
   "type": "terminal",
   "args": ["--login"]
 }
 ```
 
-ولا يجوز للعميل إرسال هذه الطريقة إلى `authenticate`. بل يضيف `--login` إلى الأمر الذي يبدأ OpenCode،
-مثلًا `opencode acp --login`، ويشغّله في طرفية. فيجري OpenCode تدفق `opencode auth login` ويخرج.
+ولا يجوز للعميل إرسال هذه الطريقة إلى `authenticate`. بل يضيف `--login` إلى الأمر الذي يبدأ OpenPlan،
+مثلًا `openplan acp --login`، ويشغّله في طرفية. فيجري OpenPlan تدفق `openplan auth login` ويخرج.
 وحالة الخروج 0 تعني نجاح تسجيل الدخول. ثم يعيد العميل الاتصال ويرسل `initialize` مرة أخرى.
 
 وإذا ضبط العميل `clientCapabilities._meta["terminal-auth"]` على `true`، تضم طريقة المصادقة أمر تسجيل الدخول:
 
 ```json
 {
-  "id": "opencode-login",
-  "name": "Login with opencode",
-  "description": "Run `opencode auth login` in the terminal",
-  "_meta": { "terminal-auth": { "command": "opencode", "args": ["auth", "login"], "label": "OpenCode Login" } }
+  "id": "openplan-login",
+  "name": "Login with openplan",
+  "description": "Run `openplan auth login` in the terminal",
+  "_meta": { "terminal-auth": { "command": "openplan", "args": ["auth", "login"], "label": "OpenPlan Login" } }
 }
 ```
 
 ## استكشاف الأخطاء
 
-ينتظر `opencode acp` رسائل ACP على stdin، فيبدو متوقفًا عندما تشغّله مباشرةً في طرفية. فابدأه من
+ينتظر `openplan acp` رسائل ACP على stdin، فيبدو متوقفًا عندما تشغّله مباشرةً في طرفية. فابدأه من
 عميل ACP بدلًا من ذلك.
 
 وإذا أفاد العميل بأن العملية خرجت أو كتبت مخرجات بروتوكول غير صالحة، فأضف `--print-logs` قبل `acp` في
-وسائط العميل. عندئذٍ يكتب OpenCode سجلات ACP وسجلات خادمه الخاص إلى stderr. ولا يحمل stdout إلا رسائل ACP.
+وسائط العميل. عندئذٍ يكتب OpenPlan سجلات ACP وسجلات خادمه الخاص إلى stderr. ولا يحمل stdout إلا رسائل ACP.
 
 ```bash
-opencode --print-logs acp
+openplan --print-logs acp
 ```
 
 ## مرجع البروتوكول
 
-هذا القسم لمؤلفي عملاء ACP. ويسرد أجزاء ACP التي يدعمها OpenCode ومفاتيح `_meta` التي
-يضيفها OpenCode. ويمكن للعملاء الذين لا يعرفون هذه المفاتيح تجاهلها. و
+هذا القسم لمؤلفي عملاء ACP. ويسرد أجزاء ACP التي يدعمها OpenPlan ومفاتيح `_meta` التي
+يضيفها OpenPlan. ويمكن للعملاء الذين لا يعرفون هذه المفاتيح تجاهلها. و
 [وثائق ACP](https://agentclientprotocol.com) تعرّف الرسائل.
 
 ### النقل
 
-يبدأ العميل `opencode acp` عملية فرعية. ويتبادل الاثنان رسائل JSON-RPC مفصولة بأسطر جديدة عبر stdin و
+يبدأ العميل `openplan acp` عملية فرعية. ويتبادل الاثنان رسائل JSON-RPC مفصولة بأسطر جديدة عبر stdin و
 stdout، بإصدار بروتوكول ACP 1.
 
-ويبدأ `opencode acp` خادم OpenCode خاصًا لاستخدامه. فهو لا يتصل بالخدمة الخلفية المشتركة،
+ويبدأ `openplan acp` خادم OpenPlan خاصًا لاستخدامه. فهو لا يتصل بالخدمة الخلفية المشتركة،
 ولا يفتح منفذ شبكة لـACP. ويمكن لعملية واحدة خدمة جلسات ACP كثيرة. وتخرج عندما يغلق العميل
 stdin.
 
 ### القدرات
 
-تتضمن استجابة `initialize` من OpenCode قدرات الوكيل هذه:
+تتضمن استجابة `initialize` من OpenPlan قدرات الوكيل هذه:
 
 ```json
 {
@@ -106,34 +106,34 @@ stdin.
 }
 ```
 
-ويقرأ OpenCode قدرات العميل هذه:
+ويقرأ OpenPlan قدرات العميل هذه:
 
 | القدرة                             | الأثر                                                         |
 | -------------------------------------- | -------------------------------------------------------------- |
 | `auth.terminal` مضبوطة على `true`          | طريقة المصادقة [طريقة مصادقة طرفية](#authentication).  |
-| `elicitation.form`                     | يسأل OpenCode [أسئلة](#questions) كنماذج.                |
-| `session.compaction`                   | يبلّغ OpenCode عن [ضغط السياق](#compaction) بتحديثات ACP. |
+| `elicitation.form`                     | يسأل OpenPlan [أسئلة](#questions) كنماذج.                |
+| `session.compaction`                   | يبلّغ OpenPlan عن [ضغط السياق](#compaction) بتحديثات ACP. |
 | `_meta["terminal-auth"]` مضبوطة على `true` | تضم طريقة المصادقة [أمر تسجيل الدخول](#authentication). |
 
 ### الجلسات
 
-يضبط العميل مجلد العمل عند إنشاء جلسة. ويستخدم OpenCode إعداد ذلك المجلد،
+يضبط العميل مجلد العمل عند إنشاء جلسة. ويستخدم OpenPlan إعداد ذلك المجلد،
 بما في ذلك نماذجه ووكلاؤه وأوامره ومهاراته وتعليماته وملحقاته وخوادم MCP فيه.
 
-- يجب أن يكون `cwd` مسارًا مطلقًا. ويرفض OpenCode `cwd` نسبيًا بخطأ وسائط غير صالحة.
+- يجب أن يكون `cwd` مسارًا مطلقًا. ويرفض OpenPlan `cwd` نسبيًا بخطأ وسائط غير صالحة.
 - يعيد `session/load` إرسال الرسائل المحفوظة. أما `session/resume` و`session/fork` فلا يعيدان إرسالها.
 - لتحميل جلسة أو استئنافها أو تفرّعها، يجب أن يمرّر العميل مجلد تلك الجلسة كـ`cwd`، أو مجلدًا آخر من
-  المشروع نفسه، مثل النسخة الأساسية لجلسة انتقلت إلى worktree. ويرفض OpenCode أي `cwd`
+  المشروع نفسه، مثل النسخة الأساسية لجلسة انتقلت إلى worktree. ويرفض OpenPlan أي `cwd`
   آخر بخطأ وسائط غير صالحة يكون فيه `data.directory` مجلد الجلسة.
 - يعيد `session/list` حتى 100 جلسة في الصفحة. ويقبل مرشّح `cwd` و`cursor`. وكل جلسة
-  وكيل فرعي تحمل `_meta["opencode/child-session"]` فيه `id` و`parentID` و`title`.
-- عندما يعيد OpenCode تسمية جلسة، مثلًا بعد توليد عنوان لها، يرسل `session_info_update` وفيه حقل
+  وكيل فرعي تحمل `_meta["openplan/child-session"]` فيه `id` و`parentID` و`title`.
+- عندما يعيد OpenPlan تسمية جلسة، مثلًا بعد توليد عنوان لها، يرسل `session_info_update` وفيه حقل
   `title` بالقيمة الجديدة.
-- يقطع `session/close` العمل النشط ويفصل الجلسة عن عملية ACP. ويحتفظ OpenCode بالجلسة
+- يقطع `session/close` العمل النشط ويفصل الجلسة عن عملية ACP. ويحتفظ OpenPlan بالجلسة
   المحفوظة.
 - ينهي `session/delete` مطالبة نشطة مثل `session/cancel`، ثم يزيل الجلسة. وحذف جلسة
   غير موجودة ينجح.
-- تعمل الجلسة بمطالبة واحدة في وقت واحد. ويعيد OpenCode خطأً لطلب `session/prompt` ثانٍ أثناء نشاط
+- تعمل الجلسة بمطالبة واحدة في وقت واحد. ويعيد OpenPlan خطأً لطلب `session/prompt` ثانٍ أثناء نشاط
   الأول.
 - وإذا فشلت مطالبة، ففي `data` الخاص بالخطأ `errorName` للفشل. وفيه أيضًا `status` و`retryAfterMs` عندما
   يرسلهما المزوّد.
@@ -141,7 +141,7 @@ stdin.
 ### الإلغاء
 
 ينهي `session/cancel` المطالبة النشطة بـ`stopReason: "cancelled"`. ويفعل `$/cancel_request` الخاص بطلب المطالبة
-الأمر نفسه. ويرفض OpenCode طلبات الأذونات المعلّقة. ويبلّغ عن استدعاءات الأدوات التي لا تنتهي بعد
+الأمر نفسه. ويرفض OpenPlan طلبات الأذونات المعلّقة. ويبلّغ عن استدعاءات الأدوات التي لا تنتهي بعد
 الإلغاء بأنها `failed`.
 
 ### المجلدات الإضافية
@@ -153,11 +153,11 @@ stdin.
 ```
 
 - يجب أن يكون كل إدخال مسارًا مطلقًا بلا `*` أو `?`.
-- ويتيح OpenCode الوصول إلى مجلد خارجي داخل كل جذر. وتبقى قواعد أذون القراءة والتحرير وshell سارية.
+- ويتيح OpenPlan الوصول إلى مجلد خارجي داخل كل جذر. وتبقى قواعد أذون القراءة والتحرير وshell سارية.
 - وتحل قائمة كل طلب محل قائمة الجلسة السابقة، كما تحدّد
   [RFD المجلدات الإضافية](https://agentclientprotocol.com/rfds/additional-directories).
-- ويخزّن OpenCode المنح على الجلسة، فتنطبق أيضًا عندما يستخدم عميل OpenCode آخر الجلسة. وتنسخ الجلسات
-  الفرعية المنح عندما ينشئها OpenCode.
+- ويخزّن OpenPlan المنح على الجلسة، فتنطبق أيضًا عندما يستخدم عميل OpenPlan آخر الجلسة. وتنسخ الجلسات
+  الفرعية المنح عندما ينشئها OpenPlan.
 
 ويعيد `session/list` القائمة المخزّنة لكل جلسة في `additionalDirectories`.
 
@@ -179,15 +179,15 @@ stdin.
 { "sessionId": "ses_123", "configId": "model", "value": "anthropic/claude-sonnet-5-5" }
 ```
 
-ويضبط `session/set_mode` الوكيل أيضًا. ويرسل OpenCode `config_option_update` عندما تتغير النماذج أو الوكلاء
+ويضبط `session/set_mode` الوكيل أيضًا. ويرسل OpenPlan `config_option_update` عندما تتغير النماذج أو الوكلاء
 المتاحة. ويرسل واحدًا أيضًا عندما يغيّر عميل آخر نموذج الجلسة أو وكيلها.
 
 ### محتوى المطالبة
 
-يمكن أن تحتوي المطالبات نصًا وصورًا وموارد مضمّنة وروابط موارد. ويتجاهل OpenCode كتل الصوت. ويتعامل مع
+يمكن أن تحتوي المطالبات نصًا وصورًا وموارد مضمّنة وروابط موارد. ويتجاهل OpenPlan كتل الصوت. ويتعامل مع
 الكتل الأخرى هكذا:
 
-| الكتلة                                                 | ما يفعله OpenCode                                                                     |
+| الكتلة                                                 | ما يفعله OpenPlan                                                                     |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | `text`                                                | يرسلها إلى النموذج.                                                                 |
 | `text` بجمهور `assistant` فقط                 | يرسلها إلى النموذج كسياق منفصل، خارج رسالة المستخدم.                 |
@@ -200,7 +200,7 @@ stdin.
 | `resource_link` إلى URI بصيغة `zed://` مع استعلام `path` | يرفق الملف في `path`.                                                           |
 | `resource_link` إلى URI آخر                        | يرسل رابط Markdown مثل `[spec](https://example.com/spec.md)`.                   |
 
-ويأتي الجمهور من `annotations` الخاصة بالكتلة. ويرفض OpenCode كتلة `image` ليس فيها `data` ولا `uri`.
+ويأتي الجمهور من `annotations` الخاصة بالكتلة. ويرفض OpenPlan كتلة `image` ليس فيها `data` ولا `uri`.
 وهذه الكتلة سياق للنموذج وحده:
 
 ```json
@@ -209,7 +209,7 @@ stdin.
 
 ### الأوامر
 
-بعد `session/new` أو `session/load` أو `session/resume` أو `session/fork`، يرسل OpenCode `available_commands_update`
+بعد `session/new` أو `session/load` أو `session/resume` أو `session/fork`، يرسل OpenPlan `available_commands_update`
 بأوامر المجلد والأمر المدمج `compact` ومهارات المجلد. ويرسل تحديثًا آخر
 عندما تتغير الأوامر أو المهارات.
 
@@ -220,8 +220,8 @@ stdin.
 }
 ```
 
-وإذا بدأت مطالبة بـ`/` واسم أمر متاح، شغّل OpenCode ذلك الأمر وبقية النص
-كوسائط. وإذا بدأت بـ`/` ومعرّف مهارة، أرسل OpenCode المطالبة بتلك المهارة مرفقة. ويرسل OpenCode
+وإذا بدأت مطالبة بـ`/` واسم أمر متاح، شغّل OpenPlan ذلك الأمر وبقية النص
+كوسائط. وإذا بدأت بـ`/` ومعرّف مهارة، أرسل OpenPlan المطالبة بتلك المهارة مرفقة. ويرسل OpenPlan
 أي نص آخر يبدأ بـ`/` كمطالبة عادية. ويشغّل `/compact` [ضغط السياق](/compaction). والمهارة
 التي يطابق معرّفها أمرًا لا تُسرد.
 
@@ -231,9 +231,9 @@ stdin.
 ### خوادم MCP
 
 يمكن للعميل تمرير خوادم MCP من نوع stdio وHTTP على `session/new` و`session/load` و`session/resume` و`session/fork`.
-ويضيفها OpenCode إلى مجلد الجلسة طوال عمر عملية `opencode acp`، فيمكن لجلسات أخرى في ذلك
-المجلد استخدامها. وإذا فرّغ OpenCode مجلدًا خاملًا، أضافها مجددًا قبل مطالبة الجلسة التالية.
-ويمرّر OpenCode ترويسات HTTP ولا يستخدم OAuth لهذه الخوادم. ولا
+ويضيفها OpenPlan إلى مجلد الجلسة طوال عمر عملية `openplan acp`، فيمكن لجلسات أخرى في ذلك
+المجلد استخدامها. وإذا فرّغ OpenPlan مجلدًا خاملًا، أضافها مجددًا قبل مطالبة الجلسة التالية.
+ويمرّر OpenPlan ترويسات HTTP ولا يستخدم OAuth لهذه الخوادم. ولا
 يعلن MCP عبر SSE، ولا يدعم MCP عبر ACP.
 
 | الحالة                             | السلوك                                                           |
@@ -257,12 +257,12 @@ stdin.
 ]
 ```
 
-وعندما يغيّر طلب ملفات، يضمّن OpenCode محتوى `diff` إذا استطاع بناء معاينة للتغيير.
+وعندما يغيّر طلب ملفات، يضمّن OpenPlan محتوى `diff` إذا استطاع بناء معاينة للتغيير.
 
 ### الأسئلة
 
-وإذا أعلن العميل `elicitation.form`، سأل OpenCode الأسئلة بـ`elicitation/create` في وضع النموذج. ويضم الطلب
-`toolCallId` عندما أرسل OpenCode ذلك الاستدعاء كـ`session/update` لهذه الجلسة.
+وإذا أعلن العميل `elicitation.form`، سأل OpenPlan الأسئلة بـ`elicitation/create` في وضع النموذج. ويضم الطلب
+`toolCallId` عندما أرسل OpenPlan ذلك الاستدعاء كـ`session/update` لهذه الجلسة.
 
 ```json
 {
@@ -278,20 +278,20 @@ stdin.
 }
 ```
 
-- لا يرسل OpenCode أبدًا نماذج قد تجمع أسرارًا. أما الاختيار المصوغ كسؤال من هذا النوع، مثل «Which API token should I
+- لا يرسل OpenPlan أبدًا نماذج قد تجمع أسرارًا. أما الاختيار المصوغ كسؤال من هذا النوع، مثل «Which API token should I
   use?»، فيُرسل مع ذلك، دون إجابته المكتوبة.
 - وإذا قبل حقل إجابة مكتوبة بجانب خياراته، يضيف المخطط خاصية نصية اختيارية `<key>_custom`.
-  وللاختيار الواحد، تحل إجابة مخصّصة غير فارغة محل الخيار المختار. وللاختيار المتعدد، يضيفها OpenCode
+  وللاختيار الواحد، تحل إجابة مخصّصة غير فارغة محل الخيار المختار. وللاختيار المتعدد، يضيفها OpenPlan
   إلى الخيارات المختارة.
-- وإذا رفض المستخدم النموذج أو ألغاه، يلغي OpenCode السؤال.
+- وإذا رفض المستخدم النموذج أو ألغاه، يلغي OpenPlan السؤال.
 
-وإذا تعذّر على OpenCode عرض سؤال، ألغى السؤال وأخبر النموذج بالمتابعة دون إجابة.
+وإذا تعذّر على OpenPlan عرض سؤال، ألغى السؤال وأخبر النموذج بالمتابعة دون إجابة.
 
 ### ضغط السياق
 
-وإذا أعلن العميل `session.compaction`، أبلغ OpenCode عن الضغط بتحديثَي `compaction_update` و
+وإذا أعلن العميل `session.compaction`، أبلغ OpenPlan عن الضغط بتحديثَي `compaction_update` و
 `compaction_summary_chunk` من RFD [ضغط الجلسة](https://agentclientprotocol.com/rfds/session-compaction)
-في ACP، وهو في مرحلة المعاينة. وعندما يحمّل العميل جلسة، يعيد OpenCode إرسال نتيجة كل عملية ضغط مكتملة أو فاشلة في تحديث
+في ACP، وهو في مرحلة المعاينة. وعندما يحمّل العميل جلسة، يعيد OpenPlan إرسال نتيجة كل عملية ضغط مكتملة أو فاشلة في تحديث
 واحد.
 
 ```json
@@ -314,9 +314,9 @@ stdin.
 { "stopReason": "end_turn", "usage": { "inputTokens": 1200, "outputTokens": 340, "totalTokens": 1540 }, "_meta": {} }
 ```
 
-وقبل الاستجابة، يرسل OpenCode `usage_update` من RFD
+وقبل الاستجابة، يرسل OpenPlan `usage_update` من RFD
 [استخدام الجلسة](https://agentclientprotocol.com/rfds/session-usage). ولا يرسله إلا إذا استهلكت المطالبة رموزًا وعرف
-OpenCode حجم سياق النموذج. و`cost` التكلفة الإجمالية بالدولار للجلسة وجلساتها الفرعية.
+OpenPlan حجم سياق النموذج. و`cost` التكلفة الإجمالية بالدولار للجلسة وجلساتها الفرعية.
 
 ```json
 { "sessionUpdate": "usage_update", "used": 1540, "size": 200000, "cost": { "amount": 0.012, "currency": "USD" } }
@@ -324,8 +324,8 @@ OpenCode حجم سياق النموذج. و`cost` التكلفة الإجمال�
 
 ### الجلسات الفرعية
 
-أثناء تشغيل مطالبة، يرسل OpenCode تحديثات من جلساتها الفرعية كإشعارات `session/update` على جلسة
-المطالبة. ويحمل كل تحديث `_meta["opencode/child-session"]`. ويسبق OpenCode معرّفات استدعاءات الأدوات بـ
+أثناء تشغيل مطالبة، يرسل OpenPlan تحديثات من جلساتها الفرعية كإشعارات `session/update` على جلسة
+المطالبة. ويحمل كل تحديث `_meta["openplan/child-session"]`. ويسبق OpenPlan معرّفات استدعاءات الأدوات بـ
 `<childSessionId>:`. ويسبق عناوين استدعاءات الأدوات بعنوان الجلسة الفرعية إذا كان لها عنوان.
 
 ```json
@@ -334,7 +334,7 @@ OpenCode حجم سياق النموذج. و`cost` التكلفة الإجمال�
   "toolCallId": "ses_child:call_1",
   "title": "Explore the codebase: src/app.ts",
   "_meta": {
-    "opencode/child-session": { "id": "ses_child", "parentID": "ses_123", "depth": 1, "title": "Explore the codebase" }
+    "openplan/child-session": { "id": "ses_child", "parentID": "ses_123", "depth": 1, "title": "Explore the codebase" }
   }
 }
 ```
@@ -344,21 +344,21 @@ OpenCode حجم سياق النموذج. و`cost` التكلفة الإجمال�
 | `id`       | `string` | معرّف الجلسة الفرعية.                                                                |
 | `parentID` | `string` | معرّف الجلسة الوالدة للجلسة الفرعية.                                          |
 | `depth`    | `number` | القيمة 1 لجلسة تتفرّع من جلسة المطالبة، و 2 لجلسة تتفرّع من تلك الجلسة الفرعية، وهكذا. |
-| `title`    | `string` | عنوان الجلسة الفرعية. ويغفله OpenCode عندما لا يكون للجلسة الفرعية عنوان.      |
+| `title`    | `string` | عنوان الجلسة الفرعية. ويغفله OpenPlan عندما لا يكون للجلسة الفرعية عنوان.      |
 
-وتحمل طلبات الأذونات من جلسة فرعية المفتاح نفسه على `toolCall._meta`. وبعد انتهاء المطالبة، يتوقف OpenCode
+وتحمل طلبات الأذونات من جلسة فرعية المفتاح نفسه على `toolCall._meta`. وبعد انتهاء المطالبة، يتوقف OpenPlan
 عن إرسال تحديثات الجلسات الفرعية. ومع ذلك تصل طلبات الأذونات والأسئلة من الجلسات الفرعية إلى العميل.
 
 ### حالة إعادة المحاولة
 
-عندما يفشل استدعاء نموذج ويجدول OpenCode إعادة محاولة، يرسل `session_info_update` مع `_meta["opencode/retry"]`.
-وعندما تبدأ إعادة المحاولة، يرسل OpenCode `"opencode/retry": null`. فامسح أي حالة إعادة محاولة عند وصول استجابة المطالبة.
+عندما يفشل استدعاء نموذج ويجدول OpenPlan إعادة محاولة، يرسل `session_info_update` مع `_meta["openplan/retry"]`.
+وعندما تبدأ إعادة المحاولة، يرسل OpenPlan `"openplan/retry": null`. فامسح أي حالة إعادة محاولة عند وصول استجابة المطالبة.
 
 ```json
 {
   "sessionUpdate": "session_info_update",
   "_meta": {
-    "opencode/retry": {
+    "openplan/retry": {
       "attempt": 1,
       "nextRetryAt": "2026-10-02T12:00:05.000Z",
       "error": { "type": "provider.rate-limit", "message": "Rate limit exceeded", "status": 429 }
@@ -375,13 +375,13 @@ OpenCode حجم سياق النموذج. و`cost` التكلفة الإجمال�
 
 ### علامة الضغط
 
-وإذا لم يعلن العميل `session.compaction`، أبلغ OpenCode عن تقدم الضغط كـ`session_info_update` مع
-`_meta["opencode/compaction"]`. ويستخدم OpenCode العلامة دائمًا لضغط الجلسات الفرعية.
+وإذا لم يعلن العميل `session.compaction`، أبلغ OpenPlan عن تقدم الضغط كـ`session_info_update` مع
+`_meta["openplan/compaction"]`. ويستخدم OpenPlan العلامة دائمًا لضغط الجلسات الفرعية.
 
 ```json
 {
   "sessionUpdate": "session_info_update",
-  "_meta": { "opencode/compaction": { "status": "started", "messageId": "msg_123", "reason": "auto" } }
+  "_meta": { "openplan/compaction": { "status": "started", "messageId": "msg_123", "reason": "auto" } }
 }
 ```
 
@@ -393,4 +393,4 @@ OpenCode حجم سياق النموذج. و`cost` التكلفة الإجمال�
 | `error`     | `object` | يظهر عندما تكون قيمة `status` هي `failed`. وفي [إعادة المحاولة](#retry-status) تجد بنية حقل `error` نفسها. |
 
 ولا تضم العلامة ملخصًا. وقد يفشل الضغط التلقائي دون علامة `started`. وعندما يحمّل العميل
-جلسة، يعيد OpenCode إرسال علامة واحدة لكل عملية ضغط مكتملة أو فاشلة.
+جلسة، يعيد OpenPlan إرسال علامة واحدة لكل عملية ضغط مكتملة أو فاشلة.

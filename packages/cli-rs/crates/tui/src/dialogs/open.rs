@@ -1,14 +1,14 @@
 //! Open a recent session or worktree.
 
-use opencode_api::generated::{
+use openplan_api::generated::{
     ProjectID, SessionGetInput, SessionInfo, SessionListInput, SessionListInputOrder, WorktreeCreateInput,
     WorktreeListInput, WorktreeRefreshInput,
 };
-use opencode_tui_ui::dialog::DIALOG_LIST_INSET;
-use opencode_tui_ui::motion::Spinner;
-use opencode_tui_ui::path::abbreviate_home;
-use opencode_tui_ui::prompt::{Prompt, PromptProps, prompt};
-use opencode_tui_ui::select::{FooterHint, Gutter, Select};
+use openplan_tui_ui::dialog::DIALOG_LIST_INSET;
+use openplan_tui_ui::motion::Spinner;
+use openplan_tui_ui::path::abbreviate_home;
+use openplan_tui_ui::prompt::{Prompt, PromptProps, prompt};
+use openplan_tui_ui::select::{FooterHint, Gutter, Select};
 use std::collections::{HashMap, HashSet};
 use unicode_width::UnicodeWidthStr;
 
@@ -732,7 +732,7 @@ impl Open {
                         tui.dialogs.clear();
                         crate::features::location::navigate_home(
                             &tui,
-                            Some(opencode_store::Location::new(created.directory.0)),
+                            Some(openplan_store::Location::new(created.directory.0)),
                         );
                     }
                     Err(error) => {
@@ -753,7 +753,7 @@ impl Open {
             match target {
                 Target::Session(id) => tui.show_session(id),
                 Target::Project { directory, .. } => {
-                    crate::features::location::navigate_home(&tui, Some(opencode_store::Location::new(directory)))
+                    crate::features::location::navigate_home(&tui, Some(openplan_store::Location::new(directory)))
                 }
             }
         }));
@@ -772,7 +772,7 @@ fn selected_mark(color: Color) -> Gutter {
 }
 
 fn home() -> String {
-    opencode_local::paths::home()
+    openplan_local::paths::home()
 }
 
 fn time_ago(now: f64, timestamp: f64) -> String {

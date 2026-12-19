@@ -1,6 +1,6 @@
 ---
 title: "Claude Agent"
-description: "Claude Agent を通じて、Claude のプランまたは Claude Code のログインを OpenCode で使用します。Claude Agent はお使いのマシンで Claude Code を実行します。"
+description: "Claude Agent を通じて、Claude のプランまたは Claude Code のログインを OpenPlan で使用します。Claude Agent はお使いのマシンで Claude Code を実行します。"
 noindex: true
 ---
 
@@ -20,20 +20,20 @@ claude auth login
 
 CLI から `auth login claude-agent` で接続することもできます。
 
-OpenCode は `PATH` から `claude` を探します。別の場所にある実行ファイルを使うには、サーバーで `OPENCODE_CLAUDE_PATH` を設定します。
+OpenPlan は `PATH` から `claude` を探します。別の場所にある実行ファイルを使うには、サーバーで `OPENPLAN_CLAUDE_PATH` を設定します。
 
 ```bash
-opencode service set env OPENCODE_CLAUDE_PATH /opt/claude/bin/claude
+openplan service set env OPENPLAN_CLAUDE_PATH /opt/claude/bin/claude
 ```
 
 ## 仕組み
 
-Claude Code がモデルを呼び出し、それ以外の処理は OpenCode が担当します。
+Claude Code がモデルを呼び出し、それ以外の処理は OpenPlan が担当します。
 
 - Claude は Claude Code のシステムプロンプトに加えて、エージェントのプロンプト、`AGENTS.md` ファイル、スキル、MCP の指示を受け取ります。
-- Claude は Claude Code の組み込みツールではなく、OpenCode のツールと権限を使用します。
+- Claude は Claude Code の組み込みツールではなく、OpenPlan のツールと権限を使用します。
 - Claude Code の設定、`CLAUDE.md` ファイル、フック、MCP サーバー、スキル、メモリは読み込まれません。
-- コンパクションとサブエージェントは OpenCode が実行します。
+- コンパクションとサブエージェントは OpenPlan が実行します。
 - 同じセッションで Claude Agent と他のモデルを切り替えられます。
 
 ## コスト
@@ -53,9 +53,9 @@ Claude Code がモデルを呼び出し、それ以外の処理は OpenCode が�
 
 `claude-agent` プロバイダーの接続設定は Claude Code に渡されます。シェルで設定した同じ変数より優先されます。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "settings": {
@@ -98,9 +98,9 @@ $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-2"; claude auth login
 
 次に、そのフォルダを使うモデルを追加します。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "models": {
@@ -119,7 +119,7 @@ $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-2"; claude auth login
 
 ## アカウントを切り替える
 
-同じ用途で使えるアカウントが複数あれば、使用量の上限に達したときに OpenCode が次のアカウントに切り替えられます。追加のアカウントはそれぞれ専用のフォルダでサインインします。`~/.claude` の既存のサインイン状態はそのままで構いません。
+同じ用途で使えるアカウントが複数あれば、使用量の上限に達したときに OpenPlan が次のアカウントに切り替えられます。追加のアカウントはそれぞれ専用のフォルダでサインインします。`~/.claude` の既存のサインイン状態はそのままで構いません。
 
 ```bash
 CLAUDE_CONFIG_DIR="$HOME/.claude-1" claude auth login
@@ -127,9 +127,9 @@ CLAUDE_CONFIG_DIR="$HOME/.claude-1" claude auth login
 
 次にフォルダを列挙します。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "claude-agent": {
       "settings": { "configDir": ["~/.claude", "~/.claude-1"] },
@@ -142,11 +142,11 @@ CLAUDE_CONFIG_DIR="$HOME/.claude-1" claude auth login
 
 ## Web 検索
 
-Claude Agent は、Claude Code の WebSearch で OpenCode の Web 検索も提供できます。検索は検索用の API キーを必要とせず、Claude のプランに計上されます。どのモデルからも使用できます。`opencode.jsonc` で選択します。
+Claude Agent は、Claude Code の WebSearch で OpenPlan の Web 検索も提供できます。検索は検索用の API キーを必要とせず、Claude のプランに計上されます。どのモデルからも使用できます。`openplan.jsonc` で選択します。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "claude-agent",
   },
@@ -157,8 +157,8 @@ Claude Agent は、Claude Code の WebSearch で OpenCode の Web 検索も提�
 
 ## 制限事項
 
-- Claude Code は OpenCode サーバーと同じマシンにインストールされている必要があります。Claude Agent はリモートのワークスペースでは利用できません。
-- Claude Code のシステムプロンプトが OpenCode の組み込みプロンプトを置き換えます。カスタムエージェントのプロンプトは引き続き適用されます。
+- Claude Code は OpenPlan サーバーと同じマシンにインストールされている必要があります。Claude Agent はリモートのワークスペースでは利用できません。
+- Claude Code のシステムプロンプトが OpenPlan の組み込みプロンプトを置き換えます。カスタムエージェントのプロンプトは引き続き適用されます。
 - temperature、top-p、top-k、seed、stop シーケンスには対応していません。
 - API 呼び出しは Claude Code が行うため、プラグインの `http.request` と `http.response` フックは実行されません。
 - `/usage`、`/loop`、自動モード、エージェントチームなどの Claude Code の機能は利用できません。
@@ -167,6 +167,6 @@ Claude Agent は、Claude Code の WebSearch で OpenCode の Web 検索も提�
 
 | エラーまたは症状                    | 確認事項                                                                                                                         |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `Claude Code is not installed`      | Claude Code をインストールするか、`OPENCODE_CLAUDE_PATH` にそのパスを設定してください。                                          |
+| `Claude Code is not installed`      | Claude Code をインストールするか、`OPENPLAN_CLAUDE_PATH` にそのパスを設定してください。                                          |
 | `Claude Code is not logged in`      | `claude auth login` を実行し、Claude Agent を再度接続してください。`configDir` を使用している場合は、エラーに表示されるそのフォルダ用のコマンドを実行してください。 |
 | `Claude Code ... is too old`        | `claude update` を実行してください。                                                                                              |

@@ -1,7 +1,7 @@
 // What's New after an update (`whats-new-machine.ts`, `whats-new.tsx`): at startup an unchanged
 // version shows nothing; the first run, disabled release notes, and dev builds only remember the
 // version (preserving any prior changelog tag); otherwise the changelog's desktop highlights since
-// the version (or changelog tag) seen last load from `opencode.ai/changelog.json`. It only moves
+// the version (or changelog tag) seen last load from `openplan.ai/changelog.json`. It only moves
 // forward, so results match on the phase.
 
 const whatsnew = {};
@@ -9,12 +9,12 @@ const whatsnew = {};
 // Bounds the changelog request, so a stalled connection never opens a dialog mid-session.
 whatsnew.TIMEOUT = 15;
 
-whatsnew.CHANGELOG_URL = "https://opencode.ai/changelog.json";
+whatsnew.CHANGELOG_URL = "https://openplan.ai/changelog.json";
 
 const DONE = Object.freeze({ status: "done" });
 
 // Dev and prerelease build versions (such as `0.0.0-dev-<n>`, `0.0.0-pr-<n>`, `-dev`,
-// `-alpha`, `-canary`, `-nightly`) are never listed in `opencode.ai/changelog.json`.
+// `-alpha`, `-canary`, `-nightly`) are never listed in `openplan.ai/changelog.json`.
 whatsnew.isDevVersion = function (version) {
     const v = normalize(version);
     if (!v) {
@@ -203,7 +203,7 @@ function normalize(value) {
 
 // The desktop highlights of the releases from `current` back to `previous` (or `previousTag`),
 // at most 5, each once, together with the newest tag covered and whether `current` is published in
-// the changelog. Dev builds never match `opencode.ai/changelog.json` and return no highlights.
+// the changelog. Dev builds never match `openplan.ai/changelog.json` and return no highlights.
 // When `current` is not found in the changelog, `published` is `false` so the caller leaves the
 // release unseen and retries on the next launch instead of showing another release's notes. When
 // `current` matches but neither `previous` nor `previousTag` is in the changelog (e.g., moving from

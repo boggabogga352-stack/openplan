@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Downloads the official @opencode/cli-<os>-<cpu> binary and writes opencode-cli[.exe] plus
-// opencode-cli.version into --dest, matching packages/desktop/script/utils.ts (CLI_BINARIES,
+// Downloads the official @openplan/cli-<os>-<cpu> binary and writes openplan-cli[.exe] plus
+// openplan-cli.version into --dest, matching packages/desktop/script/utils.ts (CLI_BINARIES,
 // downloadCliToResources, copyCliToResources).
 //
 // Usage:
 //   node scripts/fetch-cli.mjs --target <target> --dest <dir> [--channel <ch>] [--version <ver>] [--wait-seconds <sec>]
-// For a pinned version (--version or OPENCODE_CLI_VERSION), wait up to <sec> for npm publication
-// (OPENCODE_CLI_WAIT_SECONDS; default: 0).
+// For a pinned version (--version or OPENPLAN_CLI_VERSION), wait up to <sec> for npm publication
+// (OPENPLAN_CLI_WAIT_SECONDS; default: 0).
 //
 // Plain ESM for Bun or Node >= 18 with zero external packages.
 
@@ -31,12 +31,12 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 // Exact target-to-npm-package table from packages/desktop/script/utils.ts:17-54.
 const CLI_BINARIES = {
-  "darwin-arm64": { pkg: "@opencode/cli-darwin-arm64", os: "darwin", bin: "opencode", lipo: "arm64" },
-  "darwin-x64": { pkg: "@opencode/cli-darwin-x64-baseline", os: "darwin", bin: "opencode", lipo: "x86_64" },
-  "windows-x64": { pkg: "@opencode/cli-windows-x64-baseline", os: "win32", bin: "opencode.exe" },
-  "windows-arm64": { pkg: "@opencode/cli-windows-arm64", os: "win32", bin: "opencode.exe" },
-  "linux-x64": { pkg: "@opencode/cli-linux-x64-baseline", os: "linux", bin: "opencode" },
-  "linux-arm64": { pkg: "@opencode/cli-linux-arm64", os: "linux", bin: "opencode" },
+  "darwin-arm64": { pkg: "@openplan/cli-darwin-arm64", os: "darwin", bin: "openplan", lipo: "arm64" },
+  "darwin-x64": { pkg: "@openplan/cli-darwin-x64-baseline", os: "darwin", bin: "openplan", lipo: "x86_64" },
+  "windows-x64": { pkg: "@openplan/cli-windows-x64-baseline", os: "win32", bin: "openplan.exe" },
+  "windows-arm64": { pkg: "@openplan/cli-windows-arm64", os: "win32", bin: "openplan.exe" },
+  "linux-x64": { pkg: "@openplan/cli-linux-x64-baseline", os: "linux", bin: "openplan" },
+  "linux-arm64": { pkg: "@openplan/cli-linux-arm64", os: "linux", bin: "openplan" },
 };
 
 function parseArgs(argv) {
@@ -96,11 +96,11 @@ async function fetchRetry(url, attempts = 4) {
 
 function publicationWait(args, pkg, versionSpec) {
   const hasFlag = Object.hasOwn(args, "wait-seconds");
-  const envRaw = process.env.OPENCODE_CLI_WAIT_SECONDS;
+  const envRaw = process.env.OPENPLAN_CLI_WAIT_SECONDS;
   const raw = hasFlag ? args["wait-seconds"] : envRaw && envRaw.trim() ? envRaw : "0";
   const seconds = Number(raw);
   if (!raw.trim() || !Number.isFinite(seconds) || seconds < 0) {
-    throw new Error("--wait-seconds (OPENCODE_CLI_WAIT_SECONDS) must be a finite non-negative number");
+    throw new Error("--wait-seconds (OPENPLAN_CLI_WAIT_SECONDS) must be a finite non-negative number");
   }
   // Channel tags can resolve to a different release between requests.
   const version = versionSpec.replace(/^v/, "");
@@ -149,7 +149,7 @@ async function fetchForVersion(url, wait, read = (res) => res) {
 // retries while preserving standard 4-try retries for transient non-404 errors.
 async function fetchTarball(url, wait, label) {
   if (wait) return fetchForVersion(url, wait);
-  const raw = process.env.OPENCODE_CLI_TARBALL_WAIT_SECONDS;
+  const raw = process.env.OPENPLAN_CLI_TARBALL_WAIT_SECONDS;
   const maxSeconds = raw && raw.trim() ? Number(raw) : 90;
   const waitSeconds = Number.isFinite(maxSeconds) && maxSeconds > 0 ? maxSeconds : 0;
   if (!waitSeconds) return fetchRetry(url);
@@ -199,9 +199,9 @@ function tarBinary() {
 
 function stageBinary(sourceBin, destDir, spec, version) {
   mkdirSync(destDir, { recursive: true });
-  const destName = spec.os === "win32" ? "opencode-cli.exe" : "opencode-cli";
+  const destName = spec.os === "win32" ? "openplan-cli.exe" : "openplan-cli";
   const destBin = join(destDir, destName);
-  const destVer = join(destDir, "opencode-cli.version");
+  const destVer = join(destDir, "openplan-cli.version");
   copyFileSync(sourceBin, destBin);
   if (spec.os !== "win32" && process.platform !== "win32") {
     chmodSync(destBin, 0o755);
@@ -235,19 +235,19 @@ async function main() {
     process.exit(2);
   }
 
-  const localBin = process.env.OPENCODE_RUNE_CLI_BIN?.trim();
+  const localBin = process.env.OPENPLAN_RUNE_CLI_BIN?.trim();
   if (localBin) {
     if (!existsSync(localBin)) {
-      throw new Error(`OPENCODE_RUNE_CLI_BIN does not exist: ${localBin}`);
+      throw new Error(`OPENPLAN_RUNE_CLI_BIN does not exist: ${localBin}`);
     }
     const version = (
       args.version ||
-      process.env.OPENCODE_CLI_VERSION ||
-      process.env.OPENCODE_RUNE_VERSION ||
+      process.env.OPENPLAN_CLI_VERSION ||
+      process.env.OPENPLAN_RUNE_VERSION ||
       ""
     ).trim();
     if (!version) {
-      throw new Error("OPENCODE_RUNE_CLI_BIN requires --version, OPENCODE_CLI_VERSION, or OPENCODE_RUNE_VERSION");
+      throw new Error("OPENPLAN_RUNE_CLI_BIN requires --version, OPENPLAN_CLI_VERSION, or OPENPLAN_RUNE_VERSION");
     }
     stageBinary(localBin, destDir, spec, version);
     return;
@@ -255,8 +255,8 @@ async function main() {
 
   const versionSpec =
     args.version ||
-    process.env.OPENCODE_CLI_VERSION ||
-    tagForChannel(args.channel || process.env.OPENCODE_RUNE_BUILD_CHANNEL);
+    process.env.OPENPLAN_CLI_VERSION ||
+    tagForChannel(args.channel || process.env.OPENPLAN_RUNE_BUILD_CHANNEL);
 
   const wait = publicationWait(args, spec.pkg, versionSpec);
   const queryVersion = wait ? wait.version : versionSpec;
@@ -274,7 +274,7 @@ async function main() {
   const tgzRes = await fetchTarball(tarballUrl, wait, `${spec.pkg}@${version}`);
   if (!tgzRes.body) throw new Error("Empty tarball response");
 
-  const work = mkdtempSync(join(tmpdir(), "opencode-cli-"));
+  const work = mkdtempSync(join(tmpdir(), "openplan-cli-"));
   try {
     const tgzPath = join(work, "cli.tgz");
     const hasher = integrity?.startsWith("sha512-") ? createHash("sha512") : null;

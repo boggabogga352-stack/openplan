@@ -41,7 +41,7 @@ fn cli_flag(name: &str) -> bool {
     rune::extra_args().iter().any(|x| x == name)
 }
 
-/// Whether launch targeted an explicit server (`--server` or `OPENCODE_SERVER_URL`).
+/// Whether launch targeted an explicit server (`--server` or `OPENPLAN_SERVER_URL`).
 pub fn has_explicit_server() -> bool {
     static EXPLICIT: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *EXPLICIT.get_or_init(|| {
@@ -50,7 +50,7 @@ pub fn has_explicit_server() -> bool {
         }
         #[cfg(not(target_arch = "wasm32"))]
         {
-            std::env::var_os("OPENCODE_SERVER_URL")
+            std::env::var_os("OPENPLAN_SERVER_URL")
                 .and_then(|v| v.into_string().ok())
                 .is_some_and(|v| !v.trim().is_empty())
         }
@@ -92,7 +92,7 @@ fn init_boot_marker() {
 }
 
 /// Whether this run uses the controllable local "This computer" server slot (native desktop
-/// without an explicit `--server` / `OPENCODE_SERVER_URL`, `--fixture`, or `--demo`).
+/// without an explicit `--server` / `OPENPLAN_SERVER_URL`, `--fixture`, or `--demo`).
 pub fn has_local_server_slot() -> bool {
     #[cfg(target_arch = "wasm32")]
     {
@@ -107,7 +107,7 @@ pub fn has_local_server_slot() -> bool {
     }
 }
 
-/// Whether `--no-local-server` or `OPENCODE_NO_LOCAL_SERVER` forces remote-only mode for this
+/// Whether `--no-local-server` or `OPENPLAN_NO_LOCAL_SERVER` forces remote-only mode for this
 /// session without mutating saved settings.
 pub fn no_local_server_override() -> bool {
     #[cfg(target_arch = "wasm32")]
@@ -119,7 +119,7 @@ pub fn no_local_server_override() -> bool {
         static NO_LOCAL: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         *NO_LOCAL.get_or_init(|| {
             cli_flag("--no-local-server")
-                || std::env::var_os("OPENCODE_NO_LOCAL_SERVER")
+                || std::env::var_os("OPENPLAN_NO_LOCAL_SERVER")
                     .and_then(|v| v.into_string().ok())
                     .is_some_and(|v| is_truthy_env(&v))
         })
@@ -194,7 +194,7 @@ pub struct Server {
 impl std::fmt::Debug for Server {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Server")
-            .field("url", &opencode_kit::servers::redact_url_userinfo(&self.url))
+            .field("url", &openplan_kit::servers::redact_url_userinfo(&self.url))
             .field("username", &self.username.as_ref().map(|_| "[REDACTED]"))
             .field("password", &self.password.as_ref().map(|_| "[REDACTED]"))
             .field("name", &self.name)
@@ -205,9 +205,9 @@ impl std::fmt::Debug for Server {
 }
 
 impl Server {
-    fn into_conn(self) -> opencode_servers::registry::ServerConn {
-        opencode_servers::registry::ServerConn::Http {
-            http: opencode_kit::servers::HttpBase { url: self.url, username: self.username, password: self.password },
+    fn into_conn(self) -> openplan_servers::registry::ServerConn {
+        openplan_servers::registry::ServerConn::Http {
+            http: openplan_kit::servers::HttpBase { url: self.url, username: self.username, password: self.password },
             display_name: self.name,
             label: self.label,
             auth_token: self.auth_token,
@@ -268,10 +268,10 @@ pub fn list() -> Vec<Server> {
     with(|r| r.list.clone())
 }
 
-/// Canonical [`ServerKey`](opencode_kit::servers::ServerKey) for a saved HTTP server `url`.
-pub(super) fn key_for_url(url: &str) -> opencode_kit::servers::ServerKey {
-    opencode_servers::ServerConn::http_server(url)
-        .map_or_else(|| opencode_kit::servers::ServerKey::new(url), |conn| conn.key())
+/// Canonical [`ServerKey`](openplan_kit::servers::ServerKey) for a saved HTTP server `url`.
+pub(super) fn key_for_url(url: &str) -> openplan_kit::servers::ServerKey {
+    openplan_servers::ServerConn::http_server(url)
+        .map_or_else(|| openplan_kit::servers::ServerKey::new(url), |conn| conn.key())
 }
 
 /// Borrows the saved server at `url` without cloning every server's credentials.
@@ -284,11 +284,11 @@ pub(super) fn find<R>(url: &str, f: impl FnOnce(&Server) -> R) -> Option<R> {
 
 /// The saved list: Desktop's global `server.list`, each `{type: "http", http: {url, username?, password?}, displayName}`.
 fn load() -> Vec<Server> {
-    let Some(raw) = (adapter::server_env().storage_text)("opencode.global.dat", "server") else { return Vec::new() };
-    opencode_servers::registry::parse_server_list_str(&raw)
+    let Some(raw) = (adapter::server_env().storage_text)("openplan.global.dat", "server") else { return Vec::new() };
+    openplan_servers::registry::parse_server_list_str(&raw)
         .into_iter()
         .filter_map(|conn| {
-            let opencode_servers::registry::ServerConn::Http { http, display_name, label, auth_token } = conn else { return None };
+            let openplan_servers::registry::ServerConn::Http { http, display_name, label, auth_token } = conn else { return None };
             Some(Server { url: http.url, username: http.username, password: http.password, name: display_name.filter(|s| !s.is_empty()), label, auth_token })
         })
         .collect()
@@ -297,17 +297,17 @@ fn load() -> Vec<Server> {
 fn save(list: &[Server]) {
     let list: Vec<Value> = list
         .iter()
-        .map(|s| opencode_servers::registry::saved_http_json(&s.url, s.username.as_deref(), s.password.as_deref(), s.name.as_deref(), s.label.as_deref(), s.auth_token))
+        .map(|s| openplan_servers::registry::saved_http_json(&s.url, s.username.as_deref(), s.password.as_deref(), s.name.as_deref(), s.label.as_deref(), s.auth_token))
         .collect();
     (adapter::server_env().save_server_list)(list);
 }
 
-/// `checkServerHealth`: `/api/info` with Basic auth (`username` defaulting to `"opencode"`, and
-/// `password`), if any. Healthy only on OpenCode's own answer: a sign-in page a captive portal
+/// `checkServerHealth`: `/api/info` with Basic auth (`username` defaulting to `"openplan"`, and
+/// `password`), if any. Healthy only on OpenPlan's own answer: a sign-in page a captive portal
 /// redirects to isn't a server. Blocks: off the app's thread only.
 pub async fn check(url: &str, username: Option<&str>, password: Option<&str>, timeout: Duration) -> Health {
-    use opencode_kit::servers::probe::{RequestError, info};
-    let mut http = opencode_kit::servers::HttpBase {
+    use openplan_kit::servers::probe::{RequestError, info};
+    let mut http = openplan_kit::servers::HttpBase {
         url: url.to_owned(),
         username: username.map(str::trim).filter(|u| !u.is_empty()).map(str::to_owned),
         password: password.map(str::to_owned),
@@ -335,7 +335,7 @@ pub(super) async fn check_secret(url: &str, username: Option<&str>, password: Op
 /// `servers.add`: by address, replacing the one saved there; `servers::health` picks up the
 /// version bump and checks it afresh.
 pub(super) fn add_saved(server: machine::Saved) {
-    let Some(url) = opencode_kit::servers::key::normalize_server_url(&server.http.url) else { return };
+    let Some(url) = openplan_kit::servers::key::normalize_server_url(&server.http.url) else { return };
     let mut entry = Server {
         url: url.clone(),
         username: server.http.username.as_deref().map(str::trim).filter(|u| !u.is_empty()).map(str::to_owned),

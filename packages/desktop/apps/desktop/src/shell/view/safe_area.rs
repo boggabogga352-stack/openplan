@@ -50,7 +50,7 @@ fn clamp_desktop_keyboard_inset(kb: f32, window_h: f32, chrome_vertical: f32) ->
 
 /// Returns `window-column` bottom clearance (`foot_clear`), clamping on native desktop only while
 /// `kb > 0.0` so steady-state frames keep zero height subscription and the global
-/// `opencode_ui::style::keyboard_inset()` stays exact for dialogs and popovers.
+/// `openplan_ui::style::keyboard_inset()` stays exact for dialogs and popovers.
 pub(super) fn shell_foot_clear(
     foot_clear: f32,
     kb: f32,

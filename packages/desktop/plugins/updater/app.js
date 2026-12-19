@@ -5,7 +5,7 @@
 // whose `checks` grows with each click); on non-beta builds, the host intercepts `updater.check`
 // and shows the native OS dialog (`main.ts:69-128`).
 
-const plugin = require("@opencode/plugin");
+const plugin = require("@openplan/plugin");
 
 module.exports = plugin.defineApp((ctx) => {
     const I18n = ctx.GetService("I18n");

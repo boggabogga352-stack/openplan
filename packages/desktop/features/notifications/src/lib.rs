@@ -1,4 +1,4 @@
-//! System notifications, as OpenCode Desktop posts them (`shell/notifications/notification.tsx` and
+//! System notifications, as OpenPlan Desktop posts them (`shell/notifications/notification.tsx` and
 //! the desktop platform's `notify`): when an agent finishes (off by default), when a permission is
 //! asked (on), when the agent asks a question or an MCP server asks for input (on) and when a run
 //! fails (off), for a session with an open tab (or a listed session in list-based navigation layouts), and only while the window isn't focused. A click
@@ -26,7 +26,7 @@ use std::collections::{HashSet, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, Once, Weak};
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rune::{Tx, Waker};
 
 pub use actions::{Ask, Choice, Outcome, WaitState};
@@ -37,7 +37,7 @@ pub use extensions::{
 };
 pub use host::{NotificationReply, NotificationsHost};
 pub use plugin::{PLUGIN_CAP, PluginNotice, claim_plugin_notice, clear_plugin_notifications, post_plugin_os};
-pub use opencode_runtime::{NotifyKind, NotifyKind as Kind, NotifyKinds, NotifyKinds as Kinds};
+pub use openplan_runtime::{NotifyKind, NotifyKind as Kind, NotifyKinds, NotifyKinds as Kinds};
 
 /// Desktop's `MAX_ACTIVE_NOTIFICATIONS`.
 pub const CAP: usize = 40;
@@ -240,7 +240,7 @@ pub struct Coordinator {
     cleared_os: ClearedOsIds,
     /// Browser-extension toasts, oldest first: `(os id, extension id, its notification id, the
     /// window whose engine posted it)`. Kept apart from `shown` so an extension can never push one
-    /// of OpenCode's own toasts out.
+    /// of OpenPlan's own toasts out.
     ext_shown: VecDeque<(String, String, String, String)>,
     /// Extension toasts the cap pushed out, (window, extension id, notification id), until that window's poll.
     ext_evicted: Vec<(String, String, String)>,
@@ -705,12 +705,12 @@ pub fn identify(product: &win_install::Product, headless: bool) {
     #[cfg(target_os = "windows")]
     match rune_notify::adopt(&rune_notify::Identity::new(product.id(), product.name())) {
         Ok(()) => note_status_change(),
-        Err(e) => opencode_kernel::diag_eprintln!("notifications: {e}"),
+        Err(e) => openplan_kernel::diag_eprintln!("notifications: {e}"),
     }
     #[cfg(target_os = "linux")]
     {
         if let Err(e) = rune_notify::register(&rune_notify::Identity::new(product.linux_id(), product.name())) {
-            opencode_kernel::diag_eprintln!("notifications: {e}");
+            openplan_kernel::diag_eprintln!("notifications: {e}");
         }
         // Install the permission-change observer and start the non-blocking D-Bus backend probe
         // early so readiness settles before the first notification or poll.
@@ -736,7 +736,7 @@ pub fn settle_identity(product: &win_install::Product, headless: bool) {
 
 #[cfg(target_os = "windows")]
 fn settle_once(product: win_install::Product) {
-    let spawned = std::thread::Builder::new().name("opencode-identity".into()).spawn(move || {
+    let spawned = std::thread::Builder::new().name("openplan-identity".into()).spawn(move || {
         let started = rune::time::Instant::now();
         let Some(root) = std::env::current_exe().ok().and_then(|exe| exe.parent().map(std::path::Path::to_path_buf)) else {
             return;
@@ -745,23 +745,23 @@ fn settle_once(product: win_install::Product) {
         // The registered install keeps its scheme pointed at itself; another copy, the exe renamed
         // or a scratch `RUNE_DIRS_ROOT` run writes nothing (`repair_scheme` checks each).
         if let Some(done) = win_install::repair_scheme(&product, &root) {
-            opencode_kernel::diag_eprintln!("notifications: {done}");
+            openplan_kernel::diag_eprintln!("notifications: {done}");
         }
         if found == win_install::Identity::Installed {
             match rune_notify::adopt(&rune_notify::Identity::new(product.id(), product.name()).activation(product.scheme())) {
                 Ok(()) => note_status_change(),
-                Err(e) => opencode_kernel::diag_eprintln!("notifications: {e}"),
+                Err(e) => openplan_kernel::diag_eprintln!("notifications: {e}"),
             }
         }
         // A toast's button reaches this process straight away where the install registered the
         // activator; elsewhere the registration is inert and buttons act through the toast's event.
         if let Err(e) = rune_notify::serve_activations(&product.toast_activator()) {
-            opencode_kernel::diag_eprintln!("notifications: toast activator: {e}");
+            openplan_kernel::diag_eprintln!("notifications: toast activator: {e}");
         }
-        opencode_kernel::diag_eprintln!("notifications: {} ({found:?}), settled in {} µs off the UI thread", product.id(), started.elapsed().as_micros());
+        openplan_kernel::diag_eprintln!("notifications: {} ({found:?}), settled in {} µs off the UI thread", product.id(), started.elapsed().as_micros());
     });
     if let Err(e) = spawned {
-        opencode_kernel::diag_eprintln!("notifications: {e}");
+        openplan_kernel::diag_eprintln!("notifications: {e}");
     }
 }
 

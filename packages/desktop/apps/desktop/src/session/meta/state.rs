@@ -1,5 +1,5 @@
 //! Whether an open session tab can show: its session is known, still resolving, gone from its
-//! server, or its server isn't answering. One state per (server, session), as OpenCode Desktop's
+//! server, or its server isn't answering. One state per (server, session), as OpenPlan Desktop's
 //! `packages/app/src/session/resolution-machine.ts` (`resolving | unreachable | ready |
 //! not-found`, 30 s `SESSION_RESOLUTION_TIMEOUT_MS`), combined with the server's health into what
 //! the tab shows (`sessionRouteView`): a session it holds shows even while its server is away; one
@@ -8,7 +8,7 @@
 //! session whose messages are on screen is never replaced by a panel: offline, signed out or on
 //! an unsupported server it stays readable, and the header says which ([`status`]).
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rustc_hash::FxHashMap;
 
 use rune::machine::Effects;
@@ -328,7 +328,7 @@ pub(crate) fn ancestors_here<'a>(s: &'a App, id: &'a str) -> impl Iterator<Item 
 
 fn off_checkout_ancestors(s: &App, srv: &ServerKey, id: &str) -> Vec<String> {
     let states = rune::Tracked::untracked(&s.services.session_states);
-    let walk = |sessions: &[opencode_kit::model::SessionInfo]| {
+    let walk = |sessions: &[openplan_kit::model::SessionInfo]| {
         let mut chain = Vec::with_capacity(4);
         let mut cur = id;
         chain.push(cur.to_owned());
@@ -579,17 +579,17 @@ pub fn status(s: &App, p: &Pal) -> Option<El> {
     let kind = crate::servers::runtime::active_link_status_kind(s)?;
     let key = s.checkout.active_untracked();
     let small = |words: &str| rune::text(words.to_owned()).key("connection-status").font(crate::view::UI_SMALL).color(p.faint);
-    // One machine says it (`opencode_kit::servers::link`), stepped by the stream, the other
+    // One machine says it (`openplan_kit::servers::link`), stepped by the stream, the other
     // calls, the launch, the health probe and the OS (`reconnect`).
     Some(match kind {
         LinkStatusKind::SignedOut => server_unavailable::signed_out_status(p, key),
-        LinkStatusKind::Incompatible => small(opencode_i18n::t!("session.error.incompatible")),
+        LinkStatusKind::Incompatible => small(openplan_i18n::t!("session.error.incompatible")),
         // Something on the network answers in the server's place (a sign-in page).
-        LinkStatusKind::Intercepted => small(opencode_i18n::t!("rune.session.interceptedCopy")),
-        LinkStatusKind::Offline => small(opencode_i18n::t!("rune.session.offlineCopy")),
+        LinkStatusKind::Intercepted => small(openplan_i18n::t!("rune.session.interceptedCopy")),
+        LinkStatusKind::Offline => small(openplan_i18n::t!("rune.session.offlineCopy")),
         // It took the launch's connection and hasn't answered since (`launch::FIRST_PATIENCE`).
-        LinkStatusKind::Slow => small(opencode_i18n::t!("rune.session.slowCopy")),
-        LinkStatusKind::Reconnecting => small(opencode_i18n::t!("rune.session.reconnecting")),
+        LinkStatusKind::Slow => small(openplan_i18n::t!("rune.session.slowCopy")),
+        LinkStatusKind::Reconnecting => small(openplan_i18n::t!("rune.session.reconnecting")),
     })
 }
 

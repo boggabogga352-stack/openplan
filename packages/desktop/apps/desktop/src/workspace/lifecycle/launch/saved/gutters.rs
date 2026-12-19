@@ -1,18 +1,18 @@
 //! The scroll containers whose content overflowed when the app last ran, so a launch gives each
 //! its scroll bar's gutter in the first frame. A container learns whether it overflows from its
-//! first layout (`opencode_ui::scroller`), and takes the gutter the frame after: in the Inbox
+//! first layout (`openplan_ui::scroller`), and takes the gutter the frame after: in the Inbox
 //! layout every row of the sidebar's list narrowed by 8 pt in the launch's second frame, the one
 //! the server's answer usually draws.
 //!
 //! Kept in the app's saved state (the boot record) with the saved session list (`saved_list`).
 
-use opencode_kit::json::lenient::{LenientString, seq_visitor, strict_drain_seq};
+use openplan_kit::json::lenient::{LenientString, seq_visitor, strict_drain_seq};
 use serde_json::json;
 
 use crate::App;
 
 /// Desktop's global storage name: what every window shares, all of it in the boot record.
-const GLOBAL: &str = "opencode.global.dat";
+const GLOBAL: &str = "openplan.global.dat";
 const KEY: &str = "rune.launch.gutters";
 /// More containers than a window shows at once; one keyed by a session (a timeline's own) is
 /// left out, so the list doesn't grow with the sessions opened.

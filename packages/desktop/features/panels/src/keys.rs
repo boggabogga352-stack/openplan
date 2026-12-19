@@ -4,7 +4,7 @@ use std::collections::HashSet;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_ui::keymap::{Bind, is_bare_escape};
+use openplan_ui::keymap::{Bind, is_bare_escape};
 use rune::{Ime, Key, KeyEvent, Tx};
 
 use crate::{PanelRegistration, SessionPane};

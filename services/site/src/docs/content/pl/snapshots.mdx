@@ -8,7 +8,7 @@ rzeczy zabezpieczaj commitami Git lub kopiami zapasowymi.
 
 ## Proces
 
-Uruchom `/undo` po odpowiedzi, którą chcesz poprawić. OpenCode przygotowuje wycofanie, przywraca zmienione pliki
+Uruchom `/undo` po odpowiedzi, którą chcesz poprawić. OpenPlan przygotowuje wycofanie, przywraca zmienione pliki
 i wstawia usunięty prompt z powrotem do kompozytora, abyś mógł go edytować.
 
 ```text
@@ -36,7 +36,7 @@ Możesz też wybrać wcześniejszą wiadomość i wybrać **Revert**, aby przygo
 
 ## Wykonywanie migawek
 
-W każdym kroku modelu OpenCode próbuje wykonać pierwszą migawkę tuż przed wywołaniem modelu, a drugą po zarejestrowaniu
+W każdym kroku modelu OpenPlan próbuje wykonać pierwszą migawkę tuż przed wywołaniem modelu, a drugą po zarejestrowaniu
 sukcesu lub błędu. W wiadomości asystenta zapisuje ścieżki zmienione między migawkami.
 
 ```text
@@ -86,8 +86,8 @@ git diff
 
 ## Przechowywanie
 
-OpenCode przechowuje migawki lokalnie, w osobnej wewnętrznej bazie obiektów Git w katalogu danych. Przy wykonywaniu
-migawek OpenCode nie tworzy commitów, nie przesuwa gałęzi ani celowo nie zmienia indeksu Twojego repozytorium.
+OpenPlan przechowuje migawki lokalnie, w osobnej wewnętrznej bazie obiektów Git w katalogu danych. Przy wykonywaniu
+migawek OpenPlan nie tworzy commitów, nie przesuwa gałęzi ani celowo nie zmienia indeksu Twojego repozytorium.
 
 ```sh
 # Your repository remains an ordinary dirty worktree after capture.
@@ -95,16 +95,16 @@ git status --short
 ```
 
 Obiekty migawek mogą zawierać pełną treść plików śledzonych i kwalifikujących się nieśledzonych. Traktuj katalog danych
-OpenCode jako poufne dane lokalne.
+OpenPlan jako poufne dane lokalne.
 
 ## Ustawienia
 
 Migawki są domyślnie włączone. Ustaw `snapshots` na `false` w [konfiguracji](/config#snapshots), aby zatrzymać przyszłe
 migawki systemu plików.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "snapshots": false,
 }
 ```
@@ -122,7 +122,7 @@ Migawki to udogodnienie, a nie transakcja ani kopia zapasowa:
   pary migawek.
 - Przywracanie zmienionych ścieżek nadpisuje ich bieżącą treść. Anulowanie przygotowanego wycofania może też nadpisać
   późniejsze zmiany.
-- OpenCode odrzuca operacje wycofywania podczas działania sesji, ale zewnętrzne edytory i polecenia nadal mogą zmienić
+- OpenPlan odrzuca operacje wycofywania podczas działania sesji, ale zewnętrzne edytory i polecenia nadal mogą zmienić
   worktree między wykonaniem migawki a przywróceniem.
 - Zatwierdzenie wycofania usuwa wiadomości z aktywnego widoku rozmowy, a nie z trwałej historii sesji ani istniejącego
   magazynu migawek. Nie jest to bezpieczne usuwanie danych.

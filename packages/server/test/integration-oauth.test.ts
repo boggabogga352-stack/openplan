@@ -1,8 +1,8 @@
 import { expect } from "bun:test"
-import { Integration } from "@opencode/core/integration"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { Location } from "@opencode/schema/location"
-import { AbsolutePath } from "@opencode/schema/schema"
+import { Integration } from "@openplan/core/integration"
+import { LocationServiceMap } from "@openplan/core/location-service-map"
+import { Location } from "@openplan/schema/location"
+import { AbsolutePath } from "@openplan/schema/schema"
 import { Context, Effect, Exit, Scope } from "effect"
 import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
@@ -12,7 +12,7 @@ it.live(
   "answers an OAuth attempt's status after its integration's registration goes away",
   () =>
     Effect.gen(function* () {
-      const tmp = yield* tmpdirScoped("opencode-integration-oauth-")
+      const tmp = yield* tmpdirScoped("openplan-integration-oauth-")
       const server = yield* serveRoutes({
         password: "secret",
         database: { path: ":memory:" },
@@ -49,12 +49,12 @@ it.live(
       }).pipe(Effect.provide(location))
       const request = (method: "GET" | "POST" | "DELETE", route: string, body?: unknown) =>
         Effect.promise(async () => {
-          const url = new URL(route, "http://opencode.local")
+          const url = new URL(route, "http://openplan.local")
           url.searchParams.set("location[directory]", tmp.path)
           const response = await server.fetch(url, {
             method,
             headers: {
-              authorization: `Basic ${btoa("opencode:secret")}`,
+              authorization: `Basic ${btoa("openplan:secret")}`,
               ...(body === undefined ? {} : { "content-type": "application/json" }),
             },
             body: body === undefined ? undefined : JSON.stringify(body),

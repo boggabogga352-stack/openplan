@@ -6,9 +6,9 @@
 //! The paths come from the server's `/api/fs/list`, listed under the session's folder
 //! (`listPickerDirectory`, `workspaces/selection/domain.ts:422-437`).
 
-use opencode_kit::client::Server;
-use opencode_kit::servers::ServerKey;
-use opencode_kit::servers::fs::{Kind, completion_exact, completion_matches, completion_search};
+use openplan_kit::client::Server;
+use openplan_kit::servers::ServerKey;
+use openplan_kit::servers::fs::{Kind, completion_exact, completion_matches, completion_search};
 use rune::machine::{Attempt, Effects, Seq};
 use rune::{Tx, Waker};
 

@@ -1,7 +1,7 @@
 //! Manifest parsing, `__MSG_*__` localization, verified raster icon reading, extension ID
 //! derivation, match-pattern algebra, and strict Chrome version comparison.
 //!
-//! Shared across `browser-extensions` and `opencode-browser-engine`, mirroring upstream
+//! Shared across `browser-extensions` and `openplan-browser-engine`, mirroring upstream
 //! `packages/gui-plugins/src/browser/profile/{extensions,extension-api/match-pattern}.ts`.
 
 use std::borrow::Cow;

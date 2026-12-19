@@ -1,8 +1,8 @@
 //! The worktree inventory behind Settings › Worktrees: each project's worktrees, the sessions
 //! living in them, and the project filter's selection.
 
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::path;
+use openplan_kit::model::{Project, SessionInfo};
+use openplan_kit::path;
 
 use super::{Filter, Target};
 use crate::host::SettingsHost;

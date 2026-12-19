@@ -10,7 +10,7 @@ use std::cell::{Cell, RefCell};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_kit::model::Model;
+use openplan_kit::model::Model;
 
 use super::POPULAR;
 
@@ -63,7 +63,7 @@ pub(super) fn sorted_non_speed_order(models: &[Model]) -> Rc<[usize]> {
     ensure_rest_hook();
     let ptr = models.as_ptr().addr();
     let len = models.len();
-    let locale = opencode_i18n::locale().id();
+    let locale = openplan_i18n::locale().id();
     let stamp = content_stamp(models);
     if let Some(hit) = SORTED_MODELS.with_borrow(|slot| {
         slot.as_ref()

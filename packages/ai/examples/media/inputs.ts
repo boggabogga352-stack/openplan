@@ -1,8 +1,8 @@
 import { tmpdir } from "node:os"
 import * as path from "node:path"
 import { fileURLToPath } from "node:url"
-import { AI, Media } from "@opencode/ai"
-import { openai } from "@opencode/ai/providers"
+import { AI, Media } from "@openplan/ai"
+import { openai } from "@openplan/ai/providers"
 
 export async function main(fetch?: typeof globalThis.fetch) {
   const ai = AI.make({ fetch })

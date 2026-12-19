@@ -67,7 +67,7 @@ import { Video, type VideoModel, type VideoRequest, type VideoRequestInput } fro
 /**
  * Promise-first entrypoint for scripts and non-Effect callers. One `ManagedRuntime` hosts the text, image, video, speech,
  * transcription, decision and embedding clients over a request executor; every method runs the corresponding Effect API
- * from `@opencode/ai/effect` and rethrows `AIError` unchanged. `file` and `write` load `node:fs/promises` on first use,
+ * from `@openplan/ai/effect` and rethrows `AIError` unchanged. `file` and `write` load `node:fs/promises` on first use,
  * so importing this module does not.
  */
 export interface ClientOptions {
@@ -114,7 +114,7 @@ export type RequestHttpOptions = MillisecondHttp["request"]
 
 export type { PromiseRequest }
 
-// The Effect API's request types, as `@opencode/ai` exports them: with `http` time limits in milliseconds.
+// The Effect API's request types, as `@openplan/ai` exports them: with `http` time limits in milliseconds.
 type PromiseBaseRequest<Model, Options = NativeOptions> = PromiseRequest<BaseRequest<Model, Options>>
 type PromiseLLMRequest<Model extends LanguageModel = LanguageModel> = PromiseRequest<LLMRequest<Model>>
 type PromiseTextInput<Model extends LanguageModel = LanguageModel> = PromiseRequest<
@@ -348,7 +348,7 @@ const make = (options: ClientOptions = {}) => {
         throw fileError(`Failed to write media file ${path}`, cause)
       }
     },
-    /** `request` from `@opencode/ai/effect`, typed with the input's millisecond `http`. */
+    /** `request` from `@openplan/ai/effect`, typed with the input's millisecond `http`. */
     request: <
       const Model extends LanguageModel,
       Tools extends PromiseRequestTools = PromiseRequestTools,
@@ -518,7 +518,7 @@ const fileError = (message: string, cause: unknown) =>
   new AIError({ reason: new AIError.InvalidRequest({ message, cause }) })
 
 /**
- * `tool` from `@opencode/ai/effect`, with an `execute` that returns a value or a Promise and throws to fail. The tool
+ * `tool` from `@openplan/ai/effect`, with an `execute` that returns a value or a Promise and throws to fail. The tool
  * keeps that `execute`; the runtime calls it through an Effect.
  */
 export const tool = <

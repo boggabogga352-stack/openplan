@@ -3,7 +3,7 @@
 //! reader can ask.
 //!
 //! Never parks a `session-open` worker thread: if the early read already finished, its value is
-//! handed directly to the foreground job; if it is still in flight, `"opencode-first-page"`
+//! handed directly to the foreground job; if it is still in flight, `"openplan-first-page"`
 //! completes and publishes (or retries on failure) on its own thread while the foreground lanes
 //! stay free to serve active tab switches immediately.
 
@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use opencode_kit::{client::Server, model::WireMessagePage};
+use openplan_kit::{client::Server, model::WireMessagePage};
 use rune::time::Instant;
 
 use super::{Fetch, FetchOpts};
@@ -65,11 +65,11 @@ impl Early {
         let (server, asked_path, shared) = (server.clone(), path.clone(), state.clone());
         let (worker_ref, ready_ref) = (Arc::clone(&worker_running), Arc::clone(&ready_unclaimed));
         std::thread::Builder::new()
-            .name("opencode-first-page".into())
+            .name("openplan-first-page".into())
             .spawn(move || {
                 procwatch::alloc::tag_thread("desktop.pages");
                 let _worker_guard = EarlyWorkerGuard(worker_ref);
-                let answer = opencode_kit::async_task::block_on_fast(server.read_early_message_page(&asked_path)).ok();
+                let answer = openplan_kit::async_task::block_on_fast(server.read_early_message_page(&asked_path)).ok();
                 let ended = Instant::now();
                 let deliver = {
                     let mut guard = shared.lock().unwrap_or_else(PoisonError::into_inner);
@@ -96,7 +96,7 @@ impl Early {
         Some(Early { path, asked, state, worker_running, ready_unclaimed })
     }
 
-    /// Lock-free UI-thread check whether `"opencode-first-page"` is still executing (including any
+    /// Lock-free UI-thread check whether `"openplan-first-page"` is still executing (including any
     /// attached completion callback) or holds an unconsumed fresh `WireMessagePage`.
     #[inline]
     pub(crate) fn is_in_flight(&self) -> bool {
@@ -105,7 +105,7 @@ impl Early {
     }
 
     /// Claims the early read for `path` without blocking. If still in flight, `make_on_done`
-    /// registers the completion callback executed on `"opencode-first-page"` when it finishes.
+    /// registers the completion callback executed on `"openplan-first-page"` when it finishes.
     pub(super) fn claim(&self, path: &str, make_on_done: impl FnOnce(Instant) -> OnDone) -> Claim {
         if self.path != path {
             return Claim::Miss;

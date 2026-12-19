@@ -105,7 +105,7 @@ export const dict = {
 
   "dialog.usageExceeded.freeTier.title": "Безкоштовний ліміт вичерпано",
   "dialog.usageExceeded.freeTier.description":
-    "Підпишіться на OpenCode Go за $10 на місяць для надійного доступу до найкращих моделей із відкритим кодом.",
+    "Підпишіться на OpenPlan Go за $10 на місяць для надійного доступу до найкращих моделей із відкритим кодом.",
   "dialog.usageExceeded.freeTier.actionLabel": "Підписатися",
 
   "ui.sessionTurn.status.delegating": "Делегування роботи",
@@ -318,8 +318,8 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Бюджет моделі вичерпано · цю модель призупинено до скидання",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Використати безкоштовну модель",
   "ui.sessionTurn.budgetLimit.switchModel": "Змінити модель",
-  "ui.sessionTurn.goLimit.title": "Ви досягли ліміту використання OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Ви досягли ліміту використання OpenCode Go. Його буде скинуто о {{time}}.",
+  "ui.sessionTurn.goLimit.title": "Ви досягли ліміту використання OpenPlan Go.",
+  "ui.sessionTurn.goLimit.lineReset": "Ви досягли ліміту використання OpenPlan Go. Його буде скинуто о {{time}}.",
   "ui.sessionTurn.goLimit.titleWindow": "Ви досягли ліміту використання {{product}} ({{window}}).",
   "ui.sessionTurn.goLimit.lineWindowReset": "Ви досягли ліміту використання {{product}} ({{window}}). Він скинеться о {{time}}.",
   "ui.sessionTurn.goLimit.window.fiveHour": "5-годинний",
@@ -336,7 +336,7 @@ export const dict = {
   "ui.sessionTurn.goAccess.paused": "{{product}} призупинено до {{date}}.",
   "ui.sessionTurn.goAccess.pausedUndated": "{{product}} призупинено.",
   "ui.sessionTurn.goAction.addBalance": "Поповнити баланс",
-  "ui.sessionTurn.goBalance.goTitle": "Ліміт OpenCode Go вичерпано.",
+  "ui.sessionTurn.goBalance.goTitle": "Ліміт OpenPlan Go вичерпано.",
   "ui.sessionTurn.goBalance.empty": "Ваш баланс вичерпано.",
   "ui.sessionTurn.goBalance.title": "Ваш баланс порожній.",
   "ui.sessionTurn.goBalance.ownerOrAdmin": "Власник або адміністратор може поповнити баланс.",

@@ -10,7 +10,7 @@ Pluginy mogą udostępniać własne metody i zdarzenia działające na serwerze,
 Użyj `Rpc.define`, aby wymienić metody, błędy i zdarzenia RPC.
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@openplan/plugin/rpc"
 
 export const Acme = Rpc.define({
   id: "acme",
@@ -112,7 +112,7 @@ errors: {
 }
 ```
 
-Nazwy błędów zaczynające się od `rpc.` są zarezerwowane przez OpenCode.
+Nazwy błędów zaczynające się od `rpc.` są zarezerwowane przez OpenPlan.
 
 ### Zdarzenia
 
@@ -136,7 +136,7 @@ Skalary, tablice, `null` i `undefined` nie są prawidłowymi danymi zdarzenia.
 Zarejestruj implementację w `setup`:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { Acme } from "./rpc.js"
 
 export default Plugin.define({
@@ -172,13 +172,13 @@ Po zarejestrowaniu RPC można je wywołać przez HTTP lub z innego pluginu.
 
 ### HTTP
 
-Utwórz klienta OpenCode, a następnie użyj `client.rpc`, aby utworzyć podklienta RPC:
+Utwórz klienta OpenPlan, a następnie użyj `client.rpc`, aby utworzyć podklienta RPC:
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -188,11 +188,11 @@ const result = await acme.search({ query: "hello" })
 
 ### Plugin
 
-Pluginy mają już klienta OpenCode. Na przykład plugin TUI może utworzyć tego samego podklienta RPC z `context.client`:
+Pluginy mają już klienta OpenPlan. Na przykład plugin TUI może utworzyć tego samego podklienta RPC z `context.client`:
 
 ```ts title="src/tui.ts"
-import { Plugin } from "@opencode/plugin/tui"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Plugin } from "@openplan/plugin/tui"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 export default Plugin.define({
   id: "acme-tui",
@@ -207,7 +207,7 @@ export default Plugin.define({
 [Plugin GUI](/build/plugins/gui) wywołuje RPC po jego id przez usługę `Server`. Wywołanie wymaga uprawnienia `server-write`:
 
 ```js title="gui/init.js"
-const plugin = require("@opencode/plugin")
+const plugin = require("@openplan/plugin")
 
 module.exports = plugin.defineWindow((ctx) => {
   const Server = ctx.GetService("Server")

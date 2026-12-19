@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Mirror the upstream OpenCode Desktop source into this repository.
+# Mirror the upstream OpenPlan Desktop source into this repository.
 #
 # Usage:  ./scripts/import-upstream.sh [ref] [remote]
 #   ref     upstream branch or tag (default: dev)
@@ -11,7 +11,7 @@ set -euo pipefail
 
 REF="${1:-dev}"
 REMOTE="${2:-origin}"
-UPSTREAM="https://github.com/anomalyco/opencode.git"
+UPSTREAM="https://github.com/boggabogga352-stack/openplan"
 WORK="$(mktemp -d)"
 
 trap 'rm -rf "$WORK"' EXIT
@@ -33,7 +33,7 @@ if git diff --cached --quiet; then
   exit 0
 fi
 
-git commit -m "Import OpenCode Desktop source from anomalyco/opencode@${REF}"
+git commit -m "Import OpenPlan Desktop source from anomalyco/openplan@${REF}"
 git push "$REMOTE" HEAD:main
 
 echo "==> done"

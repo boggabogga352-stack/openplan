@@ -8,7 +8,7 @@ mod step;
 
 use browser_pane::tools::frames::parse_frame_tree;
 use browser_pane::tools::snapshot::{DEFAULT_MAX_CHARS, SnapshotOptions};
-use opencode_kit::browser_rpc::{Command, Outcome, Tab, failure_code};
+use openplan_kit::browser_rpc::{Command, Outcome, Tab, failure_code};
 use serde_json::{Value, json};
 
 pub(super) use self::helpers::{

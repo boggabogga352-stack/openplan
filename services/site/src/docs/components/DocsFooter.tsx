@@ -60,7 +60,7 @@ export function DocsFooter(props: {
             </Show>
             <li>
               <a
-                href="https://status.opencode.ai"
+                href="https://status.openplan.ai"
                 target="_blank"
                 rel="noopener"
                 data-component="status"

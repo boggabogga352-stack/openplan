@@ -1,12 +1,12 @@
 //! Per-scope composer secret bar and attached secret chips (`packages/app/src/secrets/composer-secret-state.ts`,
-//! `composer/composer.tsx`, `composer/editor/editor.tsx`, `opencode#68325`).
+//! `composer/composer.tsx`, `composer/editor/editor.tsx`, `openplan#68325`).
 
-use opencode_i18n::t;
-use opencode_kit::model::{AttachedSecret, parse_secret_command_name};
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::{WireError, WireKind};
-use opencode_ui::secret_bar::{self, BarState, ProjectOption};
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_i18n::t;
+use openplan_kit::model::{AttachedSecret, parse_secret_command_name};
+use openplan_kit::servers::ServerKey;
+use openplan_kit::wire_error::{WireError, WireKind};
+use openplan_ui::secret_bar::{self, BarState, ProjectOption};
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{El, Tx, el};
 use rustc_hash::FxHashMap;
 use session_view::composer::attachments::{remove_button, secret_card};
@@ -29,7 +29,7 @@ pub(crate) struct ComposerSecrets {
     entries: FxHashMap<String, ScopedEntry>,
 }
 
-pub(crate) static COMPOSER_SECRETS: opencode_kernel::Slot<ComposerSecrets> = opencode_kernel::Slot::new();
+pub(crate) static COMPOSER_SECRETS: openplan_kernel::Slot<ComposerSecrets> = openplan_kernel::Slot::new();
 
 impl ComposerSecrets {
     fn draft(&self, scope_key: &str) -> Option<&BarState> {

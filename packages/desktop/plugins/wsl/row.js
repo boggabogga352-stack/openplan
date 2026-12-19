@@ -1,8 +1,8 @@
 // A WSL server's row in Settings › Servers (Desktop's `row.tsx`): its health, the distro's name
-// and the WSL badge, the OpenCode version it runs, Install or Update OpenCode when it needs it,
+// and the WSL badge, the OpenPlan version it runs, Install or Update OpenPlan when it needs it,
 // and its menu (Retry start, Remove).
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 const model = require("./model");
 
 const row = {};
@@ -70,7 +70,7 @@ row.render = function render(env, v, props) {
                     size: "small",
                     disabled: r.button.disabled,
                     onPress: () => {
-                        env.run("installOpencode", distro);
+                        env.run("installOpenplan", distro);
                     },
                 })
             );

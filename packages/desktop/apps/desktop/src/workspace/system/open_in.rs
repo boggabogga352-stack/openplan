@@ -1,21 +1,21 @@
-//! Desktop host adapter for `opencode-feature-open-in` (`features/open-in`).
+//! Desktop host adapter for `openplan-feature-open-in` (`features/open-in`).
 //!
 //! Opening files or folders in local editors/terminals is native-only (`can_open` is always
 //! `false` on `wasm32`); on `wasm32` the feature crate is omitted while `open_external` and
 //! `App::open_in_path` (used by Copy path in the file viewer) remain active.
 
 #[cfg(not(target_arch = "wasm32"))]
-pub use opencode_feature_open_in::*;
+pub use openplan_feature_open_in::*;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kernel::{Feature, KernelBuilder, Slot};
+use openplan_kernel::{Feature, KernelBuilder, Slot};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{Align, Anim, PointerPress, el, icon, row};
 use rune::{El, Tx};
 #[cfg(not(target_arch = "wasm32"))]
 use rune_kit::Loader;
 #[cfg(not(target_arch = "wasm32"))]
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 #[cfg(not(target_arch = "wasm32"))]
 use serde_json::Value;
 
@@ -88,7 +88,7 @@ impl OpenInHost for App {
         // still pin the verified physical destination once per process so a retargeted local
         // symlink/junction can never redirect later clicks.
         let home = (!self.home.is_empty()).then_some(self.home.as_str());
-        opencode_feature_open_in::pinned_open_in_root(dir, home)
+        openplan_feature_open_in::pinned_open_in_root(dir, home)
     }
 
     fn read_json(&self, ns: &str, key: &str) -> Option<Value> {
@@ -101,12 +101,12 @@ impl OpenInHost for App {
 }
 
 /// Renders the native platform icon (or clean monochrome fallback on Linux) for app mark `id` at
-/// 16 pt when no vector SVG mark exists in `rune_theme_opencode::app_icons` (for example macOS
+/// 16 pt when no vector SVG mark exists in `rune_theme_openplan::app_icons` (for example macOS
 /// Finder, Terminal, TextMate, Warp, Xcode, or Linux File Manager and Terminal).
 pub(crate) fn native_icon_el(s: &App, p: &Pal, id: &str) -> Option<El> {
     #[cfg(not(target_arch = "wasm32"))]
     {
-        let scale = opencode_ui::scroller::device_scale();
+        let scale = openplan_ui::scroller::device_scale();
         if let Some(img) = s.kernel.slots.get(&OPEN_IN).native_icon(id, scale) {
             return Some(el().size(16.0, 16.0).pixels_fit(img.pixels(), rune::SurfaceFit::Fit).a11y_hidden());
         }
@@ -212,7 +212,7 @@ impl App {
             if !self.can_reveal_outside() || raw_dir.is_empty() {
                 return Some(browser_policy::LocalWorkspaceRoot::Unsafe);
             }
-            opencode_feature_open_in::cached_pinned_local_root_status(raw_dir)
+            openplan_feature_open_in::cached_pinned_local_root_status(raw_dir)
         }
         #[cfg(target_arch = "wasm32")]
         {
@@ -249,7 +249,7 @@ impl App {
                 return browser_policy::LocalWorkspaceRoot::Unsafe;
             }
             let home = (!self.home.is_empty()).then_some(self.home.as_str());
-            opencode_feature_open_in::pinned_local_root_status(raw_dir, home)
+            openplan_feature_open_in::pinned_local_root_status(raw_dir, home)
         }
         #[cfg(target_arch = "wasm32")]
         {
@@ -276,7 +276,7 @@ impl App {
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn broad_workspace_refusal_for(
         &self,
-        owner: Option<&opencode_kit::servers::ServerKey>,
+        owner: Option<&openplan_kit::servers::ServerKey>,
         sid: Option<&str>,
         fallback_dir: Option<&str>,
     ) -> Option<browser_policy::Refusal> {
@@ -305,7 +305,7 @@ impl App {
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn broad_workspace_refusal_for_path(
         &self,
-        owner: Option<&opencode_kit::servers::ServerKey>,
+        owner: Option<&openplan_kit::servers::ServerKey>,
         sid: Option<&str>,
         fallback_dir: Option<&str>,
         target: &str,
@@ -387,12 +387,12 @@ fn menu(s: &App, with_current: bool) -> Menu {
         .into_iter()
         .map(|opt| Item::new(opt.item_id, opt.label).app_icon(opt.icon).checked(opt.checked));
     // menu-v2 content is at least 160 pt wide (`menu.css`).
-    Menu::new(opencode_i18n::t!("plugin.file.open.in"))
+    Menu::new(openplan_i18n::t!("plugin.file.open.in"))
         .min_width(160.0)
-        .group(opencode_i18n::t!("plugin.file.open.in"))
+        .group(openplan_i18n::t!("plugin.file.open.in"))
         .items(apps)
         .separator()
-        .item(Item::new("copy", opencode_i18n::t!("plugin.file.open.copyPath")).weak_icon(&ic::COPY))
+        .item(Item::new("copy", openplan_i18n::t!("plugin.file.open.copyPath")).weak_icon(&ic::COPY))
 }
 
 /// Right-click on a tree row: the apps (the file manager revealing the row), and Copy path. A
@@ -444,7 +444,7 @@ pub fn button(s: &App, p: &Pal, key: &'static str, rel: &str) -> Option<El> {
     let chevron_key = format!("{key}-menu");
     let anchor = chevron_key.clone();
     let icon_id = icon_of(s.kernel.slots.get(&OPEN_IN).current());
-    let mark = match rune_theme_opencode::app_icons::named(icon_id, p.dark) {
+    let mark = match rune_theme_openplan::app_icons::named(icon_id, p.dark) {
         _ if busy => Loader::new().size(14.0).build(&kit(p)),
         Some(glyph) => icon(glyph, 16.0),
         None => native_icon_el(s, p, icon_id).unwrap_or_else(|| el().size(16.0, 16.0)),
@@ -457,15 +457,15 @@ pub fn button(s: &App, p: &Pal, key: &'static str, rel: &str) -> Option<El> {
         .press(p.pressed)
         .hover_motion(Anim::INSTANT, Anim::INSTANT)
         .role("button")
-        .label(opencode_i18n::t!("plugin.file.open.ariaLabel", app = label))
-        .help(opencode_i18n::t!("plugin.file.open.ariaLabel", app = label))
+        .label(openplan_i18n::t!("plugin.file.open.ariaLabel", app = label))
+        .help(openplan_i18n::t!("plugin.file.open.ariaLabel", app = label))
         .layer_opacity(if busy { 0.5 } else { 1.0 })
         .on_press(move |s: &mut App, tx: &mut Tx| {
             tx.instant();
             open_current(s, &rel_main, false, false);
         })
         .child(mark);
-    let main = opencode_ui::focus::split_half(main, p, 6.0, false);
+    let main = openplan_ui::focus::split_half(main, p, 6.0, false);
     let open = s.popup.open_at(&chevron_key);
     let menu_anchor = chevron_key.clone();
     let chev = el()
@@ -477,7 +477,7 @@ pub fn button(s: &App, p: &Pal, key: &'static str, rel: &str) -> Option<El> {
         .press(if open { rune::Color::TRANSPARENT } else { p.pressed })
         .hover_motion(Anim::INSTANT, Anim::INSTANT)
         .role("button")
-        .label_static(opencode_i18n::t!("plugin.file.open.menu"))
+        .label_static(openplan_i18n::t!("plugin.file.open.menu"))
         .expanded(open)
         .layer_opacity(if busy { 0.5 } else { 1.0 })
         .menu_button(menu_anchor, move |s: &mut App, tx: &mut Tx| {
@@ -494,8 +494,8 @@ pub fn button(s: &App, p: &Pal, key: &'static str, rel: &str) -> Option<El> {
             });
         })
         .child(icon(&ic::CHEVRON_DOWN, 14.0).color(p.icon));
-    let chev = if open { chev } else { chev.help(opencode_i18n::t!("plugin.file.open.menu")) };
-    let chev = opencode_ui::focus::split_half(chev, p, 6.0, true);
+    let chev = if open { chev } else { chev.help(openplan_i18n::t!("plugin.file.open.menu")) };
+    let chev = openplan_ui::focus::split_half(chev, p, 6.0, true);
     // Outer corners are rounded directly on `main` ([6, 0, 0, 6]) and `chev` ([0, 6, 6, 0]) via
     // `split_half` (mirrored automatically by Rune in RTL), avoiding a container `clip_rounded` layer.
     Some(

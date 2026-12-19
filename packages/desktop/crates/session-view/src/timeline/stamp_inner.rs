@@ -4,7 +4,7 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_kit::model::{self, Message, Transcript};
+use openplan_kit::model::{self, Message, Transcript};
 
 use super::super::group_hash::plan::Dependencies;
 use super::super::group_hash::{BaseStamp, LookStamp};
@@ -55,8 +55,8 @@ pub(super) fn build_row_ctx(
         p.dark,
         p.forced,
         p.readable,
-        opencode_ui::readability::stamp(),
-        opencode_i18n::locale().id(),
+        openplan_ui::readability::stamp(),
+        openplan_i18n::locale().id(),
         [
             crate::style::hover_none(),
             inp.settled_software,

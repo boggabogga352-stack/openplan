@@ -1,4 +1,4 @@
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@openplan/plugin/tui"
 import { TextAttributes, type ScrollBoxRenderable } from "@opentui/core"
 import { useKeyboard } from "@opentui/solid"
 import { useTerminalDimensions } from "../../util/terminal-dimensions"
@@ -23,7 +23,7 @@ const instructions = [
 ].join(" ")
 
 export default Plugin.define({
-  id: "opencode.btw",
+  id: "openplan.btw",
   setup(context) {
     const [pending, setPending] = createSignal(0)
 

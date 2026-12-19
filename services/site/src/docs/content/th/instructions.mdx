@@ -1,9 +1,9 @@
 ---
 title: "คำแนะนำ"
-description: "ใช้ไฟล์ AGENTS.md เพื่อให้ OpenCode ใช้คำแนะนำประจำโปรเจกต์ ดูว่าคำแนะนำมีผลที่ใด โหลดตามลำดับใด และระบบใช้ CLAUDE.md แทนเมื่อใด"
+description: "ใช้ไฟล์ AGENTS.md เพื่อให้ OpenPlan ใช้คำแนะนำประจำโปรเจกต์ ดูว่าคำแนะนำมีผลที่ใด โหลดตามลำดับใด และระบบใช้ CLAUDE.md แทนเมื่อใด"
 ---
 
-เพิ่มไฟล์ `AGENTS.md` เพื่อมอบคำแนะนำโปรเจกต์ถาวรให้ OpenCode ใช้สำหรับคำสั่งบิลด์ บันทึกสถาปัตยกรรม ข้อตกลงโค้ด และข้อกำหนดการตรวจสอบ
+เพิ่มไฟล์ `AGENTS.md` เพื่อมอบคำแนะนำโปรเจกต์ถาวรให้ OpenPlan ใช้สำหรับคำสั่งบิลด์ บันทึกสถาปัตยกรรม ข้อตกลงโค้ด และข้อกำหนดการตรวจสอบ
 
 ```md title="AGENTS.md"
 # Project instructions
@@ -17,10 +17,10 @@ description: "ใช้ไฟล์ AGENTS.md เพื่อให้ OpenCode 
 
 ## ขอบเขต
 
-วาง `AGENTS.md` ในไดเรกทอรีที่คำแนะนำควรมีผล OpenCode จะโหลดไฟล์ส่วนกลางตามด้วย `AGENTS.md` ทุกไฟล์จากไดเรกทอรีเวิร์กสเปซปัจจุบันขึ้นไปยังไดเรกทอรีบ้าน สำหรับเวิร์กสเปซนอกไดเรกทอรีบ้าน จะหยุดที่รากโปรเจกต์
+วาง `AGENTS.md` ในไดเรกทอรีที่คำแนะนำควรมีผล OpenPlan จะโหลดไฟล์ส่วนกลางตามด้วย `AGENTS.md` ทุกไฟล์จากไดเรกทอรีเวิร์กสเปซปัจจุบันขึ้นไปยังไดเรกทอรีบ้าน สำหรับเวิร์กสเปซนอกไดเรกทอรีบ้าน จะหยุดที่รากโปรเจกต์
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 ~/code/my-project/AGENTS.md
 ~/code/my-project/packages/AGENTS.md
 ~/code/my-project/packages/web/AGENTS.md  ← current workspace
@@ -29,25 +29,25 @@ description: "ใช้ไฟล์ AGENTS.md เพื่อให้ OpenCode 
 ในตัวอย่างนี้ ไฟล์ทั้งสี่ถูกโหลด รวมกันตามลำดับนี้
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 packages/web/AGENTS.md
 packages/AGENTS.md
 AGENTS.md
 ```
 
-เก็บคำแนะนำที่ใช้ทุกที่ไว้ในไฟล์ส่วนกลาง วางคำแนะนำระดับรีโพไว้ที่รากโปรเจกต์ และคำแนะนำที่เฉพาะเจาะจงกว่าไว้ใกล้โค้ดที่ครอบคลุม OpenCode รวมไฟล์เข้าด้วยกันและไม่แก้ไขความขัดแย้งระหว่างไฟล์
+เก็บคำแนะนำที่ใช้ทุกที่ไว้ในไฟล์ส่วนกลาง วางคำแนะนำระดับรีโพไว้ที่รากโปรเจกต์ และคำแนะนำที่เฉพาะเจาะจงกว่าไว้ใกล้โค้ดที่ครอบคลุม OpenPlan รวมไฟล์เข้าด้วยกันและไม่แก้ไขความขัดแย้งระหว่างไฟล์
 
-หากเวิร์กสเปซอยู่นอกรากโปรเจกต์ จะโหลดเฉพาะไฟล์ส่วนกลาง ตั้ง `OPENCODE_DISABLE_PROJECT_CONFIG=1` เพื่อข้ามการค้นหา `AGENTS.md` ของโปรเจกต์โดยไม่ปิดไฟล์ส่วนกลาง
+หากเวิร์กสเปซอยู่นอกรากโปรเจกต์ จะโหลดเฉพาะไฟล์ส่วนกลาง ตั้ง `OPENPLAN_DISABLE_PROJECT_CONFIG=1` เพื่อข้ามการค้นหา `AGENTS.md` ของโปรเจกต์โดยไม่ปิดไฟล์ส่วนกลาง
 
 ### การใช้ CLAUDE.md แทน
 
-ในไดเรกทอรีใดที่ไม่มี `AGENTS.md` OpenCode จะอ่าน `CLAUDE.md` แทน หากไม่มี
-`~/.config/opencode/AGENTS.md` ส่วนกลาง จะอ่าน `~/.claude/CLAUDE.md` ถ้ามีทั้งสองไฟล์ในไดเรกทอรีเดียวกัน ระบบจะเลือก `AGENTS.md` ก่อน `CLAUDE.md` เสมอ
+ในไดเรกทอรีใดที่ไม่มี `AGENTS.md` OpenPlan จะอ่าน `CLAUDE.md` แทน หากไม่มี
+`~/.config/openplan/AGENTS.md` ส่วนกลาง จะอ่าน `~/.claude/CLAUDE.md` ถ้ามีทั้งสองไฟล์ในไดเรกทอรีเดียวกัน ระบบจะเลือก `AGENTS.md` ก่อน `CLAUDE.md` เสมอ
 ถ้าใช้ symlink เชื่อมทั้งสองไฟล์ ระบบจึงโหลดเพียงครั้งเดียว
 
-ตั้ง `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` เพื่อข้าม `CLAUDE.md` ทั้งหมด หรือ `OPENCODE_DISABLE_CLAUDE_CODE=1` เพื่อข้าม
+ตั้ง `OPENPLAN_DISABLE_CLAUDE_CODE_PROMPT=1` เพื่อข้าม `CLAUDE.md` ทั้งหมด หรือ `OPENPLAN_DISABLE_CLAUDE_CODE=1` เพื่อข้าม
 สกิลใน `.claude` ด้วย เซิร์ฟเวอร์อ่านทั้งสองค่าเมื่อเริ่มทำงาน สำหรับบริการเบื้องหลัง ให้บันทึกค่าถาวรด้วย
-`opencode service set env` แล้วรัน `opencode service restart`
+`openplan service set env` แล้วรัน `openplan service restart`
 
 ## การค้นพบ
 
@@ -69,7 +69,7 @@ my-project/                         ← current workspace
 
 ## ลำดับ
 
-พรอมต์ระบบของเอเจนต์หรือผู้ให้บริการที่เลือกจะถูกส่งก่อน จากนั้น OpenCode จะประกอบคำแนะนำเริ่มต้นตามลำดับนี้
+พรอมต์ระบบของเอเจนต์หรือผู้ให้บริการที่เลือกจะถูกส่งก่อน จากนั้น OpenPlan จะประกอบคำแนะนำเริ่มต้นตามลำดับนี้
 
 ```text
 1. Agent or provider system prompt
@@ -90,7 +90,7 @@ my-project/                         ← current workspace
 $ printf '\n- Run the integration suite before committing.\n' >> AGENTS.md
 ```
 
-ก่อนคำขอถึงโมเดลครั้งถัดไป OpenCode จะตรวจจับการเปลี่ยนแปลงและเพิ่มการอัปเดตคำแนะนำก่อนส่งอินพุตที่รอดำเนินการ
+ก่อนคำขอถึงโมเดลครั้งถัดไป OpenPlan จะตรวจจับการเปลี่ยนแปลงและเพิ่มการอัปเดตคำแนะนำก่อนส่งอินพุตที่รอดำเนินการ
 
 ```text
 AGENTS.md changes
@@ -109,13 +109,13 @@ AGENTS.md changes
 
 ใช้อาร์เรย์ `instructions` เพื่อเพิ่มไฟล์ รูปแบบ glob หรือ URL แบบ HTTP(S) ควบคู่กับไฟล์ `AGENTS.md` ที่พบ
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "instructions": [
     "CONTRIBUTING.md",
     "docs/guidelines/*.md",
-    "~/rules/opencode.md",
+    "~/rules/openplan.md",
     "https://example.com/instructions.md",
   ],
 }
@@ -132,8 +132,8 @@ AGENTS.md changes
 
 - ไฟล์ในเครื่องอัปเดตเหมือน `AGENTS.md` เมื่อเปลี่ยน ไฟล์ใหม่ที่ตรงกับ glob จะโหลดเมื่อการกำหนดค่าเปลี่ยนครั้งถัดไป
 - ไฟล์ที่หายไปจะถูกข้าม URL ที่ดึงไม่ได้จะถูกข้าม หรือเก็บเนื้อหาที่ดึงล่าสุดไว้
-- เมื่อใช้ `OPENCODE_DISABLE_PROJECT_CONFIG=1` หรือเมื่อเวิร์กสเปซอยู่นอกโปรเจกต์ ระบบจะใช้ไดเรกทอรีกำหนดค่าส่วนกลางเป็นฐานสำหรับรายการที่ระบุด้วยพาธสัมพัทธ์
+- เมื่อใช้ `OPENPLAN_DISABLE_PROJECT_CONFIG=1` หรือเมื่อเวิร์กสเปซอยู่นอกโปรเจกต์ ระบบจะใช้ไดเรกทอรีกำหนดค่าส่วนกลางเป็นฐานสำหรับรายการที่ระบุด้วยพาธสัมพัทธ์
 
-เวิร์กสเปซของ [OpenCode Console](/console) ที่เชื่อมต่ออยู่ยังแชร์คำแนะนำได้
+เวิร์กสเปซของ [OpenPlan Console](/console) ที่เชื่อมต่ออยู่ยังแชร์คำแนะนำได้
 
 ดู[การกำหนดค่า](/config)สำหรับตำแหน่งการกำหนดค่าและลำดับความสำคัญ

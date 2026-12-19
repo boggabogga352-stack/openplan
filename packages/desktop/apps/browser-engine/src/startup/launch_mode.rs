@@ -19,8 +19,8 @@ impl LaunchMode {
         if args.iter().any(|a| a == "--cpu-frames") {
             return Self::Software { reason: "host negotiated --cpu-frames" };
         }
-        if env_truthy("OPENCODE_BROWSER_CPU_FRAMES") {
-            return Self::Software { reason: "OPENCODE_BROWSER_CPU_FRAMES" };
+        if env_truthy("OPENPLAN_BROWSER_CPU_FRAMES") {
+            return Self::Software { reason: "OPENPLAN_BROWSER_CPU_FRAMES" };
         }
         #[cfg(target_os = "linux")]
         if env_truthy("LIBGL_ALWAYS_SOFTWARE") {
@@ -41,7 +41,7 @@ impl LaunchMode {
     }
 }
 
-/// Optional microsecond startup trace emitter (`--trace-startup` or `OPENCODE_BROWSER_ENGINE_TRACE`).
+/// Optional microsecond startup trace emitter (`--trace-startup` or `OPENPLAN_BROWSER_ENGINE_TRACE`).
 #[derive(Clone, Copy)]
 pub struct StartupTrace {
     entered: Instant,
@@ -51,7 +51,7 @@ pub struct StartupTrace {
 impl StartupTrace {
     pub fn new(args: &[String]) -> Self {
         let enabled = args.iter().any(|a| a == "--trace-startup")
-            || std::env::var_os("OPENCODE_BROWSER_ENGINE_TRACE").is_some();
+            || std::env::var_os("OPENPLAN_BROWSER_ENGINE_TRACE").is_some();
         Self { entered: Instant::now(), enabled }
     }
 
@@ -111,7 +111,7 @@ impl StartupArgs {
 /// Handles diagnostic CLI probes that exit immediately before starting CEF or binding sockets.
 pub fn handle_early_probe(args: &[String]) -> Option<i32> {
     if args.iter().any(|a| a == "--print-cef-dir") {
-        if let Some(dir) = option_env!("OPENCODE_CEF_DIR") {
+        if let Some(dir) = option_env!("OPENPLAN_CEF_DIR") {
             println!("{dir}");
         } else if let Some(dir) = cef_dll_sys::get_cef_dir() {
             println!("{}", dir.display());
@@ -150,12 +150,12 @@ pub fn default_socket_path() -> PathBuf {
     let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
     let uid = unsafe { libc::geteuid() };
     PathBuf::from(home)
-        .join("Library/Caches/co.anomaly.opencode")
+        .join("Library/Caches/co.anomaly.openplan")
         .join(format!("browser-{uid}.sock"))
 }
 
 /// The app always passes `--socket`; this is for running the engine by hand.
 #[cfg(windows)]
 pub fn default_socket_path() -> PathBuf {
-    std::env::temp_dir().join("co.anomaly.opencode").join("browser.sock")
+    std::env::temp_dir().join("co.anomaly.openplan").join("browser.sock")
 }

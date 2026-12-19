@@ -1,12 +1,12 @@
 {
-  "name": "@opencode/pty",
+  "name": "@openplan/pty",
   "version": "0.6.1",
-  "description": "Persistent PTY service for OpenCode",
+  "description": "Persistent PTY service for OpenPlan",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anomalyco/opencode.git",
+    "url": "git+https://github.com/boggabogga352-stack/openplan",
     "directory": "packages/process-daemon/npm"
   },
   "exports": {
@@ -17,7 +17,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "opencode-pty": "./bin/opencode-pty.js"
+    "openplan-pty": "./bin/openplan-pty.js"
   },
   "files": [
     "bin",

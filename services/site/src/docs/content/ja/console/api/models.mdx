@@ -3,38 +3,38 @@ title: "モデル一覧 API"
 description: "ワークスペースで使用できるモデルを、上限、料金、機能、および各モデルを呼び出す Console の URL とともに一覧表示します。"
 ---
 
-モデル一覧には 2 種類あります。[Console の一覧](#console-model-list)は、ワークスペースが接続したプロバイダーを含め、使用できるすべてを返します。[推論の一覧](#inference-model-lists)は、公開されている OpenCode Models と Go のカタログを OpenAI の一覧形式で返します。
+モデル一覧には 2 種類あります。[Console の一覧](#console-model-list)は、ワークスペースが接続したプロバイダーを含め、使用できるすべてを返します。[推論の一覧](#inference-model-lists)は、公開されている OpenPlan Models と Go のカタログを OpenAI の一覧形式で返します。
 
 | 一覧                                                | 返す内容                                                                                       | キー |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---- |
 | [`/console/api/v1/models`](#console-model-list)     | 呼び出し元が使用できるすべてのプロバイダーとモデル（ワークスペースの編集を反映）。             | 必須 |
-| [`/inference/v1/models`](#inference-model-lists)    | OpenCode Models。キーなしではすべての公開モデル、キーありではそのワークスペースが使用できるモデル。 | 任意 |
+| [`/inference/v1/models`](#inference-model-lists)    | OpenPlan Models。キーなしではすべての公開モデル、キーありではそのワークスペースが使用できるモデル。 | 任意 |
 | [`/inference/go/v1/models`](#inference-model-lists) | [Go](/console/go) のモデル（同じ形式）。                                                       | 任意 |
 
-OpenCode と同じモデル（接続したプロバイダーを含む）をクライアントで提供する場合は、Console の一覧を使用します。OpenCode Models または Go だけが必要な場合や、キーがまだなく公開カタログを取得したい場合は、推論の一覧を使用します。
+OpenPlan と同じモデル（接続したプロバイダーを含む）をクライアントで提供する場合は、Console の一覧を使用します。OpenPlan Models または Go だけが必要な場合や、キーがまだなく公開カタログを取得したい場合は、推論の一覧を使用します。
 
 ## Console のモデル一覧
 
-`GET https://opencode.ai/console/api/v1/models` は、呼び出し元が使用できるすべてのプロバイダーと、プロバイダーごとに呼び出せるモデルを返します。
+`GET https://openplan.ai/console/api/v1/models` は、呼び出し元が使用できるすべてのプロバイダーと、プロバイダーごとに呼び出せるモデルを返します。
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
+curl --fail-with-body "https://openplan.ai/console/api/v1/models" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
-ワークスペースのメンバーなら誰でも呼び出せます。ブラウザのセッション、OpenCode のログイン、[パーソナル API キー](/console/api#personal-api-keys)、または **Models › Read** を持つ[サービスアカウントキー](/console/api#service-accounts)を使用します。Console が生成する OpenCode の設定と同じルールを使うため、一覧は OpenCode の `/models` に表示される内容と一致します。レスポンスはキャッシュされません（`Cache-Control: private, no-store`）。
+ワークスペースのメンバーなら誰でも呼び出せます。ブラウザのセッション、OpenPlan のログイン、[パーソナル API キー](/console/api#personal-api-keys)、または **Models › Read** を持つ[サービスアカウントキー](/console/api#service-accounts)を使用します。Console が生成する OpenPlan の設定と同じルールを使うため、一覧は OpenPlan の `/models` に表示される内容と一致します。レスポンスはキャッシュされません（`Cache-Control: private, no-store`）。
 
 ### プロバイダー
 
-レスポンスはプロバイダー ID をキーとするオブジェクトです。プロバイダー ID は OpenCode が使用する ID です。
+レスポンスはプロバイダー ID をキーとするオブジェクトです。プロバイダー ID は OpenPlan が使用する ID です。
 
 | プロバイダー ID             | プロバイダー                                                                                                                     |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `opencode`                  | ワークスペースのクレジットから支払う [OpenCode Models](/console/models)。                                                        |
-| `opencode-go`               | [Go](/console/go) のモデル。Go のサブスクリプションがある場合のみ含まれます。                                                    |
+| `openplan`                  | ワークスペースのクレジットから支払う [OpenPlan Models](/console/models)。                                                        |
+| `openplan-go`               | [Go](/console/go) のモデル。Go のサブスクリプションがある場合のみ含まれます。                                                    |
 | `console-<connection slug>` | ワークスペースが追加した[接続](/console/providers)（`console-openai`、`console-anthropic`、`console-aws-bedrock` など）。        |
 
-各プロバイダーには `id`、`name`、`models` があります。`name` は OpenCode が表示する名前で、通常はワークスペース名の後にプロバイダー名が続きます。`models` はモデル ID をキーとするオブジェクトです。
+各プロバイダーには `id`、`name`、`models` があります。`name` は OpenPlan が表示する名前で、通常はワークスペース名の後にプロバイダー名が続きます。`models` はモデル ID をキーとするオブジェクトです。
 
 ### 例
 
@@ -42,9 +42,9 @@ curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
 
 ```json
 {
-  "opencode": {
-    "id": "opencode",
-    "name": "Acme Inc. / OpenCode",
+  "openplan": {
+    "id": "openplan",
+    "name": "Acme Inc. / OpenPlan",
     "models": {
       "claude-sonnet-5-5": {
         "type": "chat",
@@ -83,10 +83,10 @@ curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
         },
         "api": {
           "messages": {
-            "base_url": "https://opencode.ai/inference/anthropic/v1",
+            "base_url": "https://openplan.ai/inference/anthropic/v1",
             "sdk": {
               "aisdk": "@ai-sdk/anthropic",
-              "opencodeai": "@opencode/ai/providers/anthropic"
+              "openplanai": "@openplan/ai/providers/anthropic"
             }
           }
         }
@@ -117,19 +117,19 @@ curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
 
 | フィールド       | 意味                                                                                                                                                                                                                                                |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `base_url`       | このモデルへのリクエストの送信先。OpenCode Models は `https://opencode.ai/inference/...`、Go は `https://opencode.ai/inference/go/...`、接続はその Console API URL `https://opencode.ai/inference/custom/<connection_id>` を使用します。        |
+| `base_url`       | このモデルへのリクエストの送信先。OpenPlan Models は `https://openplan.ai/inference/...`、Go は `https://openplan.ai/inference/go/...`、接続はその Console API URL `https://openplan.ai/inference/custom/<connection_id>` を使用します。        |
 | `sdk.aisdk`      | そのプロトコルの AI SDK パッケージ。[モデルのエンドポイント](/console/models#endpoints)の表と同じものです。                                                                                                                                        |
-| `sdk.opencodeai` | OpenCode が読み込む対応するプロバイダーモジュール。                                                                                                                                                                                                |
+| `sdk.openplanai` | OpenPlan が読み込む対応するプロバイダーモジュール。                                                                                                                                                                                                |
 
 追加した接続のモデルは次のようになります。プロトコルのパス（`/chat/completions` や `/responses` など）を、[プロバイダー API](/console/api/providers#endpoints)の説明に従って追加します。
 
 ```json
 "api": {
   "responses": {
-    "base_url": "https://opencode.ai/inference/custom/conn_...",
+    "base_url": "https://openplan.ai/inference/custom/conn_...",
     "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai/responses"
+      "openplanai": "@openplan/ai/providers/openai/responses"
     }
   }
 }
@@ -137,10 +137,10 @@ curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
 
 ## 推論のモデル一覧
 
-`GET https://opencode.ai/inference/v1/models` は OpenCode Models を、`GET https://opencode.ai/inference/go/v1/models` は Go のモデルを一覧表示します。どちらも OpenAI の一覧形式で返します。
+`GET https://openplan.ai/inference/v1/models` は OpenPlan Models を、`GET https://openplan.ai/inference/go/v1/models` は Go のモデルを一覧表示します。どちらも OpenAI の一覧形式で返します。
 
 ```bash
-curl https://opencode.ai/inference/v1/models
+curl https://openplan.ai/inference/v1/models
 ```
 
 1 つのモデルとその共通フィールドに絞った例です。
@@ -153,7 +153,7 @@ curl https://opencode.ai/inference/v1/models
       "id": "claude-sonnet-5-5",
       "object": "model",
       "created": 1795006281,
-      "owned_by": "opencode",
+      "owned_by": "openplan",
       "name": "Claude Sonnet 5.5",
       "type": "chat",
       "limit": { "context": 1000000, "output": 128000 },

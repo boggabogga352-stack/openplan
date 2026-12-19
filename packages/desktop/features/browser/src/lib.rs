@@ -58,7 +58,7 @@ mod state {
     use std::collections::HashMap;
 
     use browser_pane::BrowserHost;
-    use opencode_kit::servers::ServerKey;
+    use openplan_kit::servers::ServerKey;
     use rune::time::Instant;
     use rustc_hash::{FxHashMap, FxHashSet};
 

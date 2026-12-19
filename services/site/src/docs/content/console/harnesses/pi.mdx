@@ -3,40 +3,40 @@ title: "Pi"
 description: "Use Console and Go models from the Pi coding agent."
 ---
 
-[Pi](https://pi.dev) includes OpenCode providers for pay-as-you-go and Go. It picks the right API for each paid or Go
-model. Free-tier chat models require OpenCode and return HTTP `403` from Pi.
+[Pi](https://pi.dev) includes OpenPlan providers for pay-as-you-go and Go. It picks the right API for each paid or Go
+model. Free-tier chat models require OpenPlan and return HTTP `403` from Pi.
 
 <Callout>
   The [Console CLI](/console/harnesses#console-cli) sets up Pi with one command, including the workspace's policies, MCP
-  servers, skills and instructions. Run `npx @opencode/console setup pi`. The steps below set it up by hand.
+  servers, skills and instructions. Run `npx @openplan/console setup pi`. The steps below set it up by hand.
 </Callout>
 
 | Provider      | Plan          |
 | ------------- | ------------- |
-| `opencode`    | Pay-as-you-go |
-| `opencode-go` | Go            |
+| `openplan`    | Pay-as-you-go |
+| `openplan-go` | Go            |
 
 ## Configure
 
-Both providers read the key from `OPENCODE_API_KEY`. Create a [personal API key](/console/harnesses#get-an-api-key).
+Both providers read the key from `OPENPLAN_API_KEY`. Create a [personal API key](/console/harnesses#get-an-api-key).
 
 ```bash
-export OPENCODE_API_KEY="oc_sk_..."
-pi --model opencode/claude-sonnet-5-5
+export OPENPLAN_API_KEY="oc_sk_..."
+pi --model openplan/claude-sonnet-5-5
 ```
 
 You can also run `/login` in Pi and select the provider. Pi stores the key in `~/.pi/agent/auth.json`.
 
 ```text
-/login opencode
+/login openplan
 ```
 
 ## Go
 
-Use the `opencode-go` provider with a key from a workspace with a [Go](/console/go) subscription.
+Use the `openplan-go` provider with a key from a workspace with a [Go](/console/go) subscription.
 
 ```bash
-pi --model opencode-go/kimi-k3
+pi --model openplan-go/kimi-k3
 ```
 
 ## Models
@@ -45,14 +45,14 @@ Select a model as `<provider>/<model-id>`, using IDs from the [Console](/console
 [Go](/console/go#endpoints) table. List the models Pi knows about with `--list-models`.
 
 ```bash
-pi --list-models opencode-go
+pi --list-models openplan-go
 ```
 
 Set a default in `~/.pi/agent/settings.json`, or press `Ctrl+S` in the `/model` picker.
 
 ```json title="~/.pi/agent/settings.json"
 {
-  "defaultProvider": "opencode-go",
+  "defaultProvider": "openplan-go",
   "defaultModel": "kimi-k3"
 }
 ```
@@ -65,6 +65,6 @@ Pi v0.99.0 and later support MCP. Add the [Console MCP](/console/harnesses#conso
 browser.
 
 ```bash
-pi mcp add opencode-console --url https://opencode.ai/console/mcp
-pi mcp login opencode-console
+pi mcp add openplan-console --url https://openplan.ai/console/mcp
+pi mcp login openplan-console
 ```

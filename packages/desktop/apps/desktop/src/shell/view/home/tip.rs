@@ -1,19 +1,19 @@
 //! Provider connect hint at Home's foot (`providers/connect/tip.tsx`, `home/route.tsx`, #64885).
 //!
 //! Shown while no provider is connected and not dismissed within the last 30 days. State lives in
-//! `opencode_kernel::StateSlots` (never a process-wide thread-local) and writes to storage only
+//! `openplan_kernel::StateSlots` (never a process-wide thread-local) and writes to storage only
 //! when `s.persists()` is true.
 
 use std::cell::Cell;
 
-use opencode_kernel::Slot;
+use openplan_kernel::Slot;
 
 use super::*;
 
 /// `dismissalDuration`: 30 days in ms.
 const DISMISSAL_MS: i64 = 30 * 24 * 60 * 60 * 1000;
 /// `Persist.global("new-session.provider-tip")`.
-const GLOBAL: &str = "opencode.global.dat";
+const GLOBAL: &str = "openplan.global.dat";
 const KEY: &str = "new-session.provider-tip";
 
 pub static PROVIDER_TIP: Slot<ProviderTipState> = Slot::new();
@@ -50,7 +50,7 @@ pub fn dismiss(s: &mut App, tx: &mut Tx) {
 /// for Console/Go users while integrations are still loading.
 fn any_connection(s: &App, dir: Option<&str>) -> Option<bool> {
     let models = &s.composer_ext.pickers.catalog.models;
-    let beyond_free = models.iter().any(|m| m.provider() != "opencode" || !m.free());
+    let beyond_free = models.iter().any(|m| m.provider() != "openplan" || !m.free());
     if beyond_free {
         return Some(true);
     }

@@ -1,6 +1,6 @@
 ---
 title: "SSO"
-description: "ลงชื่อเข้าใช้เวิร์กสเปซของ OpenCode Console ผ่านผู้ให้บริการระบุตัวตนด้วย OIDC หรือ SAML"
+description: "ลงชื่อเข้าใช้เวิร์กสเปซของ OpenPlan Console ผ่านผู้ให้บริการระบุตัวตนด้วย OIDC หรือ SAML"
 ---
 
 การลงชื่อเข้าใช้ครั้งเดียว (SSO) ให้สมาชิกเวิร์กสเปซลงชื่อเข้าใช้ผ่านผู้ให้บริการระบุตัวตนของบริษัทคุณ เจ้าของตั้งค่าได้ใน **Settings › Security** และทุกเวิร์กสเปซใช้ SSO ได้
@@ -21,7 +21,7 @@ description: "ลงชื่อเข้าใช้เวิร์กสเป
 4. คัดลอก **Callback URL** จากการเชื่อมต่อไปยัง redirect URI ที่อนุญาตในผู้ให้บริการของคุณ
 
 ```text
-https://opencode.ai/console/auth/sso/ssoconn_.../callback
+https://openplan.ai/console/auth/sso/ssoconn_.../callback
 ```
 
 Console จะตรวจสอบว่าเข้าถึง issuer ได้เมื่อคุณบันทึก SSO จะทำงานทันทีที่บันทึกการเชื่อมต่อ
@@ -36,8 +36,8 @@ Console จะตรวจสอบว่าเข้าถึง issuer ได�
 4. ตรวจสอบรายละเอียดแล้วคลิก **Activate SSO**
 
 ```text
-ACS URL:       https://opencode.ai/console/auth/sso/ssoconn_.../callback
-SP Entity ID:  https://opencode.ai/console/auth/sso/ssoconn_.../metadata
+ACS URL:       https://openplan.ai/console/auth/sso/ssoconn_.../callback
+SP Entity ID:  https://openplan.ai/console/auth/sso/ssoconn_.../metadata
 ```
 
 ผู้ให้บริการของคุณต้องลงนามใน response หรือ assertion และส่งอีเมลของผู้ใช้เป็นแอตทริบิวต์ `email` หรือเป็น
@@ -45,12 +45,12 @@ NameID
 
 ## ยืนยันโดเมนอีเมล
 
-ผู้ที่ลงชื่อเข้าใช้ [Console](https://opencode.ai/console) ด้วยอีเมลบนโดเมนที่ยืนยันแล้วจะถูกส่งไปยัง
+ผู้ที่ลงชื่อเข้าใช้ [Console](https://openplan.ai/console) ด้วยอีเมลบนโดเมนที่ยืนยันแล้วจะถูกส่งไปยัง
 ผู้ให้บริการระบุตัวตนของคุณ เมื่อ SSO ทำงานแล้ว ให้คลิก **Add domain** ภายใต้ **Email domains** ป้อนโดเมนของคุณ แล้วเผยแพร่
 ระเบียน TXT ที่แสดง
 
 ```text
-Name:   _opencode-console-challenge.example.com
+Name:   _openplan-console-challenge.example.com
 Type:   TXT
 Value:  oc-verify=...
 ```
@@ -61,7 +61,7 @@ Value:  oc-verify=...
 ## การบังคับใช้ SSO
 
 เมื่อเวิร์กสเปซมี SSO แล้ว ผู้ดูแลและสมาชิกต้องลงชื่อเข้าใช้ผ่าน SSO เพื่อเปิดเวิร์กสเปซ และ Console จะเปลี่ยนเส้นทาง
-ให้อัตโนมัติ การเชื่อมต่อ OpenCode ด้วย `/connect` ก็เป็นไปตามกฎเดียวกัน
+ให้อัตโนมัติ การเชื่อมต่อ OpenPlan ด้วย `/connect` ก็เป็นไปตามกฎเดียวกัน
 
 เจ้าของยังลงชื่อเข้าใช้โดยไม่ผ่าน SSO ได้ จึงยังเข้าถึงการตั้งค่าเวิร์กสเปซได้แม้กำหนดค่าผู้ให้บริการไม่ถูกต้อง
 

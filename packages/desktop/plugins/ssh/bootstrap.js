@@ -5,7 +5,7 @@
 const command = require("./command");
 const decode = require("./decode");
 
-const TARBALL_RE = /^https:\/\/registry\.npmjs\.org\/@opencode\/cli-[A-Za-z0-9-]+\/-\/cli-[A-Za-z0-9.+-]+\.tgz$/;
+const TARBALL_RE = /^https:\/\/registry\.npmjs\.org\/@openplan\/cli-[A-Za-z0-9-]+\/-\/cli-[A-Za-z0-9.+-]+\.tgz$/;
 const EXIT_CODE_RE = /^\{"exitCode":(?:-?\d+|null)\}$/;
 
 function safeExitDetail(detail) {
@@ -129,7 +129,7 @@ module.exports = function createBootstrap(deps) {
         let platform = null;
         if (probe.ok) {
             for (const line of probe.stdout.split(/[\r\n]+/)) {
-                const m = line.match(/^OPENCODE_REMOTE_TARGET=(.*)$/);
+                const m = line.match(/^OPENPLAN_REMOTE_TARGET=(.*)$/);
                 if (m) {
                     platform = m[1];
                 }

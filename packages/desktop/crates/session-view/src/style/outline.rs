@@ -33,8 +33,8 @@ pub(super) fn reasoning_header_meta(
 ) -> ReasoningHeaderMeta {
     let has_details = parts.iter().any(|part| !part.body.is_blank());
     let open = open && has_details;
-    let thinking_word = opencode_i18n::t!("ui.sessionTurn.status.thinking");
-    let thought_word = opencode_i18n::t!("ui.message.thought");
+    let thinking_word = openplan_i18n::t!("ui.sessionTurn.status.thinking");
+    let thought_word = openplan_i18n::t!("ui.message.thought");
     let raw_heading = parts.iter().rev().find_map(|part| part.body.heading());
     let heading = (!open).then_some(raw_heading.as_deref()).flatten();
     let settled_secs = (!streaming).then_some(secs).flatten().filter(|&n| n > 0);
@@ -137,9 +137,9 @@ pub(super) fn reasoning_heading_drum(
     let edge_x = if has_details {
         6.0
     } else {
-        opencode_ui::roll::EDGE_X
+        openplan_ui::roll::EDGE_X
     };
-    opencode_ui::drum::Drum::new(format!("heading/{key}"), secondary, UI, p.muted)
+    openplan_ui::drum::Drum::new(format!("heading/{key}"), secondary, UI, p.muted)
         .label(sec_label)
         .lead(6.0)
         .pad_y(TRIGGER_INSET)
@@ -175,7 +175,7 @@ pub(super) fn reasoning_trigger_base(
         trigger = trigger
             .animate_layout()
             .animated_changes()
-            .motion(opencode_ui::roll::SLIDE);
+            .motion(openplan_ui::roll::SLIDE);
     }
     trigger = trigger.child(title.key("thought")).children(heading_el);
     if let Some(tip) = tooltip {

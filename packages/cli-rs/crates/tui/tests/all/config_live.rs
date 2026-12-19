@@ -4,11 +4,11 @@ use std::path::Path;
 use std::rc::Rc;
 use std::time::Duration;
 
-use opencode_local::cli_config::{CliConfig, Info};
-use opencode_tui::Tui;
-use opencode_tui::app::Roots;
-use opencode_tui::dialogs::settings;
-use opencode_tui::tabs::Tabs;
+use openplan_local::cli_config::{CliConfig, Info};
+use openplan_tui::Tui;
+use openplan_tui::app::Roots;
+use openplan_tui::dialogs::settings;
+use openplan_tui::tabs::Tabs;
 use opentui::testing::TestApp;
 use serde_json::{Value, json};
 
@@ -62,7 +62,7 @@ fn the_leader_sequence_expires_on_the_app_clock() {
         (r#"{ "leader": { "timeout": 250 } }"#, 250, false),
     ] {
         let app = TestApp::new(100, 30);
-        let tui = support::mount_empty(&app, opencode_local::cli_config::decode_text(config).unwrap(), None);
+        let tui = support::mount_empty(&app, openplan_local::cli_config::decode_text(config).unwrap(), None);
         app.press("ctrl+x");
         // Reading the pending sequence prunes captures and restarts its timer.
         assert!(tui.keymap.leader_active());
@@ -124,7 +124,7 @@ fn closed_settings_dialogs_drop_their_config_listeners() {
         settings::show(&tui, None);
         app.render();
         tui.dialogs.clear();
-        opencode_tui::dialogs::experiments::show(&tui);
+        openplan_tui::dialogs::experiments::show(&tui);
         app.render();
         tui.dialogs.clear();
         app.render();
@@ -134,7 +134,7 @@ fn closed_settings_dialogs_drop_their_config_listeners() {
 
 #[test]
 fn an_outside_cli_json_edit_reloads() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let app = TestApp::new(100, 30);
     let (tui, file) = mount_with_file(&app, home.path(), "{}\n");
     assert!(Tabs::enabled(&tui));
@@ -153,7 +153,7 @@ fn an_outside_cli_json_edit_reloads() {
 
 #[test]
 fn two_quick_writes_both_reach_the_file() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let app = TestApp::new(100, 30);
     let (tui, file) = mount_with_file(&app, home.path(), "{}\n");
     settings::update(&tui, set(&["session", "scrollbar"], json!(true)));
@@ -170,12 +170,12 @@ fn two_quick_writes_both_reach_the_file() {
 }
 
 #[test]
-fn removing_theme_from_cli_json_reverts_to_opencode() {
-    let home = opencode_util::temp::tempdir().unwrap();
+fn removing_theme_from_cli_json_reverts_to_openplan() {
+    let home = openplan_util::temp::tempdir().unwrap();
     let app = TestApp::new(100, 30);
     let (tui, file) = mount_with_file(&app, home.path(), "{}\n");
     let default_bg = tui.theme.borrow().theme().background.base;
-    assert_eq!(tui.theme.borrow().selected(), "opencode");
+    assert_eq!(tui.theme.borrow().selected(), "openplan");
 
     let replace = |content: &str| {
         let temp = file.with_extension("json.edit");
@@ -189,17 +189,17 @@ fn removing_theme_from_cli_json_reverts_to_opencode() {
     assert_ne!(tui.theme.borrow().theme().background.base, default_bg);
 
     replace("{}\n");
-    assert!(app.wait_until(WAIT, || tui.theme.borrow().selected() == "opencode"), "theme removal did not revert");
+    assert!(app.wait_until(WAIT, || tui.theme.borrow().selected() == "openplan"), "theme removal did not revert");
     assert_eq!(tui.theme.borrow().theme().background.base, default_bg);
 
     // Removing only theme.name reverts the theme while keeping the pinned mode.
     replace("{\n  \"theme\": { \"name\": \"gruvbox\", \"mode\": \"light\" }\n}\n");
     assert!(app.wait_until(WAIT, || tui.theme.borrow().selected() == "gruvbox"), "gruvbox light never loaded");
-    assert_eq!(tui.theme.borrow().mode(), opencode_tui_ui::theme::ThemeMode::Light);
+    assert_eq!(tui.theme.borrow().mode(), openplan_tui_ui::theme::ThemeMode::Light);
     let gruvbox_light_bg = tui.theme.borrow().theme().background.base;
 
     replace("{\n  \"theme\": { \"mode\": \"light\" }\n}\n");
-    assert!(app.wait_until(WAIT, || tui.theme.borrow().selected() == "opencode"), "theme.name removal did not revert");
-    assert_eq!(tui.theme.borrow().mode(), opencode_tui_ui::theme::ThemeMode::Light);
+    assert!(app.wait_until(WAIT, || tui.theme.borrow().selected() == "openplan"), "theme.name removal did not revert");
+    assert_eq!(tui.theme.borrow().mode(), openplan_tui_ui::theme::ThemeMode::Light);
     assert_ne!(tui.theme.borrow().theme().background.base, gruvbox_light_bg);
 }

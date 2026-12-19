@@ -1,0 +1,39 @@
+[package]
+name = "openplan-ai-replay"
+description = "Cassette replay conformance harness for openplan-ai matching @openplan/http-recorder"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+default = ["openplan-ai/full", "openplan-ai/testing", "embedding", "decision", "baseten", "typesafe-ai"]
+baseten = ["openplan-ai/baseten"]
+decision = ["openplan-ai/decision"]
+embedding = ["openplan-ai/embedding"]
+experimental = ["openplan-ai/experimental"]
+typesafe-ai = ["openplan-ai/typesafe-ai"]
+websocket = ["openplan-ai/websocket"]
+
+
+[dependencies]
+openplan-ai.workspace = true
+base64.workspace = true
+bytes.workspace = true
+futures-util.workspace = true
+regex.workspace = true
+ring.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+url.workspace = true
+
+[dev-dependencies]
+tokio-tungstenite.workspace = true

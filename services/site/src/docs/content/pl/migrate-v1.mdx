@@ -1,9 +1,9 @@
 ---
 title: "Migracja z V1"
-description: "Przejdź z OpenCode 1 na OpenCode 2, który zawiera zmiany niekompatybilne w pluginach, API serwera i konfiguracji klienta terminalowego."
+description: "Przejdź z OpenPlan 1 na OpenPlan 2, który zawiera zmiany niekompatybilne w pluginach, API serwera i konfiguracji klienta terminalowego."
 ---
 
-OpenCode 1 i OpenCode 2 używają tego samego polecenia `opencode` i nie są już domyślnie instalowane obok siebie. Usuń
+OpenPlan 1 i OpenPlan 2 używają tego samego polecenia `openplan` i nie są już domyślnie instalowane obok siebie. Usuń
 instalację V1 zarządzaną przez menedżer pakietów przed instalacją V2; instalator V2 przez curl zastępuje plik binarny V1.
 
 ## Zmiany niekompatybilne
@@ -19,7 +19,7 @@ Obsługiwana funkcjonalność V1 poza tymi obszarami ma pozostać zgodna z V1. N
 nigdy nie miały odpowiednika V2 i są celowo ignorowane; wymieniono je w sekcji
 [Pola akceptowane, ale nieobsługiwane](#accepted-but-unsupported-fields).
 
-Istniejące obsługiwane pola konfiguracji serwera, definicje agentów, definicje poleceń, skille i inne pliki w `.opencode/`
+Istniejące obsługiwane pola konfiguracji serwera, definicje agentów, definicje poleceń, skille i inne pliki w `.openplan/`
 powinny nadal działać bez zmian. Jeśli obsługiwane zachowanie opisane w tym przewodniku przestanie działać w V2, traktuj
 to jako błąd zgodności, a nie oczekiwany wymóg migracji.
 
@@ -45,21 +45,21 @@ nie wskazuj V1 plików po przekształceniu ich w kształty wyłączne dla V2.
 
 ## Konfiguracja
 
-Ta sekcja obejmuje konfigurację JSON/JSONC i definicje oparte na plikach w `.opencode/`.
+Ta sekcja obejmuje konfigurację JSON/JSONC i definicje oparte na plikach w `.openplan/`.
 
 ### Używanie istniejącej konfiguracji
 
 V2 odczytuje istniejącą konfigurację systemową, globalną i projektu z tych samych lokalizacji co V1:
 
 ```text
-/Library/Application Support/opencode/opencode.json(c)
-/etc/opencode/opencode.json(c)
-%ProgramData%\opencode\opencode.json(c)
-/Library/Managed Preferences/<user>/ai.opencode.managed.plist
-/Library/Managed Preferences/ai.opencode.managed.plist
-~/.config/opencode/opencode.json(c)
-<project>/opencode.json(c)
-<project>/.opencode/opencode.json(c)
+/Library/Application Support/openplan/openplan.json(c)
+/etc/openplan/openplan.json(c)
+%ProgramData%\openplan\openplan.json(c)
+/Library/Managed Preferences/<user>/ai.openplan.managed.plist
+/Library/Managed Preferences/ai.openplan.managed.plist
+~/.config/openplan/openplan.json(c)
+<project>/openplan.json(c)
+<project>/.openplan/openplan.json(c)
 ```
 
 V2 normalizuje obsługiwane pola V1 i natywne pola V2 w pamięci, nie przepisując pliku źródłowego. Istniejąca obsługiwana
@@ -71,24 +71,24 @@ i `disabled_providers`, także mają pierwszeństwo przed zasadami globalnymi i 
 powstrzyma użytkowników przed dodawaniem dostawców, serwerów MCP, agentów ani pluginów, więc wyrażaj ograniczenia
 narzucane przez administratora jako `policies`, a nie zwykłe ustawienia, takie jak `permissions`.
 
-### Migracja przez OpenCode
+### Migracja przez OpenPlan
 
 Format konfiguracji V1 pozostaje obsługiwany. Natywny format V2 jest opcjonalny i czyni kilka ustawień bardziej jawnymi
 i wygodnymi.
 
-Zalecana ścieżka migracji to poproszenie OpenCode o zaktualizowanie konfiguracji:
+Zalecana ścieżka migracji to poproszenie OpenPlan o zaktualizowanie konfiguracji:
 
 ```text
-Migrate my OpenCode configuration, including file-based definitions, from the V1 format to the native V2 format.
+Migrate my OpenPlan configuration, including file-based definitions, from the V1 format to the native V2 format.
 Preserve its behavior and all unrelated settings.
 ```
 
-OpenCode może sprawdzić cały plik, zastosować poniższe odpowiednie zmiany i uniknąć przepisywania ustawień, które nie
+OpenPlan może sprawdzić cały plik, zastosować poniższe odpowiednie zmiany i uniknąć przepisywania ustawień, które nie
 wymagają zmiany. Konwersja nie musi odbywać się naraz: obsługiwane pola V1 i natywne pola V2 mogą współistnieć na
 najwyższym poziomie. Gdy obie formy ustawiają tę samą wartość kanoniczną, prawidłowa wartość natywna V2 ma pierwszeństwo
 niezależnie od kolejności kluczy JSON.
 
-Mieszanie zagnieżdżone jest celowo ograniczone. OpenCode rozpoznaje mieszane elementy V1 i V2 w `mcp`, `compaction`
+Mieszanie zagnieżdżone jest celowo ograniczone. OpenPlan rozpoznaje mieszane elementy V1 i V2 w `mcp`, `compaction`
 i `experimental`, ale nie wnioskuje rekurencyjnie formatów wewnątrz poszczególnych agentów, dostawców, poleceń ani
 modeli. Trzymaj każdy z tych zagnieżdżonych wpisów w całości w jednym formacie. Obsługiwana składnia V1 sama w sobie nie
 generuje ostrzeżeń; nieprawidłowe wartości, nieobsługiwane stare pola i sprzeczne wartości V1/V2 generują ostrzeżenia,
@@ -185,10 +185,10 @@ z resztą konfiguracji V2:
 i `options` z V1 nie działają. Ustaw je zamiast tego w wariancie modelu. DeepSeek stosuje `temperature` tylko przy
 wyłączonym myśleniu, więc ten wariant wyłącza też myślenie:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
-    "opencode": {
+    "openplan": {
       "models": {
         "deepseek-v4.1-flash": {
           "variants": [{ "id": "review", "body": { "thinking": { "type": "disabled" }, "temperature": 0.2 } }],
@@ -197,7 +197,7 @@ wyłączonym myśleniu, więc ten wariant wyłącza też myślenie:
     },
   },
   "agents": {
-    "reviewer": { "model": "opencode/deepseek-v4.1-flash#review" },
+    "reviewer": { "model": "openplan/deepseek-v4.1-flash#review" },
   },
 }
 ```
@@ -318,7 +318,7 @@ V1 rozdziela dodatkowe ścieżki i adresy URL skilli. V2 łączy oba w jedną up
 }
 ```
 
-Istniejące pliki skilli i automatyczne odkrywanie `.opencode/skills/` się nie zmieniają. Zobacz [Skille](/skills).
+Istniejące pliki skilli i automatyczne odkrywanie `.openplan/skills/` się nie zmieniają. Zobacz [Skille](/skills).
 
 ### Polecenia
 
@@ -472,14 +472,14 @@ Filtry dostawców V1 nie mają jednoznacznych natywnych pól konfiguracji V2, al
 - `small_model` staje się wyborem `model` dla wbudowanego agenta `title`. Natywna konfiguracja V2 powinna używać
   `agents.title.model`.
 
-Możesz zachować te pola w składni V1. OpenCode normalizuje je bez ostrzeżenia.
+Możesz zachować te pola w składni V1. OpenPlan normalizuje je bez ostrzeżenia.
 
 ### Pola akceptowane, ale nieobsługiwane
 
 Schemat V1 przyjmował też pola, które nie mają obsługiwanego zachowania w V2. V2 ignoruje te wartości i emituje
 ostrzeżenie, aby nie zostały pomylone z aktywną konfiguracją:
 
-- `logLevel`: używaj `OPENCODE_LOG_LEVEL` przy uruchamianiu OpenCode.
+- `logLevel`: używaj `OPENPLAN_LOG_LEVEL` przy uruchamianiu OpenPlan.
 - `server`: używaj usługi V2 i jawnych opcji serwera; API serwera jest zamierzoną zmianą niekompatybilną.
 - Główne `subagent_depth`: używaj zamiast tego `experimental.subagent_depth`.
 - `compaction.tail_turns` i `compaction.prune`: V2 używa zamiast tego `compaction.keep.tokens` i kompaktowania opartego
@@ -501,7 +501,7 @@ Pliki agentów V1 mogą używać `agent/`, `agents/`, `mode/` lub `modes/`. V2 n
 Preferowana lokalizacja V2 to:
 
 ```text
-.opencode/agents/<name>.md
+.openplan/agents/<name>.md
 ```
 
 Pliki w katalogu `mode/` lub `modes/` V1 reprezentują głównych agentów. Przenosząc taki plik do `agents/`, dodaj
@@ -527,7 +527,7 @@ używające pól V1 są odczytywane jako V1. Przekształcaj frontmatter pliku na
 Pliki poleceń V1 mogą używać `command/` lub `commands/`. V2 odkrywa oba. Preferowana lokalizacja to:
 
 ```text
-.opencode/commands/<name>.md
+.openplan/commands/<name>.md
 ```
 
 Przenieś pliki z `command/` do tej samej ścieżki względnej w `commands/`, aby zachować nazwy poleceń. Treść Markdown
@@ -550,10 +550,10 @@ Zobacz [Polecenia](/commands).
 
 ### Pliki skilli
 
-V2 odkrywa skille z `.opencode/skill/` i `.opencode/skills/`. Preferowany układ to:
+V2 odkrywa skille z `.openplan/skill/` i `.openplan/skills/`. Preferowany układ to:
 
 ```text
-.opencode/skills/<skill-id>/SKILL.md
+.openplan/skills/<skill-id>/SKILL.md
 ```
 
 Przenieś cały katalog skilla, a nie tylko `SKILL.md`, aby względne skrypty, materiały referencyjne i inne pliki pomocnicze
@@ -562,13 +562,13 @@ Markdown nie wymagają przepisania na V2. Zobacz [Skille](/skills).
 
 ### Pliki instrukcji
 
-Istniejące pliki `AGENTS.md` pozostają na miejscu. V2 odkrywa globalny `~/.config/opencode/AGENTS.md` i otaczające pliki
+Istniejące pliki `AGENTS.md` pozostają na miejscu. V2 odkrywa globalny `~/.config/openplan/AGENTS.md` i otaczające pliki
 `AGENTS.md` od bieżącego katalogu do katalogu domowego. W przypadku projektów poza katalogiem domowym odkrywanie
 zatrzymuje się na katalogu głównym projektu.
 
 V2 zachowuje mechanizm zapasowy `CLAUDE.md` z V1: katalog bez `AGENTS.md` używa swojego `CLAUDE.md`, a
-`~/.claude/CLAUDE.md` zastępuje brakujący globalny `AGENTS.md`. `OPENCODE_DISABLE_CLAUDE_CODE` pomija każdy `CLAUDE.md`,
-podobnie jak `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT`, który w V1 pomijał tylko `~/.claude/CLAUDE.md`. W przeciwieństwie do
+`~/.claude/CLAUDE.md` zastępuje brakujący globalny `AGENTS.md`. `OPENPLAN_DISABLE_CLAUDE_CODE` pomija każdy `CLAUDE.md`,
+podobnie jak `OPENPLAN_DISABLE_CLAUDE_CODE_PROMPT`, który w V1 pomijał tylko `~/.claude/CLAUDE.md`. W przeciwieństwie do
 V1, który zatrzymywał się na pierwszej nazwie pliku znalezionej gdziekolwiek w drzewie, V2 wybiera plik dla każdego
 katalogu, więc `AGENTS.md` w katalogu głównym nie ukrywa już zagnieżdżonego `CLAUDE.md`. Zobacz
 [Instrukcje](/instructions).
@@ -578,7 +578,7 @@ katalogu, więc `AGENTS.md` w katalogu głównym nie ukrywa już zagnieżdżoneg
 V2 zastępuje warstwowe pliki `tui.json(c)` z V1 jednym globalnym plikiem konfiguracji klienta terminalowego:
 
 ```text
-~/.config/opencode/cli.json
+~/.config/openplan/cli.json
 ```
 
 Ten plik należy do klienta terminalowego; usługa w tle go nie wczytuje. Gdy `cli.json` nie istnieje, pierwsze
@@ -595,13 +595,13 @@ Zmień `plugin` na `plugins`. Zastąp krotkę pakietu i opcji obiektem:
 ```jsonc
 // V1
 {
-  "plugin": ["opencode-example-plugin", ["./plugin/local.ts", { "enabled": true }]]
+  "plugin": ["openplan-example-plugin", ["./plugin/local.ts", { "enabled": true }]]
 }
 
 // V2
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugin/local",
       "options": { "enabled": true }
@@ -610,7 +610,7 @@ Zmień `plugin` na `plugins`. Zastąp krotkę pakietu i opcji obiektem:
 }
 ```
 
-V2 odkrywa lokalne pluginy z `.opencode/plugin/` i `.opencode/plugins/`; dla plików V2 używaj `.opencode/plugins/`.
+V2 odkrywa lokalne pluginy z `.openplan/plugin/` i `.openplan/plugins/`; dla plików V2 używaj `.openplan/plugins/`.
 Skonfigurowane ścieżki lokalne muszą być katalogami, więc przenieś przenoszony plugin do `./plugin/local/index.ts`.
 
 <Callout type="warning">
@@ -622,25 +622,25 @@ Przenieś punkty wejścia, hooki, narzędzia, zdarzenia i eksporty pakietów zgo
 
 ## API serwera i klienty
 
-OpenCode 2 ma zmienione, wygodniejsze API serwera i nowy zestaw klientów. Integracje wywołujące API serwera V1 muszą
+OpenPlan 2 ma zmienione, wygodniejsze API serwera i nowy zestaw klientów. Integracje wywołujące API serwera V1 muszą
 przejść na API V2.
 
-Użyj pakietu `@opencode/client`, aby korzystać z wydanego API V2. Zobacz wygenerowaną [dokumentację API](/build/api), aby
+Użyj pakietu `@openplan/client`, aby korzystać z wydanego API V2. Zobacz wygenerowaną [dokumentację API](/build/api), aby
 poznać jego endpointy, typy żądań i odpowiedzi.
 
 ### Uwierzytelnianie serwera
 
 Serwery V2 nadal używają uwierzytelniania HTTP Basic, z tymi zmianami:
 
-- `OPENCODE_PASSWORD` ustawia hasło. `OPENCODE_SERVER_PASSWORD` nadal działa.
-- `OPENCODE_SERVER_USERNAME` nie jest już obsługiwane. Nazwa użytkownika to zawsze `opencode`.
+- `OPENPLAN_PASSWORD` ustawia hasło. `OPENPLAN_SERVER_PASSWORD` nadal działa.
+- `OPENPLAN_SERVER_USERNAME` nie jest już obsługiwane. Nazwa użytkownika to zawsze `openplan`.
 
 ```bash
 # V1
-OPENCODE_SERVER_USERNAME=alice OPENCODE_SERVER_PASSWORD=secret opencode serve
+OPENPLAN_SERVER_USERNAME=alice OPENPLAN_SERVER_PASSWORD=secret openplan serve
 
 # V2
-OPENCODE_PASSWORD=secret opencode serve
+OPENPLAN_PASSWORD=secret openplan serve
 ```
 
 Zobacz [Web](/cli/web#authentication).

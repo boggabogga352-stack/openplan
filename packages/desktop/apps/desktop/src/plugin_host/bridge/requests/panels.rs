@@ -19,11 +19,11 @@ pub(super) fn show_pane_action(app: &mut App, tx: &mut Tx, instant: bool, f: imp
     }
 }
 
-pub(super) fn resolved_session_pane(pane: opencode_plugin_spec::ResolvedPanelPane) -> crate::panels::SessionPane {
+pub(super) fn resolved_session_pane(pane: openplan_plugin_spec::ResolvedPanelPane) -> crate::panels::SessionPane {
     match pane {
-        opencode_plugin_spec::ResolvedPanelPane::Side => crate::panels::SessionPane::Side,
-        opencode_plugin_spec::ResolvedPanelPane::Split => crate::panels::SessionPane::Split,
-        opencode_plugin_spec::ResolvedPanelPane::Bottom => crate::panels::SessionPane::Bottom,
+        openplan_plugin_spec::ResolvedPanelPane::Side => crate::panels::SessionPane::Side,
+        openplan_plugin_spec::ResolvedPanelPane::Split => crate::panels::SessionPane::Split,
+        openplan_plugin_spec::ResolvedPanelPane::Bottom => crate::panels::SessionPane::Bottom,
     }
 }
 

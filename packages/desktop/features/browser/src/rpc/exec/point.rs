@@ -4,7 +4,7 @@
 
 use std::collections::VecDeque;
 
-use opencode_kit::browser_rpc::{Outcome, failure_code};
+use openplan_kit::browser_rpc::{Outcome, failure_code};
 use serde_json::{Value, json};
 
 use super::super::session::SessionAttachment;

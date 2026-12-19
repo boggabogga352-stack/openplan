@@ -1,29 +1,29 @@
 ---
 title: "API 總覽"
-description: "使用個人 API 金鑰或服務帳號金鑰向 OpenCode 控制台 API 驗證，並限定每個金鑰能執行的操作。"
+description: "使用個人 API 金鑰或服務帳號金鑰向 OpenPlan 控制台 API 驗證，並限定每個金鑰能執行的操作。"
 ---
 
 控制台 API 讓你的指令碼與整合呼叫模型、匯出用量，並管理工作區成員、標籤、角色與邀請。每個請求都會以 API 金鑰驗證。
 
 ```bash
-curl --fail-with-body "https://opencode.ai/inference/v1/models" \
+curl --fail-with-body "https://openplan.ai/inference/v1/models" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
 | API                                                     | 端點                                                                                                                           |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [模型](/console/api/models)                             | `https://opencode.ai/console/api/v1/models`                                                                                    |
-| [推論](/console/api/inference)                          | `https://opencode.ai/inference/...`                                                                                            |
-| [Responses WebSocket](/console/api/responses-websocket) | OpenCode Models `wss://opencode.ai/inference/openai/v1/responses`<br />Go `wss://opencode.ai/inference/go/openai/v1/responses` |
+| [模型](/console/api/models)                             | `https://openplan.ai/console/api/v1/models`                                                                                    |
+| [推論](/console/api/inference)                          | `https://openplan.ai/inference/...`                                                                                            |
+| [Responses WebSocket](/console/api/responses-websocket) | OpenPlan Models `wss://openplan.ai/inference/openai/v1/responses`<br />Go `wss://openplan.ai/inference/go/openai/v1/responses` |
 | [圖片](/console/api/images)                             | 各供應商的原生 API                                                                                                             |
 | [影片](/console/api/videos)                             | 各供應商的原生 API                                                                                                             |
-| [Batch API](/console/api/batches)                       | `https://opencode.ai/inference/v1/batches`                                                                                     |
-| [AI SDK](/console/api/ai-sdk)                           | `@opencode/ai-sdk-provider`                                                                                                    |
-| [供應商](/console/api/providers)                        | `https://opencode.ai/inference/custom/...`                                                                                     |
-| [網路搜尋](/console/websearch#http-api)                 | `https://opencode.ai/console/api/websearch`                                                                                    |
-| [用量匯出](/console/api/usage-export)                   | `https://opencode.ai/console/api/v2/usage/export`                                                                              |
-| [預算策略](/console/api/budget-policies)                | `https://opencode.ai/console/api/v2/budget-policies`                                                                           |
-| [管理](/console/api/management)                         | `https://opencode.ai/console/api/v2/...`                                                                                       |
+| [Batch API](/console/api/batches)                       | `https://openplan.ai/inference/v1/batches`                                                                                     |
+| [AI SDK](/console/api/ai-sdk)                           | `@openplan/ai-sdk-provider`                                                                                                    |
+| [供應商](/console/api/providers)                        | `https://openplan.ai/inference/custom/...`                                                                                     |
+| [網路搜尋](/console/websearch#http-api)                 | `https://openplan.ai/console/api/websearch`                                                                                    |
+| [用量匯出](/console/api/usage-export)                   | `https://openplan.ai/console/api/v2/usage/export`                                                                              |
+| [預算策略](/console/api/budget-policies)                | `https://openplan.ai/console/api/v2/budget-policies`                                                                           |
+| [管理](/console/api/management)                         | `https://openplan.ai/console/api/v2/...`                                                                                       |
 
 ## 探索
 
@@ -31,9 +31,9 @@ curl --fail-with-body "https://opencode.ai/inference/v1/models" \
 
 | URL                                               | 回傳內容                                                                                              |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `https://opencode.ai/console/api/v2`              | 一份 JSON 索引，列出金鑰可觸及的每個端點及其 `access` 與 `conditional_access`，以及該部署的 `links`。 |
-| `https://opencode.ai/console/api/v2/llms.txt`     | 供 agent 使用的 Markdown 參考文件，也可從 `https://opencode.ai/console/llms.txt` 取得。               |
-| `https://opencode.ai/console/api/v2/openapi.json` | OpenAPI 3.1 文件。                                                                                    |
+| `https://openplan.ai/console/api/v2`              | 一份 JSON 索引，列出金鑰可觸及的每個端點及其 `access` 與 `conditional_access`，以及該部署的 `links`。 |
+| `https://openplan.ai/console/api/v2/llms.txt`     | 供 agent 使用的 Markdown 參考文件，也可從 `https://openplan.ai/console/llms.txt` 取得。               |
+| `https://openplan.ai/console/api/v2/openapi.json` | OpenAPI 3.1 文件。                                                                                    |
 
 索引與 OpenAPI 文件都會說明每項操作要求金鑰具備什麼：索引中為 `access`，文件中為 `x-required-access`。某項操作只在部分請求中需要的範圍，會在索引中帶有 `conditional_access`，在文件中帶有 `x-conditional-access`，兩者都是 `{ when, requires }` 規則組成的清單。若某個回應值的集合可能擴大，例如錯誤的 `code`，它就是開放字串，`x-known-values` 會列出本次發行包含的值。
 
@@ -63,7 +63,7 @@ Authorization: Bearer oc_sk_...
 
 個人金鑰代表你本人。你的角色、[預算](/console/budgets#member-budgets)與模型規則都會套用到它。
 
-1. 在[控制台](https://opencode.ai/console)中選取你的工作區，然後從帳號選單選擇 **API keys**。擁有者與管理員也可以在側邊欄開啟 **API › API keys**。
+1. 在[控制台](https://openplan.ai/console)中選取你的工作區，然後從帳號選單選擇 **API keys**。擁有者與管理員也可以在側邊欄開啟 **API › API keys**。
 2. 點選 **Create API key** 並輸入名稱。如果看到 **For**，請保持選取 **Me**。
 3. 如有需要，點選 **Change** 調整到期時間或權限。
 4. 點選 **Create** 並複製金鑰。

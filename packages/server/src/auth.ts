@@ -17,9 +17,9 @@ export type Info = {
 export const SESSION_COOKIE_SECONDS = 400 * 24 * 60 * 60
 export const FILE_TICKET_TTL_SECONDS = 60 * 60
 
-export class Config extends Context.Service<Config, Info>()("@opencode/ServerAuthConfig") {
+export class Config extends Context.Service<Config, Info>()("@openplan/ServerAuthConfig") {
   static configLayer(input: Pick<Info, "password">) {
-    return Layer.succeed(this, this.of({ ...input, username: "opencode" }))
+    return Layer.succeed(this, this.of({ ...input, username: "openplan" }))
   }
 
   static get layer() {
@@ -95,8 +95,8 @@ function verifySignature(token: string, mac: (timestamp: string) => string) {
   return timestamp
 }
 
-const SESSION_KEY = "opencode-session-v1"
-const FILE_TICKET_KEY = "opencode-machine-file-v1"
+const SESSION_KEY = "openplan-session-v1"
+const FILE_TICKET_KEY = "openplan-machine-file-v1"
 
 function sign(password: string, payload: string, label = SESSION_KEY) {
   const key = createHmac("sha256", password).update(label).digest()

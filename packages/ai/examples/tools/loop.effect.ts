@@ -1,7 +1,7 @@
 // #region docs
 import { Effect, Schema } from "effect"
-import { AI, ai, Message, tool } from "@opencode/ai/effect"
-import { openai } from "@opencode/ai/providers"
+import { AI, ai, Message, tool } from "@openplan/ai/effect"
+import { openai } from "@openplan/ai/providers"
 // #endregion
 import { Stream } from "effect"
 

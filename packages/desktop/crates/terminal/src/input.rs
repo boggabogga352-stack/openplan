@@ -126,7 +126,7 @@ impl VtCore {
     }
 
     /// Serializes terminal state to VT escape sequences, capping scrollback at `max_scrollback` rows
-    /// (matching OpenCode Desktop's 2,000-line persistence cap) while keeping full viewport + styles.
+    /// (matching OpenPlan Desktop's 2,000-line persistence cap) while keeping full viewport + styles.
     pub fn serialize_vt_capped(&self, max_scrollback: usize) -> Vec<u8> {
         let cols = self.cb().size.columns.max(1);
         if let Some(sb) = self.term.scrollbar() {

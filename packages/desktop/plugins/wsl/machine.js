@@ -1,6 +1,6 @@
 // The WSL main side's state machine (Desktop's `machine.ts`), as plain data. WSL itself runs one
 // host job at a time (probe the runtime, list distros, install WSL); each distro runs one job
-// (probe, install, update OpenCode, start or remove its server), and every completion carries
+// (probe, install, update OpenPlan, start or remove its server), and every completion carries
 // the attempt that started it, so a stale one changes nothing. `step` changes the state and
 // returns the effects; the controller (`app.js`) runs them.
 
@@ -16,7 +16,7 @@ machine.create = function create(configured) {
         installed: [],
         online: [],
         distroProbes: {},
-        opencodeChecks: {},
+        openplanChecks: {},
         pendingRestart: false,
         configured,
         host: null,
@@ -48,7 +48,7 @@ function needsCliCheck(s, distro) {
         p.canExecute &&
         p.hasBash &&
         p.hasCurl &&
-        (!hasOwn(s.opencodeChecks, distro) || s.opencodeChecks[distro] == null)
+        (!hasOwn(s.openplanChecks, distro) || s.openplanChecks[distro] == null)
     );
 }
 
@@ -62,7 +62,7 @@ function without(s, distro) {
     s.configured = kept;
     delete s.distros[distro];
     delete s.distroProbes[distro];
-    delete s.opencodeChecks[distro];
+    delete s.openplanChecks[distro];
 }
 
 // Clears cached verdicts for non-configured (addable) distros on an explicit refresh, leaving
@@ -74,9 +74,9 @@ function clearAddableProbes(s) {
             delete s.distroProbes[distro];
         }
     }
-    for (const distro of Object.keys(s.opencodeChecks)) {
+    for (const distro of Object.keys(s.openplanChecks)) {
         if (!isConfigured(s, distro)) {
-            delete s.opencodeChecks[distro];
+            delete s.openplanChecks[distro];
         }
     }
     const effects = [];
@@ -206,7 +206,7 @@ machine.step = function step(s, e) {
         if (d.status !== "probing" || d.attempt !== e.attempt) {
             return [];
         }
-        s.opencodeChecks[e.distro] = e.check;
+        s.openplanChecks[e.distro] = e.check;
         s.distros[e.distro] = { status: "idle", server: d.server };
         return [resolve(e.attempt)];
     }
@@ -262,7 +262,7 @@ machine.step = function step(s, e) {
         if (d.status !== "updating" || d.attempt !== e.attempt) {
             return [];
         }
-        s.opencodeChecks[e.distro] = e.check;
+        s.openplanChecks[e.distro] = e.check;
         if (!isConfigured(s, e.distro)) {
             s.distros[e.distro] = idle();
             return [resolve(e.attempt)];
@@ -282,7 +282,7 @@ machine.step = function step(s, e) {
             return [];
         }
         if (e.check) {
-            s.opencodeChecks[e.distro] = e.check;
+            s.openplanChecks[e.distro] = e.check;
         }
         s.distros[e.distro] = nextDistro;
         return [reject(e.attempt, { kind: "error", message: e.message })];
@@ -420,7 +420,7 @@ machine.step = function step(s, e) {
         // Background checks never overwrite what an update or removal decides.
         const d = distroOf(s, e.distro);
         if (isConfigured(s, e.distro) && d.status !== "updating" && d.status !== "removing") {
-            s.opencodeChecks[e.distro] = e.check;
+            s.openplanChecks[e.distro] = e.check;
         }
         return [];
     }
@@ -461,7 +461,7 @@ machine.published = function published(s) {
         installed: s.installed,
         online: s.online,
         distroProbes: s.distroProbes,
-        opencodeChecks: s.opencodeChecks,
+        openplanChecks: s.openplanChecks,
         pendingRestart: s.pendingRestart,
         servers,
         hostJob: s.host !== null ? "busy" : "idle",

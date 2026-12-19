@@ -1,6 +1,6 @@
 ---
 title: "Tastenbelegung"
-description: "Passe die Tastenbelegung der OpenCode CLI in cli.json an und schlage die ID und Standardbindung jedes Befehls nach."
+description: "Passe die Tastenbelegung der OpenPlan CLI in cli.json an und schlage die ID und Standardbindung jedes Befehls nach."
 ---
 
 Passe Bindungen in `cli.json` an:
@@ -95,14 +95,14 @@ Unbekannte Befehls-IDs werden ignoriert.
 | `command.palette.show`     | `ctrl+p`                  | Verfügbare Befehle auflisten        |
 | `help.show`                | `none`                    | Hilfedialog öffnen                  |
 | `docs.open`                | `none`                    | Dokumentation öffnen                |
-| `opencode.settings`        | `none`                    | Einstellungen öffnen                |
+| `openplan.settings`        | `none`                    | Einstellungen öffnen                |
 | `server.pair`              | `none`                    | Gerät koppeln                       |
 | `service.restart`          | `none`                    | Dienst neu starten                  |
 | `location.reload`          | `none`                    | Konfiguration neu laden             |
 
 ## Mini
 
-Der Befehl `app.clear` funktioniert nur in [`opencode mini`](/cli). Drücke `ctrl+l`, um den sichtbaren Bildschirm zu leeren und den Prompt
+Der Befehl `app.clear` funktioniert nur in [`openplan mini`](/cli). Drücke `ctrl+l`, um den sichtbaren Bildschirm zu leeren und den Prompt
 erneut zu zeichnen. Das Terminal behält den Scrollback.
 
 ```json title="cli.json"
@@ -172,8 +172,8 @@ Die ausgemusterten Konfigurationseinträge `diff.toggle`, `diff.expand`, `diff.e
 | `terminal.toggle`          | `<leader>t`     | Terminal-Bereich umschalten              |
 | `terminal.close`           | `<leader>up`    | Terminal-Bereich schließen               |
 | `session.toggle.scrollbar` | `none`          | Session-Scrollbar umschalten             |
-| `opencode.status`          | `<leader>s`     | Status anzeigen                          |
-| `opencode.debug`           | `none`          | Debug-Informationen anzeigen             |
+| `openplan.status`          | `<leader>s`     | Status anzeigen                          |
+| `openplan.debug`           | `none`          | Debug-Informationen anzeigen             |
 
 ## Sessions
 

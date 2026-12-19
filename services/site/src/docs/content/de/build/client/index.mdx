@@ -1,18 +1,18 @@
 ---
 title: "JavaScript"
-description: "Verbinde deine Anwendung mit einem OpenCode-Server über @opencode/client, den TypeScript-Client für die OpenCode HTTP API."
+description: "Verbinde deine Anwendung mit einem OpenPlan-Server über @openplan/client, den TypeScript-Client für die OpenPlan HTTP API."
 ---
 
-`@opencode/client` ist der TypeScript-Client für die OpenCode HTTP
+`@openplan/client` ist der TypeScript-Client für die OpenPlan HTTP
 API. Nutze ihn, wenn deine Anwendung über das Netzwerk eine Verbindung zu einem
-OpenCode-Server herstellt. Seine nativen Typen und Methoden werden aus demselben
+OpenPlan-Server herstellt. Seine nativen Typen und Methoden werden aus demselben
 Vertrag generiert wie die [API-Referenz](/build/api). Plugin-RPC-Typen stammen aus
 importierten RPC-Definitionen.
 
 ## Installation
 
 ```sh
-bun add @opencode/client
+bun add @openplan/client
 ```
 
 ## Client erstellen
@@ -21,9 +21,9 @@ Erstelle einen Client mit der Server-URL und rufe dann die nach API-Ressource
 gruppierten Methoden auf:
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { OpenPlan } from "@openplan/client"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -39,7 +39,7 @@ await client.session.prompt({
 
 ## Header und Anfragen
 
-Übergib Standard-Header für Authentifizierung oder Anwendung an `OpenCode.make`
+Übergib Standard-Header für Authentifizierung oder Anwendung an `OpenPlan.make`
 über `headers`. Du kannst auch eine eigene `fetch`-Implementierung angeben. Jede
 Operation akzeptiert Request-Optionen als letztes Argument, etwa für ein
 `AbortSignal` oder Header pro Anfrage. Event-Abonnements sind die Ausnahme: Sie
@@ -47,10 +47,10 @@ akzeptieren nur eine lokale Abbruchmöglichkeit für den Abonnenten und verwende
 die Header des Basis-Clients.
 
 ```ts
-const client = OpenCode.make({
-  baseUrl: "https://opencode.example.com",
+const client = OpenPlan.make({
+  baseUrl: "https://openplan.example.com",
   headers: {
-    authorization: `Bearer ${process.env.OPENCODE_TOKEN}`,
+    authorization: `Bearer ${process.env.OPENPLAN_TOKEN}`,
   },
 })
 
@@ -97,8 +97,8 @@ for await (const event of client.event.subscribe({ types: ["config.updated"] }))
 Importiere den gemeinsamen Vertrag eines Plugins und übergib ihn an `client.rpc`:
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
 const result = await acme.search(
@@ -156,7 +156,7 @@ Wert.
 
 Die Haupteinstiegspunkte des Clients sind browserkompatibel und enthalten keine
 lokale Prozessverwaltung. Importiere in einer Node-Anwendung die native
-Promise-Service-API aus `@opencode/client/service`.
+Promise-Service-API aus `@openplan/client/service`.
 
 - `Service.discover()` gibt einen funktionsfähigen registrierten Endpunkt zurück, ohne einen Prozess zu
   starten.
@@ -166,11 +166,11 @@ Promise-Service-API aus `@opencode/client/service`.
 - `Service.headers(endpoint)` erstellt die Authentifizierungs-Header für einen Client.
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Service } from "@opencode/client/service"
+import { OpenPlan } from "@openplan/client"
+import { Service } from "@openplan/client/service"
 
 const endpoint = await Service.ensure()
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: endpoint.url,
   headers: Service.headers(endpoint),
 })
@@ -184,9 +184,9 @@ exakten Wert oder ein Kompatibilitätsprädikat:
 
 ```ts
 const endpoint = await Service.ensure({
-  file: "/var/run/opencode/service.json",
+  file: "/var/run/openplan/service.json",
   version: (version) => version.startsWith("2."),
-  command: ["opencode", "serve", "--service"],
+  command: ["openplan", "serve", "--service"],
   onStart(reason, previousVersion) {
     console.log(reason, previousVersion)
   },
@@ -194,4 +194,4 @@ const endpoint = await Service.ensure({
 ```
 
 Lass diese Optionen weg, um den Standard-Registrierungspfad und den Befehl
-`opencode serve --service` zu verwenden.
+`openplan serve --service` zu verwenden.

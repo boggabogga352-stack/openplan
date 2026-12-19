@@ -1,9 +1,9 @@
 // #region docs
 import { Schema } from "effect"
-import { ai, Message, tool } from "@opencode/ai"
-import { openai } from "@opencode/ai/providers"
+import { ai, Message, tool } from "@openplan/ai"
+import { openai } from "@openplan/ai/providers"
 // #endregion
-import { AI } from "@opencode/ai"
+import { AI } from "@openplan/ai"
 
 export async function main(fetch?: typeof globalThis.fetch) {
   const client = fetch ? AI.make({ fetch }) : ai

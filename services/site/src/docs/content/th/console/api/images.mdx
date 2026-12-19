@@ -6,8 +6,8 @@ description: "สร้างและแก้ไขรูปภาพผ่า
 Console ให้บริการโมเดลรูปภาพบน API รูปภาพเนทีฟของผู้ให้บริการแต่ละราย การสร้างรูปภาพไม่ใช่ job คำขอรูปภาพหนึ่งคำขอจะคืนการตอบกลับ JSON หนึ่งรายการพร้อมไบต์รูปภาพแบบ base64 โดยค่าเริ่มต้น OpenAI สตรีมได้ด้วย `stream: true` และ Google สตรีมได้ด้วย `:streamGenerateContent` ทั้งสองจบในผลตอบกลับเดียวกัน การสร้างวิดีโอเป็น job จึงเริ่มที่ [API วิดีโอ](/console/api/videos) เมื่อผลลัพธ์เป็นวิดีโอ
 
 ```bash
-curl https://opencode.ai/inference/openai/v1/images/generations \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl https://openplan.ai/inference/openai/v1/images/generations \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -18,7 +18,7 @@ curl https://opencode.ai/inference/openai/v1/images/generations \
 
 ## การตรวจสอบสิทธิ์
 
-ส่ง[คีย์ API ส่วนตัว](/console/api#personal-api-keys)หรือ[คีย์บัญชีบริการ](/console/api#service-accounts)เป็นโทเคน Bearer โมเดลรูปภาพเป็น OpenCode Models แบบเสียเงินและเรียกเก็บจากยอดคงเหลือของเวิร์กสเปซ การสมัครสมาชิก Go หรือระดับฟรีไม่ครอบคลุมโมเดลเหล่านี้
+ส่ง[คีย์ API ส่วนตัว](/console/api#personal-api-keys)หรือ[คีย์บัญชีบริการ](/console/api#service-accounts)เป็นโทเคน Bearer โมเดลรูปภาพเป็น OpenPlan Models แบบเสียเงินและเรียกเก็บจากยอดคงเหลือของเวิร์กสเปซ การสมัครสมาชิก Go หรือระดับฟรีไม่ครอบคลุมโมเดลเหล่านี้
 
 ```text
 Authorization: Bearer oc_sk_...
@@ -37,7 +37,7 @@ Google รับเฮดเดอร์ `x-goog-api-key` ของตนเอ�
 | xAI Images    | `grok-imagine-image-2.0`                         | `POST /inference/xai/v1/images/generations` และ `/edits`       |
 | OpenRouter    | `seedream-5.5`                                   | `POST /inference/openrouter/api/v1/images`                     |
 
-ทุกพาธขึ้นต้นด้วย `https://opencode.ai` ดู[รายการโมเดลล่าสุด](/console/api/models#inference-model-lists)
+ทุกพาธขึ้นต้นด้วย `https://openplan.ai` ดู[รายการโมเดลล่าสุด](/console/api/models#inference-model-lists)
 
 ## สตรีมการตอบกลับ
 
@@ -46,8 +46,8 @@ OpenAI และ Google สตรีมการตอบกลับรูป�
 สำหรับ OpenAI ให้ตั้ง `stream: true` และอาจตั้ง `partial_images` ตั้งแต่ 0 ถึง 3 แต่ละอีเวนต์มีไบต์ base64 และอีเวนต์ที่เสร็จสมบูรณ์มีข้อมูล usage
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -62,7 +62,7 @@ event: image_generation.partial_image
 data: {"type":"image_generation.partial_image","partial_image_index":0,"b64_json":"..."}
 
 event: image_generation.completed
-data: {"type":"image_generation.completed","b64_json":"...","output_format":"png","usage":{"input_tokens":20,"output_tokens":10,"total_tokens":30,"cost":1.00046,"opencode":{"billing_source":"balance","list_cost":1.00046,"tokens":{"input":20,"output":10,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"type":"image_generation.completed","b64_json":"...","output_format":"png","usage":{"input_tokens":20,"output_tokens":10,"total_tokens":30,"cost":1.00046,"openplan":{"billing_source":"balance","list_cost":1.00046,"tokens":{"input":20,"output":10,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 การแก้ไขจะสตรีม `image_edit.partial_image` และ `image_edit.completed` แทน
@@ -70,8 +70,8 @@ data: {"type":"image_generation.completed","b64_json":"...","output_format":"png
 สำหรับ Google ให้เรียก `:streamGenerateContent` บนพาธของโมเดล Console ตอบบรรทัด `data:` ของ SSE ด้วย chunk ของ candidate แบบเนทีฟ อ่านข้อมูล inline และ `usageMetadata` สุดท้าย
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:streamGenerateContent" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:streamGenerateContent" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "contents": [{ "role": "user", "parts": [{ "text": "A paper-plane icon on a blue background" }] }],
@@ -82,7 +82,7 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-ban
 ```text
 data: {"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"..."}}]}}]}
 data: {"candidates":[{"finishReason":"STOP","content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"..."}}]}}]}
-data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalTokenCount":1674,"candidatesTokensDetails":[{"modality":"IMAGE","tokenCount":1667}],"cost":0.0500205,"opencode":{"billing_source":"balance","list_cost":0.0500205,"tokens":{"input":7,"output":1667,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
+data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalTokenCount":1674,"candidatesTokensDetails":[{"modality":"IMAGE","tokenCount":1667}],"cost":0.0500205,"openplan":{"billing_source":"balance","list_cost":0.0500205,"tokens":{"input":7,"output":1667,"reasoning":0,"cache_read":0,"cache_write_5m":0,"cache_write_1h":0}}}}
 ```
 
 อีเวนต์ที่เสร็จสมบูรณ์หรือ chunk สุดท้ายของ Google ยังมีฟิลด์การเรียกเก็บเงินที่อธิบายใน[การเรียกเก็บเงิน](#billing) `inlineData.mimeType` ของ chunk รูปภาพคือรูปแบบเอาต์พุต
@@ -94,8 +94,8 @@ data: {"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1667,"totalT
 ### สร้างภาพด้วย OpenAI
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.5-sunburst",
@@ -131,7 +131,7 @@ curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
     "output_tokens": 4160,
     "total_tokens": 4172,
     "cost": 1.124896,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 1.124896,
       "tokens": {
@@ -154,8 +154,8 @@ curl -X POST "https://opencode.ai/inference/openai/v1/images/generations" \
 การแก้ไขอัปโหลดรูปภาพต้นฉบับเป็นข้อมูลฟอร์มแบบ multipart ส่งภาพอ้างอิง 1 ถึง 16 ภาพใน `image[]` พร้อมแมสก์ PNG ที่ไม่บังคับได้ไม่เกินหนึ่งรายการใน `mask`
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/images/edits" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openai/v1/images/edits" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -F model=gpt-image-2.5-sunburst \
   -F "image[]=@living-room.png" \
   -F "mask=@window-mask.png" \
@@ -172,8 +172,8 @@ curl -X POST "https://opencode.ai/inference/openai/v1/images/edits" \
 ### สร้างภาพ Gemini
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "contents": [{ "role": "user", "parts": [{ "text": "A paper-plane icon on a blue background" }] }],
@@ -220,7 +220,7 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-ban
     "totalTokenCount": 1674,
     "candidatesTokensDetails": [{ "modality": "IMAGE", "tokenCount": 1667 }],
     "cost": 0.0500205,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.0500205,
       "tokens": {
@@ -240,7 +240,7 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-ban
 
 ### แก้ไขภาพ Gemini
 
-เพิ่มรูปภาพต้นฉบับเป็นส่วน `inlineData` ข้างพรอมต์ ข้อมูลเป็น base64 ไม่ใช่ data URL ส่ง JSON นี้ด้วย POST ไปที่ `https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent` พร้อมเฮดเดอร์ Bearer เดียวกัน
+เพิ่มรูปภาพต้นฉบับเป็นส่วน `inlineData` ข้างพรอมต์ ข้อมูลเป็น base64 ไม่ใช่ data URL ส่ง JSON นี้ด้วย POST ไปที่ `https://openplan.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent` พร้อมเฮดเดอร์ Bearer เดียวกัน
 
 ```json
 {
@@ -266,8 +266,8 @@ curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-nano-ban
 ### สร้างภาพ xAI
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/images/generations" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-image-2.0",
@@ -299,7 +299,7 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
   "usage": {
     "cost_in_usd_ticks": 800000000,
     "cost": 0.08,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.08,
       "tokens": { "input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cache_write_5m": 0, "cache_write_1h": 0 }
@@ -308,15 +308,15 @@ curl -X POST "https://opencode.ai/inference/xai/v1/images/generations" \
 }
 ```
 
-xAI อาจไม่ส่งรูปภาพกลับเพราะการกลั่นกรอง แถวที่ถูกกักไว้มี `respect_moderation: false` และไม่มีไบต์ ระบบเรียกเก็บเฉพาะแถวที่ส่งมอบแล้ว `cost_in_usd_ticks` เป็นเมทาดาทาการเรียกเก็บเงินที่ xAI รายงานเอง ไม่ใช่จำนวนที่ Console เรียกเก็บ ฟิลด์ `cost` และ `opencode` คือฟิลด์การเรียกเก็บเงินของ Console
+xAI อาจไม่ส่งรูปภาพกลับเพราะการกลั่นกรอง แถวที่ถูกกักไว้มี `respect_moderation: false` และไม่มีไบต์ ระบบเรียกเก็บเฉพาะแถวที่ส่งมอบแล้ว `cost_in_usd_ticks` เป็นเมทาดาทาการเรียกเก็บเงินที่ xAI รายงานเอง ไม่ใช่จำนวนที่ Console เรียกเก็บ ฟิลด์ `cost` และ `openplan` คือฟิลด์การเรียกเก็บเงินของ Console
 
 ### แก้ไขภาพ xAI
 
 การแก้ไขของ xAI ใช้เนื้อหา JSON ส่งภาพอ้างอิงหนึ่งภาพใน `image` หรือหลายภาพใน `images` ภาพอ้างอิงเป็น URL HTTPS สาธารณะหรือ data URL แบบ base64
 
 ```bash
-curl -X POST "https://opencode.ai/inference/xai/v1/images/edits" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/xai/v1/images/edits" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "grok-imagine-image-2.0",
@@ -335,8 +335,8 @@ API รูปภาพของ OpenRouter สร้างภาพ Seedream แ
 ### สร้างภาพ Seedream
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
-  -H "Authorization: Bearer $OPENCODE_API_KEY" \
+curl -X POST "https://openplan.ai/inference/openrouter/api/v1/images" \
+  -H "Authorization: Bearer $OPENPLAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "seedream-5.5",
@@ -367,7 +367,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
     "completion_tokens": 4096,
     "total_tokens": 4108,
     "cost": 0.02,
-    "opencode": {
+    "openplan": {
       "billing_source": "balance",
       "list_cost": 0.02,
       "tokens": {
@@ -383,7 +383,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
 }
 ```
 
-ภาพอ้างอิงถือเป็นการแก้ไข ให้ส่งเป็น `input_references` บนเอนด์พอยต์เดียวกัน ส่ง JSON นี้ด้วย POST ไปที่ `https://opencode.ai/inference/openrouter/api/v1/images` พร้อมเฮดเดอร์ Bearer เดียวกัน
+ภาพอ้างอิงถือเป็นการแก้ไข ให้ส่งเป็น `input_references` บนเอนด์พอยต์เดียวกัน ส่ง JSON นี้ด้วย POST ไปที่ `https://openplan.ai/inference/openrouter/api/v1/images` พร้อมเฮดเดอร์ Bearer เดียวกัน
 
 ```json
 {
@@ -395,7 +395,7 @@ curl -X POST "https://opencode.ai/inference/openrouter/api/v1/images" \
 
 ### แยกภาพ Seedream เป็นเลเยอร์
 
-Seedream คืนการแยกเป็นเลเยอร์ได้ การแยกเลเยอร์ต้องมีภาพอ้างอิงอินพุตพอดีหนึ่งภาพ ตั้ง `n` เป็น 1 หรือละไว้ และจำนวน `max_images` ที่จำเป็นตั้งแต่ 2 ถึง 16 ละ `background` ไว้ เพราะการแยกเลเยอร์ไม่รับพารามิเตอร์นี้ ส่ง JSON นี้ด้วย POST ไปที่ `https://opencode.ai/inference/openrouter/api/v1/images` พร้อมเฮดเดอร์ Bearer เดียวกัน
+Seedream คืนการแยกเป็นเลเยอร์ได้ การแยกเลเยอร์ต้องมีภาพอ้างอิงอินพุตพอดีหนึ่งภาพ ตั้ง `n` เป็น 1 หรือละไว้ และจำนวน `max_images` ที่จำเป็นตั้งแต่ 2 ถึง 16 ละ `background` ไว้ เพราะการแยกเลเยอร์ไม่รับพารามิเตอร์นี้ ส่ง JSON นี้ด้วย POST ไปที่ `https://openplan.ai/inference/openrouter/api/v1/images` พร้อมเฮดเดอร์ Bearer เดียวกัน
 
 ```json
 {
@@ -432,7 +432,7 @@ Seedream คืนการแยกเป็นเลเยอร์ได้ �
 
 ## การเรียกเก็บเงิน
 
-โมเดลรูปภาพเรียกเก็บเงินต่อรูปที่เสร็จสมบูรณ์หรือต่อโทเคนรูปภาพ ฟิลด์การเรียกเก็บเงินอยู่ใน `usage` สำหรับ OpenAI, xAI และ OpenRouter และอยู่ใน `usageMetadata` สำหรับ Gemini `opencode.tokens` สะท้อนจำนวนโทเคนในการตอบกลับเดียวกัน OpenAI บวกค่าใช้จ่ายต่อรูปเข้ากับค่าใช้จ่ายโทเคนอินพุตและเอาต์พุต ตัวอย่าง xAI ไม่ได้รายงานจำนวนโทเคน ตัวนับจึงเป็นศูนย์ จำนวนโทเคนและจำนวนเงินเป็นเพียงตัวอย่าง ดู[ค่าใช้จ่าย](/console/api/inference#cost)
+โมเดลรูปภาพเรียกเก็บเงินต่อรูปที่เสร็จสมบูรณ์หรือต่อโทเคนรูปภาพ ฟิลด์การเรียกเก็บเงินอยู่ใน `usage` สำหรับ OpenAI, xAI และ OpenRouter และอยู่ใน `usageMetadata` สำหรับ Gemini `openplan.tokens` สะท้อนจำนวนโทเคนในการตอบกลับเดียวกัน OpenAI บวกค่าใช้จ่ายต่อรูปเข้ากับค่าใช้จ่ายโทเคนอินพุตและเอาต์พุต ตัวอย่าง xAI ไม่ได้รายงานจำนวนโทเคน ตัวนับจึงเป็นศูนย์ จำนวนโทเคนและจำนวนเงินเป็นเพียงตัวอย่าง ดู[ค่าใช้จ่าย](/console/api/inference#cost)
 
 ## ข้อผิดพลาด
 
@@ -466,5 +466,5 @@ Google ใช้ออบเจกต์ของตนเอง
 ## ที่เกี่ยวข้อง
 
 - [API แบตช์](/console/api/batches#generate-images) สร้างรูปภาพจากพรอมต์บนโมเดลรูปภาพที่รองรับแบตช์ในราคาแบตช์
-- [`generate_image`](/tools#image-generate) ใช้โมเดลรูปภาพจากเซสชัน OpenCode
+- [`generate_image`](/tools#image-generate) ใช้โมเดลรูปภาพจากเซสชัน OpenPlan
 - [API วิดีโอ](/console/api/videos) สร้างงานวิดีโอแบบอะซิงโครนัส

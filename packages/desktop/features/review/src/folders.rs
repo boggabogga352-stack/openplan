@@ -70,9 +70,9 @@ impl Listing {
 impl SessionReview {
     pub fn folder_label(&self, path: &str) -> Option<String> {
         match self.folders.get(path)? {
-            Listing::Ready { entries, more: true } => Some(opencode_i18n::t!("plugin.review.folder.more", count = *entries)),
+            Listing::Ready { entries, more: true } => Some(openplan_i18n::t!("plugin.review.folder.more", count = *entries)),
             Listing::Ready { entries, .. } => Some(entries.to_string()),
-            Listing::Failed => Some(opencode_i18n::t!("plugin.review.folder.failed").to_owned()),
+            Listing::Failed => Some(openplan_i18n::t!("plugin.review.folder.failed").to_owned()),
             _ => None,
         }
     }
@@ -132,27 +132,27 @@ impl SessionReview {
 /// while rejecting empty or whitespace-only roots, null bytes, absolute/drive-prefixed paths,
 /// empty segments, and `.` / `..` traversal segments.
 fn join_untracked_subdir(root: &str, rel: &str) -> Option<String> {
-    let base = opencode_kit::path::trim(root);
+    let base = openplan_kit::path::trim(root);
     if base.trim().is_empty()
         || root.trim().is_empty()
         || root.contains('\0')
         || rel.contains('\0')
-        || opencode_kit::path::is_absolute(rel)
+        || openplan_kit::path::is_absolute(rel)
     {
         return None;
     }
-    let clean = rel.trim_matches(opencode_kit::path::SEPARATORS);
+    let clean = rel.trim_matches(openplan_kit::path::SEPARATORS);
     if clean.is_empty()
         || clean
-            .split(opencode_kit::path::SEPARATORS)
+            .split(openplan_kit::path::SEPARATORS)
             .any(|seg| seg.is_empty() || seg == "." || seg == "..")
-        || opencode_kit::path::windows(clean)
+        || openplan_kit::path::windows(clean)
     {
         return None;
     }
     let sep = if root.contains('\\') { '\\' } else { '/' };
     let joined = if sep == '\\' { clean.replace('/', "\\") } else { clean.replace('\\', "/") };
-    if base.ends_with(opencode_kit::path::SEPARATORS) {
+    if base.ends_with(openplan_kit::path::SEPARATORS) {
         Some(format!("{base}{joined}"))
     } else {
         Some(format!("{base}{sep}{joined}"))
@@ -242,7 +242,7 @@ pub fn expand_folder(host: &mut dyn ReviewHost, sid: &str, path: &str, open: boo
     let mode_name = if mode == ChangeMode::Branch { "branch" } else { "working" };
     let url = format!(
         "/api/vcs/diff?location%5Bdirectory%5D={}&mode={mode_name}&untracked=folders&context={}",
-        opencode_search::query::percent_encode(&dir),
+        openplan_search::query::percent_encode(&dir),
         FULL_DIFF_CONTEXT,
     );
     let server_base = live_base.unwrap_or_default();
@@ -260,7 +260,7 @@ fn discard_loaded(result: Result<ChangeList, String>) {
     if let Ok(rows) = result
         && !rows.files.is_empty()
     {
-        opencode_code_view::prepared::drop_off_ui(rows.files);
+        openplan_code_view::prepared::drop_off_ui(rows.files);
     }
 }
 
@@ -323,12 +323,12 @@ pub(crate) fn apply_loaded(
                 }
             }
             Ok(rows) => {
-                let prefix = path.trim_matches(opencode_kit::path::SEPARATORS);
+                let prefix = path.trim_matches(openplan_kit::path::SEPARATORS);
                 let is_descendant = |p: &str| {
                     !prefix.is_empty()
                         && p.strip_prefix(prefix).is_some_and(|rest| {
-                            rest.starts_with(opencode_kit::path::SEPARATORS)
-                                && !rest.trim_matches(opencode_kit::path::SEPARATORS).is_empty()
+                            rest.starts_with(openplan_kit::path::SEPARATORS)
+                                && !rest.trim_matches(openplan_kit::path::SEPARATORS).is_empty()
                         })
                 };
                 let mut opened: HashMap<_, _> =
@@ -362,7 +362,7 @@ pub(crate) fn apply_loaded(
                 }
                 if !added_folder && new_meta.is_empty() {
                     if !rows.files.is_empty() {
-                        opencode_code_view::prepared::drop_off_ui(rows.files);
+                        openplan_code_view::prepared::drop_off_ui(rows.files);
                     }
                 } else {
                     let offset =
@@ -381,13 +381,13 @@ pub(crate) fn apply_loaded(
                             .into_iter()
                             .partition(|fd| known_added.remove(fd.path()));
                         if !discarded.is_empty() {
-                            opencode_code_view::prepared::drop_off_ui(discarded);
+                            openplan_code_view::prepared::drop_off_ui(discarded);
                         }
                         sr.append_files(accepted, meta, paths, diff_mode, expand_mode, wrap);
                     } else {
                         sr.land_summary(meta, crate::SharedSlice::from(paths));
                         if !rows.files.is_empty() {
-                            opencode_code_view::prepared::drop_off_ui(rows.files);
+                            openplan_code_view::prepared::drop_off_ui(rows.files);
                         }
                     }
                     for (folder, open) in opened {

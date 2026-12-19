@@ -1,5 +1,5 @@
 [package]
-name = "opencode-plugin"
+name = "openplan-plugin"
 description = "Plugin loaders and host runtime for the native TUI."
 version.workspace = true
 edition.workspace = true
@@ -11,15 +11,15 @@ workspace = true
 
 [dependencies]
 opentui.workspace = true
-opencode-tui-ui.workspace = true
+openplan-tui-ui.workspace = true
 log.workspace = true
-opencode-plugin-abi.workspace = true
-opencode-util.workspace = true
+openplan-plugin-abi.workspace = true
+openplan-util.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 unicode-segmentation = "1"
 unicode-width.workspace = true
-opencode-api-types.workspace = true
+openplan-api-types.workspace = true
 url.workspace = true
 ring.workspace = true
 psychoscript = { workspace = true, optional = true }
@@ -32,10 +32,10 @@ oxc_regular_expression = { workspace = true, optional = true }
 oxc_span = { workspace = true, optional = true }
 
 [features]
-# Disable the JS host at runtime with `OPENCODE_PLUGIN_JS=0`.
+# Disable the JS host at runtime with `OPENPLAN_PLUGIN_JS=0`.
 default = ["ts", "script"]
 ts = []
-# Disable script plugins at runtime with `OPENCODE_PLUGIN_SCRIPT=0`.
+# Disable script plugins at runtime with `OPENPLAN_PLUGIN_SCRIPT=0`.
 script = [
     "dep:psychoscript",
     "dep:psychoscript-std",
@@ -52,6 +52,6 @@ script = [
 libc.workspace = true
 
 [dev-dependencies]
-opencode-util.workspace = true
+openplan-util.workspace = true
 # The operations table test's Rust column (`client::probe`).
-opencode-api-types = { workspace = true, features = ["probe"] }
+openplan-api-types = { workspace = true, features = ["probe"] }

@@ -1,15 +1,15 @@
 ---
 title: Policies
-description: Control which configured resources OpenCode may use.
+description: Control which configured resources OpenPlan may use.
 ---
 
-:::caution[Requires OpenCode 2]
-Policies are not enforced in OpenCode 1. The examples on this page require OpenCode 2. In OpenCode 1, use [`disabled_providers`](/docs/config#disabled-providers) or [`enabled_providers`](/docs/config#enabled-providers) to control provider availability. See the [OpenCode 2 policies documentation](https://opencode.ai/docs/policies/) for current usage.
+:::caution[Requires OpenPlan 2]
+Policies are not enforced in OpenPlan 1. The examples on this page require OpenPlan 2. In OpenPlan 1, use [`disabled_providers`](/docs/config#disabled-providers) or [`enabled_providers`](/docs/config#enabled-providers) to control provider availability. See the [OpenPlan 2 policies documentation](https://openplan.ai/docs/policies/) for current usage.
 :::
 
-Policies control whether OpenCode may perform an action on a named resource. This OpenCode 2 feature is experimental and is configured with the `experimental.policies` array in `opencode.json`.
+Policies control whether OpenPlan may perform an action on a named resource. This OpenPlan 2 feature is experimental and is configured with the `experimental.policies` array in `openplan.json`.
 
-Policies are separate from [permissions](/docs/permissions). Permissions control what tools can do during a session, while policies control whether OpenCode may use a resource such as an LLM provider.
+Policies are separate from [permissions](/docs/permissions). Permissions control what tools can do during a session, while policies control whether OpenPlan may use a resource such as an LLM provider.
 
 ---
 
@@ -23,9 +23,9 @@ Each policy statement has three fields:
 
 For example, deny use of the `openai` provider:
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "policies": [
       {
@@ -44,7 +44,7 @@ A provider denied by policy is not available for model selection or model use, e
 
 ## Available Policies
 
-OpenCode currently supports one policy action:
+OpenPlan currently supports one policy action:
 
 | Action         | Resource                      | Description                           |
 | -------------- | ----------------------------- | ------------------------------------- |
@@ -58,9 +58,9 @@ More policy actions may be added in the future.
 
 The `resource` field supports wildcard matching. Use `*` to match zero or more characters and `?` to match one character.
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "policies": [
       {
@@ -83,9 +83,9 @@ When multiple statements match, the last matching statement wins. Put broad rule
 
 For example, allow only Anthropic:
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "policies": [
       {
@@ -111,11 +111,11 @@ Policies may be set in both your global config and project config. If policies f
 
 ## Provider Lists
 
-In OpenCode 2, use policies instead of the older `disabled_providers` and `enabled_providers` settings when controlling provider access. Keep using those provider lists in OpenCode 1.
+In OpenPlan 2, use policies instead of the older `disabled_providers` and `enabled_providers` settings when controlling provider access. Keep using those provider lists in OpenPlan 1.
 
 To replace `disabled_providers`:
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
   "experimental": {
     "policies": [
@@ -128,7 +128,7 @@ To replace `disabled_providers`:
 
 To replace `enabled_providers`, deny all providers first and allow the selected providers after it:
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
   "experimental": {
     "policies": [

@@ -275,7 +275,7 @@ fn match_email(bytes: &[u8], start: usize) -> Option<usize> {
 }
 
 /// Matches bare `<user>@<box>` shell/SSH identifiers (e.g. `alice@macbook-pro`) while preserving
-/// package specs (`opencode@latest`, `opencode@1.2.3`, `rune@f83c7ac`).
+/// package specs (`openplan@latest`, `openplan@1.2.3`, `rune@f83c7ac`).
 fn match_user_at_host(bytes: &[u8], start: usize) -> Option<usize> {
     const DIST_TAGS: &[&[u8]] = &[
         b"latest",

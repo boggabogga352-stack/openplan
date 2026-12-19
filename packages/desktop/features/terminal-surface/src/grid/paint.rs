@@ -2,8 +2,8 @@
 //! hovered link underlines, and the input method's composition.
 
 use rune::{El, LineCap, Shape, Span, TextStyle, canvas, el, rich};
-use opencode_ui::palette::Pal;
-use opencode_ui::virtual_key::with_u64_key;
+use openplan_ui::palette::Pal;
+use openplan_ui::virtual_key::with_u64_key;
 use terminal::{CursorShape, TerminalSnapshot};
 
 use super::PAD_X;
@@ -24,9 +24,9 @@ pub(super) fn render_marks<'a>(
     snap.marks.iter().map(move |&(row, mark)| {
         let took = took(mark.ms);
         let (color, said) = match mark.exit {
-            Some(0) => (p.success, opencode_i18n::t!("rune.terminal.mark.ok", duration = took)),
-            Some(code) => (p.danger, opencode_i18n::t!("rune.terminal.mark.failed", code = code.to_string(), duration = took)),
-            None => (p.muted, opencode_i18n::t!("rune.terminal.mark.finished", duration = took)),
+            Some(0) => (p.success, openplan_i18n::t!("rune.terminal.mark.ok", duration = took)),
+            Some(code) => (p.danger, openplan_i18n::t!("rune.terminal.mark.failed", code = code.to_string(), duration = took)),
+            None => (p.muted, openplan_i18n::t!("rune.terminal.mark.finished", duration = took)),
         };
         with_u64_key("terminal-mark-", u64::from(row), |k| el().key(k))
             .absolute((PAD_X - dot) / 2.0, f32::from(row) * cell_h + (cell_h - dot) / 2.0)

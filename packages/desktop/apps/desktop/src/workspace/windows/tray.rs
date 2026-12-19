@@ -1,7 +1,7 @@
 //! Only the hidden last window owns a tray icon. Releasing the slot removes it.
 
-use opencode_i18n::t;
-use opencode_kernel::Slot;
+use openplan_i18n::t;
+use openplan_kernel::Slot;
 use rune::{AppHandle, Tray, TrayError, TrayEvent, TrayIcon, TrayItem, TraySpec};
 
 use crate::App;
@@ -10,7 +10,7 @@ pub(super) static ICON: Slot<Tray> = Slot::new();
 
 pub(super) fn create(app: AppHandle<App>) -> Result<Tray, TrayError> {
     let product = crate::launch::product();
-    let png: &[u8] = if matches!(option_env!("OPENCODE_RUNE_BUILD_CHANNEL"), Some("stable")) {
+    let png: &[u8] = if matches!(option_env!("OPENPLAN_RUNE_BUILD_CHANNEL"), Some("stable")) {
         include_bytes!("../../../assets/icon-prod/32x32.png")
     } else {
         include_bytes!("../../../assets/icon-dev/32x32.png")

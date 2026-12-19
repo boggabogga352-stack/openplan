@@ -15,7 +15,7 @@ use std::hash::{Hash, Hasher};
 #[cfg(feature = "perf-monitor")]
 use std::sync::Arc;
 
-use opencode_kit::model::SharedStr;
+use openplan_kit::model::SharedStr;
 use rune_psychoscript::Data;
 use rustc_hash::{FxHashMap, FxHashSet};
 
@@ -72,7 +72,7 @@ fn arc_str_bytes(s: &Arc<str>, seen_bytes: &mut HashSet<usize>) -> usize {
 }
 
 struct ServerSweepEntry {
-    server: opencode_kit::servers::ServerKey,
+    server: openplan_kit::servers::ServerKey,
     inputs: SessionInputs,
     /// `(fx_hash64(session_id), row_version)` aligned 1:1 with `app.sessions`.
     rows: Vec<(u64, u64)>,
@@ -167,7 +167,7 @@ impl CachedSessionSweep {
 /// as well as version: checking out a server swaps its cells into the window.
 #[derive(Clone, PartialEq, Eq)]
 pub(crate) struct SessionInputs {
-    server: opencode_kit::servers::ServerKey,
+    server: openplan_kit::servers::ServerKey,
     shared: [Stamp; 10],
     sandboxes_ver: u64,
     session_signal: (u64, u64),
@@ -194,7 +194,7 @@ impl SessionInputs {
                 Stamp(slots.cell_id(&crate::permission::PERMISSION_SENT), slots.version(&crate::permission::PERMISSION_SENT)),
                 Stamp(slots.cell_id(&crate::new_worktree::NEW_WORKTREE), slots.version(&crate::new_worktree::NEW_WORKTREE)),
             ],
-            sandboxes_ver: opencode_kit::model::project_sandboxes_version(),
+            sandboxes_ver: openplan_kit::model::project_sandboxes_version(),
             session_signal: app.transcript_edits.session_signal_version(transcript.0, transcript.1),
             transcript,
         }
@@ -319,7 +319,7 @@ fn observe_version(app: &App, plugin: &str, name: &str) -> Option<u64> {
             let p = crate::palette::pal(app.plugins.dark.get());
             Some(hash((p.theme, p.generation, p.dark)))
         }
-        "I18n.Changed" | "App.LocaleChanged" => Some(hash(opencode_i18n::locale().id())),
+        "I18n.Changed" | "App.LocaleChanged" => Some(hash(openplan_i18n::locale().id())),
         "App.ReducedMotionChanged" => Some(u64::from(*app.appearance_state.reduced_motion)),
         "App.VisibilityChanged" => Some(u64::from(super::app_meta::window_visible(app))),
         "App.RouteChanged" => Some(super::app::route_hash(app)),
@@ -379,7 +379,7 @@ fn observe_payload(app: &App, plugin: &str, name: &str) -> Data {
             let p = crate::palette::pal(app.plugins.dark.get());
             map([("scheme", Data::String(if p.dark { "dark" } else { "light" }.into()))])
         }
-        "I18n.Changed" | "App.LocaleChanged" => Data::String(opencode_i18n::locale().id().to_owned()),
+        "I18n.Changed" | "App.LocaleChanged" => Data::String(openplan_i18n::locale().id().to_owned()),
         "App.ReducedMotionChanged" => Data::Bool(*app.appearance_state.reduced_motion),
         "App.VisibilityChanged" => Data::Bool(super::app_meta::window_visible(app)),
         "App.RouteChanged" => {
@@ -444,13 +444,13 @@ pub(super) fn sessions_dep_hash(app: &App) -> u64 {
 
 struct SweepRows<'a>(
     std::iter::Zip<
-        std::slice::Iter<'a, opencode_kit::model::SessionInfo>,
+        std::slice::Iter<'a, openplan_kit::model::SessionInfo>,
         std::slice::Iter<'a, (u64, u64)>,
     >,
 );
 
 impl<'a> Iterator for SweepRows<'a> {
-    type Item = (&'a opencode_kit::model::SharedStr, &'a u64);
+    type Item = (&'a openplan_kit::model::SharedStr, &'a u64);
 
     #[inline]
     fn next(&mut self) -> Option<Self::Item> {
@@ -505,7 +505,7 @@ fn ensure_sweep<'s>(
 fn refresh_sweep_row<'a>(
     entry: &mut ServerSweepEntry,
     app: &App,
-    sessions_untracked: &'a [opencode_kit::model::SessionInfo],
+    sessions_untracked: &'a [openplan_kit::model::SessionInfo],
     session_ids: &mut Option<FxHashSet<&'a str>>,
     id: &str,
     mark_open: bool,
@@ -615,7 +615,7 @@ fn try_incremental_sweep(entry: &mut ServerSweepEntry, app: &App, inputs: &Sessi
 
 fn rebuild_sweep_entry<'a>(entry: &mut ServerSweepEntry, app: &'a App, inputs: &SessionInputs) {
     let running: FxHashSet<&'a str> = running_ancestors(app);
-    let proj_by_id: FxHashMap<&'a str, &'a opencode_kit::model::Project> =
+    let proj_by_id: FxHashMap<&'a str, &'a openplan_kit::model::Project> =
         app.projects.iter().map(|p| (p.id.as_str(), p)).collect();
     let mut dir_cache: FxHashMap<(&'a str, &'a str), Option<&'a str>> = FxHashMap::default();
     let mut req_flags: FxHashMap<&'a str, (bool, bool)> = FxHashMap::default();
@@ -627,8 +627,8 @@ fn rebuild_sweep_entry<'a>(entry: &mut ServerSweepEntry, app: &'a App, inputs: &
             .for_server(app.checkout.active_untracked());
         for (sid, req_id) in app.requests.iter() {
             let (is_form, required) = match app.pending.iter().find(|p| p.id() == req_id) {
-                Some(opencode_kit::model::Pending::Form { .. }) => (true, false),
-                Some(opencode_kit::model::Pending::Permission { required, .. }) => (false, *required),
+                Some(openplan_kit::model::Pending::Form { .. }) => (true, false),
+                Some(openplan_kit::model::Pending::Permission { required, .. }) => (false, *required),
                 None => (!req_id.starts_with("per"), false),
             };
             let active_perm = !is_form && !sent.busy(req_id) && (!app.auto_accepts(sid) || required);
@@ -648,7 +648,7 @@ fn rebuild_sweep_entry<'a>(entry: &mut ServerSweepEntry, app: &'a App, inputs: &
     let transcripts = rune::Tracked::untracked(&app.transcripts);
     let cw = rune::Tracked::untracked(&app.context_windows);
     let srv = inputs.server.as_str();
-    let compute = |s: &'a opencode_kit::model::SessionInfo,
+    let compute = |s: &'a openplan_kit::model::SessionInfo,
                    dir_cache: &mut FxHashMap<(&'a str, &'a str), Option<&'a str>>| {
         let id = s.id.as_str();
         let busy = running.contains(id);

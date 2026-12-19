@@ -1,10 +1,10 @@
 ---
 title: "SDK 개요"
-description: "@opencode/sdk로 OpenCode를 애플리케이션 안에 호스팅하세요. HTTP 리스너 없이 메모리에서 API를 제공합니다."
+description: "@openplan/sdk로 OpenPlan를 애플리케이션 안에 호스팅하세요. HTTP 리스너 없이 메모리에서 API를 제공합니다."
 ---
 
-`@opencode/sdk`는 OpenCode를 애플리케이션 안에 직접 호스팅합니다. [네트워크 클라이언트](/build/client)와 달리
-OpenCode 서버를 구성하고 메모리에서 HTTP 라우터를 통해 API 호출을 처리합니다. HTTP 리스너를 열지 않으며
+`@openplan/sdk`는 OpenPlan를 애플리케이션 안에 직접 호스팅합니다. [네트워크 클라이언트](/build/client)와 달리
+OpenPlan 서버를 구성하고 메모리에서 HTTP 라우터를 통해 API 호출을 처리합니다. HTTP 리스너를 열지 않으며
 클라이언트와 서버 사이에 네트워크 홉이 생기지 않습니다.
 
 Cloudflare Durable Objects는 [Cloudflare 가이드](/build/sdk/cloudflare)를 참고하세요.
@@ -12,31 +12,31 @@ Cloudflare Durable Objects는 [Cloudflare 가이드](/build/sdk/cloudflare)를 �
 SDK를 설치하세요.
 
 ```sh
-bun add @opencode/sdk
+bun add @openplan/sdk
 ```
 
 ## 호스트 만들기
 
-`OpenCode.create()`는 호출자가 수명을 관리하는 호스트를 반환합니다. `await using`을 사용해 라우터, Location 서비스,
+`OpenPlan.create()`는 호출자가 수명을 관리하는 호스트를 반환합니다. `await using`을 사용해 라우터, Location 서비스,
 파이버, 해당 범위에 등록된 플러그인을 해제하세요.
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenPlan } from "@openplan/sdk"
 
-await using opencode = await OpenCode.create()
-const session = await opencode.sessions.create({
+await using openplan = await OpenPlan.create()
+const session = await openplan.sessions.create({
   location: { directory: "/workspace" },
 })
 
-await opencode.sessions.prompt({
+await openplan.sessions.prompt({
   sessionID: session.id,
   text: "Review the current changes",
 })
 ```
 
-명시적 리소스 관리가 없으면 `await opencode.close()`를 직접 호출하세요.
+명시적 리소스 관리가 없으면 `await openplan.close()`를 직접 호출하세요.
 
-내장 호스트는 `@opencode/client`와 같은 Promise 값, 선언된 오류, 요청 옵션, `AsyncIterable` 스트림을 사용합니다.
+내장 호스트는 `@openplan/client`와 같은 Promise 값, 선언된 오류, 요청 옵션, `AsyncIterable` 스트림을 사용합니다.
 자동 생성된 클라이언트 전체를 제공하며 세션과 이벤트 그룹에 편리하게 접근할 수 있도록 `sessions`와 `events` 별칭을 추가합니다.
 
 ## 워크트리
@@ -47,9 +47,9 @@ await opencode.sessions.prompt({
 
 ```ts
 const projectID = session.projectID
-const worktree = await opencode.worktree.create({ projectID, name: "task" })
-await opencode.worktree.refresh({ projectID })
-await opencode.worktree.remove({ projectID, directory: worktree.directory, force: false })
+const worktree = await openplan.worktree.create({ projectID, name: "task" })
+await openplan.worktree.refresh({ projectID })
+await openplan.worktree.remove({ projectID, directory: worktree.directory, force: false })
 ```
 
 갱신은 사용 가능한 모든 전략으로 알려진 체크아웃 루트의 워크트리를 찾습니다. 커스텀 전략은
@@ -58,7 +58,7 @@ await opencode.worktree.remove({ projectID, directory: worktree.directory, force
 ## 이벤트 스트리밍
 
 ```ts
-for await (const event of opencode.events.subscribe()) {
+for await (const event of openplan.events.subscribe()) {
   console.log(event.type)
 }
 ```
@@ -67,12 +67,12 @@ for await (const event of opencode.events.subscribe()) {
 
 ## 커스터마이즈
 
-플러그인을 등록해 OpenCode 인스턴스를 커스터마이즈하세요. `OpenCode.create()`에 플러그인을 전달하면 내장
+플러그인을 등록해 OpenPlan 인스턴스를 커스터마이즈하세요. `OpenPlan.create()`에 플러그인을 전달하면 내장
 호스트가 시작될 때 에이전트, 모델, 도구 및 기타 동작을 커스터마이즈합니다.
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@openplan/plugin"
+import { OpenPlan } from "@openplan/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",
@@ -85,9 +85,9 @@ const plugin = Plugin.define({
   },
 })
 
-await using opencode = await OpenCode.create({ plugins: [plugin] })
+await using openplan = await OpenPlan.create({ plugins: [plugin] })
 ```
 
-시작 후 다른 플러그인을 등록하려면 `await opencode.plugin(plugin)`을 호출하세요.
+시작 후 다른 플러그인을 등록하려면 `await openplan.plugin(plugin)`을 호출하세요.
 
 플러그인 훅, 변환, 도구, 전체 플러그인 컨텍스트는 [플러그인 전체 문서](/build/plugins/server)를 참고하세요.

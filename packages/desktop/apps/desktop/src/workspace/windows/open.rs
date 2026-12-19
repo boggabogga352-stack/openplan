@@ -64,7 +64,7 @@ impl Seed {
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) struct PrewarmedWindowBoot {
     window_id: String,
-    window_doc: Option<opencode_servers::tabs::WindowDoc>,
+    window_doc: Option<openplan_servers::tabs::WindowDoc>,
     settings: crate::settings::Settings,
     saved_list: Option<crate::launch::saved_list::PrewarmedSavedList>,
 }
@@ -102,7 +102,7 @@ impl PrewarmedWindowBoot {
         let settings = crate::appearance::load_cached_settings();
         let window_doc = (!is_settings && !window_id.is_empty()).then(|| {
             let rows = crate::storage::window_rows(window_id);
-            opencode_feature_restore::doc::read_window_from_rows(window_id, rows, crate::storage::doc)
+            openplan_feature_restore::doc::read_window_from_rows(window_id, rows, crate::storage::doc)
         });
         let local_disabled =
             settings.disable_local_server || crate::servers::local_server_disabled();
@@ -127,7 +127,7 @@ impl PrewarmedWindowBoot {
         // `settings` already populated `SETTINGS_CACHE` during `load`.
         let _ = self.settings;
         if let Some(doc) = self.window_doc {
-            opencode_feature_restore::doc::stage_prewarmed_window_doc(self.window_id, doc);
+            openplan_feature_restore::doc::stage_prewarmed_window_doc(self.window_id, doc);
         }
         if let Some(list) = self.saved_list {
             crate::launch::saved_list::stage_prewarmed(list);
@@ -136,7 +136,7 @@ impl PrewarmedWindowBoot {
 
     /// Drops any unconsumed staging entries once `App::new_window` finishes.
     fn clear_staged() {
-        opencode_feature_restore::doc::clear_prewarmed_window_doc();
+        openplan_feature_restore::doc::clear_prewarmed_window_doc();
         crate::launch::saved_list::clear_prewarmed();
     }
 }
@@ -180,7 +180,7 @@ impl App {
     fn plant(&mut self, seed: Seed) {
         *self.default_dir = seed.default_dir;
         *self.tabs = seed.tabs;
-        let owners: Vec<(String, opencode_kit::servers::ServerKey)> = self.tabs.iter().filter(|t| !t.is_draft()).map(|t| (t.id.clone(), t.server.clone())).collect();
+        let owners: Vec<(String, openplan_kit::servers::ServerKey)> = self.tabs.iter().filter(|t| !t.is_draft()).map(|t| (t.id.clone(), t.server.clone())).collect();
         let r = self.kernel.slots.get_mut(&crate::restore::RESTORE);
         for (id, text) in seed.drafts {
             let owner = owners.iter().find(|(tid, _)| tid == &id).map(|(_, srv)| srv.clone());
@@ -492,16 +492,16 @@ pub fn new_window(s: &App) -> Option<WindowHandle> {
 }
 
 /// Opens (or focuses and navigates) the singleton popped-out Settings window
-/// (`packages/desktop/src/main/windows/index.ts` `openSettings`, `opencode#67759`).
+/// (`packages/desktop/src/main/windows/index.ts` `openSettings`, `openplan#67759`).
 #[cfg(target_arch = "wasm32")]
-pub fn open_settings_window(_s: &App, _page: crate::settings::pages::Page, _server: opencode_kit::servers::ServerKey) -> bool {
+pub fn open_settings_window(_s: &App, _page: crate::settings::pages::Page, _server: openplan_kit::servers::ServerKey) -> bool {
     false
 }
 
 /// Opens (or focuses and navigates) the singleton popped-out Settings window
-/// (`packages/desktop/src/main/windows/index.ts` `openSettings`, `opencode#67759`).
+/// (`packages/desktop/src/main/windows/index.ts` `openSettings`, `openplan#67759`).
 #[cfg(not(target_arch = "wasm32"))]
-pub fn open_settings_window(s: &App, page: crate::settings::pages::Page, server: opencode_kit::servers::ServerKey) -> bool {
+pub fn open_settings_window(s: &App, page: crate::settings::pages::Page, server: openplan_kit::servers::ServerKey) -> bool {
     if !s.persists() || s.window.id.is_empty() {
         return false;
     }
@@ -719,7 +719,7 @@ fn window_with_boot(mut w: Window, frame: Option<Frame>, boot: BootHandoff) -> W
                     }
                 }
             }
-            crate::plugin_host::dispose_window(s, opencode_plugin_spec::DisposeReason::Quit);
+            crate::plugin_host::dispose_window(s, openplan_plugin_spec::DisposeReason::Quit);
             crate::plugin_host::aux_windows::close_all(s);
             crate::plugin_host::native::embeds::close_all(s);
             s.plugins.restarts.cancel_all();
@@ -753,9 +753,9 @@ fn window_with_boot(mut w: Window, frame: Option<Frame>, boot: BootHandoff) -> W
             crate::plugin_host::dispose_window(
                 s,
                 if is_quit {
-                    opencode_plugin_spec::DisposeReason::Quit
+                    openplan_plugin_spec::DisposeReason::Quit
                 } else {
-                    opencode_plugin_spec::DisposeReason::WindowClose
+                    openplan_plugin_spec::DisposeReason::WindowClose
                 },
             );
             crate::plugin_host::aux_windows::close_all(s);

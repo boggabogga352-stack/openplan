@@ -2,7 +2,7 @@
 //! cleanup for plugin-owned embedded web surfaces.
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_plugin_runtime::js::json_to_data;
+use openplan_plugin_runtime::js::json_to_data;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::time::Instant;
 use rune::Tx;

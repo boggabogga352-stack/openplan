@@ -1,0 +1,20 @@
+[package]
+name = "openplan-code-view"
+version = "0.0.1"
+description = "Shared virtualized code and diff rendering primitives and data models for OpenPlan (Rune)"
+edition = "2024"
+license.workspace = true
+publish = false
+
+[dependencies]
+openplan-i18n = { path = "../openplan-i18n" }
+openplan-kit = { path = "../openplan-kit" }
+openplan-search = { path = "../openplan-search" }
+openplan-ui = { path = "../openplan-ui" }
+rune.workspace = true
+rune-kit.workspace = true
+rune-theme-openplan.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -320,7 +320,7 @@ function introSlides(card: ShareCard, options: ShareOptions, timing: ShareTiming
 // that's 6.25 s. Without music they keep 96 BPM's beat.
 const outroBeats = 10
 const freeBeat = 0.625
-const outroAddress = "opencode.ai"
+const outroAddress = "openplan.ai"
 
 export function drawShareCard(
   ctx: CanvasRenderingContext2D,
@@ -482,7 +482,7 @@ function veilIn(ctx: CanvasRenderingContext2D, colors: Palette, width: number, h
   ctx.restore()
 }
 
-// The closing slides, each a hard cut on a beat: the OpenCode DATA lockup large in the middle (on the
+// The closing slides, each a hard cut on a beat: the OpenPlan DATA lockup large in the middle (on the
 // track's drop), then the line, then the address. The dot grid fills the card and the equaliser keeps playing.
 function drawOutro(
   ctx: CanvasRenderingContext2D,
@@ -515,7 +515,7 @@ function drawOutro(
     // The lockup at three times its corner size, centred as a whole.
     const zoom = 3.4
     ctx.font = `700 ${34 * zoom}px ${font}`
-    const name = options.logo === "full" ? "OPENCODE DATA" : "DATA"
+    const name = options.logo === "full" ? "OPENPLAN DATA" : "DATA"
     const text = [...name].reduce((sum, char) => sum + ctx.measureText(char).width + 34 * zoom * 0.08, 0)
     const total = (40 + 16) * zoom + text
     drawLogo(ctx, options.logo, colors, -total / 2, -24 * zoom, zoom)
@@ -679,7 +679,7 @@ function dotGrid(chart: ShareChart, width: number) {
   return { center: pad + (chart.columns.length - 0.5) * slot, pitch: slot * Math.ceil(14 / slot) }
 }
 
-// The header lockup: the OpenCode mark, then DATA (or OPENCODE DATA), set like the site's header.
+// The header lockup: the OpenPlan mark, then DATA (or OPENPLAN DATA), set like the site's header.
 function drawLogo(
   ctx: CanvasRenderingContext2D,
   kind: ShareOptions["logo"],
@@ -702,7 +702,7 @@ function drawLogo(
   ctx.textBaseline = "middle"
   ctx.font = `700 ${34 * zoom}px ${font}`
   // The word close after the mark (16px at the corner size), so the two read as one lockup.
-  spaced(ctx, kind === "full" ? "OPENCODE DATA" : "DATA", x + (40 + 16) * zoom, y + size / 2 + zoom, 34 * zoom * 0.08)
+  spaced(ctx, kind === "full" ? "OPENPLAN DATA" : "DATA", x + (40 + 16) * zoom, y + size / 2 + zoom, 34 * zoom * 0.08)
 }
 
 // The eyebrow, then the headline, the big number or the title; returns where the chart starts.

@@ -1,10 +1,10 @@
 //! The schedule part of the edit dialog: how it runs, the fields for that, and what they mean.
 
-use opencode_i18n::date::{self, Width};
-use opencode_i18n::t;
-use opencode_kit::model::AutomationTrigger;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::widgets::button;
+use openplan_i18n::date::{self, Width};
+use openplan_i18n::t;
+use openplan_kit::model::AutomationTrigger;
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::widgets::button;
 use rune::{Direction, El, Tx, row, text};
 use rune_kit::{ButtonVariant, ControlSize, DateTimeField, Kit, NumberField, SegmentedControl, TextInput, TimeField};
 
@@ -53,7 +53,7 @@ pub(super) fn view<H: AutomationsHost + 'static>(p: &Pal, form: &Form, f: &Field
         // The calendar popover anchors to the field by this key, so the built field keeps it.
         Kind::Once => DateTimeField::new(&f.once)
             .key("auto-edit-once")
-            .locale(opencode_i18n::locale().tag())
+            .locale(openplan_i18n::locale().tag())
             .hour_cycle(k.hour_cycle())
             .large()
             .label(t!("rune.automations.edit.once"))

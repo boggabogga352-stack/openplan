@@ -1,18 +1,18 @@
 ---
 title: "Uprawnienia"
-description: "Kontroluj, co agenci OpenCode mogą robić, za pomocą uporządkowanych reguł allow, deny i ask dopasowywanych do akcji i zasobów, takich jak ścieżki i polecenia."
+description: "Kontroluj, co agenci OpenPlan mogą robić, za pomocą uporządkowanych reguł allow, deny i ask dopasowywanych do akcji i zasobów, takich jak ścieżki i polecenia."
 ---
 
 Uprawnienia kontrolują, czy agent może wykonać akcję na zasobie.
 
 ## Konfiguracja
 
-W typowej konfiguracji OpenCode pyta o zgodę przed wykonaniem poleceń powłoki, pozwala na rutynowe sprawdzanie
-stanu repozytorium Git i zawsze blokuje wypychanie zmian. Dodaj te reguły w podanej kolejności do `opencode.jsonc`:
+W typowej konfiguracji OpenPlan pyta o zgodę przed wykonaniem poleceń powłoki, pozwala na rutynowe sprawdzanie
+stanu repozytorium Git i zawsze blokuje wypychanie zmian. Dodaj te reguły w podanej kolejności do `openplan.jsonc`:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
@@ -54,7 +54,7 @@ Każda reguła wymaga trzech pól tekstowych:
 | `deny`  | Zablokuj operację                    |
 | `ask`   | Czekaj na decyzję klienta            |
 
-Jeśli żadna reguła nie pasuje, OpenCode używa `ask`.
+Jeśli żadna reguła nie pasuje, OpenPlan używa `ask`.
 
 ## Dopasowanie
 
@@ -85,7 +85,7 @@ Wzorzec powłoki kończący się na ` *` dopasowuje też polecenie bez argument�
 
 Pasuje to zarówno do `git status`, jak i `git status --short`.
 
-OpenCode łączy reguły po kolei i używa ostatniego dopasowania. Konfiguracja o niższym priorytecie wczytuje się pierwsza,
+OpenPlan łączy reguły po kolei i używa ostatniego dopasowania. Konfiguracja o niższym priorytecie wczytuje się pierwsza,
 następnie dopisywane są reguły globalne, a na końcu reguły agenta.
 
 ```jsonc
@@ -120,8 +120,8 @@ akcji i zasobów:
 | `generate_image` | Wybrany model obrazu jako `providerID/modelID`, plus `#variant`, gdy ustawiono |
 | `external_directory` | Kanoniczna granica zewnętrznego katalogu, zwykle kończąca się na `/*`       |
 | `<server>_<tool>`    | `*` dla narzędzia MCP; w obu nazwach litery, cyfry, `_` i `-` pozostają bez zmian, a każdy inny znak jest zastępowany przez `_` |
-| `opencode_list_mcp_resources` | Nazwa serwera MCP                                                  |
-| `opencode_read_mcp_resource`  | `<server>:<uri>`                                                   |
+| `openplan_list_mcp_resources` | Nazwa serwera MCP                                                  |
+| `openplan_read_mcp_resource`  | `<server>:<uri>`                                                   |
 | `execute`            | `*`; odmowa usuwa Code Mode i wymienia jego narzędzia bezpośrednio, a zagnieżdżone narzędzia egzekwują swoje reguły |
 
 Nazwy akcji MCP zachowują łączniki, więc narzędzia serwera `mcp-atlassian` pasują do wzorca `mcp-atlassian_*`,
@@ -148,7 +148,7 @@ chyba że dodasz regułę. Aby pytać przed każdym dostępem poza projekt:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "external_directory", "resource": "*", "effect": "ask" },
   ],
@@ -159,7 +159,7 @@ Węższe reguły po niej mogą zezwalać na konkretne katalogi lub ich zabrania�
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "external_directory", "resource": "~/projects/reference/*", "effect": "allow" },
     { "action": "read", "resource": "~/projects/reference/*", "effect": "allow" },
@@ -191,7 +191,7 @@ zewnętrzne są kanonizowane przed dopasowaniem, więc autoryzuj tylko zaufane g
 
 ## Skaner
 
-Sprawdzanie uprawnień powłoki używa wbudowanego skanera OpenCode dla Bash, Zsh, POSIX `sh` i PowerShell. Niektórych
+Sprawdzanie uprawnień powłoki używa wbudowanego skanera OpenPlan dla Bash, Zsh, POSIX `sh` i PowerShell. Niektórych
 poleceń nie można bezpiecznie przeanalizować, na przykład błędnej składni lub dynamicznego wykonywania, takiego jak
 `eval`. Jeśli obowiązuje jakakolwiek reguła odmowy `shell`, takie polecenie kończy się błędem skanera, ponieważ nie można
 sprawdzić jego podpoleceń względem reguły odmowy. W przeciwnym razie wymaga zatwierdzenia całego polecenia jako jednego
@@ -200,7 +200,7 @@ drugiego zatwierdzenia, a żadne z zatwierdzeń nie jest zapisywane jako wzorzec
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [
     {
       "permissions": [
@@ -212,7 +212,7 @@ drugiego zatwierdzenia, a żadne z zatwierdzeń nie jest zapisywane jako wzorzec
 }
 ```
 
-OpenCode stosuje reguły uprawnień i zapisane wzorce zatwierdzeń oraz próbuje ustalić katalogi dla każdego wyodrębnionego
+OpenPlan stosuje reguły uprawnień i zapisane wzorce zatwierdzeń oraz próbuje ustalić katalogi dla każdego wyodrębnionego
 podpolecenia i katalogu docelowego `cd`. Nie ma dodatkowego trybu zatwierdzania ani ogólnego ograniczenia dla nieznanych katalogów.
 
 ## Domyślne
@@ -233,7 +233,7 @@ Dostarczani agenci dopisują te zasady:
 | Agent        | Dodatkowa zasada                                                               |
 | ------------ | ------------------------------------------------------------------------------ |
 | `build`      | Zezwala na pytania                                                             |
-| `plan`       | Zezwala na pytania; zabrania edycji z wyjątkiem plików w `~/.opencode/plan`    |
+| `plan`       | Zezwala na pytania; zabrania edycji z wyjątkiem plików w `~/.openplan/plan`    |
 | `general`    | Zabrania pytań i uruchamiania subagentów                                       |
 | `explore`    | Zabrania wszystkiego z wyjątkiem powłoki, odczytów, globów, grep, pobierania z sieci, wyszukiwania w internecie i zewnętrznych katalogów; pyta o odczyt `.env` |
 | `title`      | Zabrania wszystkich akcji                                                      |
@@ -251,7 +251,7 @@ Wspólne reguły umieść na najwyższym poziomie, a węższe w `agents.<id>.per
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
@@ -268,7 +268,7 @@ Wspólne reguły umieść na najwyższym poziomie, a węższe w `agents.<id>.per
 }
 ```
 
-OpenCode dopisuje reguły agenta po regułach globalnych, zamiast zastępować tablicę globalną. Skonfigurowany przez Ciebie subagent korzysta z własnych
+OpenPlan dopisuje reguły agenta po regułach globalnych, zamiast zastępować tablicę globalną. Skonfigurowany przez Ciebie subagent korzysta z własnych
 uprawnień, a nie z podzbioru uprawnień agenta nadrzędnego.
 
 ## Zatwierdzenia
@@ -290,7 +290,7 @@ shell: git status * → allow
 
 Zapisane zatwierdzenia to trwałe reguły `allow` obowiązujące tylko w danym projekcie. Nigdy nie mają pierwszeństwa przed skonfigurowanym `deny`.
 Każde narzędzie proponuje wzorzec do zapisania. Niektóre proponują `*`, powłoka proponuje prefiksy poleceń, narzędzie do pobierania
-z sieci proponuje witrynę wskazaną przez adres URL (na przykład `https://opencode.ai/*`), a skille i subagenty proponują swoje ID.
+z sieci proponuje witrynę wskazaną przez adres URL (na przykład `https://openplan.ai/*`), a skille i subagenty proponują swoje ID.
 Przeglądaj szerokie zatwierdzenia i usuwaj te, które nie są już potrzebne.
 
 Klienty mogą dołączyć komentarz przy odrzucaniu żądania. Klienty nieinteraktywne muszą same zdecydować, jak obsłużyć prośby

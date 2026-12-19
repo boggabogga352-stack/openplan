@@ -1,19 +1,19 @@
 ---
 title: "Pesquisa na web"
-description: "Deixe o OpenCode pesquisar na web com Exa, Firecrawl, Parallel, Tavily, TinyFish ou o seu plano Claude, e escolha o provedor e as permissões das pesquisas."
+description: "Deixe o OpenPlan pesquisar na web com Exa, Firecrawl, Parallel, Tavily, TinyFish ou o seu plano Claude, e escolha o provedor e as permissões das pesquisas."
 ---
 
-Quando você pede informações atualizadas, o OpenCode pode pesquisar na web, ler os resultados e incluir links para as fontes na resposta.
+Quando você pede informações atualizadas, o OpenPlan pode pesquisar na web, ler os resultados e incluir links para as fontes na resposta.
 
 ```text
 Find the latest Bun release and summarize the changes.
 ```
 
-Na primeira pesquisa, o OpenCode pede permissão para pesquisar na web e solicita que você escolha um provedor. A escolha fica salva para as próximas sessões.
+Na primeira pesquisa, o OpenPlan pede permissão para pesquisar na web e solicita que você escolha um provedor. A escolha fica salva para as próximas sessões.
 
 ## Provedores
 
-O OpenCode inclui cinco provedores de pesquisa:
+O OpenPlan inclui cinco provedores de pesquisa:
 
 | Provedor | ID | Variável de ambiente |
 | --- | --- | --- |
@@ -23,21 +23,21 @@ O OpenCode inclui cinco provedores de pesquisa:
 | Tavily | `tavily` | `TAVILY_API_KEY` |
 | TinyFish | `tinyfish` | `TINYFISH_API_KEY` (opcional) |
 
-Conecte uma conta pela TUI com `/connect`, ou defina a variável de ambiente do provedor antes de iniciar o OpenCode.
+Conecte uma conta pela TUI com `/connect`, ou defina a variável de ambiente do provedor antes de iniciar o OpenPlan.
 
 ```bash
-$ TAVILY_API_KEY=your-key opencode
+$ TAVILY_API_KEY=your-key openplan
 ```
 
 ### Claude Agent
 
 Ao conectar o [Claude Agent](/claude-agent), você também ganha um provedor de pesquisa com o ID `claude-agent`. Ele usa o WebSearch do Claude Code, então as pesquisas contam no seu plano Claude e não exigem uma chave de API de pesquisa. Qualquer modelo pode usar esse provedor, não só o Claude.
 
-O Claude Agent nunca é escolhido automaticamente. Selecione-o em `opencode.jsonc`:
+O Claude Agent nunca é escolhido automaticamente. Selecione-o em `openplan.jsonc`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "claude-agent",
   },
@@ -48,11 +48,11 @@ O WebSearch retorna o conteúdo das páginas criptografado, por isso cada pesqui
 
 ## Seleção
 
-Defina um provedor em `opencode.jsonc` para que o OpenCode não peça uma escolha.
+Defina um provedor em `openplan.jsonc` para que o OpenPlan não peça uma escolha.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "tavily",
   },
@@ -61,9 +61,9 @@ Defina um provedor em `opencode.jsonc` para que o OpenCode não peça uma escolh
 
 Use `"random"` para escolher automaticamente um provedor disponível. Cada sessão usa o mesmo provedor até ele atingir o limite de requisições.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "random",
   },
@@ -77,7 +77,7 @@ Quando um provedor retorna HTTP 429, a seleção aleatória repete a pesquisa co
 ```text
 Exa returns HTTP 429
 → Exa enters cooldown
-→ OpenCode retries with another provider
+→ OpenPlan retries with another provider
 ```
 
 Se todos os provedores estiverem em espera, a pesquisa falha imediatamente. Mover uma sessão ou reiniciar seu servidor limpa a seleção salva. Os tempos de espera são compartilhados entre as sessões do mesmo espaço de trabalho.
@@ -86,9 +86,9 @@ Se todos os provedores estiverem em espera, a pesquisa falha imediatamente. Move
 
 As pesquisas na web usam a ação de permissão `websearch` e o texto pesquisado como recurso. Peça confirmação antes de executar pesquisas que não estejam explicitamente permitidas.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     {
       "action": "websearch",
@@ -105,9 +105,9 @@ Consulte [Permissões](/permissions) para ver a ordem de aplicação e como as r
 
 Defina `websearch` como `false` para remover a ferramenta de pesquisa na web das requisições ao modelo.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": false,
 }
 ```

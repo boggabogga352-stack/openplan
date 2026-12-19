@@ -1,7 +1,7 @@
 // Guardrail: one OFFICE_ENGINE_REVISION names one office-engine source.
 //
 // The release workflow builds and publishes the office engine only when the live index lacks
-// `<betteroffice>-<OFFICE_ENGINE_REVISION>` (.github/release/opencode-rune-plan.sh), so a change
+// `<betteroffice>-<OFFICE_ENGINE_REVISION>` (.github/release/openplan-rune-plan.sh), so a change
 // to apps/office-engine/, crates/office-preview/, or crates/office-protocol/ merged without a
 // bump would leave `dev` at a revision whose published bytes came from other sources.
 //

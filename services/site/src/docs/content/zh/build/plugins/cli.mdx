@@ -1,12 +1,12 @@
 ---
 title: "构建 TUI 插件"
-description: "为终端界面构建 OpenCode 插件的 TUI 部分，使用 @opencode/plugin/tui。"
+description: "为终端界面构建 OpenPlan 插件的 TUI 部分，使用 @openplan/plugin/tui。"
 ---
 
 TUI 插件可以通过命令、路由、插槽、Markdown 渲染器、通知和本地状态来扩展终端界面。TUI 插件是[插件包](/build/plugins)的 `./tui` 部分，通常与[服务器部分](/build/plugins/server)放在一起。
 
 ```ts title="src/tui.tsx"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@openplan/plugin/tui"
 
 export default Plugin.define({
   id: "acme.cli",
@@ -16,11 +16,11 @@ export default Plugin.define({
 })
 ```
 
-直接导入 `@opencode/plugin/tui` 即可。OpenCode 会在运行时解析这个导入，因此本地 TUI 插件不需要使用指向 OpenCode 源码检出目录的绝对路径。
+直接导入 `@openplan/plugin/tui` 即可。OpenPlan 会在运行时解析这个导入，因此本地 TUI 插件不需要使用指向 OpenPlan 源码检出目录的绝对路径。
 
 ## 上下文
 
-`setup` 接收的上下文包括配置、应用元数据、当前 Location、OpenCode 客户端、缓存数据、主题 token、OpenTUI 渲染器，以及下文介绍的各类 UI API。
+`setup` 接收的上下文包括配置、应用元数据、当前 Location、OpenPlan 客户端、缓存数据、主题 token、OpenTUI 渲染器，以及下文介绍的各类 UI API。
 
 ```ts
 setup(context) {
@@ -45,7 +45,7 @@ setup(context) {
 
 ## 客户端
 
-`context.client` 是生成的 OpenCode 客户端，可以调用当前连接的服务器，包括远程服务器。
+`context.client` 是生成的 OpenPlan 客户端，可以调用当前连接的服务器，包括远程服务器。
 
 ```ts
 const response = await context.client.plugin.list({
@@ -109,7 +109,7 @@ context.data.session.permission.invalidate(sessionID)
 表单可以在某个 Location 上列出、刷新、回复或取消。
 
 ```ts
-import type { SessionFormCancelInput, SessionFormReplyInput } from "@opencode/client"
+import type { SessionFormCancelInput, SessionFormReplyInput } from "@openplan/client"
 
 async function handleForm(reply: SessionFormReplyInput, cancel: SessionFormCancelInput) {
   const location = context.location
@@ -199,7 +199,7 @@ context.data.location.model.invalidate(location)
 
 ```ts
 const result = await context.attention.notify({
-  title: "OpenCode",
+  title: "OpenPlan",
   message: "Session done",
   notification: { when: "blurred" },
   sound: { name: "done", volume: 0.5, when: "always" },
@@ -230,10 +230,10 @@ return () => context.renderer.idle().then(() => style.destroy())
 
 ### 为 OpenTUI 0.5 构建的插件
 
-OpenCode 使用自带的 OpenTUI 运行插件。从 OpenTUI 0.6 起：
+OpenPlan 使用自带的 OpenTUI 运行插件。从 OpenTUI 0.6 起：
 
-- `SyntaxStyle.create()`、`SyntaxStyle.fromStyles()`、`SyntaxStyle.fromTheme()`、`TextBuffer.create()` 和 `EditBuffer.create()` 的最后一个参数是所有者。`OptimizedBuffer.create()` 通过 `owner` 选项接收所有者。请传入 `context.renderer.nativeScene`。OpenTUI 0.5 会忽略这个额外参数，因此插件仍可在较旧的 OpenCode 版本上运行。
-- `@opencode/theme/tui` 的 `generateSyntax()` 将所有者作为第二个参数：`generateSyntax(context.theme, context.renderer.nativeScene)`。较旧的 `@opencode/theme` 版本会在没有所有者的情况下构建样式，因此请一并更新该包。
+- `SyntaxStyle.create()`、`SyntaxStyle.fromStyles()`、`SyntaxStyle.fromTheme()`、`TextBuffer.create()` 和 `EditBuffer.create()` 的最后一个参数是所有者。`OptimizedBuffer.create()` 通过 `owner` 选项接收所有者。请传入 `context.renderer.nativeScene`。OpenTUI 0.5 会忽略这个额外参数，因此插件仍可在较旧的 OpenPlan 版本上运行。
+- `@openplan/theme/tui` 的 `generateSyntax()` 将所有者作为第二个参数：`generateSyntax(context.theme, context.renderer.nativeScene)`。较旧的 `@openplan/theme` 版本会在没有所有者的情况下构建样式，因此请一并更新该包。
 - `getLayoutNode()` 已被移除。在 OpenTUI 0.6.5 或更高版本上，请改用同名的可渲染元素方法来替换 `getLayoutNode().getMaxWidth()` 及其他样式 getter。用 `getLayout()` 替换 `getComputedLayout()` 及其他计算位置和大小的 getter，用 `invalidateIntrinsicSize()` 替换 `markDirty()`。计算出的 padding、margin 和 border 没有替代方法，`getPadding(edge)` 只读取为该边设置的 padding。要在 OpenTUI 0.6.6 或更高版本上恢复 getter 报告为未设置（`Unit.Undefined`）的样式，请为该属性赋 `undefined`。
 
 [OpenTUI 0.6.0 发布说明](https://opentui.com/docs/releases/0.6.0)列出了所有变更。
@@ -243,7 +243,7 @@ OpenCode 使用自带的 OpenTUI 运行插件。从 OpenTUI 0.6 起：
 在路由、对话框或插槽渲染的 JSX 中，使用 `usePlugin` 获取当前上下文。
 
 ```tsx
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -290,7 +290,7 @@ context.keymap.layer(() => ({
 - 插件被禁用、重新加载，或 setup 失败。
 - 创建该层的组件或响应式计算（例如插槽、路由或对话框）被销毁。
 
-层工厂函数必须是纯函数。OpenCode 会先在不追踪依赖的情况下执行一次，以校验初始命令的结构，之后再以响应式方式执行。初始命令结构错误（例如缺少 ID 的命令面板命令）会直接从 `layer()` 抛出。按键绑定的解析错误由 OpenTUI 处理。后续响应式更新中出现的错误遵循 Solid 的错误处理机制。
+层工厂函数必须是纯函数。OpenPlan 会先在不追踪依赖的情况下执行一次，以校验初始命令的结构，之后再以响应式方式执行。初始命令结构错误（例如缺少 ID 的命令面板命令）会直接从 `layer()` 抛出。按键绑定的解析错误由 OpenTUI 处理。后续响应式更新中出现的错误遵循 Solid 的错误处理机制。
 
 ```ts
 async setup(context) {
@@ -515,7 +515,7 @@ context.ui.slot({ after: "home.footer", render: () => <text>After footer slot</t
 context.ui.slot({ replace: "home.footer", render: () => <text>New footer</text> })
 ```
 
-使用 `home.footer.status` 可以在内置底栏行中添加内容，而无需替换整个底栏。添加的状态内容显示在 OpenCode 健康状态指示器之后、版本号之前。
+使用 `home.footer.status` 可以在内置底栏行中添加内容，而无需替换整个底栏。添加的状态内容显示在 OpenPlan 健康状态指示器之后、版本号之前。
 
 ```tsx
 context.ui.slot({ append: "home.footer.status", render: () => <text>SYNCED</text> })
@@ -568,8 +568,8 @@ context.ui.slot({
 插槽会接收响应式的 `name`、`sessionID`、`width`、`presentation` 和 `focused` 属性，以及 `focus`、`close` 和 `toggleFullscreen` 操作。在较窄的终端中，宿主始终保持全屏；在空间足以容纳侧边面板之前，`toggleFullscreen` 不起作用。
 
 ```tsx
-import type { PanelInput } from "@opencode/plugin/tui/context"
-import { usePlugin } from "@opencode/plugin/tui"
+import type { PanelInput } from "@openplan/plugin/tui/context"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function ReviewPanel(props: { panel: PanelInput }) {
   const context = usePlugin()
@@ -608,7 +608,7 @@ const displayPath = context.ui.format.path(context.location?.directory ?? "/home
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-plugin",
+  "name": "openplan-acme-plugin",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -628,7 +628,7 @@ const displayPath = context.ui.format.path(context.location?.directory ?? "/home
 在[服务器部分](/build/plugins/server)或 [GUI 部分](/build/plugins/gui)旁边导出 `./tui`，即可自动加载。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "acme.server",
@@ -640,6 +640,6 @@ export default Plugin.define({
 
 ```json title="cli.json"
 {
-  "plugins": ["opencode-acme-plugin"]
+  "plugins": ["openplan-acme-plugin"]
 }
 ```

@@ -1,26 +1,26 @@
 ---
 title: "Formaterere"
-description: "Formater filer etter at OpenCode har redigert dem, med innebygde formaterere som Prettier, Biome, gofmt og Ruff, eller dine egne kommandoer."
+description: "Formater filer etter at OpenPlan har redigert dem, med innebygde formaterere som Prettier, Biome, gofmt og Ruff, eller dine egne kommandoer."
 ---
 
-OpenCode kan formatere filer etter at `write`-, `edit`- eller `patch`-verktøyene har endret
+OpenPlan kan formatere filer etter at `write`-, `edit`- eller `patch`-verktøyene har endret
 dem. Formaterere er slått av som standard, så slå dem på i konfigurasjonen:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
 
 ## Slå på
 
-Angi `formatter` til `true` for å slå på alle innebygde formaterere. OpenCode kjører en
+Angi `formatter` til `true` for å slå på alle innebygde formaterere. OpenPlan kjører en
 innebygd formaterer bare når programfilen er tilgjengelig og eventuelle prosjektspesifikke krav er oppfylt.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
@@ -29,17 +29,17 @@ Et objekt slår også på de innebygde og lar deg overstyre dem eller legge til 
 formaterere. Et tomt objekt beholder arvede formateringsinnstillinger, mens `true`
 tilbakestiller dem til de innebygde.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {},
 }
 ```
 
 ## Innebygde formaterere
 
-OpenCode har disse innebygde formatererne. De fleste krever at kommandoen i tabellen er
-tilgjengelig. Der OpenCode gjør flere sjekker, står også disse i tabellen.
+OpenPlan har disse innebygde formatererne. De fleste krever at kommandoen i tabellen er
+tilgjengelig. Der OpenPlan gjør flere sjekker, står også disse i tabellen.
 
 | Formaterer | Filendelser | Krav |
 | --- | --- | --- |
@@ -70,10 +70,10 @@ tilgjengelig. Der OpenCode gjør flere sjekker, står også disse i tabellen.
 | `cljfmt` | `.clj`, `.cljs`, `.cljc`, `.edn` | kommandoen `cljfmt` |
 | `dfmt` | `.d` | kommandoen `dfmt` |
 
-For eksempel lar aktiverte innebygde formaterere OpenCode oppdage og kjøre en prosjektlokal
+For eksempel lar aktiverte innebygde formaterere OpenPlan oppdage og kjøre en prosjektlokal
 Prettier-avhengighet for samsvarende filer:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": true,
 }
@@ -84,9 +84,9 @@ Prettier-avhengighet for samsvarende filer:
 Legg til en navngitt oppføring for å endre en innebygd formaterer eller definere en egendefinert. En egendefinert
 formaterer trenger både `command` og `extensions` for å kjøre.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {
     "prettier": {
       "environment": {
@@ -112,7 +112,7 @@ formaterer trenger både `command` og `extensions` for å kjøre.
 Alle felt er valgfrie. En innebygd oppføring arver utelatte verdier, mens en ny
 oppføring uten kommando eller filendelser ikke kan kjøre.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {
@@ -124,11 +124,11 @@ oppføring uten kommando eller filendelser ikke kan kjøre.
 
 ## Kommandoer
 
-`command` er en liste med argumenter, ikke en terminalkommando skrevet som én streng. OpenCode erstatter
+`command` er en liste med argumenter, ikke en terminalkommando skrevet som én streng. OpenPlan erstatter
 `$FILE` med den absolutte stien til filen og kjører kommandoen fra den aktive
 prosjektkatalogen.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "custom": {
@@ -141,11 +141,11 @@ prosjektkatalogen.
 
 ## Samsvar
 
-OpenCode sammenligner filens siste filendelse med `extensions`. Samsvaret skiller mellom
+OpenPlan sammenligner filens siste filendelse med `extensions`. Samsvaret skiller mellom
 store og små bokstaver, og sammensatte oppføringer som `.part.md` samsvarer ikke med
 `notes.part.md`, fordi den siste filendelsen er `.md`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "markdown": {
@@ -156,12 +156,12 @@ store og små bokstaver, og sammensatte oppføringer som `.part.md` samsvarer ik
 }
 ```
 
-Når flere formaterere samsvarer, prøver OpenCode dem i registrert rekkefølge og
+Når flere formaterere samsvarer, prøver OpenPlan dem i registrert rekkefølge og
 stopper etter den første vellykkede kommandoen. Innebygde beholder sin innebygde
 rekkefølge; egendefinerte oppføringer følger i objektets rekkefølge. Hvis en avsluttes med feil,
-logger OpenCode feilen og prøver den neste som samsvarer.
+logger OpenPlan feilen og prøver den neste som samsvarer.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "preferred": {
@@ -181,9 +181,9 @@ logger OpenCode feilen og prøver den neste som samsvarer.
 Formatering er slått av når ingen konfigurasjonsfil angir `formatter`. For å slå av
 formatering som en fil med lavere prioritet har slått på, angir du den til `false`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": false,
 }
 ```
@@ -191,7 +191,7 @@ formatering som en fil med lavere prioritet har slått på, angir du den til `fa
 For å slå av én innebygd formaterer mens de andre forblir på, markerer du den navngitte oppføringen
 som deaktivert.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {

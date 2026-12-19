@@ -3,7 +3,7 @@
 //! drip's own growth land on the same poll without one snapping the other, then finish cleanly
 //! through `LandingOwner` (`Working -> Copy`).
 
-use opencode_kit::model::{Assistant, Message, Part, ToolStatus};
+use openplan_kit::model::{Assistant, Message, Part, ToolStatus};
 use rune::Play;
 use serde_json::json;
 

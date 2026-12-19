@@ -1,13 +1,13 @@
 //! Windows TLS, `procwatch`, and background-worker adapter over
-//! `opencode_runtime::machines::memory_reclaim::win_optimize`.
+//! `openplan_runtime::machines::memory_reclaim::win_optimize`.
 
 use std::cell::Cell;
 use std::sync::Mutex;
 
-pub(super) use opencode_runtime::machines::memory_reclaim::win_optimize::{
+pub(super) use openplan_runtime::machines::memory_reclaim::win_optimize::{
     INPUT_QUIET_SECS, SweepKind,
 };
-use opencode_runtime::machines::memory_reclaim::win_optimize::{
+use openplan_runtime::machines::memory_reclaim::win_optimize::{
     Effect, Event, InputQuiet, OsSample, PostBootEffect, PostBootEvent, PostBootState, State,
     VIEW_CLOSE_OPTIMIZE_COOLDOWN, step, step_post_boot,
 };

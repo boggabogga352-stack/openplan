@@ -1,7 +1,7 @@
 //! Kit's captures of a reply's screenshots letterboxed in 4:3 boxes (t1378): a Read tool returns
 //! a tall and a wide screenshot as `media:` refs, then three (a bento block). `--scene reply-image`.
 
-use opencode_kit::model::{
+use openplan_kit::model::{
     Assistant, Attachment, Message, Part, ToolPayload, ToolStatus, Transcript,
 };
 use serde_json::json;

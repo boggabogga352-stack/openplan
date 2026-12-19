@@ -4,7 +4,7 @@ use std::collections::{BTreeSet, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use opencode_search::path_index::{direct_dir_children, remove_dir_subtree};
+use openplan_search::path_index::{direct_dir_children, remove_dir_subtree};
 use rune::Tx;
 use rune::time::Instant;
 
@@ -349,7 +349,7 @@ pub(crate) fn on_location_event(
     let Some(base) = host.live_server().map(|s| s.base.clone()) else { return };
     if ty == "session.moved" {
         let Some(dir) = data["location"]["directory"].as_str().filter(|d| !d.is_empty()) else { return };
-        opencode_kit::servers::fs::invalidate_dir(&base, dir, "");
+        openplan_kit::servers::fs::invalidate_dir(&base, dir, "");
         let moved_sid = (!event_sid.is_empty())
             .then_some(event_sid)
             .or_else(|| data["sessionID"].as_str().filter(|s| !s.is_empty()));
@@ -359,7 +359,7 @@ pub(crate) fn on_location_event(
             && host
                 .session_directory(sid)
                 .filter(|s| !s.is_empty())
-                .is_some_and(|s| opencode_kit::path::same_directory(s, dir))
+                .is_some_and(|s| openplan_kit::path::same_directory(s, dir))
             && host.files_untracked().sessions.get(sid).is_some_and(|ws| {
                 ws.tree_load.is_failed()
                     || (ws.tree_load.is_ready() && matches!(ws.tree_refresh, TreeRefresh::Stale))
@@ -370,7 +370,7 @@ pub(crate) fn on_location_event(
         return;
     }
     let Some(dir) = ev_dir.filter(|d| !d.is_empty()) else { return };
-    opencode_kit::servers::fs::invalidate_dir(&base, dir, "");
+    openplan_kit::servers::fs::invalidate_dir(&base, dir, "");
     let candidates: Vec<(String, bool)> = host
         .files_untracked()
         .sessions
@@ -383,7 +383,7 @@ pub(crate) fn on_location_event(
                 return None;
             }
             let sdir = host.session_directory(sid).filter(|d| !d.is_empty())?;
-            (ws.matches_live_dir(&base, sdir) && opencode_kit::path::same_directory(sdir, dir))
+            (ws.matches_live_dir(&base, sdir) && openplan_kit::path::same_directory(sdir, dir))
                 .then(|| (sid.clone(), is_failed))
         })
         .collect();

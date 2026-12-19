@@ -1,6 +1,6 @@
 //! Streamed `session.inbox.*` reconciliation and revision-stamped server inbox listing merges.
 
-use opencode_kit::model::{self, Delivery, InboxChange, InboxItem, Message};
+use openplan_kit::model::{self, Delivery, InboxChange, InboxItem, Message};
 
 use super::machine::{AdmittedPose, Event, Operation};
 use super::{QueueHost, send_failed, step_queue, transfer};

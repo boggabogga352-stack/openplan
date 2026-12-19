@@ -180,7 +180,7 @@ rune_register::register!(crate::stories::STORY_LIST: Story = [
 ]);
 
 /// Side panel New tab with browser address bar, recent pages, launchers, and recently closed
-/// (`opencode#66818`, UP-270).
+/// (`openplan#66818`, UP-270).
 fn scene_side_new_tab(s: &mut App) {
     reset_side_stage(s);
     s.workspace_panes.browser.host.set_mock_status(EngineStatus::Ready);
@@ -191,22 +191,22 @@ fn scene_side_new_tab(s: &mut App) {
     seed_browser_history(s, visits);
 }
 
-/// Headless verification scene for `opencode#67580`: side panel New tab page with "From this
+/// Headless verification scene for `openplan#67580`: side panel New tab page with "From this
 /// session" links (4 GitHub PRs showing open/draft/merged/closed status icons & live titles, a
 /// Console artifact link with Console logo, a normalized 0.0.0.0 -> localhost link, and a preview
 /// link) plus deduplicated "Recent" visits below.
 fn scene_browser_new_tab_links(s: &mut App) {
-    use opencode_kit::model::{Assistant, Message, Part};
+    use openplan_kit::model::{Assistant, Message, Part};
     reset_side_stage(s);
     s.workspace_panes.browser.host.set_mock_status(EngineStatus::Ready);
     #[cfg(not(target_arch = "wasm32"))]
     {
         use crate::plugin_host::native::browser::github_pr::{PullRequestInfo, PullRequestStatus, seed_fixture};
         for (url, status, title) in [
-            ("https://github.com/anomalyco/opencode/pull/67580", PullRequestStatus::Open, "Show session links and PR status on New tab"),
-            ("https://github.com/anomalyco/opencode/pull/67581", PullRequestStatus::Draft, "WIP browser link grouping"),
-            ("https://github.com/anomalyco/opencode/pull/67542", PullRequestStatus::Merged, "Ignore Stop right after a Send click"),
-            ("https://github.com/anomalyco/opencode/pull/67100", PullRequestStatus::Closed, "Deprecated tab switcher prototype"),
+            ("https://github.com/boggabogga352-stack/openplan/pull/67580", PullRequestStatus::Open, "Show session links and PR status on New tab"),
+            ("https://github.com/boggabogga352-stack/openplan/pull/67581", PullRequestStatus::Draft, "WIP browser link grouping"),
+            ("https://github.com/boggabogga352-stack/openplan/pull/67542", PullRequestStatus::Merged, "Ignore Stop right after a Send click"),
+            ("https://github.com/boggabogga352-stack/openplan/pull/67100", PullRequestStatus::Closed, "Deprecated tab switcher prototype"),
         ] {
             seed_fixture(url, PullRequestInfo { status, title: Some(title.into()) });
         }
@@ -214,7 +214,7 @@ fn scene_browser_new_tab_links(s: &mut App) {
     if let Some(sid) = s.active_session_id().map(str::to_owned)
         && let Some(t) = s.transcripts.get_mut(&sid)
     {
-        let text = "Here are the session links:\n- https://github.com/anomalyco/opencode/pull/67580\n- https://github.com/anomalyco/opencode/pull/67581\n- https://github.com/anomalyco/opencode/pull/67542\n- https://github.com/anomalyco/opencode/pull/67100\n- [Design doc](https://opncd.ai/s/abc123)\n- http://0.0.0.0:3000/dashboard\n- https://pr-42.opencode-preview.vercel.app".into();
+        let text = "Here are the session links:\n- https://github.com/boggabogga352-stack/openplan/pull/67580\n- https://github.com/boggabogga352-stack/openplan/pull/67581\n- https://github.com/boggabogga352-stack/openplan/pull/67542\n- https://github.com/boggabogga352-stack/openplan/pull/67100\n- [Design doc](https://opncd.ai/s/abc123)\n- http://0.0.0.0:3000/dashboard\n- https://pr-42.openplan-preview.vercel.app".into();
         let parts = vec![Part::Text { text }].into();
         t.messages.push(Message::Assistant(Assistant { id: "msg_bntl_a1".into(), completed: Some(1).into(), parts, ..Default::default() }));
     }

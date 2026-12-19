@@ -2,11 +2,11 @@
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::model::SessionInfo;
-use opencode_ui::dialog as dlg;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::touch_controls;
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_kit::model::SessionInfo;
+use openplan_ui::dialog as dlg;
+use openplan_ui::palette::Pal;
+use openplan_ui::style::touch_controls;
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{Color, El};
 
 use super::entry_row::{entry_row, file_parts};
@@ -65,7 +65,7 @@ fn memo_hash(
     let found_snippet = snippet(e, sq, fulltext);
     found_snippet.is_some().hash(&mut v);
     let sw = s.switcher();
-    (sw.mode as u8, p.theme, p.generation, p.dark, p.forced, opencode_i18n::locale().id(), e.hint.map(|b| b.keycaps())).hash(&mut v);
+    (sw.mode as u8, p.theme, p.generation, p.dark, p.forced, openplan_i18n::locale().id(), e.hint.map(|b| b.keycaps())).hash(&mut v);
     let own = matches!(e.action, Action::Session(_)).then(|| s.active_server());
     let session = match (&e.action, own.as_ref()) {
         (Action::Session(id), Some(server)) => Some((server, id, None)),

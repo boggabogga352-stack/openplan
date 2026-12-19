@@ -1,13 +1,13 @@
 ---
 title: "Creare plugin"
-description: "Crea un plugin di OpenCode: un pacchetto con una parte server, una parte TUI, una parte GUI o qualsiasi combinazione."
+description: "Crea un plugin di OpenPlan: un pacchetto con una parte server, una parte TUI, una parte GUI o qualsiasi combinazione."
 ---
 
-I plugin modificano il comportamento di OpenCode e aggiungono nuove funzionalità. Un plugin è un pacchetto con una parte server, una parte TUI, una parte GUI
+I plugin modificano il comportamento di OpenPlan e aggiungono nuove funzionalità. Un plugin è un pacchetto con una parte server, una parte TUI, una parte GUI
 o qualsiasi combinazione.
 
-```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+```ts title=".openplan/plugins/example/index.ts"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -17,15 +17,15 @@ export default Plugin.define({
 })
 ```
 
-Per migrare un plugin OpenCode 1 esistente, segui la [guida alla migrazione dei plugin V1](/build/plugins/migrate-v1).
+Per migrare un plugin OpenPlan 1 esistente, segui la [guida alla migrazione dei plugin V1](/build/plugins/migrate-v1).
 
 ## Parti
 
-Il pacchetto esporta ogni parte separatamente. Una sola dipendenza, `@opencode/plugin`, fornisce l'SDK per tutte le parti.
+Il pacchetto esporta ogni parte separatamente. Una sola dipendenza, `@openplan/plugin`, fornisce l'SDK per tutte le parti.
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-plugin",
+  "name": "openplan-acme-plugin",
   "version": "1.0.0",
   "type": "module",
   "exports": {
@@ -41,11 +41,11 @@ Il pacchetto esporta ogni parte separatamente. Una sola dipendenza, `@opencode/p
 }
 ```
 
-- **Server** (`.` o `./server`) viene eseguito nel server OpenCode con `@opencode/plugin`. Aggiunge strumenti, hook,
+- **Server** (`.` o `./server`) viene eseguito nel server OpenPlan con `@openplan/plugin`. Aggiunge strumenti, hook,
   integrazioni, comandi e agenti. Vedi [Server](/build/plugins/server) o [Plugin Effect](/build/plugins/effect)
   per l'API Effect.
-- **TUI** (`./tui`) viene eseguita nell'interfaccia del terminale con `@opencode/plugin/tui`. Vedi [TUI](/build/plugins/cli).
-- **GUI** (`./gui-experimental`) è un manifest `plugin.toml` con sorgente CommonJS che OpenCode Desktop carica. Vedi [GUI](/build/plugins/gui).
+- **TUI** (`./tui`) viene eseguita nell'interfaccia del terminale con `@openplan/plugin/tui`. Vedi [TUI](/build/plugins/cli).
+- **GUI** (`./gui-experimental`) è un manifest `plugin.toml` con sorgente CommonJS che OpenPlan Desktop carica. Vedi [GUI](/build/plugins/gui).
 - **RPC** (`./rpc`) è un contratto tipizzato che la parte server implementa e che le altre parti e i client chiamano. Vedi
   [RPC](/build/plugins/rpc).
 
@@ -53,22 +53,22 @@ L'`id` del plugin viene dal `Plugin.define` della sua parte server. Un pacchetto
 
 ## Caricamento
 
-I plugin sotto `.opencode/plugins/` vengono caricati automaticamente, come l'esempio locale qui sopra. Per caricare pacchetti pubblicati o
-directory di plugin da altre posizioni, aggiungili a `plugins` in `opencode.json(c)`:
+I plugin sotto `.openplan/plugins/` vengono caricati automaticamente, come l'esempio locale qui sopra. Per caricare pacchetti pubblicati o
+directory di plugin da altre posizioni, aggiungili a `plugins` in `openplan.json(c)`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "plugins": [
-    "opencode-acme-plugin",
-    "opencode-acme-plugin@1.2.0",
-    "@acme/opencode-plugin",
+    "openplan-acme-plugin",
+    "openplan-acme-plugin@1.2.0",
+    "@acme/openplan-plugin",
     "./plugins/local",
     "../shared/plugin",
     "/absolute/path/plugin",
     "file:///home/me/plugins/local",
     {
-      "package": "@acme/opencode-plugin",
+      "package": "@acme/openplan-plugin",
       "options": {
         "agent": "reviewer",
         "strict": true,
@@ -78,8 +78,8 @@ directory di plugin da altre posizioni, aggiungili a `plugins` in `opencode.json
 }
 ```
 
-- Una voce carica ogni parte. La TUI carica le parti TUI dei plugin che il suo server carica, e OpenCode Desktop carica
-  le parti GUI dei plugin nel tuo `opencode.json(c)` globale.
+- Una voce carica ogni parte. La TUI carica le parti TUI dei plugin che il suo server carica, e OpenPlan Desktop carica
+  le parti GUI dei plugin nel tuo `openplan.json(c)` globale.
 - Un pacchetto con solo una parte TUI va invece in [`cli.json`](/cli/plugins).
 - Una directory di plugin locale con `name` ed `exports` in `package.json` carica le sue parti tramite quelli, come il pacchetto pubblicato. Senza, usa i nomi dei file alla radice: `server` (altrimenti `index`), `tui` e `rpc` con estensione `.ts`, `.tsx` o `.js`, e `plugin.toml` per la parte GUI.
 - Vedi [Configurare i plugin](/plugins) per ulteriori opzioni di caricamento e configurazione.
@@ -96,18 +96,18 @@ npm publish
 - Esporta `./rpc` quando altri plugin e client devono importare il tuo [contratto RPC](/build/plugins/rpc) senza caricare
   la tua implementazione.
 - Includi la cartella GUI tramite `files`. Vedi [Pacchetto](/build/plugins/gui#package).
-- Usa versioni compatibili con la release di OpenCode a cui miri e prova il pacchetto installato, non solo una
+- Usa versioni compatibili con la release di OpenPlan a cui miri e prova il pacchetto installato, non solo una
   copia collegata nello spazio di lavoro. Pubblica un aggiornamento compatibile del plugin quando adotti un contratto API più recente.
 
 <CardGroup cols={2}>
   <Card title="Server" href="/build/plugins/server">
-    Aggiungi strumenti, hook, integrazioni, comandi e agenti nel server OpenCode.
+    Aggiungi strumenti, hook, integrazioni, comandi e agenti nel server OpenPlan.
   </Card>
   <Card title="TUI" href="/build/plugins/cli">
     Aggiungi comandi, route, slot e renderer Markdown all'interfaccia del terminale.
   </Card>
   <Card title="GUI" href="/build/plugins/gui">
-    Aggiungi pannelli, comandi, pagine di impostazioni e integrazioni native a OpenCode Desktop.
+    Aggiungi pannelli, comandi, pagine di impostazioni e integrazioni native a OpenPlan Desktop.
   </Card>
   <Card title="RPC" href="/build/plugins/rpc">
     Esponi metodi ed eventi tipizzati dalla parte server alle altre parti e ai client.

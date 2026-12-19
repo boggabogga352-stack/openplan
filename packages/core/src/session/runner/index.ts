@@ -1,7 +1,7 @@
 export * as SessionRunner from "./index.js"
 
 import type { FileSystem } from "../../filesystem.js"
-import type { AIError } from "@opencode/ai/effect"
+import type { AIError } from "@openplan/ai/effect"
 import { Context, Data, Effect } from "effect"
 import { SessionSchema } from "../schema.js"
 import type { Promotable, Reach } from "../inbox.js"
@@ -60,4 +60,4 @@ export interface Interface {
   }) => Effect.Effect<DrainResult, RunError>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/SessionRunner") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/SessionRunner") {}

@@ -4,12 +4,12 @@ description: "Çalışma alanınıza bağlı sağlayıcıları bir Console anaht
 ---
 
 Çalışma alanınıza bağlı her [sağlayıcı](/console/providers), Console ağ geçidi üzerinden kendi URL'sinde sunulur.
-OpenCode `/connect` sonrasında onu otomatik olarak kullanır; aynı sağlayıcıları kendi araçlarınızdan kullanmak için
+OpenPlan `/connect` sonrasında onu otomatik olarak kullanır; aynı sağlayıcıları kendi araçlarınızdan kullanmak için
 doğrudan çağırın. Console iletmeden önce sağlayıcı kimlik bilgisini ekler; böylece sağlayıcı sırrı çalışma alanından
 hiç çıkmaz.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -23,7 +23,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 **Providers** altındaki sağlayıcı sayfasından **Console API URL** değerini kopyalayın.
 
 ```text
-https://opencode.ai/inference/custom/<connection_id>
+https://openplan.ai/inference/custom/<connection_id>
 ```
 
 ## Kimlik doğrulama
@@ -56,7 +56,7 @@ olduğunda Console onu yeniden yazar. Bağlantıda etkin olmayan modeller için 
 ### Chat Completions
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -68,7 +68,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 ### Responses API
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../responses" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -82,7 +82,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
 `max_tokens` zorunludur.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../messages" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -97,7 +97,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
 Model adı ve yöntem, istek yolunun parçasıdır. Yanıtı akış olarak almak için `:generateContent` yerine `:streamGenerateContent` kullanın.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{

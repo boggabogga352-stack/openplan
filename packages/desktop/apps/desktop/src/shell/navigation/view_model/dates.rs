@@ -1,9 +1,9 @@
 //! Group by Date: which day section a session's last activity falls in (`dateSectioner`,
-//! `localeWeekStart`, `view.ts`, `opencode#69418`).
+//! `localeWeekStart`, `view.ts`, `openplan#69418`).
 
 use std::cell::RefCell;
 
-use opencode_i18n::date::Moment;
+use openplan_i18n::date::Moment;
 use rustc_hash::FxHashMap;
 
 use super::DateSection;

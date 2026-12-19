@@ -1,6 +1,6 @@
 export * as MediaLimit from "./media-limit.js"
 
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
+import { makeGlobalNode } from "@openplan/util/effect/app-node"
 import { Context, Layer } from "effect"
 import type { SessionRunnerModel } from "./runner/model.js"
 import type { SessionSchema } from "./schema.js"
@@ -39,7 +39,7 @@ export interface Interface {
   readonly clearSession: (sessionID: SessionSchema.ID) => void
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/MediaLimit") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/MediaLimit") {}
 
 const KIND_PATTERNS: ReadonlyArray<readonly [MediaKind, RegExp]> = [
   ["pdf", /\bpdfs?\b|\bdocuments?\b|\btoo_many_pdfs\b/i],

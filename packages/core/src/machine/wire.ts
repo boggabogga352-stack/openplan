@@ -1,5 +1,5 @@
-import { UpdateMode, UpdateState, Version } from "@opencode/schema/machine"
-import { base64ToBytes, bytesToBase64 } from "@opencode/util/base64"
+import { UpdateMode, UpdateState, Version } from "@openplan/schema/machine"
+import { base64ToBytes, bytesToBase64 } from "@openplan/util/base64"
 import { Effect, Result, Schema, SchemaGetter, SchemaIssue } from "effect"
 import { FileType } from "../environment/files.js"
 

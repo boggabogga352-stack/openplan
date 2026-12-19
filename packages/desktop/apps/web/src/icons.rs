@@ -1,6 +1,6 @@
 //! Lazy post-Frame-0 loader for the extended provider marks (`icons/provider-icons.json`) and
-//! file-type badges (`icons/file-icons.json`) omitted from `opencode-web` under
-//! `rune-theme-opencode/slim-web-icons`.
+//! file-type badges (`icons/file-icons.json`) omitted from `openplan-web` under
+//! `rune-theme-openplan/slim-web-icons`.
 //!
 //! Fetches run concurrently after Frame 0 paints using browser-native `fetch` anchored to
 //! `app.js`'s `import.meta.url` (so subpath mounts and deep `pushState` paths always resolve beside
@@ -11,11 +11,11 @@
 
 use std::cell::RefCell;
 
-use opencode_desktop::App;
+use openplan_desktop::App;
 use rune::AppHandle;
 use wasm_bindgen::{JsCast, JsValue, closure::Closure, prelude::wasm_bindgen};
 
-/// Mirrors `rune_theme_opencode/src/pack.rs` `MAX_PACK_JSON_BYTES` (2 MiB).
+/// Mirrors `rune_theme_openplan/src/pack.rs` `MAX_PACK_JSON_BYTES` (2 MiB).
 const MAX_PACK_JSON_BYTES: u32 = 2 * 1024 * 1024;
 
 #[wasm_bindgen]
@@ -142,7 +142,7 @@ fn dispatch(event: IconsEvent) -> IconsEffect {
 }
 
 fn warn_pack(kind: PackKind, detail: &str) {
-    let msg = format!("opencode: lazy icon pack {} unavailable ({detail}); keeping fallback icons", kind.url());
+    let msg = format!("openplan: lazy icon pack {} unavailable ({detail}); keeping fallback icons", kind.url());
     web_sys::console::warn_1(&JsValue::from_str(&msg));
 }
 
@@ -198,13 +198,13 @@ fn commit_packs(handle: AppHandle<App>, provider: Option<String>, file: Option<S
         let mut provider_ok = false;
         let mut file_ok = false;
         if let Some(payload) = provider {
-            match rune_theme_opencode::provider_icons::register_provider_icons_json(&payload) {
+            match rune_theme_openplan::provider_icons::register_provider_icons_json(&payload) {
                 Ok(_) => provider_ok = true,
                 Err(err) => warn_pack(PackKind::Provider, &err.to_string()),
             }
         }
         if let Some(payload) = file {
-            match rune_theme_opencode::file_icons::register_file_icons_json(&payload) {
+            match rune_theme_openplan::file_icons::register_file_icons_json(&payload) {
                 Ok(_) => file_ok = true,
                 Err(err) => warn_pack(PackKind::File, &err.to_string()),
             }

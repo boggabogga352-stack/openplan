@@ -1,11 +1,11 @@
 # cli-rs
 
-The OpenCode native CLI (`opencode-native`), in Rust on OpenTUI. The root `AGENTS.md` applies too. User-facing names
-say "native"; crates, this directory, and `OPENCODE_RS_*` variables say "rs".
+The OpenPlan native CLI (`openplan-native`), in Rust on OpenTUI. The root `AGENTS.md` applies too. User-facing names
+say "native"; crates, this directory, and `OPENPLAN_RS_*` variables say "rs".
 
 ## Build
 
-- Run cargo through the package script, for example `bun run --cwd packages/cli-rs cargo check -p opencode-api`. It
+- Run cargo through the package script, for example `bun run --cwd packages/cli-rs cargo check -p openplan-api`. It
   installs OpenTUI's native library, and cargo reads `.cargo/config.toml` only from the current directory.
 - `rust-toolchain.toml` pins the toolchain.
 - OpenTUI is the crates.io `opentui` at an exact `version` in `Cargo.toml`. To re-pin it, change these together: the
@@ -21,13 +21,13 @@ CI (`.github/workflows/check-cli-rs.yml`) runs:
 - `bun run cargo test --locked --workspace --no-fail-fast`
 - `bun run check:drift`
 
-CI has no `opencode` binary, so a few tests that need one skip. Before merging, also run these locally:
+CI has no `openplan` binary, so a few tests that need one skip. Before merging, also run these locally:
 
-- `OPENCODE_RS_REQUIRE_TS=1 bun run cargo test --locked --workspace --no-fail-fast`, with an `opencode` binary on
+- `OPENPLAN_RS_REQUIRE_TS=1 bun run cargo test --locked --workspace --no-fail-fast`, with an `openplan` binary on
   `PATH`. Then the TypeScript interop tests fail instead of skipping.
 - `bun run parity:machines`
 
-Each of `opencode-tui` and `opencode-tui-ui` has one integration test binary, `tests/all/main.rs`, with one module per
+Each of `openplan-tui` and `openplan-tui-ui` has one integration test binary, `tests/all/main.rs`, with one module per
 area. Add tests as a module there, not as a new `tests/*.rs`. The package has no `test` script on purpose, because
 CI would run the slow parity machines through turbo; run them with `bun run parity:machines`.
 

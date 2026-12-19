@@ -1,6 +1,6 @@
-//! `opencode-office-engine`: standalone lazy-downloaded sidecar process for Word, Excel and
+//! `openplan-office-engine`: standalone lazy-downloaded sidecar process for Word, Excel and
 //! PowerPoint previews. Speaks the versioned binary-framed `office-protocol` over stdin/stdout so
-//! the installed engine survives across OpenCode desktop updates.
+//! the installed engine survives across OpenPlan desktop updates.
 
 mod d3d_lane;
 mod raster;
@@ -19,7 +19,7 @@ use d3d_lane::{SlotCredits, SlotReleaseMsg};
 use raster::RasterJob;
 use worker::{DocHandle, DocJob};
 
-const ENGINE_VERSION: &str = match option_env!("OPENCODE_OFFICE_ENGINE_VERSION") {
+const ENGINE_VERSION: &str = match option_env!("OPENPLAN_OFFICE_ENGINE_VERSION") {
     Some(v) => v,
     None => env!("CARGO_PKG_VERSION"),
 };
@@ -28,7 +28,7 @@ fn main() {
     let mut args = std::env::args().skip(1);
     match args.next().as_deref() {
         Some("--version") => {
-            println!("opencode-office-engine {ENGINE_VERSION} (protocol v{PROTOCOL_VERSION})");
+            println!("openplan-office-engine {ENGINE_VERSION} (protocol v{PROTOCOL_VERSION})");
             return;
         }
         Some("--self-check") => {
@@ -37,28 +37,28 @@ fn main() {
         }
         Some("--stdio") | None => {}
         Some(other) => {
-            eprintln!("opencode-office-engine: unknown argument {other}");
+            eprintln!("openplan-office-engine: unknown argument {other}");
             std::process::exit(2);
         }
     }
 
     if let Err(err) = run_stdio() {
-        eprintln!("opencode-office-engine: {err}");
+        eprintln!("openplan-office-engine: {err}");
         std::process::exit(1);
     }
 }
 
 fn self_check(path: Option<String>) {
-    println!("opencode-office-engine {ENGINE_VERSION} protocol={PROTOCOL_VERSION} ok");
+    println!("openplan-office-engine {ENGINE_VERSION} protocol={PROTOCOL_VERSION} ok");
     let Some(path) = path else { return };
     let Some(kind) = office_preview::Kind::of(&path) else {
-        eprintln!("opencode-office-engine: unsupported file extension: {path}");
+        eprintln!("openplan-office-engine: unsupported file extension: {path}");
         std::process::exit(2);
     };
     let bytes = match std::fs::read(&path) {
         Ok(b) => b,
         Err(e) => {
-            eprintln!("opencode-office-engine: could not read {path}: {e}");
+            eprintln!("openplan-office-engine: could not read {path}: {e}");
             std::process::exit(2);
         }
     };
@@ -71,7 +71,7 @@ fn self_check(path: Option<String>) {
             println!("opened {path}: {} pages, {sheets} sheets", doc.pages().len());
         }
         Err(e) => {
-            eprintln!("opencode-office-engine: could not open {path}: {e:#}");
+            eprintln!("openplan-office-engine: could not open {path}: {e:#}");
             std::process::exit(1);
         }
     }
@@ -109,7 +109,7 @@ fn run_stdio() -> Result<(), String> {
                                 std::process::exit(1);
                             }
                         } else {
-                            eprintln!("opencode-office-engine: dropped oversized response: {e}");
+                            eprintln!("openplan-office-engine: dropped oversized response: {e}");
                         }
                     }
                     Err(_) => std::process::exit(1),
@@ -141,7 +141,7 @@ fn run_stdio() -> Result<(), String> {
         let frame: Option<(Request, Vec<u8>)> = match read_frame(&mut reader) {
             Ok(frame) => frame,
             Err(e) => {
-                eprintln!("opencode-office-engine: stdin read error: {e}");
+                eprintln!("openplan-office-engine: stdin read error: {e}");
                 break;
             }
         };

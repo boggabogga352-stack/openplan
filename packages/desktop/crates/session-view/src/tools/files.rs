@@ -17,7 +17,7 @@ pub(super) use caches::{
 };
 use caches::{cached_chained_counts, cached_chained_diff, cached_edit_counts, cached_open_input_diff};
 
-use opencode_ui::virtual_key::with_replaced_key;
+use openplan_ui::virtual_key::with_replaced_key;
 use rune::{El, Span, col, el, icon, rich, row, text};
 use rune_kit::diff::{FileDiff, parse};
 
@@ -38,7 +38,7 @@ const RADIUS: f32 = 8.0;
 
 /// Whether `c` joins a run of file tools: an edit, write or patch that didn't fail.
 pub fn is_file_tool(c: &Call) -> bool {
-    *c.status != opencode_kit::model::ToolStatus::Error && matches!(c.name, "edit" | "multiedit" | "write" | "patch" | "apply_patch")
+    *c.status != openplan_kit::model::ToolStatus::Error && matches!(c.name, "edit" | "multiedit" | "write" | "patch" | "apply_patch")
 }
 
 /// Whether file tool `c` draws a bordered file card (0 pt vertical overhang) rather than its
@@ -56,10 +56,10 @@ pub(super) enum Kind {
 }
 
 impl Kind {
-    fn from_status(status: Option<opencode_kit::model::FileChangeStatus>) -> Self {
+    fn from_status(status: Option<openplan_kit::model::FileChangeStatus>) -> Self {
         match status {
-            Some(opencode_kit::model::FileChangeStatus::Added) => Self::Add,
-            Some(opencode_kit::model::FileChangeStatus::Deleted) => Self::Delete,
+            Some(openplan_kit::model::FileChangeStatus::Added) => Self::Add,
+            Some(openplan_kit::model::FileChangeStatus::Deleted) => Self::Delete,
             _ => Self::Update,
         }
     }
@@ -85,7 +85,7 @@ enum Source<'a> {
 impl<'a> Source<'a> {
     fn can_chain(&self) -> bool {
         match self {
-            Source::Patch(p) => opencode_kit::model::is_chainable_patch(p),
+            Source::Patch(p) => openplan_kit::model::is_chainable_patch(p),
             Source::LazyPatch { chainable, .. } => *chainable,
             Source::LazyInput(_) | Source::LazyFile { .. } => false,
         }
@@ -227,7 +227,7 @@ impl Item<'_> {
     }
 }
 
-fn lazy_patch_entry<'a>(c: Call<'a>, f: &'a opencode_kit::model::ToolFileSummary) -> Option<Entry<'a>> {
+fn lazy_patch_entry<'a>(c: Call<'a>, f: &'a openplan_kit::model::ToolFileSummary) -> Option<Entry<'a>> {
     if !f.patch_card { return None; }
     Some(Entry {
         call: c, path: &f.file, kind: Kind::from_status(f.status),
@@ -237,7 +237,7 @@ fn lazy_patch_entry<'a>(c: Call<'a>, f: &'a opencode_kit::model::ToolFileSummary
     })
 }
 
-fn script_entry<'a>(c: Call<'a>, msg: &'a str, f: &'a opencode_kit::model::ToolFileSummary) -> Entry<'a> {
+fn script_entry<'a>(c: Call<'a>, msg: &'a str, f: &'a openplan_kit::model::ToolFileSummary) -> Entry<'a> {
     let source = if f.is_card() {
         Source::LazyPatch { call: c, raw_index: f.raw_index, chainable: f.chainable_patch, patch: OnceCell::new() }
     } else {
@@ -256,7 +256,7 @@ pub(super) fn raw_entries<'a>(c: &Call<'a>) -> impl Iterator<Item = (&'a str, u6
     entries(c).into_iter().map(|e| (e.path, e.additions, e.deletions, e.source.can_chain()))
 }
 
-/// The changes call `c` made: its `metadata.files` (from [`opencode_kit::model::ToolFileSummary`]
+/// The changes call `c` made: its `metadata.files` (from [`openplan_kit::model::ToolFileSummary`]
 /// when available so collapsed file rows never materialize `c.payload.metadata()`), else the edit
 /// or write its input describes (caching edit line counts by `input_hash` so pending/running rows
 /// never re-parse `c.payload.input()` per frame).
@@ -324,12 +324,12 @@ pub fn group<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, calls: &[Call]) -> El {
 }
 
 /// Consecutive diff-bearing script file changes (`ScriptChangeGroup`, `tool-renderer.tsx:1245`,
-/// `opencode#66751`): stacked rows with 1 pt overlapped dividers (`accordion.css:15`), shared
+/// `openplan#66751`): stacked rows with 1 pt overlapped dividers (`accordion.css:15`), shared
 /// outer corners controlled by `edges` `(first_in_card, last_in_card)` so sibling non-diff
 /// [`counts_row_summary`] entries join the same card, and per-file disclosure keyed by each path's
 /// first change id.
 pub(super) fn stacked_script_changes<'a, S: TimelineHost>(
-    s: &S, p: &Pal, cx: Ctx, items: &[(Call<'a>, &'a str, &'a opencode_kit::model::ToolFileSummary)], edges: (bool, bool),
+    s: &S, p: &Pal, cx: Ctx, items: &[(Call<'a>, &'a str, &'a openplan_kit::model::ToolFileSummary)], edges: (bool, bool),
     deleted: &std::collections::BTreeSet<&str>,
 ) -> El {
     let Some((first, _, _)) = items.first() else { return col() };
@@ -345,8 +345,8 @@ pub fn shut_files<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, call_id: &str, files
     if !files.iter().any(TurnDiffFile::is_changed) {
         return col();
     }
-    let empty = opencode_kit::model::ToolPayload::default();
-    let call = Call::from_payload(call_id, "patch", &opencode_kit::model::ToolStatus::Completed, &empty);
+    let empty = openplan_kit::model::ToolPayload::default();
+    let call = Call::from_payload(call_id, "patch", &openplan_kit::model::ToolStatus::Completed, &empty);
     let single = [call];
     group_entries(s, p, cx, &call, &single, files.iter().filter_map(|f| changed(&call, f)), false, (shown, closing), (true, true), FileGroup::Turn)
 }
@@ -406,9 +406,9 @@ fn group_entries<'a, S: TimelineHost>(
     if items.is_empty() {
         // Nothing changed yet: the first tool's title alone, its file count to come.
         let title = match first.name {
-            "edit" | "multiedit" => opencode_i18n::t!("ui.messagePart.title.edit"),
-            "write" => opencode_i18n::t!("ui.messagePart.title.write"),
-            _ => opencode_i18n::t!("ui.tool.patch"),
+            "edit" | "multiedit" => openplan_i18n::t!("ui.messagePart.title.edit"),
+            "write" => openplan_i18n::t!("ui.messagePart.title.write"),
+            _ => openplan_i18n::t!("ui.tool.patch"),
         };
         let pending = calls.iter().find(|c| super::busy(c.status, cx.live)).unwrap_or(first);
         let d = Display::of(s, cx, pending, false);
@@ -524,7 +524,7 @@ fn file_item<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, group: &str, item: &Item,
         .grow(1.0)
         .shrink()
         .min_w(0.0)
-        .child(icon(rune_theme_opencode::file_icons::file(name), 16.0).key("icon").color(p.text))
+        .child(icon(rune_theme_openplan::file_icons::file(name), 16.0).key("icon").color(p.text))
         .child(words)
         .children(change);
     // Keep the menu and disclosure separate tab stops. Reserve the button's 24 pt and
@@ -535,7 +535,7 @@ fn file_item<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, group: &str, item: &Item,
         .pl(if actions.is_some() { 30.0 } else { 0.0 })
         .h_full()
         .center_y()
-        .child(icon(&rune_theme_opencode::icons::CHEVRON_GRABBER_VERTICAL, 16.0).key("grabber").mr(-4.0).color(p.text));
+        .child(icon(&rune_theme_openplan::icons::CHEVRON_GRABBER_VERTICAL, 16.0).key("grabber").mr(-4.0).color(p.text));
     // The row eases its hover in and out over 0.15 s (`accordion.css`: `transition:
     // background-color 0.15s ease`).
     let trigger = row()
@@ -668,8 +668,8 @@ fn file_path_label(p: &Pal, shown: &str, dir: &str, name: &str) -> El {
 fn change_badge(p: &Pal, kind: Kind, counts: (u64, u64)) -> Option<El> {
     let word = |w: &'static str, c| Some(text(w).key("change").font(UI_MED.lh(19.5)).color(c));
     match kind {
-        Kind::Add => word(opencode_i18n::t!("ui.patch.action.created"), p.diff.add_icon),
-        Kind::Delete => word(opencode_i18n::t!("ui.patch.action.deleted"), p.diff.del_icon),
+        Kind::Add => word(openplan_i18n::t!("ui.patch.action.created"), p.diff.add_icon),
+        Kind::Delete => word(openplan_i18n::t!("ui.patch.action.deleted"), p.diff.del_icon),
         Kind::Update => {
             let (a, d) = counts;
             (a > 0 || d > 0).then(|| {
@@ -686,10 +686,10 @@ fn change_badge(p: &Pal, kind: Kind, counts: (u64, u64)) -> Option<El> {
 }
 
 /// A script's change without a diff to show (`ScriptChanges`' `file-counts`, `timeline-next.css:54-65`,
-/// `opencode#67341`): 32 pt bordered row matching the file accordion header without a chevron,
+/// `openplan#67341`): 32 pt bordered row matching the file accordion header without a chevron,
 /// stacking into the same card via `shape` with `+N -M` / "Created" / "Deleted" beside the name.
 pub(super) fn counts_row_summary<S: TimelineHost>(
-    s: &S, p: &Pal, cx: Ctx, key: String, file: &opencode_kit::model::ToolFileSummary, shape: RowShape,
+    s: &S, p: &Pal, cx: Ctx, key: String, file: &openplan_kit::model::ToolFileSummary, shape: RowShape,
 ) -> El {
     let shown = super::session_relative(s, cx.session, &file.file);
     let (name, words) = path_name_and_label(p, shown);
@@ -702,7 +702,7 @@ pub(super) fn counts_row_summary<S: TimelineHost>(
         .key(key).w_full().h(32.0).px(12.0).gap(8.0).center_y()
         .corners([top, top, bottom, bottom]).fill(p.bg_base).border(1.0, p.border).border_layout()
         .role("group").label(shown.to_owned())
-        .child(icon(rune_theme_opencode::file_icons::file(name), 16.0).key("icon").color(p.text).a11y_hidden())
+        .child(icon(rune_theme_openplan::file_icons::file(name), 16.0).key("icon").color(p.text).a11y_hidden())
         .child(words)
         .children(change);
     if shape.overlap { out.mt(-1.0) } else { out } // motion-check: ok
@@ -713,7 +713,7 @@ pub(super) fn counts_row_summary<S: TimelineHost>(
 /// `DiagnosticsDisplay` lists them (`[data-component="diagnostics"]`): 13/19.5 mono in
 /// `state-fg-danger` on `state-bg-danger`, 8 by 12 in (the enclosing `errors` frame already
 /// paints the 1 pt `border-base` top edge overlapping the header or diff above).
-fn diagnostics(p: &Pal, diags: &[opencode_kit::model::ToolDiagnosticSummary], file: &str) -> Option<El> {
+fn diagnostics(p: &Pal, diags: &[openplan_kit::model::ToolDiagnosticSummary], file: &str) -> Option<El> {
     let mut iter = diags.iter().filter(|d| d.file.as_ref() == file).take(3).peekable();
     iter.peek()?;
     let font = rune::TextStyle::new(13.0, 400.0).mono().lh(19.5);

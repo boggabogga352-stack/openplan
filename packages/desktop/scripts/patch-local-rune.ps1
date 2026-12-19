@@ -5,7 +5,7 @@
 .DESCRIPTION
   Generates `[patch."https://github.com/anomalyco/rune"]` pointing every transitive Rune crate
   referenced by `packages/desktop/Cargo.lock` (including crates outside `crates/`, such as
-  `themes/opencode` -> `rune-theme-opencode`, and renamed direct deps such as `rune-kit` ->
+  `themes/openplan` -> `rune-theme-openplan`, and renamed direct deps such as `rune-kit` ->
   `rune-kit-core`) at a fixed-path local `anomalyco/rune` checkout.
 
   Leaves tracked `Cargo.toml` and `.cargo/config.toml` untouched. In emit-only mode `Cargo.lock`
@@ -19,7 +19,7 @@
 
 .EXAMPLE
   pwsh scripts/patch-local-rune.ps1 -RunePath ..\rune
-  pwsh scripts/patch-local-rune.ps1 -RunePath ..\rune -Sccache -- check -p opencode-desktop
+  pwsh scripts/patch-local-rune.ps1 -RunePath ..\rune -Sccache -- check -p openplan-desktop
   pwsh scripts/patch-local-rune.ps1 -RunePath ..\rune -AllowMismatch -Out target\rune.toml
   pwsh scripts/patch-local-rune.ps1 -RunePath ..\rune -Check
   pwsh scripts/patch-local-rune.ps1 -Restore

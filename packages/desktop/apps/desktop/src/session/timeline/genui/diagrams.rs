@@ -5,7 +5,7 @@
 //! nodes fade and grow in, edges and messages draw on from source to target, and the fence never
 //! shows as code.
 
-use opencode_kit::model::Message;
+use openplan_kit::model::Message;
 use rune::Play;
 
 use super::demo::{finish, stream};

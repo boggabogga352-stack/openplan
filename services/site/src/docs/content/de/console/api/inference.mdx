@@ -3,13 +3,13 @@ title: "Inference-API"
 description: "Rufe OpenAI-, Anthropic- und Gemini-kompatible Modelle über die Console-Inference mit einem einzigen Authentifizierungs-Header auf."
 ---
 
-Die Console-Inference stellt OpenAI-, Anthropic- und Gemini-kompatible APIs unter `https://opencode.ai/inference`
+Die Console-Inference stellt OpenAI-, Anthropic- und Gemini-kompatible APIs unter `https://openplan.ai/inference`
 bereit. Sende für Textmodelle eine JSON-`POST`-Anfrage an den Endpunkt, der zur API-Familie des Modells passt, oder nutze
 den [AI SDK](/console/api/ai-sdk) als Anbieter. Nutze [Responses WebSocket](/console/api/responses-websocket) für eine
 dauerhafte Verbindung und die APIs [Bilder](/console/api/images) und [Videos](/console/api/videos) für Medien.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/chat/completions" \
+curl -X POST "https://openplan.ai/inference/openai/v1/chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -21,8 +21,8 @@ curl -X POST "https://opencode.ai/inference/openai/v1/chat/completions" \
 ## Authentifizierung
 
 Ersetze `<token>` durch einen [persönlichen API-Schlüssel](/console/api#personal-api-keys) oder einen
-[Schlüssel eines Service-Kontos](/console/api#service-accounts), der in der [Console](https://opencode.ai/console)
-erstellt wurde. Kostenpflichtige Modelle erfordern den Header. Chat-Modelle des Free-Tarifs sind nur aus OpenCode
+[Schlüssel eines Service-Kontos](/console/api#service-accounts), der in der [Console](https://openplan.ai/console)
+erstellt wurde. Kostenpflichtige Modelle erfordern den Header. Chat-Modelle des Free-Tarifs sind nur aus OpenPlan
 heraus verfügbar; andere Clients erhalten HTTP `403`, selbst mit einem API-Schlüssel. Nutze aus anderen Clients
 kostenpflichtige Modelle oder ein [Go](/console/go)-Abo.
 
@@ -36,7 +36,7 @@ Authorization: Bearer <token>
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | OpenAI Chat Completions       | `/inference/openai/v1/chat/completions`                                                                                        |
 | OpenAI Responses              | `/inference/openai/v1/responses`                                                                                               |
-| Responses WebSocket           | OpenCode Models `wss://opencode.ai/inference/openai/v1/responses`<br />Go `wss://opencode.ai/inference/go/openai/v1/responses` |
+| Responses WebSocket           | OpenPlan Models `wss://openplan.ai/inference/openai/v1/responses`<br />Go `wss://openplan.ai/inference/go/openai/v1/responses` |
 | Anthropic Messages            | `/inference/anthropic/v1/messages`                                                                                             |
 | Gemini                        | `/inference/google/v1beta/models/<model>:generateContent`                                                                      |
 | System One (decisions)        | `/inference/systemone/v1/systemone`                                                                                            |
@@ -49,7 +49,7 @@ Jedes Textmodell ist einer API-Familie zugeordnet. Bilder und Videos nutzen die 
 der Tabelle der [Modellendpunkte](/console/models#endpoints) nach oder rufe die aktuelle Liste ab:
 
 ```bash
-curl https://opencode.ai/inference/v1/models
+curl https://openplan.ai/inference/v1/models
 ```
 
 Die [Modelllisten-API](/console/api/models) beschreibt alle Felder der Antwort und die Console-Liste, die auch
@@ -60,7 +60,7 @@ deine verbundenen Anbieter enthält.
 Offene Modelle wie `kimi-k3`, `glm-5.3`, `minimax-m3` und die kostenlosen Modelle nutzen die Chat Completions API.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/chat/completions" \
+curl -X POST "https://openplan.ai/inference/openai/v1/chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -74,7 +74,7 @@ curl -X POST "https://opencode.ai/inference/openai/v1/chat/completions" \
 GPT-Modelle nutzen die Responses API.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/responses" \
+curl -X POST "https://openplan.ai/inference/openai/v1/responses" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -90,7 +90,7 @@ Um eine Verbindung über mehrere Turns hinweg offen zu halten, nutze [Responses 
 Claude- und Qwen-Modelle nutzen die Messages API. `max_tokens` ist erforderlich.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/anthropic/v1/messages" \
+curl -X POST "https://openplan.ai/inference/anthropic/v1/messages" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -106,7 +106,7 @@ Bei Gemini stehen Modell und Methode im Pfad. Ersetze `:generateContent` durch `
 die Antwort zu streamen.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/google/v1beta/models/gemini-4-argon:generateContent" \
+curl -X POST "https://openplan.ai/inference/google/v1beta/models/gemini-4-argon:generateContent" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -121,7 +121,7 @@ einem `state`, statt Text zu generieren. Siehe [Entscheidungsmodelle](/console/m
 Medien-Eingaben.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/systemone/v1/systemone" \
+curl -X POST "https://openplan.ai/inference/systemone/v1/systemone" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -139,7 +139,7 @@ Embedding-Modelle wie `text-embedding-3-small` und `qwen3-embedding-8b` nutzen d
 [Embedding-Modelle](/console/models#embedding-models) für alle Modelle und Optionen.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/openai/v1/embeddings" \
+curl -X POST "https://openplan.ai/inference/openai/v1/embeddings" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -167,7 +167,7 @@ letzten Chunk.
   "prompt_tokens": 1200,
   "completion_tokens": 300,
   "cost": 0.00412,
-  "opencode": {
+  "openplan": {
     "billing_source": "balance",
     "list_cost": 0.00412,
     "tokens": { "input": 1200, "output": 300, "reasoning": 120, "cache_read": 8000, "cache_write_5m": 0, "cache_write_1h": 0 }
@@ -178,11 +178,11 @@ letzten Chunk.
 | Feld                      | Bedeutung                                                                                                                    |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `cost`                    | Betrag in US-Dollar, der von deinem Guthaben abgebucht wurde. `0` für kostenlose Modelle und für [Go](/console/go)-Nutzung innerhalb der Limits. Mit eigenem Anbieterschlüssel ist der Betrag eine Schätzung, sofern der Anbieter die Kosten nicht selbst meldet. Das Feld fehlt, wenn für das Modell kein Preis hinterlegt ist. |
-| `opencode.billing_source` | `free`, `balance`, `go`, `go-plus` oder `byok` (dein eigener Anbieterschlüssel).                                              |
-| `opencode.list_cost`      | In US-Dollar zum Preis des Modells, einschließlich Stoßzeiten und Preisen für langen Kontext.                                |
-| `opencode.estimated`      | `true`, wenn `cost` eine Schätzung zum Preis des Modells ist und kein von OpenCode berechneter Betrag. Wird nur mit deinem eigenen Anbieterschlüssel gesetzt. |
-| `opencode.allowance`      | Nur Go: wie viel die Anfrage auf deine [Nutzungslimits](/console/go#usage-limits) angerechnet wurde, in Dollar des Monatslimits des Tarifs. |
-| `opencode.tokens`         | Die Tokens, die dir berechnet wurden. `input` schließt Cache-Lesevorgänge und -Schreibvorgänge aus; `output` enthält `reasoning`. |
+| `openplan.billing_source` | `free`, `balance`, `go`, `go-plus` oder `byok` (dein eigener Anbieterschlüssel).                                              |
+| `openplan.list_cost`      | In US-Dollar zum Preis des Modells, einschließlich Stoßzeiten und Preisen für langen Kontext.                                |
+| `openplan.estimated`      | `true`, wenn `cost` eine Schätzung zum Preis des Modells ist und kein von OpenPlan berechneter Betrag. Wird nur mit deinem eigenen Anbieterschlüssel gesetzt. |
+| `openplan.allowance`      | Nur Go: wie viel die Anfrage auf deine [Nutzungslimits](/console/go#usage-limits) angerechnet wurde, in Dollar des Monatslimits des Tarifs. |
+| `openplan.tokens`         | Die Tokens, die dir berechnet wurden. `input` schließt Cache-Lesevorgänge und -Schreibvorgänge aus; `output` enthält `reasoning`. |
 
 Die [Bilder-API](/console/api/images) meldet dieselben Felder in der Antwort und bei jedem abgeschlossenen Bild eines Streams mit den
 bisherigen Kosten. Die Kosten stehen fest, wenn die Antwort endet, bevor dein Guthaben oder deine Go-Nutzung

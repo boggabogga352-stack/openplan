@@ -1,8 +1,8 @@
 //! One session row design per combination of the sidebar's Show on row options (Time, Project,
 //! Server), as picked from the sidebar row permutations review.
 
-use opencode_feature_settings::new_navigation::NavigationSettings;
-use opencode_ui::palette::Pal;
+use openplan_feature_settings::new_navigation::NavigationSettings;
+use openplan_ui::palette::Pal;
 use rune::{Color, El, TextStyle, row, text};
 
 use super::items::SUB_META;

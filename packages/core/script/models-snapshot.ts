@@ -9,14 +9,14 @@ const MINIMUM_PROVIDERS = 100
 export const committedSnapshot = new URL("../src/models-dev/snapshot.txt", import.meta.url)
 
 export async function fetchModelsSnapshot() {
-  const source = process.env.OPENCODE_MODELS_URL || "https://models.opencode.ai"
+  const source = process.env.OPENPLAN_MODELS_URL || "https://models.openplan.ai"
   const url = `${source}${ModelsDev.catalogPath}`
   const response = await fetch(url, { signal: AbortSignal.timeout(30_000) })
   if (!response.ok) throw new Error(`${url} returned ${response.status} ${response.statusText}`)
   return validateModelsSnapshot(trim(await response.text()))
 }
 
-// Model fields opencode never reads. Dropping them keeps the bundled copy small; every
+// Model fields openplan never reads. Dropping them keeps the bundled copy small; every
 // other field, including ones models.dev adds later, is kept as published.
 const UNUSED_MODEL_FIELDS = new Set([
   "description",
@@ -83,7 +83,7 @@ export function compiledModelsSnapshotModule(compiled: ModelsDev.CompiledSnapsho
 }
 
 export async function bundledModelsSnapshot() {
-  const file = process.env.OPENCODE_MODELS_SNAPSHOT
+  const file = process.env.OPENPLAN_MODELS_SNAPSHOT
   const { compiled, providers } = await compile(await Bun.file(file ?? committedSnapshot).text())
   if (file) {
     if (providers < MINIMUM_PROVIDERS)
@@ -96,7 +96,7 @@ export async function bundledModelsSnapshot() {
 export function modelsSnapshotPlugin(compiled: ModelsDev.CompiledSnapshot): BunPlugin {
   const contents = compiledModelsSnapshotModule(compiled)
   return {
-    name: "opencode-models-snapshot",
+    name: "openplan-models-snapshot",
     setup(build) {
       build.onLoad({ filter: /models-dev[/\\]bundled\.[jt]s$/ }, () => ({ contents, loader: "js" }))
     },

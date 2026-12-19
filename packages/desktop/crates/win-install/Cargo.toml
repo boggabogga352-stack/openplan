@@ -1,7 +1,7 @@
 [package]
 name = "win-install"
 version = "0.0.1"
-description = "OpenCode (Rune)'s per-user Windows install: channel identity, Electron migration, and thin wrappers over rune-update::win_install"
+description = "OpenPlan (Rune)'s per-user Windows install: channel identity, Electron migration, and thin wrappers over rune-update::win_install"
 edition.workspace = true
 license.workspace = true
 

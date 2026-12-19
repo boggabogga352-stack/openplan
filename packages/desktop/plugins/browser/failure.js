@@ -1,7 +1,7 @@
 // Plain-language load and command failures matching upstream
 // `packages/gui-plugins/src/browser/failure.ts` and `failure-view.tsx`.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 
 const failure = {};
 

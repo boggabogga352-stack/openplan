@@ -1,9 +1,9 @@
 //! Delete automation confirmation dialog (packages/app/src/automations/route.tsx:confirmDelete).
 
-use opencode_i18n::t;
-use opencode_ui::dialog::TITLE;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window, sized_modal};
+use openplan_i18n::t;
+use openplan_ui::dialog::TITLE;
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window, sized_modal};
 use rune::{Cx, El, Tx, col, row, spacer, text};
 use rune_kit::ButtonVariant;
 
@@ -24,8 +24,8 @@ pub fn view<H: AutomationsHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Vec<El>
         .on_press(move |s: &mut H, tx: &mut Tx| { super::confirm_delete(s, &key, &server, &id, tx); tx.animated(); })
         .build(k)
         .key("auto-delete-confirm");
-    let delete = opencode_ui::widgets::danger_surface(p, delete);
-    let card = opencode_ui::widgets::dialog_card(p, opencode_ui::widgets::DialogKind::Form)
+    let delete = openplan_ui::widgets::danger_surface(p, delete);
+    let card = openplan_ui::widgets::dialog_card(p, openplan_ui::widgets::DialogKind::Form)
         .key("auto-delete-card")
         .role("dialog")
         .label_static(t!("automations.delete.title"))

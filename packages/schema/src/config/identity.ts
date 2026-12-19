@@ -42,7 +42,7 @@ export class Command extends Schema.Class<Command>("Config.Identity.Command")({
   name: Schema.String.annotate({ description: "Name shown in messages, such as Acme SSO." }),
   command: Schema.String.pipe(Schema.Array).annotate({
     description:
-      'Program and arguments that print a token: either the bare token, or JSON with "token" and an optional "expires_at" (ISO 8601 or Unix seconds). Runs on the machine running the opencode server.',
+      'Program and arguments that print a token: either the bare token, or JSON with "token" and an optional "expires_at" (ISO 8601 or Unix seconds). Runs on the machine running the openplan server.',
   }),
 }) {}
 

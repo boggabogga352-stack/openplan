@@ -11,7 +11,7 @@ description: "เปิดเมธอดและอีเวนต์กำห
 ใช้ `Rpc.define` เพื่อระบุเมธอด ข้อผิดพลาด และอีเวนต์ของ RPC
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@openplan/plugin/rpc"
 
 export const Acme = Rpc.define({
   id: "acme",
@@ -114,7 +114,7 @@ errors: {
 }
 ```
 
-ชื่อข้อผิดพลาดที่ขึ้นต้นด้วย `rpc.` สงวนไว้โดย OpenCode
+ชื่อข้อผิดพลาดที่ขึ้นต้นด้วย `rpc.` สงวนไว้โดย OpenPlan
 
 ### อีเวนต์
 
@@ -138,7 +138,7 @@ events: {
 ลงทะเบียนการใช้งานภายใน `setup`
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { Acme } from "./rpc.js"
 
 export default Plugin.define({
@@ -174,14 +174,14 @@ export default Plugin.define({
 
 ### HTTP
 
-สร้างไคลเอนต์ OpenCode แล้วใช้ `client.rpc` เพื่อสร้างไคลเอนต์ย่อยสำหรับ
+สร้างไคลเอนต์ OpenPlan แล้วใช้ `client.rpc` เพื่อสร้างไคลเอนต์ย่อยสำหรับ
 RPC
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -191,12 +191,12 @@ const result = await acme.search({ query: "hello" })
 
 ### ปลั๊กอิน
 
-ปลั๊กอินมีไคลเอนต์ OpenCode อยู่แล้ว ตัวอย่างเช่น ปลั๊กอิน TUI สร้าง
+ปลั๊กอินมีไคลเอนต์ OpenPlan อยู่แล้ว ตัวอย่างเช่น ปลั๊กอิน TUI สร้าง
 ไคลเอนต์ย่อย RPC เดียวกันจาก `context.client` ได้
 
 ```ts title="src/tui.ts"
-import { Plugin } from "@opencode/plugin/tui"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Plugin } from "@openplan/plugin/tui"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 export default Plugin.define({
   id: "acme-tui",
@@ -211,7 +211,7 @@ export default Plugin.define({
 ปลั๊กอิน [GUI](/build/plugins/gui) เรียก RPC ด้วย id ของมันผ่านเซอร์วิส `Server` การเรียกนี้ต้องมีความสามารถ `server-write`:
 
 ```js title="gui/init.js"
-const plugin = require("@opencode/plugin")
+const plugin = require("@openplan/plugin")
 
 module.exports = plugin.defineWindow((ctx) => {
   const Server = ctx.GetService("Server")

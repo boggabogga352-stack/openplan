@@ -32,7 +32,7 @@ const MAX_UNIX_TMPDIR_BYTES: usize = 48;
 #[cfg(unix)]
 const UNIX_TEMP_PREFIX: &str = "oc-";
 #[cfg(unix)]
-const TEMP_LOCK_NAME: &[u8] = b".opencode-temp.lock";
+const TEMP_LOCK_NAME: &[u8] = b".openplan-temp.lock";
 
 /// Engine-owned temporary directory prepared before worker threads, `NSApplication`, or CEF start.
 pub(crate) struct ProfileTemp {
@@ -292,30 +292,30 @@ fn open_private_unix_dir(
     Some((fd, (st.st_dev, st.st_ino)))
 }
 
-/// Opens `.opencode-temp.lock` strictly inside `dir_fd` via `openat(O_NOFOLLOW | O_CLOEXEC)`
+/// Opens `.openplan-temp.lock` strictly inside `dir_fd` via `openat(O_NOFOLLOW | O_CLOEXEC)`
 /// and acquires a non-blocking exclusive `flock`. When `create` is `false`, omits `O_CREAT` so
 /// dead-PID sweeping never creates a lockfile to justify deleting an unowned directory.
 #[cfg(unix)]
 #[allow(unsafe_code)]
 fn acquire_temp_dir_lock(dir_fd: &OwnedFd, uid: u32, create: bool) -> Option<OwnedFd> {
     let raw = if create {
-        // SAFETY: `dir_fd` is a verified `0700` directory owned by `uid`; `.opencode-temp.lock`
+        // SAFETY: `dir_fd` is a verified `0700` directory owned by `uid`; `.openplan-temp.lock`
         // is a NUL-terminated single-component name; `O_CREAT` mode is promoted to `c_uint`.
         unsafe {
             libc::openat(
                 dir_fd.as_raw_fd(),
-                c".opencode-temp.lock".as_ptr(),
+                c".openplan-temp.lock".as_ptr(),
                 libc::O_CREAT | libc::O_RDWR | libc::O_NOFOLLOW | libc::O_CLOEXEC,
                 libc::c_uint::from(0o600u16),
             )
         }
     } else {
         // SAFETY: `dir_fd` is an existing verified `0700` directory owned by `uid`; without
-        // `O_CREAT`, `openat` fails if `.opencode-temp.lock` does not already exist.
+        // `O_CREAT`, `openat` fails if `.openplan-temp.lock` does not already exist.
         unsafe {
             libc::openat(
                 dir_fd.as_raw_fd(),
-                c".opencode-temp.lock".as_ptr(),
+                c".openplan-temp.lock".as_ptr(),
                 libc::O_RDWR | libc::O_NOFOLLOW | libc::O_CLOEXEC,
             )
         }
@@ -481,7 +481,7 @@ fn parse_throwaway_temp_pid(name: &str, prefix: &str) -> Option<i32> {
 
 /// Sweeps leftover engine-generated throwaway temp directories (`oc-<uid>-p<pid>` or
 /// `oc-<uid>-p<pid>-<6 alnum>`) owned by `uid` whose process is dead, requiring the existing
-/// mode-`0700` directory and pre-existing `.opencode-temp.lock` (without `O_CREAT`) before
+/// mode-`0700` directory and pre-existing `.openplan-temp.lock` (without `O_CREAT`) before
 /// acquiring an exclusive lock and performing FD-anchored cleanup.
 #[cfg(unix)]
 fn sweep_dead_throwaway_temps(uid: u32) {

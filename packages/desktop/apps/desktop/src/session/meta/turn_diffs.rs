@@ -11,7 +11,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::hash_map::Entry;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rustc_hash::FxHashMap;
 use session_view::turn_diff::{State as View, TurnDiffFile};
 
@@ -162,7 +162,7 @@ fn retire_diffs(evicted: Vec<Box<[TurnDiffFile]>>, bytes: usize) {
         return;
     }
     if bytes >= OFF_THREAD_DROP_BYTES {
-        opencode_ui::drop_off_ui(evicted);
+        openplan_ui::drop_off_ui(evicted);
         return;
     }
     drop(evicted);
@@ -643,7 +643,7 @@ fn canonical_diff_path(path: &str, dir: Option<&str>) -> Option<String> {
         let key = crate::files::data::document_path(trimmed);
         return (!key.is_empty()).then_some(key);
     }
-    if opencode_kit::path::is_absolute(trimmed) {
+    if openplan_kit::path::is_absolute(trimmed) {
         if let Some(d) = dir
             && let Some(rel) = crate::files::data::relative_path(trimmed, d)
         {

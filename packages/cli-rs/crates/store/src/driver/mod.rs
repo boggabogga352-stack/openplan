@@ -11,10 +11,10 @@ use std::time::Duration;
 
 use futures_util::FutureExt;
 use futures_util::future::{BoxFuture, Shared};
-use opencode_api::client::Client;
-use opencode_api::generated::{EventKind, SessionInboxCompaction, V2Event};
-use opencode_api::kinds::EventKinds;
-use opencode_util::lock;
+use openplan_api::client::Client;
+use openplan_api::generated::{EventKind, SessionInboxCompaction, V2Event};
+use openplan_api::kinds::EventKinds;
+use openplan_util::lock;
 use tokio::runtime::Handle;
 use tokio::sync::{Notify, Semaphore, TryAcquireError, oneshot};
 use tokio::task::AbortHandle;
@@ -36,7 +36,7 @@ pub const DELTAS: usize = 4096;
 /// owner stops draining stops reading batches, and its own queue fills.
 pub const MAILBOX: usize = 4096;
 /// The header and capability that opt a read into `media:` refs (`withMediaRefs` in TypeScript).
-const CAPABILITIES: &str = "x-opencode-capabilities";
+const CAPABILITIES: &str = "x-openplan-capabilities";
 const MEDIA_REFS: &str = "experimental-media-uri";
 
 /// A spawned request any number of callers can await.
@@ -322,7 +322,7 @@ impl Data {
         let handle = self.runtime().spawn(future);
         async move {
             handle.await.unwrap_or_else(|error| {
-                Err(Arc::new(opencode_api::error::Error::Transport(format!("store task failed: {error}"))))
+                Err(Arc::new(openplan_api::error::Error::Transport(format!("store task failed: {error}"))))
             })
         }
         .boxed()
@@ -741,7 +741,7 @@ impl Remote {
             posted.await;
             answer
                 .await
-                .map_err(|_| Arc::new(opencode_api::error::Error::Transport("store task failed: store gone".into())))
+                .map_err(|_| Arc::new(openplan_api::error::Error::Transport("store task failed: store gone".into())))
         }
     }
 }
@@ -862,7 +862,7 @@ mod tests {
 
     fn data() -> (tokio::runtime::Runtime, Data) {
         let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
-        let client = Client::new("http://opencode.local").unwrap();
+        let client = Client::new("http://openplan.local").unwrap();
         let data = Data::new(client, Options::default(), runtime.handle().clone(), || Ok(()));
         (runtime, data)
     }

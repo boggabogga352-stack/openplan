@@ -1,4 +1,4 @@
-import type { Artifact } from "@opencode/schema/artifact"
+import type { Artifact } from "@openplan/schema/artifact"
 import type { Schema } from "effect"
 import type { ArtifactPublished, ArtifactPublishInput, ArtifactTarget } from "../effect/artifact.js"
 import type { Transform } from "./registration.js"

@@ -1,27 +1,27 @@
 ---
 title: "Formatter"
-description: "Formatiere Dateien, nachdem OpenCode sie bearbeitet hat, mit eingebauten Formattern wie Prettier, Biome, gofmt und Ruff oder eigenen Befehlen."
+description: "Formatiere Dateien, nachdem OpenPlan sie bearbeitet hat, mit eingebauten Formattern wie Prettier, Biome, gofmt und Ruff oder eigenen Befehlen."
 ---
 
-OpenCode kann Dateien formatieren, nachdem seine Tools `write`, `edit` oder `patch` sie geändert
+OpenPlan kann Dateien formatieren, nachdem seine Tools `write`, `edit` oder `patch` sie geändert
 haben. Formatter sind standardmäßig deaktiviert, aktiviere sie also in deiner Konfiguration:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
 
 ## Aktivieren
 
-Setze `formatter` auf `true`, um jeden eingebauten Formatter zu aktivieren. OpenCode führt einen
+Setze `formatter` auf `true`, um jeden eingebauten Formatter zu aktivieren. OpenPlan führt einen
 eingebauten nur aus, wenn seine ausführbare Datei und alle projektspezifischen Anforderungen
 verfügbar sind.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
@@ -30,16 +30,16 @@ Ein Objekt aktiviert die eingebauten Formatter ebenfalls und lässt dich sie üb
 Formatter hinzufügen. Ein leeres Objekt bewahrt geerbte Formatter-Einstellungen, während `true`
 sie auf die eingebauten zurücksetzt.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {},
 }
 ```
 
 ## Eingebaute Formatter
 
-OpenCode bringt die folgenden Formatter-Definitionen mit. Bei den meisten muss der angegebene Befehl verfügbar sein.
+OpenPlan bringt die folgenden Formatter-Definitionen mit. Bei den meisten muss der angegebene Befehl verfügbar sein.
 Weitere Voraussetzungen für die Erkennung stehen in der Tabelle.
 
 | Formatter | Endungen | Anforderung |
@@ -71,10 +71,10 @@ Weitere Voraussetzungen für die Erkennung stehen in der Tabelle.
 | `cljfmt` | `.clj`, `.cljs`, `.cljc`, `.edn` | Befehl `cljfmt` |
 | `dfmt` | `.d` | Befehl `dfmt` |
 
-Durch das Aktivieren der eingebauten Formatter kann OpenCode zum Beispiel eine projektlokale
+Durch das Aktivieren der eingebauten Formatter kann OpenPlan zum Beispiel eine projektlokale
 Prettier-Abhängigkeit für passende Dateien entdecken und ausführen:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": true,
 }
@@ -85,9 +85,9 @@ Prettier-Abhängigkeit für passende Dateien entdecken und ausführen:
 Füge einen benannten Eintrag hinzu, um einen eingebauten Formatter zu ändern oder einen eigenen zu definieren. Ein eigener
 Formatter braucht sowohl `command` als auch `extensions`, um zu laufen.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {
     "prettier": {
       "environment": {
@@ -113,7 +113,7 @@ Formatter braucht sowohl `command` als auch `extensions`, um zu laufen.
 Alle Felder sind optional. Ein eingebauter Eintrag erbt ausgelassene Werte, während ein neuer
 Eintrag ohne Befehl oder Endungen nicht laufen kann.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {
@@ -125,11 +125,11 @@ Eintrag ohne Befehl oder Endungen nicht laufen kann.
 
 ## Befehle
 
-`command` ist ein Argument-Array, kein Shell-Befehlstext. OpenCode ersetzt
+`command` ist ein Argument-Array, kein Shell-Befehlstext. OpenPlan ersetzt
 `$FILE` durch den absoluten Pfad der Datei und führt den Befehl im aktiven
 Projektverzeichnis aus.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "custom": {
@@ -142,11 +142,11 @@ Projektverzeichnis aus.
 
 ## Übereinstimmung
 
-OpenCode vergleicht die endgültige Endung der Datei mit `extensions`. Die Übereinstimmung unterscheidet
+OpenPlan vergleicht die endgültige Endung der Datei mit `extensions`. Die Übereinstimmung unterscheidet
 zwischen Groß- und Kleinschreibung, und zusammengesetzte Einträge wie `.part.md` passen nicht auf
 `notes.part.md`, weil dessen endgültige Endung `.md` ist.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "markdown": {
@@ -157,12 +157,12 @@ zwischen Groß- und Kleinschreibung, und zusammengesetzte Einträge wie `.part.m
 }
 ```
 
-Wenn mehrere Formatter passen, probiert OpenCode sie in registrierter Reihenfolge und
+Wenn mehrere Formatter passen, probiert OpenPlan sie in registrierter Reihenfolge und
 stoppt nach dem ersten erfolgreichen Befehl. Eingebaute behalten ihre eingebaute
 Reihenfolge; eigene Einträge folgen in Objektreihenfolge. Wenn einer erfolglos endet,
-protokolliert OpenCode den Fehler und probiert die nächste Übereinstimmung.
+protokolliert OpenPlan den Fehler und probiert die nächste Übereinstimmung.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "preferred": {
@@ -182,9 +182,9 @@ protokolliert OpenCode den Fehler und probiert die nächste Übereinstimmung.
 Die Formatierung ist deaktiviert, wenn keine Konfigurationsdatei `formatter` setzt. Um eine
 Formatierung zu deaktivieren, die eine Datei mit niedrigerer Priorität aktiviert hat, setze sie auf `false`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": false,
 }
 ```
@@ -192,7 +192,7 @@ Formatierung zu deaktivieren, die eine Datei mit niedrigerer Priorität aktivier
 Um einen eingebauten Formatter zu deaktivieren und die anderen aktiviert zu lassen, markiere seinen benannten Eintrag
 als deaktiviert.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {

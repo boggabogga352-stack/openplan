@@ -1,13 +1,13 @@
 ---
 title: "ผู้ให้บริการของ Console"
-description: "เชื่อมต่อบัญชีผู้ให้บริการโมเดลของคุณเองเข้ากับเวิร์กสเปซของ OpenCode Console และเลือกโมเดลที่สมาชิกใช้ได้"
+description: "เชื่อมต่อบัญชีผู้ให้บริการโมเดลของคุณเองเข้ากับเวิร์กสเปซของ OpenPlan Console และเลือกโมเดลที่สมาชิกใช้ได้"
 ---
 
 เชื่อมต่อบัญชีผู้ให้บริการที่คุณจ่ายอยู่แล้ว เช่น Anthropic, OpenAI หรือ AWS Bedrock แล้วแชร์โมเดลให้ทุกคนในเวิร์กสเปซ
 Console เก็บข้อมูลรับรองและให้บริการแต่ละผู้ให้บริการผ่านเกตเวย์ สมาชิกจึงใช้โมเดลได้โดยไม่เห็นคีย์ของผู้ให้บริการ
 เกตเวย์เดียวกันใช้ได้จากเครื่องมือของคุณเองผ่าน [Providers API](/console/api/providers)
 
-เจ้าของและผู้ดูแลจัดการผู้ให้บริการจากแท็บ **Providers** สมาชิกจะได้รับโมเดลที่เปิดใช้งานใน OpenCode หลังจาก
+เจ้าของและผู้ดูแลจัดการผู้ให้บริการจากแท็บ **Providers** สมาชิกจะได้รับโมเดลที่เปิดใช้งานใน OpenPlan หลังจาก
 รัน `/connect`
 
 ## เชื่อมต่อผู้ให้บริการ
@@ -82,7 +82,7 @@ OpenAI ให้แทนที่ราคาภายใต้ **Cost Tiers** 
 คลิก **Add Model** เพื่อเพิ่มโมเดลที่ไม่มีในแคตตาล็อก พร้อม **Display name** และ **Model ID** ใช้
 **⋯ › Duplicate...** ที่โมเดลที่มีอยู่เพื่อเริ่มจากค่าตั้งของโมเดลนั้น
 
-## โมเดลของ OpenCode
+## โมเดลของ OpenPlan
 
 แท็บ **Models** จัดการ[โมเดล](/console/models)ที่ Console ให้บริการ ซึ่งจ่ายจากเครดิตของเวิร์กสเปซ ทำงาน
 เหมือนหน้าผู้ให้บริการ
@@ -93,7 +93,7 @@ OpenAI ให้แทนที่ราคาภายใต้ **Cost Tiers** 
 
 หากต้องการใช้เฉพาะผู้ให้บริการของคุณเอง ให้เลือก **⋯ › Disable** เพื่อปิดผู้ให้บริการโมเดลของ Console ทั้งราย
 
-## ใช้ใน OpenCode
+## ใช้ใน OpenPlan
 
 สมาชิกรัน `/connect` แล้วเลือกเวิร์กสเปซ ผู้ให้บริการที่เปิดใช้งานแต่ละรายจะปรากฏเป็นชื่อเวิร์กสเปซตามด้วย
 ชื่อผู้ให้บริการ และ `/models` แสดงโมเดลที่เปิดใช้งาน
@@ -102,23 +102,23 @@ OpenAI ให้แทนที่ราคาภายใต้ **Cost Tiers** 
 Acme Inc. / Anthropic
 ```
 
-เปิด **Managed providers only** ใน **Settings › General** เพื่อจำกัด OpenCode ให้ใช้เฉพาะผู้ให้บริการของเวิร์กสเปซ
+เปิด **Managed providers only** ใน **Settings › General** เพื่อจำกัด OpenPlan ให้ใช้เฉพาะผู้ให้บริการของเวิร์กสเปซ
 สำหรับทุกคน
 
 ## ส่งข้อมูลระบุตัวตน
 
 เมื่อผู้ให้บริการเป็นเกตเวย์ที่คุณรันเอง ให้เปิด **Send identity** ในหน้าของผู้ให้บริการ Console จะเพิ่ม
-เฮดเดอร์ `x-opencode-actor` ในทุกคำขอโมเดลที่ส่งไปที่นั่น เฮดเดอร์ระบุสมาชิกหรือบัญชีบริการที่อยู่เบื้องหลังคำขอ
+เฮดเดอร์ `x-openplan-actor` ในทุกคำขอโมเดลที่ส่งไปที่นั่น เฮดเดอร์ระบุสมาชิกหรือบัญชีบริการที่อยู่เบื้องหลังคำขอ
 เกตเวย์ของคุณจึงบันทึกหรือจำกัดคำขอตามผู้ส่งได้
 
 ```text
-x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
+x-openplan-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
 ```
 
 - ปิดโดยค่าเริ่มต้น และการเปลี่ยน base URL จะปิดให้
 - ผู้ให้บริการที่ยังใช้ API ของผู้ขายเอง เช่น `https://api.openai.com/v1` จะไม่แสดงการตั้งค่านี้ เพราะ
   ผู้ขายไม่สนใจเฮดเดอร์นี้
-- Console จะลบเฮดเดอร์ `x-opencode-*` ใดก็ตามที่ไคลเอนต์ส่งมา `x-opencode-actor` ที่เกตเวย์ของคุณได้รับ
+- Console จะลบเฮดเดอร์ `x-openplan-*` ใดก็ตามที่ไคลเอนต์ส่งมา `x-openplan-actor` ที่เกตเวย์ของคุณได้รับ
   จึงเป็นตัวที่ Console ลงนามเท่านั้น
 - **Test connection** และการแสดงรายการโมเดลเรียก `GET <base URL>/models` ด้วยข้อมูลรับรองอย่างเดียว
   จึงไม่ควรกำหนดให้เส้นทางนั้นต้องมีเฮดเดอร์
@@ -130,8 +130,8 @@ x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZC
 | ฟิลด์        | ค่า                                            |
 | ------------ | ------------------------------------------------ |
 | `alg`        | `ES256`                                          |
-| `typ`        | `opencode-actor+jwt`                             |
-| `iss`        | `https://opencode.ai/inference`                  |
+| `typ`        | `openplan-actor+jwt`                             |
+| `iss`        | `https://openplan.ai/inference`                  |
 | `aud`        | base URL ของผู้ให้บริการโดยไม่มีเครื่องหมายทับปิดท้าย |
 | `iat`, `exp` | `exp` คือ 120 วินาทีหลัง `iat`                 |
 
@@ -142,13 +142,13 @@ x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZC
 | `user_id`, `email`   | สมาชิก เมื่อสมาชิกเป็นผู้ส่งคำขอ                             |
 | `service_account_id` | บัญชีบริการ เมื่อบัญชีบริการเป็นผู้ส่ง (รวมถึงเอเจนต์)  |
 | `session_id`         | ID เซสชันของไคลเอนต์ เมื่อไคลเอนต์ส่งมา                              |
-| `request_id`         | ID ที่ไคลเอนต์ได้รับกลับในเฮดเดอร์ตอบกลับ `x-opencode-log-id` |
+| `request_id`         | ID ที่ไคลเอนต์ได้รับกลับในเฮดเดอร์ตอบกลับ `x-openplan-log-id` |
 
 คำขอของสมาชิกมีเพย์โหลดเช่นนี้
 
 ```json
 {
-  "iss": "https://opencode.ai/inference",
+  "iss": "https://openplan.ai/inference",
   "aud": "https://llm.example.com/v1",
   "sub": "user_...",
   "workspace_id": "org_...",
@@ -163,23 +163,23 @@ x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZC
 
 ### ตรวจสอบโทเคน
 
-Console เผยแพร่คีย์สาธารณะที่ `https://opencode.ai/inference/.well-known/jwks.json` พร้อม
+Console เผยแพร่คีย์สาธารณะที่ `https://openplan.ai/inference/.well-known/jwks.json` พร้อม
 `Cache-Control: public, max-age=300` ตรวจสอบลายเซ็น ผู้ออก ผู้รับ ชนิดและอายุ แล้วจึงตรวจเวิร์กสเปซ ตัวอย่างนี้
 ใช้ [jose](https://github.com/panva/jose)
 
 ```ts
 import { createRemoteJWKSet, jwtVerify } from "jose"
 
-const keys = createRemoteJWKSet(new URL("https://opencode.ai/inference/.well-known/jwks.json"))
+const keys = createRemoteJWKSet(new URL("https://openplan.ai/inference/.well-known/jwks.json"))
 
 export async function sender(request: Request) {
-  const token = request.headers.get("x-opencode-actor")
-  if (!token) throw new Error("Missing x-opencode-actor")
+  const token = request.headers.get("x-openplan-actor")
+  if (!token) throw new Error("Missing x-openplan-actor")
   const { payload } = await jwtVerify(token, keys, {
-    issuer: "https://opencode.ai/inference",
+    issuer: "https://openplan.ai/inference",
     audience: "https://llm.example.com/v1",
     algorithms: ["ES256"],
-    typ: "opencode-actor+jwt",
+    typ: "openplan-actor+jwt",
     maxTokenAge: "120s",
     clockTolerance: "5s",
   })
@@ -207,4 +207,4 @@ ID เวิร์กสเปซจาก Console URL ของคุณ Consol
 ผู้ให้บริการเรียกเก็บค่าโทเคนจากคุณโดยตรง Console จะไม่หักเครดิตสำหรับค่าโทเคน แต่ยังบันทึกทุกคำขอและ
 ค่าใช้จ่ายตามราคาของโมเดล รายงานการใช้งานและ[งบประมาณ](/console/budgets)จึงรวมไว้ด้วย
 
-หากต้องการเรียกผู้ให้บริการจากเครื่องมือของคุณเองแทน OpenCode ให้ใช้ [Providers API](/console/api/providers)
+หากต้องการเรียกผู้ให้บริการจากเครื่องมือของคุณเองแทน OpenPlan ให้ใช้ [Providers API](/console/api/providers)

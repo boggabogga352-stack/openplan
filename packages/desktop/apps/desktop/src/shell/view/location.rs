@@ -3,9 +3,9 @@
 //! on Home), its workspace, the branch, the folder, and Edit project.
 
 use crate::popup::MenuButton as _;
-use opencode_ui::focus::FocusExt;
+use openplan_ui::focus::FocusExt;
 use rune::{El, TextStyle, Tx, row, text};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::header::crumb;
 use crate::App;
@@ -23,11 +23,11 @@ pub use super::location_card::Location;
 /// The trigger: the 16 pt project avatar, the project's name, and for a session in one of the
 /// project's worktrees a slash, the worktree glyph and its name, muted until hovered or open.
 /// `collapse` is the header's fit: 1 hides the worktree's name, 2 the project's too.
-pub fn trigger(s: &App, p: &Pal, project: Option<&opencode_kit::model::Project>, name: Option<&str>, worktree: Option<&str>, collapse: u8, launch: bool) -> El {
+pub fn trigger(s: &App, p: &Pal, project: Option<&openplan_kit::model::Project>, name: Option<&str>, worktree: Option<&str>, collapse: u8, launch: bool) -> El {
     let open = s.popup.open_at(TRIGGER);
     let ink = if open { p.text } else { p.muted };
     let projectless = name.is_none();
-    let name = name.unwrap_or_else(|| opencode_i18n::t!("navigation.section.noProject"));
+    let name = name.unwrap_or_else(|| openplan_i18n::t!("navigation.section.noProject"));
     let label = match worktree {
         Some(w) => [name, " / ", w].concat(),
         None => name.to_owned(),
@@ -79,21 +79,21 @@ pub fn trigger(s: &App, p: &Pal, project: Option<&opencode_kit::model::Project>,
 /// The worktree a session in `dir` runs in, by its folder's name: one of the project's worktrees
 /// (its root left out) holding `dir` (`worktree()` in `SessionLocation`,
 /// `packages/app/src/session/session-identity-header.tsx:140-147`).
-pub fn worktree_name(s: &App, project: Option<&opencode_kit::model::Project>, dir: &str) -> Option<String> {
+pub fn worktree_name(s: &App, project: Option<&openplan_kit::model::Project>, dir: &str) -> Option<String> {
     let project = project?;
-    if project.id == "global" || opencode_kit::path::same(opencode_kit::path::trim(&project.directory), opencode_kit::path::trim(dir)) {
+    if project.id == "global" || openplan_kit::path::same(openplan_kit::path::trim(&project.directory), openplan_kit::path::trim(dir)) {
         return None;
     }
     // An exact match is necessarily the longest containing worktree (SessionLocation's
     // rule above). Preserve its server spelling; a subfolder still uses the full search.
     if let Some(worktree) = s.project_worktree_at(&project.id, dir)
-        && opencode_kit::path::same(opencode_kit::path::trim(&worktree), opencode_kit::path::trim(dir))
+        && openplan_kit::path::same(openplan_kit::path::trim(&worktree), openplan_kit::path::trim(dir))
     {
-        return Some(opencode_kit::path::basename(&worktree).to_owned());
+        return Some(openplan_kit::path::basename(&worktree).to_owned());
     }
     s.project_worktrees(&project.id, &project.directory)
         .into_iter()
-        .filter(|w| opencode_kit::path::contains(w, dir))
-        .max_by_key(|w| opencode_kit::path::trim(w).len())
-        .map(|w| opencode_kit::path::basename(&w).to_owned())
+        .filter(|w| openplan_kit::path::contains(w, dir))
+        .max_by_key(|w| openplan_kit::path::trim(w).len())
+        .map(|w| openplan_kit::path::basename(&w).to_owned())
 }

@@ -1,21 +1,21 @@
 ---
 title: "Websuche"
-description: "Lass OpenCode mit Exa, Firecrawl, Parallel, Tavily, TinyFish oder deinem Claude-Tarif das Web durchsuchen und wähle Anbieter und Berechtigungen für Suchen."
+description: "Lass OpenPlan mit Exa, Firecrawl, Parallel, Tavily, TinyFish oder deinem Claude-Tarif das Web durchsuchen und wähle Anbieter und Berechtigungen für Suchen."
 ---
 
-Bitte OpenCode um aktuelle Informationen, und es kann das Web durchsuchen, die Ergebnisse lesen und Quellenlinks in seine
+Bitte OpenPlan um aktuelle Informationen, und es kann das Web durchsuchen, die Ergebnisse lesen und Quellenlinks in seine
 Antwort aufnehmen.
 
 ```text
 Find the latest Bun release and summarize the changes.
 ```
 
-Die erste Suche bittet dich, die Websuche zu erlauben und einen Anbieter zu wählen. OpenCode merkt sich deine Wahl für
+Die erste Suche bittet dich, die Websuche zu erlauben und einen Anbieter zu wählen. OpenPlan merkt sich deine Wahl für
 spätere Sessions.
 
 ## Anbieter
 
-OpenCode enthält fünf Suchanbieter:
+OpenPlan enthält fünf Suchanbieter:
 
 | Anbieter | ID | Umgebungsvariable |
 | --- | --- | --- |
@@ -25,10 +25,10 @@ OpenCode enthält fünf Suchanbieter:
 | Tavily | `tavily` | `TAVILY_API_KEY` |
 | TinyFish | `tinyfish` | `TINYFISH_API_KEY` (optional) |
 
-Verbinde ein Konto aus der TUI mit `/connect` oder setze die Umgebungsvariable des Anbieters, bevor du OpenCode startest.
+Verbinde ein Konto aus der TUI mit `/connect` oder setze die Umgebungsvariable des Anbieters, bevor du OpenPlan startest.
 
 ```bash
-$ TAVILY_API_KEY=your-key opencode
+$ TAVILY_API_KEY=your-key openplan
 ```
 
 ### Claude Agent
@@ -38,11 +38,11 @@ führt WebSearch von Claude Code aus. Die Suchanfragen werden auf deinen Claude-
 die Suche ist nicht nötig.
 Jedes Modell kann ihn nutzen, nicht nur Claude.
 
-Claude Agent wird nie automatisch gewählt. Wähle ihn in `opencode.jsonc`:
+Claude Agent wird nie automatisch gewählt. Wähle ihn in `openplan.jsonc`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "claude-agent",
   },
@@ -55,11 +55,11 @@ Verbindungseinstellungen des Claude Agent-Anbieters und das Konto, das deine Cha
 
 ## Auswahl
 
-Setze einen Anbieter in `opencode.jsonc`, um die Auswahlabfrage zu überspringen.
+Setze einen Anbieter in `openplan.jsonc`, um die Auswahlabfrage zu überspringen.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "tavily",
   },
@@ -69,9 +69,9 @@ Setze einen Anbieter in `opencode.jsonc`, um die Auswahlabfrage zu überspringen
 Nutze `"random"`, um automatisch einen verfügbaren Anbieter zu wählen. Jede Session nutzt weiterhin ihren gewählten
 Anbieter, bis dessen Rate-Limit erreicht ist.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "random",
   },
@@ -81,17 +81,17 @@ Anbieter, bis dessen Rate-Limit erreicht ist.
 ## Limits
 
 Wenn ein Anbieter HTTP 429 zurückgibt, versucht die Zufallsauswahl die Suche mit einem anderen verfügbaren Anbieter
-erneut. OpenCode setzt den Anbieter mit erreichtem Limit für die in `Retry-After` angegebene Dauer aus. Fehlt eine
+erneut. OpenPlan setzt den Anbieter mit erreichtem Limit für die in `Retry-After` angegebene Dauer aus. Fehlt eine
 gültige Angabe, sind es 60 Sekunden.
 
 ```text
 Exa returns HTTP 429
 → Exa enters cooldown
-→ OpenCode retries with another provider
+→ OpenPlan retries with another provider
 ```
 
 Wenn für alle Anbieter noch eine Wartezeit läuft, schlägt die Suche sofort fehl. Wenn du eine Session verschiebst oder
-ihren Server neu startest, vergisst OpenCode den für sie gewählten Anbieter. Wartezeiten gelten gemeinsam für alle
+ihren Server neu startest, vergisst OpenPlan den für sie gewählten Anbieter. Wartezeiten gelten gemeinsam für alle
 Sessions im selben Workspace.
 
 ## Berechtigungen
@@ -99,9 +99,9 @@ Sessions im selben Workspace.
 Websuchen nutzen die Berechtigungsaktion `websearch` und die Suchabfrage als Ressource. Frage vor Suchen, die nicht
 ausdrücklich erlaubt sind.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     {
       "action": "websearch",
@@ -118,9 +118,9 @@ Siehe [Berechtigungen](/permissions) für Regelreihenfolge und Übereinstimmung.
 
 Setze `websearch` auf `false`, um das Websuche-Tool aus Modellanfragen zu entfernen.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": false,
 }
 ```

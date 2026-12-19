@@ -1,4 +1,4 @@
-//! Migrate per-user Electron installs (`OpenCode` and `OpenCode Dev`) from
+//! Migrate per-user Electron installs (`OpenPlan` and `OpenPlan Dev`) from
 //! `packages/desktop/resources/windows/installer.nsh`.
 
 use std::{
@@ -18,7 +18,7 @@ use windows_registry::CURRENT_USER;
 use super::link_name;
 use crate::{DEV_ID, Product, STABLE_ID};
 
-const SHARED: &str = "@opencodedesktop";
+const SHARED: &str = "@openplandesktop";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct ChannelSpec {
@@ -31,14 +31,14 @@ pub(super) struct ChannelSpec {
 pub(super) const CHANNELS: &[ChannelSpec] = &[
     ChannelSpec {
         app_id: STABLE_ID,
-        exe: "OpenCode.exe",
-        uninstaller: "Uninstall OpenCode.exe",
+        exe: "OpenPlan.exe",
+        uninstaller: "Uninstall OpenPlan.exe",
         guid: "d074f30d-5f88-5885-b075-be1348cc7676",
     },
     ChannelSpec {
         app_id: DEV_ID,
-        exe: "OpenCode Dev.exe",
-        uninstaller: "Uninstall OpenCode Dev.exe",
+        exe: "OpenPlan Dev.exe",
+        uninstaller: "Uninstall OpenPlan Dev.exe",
         guid: "b82a3793-6cb8-5d2a-9ed8-4e6f2297ac4b",
     },
 ];
@@ -274,9 +274,9 @@ fn leave_shared(spec: ChannelSpec, pspec: &ru::ProductSpec, dir: &Path) -> Resul
             .file_name()
             .to_string_lossy()
             .to_ascii_lowercase();
-        if name == "opencode.exe"
+        if name == "openplan.exe"
             || (name.ends_with(".exe")
-                && (name.starts_with("opencode ") || name.starts_with("uninstall ")))
+                && (name.starts_with("openplan ") || name.starts_with("uninstall ")))
         {
             return Ok(());
         }

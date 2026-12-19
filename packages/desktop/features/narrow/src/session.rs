@@ -3,12 +3,12 @@
 //! own bar under it (the timeline's header hides), then the conversation, or the view a tab or
 //! the More drawer picked.
 
-use opencode_i18n::t;
+use openplan_i18n::t;
 use rune::{El, TextStyle, Tx, col, el, icon, row, text};
-use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
-use opencode_ui::style::INSTANT;
-use opencode_ui::virtual_key::with_prefixed_key;
+use rune_theme_openplan::icons as ic;
+use openplan_ui::palette::{Elevate as _, Pal, kit};
+use openplan_ui::style::INSTANT;
+use openplan_ui::virtual_key::with_prefixed_key;
 
 use crate::host::{NarrowChrome, NarrowHost};
 use crate::machine::{CONVERSATION, MoreEvent};
@@ -90,7 +90,7 @@ pub fn page<H: NarrowHost + 'static>(s: &H, p: &Pal, id: &str, conversation: imp
     let chrome = s.chrome();
     let all = views(s);
     let (above, below) = if chrome.bottom
-        && (opencode_ui::style::keyboard_inset() > 0.0 || opencode_ui::style::keyboard_resizes_viewport())
+        && (openplan_ui::style::keyboard_inset() > 0.0 || openplan_ui::style::keyboard_resizes_viewport())
     {
         (None, None)
     } else {
@@ -146,10 +146,10 @@ fn tabs_memo<H: NarrowHost + 'static>(
         has_more,
         chrome.hairline.to_bits(),
         chrome.bottom,
-        opencode_ui::style::touch_controls(),
-        opencode_ui::scroller::device_scale().to_bits(),
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-        opencode_i18n::locale().id(),
+        openplan_ui::style::touch_controls(),
+        openplan_ui::scroller::device_scale().to_bits(),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp()),
+        openplan_i18n::locale().id(),
     )
         .hash(&mut h);
     for v in all.iter().filter(|v| v.kind == Kind::Tab) {
@@ -164,11 +164,11 @@ fn location_bar_memo(host: &dyn NarrowHost, p: &Pal, id: &str, hairline: f32) ->
     };
     let key = (
         stamp,
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp()),
         hairline.to_bits(),
-        opencode_ui::style::touch_controls(),
-        opencode_ui::scroller::device_scale().to_bits(),
-        opencode_i18n::locale().id(),
+        openplan_ui::style::touch_controls(),
+        openplan_ui::scroller::device_scale().to_bits(),
+        openplan_i18n::locale().id(),
     );
     rune::memo("narrow-location", key, || location_bar(host, p, id, hairline))
 }
@@ -179,7 +179,7 @@ fn location_bar_memo(host: &dyn NarrowHost, p: &Pal, id: &str, hairline: f32) ->
 fn tabs<H: NarrowHost + 'static>(s: &H, p: &Pal, id: &str, shown: &str, chrome: NarrowChrome, all: &[NarrowView]) -> El {
     let more_open = s.narrow_state().more.is_open();
     let picked = if shown == CONVERSATION || all.iter().any(|v| v.kind == Kind::Tab && v.id == shown) { shown } else { "more" };
-    let h = if opencode_ui::style::touch_controls() { 44.0 } else { 36.0 };
+    let h = if openplan_ui::style::touch_controls() { 44.0 } else { 36.0 };
     let mut bar = row()
         .key("narrow-view-tabs")
         .role("tablist")
@@ -241,7 +241,7 @@ fn tab<H: NarrowHost + 'static>(p: &Pal, key: &str, label: &str, selected: bool,
 /// `touch_controls()`), `px-2`, a 1 px `border-base` rule along its foot, the session's
 /// location (compact for a subagent's).
 fn location_bar(host: &dyn NarrowHost, p: &Pal, id: &str, hairline: f32) -> El {
-    let touch = opencode_ui::style::touch_controls();
+    let touch = openplan_ui::style::touch_controls();
     let h = if touch { 44.0 } else { 36.0 };
     let trigger = host.location_trigger(p, id).map(|t| if touch { t.h(44.0) } else { t });
     row()
@@ -292,8 +292,8 @@ pub fn more<H: NarrowHost + 'static>(s: &H, p: &Pal) -> El {
         // after the panel's view (`mb-2 !justify-start`), then what the panel draws for it.
         let back = s.narrow_state().more.nested().map(|_| {
             let title = all.iter().find(|v| v.id == view).map(|v| v.title.clone()).unwrap_or_default();
-            let mut button = opencode_ui::widgets::button(title, rune_kit::ButtonVariant::Ghost).icon(&ic::ARROW_LEFT).build(&kit(p));
-            if opencode_ui::style::touch_controls() {
+            let mut button = openplan_ui::widgets::button(title, rune_kit::ButtonVariant::Ghost).icon(&ic::ARROW_LEFT).build(&kit(p));
+            if openplan_ui::style::touch_controls() {
                 button = button.h(44.0);
             }
             row().key("narrow-more-back").w_full().mb(8.0).child(

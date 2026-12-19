@@ -1,10 +1,10 @@
 //! Assistant footer, token usage, and throughput.
 
-use opencode_api::generated::{
+use openplan_api::generated::{
     ModelRef, SessionMessageAssistant, SessionMessageAssistantContentItem, SessionMessageAssistantFinish,
 };
-use opencode_store::{MessageKey, Transcript};
-use opencode_tui_ui::locale::{cache_hit_percent, duration, format_percent, titlecase};
+use openplan_store::{MessageKey, Transcript};
+use openplan_tui_ui::locale::{cache_hit_percent, duration, format_percent, titlecase};
 
 use super::errors::StepError;
 use super::list::{Context, Switch};
@@ -365,8 +365,8 @@ pub fn cache_reuse_drop(previous: Option<&CacheUsage>, current: &CacheUsage) -> 
     (drop > 0.0).then_some(drop)
 }
 
-fn tool_summary(tool: &opencode_api::generated::SessionMessageAssistantTool) -> String {
-    use opencode_api::generated::SessionMessageAssistantToolState as State;
+fn tool_summary(tool: &openplan_api::generated::SessionMessageAssistantTool) -> String {
+    use openplan_api::generated::SessionMessageAssistantToolState as State;
     let input = match &tool.state {
         State::Streaming(state) => return state.input.clone(),
         State::Running(state) => &state.input,
@@ -513,7 +513,7 @@ fn input_index(messages: &[SessionMessageInfo], end: usize, legacy: bool) -> Opt
 }
 
 fn created(message: &SessionMessageInfo) -> f64 {
-    opencode_store::MessageExt::created(message)
+    openplan_store::MessageExt::created(message)
 }
 
 pub fn locale(value: f64) -> String {

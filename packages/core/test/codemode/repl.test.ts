@@ -2,22 +2,22 @@ import { describe, expect, spyOn } from "bun:test"
 import { zstdCompressSync } from "node:zlib"
 import path from "path"
 import { TestClock } from "effect/testing"
-import { CodeMode, Tool } from "@opencode/codemode"
+import { CodeMode, Tool } from "@openplan/codemode"
 import { Context, Effect, Exit, Fiber, Layer, Option, Result, Schema } from "effect"
-import { CodeModeRepl } from "@opencode/core/codemode/repl"
-import { CodeModeReplBlobRefTable, CodeModeReplBlobTable, CodeModeReplSessionTable } from "@opencode/core/codemode/sql"
-import { CodeModeSnapshots } from "@opencode/core/codemode/snapshots"
-import { CodeModeTool } from "@opencode/core/codemode/tool"
-import { DatabaseBatch } from "@opencode/core/database/batch"
-import { Database } from "@opencode/core/database/database"
-import { sqliteLayer } from "@opencode/core/database/sqlite.workerd"
-import { Project } from "@opencode/core/project"
-import { ProjectTable } from "@opencode/core/project/sql"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Session } from "@opencode/core/session"
-import { SessionMessage } from "@opencode/core/session/message"
-import { SessionMessageTable, SessionTable } from "@opencode/core/session/sql"
-import { CallID, durablePhases, idempotent } from "@opencode/schema/tool"
+import { CodeModeRepl } from "@openplan/core/codemode/repl"
+import { CodeModeReplBlobRefTable, CodeModeReplBlobTable, CodeModeReplSessionTable } from "@openplan/core/codemode/sql"
+import { CodeModeSnapshots } from "@openplan/core/codemode/snapshots"
+import { CodeModeTool } from "@openplan/core/codemode/tool"
+import { DatabaseBatch } from "@openplan/core/database/batch"
+import { Database } from "@openplan/core/database/database"
+import { sqliteLayer } from "@openplan/core/database/sqlite.workerd"
+import { Project } from "@openplan/core/project"
+import { ProjectTable } from "@openplan/core/project/sql"
+import { AbsolutePath } from "@openplan/core/schema"
+import { Session } from "@openplan/core/session"
+import { SessionMessage } from "@openplan/core/session/message"
+import { SessionMessageTable, SessionTable } from "@openplan/core/session/sql"
+import { CallID, durablePhases, idempotent } from "@openplan/schema/tool"
 import { eq } from "drizzle-orm"
 import { makeDurableObjectStorage } from "../fixture/durable-object-storage"
 import { tempGlobalLayer } from "../fixture/global"
@@ -968,7 +968,7 @@ describe("CodeModeRepl", () => {
 
   it.live("restores a trimmed globalThis on the first execute of a cold process, and keeps working warm", () =>
     Effect.gen(function* () {
-      const file = path.join((yield* tmpdirScoped()).path, "opencode.db")
+      const file = path.join((yield* tmpdirScoped()).path, "openplan.db")
       const setup = yield* makeDb(Database.layer({ path: file }))
       const sid = Session.ID.make("ses_gt_cold")
       yield* setup.insertSession(sid)

@@ -18,7 +18,7 @@
 use std::sync::mpsc::{self, Receiver};
 use std::time::Duration;
 
-use opencode_kernel::Slot;
+use openplan_kernel::Slot;
 use rune::Tx;
 use session_view::composer::attachments::{self, FallbackText};
 use windows_sys::Win32::System::DataExchange::{

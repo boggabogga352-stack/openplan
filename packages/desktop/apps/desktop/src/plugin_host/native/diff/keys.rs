@@ -13,7 +13,7 @@ fn step_review_file(app: &mut App, sid: &str, forward: bool, tx: &mut Tx) -> boo
         let Some(sr) = session_review(app, sid).filter(|sr| !sr.listed.is_empty()) else {
             return false;
         };
-        let order = opencode_code_view::data::review::sort_review_paths(&sr.listed);
+        let order = openplan_code_view::data::review::sort_review_paths(&sr.listed);
         if order.is_empty() {
             return false;
         }
@@ -91,7 +91,7 @@ pub(crate) fn key_impl(app: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
             && !in_tree
             && !in_comment
         {
-            let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+            let rtl = openplan_i18n::direction() == openplan_i18n::Direction::Rtl;
             let forward = (ev.key == rune::Key::Right) ^ rtl;
             if step_review_file(app, &sid, forward, tx) {
                 return true;

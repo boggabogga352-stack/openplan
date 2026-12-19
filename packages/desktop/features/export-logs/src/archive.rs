@@ -24,7 +24,7 @@ const MAX_FILE: u64 = 10 * 1024 * 1024;
 const MAX_PERF_TRACE_BYTES: u64 = 4 * 1024 * 1024;
 /// Hard total compressed ZIP cap (`50 MiB`).
 const MAX_ARCHIVE_BYTES: u64 = 50 * 1024 * 1024;
-/// Maximum number of recent `opencode-perf-*.json` traces bundled from Downloads.
+/// Maximum number of recent `openplan-perf-*.json` traces bundled from Downloads.
 const MAX_DOWNLOAD_PERF_TRACES: usize = 10;
 
 pub(super) struct ExportInputs {
@@ -63,8 +63,8 @@ impl Drop for TempFileGuard {
     }
 }
 
-/// Resolves deduplicated local server log folders: `$XDG_DATA_HOME/opencode/log`,
-/// `<home>/.local/share/opencode/log`, and `<data>/opencode/log` (isolated server runs).
+/// Resolves deduplicated local server log folders: `$XDG_DATA_HOME/openplan/log`,
+/// `<home>/.local/share/openplan/log`, and `<data>/openplan/log` (isolated server runs).
 pub(super) fn server_log_roots(data_dir: Option<&Path>, home: &str) -> Vec<PathBuf> {
     let mut roots: Vec<PathBuf> = Vec::new();
     let mut push = |candidate: PathBuf| {
@@ -75,13 +75,13 @@ pub(super) fn server_log_roots(data_dir: Option<&Path>, home: &str) -> Vec<PathB
     if let Some(xdg) = std::env::var_os("XDG_DATA_HOME")
         && !xdg.is_empty()
     {
-        push(PathBuf::from(xdg).join("opencode").join("log"));
+        push(PathBuf::from(xdg).join("openplan").join("log"));
     }
     if !home.is_empty() {
-        push(Path::new(home).join(".local").join("share").join("opencode").join("log"));
+        push(Path::new(home).join(".local").join("share").join("openplan").join("log"));
     }
     if let Some(data) = data_dir {
-        push(data.join("opencode").join("log"));
+        push(data.join("openplan").join("log"));
     }
     roots
 }
@@ -106,7 +106,7 @@ fn create_staging_zip(
 ) -> std::io::Result<(PathBuf, File)> {
     let pid = std::process::id();
     for n in 1u8..=99 {
-        let name = format!(".opencode-debug-{stamp_str}-{pid}-{attempt}-{n}.zip.part");
+        let name = format!(".openplan-debug-{stamp_str}-{pid}-{attempt}-{n}.zip.part");
         let path = downloads.join(name);
         match create_exclusive_private_file(&path) {
             Ok(file) => return Ok((path, file)),
@@ -132,7 +132,7 @@ fn copy_to_unique_exclusive(
     downloads: &Path,
     stamp_str: &str,
 ) -> std::io::Result<PathBuf> {
-    let base = ["opencode-debug-", stamp_str].concat();
+    let base = ["openplan-debug-", stamp_str].concat();
     for n in 1u32..=999 {
         let name = if n == 1 { format!("{base}.zip") } else { format!("{base}-{n}.zip") };
         let candidate = downloads.join(name);
@@ -166,7 +166,7 @@ pub(super) fn write_archive(inputs: ExportInputs) -> std::io::Result<PathBuf> {
     // Close `temp_file` before publishing via `hard_link`.
     write_zip(temp_file, inputs)?;
 
-    let base = ["opencode-debug-", stamp_str.as_str()].concat();
+    let base = ["openplan-debug-", stamp_str.as_str()].concat();
     for n in 1u32..=999 {
         let name = if n == 1 { format!("{base}.zip") } else { format!("{base}-{n}.zip") };
         let candidate = downloads.join(name);
@@ -264,7 +264,7 @@ fn write_zip(dest_file: File, inputs: ExportInputs) -> std::io::Result<()> {
         }
     }
 
-    // Bundle recent `opencode-perf-*.json` (`rune.perf.v1`) traces saved via the Perf Panel's
+    // Bundle recent `openplan-perf-*.json` (`rune.perf.v1`) traces saved via the Perf Panel's
     // download button, validating schema/allowlist and scrubbing every string through `Redactor`.
     for (idx, trace) in perf_traces.iter().take(MAX_DOWNLOAD_PERF_TRACES).enumerate() {
         let entry_name = sanitize_perf_trace_entry(&trace.file_name, idx, &mut used_names);
@@ -355,7 +355,7 @@ fn write_zip(dest_file: File, inputs: ExportInputs) -> std::io::Result<()> {
 
     included.push("manifest.json".to_owned());
     let mut manifest = json!({
-        "schema": "opencode.debug.manifest.v2",
+        "schema": "openplan.debug.manifest.v2",
         "generated": iso,
         "version": worker.build.version,
         "channel": worker.build.channel,
@@ -471,7 +471,7 @@ pub(super) fn read_tail_capped(path: &Path, max_bytes: u64) -> std::io::Result<O
     Ok(Some((data, offset > 0)))
 }
 
-/// Opens an `opencode-perf-*.json` trace once with nofollow, reads strictly at most
+/// Opens an `openplan-perf-*.json` trace once with nofollow, reads strictly at most
 /// `MAX_PERF_TRACE_BYTES`, validates `schema == "rune.perf.v1"`, filters to an explicit field
 /// allowlist, and scrubs it.
 fn read_verified_perf_trace(path: &Path, redactor: &Redactor) -> std::io::Result<Option<Vec<u8>>> {
@@ -609,7 +609,7 @@ fn collect_memory_logs(
     }
 }
 
-/// Collects recent `opencode-perf-*.json` traces from Downloads (non-recursive, newest first).
+/// Collects recent `openplan-perf-*.json` traces from Downloads (non-recursive, newest first).
 fn collect_perf_traces(
     downloads: &Path,
     cutoff: i64,
@@ -636,7 +636,7 @@ fn collect_perf_traces(
             continue;
         }
         let file_name = e.file_name().to_string_lossy().into_owned();
-        if !(file_name.starts_with("opencode-perf-") && file_name.ends_with(".json")) {
+        if !(file_name.starts_with("openplan-perf-") && file_name.ends_with(".json")) {
             continue;
         }
         let Ok(meta) = e.metadata() else { continue };
@@ -646,7 +646,7 @@ fn collect_perf_traces(
         }
         if meta.len() > MAX_PERF_TRACE_BYTES {
             let safe = sanitize_zip_segment(&file_name, redactor)
-                .unwrap_or_else(|| "opencode-perf-oversized.json".to_owned());
+                .unwrap_or_else(|| "openplan-perf-oversized.json".to_owned());
             skipped.push(json!({
                 "file": format!("perf/traces/{safe}"),
                 "reason": "invalid_or_oversized_perf_trace",
@@ -679,15 +679,15 @@ fn sanitize_zip_entry(
     unique_zip_entry(parts.join("/"), used)
 }
 
-/// Sanitizes a `Downloads/opencode-perf-*.json` entry name: allows only clean
-/// `opencode-perf-<digits-and-dashes>.json`, replacing any other filename with a synthetic name.
+/// Sanitizes a `Downloads/openplan-perf-*.json` entry name: allows only clean
+/// `openplan-perf-<digits-and-dashes>.json`, replacing any other filename with a synthetic name.
 fn sanitize_perf_trace_entry(
     file_name: &str,
     idx: usize,
     used: &mut HashSet<String>,
 ) -> String {
     let safe_base = file_name
-        .strip_prefix("opencode-perf-")
+        .strip_prefix("openplan-perf-")
         .and_then(|s| s.strip_suffix(".json"))
         .filter(|mid| {
             !mid.is_empty()
@@ -695,7 +695,7 @@ fn sanitize_perf_trace_entry(
                 && mid.bytes().all(|b| b.is_ascii_digit() || b == b'-')
         })
         .map_or_else(
-            || format!("opencode-perf-trace-{}.json", idx + 1),
+            || format!("openplan-perf-trace-{}.json", idx + 1),
             |_| file_name.to_owned(),
         );
     unique_zip_entry(["perf/traces/", &safe_base].concat(), used)

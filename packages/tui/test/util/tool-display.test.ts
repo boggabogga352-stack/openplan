@@ -27,7 +27,7 @@ describe("webSearchProviderLabel", () => {
     expect(webSearchProviderLabel("exa")).toBe("Web Search via Exa")
     expect(webSearchProviderLabel("firecrawl")).toBe("Web Search via Firecrawl")
     expect(webSearchProviderLabel("tavily")).toBe("Web Search via Tavily")
-    expect(webSearchProviderLabel("opencode")).toBe("Web Search via OpenCode")
+    expect(webSearchProviderLabel("openplan")).toBe("Web Search via OpenPlan")
   })
 
   test("labels providers dynamically", () => {
@@ -68,7 +68,7 @@ describe("toolDisplayMetadata", () => {
 
 describe("fitExecuteCallSummary", () => {
   const host = "https://raw.githubusercontent.com"
-  const raw = `${host}/opencode-ai/opencode/v1.0.0/code/lib/cli/src/generate.ts`
+  const raw = `${host}/openplan-ai/openplan/v1.0.0/code/lib/cli/src/generate.ts`
 
   test.each([
     ["fits unchanged", { method: "GET", url: raw }, 120, `fetch [method=GET, url=${raw}]`],

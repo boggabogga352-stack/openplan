@@ -1,8 +1,8 @@
 export * as CodeModeRepl from "./repl.js"
 
 import { createHash } from "node:crypto"
-import { CodeMode, type Extension } from "@opencode/codemode"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
+import { CodeMode, type Extension } from "@openplan/codemode"
+import { makeGlobalNode } from "@openplan/util/effect/app-node"
 import { and, eq, inArray, notExists, sql } from "drizzle-orm"
 import { Clock, Context, Deferred, Duration, Effect, Exit, Fiber, Layer, Queue, Semaphore } from "effect"
 import { DatabaseBatch } from "../database/batch.js"
@@ -205,7 +205,7 @@ export interface Interface {
   readonly isWarm: (sessionID: SessionSchema.ID) => boolean
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/CodeModeRepl") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/CodeModeRepl") {}
 
 const idleTtlMs = (entry: WarmEntry) => (entry.subagent ? SUBAGENT_IDLE_TTL_MS : IDLE_TTL_MS)
 const isSuspended = (entry: WarmEntry) => entry.suspendState._tag === "Suspended"
@@ -220,7 +220,7 @@ function entryBusy(entry: WarmEntry | undefined): boolean {
   )
 }
 
-// A session's `globalThis` is a binding of its own (made with the session, or the `const globalThis = {}` OpenCode
+// A session's `globalThis` is a binding of its own (made with the session, or the `const globalThis = {}` OpenPlan
 // seeded in sessions saved before it). One no cell has read or written holds nothing to keep.
 const isUntouchedGlobalThis = (item: CodeMode.SessionBinding) => item.name === "globalThis" && item.lastUsedCell === 0
 

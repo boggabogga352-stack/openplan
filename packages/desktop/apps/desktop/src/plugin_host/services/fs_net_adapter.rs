@@ -6,12 +6,12 @@
 
 use std::rc::Rc;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::ModelRef;
-use opencode_plugin_runtime::bindings::{
+use openplan_kit::client::Server;
+use openplan_kit::model::ModelRef;
+use openplan_plugin_runtime::bindings::{
     Bytes, Encoded, HostHandle, TypedCompleter, services::workspace as binding,
 };
-use opencode_plugin_spec as spec;
+use openplan_plugin_spec as spec;
 use rune::{Tx, Waker};
 
 use super::fs_net_host::{

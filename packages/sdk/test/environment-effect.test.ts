@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test"
 import { randomBytes } from "node:crypto"
-import { makeFiles } from "@opencode/core/environment/index"
-import { Identity } from "@opencode/core/machine/identity"
-import { Link } from "@opencode/core/machine/link"
-import { Instance, type ToWorker } from "@opencode/core/machine/wire"
-import { Environment } from "@opencode/schema/environment"
-import { Workspace } from "@opencode/schema/workspace"
+import { makeFiles } from "@openplan/core/environment/index"
+import { Identity } from "@openplan/core/machine/identity"
+import { Link } from "@openplan/core/machine/link"
+import { Instance, type ToWorker } from "@openplan/core/machine/wire"
+import { Environment } from "@openplan/schema/environment"
+import { Workspace } from "@openplan/schema/workspace"
 import { Cause, Effect, Queue, Scope, Stream } from "effect"
 import {
   EnvironmentDriver,
@@ -18,7 +18,7 @@ import {
 const utf8 = new TextDecoder("utf-8", { fatal: true })
 const bytes = (value: string) => new TextEncoder().encode(value)
 
-describe("@opencode/sdk/environment/effect", () => {
+describe("@openplan/sdk/environment/effect", () => {
   test("re-exports canonical schema contracts and curated Effect helpers", () => {
     expect(WorkspaceProvider.Binding).toBe(Workspace.Binding)
     expect(WorkspaceProvider.Error).toBe(Workspace.ProviderError)

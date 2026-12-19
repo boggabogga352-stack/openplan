@@ -1,4 +1,4 @@
-//! On-change diagnostic logging for Linux dmabuf frames under `OPENCODE_BROWSER_ENGINE_TRACE`.
+//! On-change diagnostic logging for Linux dmabuf frames under `OPENPLAN_BROWSER_ENGINE_TRACE`.
 
 use std::fmt::Write as _;
 use std::sync::OnceLock;
@@ -9,11 +9,11 @@ use cef::sys::cef_color_type_t;
 use super::{ABGR8888, ARGB8888, AcquireNote, MOD_INVALID, MOD_LINEAR};
 use crate::frame_crop::PaintFrame;
 
-/// Whether `OPENCODE_BROWSER_ENGINE_TRACE` is set to a non-empty value other than `"0"`.
+/// Whether `OPENPLAN_BROWSER_ENGINE_TRACE` is set to a non-empty value other than `"0"`.
 fn enabled() -> bool {
     static ENABLED: OnceLock<bool> = OnceLock::new();
     *ENABLED.get_or_init(|| {
-        std::env::var_os("OPENCODE_BROWSER_ENGINE_TRACE")
+        std::env::var_os("OPENPLAN_BROWSER_ENGINE_TRACE")
             .is_some_and(|v| !v.is_empty() && v != "0")
     })
 }
@@ -107,7 +107,7 @@ pub(super) fn log_cpu_pool(pool: u64, slots: usize, mode: &str, size: (u32, u32)
     );
 }
 
-/// Snapshot of a frame's buffer layout and crop metadata so `OPENCODE_BROWSER_ENGINE_TRACE=1`
+/// Snapshot of a frame's buffer layout and crop metadata so `OPENPLAN_BROWSER_ENGINE_TRACE=1`
 /// logs the first frame and every subsequent layout or modifier change without 60 fps spam.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) struct FrameSignature {
@@ -146,7 +146,7 @@ impl FrameSignature {
     }
 }
 
-/// Logs `info` under `OPENCODE_BROWSER_ENGINE_TRACE` when its layout signature changes.
+/// Logs `info` under `OPENPLAN_BROWSER_ENGINE_TRACE` when its layout signature changes.
 /// Returns `true` when this frame was logged so the caller can also log its fence wait.
 pub(super) fn log_frame_if_changed(
     last: &mut Option<FrameSignature>,

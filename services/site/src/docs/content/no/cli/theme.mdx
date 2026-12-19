@@ -1,19 +1,19 @@
 ---
 title: "CLI-tema"
-description: "Velg et innebygd tema for OpenCode-terminalgrensesnittet, bruk terminalens egne farger, eller legg til et eget tema."
+description: "Velg et innebygd tema for OpenPlan-terminalgrensesnittet, bruk terminalens egne farger, eller legg til et eget tema."
 ---
 
-OpenCode leveres med mange innebygde temaer for lys og mørk modus. Velg ett i innstillingene, eller sett sammen dine egne farger.
+OpenPlan leveres med mange innebygde temaer for lys og mørk modus. Velg ett i innstillingene, eller sett sammen dine egne farger.
 
 ## Velg et tema
 
-Trykk `Ctrl+P`, velg **Open settings**, og åpne **Theme**. Standardtemaet er `opencode`. Den forrige standarden er fortsatt tilgjengelig som `opencode-classic`.
+Trykk `Ctrl+P`, velg **Open settings**, og åpne **Theme**. Standardtemaet er `openplan`. Den forrige standarden er fortsatt tilgjengelig som `openplan-classic`.
 
 Du kan også angi tema og modus i de globale [CLI-innstillingene](/cli/config):
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
-  "$schema": "https://opencode.ai/v2/cli.json",
+  "$schema": "https://openplan.ai/v2/cli.json",
   "theme": {
     "name": "tokyonight",
     "mode": "dark"
@@ -25,7 +25,7 @@ Kjør `/themes` for å bytte tema uten å åpne innstillingene.
 
 ## Systemfarger
 
-Når OpenCode kan lese terminalpaletten din, inkluderer temavelgeren temaet `system`. Det utleder farger fra terminalens forgrunn, bakgrunn og ANSI-palett.
+Når OpenPlan kan lese terminalpaletten din, inkluderer temavelgeren temaet `system`. Det utleder farger fra terminalens forgrunn, bakgrunn og ANSI-palett.
 
 Temaet `system` henter fargene fra terminalen. Modusen `system` følger terminalens lyse eller mørke utseende.
 
@@ -39,28 +39,28 @@ Bruk `system` for å følge terminalens utseende, eller lås temaet til lys elle
 | `dark` | Bruk alltid temaets mørke farger. |
 | `light` | Bruk alltid temaets lyse farger. |
 
-Dette tilsvarer feltet `mode` inne i `theme` i CLI-konfigurasjonen din. Hvis et egendefinert tema bare har én modus, bruker OpenCode den modusen når den andre forespørres.
+Dette tilsvarer feltet `mode` inne i `theme` i CLI-konfigurasjonen din. Hvis et egendefinert tema bare har én modus, bruker OpenPlan den modusen når den andre forespørres.
 
 ## Legg til et tema
 
 For å legge til et tema du har lastet ned eller fått av noen andre, kopier JSON-filen inn i den globale temakatalogen:
 
 ```bash
-cp theme.json ~/.config/opencode/themes/
+cp theme.json ~/.config/openplan/themes/
 ```
 
-Du kan også legge temaet i et prosjekts `.opencode/themes`-katalog for å gjøre det tilgjengelig bare i det prosjektet.
+Du kan også legge temaet i et prosjekts `.openplan/themes`-katalog for å gjøre det tilgjengelig bare i det prosjektet.
 
-Filnavnet blir temanavnet. For eksempel vises `my-theme.json` som `my-theme`. Start OpenCode på nytt etter at du har lagt til filen, og kjør deretter `/themes` for å velge det.
+Filnavnet blir temanavnet. For eksempel vises `my-theme.json` som `my-theme`. Start OpenPlan på nytt etter at du har lagt til filen, og kjør deretter `/themes` for å velge det.
 
-OpenCode leser bare `.json`-filer. Et tema nærmere gjeldende katalog erstatter et globalt tema eller overordnet tema med samme navn.
+OpenPlan leser bare `.json`-filer. Et tema nærmere gjeldende katalog erstatter et globalt tema eller overordnet tema med samme navn.
 
 ## Bruk temaer i plugins
 
 [TUI-plugins](/build/plugins/cli) henter de ferdig beregnede fargene fra `context.theme` og den aktive modusen fra `context.themeMode`. Bruk semantiske tokens, slik at pluginen følger det valgte temaet:
 
 ```tsx title="Inside a TUI plugin component"
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -72,7 +72,7 @@ Det offentlige TUI-plugin-API-et registrerer ikke temaer. Legg til egendefinerte
 
 ## Lag et tema
 
-Bruk [temavektøyet](https://opencode.ai/theme/) vårt for å lage eller redigere temaer. Verktøyet gjør det enkelt å forstå strukturen, endre den og definere egendefinerte farger. Forklaringen nedenfor er til referanse.
+Bruk [temavektøyet](https://openplan.ai/theme/) vårt for å lage eller redigere temaer. Verktøyet gjør det enkelt å forstå strukturen, endre den og definere egendefinerte farger. Forklaringen nedenfor er til referanse.
 
 Et tema skiller delte semantiske tokens fra modusspesifikke paletter:
 
@@ -81,7 +81,7 @@ Et tema skiller delte semantiske tokens fra modusspesifikke paletter:
 | `base` | Det komplette tokentreet som deles av alle moduser. |
 | `light`, `dark` | En komplett fargepalett og valgfrie tokenoverstyringer for den modusen. |
 
-Hvert tema har en komplett `base` og definerer minst én av `light` eller `dark`. Moduser arver fra filens `base`; de arver ikke fra det innebygde OpenCode-temaet eller fra hverandre.
+Hvert tema har en komplett `base` og definerer minst én av `light` eller `dark`. Moduser arver fra filens `base`; de arver ikke fra det innebygde OpenPlan-temaet eller fra hverandre.
 
 Eksemplene nedenfor viser bare delene som er relevante for hvert begrep. Bruk temaredigeringsprogrammet til å generere en komplett fil før du tilpasser den.
 
@@ -91,7 +91,7 @@ Legg farger som brukes av begge moduser, i `base`, og overstyr dem inne i `light
 
 ```json title="theme.json (excerpt)"
 {
-  "$schema": "https://opencode.ai/theme.json",
+  "$schema": "https://openplan.ai/theme.json",
   "base": {
     "text": {
       "base": "$hue.neutral.200",

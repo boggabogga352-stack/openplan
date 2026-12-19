@@ -18,7 +18,7 @@ Renommez `plugin` en `plugins`. Remplacez un tuple contenant le paquet et ses op
 // V1
 {
   "plugin": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     ["./plugin/local.ts", { "enabled": true }]
   ]
 }
@@ -26,7 +26,7 @@ Renommez `plugin` en `plugins`. Remplacez un tuple contenant le paquet et ses op
 // V2
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugin/local",
       "options": { "enabled": true }
@@ -35,14 +35,14 @@ Renommez `plugin` en `plugins`. Remplacez un tuple contenant le paquet et ses op
 }
 ```
 
-V2 découvre les plugins locaux dans `.opencode/plugin/` et `.opencode/plugins/` ; utilisez `.opencode/plugins/` pour les fichiers V2. Les chemins locaux configurés doivent désigner des répertoires. Pour l’exemple ci-dessus, déplacez l’implémentation adaptée vers `./plugin/local/index.ts` ; un fichier `./plugin/local.ts` configuré est ignoré avec un avertissement dans le journal. Conservez les modules annexes à côté du plugin lors du déplacement. Les plugins locaux et les plugins de paquets utilisent la même API d’implémentation.
+V2 découvre les plugins locaux dans `.openplan/plugin/` et `.openplan/plugins/` ; utilisez `.openplan/plugins/` pour les fichiers V2. Les chemins locaux configurés doivent désigner des répertoires. Pour l’exemple ci-dessus, déplacez l’implémentation adaptée vers `./plugin/local/index.ts` ; un fichier `./plugin/local.ts` configuré est ignoré avec un avertissement dans le journal. Conservez les modules annexes à côté du plugin lors du déplacement. Les plugins locaux et les plugins de paquets utilisent la même API d’implémentation.
 
 ## Remplacer le point d’entrée
 
 Changez l’import du paquet, remplacez la fonction de plugin exportée par `Plugin.define` et déplacez l’initialisation dans `setup`.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
   await client.app.log({
@@ -56,7 +56,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -67,11 +67,11 @@ export default Plugin.define({
 })
 ```
 
-Chaque plugin V2 a besoin d’un `id` stable. Le stockage du plugin est limité à cet ID, et l’ID identifie aussi le plugin dans l’état et les diagnostics. Les plugins publiés doivent dépendre d’une version de `@opencode/plugin` compatible avec la version d’OpenCode qu’ils ciblent.
+Chaque plugin V2 a besoin d’un `id` stable. Le stockage du plugin est limité à cet ID, et l’ID identifie aussi le plugin dans l’état et les diagnostics. Les plugins publiés doivent dépendre d’une version de `@openplan/plugin` compatible avec la version d’OpenPlan qu’ils ciblent.
 
 ## Migrer le contexte
 
-Le contexte V2 est à la fois un client OpenCode et l’API de plugin. La plupart des opérations sont groupées par domaine plutôt que rattachées à une propriété `client` distincte.
+Le contexte V2 est à la fois un client OpenPlan et l’API de plugin. La plupart des opérations sont groupées par domaine plutôt que rattachées à une propriété `client` distincte.
 
 | V1 | V2 |
 | --- | --- |
@@ -90,7 +90,7 @@ Le contexte expose d’autres domaines que ceux du tableau, notamment les comman
 
 ### Migrer le domaine du catalogue
 
-Les anciennes versions des plugins publiaient les fournisseurs et les modèles via `ctx.catalog`. OpenCode expose désormais `ctx.provider` et `ctx.model` dans deux domaines distincts. Un plugin qui appelle `ctx.catalog.transform` ne peut donc pas se charger.
+Les anciennes versions des plugins publiaient les fournisseurs et les modèles via `ctx.catalog`. OpenPlan expose désormais `ctx.provider` et `ctx.model` dans deux domaines distincts. Un plugin qui appelle `ctx.catalog.transform` ne peut donc pas se charger.
 
 | Ancienne API du catalogue | Équivalent actuel |
 | --- | --- |
@@ -117,7 +117,7 @@ Consultez [Fournisseurs](/build/plugins/server#providers) et [Modèles](/build/p
 En V1, les hooks sont renvoyés sous forme d’objet à clés textuelles. V2 enregistre chaque hook sur le domaine qui possède l’opération. Le callback reçoit un seul événement modifiable au lieu d’objets `input` et `output` séparés.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const GuardPlugin: Plugin = async () => ({
   "tool.execute.before": async (input, output) => {
@@ -132,7 +132,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -187,7 +187,7 @@ Certains hooks expérimentaux de la V1 n’ont pas d’équivalent direct en V2.
 V2 sépare l’admission du prompt, le contexte visible par le modèle, les options sémantiques de modèle et le HTTP natif. Choisissez la couche la plus spécifique qui répond aux besoins de votre plugin.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const RequestPlugin: Plugin = async () => ({
   "chat.params": async (_input, output) => {
@@ -204,7 +204,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -229,7 +229,7 @@ Utilisez les options sémantiques du fournisseur dans `event.options`. Utilisez 
 V1 renvoie une table `tool` construite avec l’ancien helper `tool()`. V2 enregistre les définitions d’outils via un éditeur synchrone `ctx.tool.transform`. Les schémas d’outils utilisent JSON Schema, et l’exécution renvoie un contenu structuré.
 
 ```ts title="V1"
-import { tool } from "@opencode-ai/plugin"
+import { tool } from "@openplan-ai/plugin"
 
 export const ToolsPlugin = async () => ({
   tool: {
@@ -245,7 +245,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -292,7 +292,7 @@ await ctx.model.transform((editor) => {
 Le callback `event` de V1 devient un abonnement asynchrone au flux d’événements public du serveur. Annulez-le depuis la fonction de nettoyage renvoyée par `setup`.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -327,7 +327,7 @@ const settings = await ctx.storage.get("settings")
 Un paquet peut temporairement exposer les deux implémentations depuis un seul export par défaut. V1 appelle `server()` et V2 appelle `setup()`. Les API restent séparées ; cette forme ne traduit pas automatiquement les hooks.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -348,7 +348,7 @@ export default {
 }
 ```
 
-Les points d’entrée objet V1 sont pris en charge dans OpenCode `1.18.29` et ultérieur. Si vous prenez en charge des versions V1 plus anciennes, utilisez des versions ou points d’entrée de paquet séparés et testez la plus ancienne version que vous annoncez prendre en charge. Retirez l’implémentation V1 à la fin de votre période de prise en charge.
+Les points d’entrée objet V1 sont pris en charge dans OpenPlan `1.18.29` et ultérieur. Si vous prenez en charge des versions V1 plus anciennes, utilisez des versions ou points d’entrée de paquet séparés et testez la plus ancienne version que vous annoncez prendre en charge. Retirez l’implémentation V1 à la fin de votre période de prise en charge.
 
 ## Vérifier un plugin migré
 

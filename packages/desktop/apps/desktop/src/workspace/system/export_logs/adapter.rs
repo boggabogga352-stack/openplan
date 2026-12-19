@@ -1,11 +1,11 @@
 //! Desktop host adapter implementing `ExportLogsHost` for `App`, slot ownership, and the
-//! `settings.json` projection over `opencode-feature-settings`.
+//! `settings.json` projection over `openplan-feature-settings`.
 
 #![forbid(unsafe_code)]
 
 #[cfg(target_arch = "wasm32")]
 mod imp {
-    use opencode_kernel::Slot;
+    use openplan_kernel::Slot;
 
     use crate::App;
 
@@ -27,16 +27,16 @@ mod imp {
 mod imp {
     use std::path::PathBuf;
 
-    use opencode_feature_export_logs::host::{
+    use openplan_feature_export_logs::host::{
         BrowserSnapshot, BuildInfo, ExportLogsHost, ExportPaths, FailedApply, InstalledRelease,
         PluginEntry, PluginsSnapshot, PreviousExit, ReadFile, ServerEntry, ServersSnapshot,
         SettingsSnapshot, UpdaterDiagnostic, UpdaterStoreDiagnostic, WindowSnapshot, WorkerHooks,
     };
     #[cfg(feature = "perf-monitor")]
-    use opencode_feature_export_logs::host::{MaintenanceReclaim, PerfSnapshot};
-    use opencode_feature_export_logs::{ExportLogs, sanitize_safe_id};
-    use opencode_feature_settings::{CODE_FONTS, Choice, Settings, TERMINAL_FONTS, UI_FONTS};
-    use opencode_kernel::Slot;
+    use openplan_feature_export_logs::host::{MaintenanceReclaim, PerfSnapshot};
+    use openplan_feature_export_logs::{ExportLogs, sanitize_safe_id};
+    use openplan_feature_settings::{CODE_FONTS, Choice, Settings, TERMINAL_FONTS, UI_FONTS};
+    use openplan_kernel::Slot;
     use rune::{Tracked, Waker};
     use serde_json::{Map, Value, json};
 
@@ -57,13 +57,13 @@ mod imp {
         /// Captures lightweight diagnostic snapshots on the UI thread, writes the anonymized debug
         /// archive off-thread, reveals it in the file manager, and reports status via toasts.
         pub(crate) fn export_logs(&mut self) {
-            opencode_feature_export_logs::start(self);
+            openplan_feature_export_logs::start(self);
         }
     }
 
     /// Polls an in-flight log export; does zero work while idle.
     pub(crate) fn poll(s: &mut App) -> bool {
-        opencode_feature_export_logs::poll(s)
+        openplan_feature_export_logs::poll(s)
     }
 
     impl ExportLogsHost for App {
@@ -303,7 +303,7 @@ mod imp {
             let (title, description) =
                 status_toast::noted(self, title.to_owned(), path.display().to_string());
             let entry = status_toast::Entry {
-                icon: Some(&rune_theme_opencode::icons::CIRCLE_CHECK),
+                icon: Some(&rune_theme_openplan::icons::CIRCLE_CHECK),
                 action: Some(status_toast::ToastAction::Reveal(
                     reveal_label.to_owned(),
                     path,
@@ -438,7 +438,7 @@ mod imp {
         let language = st
             .language
             .as_deref()
-            .filter(|l| opencode_i18n::locales().iter().any(|loc| loc.id() == *l));
+            .filter(|l| openplan_i18n::locales().iter().any(|loc| loc.id() == *l));
 
         let mut s = Map::with_capacity(56);
         s.insert("appearance".into(), st.scheme.name().into());
@@ -537,7 +537,7 @@ mod imp {
             }),
         );
         s.insert("customKeybindsCount".into(), st.keybinds.len().into());
-        json!({ "schema": "opencode.export.settings.v1", "settings": Value::Object(s) })
+        json!({ "schema": "openplan.export.settings.v1", "settings": Value::Object(s) })
     }
 }
 

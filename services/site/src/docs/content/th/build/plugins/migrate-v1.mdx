@@ -19,7 +19,7 @@ description: "พอร์ตเครื่องมือและฮุกข
 // V1
 {
   "plugin": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     ["./plugin/local.ts", { "enabled": true }]
   ]
 }
@@ -27,7 +27,7 @@ description: "พอร์ตเครื่องมือและฮุกข
 // V2
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugin/local",
       "options": { "enabled": true }
@@ -36,7 +36,7 @@ description: "พอร์ตเครื่องมือและฮุกข
 }
 ```
 
-V2 ค้นพบปลั๊กอินในเครื่องจากทั้ง `.opencode/plugin/` และ `.opencode/plugins/` ให้ใช้ `.opencode/plugins/` สำหรับไฟล์ V2
+V2 ค้นพบปลั๊กอินในเครื่องจากทั้ง `.openplan/plugin/` และ `.openplan/plugins/` ให้ใช้ `.openplan/plugins/` สำหรับไฟล์ V2
 พาธในเครื่องที่กำหนดค่าไว้ต้องระบุไดเรกทอรี สำหรับตัวอย่างข้างต้น ให้ย้ายการใช้งานที่พอร์ตแล้วไปที่
 `./plugin/local/index.ts` ไฟล์ `./plugin/local.ts` ที่กำหนดค่าไว้จะถูกข้ามพร้อมคำเตือนในบันทึก
 เก็บโมดูลประกอบไว้ข้างปลั๊กอินเมื่อย้าย ปลั๊กอินในเครื่องและปลั๊กอินแพ็กเกจใช้ API การใช้งานเดียวกัน
@@ -47,7 +47,7 @@ V2 ค้นพบปลั๊กอินในเครื่องจาก�
 `setup`
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
   await client.app.log({
@@ -61,7 +61,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -73,12 +73,12 @@ export default Plugin.define({
 ```
 
 ทุกปลั๊กอิน V2 ต้องมี `id` ที่คงที่ ที่เก็บข้อมูลของปลั๊กอินผูกกับ ID นี้ และ ID ยังระบุปลั๊กอินในสถานะ
-และการวินิจฉัย ปลั๊กอินที่เผยแพร่ควรพึ่ง `@opencode/plugin` เวอร์ชันที่เข้ากันได้กับรุ่น OpenCode
+และการวินิจฉัย ปลั๊กอินที่เผยแพร่ควรพึ่ง `@openplan/plugin` เวอร์ชันที่เข้ากันได้กับรุ่น OpenPlan
 ที่กำหนดเป้าหมาย
 
 ## ย้ายบริบท
 
-บริบท V2 เป็นทั้งไคลเอนต์ OpenCode และ API ปลั๊กอิน การดำเนินการส่วนใหญ่จัดกลุ่มตามโดเมนแทนการ
+บริบท V2 เป็นทั้งไคลเอนต์ OpenPlan และ API ปลั๊กอิน การดำเนินการส่วนใหญ่จัดกลุ่มตามโดเมนแทนการ
 อยู่บนพร็อพเพอร์ตี `client` แยก
 
 | V1                                      | V2                                                                  |
@@ -100,7 +100,7 @@ export default Plugin.define({
 
 ### ย้ายจากโดเมนแคตตาล็อก
 
-ปลั๊กอินรุ่นก่อนเผยแพร่ผู้ให้บริการและโมเดลผ่าน `ctx.catalog` ตอนนี้ OpenCode แยกเป็นสองโดเมนคือ `ctx.provider` และ
+ปลั๊กอินรุ่นก่อนเผยแพร่ผู้ให้บริการและโมเดลผ่าน `ctx.catalog` ตอนนี้ OpenPlan แยกเป็นสองโดเมนคือ `ctx.provider` และ
 `ctx.model` ดังนั้นปลั๊กอินที่เรียก `ctx.catalog.transform` จะโหลดไม่สำเร็จ
 
 | API แคตตาล็อกเดิม | API ที่ใช้แทนในปัจจุบัน |
@@ -129,7 +129,7 @@ V1 คืนฮุกตามคีย์สตริง V2 ลงทะเบ�
 ที่แก้ไขได้หนึ่งรายการแทนออบเจกต์ `input` และ `output` แยก
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const GuardPlugin: Plugin = async () => ({
   "tool.execute.before": async (input, output) => {
@@ -144,7 +144,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -206,7 +206,7 @@ V2 แยกการรับพรอมต์ บริบทที่โม�
 ที่ปลั๊กอินต้องการ
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const RequestPlugin: Plugin = async () => ({
   "chat.params": async (_input, output) => {
@@ -223,7 +223,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -251,7 +251,7 @@ V1 คืนแมป `tool` ที่สร้างด้วยตัวช่
 `ctx.tool.transform` แบบซิงโครนัส เครื่องมือกำหนด schema ด้วย JSON Schema และคืนเนื้อหาแบบมีโครงสร้างเมื่อเรียกใช้
 
 ```ts title="V1"
-import { tool } from "@opencode-ai/plugin"
+import { tool } from "@openplan-ai/plugin"
 
 export const ToolsPlugin = async () => ({
   tool: {
@@ -267,7 +267,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -321,7 +321,7 @@ await ctx.model.transform((editor) => {
 ที่ `setup` คืน
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -359,7 +359,7 @@ const settings = await ctx.storage.get("settings")
 `setup()` API ยังแยกกัน รูปแบบนี้ไม่ได้แปลงฮุกอัตโนมัติ
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -380,7 +380,7 @@ export default {
 }
 ```
 
-จุดเข้าแบบออบเจกต์ V1 รองรับใน OpenCode `1.18.29` ขึ้นไป หากคุณรองรับ V1 รุ่นเก่ากว่า ให้ใช้
+จุดเข้าแบบออบเจกต์ V1 รองรับใน OpenPlan `1.18.29` ขึ้นไป หากคุณรองรับ V1 รุ่นเก่ากว่า ให้ใช้
 แพ็กเกจหรือจุดเข้าแยก และทดสอบรุ่นเก่าสุดที่คุณอ้างว่ารองรับ ลบการใช้งาน V1 หลังช่วงสนับสนุน
 สิ้นสุด
 

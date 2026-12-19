@@ -12,7 +12,7 @@ describe.concurrent("acp lifecycle subprocess", () => {
   // The private server is found with `pgrep`, which Windows lacks.
   const testOutsideWindows = process.platform === "win32" ? test.skip : test
   testOutsideWindows(
-    "exits when the private server process dies (https://github.com/anomalyco/opencode/issues/51716)",
+    "exits when the private server process dies (https://github.com/boggabogga352-stack/openplan/issues/51716)",
     async () => {
       await using fixture = await createAcpFixture()
       const acp = fixture.spawn()
@@ -28,7 +28,7 @@ describe.concurrent("acp lifecycle subprocess", () => {
 
       expect(await acp.exited).toBe(1)
       await acp[Symbol.asyncDispose]()
-      expect(acp.stderr()).toContain("opencode acp: server exited unexpectedly (signal SIGKILL)")
+      expect(acp.stderr()).toContain("openplan acp: server exited unexpectedly (signal SIGKILL)")
     },
     60_000,
   )

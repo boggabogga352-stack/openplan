@@ -1,15 +1,15 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import { expect } from "bun:test"
-import { OpenCode } from "@opencode/client"
+import { OpenPlan } from "@openplan/client"
 import { Effect } from "effect"
 import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
 import { ServerFetch } from "../src/fetch"
 
 const client = (handler: (request: Request) => Promise<Response>) =>
-  OpenCode.make({
-    baseUrl: "http://opencode.local",
+  OpenPlan.make({
+    baseUrl: "http://openplan.local",
     fetch: Object.assign((input: string | URL | Request, init?: RequestInit) => handler(new Request(input, init)), {
       preconnect: fetch.preconnect,
     }),
@@ -17,7 +17,7 @@ const client = (handler: (request: Request) => Promise<Response>) =>
 
 it.live("gates env secrets behind experimental.env_secrets and supports write-only CRUD once enabled", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-secret-api-")).path
+    const dir = (yield* tmpdirScoped("openplan-secret-api-")).path
     const global = path.join(dir, "global")
     const projectDir = path.join(dir, "project")
     yield* Effect.promise(() => Promise.all([global, projectDir].map((item) => fs.mkdir(item, { recursive: true }))))

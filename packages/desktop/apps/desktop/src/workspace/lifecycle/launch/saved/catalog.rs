@@ -8,7 +8,7 @@
 //! again with the catalog, which moves the title's box. With the server answering in 15 ms that
 //! is a jump in the second frame; with none, the ids stay.
 //!
-//! OpenCode Desktop keeps no such copy: its window shows a splash until its server is ready
+//! OpenPlan Desktop keeps no such copy: its window shows a splash until its server is ready
 //! (`packages/desktop/src/renderer/startup/machine.ts`).
 //!
 //! It holds what those two places draw from, as the server's lists name it, so the catalog's own
@@ -21,8 +21,8 @@
 
 use std::borrow::Cow;
 
-use opencode_kit::json::lenient::{KeyStr, LenientStr, LenientU64, drain_seq, lenient_arms, map_visitor, seq_visitor};
-use opencode_kit::model::{ModelRef, SessionInfo};
+use openplan_kit::json::lenient::{KeyStr, LenientStr, LenientU64, drain_seq, lenient_arms, map_visitor, seq_visitor};
+use openplan_kit::model::{ModelRef, SessionInfo};
 use rustc_hash::FxHashMap;
 use serde::de::{Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::{Value, json, value::RawValue};
@@ -30,7 +30,7 @@ use serde_json::{Value, json, value::RawValue};
 use crate::App;
 
 /// Desktop's global storage name: what every window shares, all of it in the boot record.
-const GLOBAL: &str = "opencode.global.dat";
+const GLOBAL: &str = "openplan.global.dat";
 const KEY: &str = "rune.launch.catalog";
 const VERSION: u64 = 1;
 /// More models than a window's tabs run with.
@@ -209,7 +209,7 @@ pub(crate) fn save(s: &App) {
     // Prioritize the active pick, what a new session would start with, and recent picks before
     // other tabs so their base/speed pairs are not crowded out, reserving each pair atomically
     // against `MODELS` so a base model is never queued without its speed variant.
-    let mut wanted: Vec<&opencode_kit::model::Model> = Vec::with_capacity(MODELS);
+    let mut wanted: Vec<&openplan_kit::model::Model> = Vec::with_capacity(MODELS);
     let mut want = |m: ModelRef| {
         if m.id.is_empty() {
             return;
@@ -274,7 +274,7 @@ pub(crate) fn save(s: &App) {
         .cloned()
         .map(|m| pickers.with_remembered_speed(m))
         .for_each(&mut want);
-    let paid = |m: &opencode_kit::model::Model| catalog.paid.contains(&m.key);
+    let paid = |m: &openplan_kit::model::Model| catalog.paid.contains(&m.key);
     let models: Vec<Value> = wanted
         .into_iter()
         .map(|m| {
@@ -284,7 +284,7 @@ pub(crate) fn save(s: &App) {
                 "name": if m.latest() { format!("{} (latest)", m.name) } else { m.name.to_string() },
                 "variants": m.variants.iter().map(|id| json!({ "id": id })).collect::<Vec<_>>(),
                 // Whether its tokens cost money is all the header's usage asks of the cost, and
-                // whether its input does all that makes one of OpenCode's models free.
+                // whether its input does all that makes one of OpenPlan's models free.
                 "cost": [{ "input": if paid(m) && !m.free() { 1.0 } else { 0.0 }, "output": if paid(m) { 1.0 } else { 0.0 } }],
             });
             if let Some(id) = m.default_variant() {

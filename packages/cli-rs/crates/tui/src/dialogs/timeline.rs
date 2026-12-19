@@ -2,12 +2,12 @@
 
 use std::ops::ControlFlow;
 
-use opencode_api::error::Error;
-use opencode_api::generated::MessageListInputType;
-use opencode_store::Window;
-use opencode_tui_ui::dialog::{DIALOG_LIST_INSET, DialogCx};
-use opencode_tui_ui::select::Select;
-use opencode_util::time::Zone;
+use openplan_api::error::Error;
+use openplan_api::generated::MessageListInputType;
+use openplan_store::Window;
+use openplan_tui_ui::dialog::{DIALOG_LIST_INSET, DialogCx};
+use openplan_tui_ui::select::Select;
+use openplan_util::time::Zone;
 use opentui::app::TaskHandle;
 
 use crate::prelude::*;

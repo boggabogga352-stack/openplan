@@ -2,8 +2,8 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_kit::client::Server;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::client::Server;
+use openplan_kit::servers::ServerKey;
 
 use super::super::host::ServerRuntimeHost;
 use super::{Listed, Listing, Meta, listed, new_half, own_server, set_sidecar};

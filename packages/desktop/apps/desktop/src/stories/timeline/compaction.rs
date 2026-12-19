@@ -7,7 +7,7 @@
 //! holding it settled, before its events arrived (Kit's capture, t1400: it showed twice). R
 //! replays, E ends the running one, F fails it, and G starts one that ends inside its grace.
 
-use opencode_kit::model::{Assistant, Compaction, CompactionStatus, Message, Part, Tokens};
+use openplan_kit::model::{Assistant, Compaction, CompactionStatus, Message, Part, Tokens};
 use rune::{Key, Play, Tx};
 use serde_json::json;
 
@@ -129,7 +129,7 @@ fn settled_page(s: &mut App) {
     let id = sid(s);
     let page = json!({ "data": [{ "id": LATE, "type": "compaction", "status": "completed", "reason": "auto", "summary": SUMMARY, "tokens": tokens(), "time": { "created": s.now_ms } }] });
     if let Some(t) = s.transcripts.get_mut(&id) {
-        t.merge(opencode_kit::model::parse_messages(&page));
+        t.merge(openplan_kit::model::parse_messages(&page));
     }
 }
 
@@ -148,7 +148,7 @@ fn fail(s: &mut App, tx: &mut Tx) {
     emit(s, "session.compaction.failed", json!({ "reason": "auto", "error": error }), tx);
 }
 
-fn story(s: &App) -> Option<&opencode_kit::model::Compaction> {
+fn story(s: &App) -> Option<&openplan_kit::model::Compaction> {
     s.transcripts.get(&sid(s))?.messages.iter().rev().find_map(|m| match m {
         Message::Compaction(c) if c.id == ID => Some(c),
         _ => None,

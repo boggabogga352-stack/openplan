@@ -32,16 +32,16 @@ pub const HTOP_STREAM: &[u8] = b"\
 \x1b[1;36mMem \x1b[0m [\x1b[32m||||||||||\x1b[34m||||\x1b[0m \x1b[1m18.4/36G\x1b[0m] \x1b[1;36mSwp:\x1b[0m   0.4/8.0G\r\n\
 \x1b[38;5;240m\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\x1b[0m\r\n\
 \x1b[30;42m  PID USER     RES S  CPU%   TIME+  COMMAND     \x1b[0m\r\n\
-\x1b[7m48210 dev     184M R  38.2  2:14.08 opencode    \x1b[0m\r\n\
+\x1b[7m48210 dev     184M R  38.2  2:14.08 openplan    \x1b[0m\r\n\
 48214 dev      92M R  21.4  0:48.91 rust-analyz \r\n\
-48102 dev      64M S   8.6  1:09.44 opencode-cli\r\n\
+48102 dev      64M S   8.6  1:09.44 openplan-cli\r\n\
 47990 dev      41M S   2.1  0:19.02 ghostty-vt  \r\n\
 47812 dev      28M S   0.4  0:04.55 zsh -l      \r\n";
 
 /// Partial screen update on `htop` rows 1 and 7 only (verifies per-row damage leaves rows 2..6 clean).
 pub const HTOP_TICK_STREAM: &[u8] = b"\
 \x1b[1;1H\x1b[1;36mCPU1\x1b[0m [\x1b[32m|||||||||||||\x1b[33m|||\x1b[0m  \x1b[1m71.9%\x1b[0m] \x1b[1;36mTasks:\x1b[0m 149, 4 run\
-\x1b[7;1H\x1b[7m48210 dev     185M R  44.7  2:15.12 opencode    \x1b[0m";
+\x1b[7;1H\x1b[7m48210 dev     185M R  44.7  2:15.12 openplan    \x1b[0m";
 
 pub const COLORS_UNICODE_STREAM: &[u8] = b"\
 \x1b[1mGhostty VT 1.4 \xc2\xb7 SGR, Truecolor & Mode 2027\x1b[0m\r\n\r\n\
@@ -61,7 +61,7 @@ pub fn cat_lines_stream(lines: usize) -> Vec<u8> {
         let module = match i % 5 {
             0 => "crates/terminal/src/render_extract.rs",
             1 => "features/terminal-surface/src/grid/mod.rs",
-            2 => "crates/opencode-kit/src/pty.rs",
+            2 => "crates/openplan-kit/src/pty.rs",
             3 => "apps/desktop/src/shell/panels/dock.rs",
             _ => "crates/rune/src/text/glyph_cache.rs",
         };

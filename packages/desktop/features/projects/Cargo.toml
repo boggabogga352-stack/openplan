@@ -1,22 +1,22 @@
 [package]
-name = "opencode-feature-projects"
+name = "openplan-feature-projects"
 version = "0.0.1"
-description = "Project tracking, Home across servers, session import, and remote directory picker dialog for OpenCode (Rune)"
+description = "Project tracking, Home across servers, session import, and remote directory picker dialog for OpenPlan (Rune)"
 edition = "2024"
 license.workspace = true
 publish = false
 
 [dependencies]
-opencode-i18n = { path = "../../crates/opencode-i18n" }
-opencode-kernel = { path = "../../crates/opencode-kernel" }
-opencode-kit = { path = "../../crates/opencode-kit" }
-opencode-platform = { path = "../../crates/opencode-platform" }
-opencode-runtime = { path = "../../crates/opencode-runtime" }
-opencode-servers = { path = "../../crates/opencode-servers" }
-opencode-ui = { path = "../../crates/opencode-ui" }
+openplan-i18n = { path = "../../crates/openplan-i18n" }
+openplan-kernel = { path = "../../crates/openplan-kernel" }
+openplan-kit = { path = "../../crates/openplan-kit" }
+openplan-platform = { path = "../../crates/openplan-platform" }
+openplan-runtime = { path = "../../crates/openplan-runtime" }
+openplan-servers = { path = "../../crates/openplan-servers" }
+openplan-ui = { path = "../../crates/openplan-ui" }
 rune.workspace = true
 rune-kit.workspace = true
-rune-theme-opencode.workspace = true
+rune-theme-openplan.workspace = true
 serde_json.workspace = true
 
 [lints]

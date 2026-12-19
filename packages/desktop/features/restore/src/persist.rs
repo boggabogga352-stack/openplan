@@ -1,8 +1,8 @@
 //! Live persistence and incremental row diffing for restored window and shared global state.
 //!
 //! Every poll checks a cheap hash stamp ([`restore_stamp`]) and, only when something changed,
-//! writes solely the window rows (`opencode.window.<id>.dat`), shared global keys
-//! (`opencode.global.dat`), and per-tab draft documents that actually differ from what was last
+//! writes solely the window rows (`openplan.window.<id>.dat`), shared global keys
+//! (`openplan.global.dat`), and per-tab draft documents that actually differ from what was last
 //! persisted.
 
 mod drafts;
@@ -12,8 +12,8 @@ use std::cell::Cell;
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::servers::key::Route as Page;
-use opencode_servers::tabs::ClosedTab;
+use openplan_kit::servers::key::Route as Page;
+use openplan_servers::tabs::ClosedTab;
 use serde_json::{Value, json};
 
 pub use self::drafts::{
@@ -115,7 +115,7 @@ fn global_entries() -> [GlobalEntry; 4] {
     ]
 }
 
-/// The window's own rows (Desktop's `opencode.window.<id>.dat` keys) as they stand. The side
+/// The window's own rows (Desktop's `openplan.window.<id>.dat` keys) as they stand. The side
 /// panels of sessions with a tab open here are `side` (in the boot record, the first frame
 /// draws them); up to `side::SIDE_REST_MAX_SESSIONS` other sessions' are `side.rest`, read after
 /// it, so neither row grows without bound (3,600 sessions made `side.rest` 1.2 MB).
@@ -457,7 +457,7 @@ fn draft_dirty(r: &crate::Restore, prev: RestoreVersions, full: (u64, u64, u64, 
 /// (leaving `draft_debounce` pending until the caller flushes and resets it).
 fn step_active_draft_debounce(
     r: &crate::Restore, prev: RestoreVersions, composer: (u64, u64, u64, u64),
-    now: f64, server: impl FnOnce() -> opencode_kit::servers::ServerKey, tx: &mut rune::Tx,
+    now: f64, server: impl FnOnce() -> openplan_kit::servers::ServerKey, tx: &mut rune::Tx,
 ) -> bool {
     RouteDraftDebounce::reset(&r.route_draft_debounce);
     if composer_key(prev) == composer { r.reset_draft_debounce(); return false; }
@@ -475,7 +475,7 @@ fn step_active_draft_debounce(
 /// for [`flush_pending_active_draft`]); schedules a keyed next-frame wake on transition edge cases.
 pub fn arm_draft_persist(
     r: &crate::Restore, composer: (u64, u64, u64, u64), full: (u64, u64, u64, u64),
-    server: &opencode_kit::servers::ServerKey, now: f64, tx: &mut rune::Tx,
+    server: &openplan_kit::servers::ServerKey, now: f64, tx: &mut rune::Tx,
 ) -> bool {
     let Some(prev) = r.versions.get().filter(|p| {
         p.hydrated == r.hydrated() && now.is_finite()

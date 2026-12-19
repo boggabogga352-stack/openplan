@@ -1,5 +1,5 @@
 //! Desktop's session title regeneration (`packages/app/src/session/commands/regenerate-title-machine.ts`,
-//! `regenerate-title.tsx`, `opencode#66396`, `opencode#67748`): `/rename <title>` renames the
+//! `regenerate-title.tsx`, `openplan#66396`, `openplan#67748`): `/rename <title>` renames the
 //! session, and a bare `/rename`, Generate session title, or any session menu's Regenerate title
 //! asks the server to generate a new title from the conversation so far (an empty title PATCH).
 //!
@@ -7,10 +7,10 @@
 //! at a time (90 s timeout): repeated triggers join it, rename controls stay disabled while it
 //! runs, and its title shimmers in the header meanwhile.
 
-use opencode_i18n::t;
-use opencode_kit::client::Write;
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::WireError;
+use openplan_i18n::t;
+use openplan_kit::client::Write;
+use openplan_kit::servers::ServerKey;
+use openplan_kit::wire_error::WireError;
 use rune::Tx;
 
 use crate::SessionMenuHost;
@@ -218,7 +218,7 @@ pub fn set_title(host: &mut dyn SessionMenuHost, id: &str, words: &str) {
 }
 
 /// Triggers AI title regeneration for `session` on `server` (any connected server;
-/// `regenerate-title.tsx`, `opencode#67748`).
+/// `regenerate-title.tsx`, `openplan#67748`).
 pub fn regenerate(host: &mut dyn SessionMenuHost, server: &ServerKey, id: &str) {
     let info = on_server(host, server, |h| {
         h.session(id).map(|i| (i.parent.is_some(), i.title.clone()))

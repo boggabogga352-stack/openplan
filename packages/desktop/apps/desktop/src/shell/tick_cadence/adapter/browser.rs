@@ -2,8 +2,8 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_feature_tick_cadence::browser::{BrowserDormancy, BrowserDormancyKey};
-use opencode_feature_tick_cadence::host::{BrowserProbeMode, BrowserProbeOutcome};
+use openplan_feature_tick_cadence::browser::{BrowserDormancy, BrowserDormancyKey};
+use openplan_feature_tick_cadence::host::{BrowserProbeMode, BrowserProbeOutcome};
 use rune::Tracked;
 
 use crate::App;

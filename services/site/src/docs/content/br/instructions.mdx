@@ -1,9 +1,9 @@
 ---
 title: "Instruções"
-description: "Dê ao OpenCode orientação persistente de projeto com arquivos AGENTS.md e veja onde eles valem, em que ordem carregam e como funciona o fallback para CLAUDE.md."
+description: "Dê ao OpenPlan orientação persistente de projeto com arquivos AGENTS.md e veja onde eles valem, em que ordem carregam e como funciona o fallback para CLAUDE.md."
 ---
 
-Adicione um arquivo `AGENTS.md` para dar ao OpenCode orientação persistente de projeto. Use-o para comandos de build, notas de arquitetura, convenções de código e requisitos de verificação.
+Adicione um arquivo `AGENTS.md` para dar ao OpenPlan orientação persistente de projeto. Use-o para comandos de build, notas de arquitetura, convenções de código e requisitos de verificação.
 
 ```md title="AGENTS.md"
 # Project instructions
@@ -17,10 +17,10 @@ Faça commit dos arquivos de instrução do projeto para que todos que trabalham
 
 ## Escopo
 
-Coloque `AGENTS.md` no diretório em que as instruções devem valer. O OpenCode carrega primeiro o arquivo global, depois cada `AGENTS.md` encontrado ao subir do diretório atual do espaço de trabalho até o diretório pessoal. Para espaços de trabalho fora do diretório pessoal, a busca termina na raiz do projeto.
+Coloque `AGENTS.md` no diretório em que as instruções devem valer. O OpenPlan carrega primeiro o arquivo global, depois cada `AGENTS.md` encontrado ao subir do diretório atual do espaço de trabalho até o diretório pessoal. Para espaços de trabalho fora do diretório pessoal, a busca termina na raiz do projeto.
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 ~/code/my-project/AGENTS.md
 ~/code/my-project/packages/AGENTS.md
 ~/code/my-project/packages/web/AGENTS.md  ← current workspace
@@ -29,29 +29,29 @@ Coloque `AGENTS.md` no diretório em que as instruções devem valer. O OpenCode
 Neste exemplo, os quatro arquivos são carregados. Eles são combinados nesta ordem:
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 packages/web/AGENTS.md
 packages/AGENTS.md
 AGENTS.md
 ```
 
-Mantenha no arquivo global as instruções que valem em qualquer projeto. Coloque as instruções de todo o repositório na raiz do projeto e as mais específicas perto do código a que se aplicam. O OpenCode combina os arquivos e não resolve conflitos entre eles.
+Mantenha no arquivo global as instruções que valem em qualquer projeto. Coloque as instruções de todo o repositório na raiz do projeto e as mais específicas perto do código a que se aplicam. O OpenPlan combina os arquivos e não resolve conflitos entre eles.
 
-Se o espaço de trabalho estiver fora da raiz do projeto, apenas o arquivo global é carregado. Defina `OPENCODE_DISABLE_PROJECT_CONFIG=1` para pular a descoberta de `AGENTS.md` do projeto sem desativar o arquivo global.
+Se o espaço de trabalho estiver fora da raiz do projeto, apenas o arquivo global é carregado. Defina `OPENPLAN_DISABLE_PROJECT_CONFIG=1` para pular a descoberta de `AGENTS.md` do projeto sem desativar o arquivo global.
 
 ### Fallback para CLAUDE.md
 
-Em qualquer diretório sem `AGENTS.md`, o OpenCode lê `CLAUDE.md`. Sem um
-`~/.config/opencode/AGENTS.md` global, ele lê `~/.claude/CLAUDE.md`. O `AGENTS.md` de um diretório sempre vence o
+Em qualquer diretório sem `AGENTS.md`, o OpenPlan lê `CLAUDE.md`. Sem um
+`~/.config/openplan/AGENTS.md` global, ele lê `~/.claude/CLAUDE.md`. O `AGENTS.md` de um diretório sempre vence o
 `CLAUDE.md` do mesmo diretório. Se um for link simbólico para o outro, o conteúdo é carregado uma só vez.
 
-Defina `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` para pular todo `CLAUDE.md`, ou `OPENCODE_DISABLE_CLAUDE_CODE=1` para pular também
+Defina `OPENPLAN_DISABLE_CLAUDE_CODE_PROMPT=1` para pular todo `CLAUDE.md`, ou `OPENPLAN_DISABLE_CLAUDE_CODE=1` para pular também
 as skills de `.claude`. O servidor lê as duas variáveis ao iniciar. Para o serviço em segundo plano, salve essas variáveis com
-`opencode service set env` e execute `opencode service restart`.
+`openplan service set env` e execute `openplan service restart`.
 
 ## Descoberta
 
-O agente encontra arquivos de instruções nos subdiretórios do espaço de trabalho à medida que explora o projeto. Ao ler um arquivo ou listar um diretório, o OpenCode carrega todos os arquivos `AGENTS.md` no caminho entre esse local e o espaço de trabalho.
+O agente encontra arquivos de instruções nos subdiretórios do espaço de trabalho à medida que explora o projeto. Ao ler um arquivo ou listar um diretório, o OpenPlan carrega todos os arquivos `AGENTS.md` no caminho entre esse local e o espaço de trabalho.
 
 ```text
 my-project/                         ← current workspace
@@ -69,7 +69,7 @@ Edições em um arquivo aninhado não são detectadas automaticamente depois que
 
 ## Ordem
 
-O prompt de sistema do agente ou provedor selecionado é enviado primeiro. Depois o OpenCode monta as instruções iniciais nesta ordem:
+O prompt de sistema do agente ou provedor selecionado é enviado primeiro. Depois o OpenPlan monta as instruções iniciais nesta ordem:
 
 ```text
 1. Agent or provider system prompt
@@ -84,13 +84,13 @@ Estas fontes são combinadas, não usadas como substituições. Arquivos `AGENTS
 
 ## Atualizações
 
-Para atualizar as instruções de uma sessão em andamento, edite o `AGENTS.md` global ou um dos que o OpenCode encontrou nos diretórios acima do espaço de trabalho.
+Para atualizar as instruções de uma sessão em andamento, edite o `AGENTS.md` global ou um dos que o OpenPlan encontrou nos diretórios acima do espaço de trabalho.
 
 ```bash
 $ printf '\n- Run the integration suite before committing.\n' >> AGENTS.md
 ```
 
-Antes da próxima requisição ao modelo, o OpenCode detecta a mudança e adiciona uma atualização de instrução antes de entregar a entrada pendente:
+Antes da próxima requisição ao modelo, o OpenPlan detecta a mudança e adiciona uma atualização de instrução antes de entregar a entrada pendente:
 
 ```text
 AGENTS.md changes
@@ -109,13 +109,13 @@ O conteúdo das instruções permanece restrito. Os clientes veem quais fontes m
 
 Use o array `instructions` para adicionar arquivos, padrões glob ou URLs HTTP(S) junto com os arquivos `AGENTS.md` descobertos:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "instructions": [
     "CONTRIBUTING.md",
     "docs/guidelines/*.md",
-    "~/rules/opencode.md",
+    "~/rules/openplan.md",
     "https://example.com/instructions.md",
   ],
 }
@@ -132,8 +132,8 @@ As instruções configuradas carregam depois dos arquivos `AGENTS.md`, na ordem 
 
 - Arquivos locais são atualizados como `AGENTS.md` quando mudam. Novos arquivos que correspondem a um glob carregam na próxima mudança de configuração.
 - Arquivos ausentes são ignorados. Uma URL que não pode ser buscada é ignorada ou mantém o último conteúdo buscado.
-- Com `OPENCODE_DISABLE_PROJECT_CONFIG=1`, ou quando o espaço de trabalho está fora do projeto, entradas relativas são resolvidas com base no diretório de configuração global.
+- Com `OPENPLAN_DISABLE_PROJECT_CONFIG=1`, ou quando o espaço de trabalho está fora do projeto, entradas relativas são resolvidas com base no diretório de configuração global.
 
-Um espaço de trabalho conectado ao [OpenCode Console](/console) também pode compartilhar instruções.
+Um espaço de trabalho conectado ao [OpenPlan Console](/console) também pode compartilhar instruções.
 
 Consulte [Configuração](/config) para locais e precedência de configuração.

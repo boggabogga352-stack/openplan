@@ -1,11 +1,11 @@
 //! Interactive method-form steps: external links, multiselect checkboxes, single-choice radios
 //! (with optional custom input), and text/number inputs.
 
-use opencode_kit::integration::FieldKind;
+use openplan_kit::integration::FieldKind;
 use rune::{El, TextEdit, Tx, col, row, text};
 use rune_kit::{ButtonVariant, Checkbox, RadioItem, TextInput};
-use opencode_ui::palette::{Pal, kit};
-use opencode_i18n::t;
+use openplan_ui::palette::{Pal, kit};
+use openplan_i18n::t;
 
 use super::{auth, current, input};
 use crate::form::{self, FieldError, Issue};
@@ -96,7 +96,7 @@ fn form_error_el(p: &Pal, f: &form::Form) -> Option<El> {
 
 fn cont<H: ConnectHost + 'static>(p: &Pal, enabled: bool) -> El {
     let button = ui::button(t!("common.continue"), ButtonVariant::Submit).disabled(!enabled).on_press(|s: &mut H, tx: &mut Tx| submit_continue(s, tx));
-    opencode_ui::widgets::not_allowed(button.build(&kit(p)).key("connect-continue"), !enabled)
+    openplan_ui::widgets::not_allowed(button.build(&kit(p)).key("connect-continue"), !enabled)
 }
 
 fn external<H: ConnectHost + 'static>(p: &Pal, f: &form::Form, url: &str, browser: &form::Browser) -> El {
@@ -115,7 +115,7 @@ fn external<H: ConnectHost + 'static>(p: &Pal, f: &form::Form, url: &str, browse
     e.child(
         ui::step_actions()
             .child(open.build(&kit(p)).key("connect-open-link").busy(opening))
-            .child(opencode_ui::widgets::not_allowed(finished.build(&kit(p)).key("connect-finished"), !f.can_finish())),
+            .child(openplan_ui::widgets::not_allowed(finished.build(&kit(p)).key("connect-finished"), !f.can_finish())),
     )
 }
 

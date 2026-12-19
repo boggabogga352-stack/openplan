@@ -1,9 +1,9 @@
 ---
 title: "V1 からの移行"
-description: "OpenCode 1 から OpenCode 2 にアップグレードします。プラグイン、サーバー API、ターミナルクライアントの設定に破壊的変更があります。"
+description: "OpenPlan 1 から OpenPlan 2 にアップグレードします。プラグイン、サーバー API、ターミナルクライアントの設定に破壊的変更があります。"
 ---
 
-OpenCode 1 と OpenCode 2 はどちらも `opencode` コマンドを使用し、デフォルトでは並行してインストールされなくなりました。V2 をインストールする前に、パッケージマネージャーで管理された V1 のインストールを削除してください。V2 の curl インストーラーは V1 のバイナリを置き換えます。
+OpenPlan 1 と OpenPlan 2 はどちらも `openplan` コマンドを使用し、デフォルトでは並行してインストールされなくなりました。V2 をインストールする前に、パッケージマネージャーで管理された V1 のインストールを削除してください。V2 の curl インストーラーは V1 のバイナリを置き換えます。
 
 ## 破壊的変更
 
@@ -15,7 +15,7 @@ V2 には意図的な破壊的変更が 3 つあります。
 
 これらの領域以外のサポート対象の V1 機能は、V1 との互換性を保つ想定です。V1 のスキーマが受け付けていたフィールドのうち、V2 に対応するものがなかったものは意図的に無視されます。[受け付けるがサポートしないフィールド](#accepted-but-unsupported-fields)に記載しています。
 
-既存のサポート対象のサーバー設定フィールド、エージェント定義、コマンド定義、スキル、その他の `.opencode/` 内のファイルは、変更なしで動作し続けるはずです。このガイドで説明されているサポート対象の動作が V2 で動作しなくなった場合は、想定された移行要件ではなく互換性のバグとして扱ってください。
+既存のサポート対象のサーバー設定フィールド、エージェント定義、コマンド定義、スキル、その他の `.openplan/` 内のファイルは、変更なしで動作し続けるはずです。このガイドで説明されているサポート対象の動作が V2 で動作しなくなった場合は、想定された移行要件ではなく互換性のバグとして扱ってください。
 
 <Callout type="tip">
   サポート対象の V1 機能が V2 で動作しない場合は、[トラブルシューティング](/troubleshooting)の問題報告のガイダンスに従って、互換性の問題を報告してください。
@@ -37,41 +37,41 @@ V2 を始める前にすべてを書き換える必要はありません。実�
 
 ## 設定
 
-このセクションでは、JSON/JSONC の設定と、`.opencode/` 以下のファイルベースの定義の両方を扱います。
+このセクションでは、JSON/JSONC の設定と、`.openplan/` 以下のファイルベースの定義の両方を扱います。
 
 ### 既存の設定を使う
 
 V2 は、既存のシステム、グローバル、プロジェクトの設定を V1 と同じ場所から読み取ります。
 
 ```text
-/Library/Application Support/opencode/opencode.json(c)
-/etc/opencode/opencode.json(c)
-%ProgramData%\opencode\opencode.json(c)
-/Library/Managed Preferences/<user>/ai.opencode.managed.plist
-/Library/Managed Preferences/ai.opencode.managed.plist
-~/.config/opencode/opencode.json(c)
-<project>/opencode.json(c)
-<project>/.opencode/opencode.json(c)
+/Library/Application Support/openplan/openplan.json(c)
+/etc/openplan/openplan.json(c)
+%ProgramData%\openplan\openplan.json(c)
+/Library/Managed Preferences/<user>/ai.openplan.managed.plist
+/Library/Managed Preferences/ai.openplan.managed.plist
+~/.config/openplan/openplan.json(c)
+<project>/openplan.json(c)
+<project>/.openplan/openplan.json(c)
 ```
 
 V2 は、ソースファイルを書き換えずに、サポート対象の V1 と V2 ネイティブのフィールドをメモリ上で正規化します。既存のサポート対象の V1 設定は動作し続ける想定のため、V2 を試したり採用したりするために変換する必要はありません。
 
 V1 と同様、システム設定と macOS の管理対象の環境設定が最も優先されるため、その設定はグローバルファイルとプロジェクトファイルを上書きします。移行された `enabled_providers` と `disabled_providers` を含む[ポリシー](/policies#precedence)も、グローバルとプロジェクトのポリシーより優先されます。設定を上書きしても、ユーザーがプロバイダー、MCP サーバー、エージェント、プラグインを追加することを防げないため、管理者が強制する制限は `permissions` などの通常の設定ではなく `policies` として表現してください。
 
-### OpenCode に移行を依頼する
+### OpenPlan に移行を依頼する
 
 V1 の設定形式は引き続きサポートされます。V2 ネイティブの形式は任意で、いくつかの設定がより明示的で扱いやすくなります。
 
-推奨される移行方法は、OpenCode に設定の更新を依頼することです。
+推奨される移行方法は、OpenPlan に設定の更新を依頼することです。
 
 ```text
-Migrate my OpenCode configuration, including file-based definitions, from the V1 format to the native V2 format.
+Migrate my OpenPlan configuration, including file-based definitions, from the V1 format to the native V2 format.
 Preserve its behavior and all unrelated settings.
 ```
 
-OpenCode はファイル全体を検査し、以下の関連する変更を適用し、変更不要な設定を書き換えないようにできます。変換は一度に行う必要はなく、サポート対象の V1 と V2 ネイティブのフィールドはトップレベルで共存できます。両方の形式が同じ正規の値を設定している場合、JSON のキーの順序に関係なく、有効な V2 ネイティブの値が優先されます。
+OpenPlan はファイル全体を検査し、以下の関連する変更を適用し、変更不要な設定を書き換えないようにできます。変換は一度に行う必要はなく、サポート対象の V1 と V2 ネイティブのフィールドはトップレベルで共存できます。両方の形式が同じ正規の値を設定している場合、JSON のキーの順序に関係なく、有効な V2 ネイティブの値が優先されます。
 
-ネストした設定で形式を混在できる範囲は限られています。OpenCode は `mcp`、`compaction`、`experimental` の中では V1 と V2 のフィールドが混在していても認識しますが、個々のエージェント、プロバイダー、コマンド、モデルの中で形式を再帰的に判定することはありません。各エントリ内では形式を統一してください。対応している V1 構文を使うだけなら警告は出ません。不正な値、未対応の旧フィールド、V1 と V2 で競合する値には警告が出ますが、それらとは無関係の有効な設定は引き続き読み込まれます。
+ネストした設定で形式を混在できる範囲は限られています。OpenPlan は `mcp`、`compaction`、`experimental` の中では V1 と V2 のフィールドが混在していても認識しますが、個々のエージェント、プロバイダー、コマンド、モデルの中で形式を再帰的に判定することはありません。各エントリ内では形式を統一してください。対応している V1 構文を使うだけなら警告は出ません。不正な値、未対応の旧フィールド、V1 と V2 で競合する値には警告が出ますが、それらとは無関係の有効な設定は引き続き読み込まれます。
 
 ### 権限とツール
 
@@ -156,10 +156,10 @@ V2 では Todo はデフォルトでオフです。有効にするには実験�
 
 エージェントの [`request.body`](/agents#request) は保持されますがモデルには送信されないため、V1 の `temperature`、`top_p`、`options` はそこで効果を持ちません。代わりにモデルのバリアントで設定してください。DeepSeek は thinking をオフにした場合にのみ `temperature` を適用するため、このバリアントでは thinking もオフにします。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
-    "opencode": {
+    "openplan": {
       "models": {
         "deepseek-v4.1-flash": {
           "variants": [{ "id": "review", "body": { "thinking": { "type": "disabled" }, "temperature": 0.2 } }],
@@ -168,7 +168,7 @@ V2 では Todo はデフォルトでオフです。有効にするには実験�
     },
   },
   "agents": {
-    "reviewer": { "model": "opencode/deepseek-v4.1-flash#review" },
+    "reviewer": { "model": "openplan/deepseek-v4.1-flash#review" },
   },
 }
 ```
@@ -283,7 +283,7 @@ V1 は追加のスキルのパスと URL を分けています。V2 は両方を
 }
 ```
 
-既存のスキルファイルと `.opencode/skills/` の自動検出は変わりません。[スキル](/skills)を参照してください。
+既存のスキルファイルと `.openplan/skills/` の自動検出は変わりません。[スキル](/skills)を参照してください。
 
 ### コマンド
 
@@ -422,13 +422,13 @@ V1 のプロバイダーフィルターには 1 対 1 で対応する V2 ネイ�
 - `autoupdate` は `update` になります。`false` は `"disable"`、`"notify"` は `"notify"`、`true` は `"auto"` に対応します。
 - `small_model` は、組み込みの `title` エージェントの `model` の選択になります。V2 ネイティブの設定では `agents.title.model` を使用してください。
 
-これらのフィールドは V1 の構文のまま保持できます。OpenCode は警告なしで正規化します。
+これらのフィールドは V1 の構文のまま保持できます。OpenPlan は警告なしで正規化します。
 
 ### 受け付けるがサポートしないフィールド
 
 V1 のスキーマは、V2 でサポートされる動作のないフィールドも受け付けていました。V2 はこれらの値を無視し、有効な設定と誤解されないよう警告を出します。
 
-- `logLevel`：OpenCode を起動するときに `OPENCODE_LOG_LEVEL` を使用してください。
+- `logLevel`：OpenPlan を起動するときに `OPENPLAN_LOG_LEVEL` を使用してください。
 - `server`：V2 のサービスと明示的なサーバーのオプションを使用してください。サーバー API は意図的な破壊的変更です。
 - トップレベルの `subagent_depth`：代わりに `experimental.subagent_depth` を使用してください。
 - `compaction.tail_turns` と `compaction.prune`：V2 は代わりに `compaction.keep.tokens` とチェックポイントベースのコンパクションを使用します。
@@ -445,7 +445,7 @@ V1 のスキーマは、V2 でサポートされる動作のないフィール�
 V1 のエージェントファイルは `agent/`、`agents/`、`mode/`、`modes/` を使用できます。V2 は 4 つのディレクトリすべてを引き続き検出します。推奨される V2 の場所は次のとおりです。
 
 ```text
-.opencode/agents/<name>.md
+.openplan/agents/<name>.md
 ```
 
 V1 の `mode/` または `modes/` ディレクトリのファイルは、プライマリエージェントを表します。`agents/` に移動するときは、frontmatter に `mode: primary` を追加してください。`agent/` のファイルは、パスから導出される ID を変えずに `agents/` に移動できます。
@@ -465,7 +465,7 @@ V1 のエージェントの frontmatter は非推奨ですが、引き続き自�
 V1 のコマンドファイルは `command/` または `commands/` を使用できます。V2 は両方を検出します。推奨される場所は次のとおりです。
 
 ```text
-.opencode/commands/<name>.md
+.openplan/commands/<name>.md
 ```
 
 コマンド名を保つには、`command/` のファイルを `commands/` の下の同じ相対パスに移動します。Markdown の本文はコマンドのテンプレートのままで、`description` と `agent` の frontmatter は名前を保ちます。バックグラウンドへの委任にネイティブの名前を使うには、`subtask` を `subagent` に改名します。frontmatter に別々の `model` と `variant` フィールドがある場合は、バリアントをモデルに追加し、`variant` を削除します。
@@ -485,26 +485,26 @@ subagent: true
 
 ### スキルファイル
 
-V2 は `.opencode/skill/` と `.opencode/skills/` の両方からスキルを検出します。推奨されるレイアウトは次のとおりです。
+V2 は `.openplan/skill/` と `.openplan/skills/` の両方からスキルを検出します。推奨されるレイアウトは次のとおりです。
 
 ```text
-.opencode/skills/<skill-id>/SKILL.md
+.openplan/skills/<skill-id>/SKILL.md
 ```
 
 相対パスのスクリプト、参照、その他の補助ファイルを利用できるよう、`SKILL.md` だけでなくスキルのディレクトリ全体を移動してください。スキル ID を保つため、ディレクトリ名は変えないでください。既存のスキルの frontmatter と Markdown の本文に V2 向けの書き換えは不要です。[スキル](/skills)を参照してください。
 
 ### 指示ファイル
 
-既存の `AGENTS.md` ファイルは移動する必要がありません。V2 はグローバルの `~/.config/opencode/AGENTS.md` に加え、カレントディレクトリからホームディレクトリまでの各階層にある `AGENTS.md` を検出します。ホームディレクトリ外のプロジェクトでは、プロジェクトルートまで探索します。
+既存の `AGENTS.md` ファイルは移動する必要がありません。V2 はグローバルの `~/.config/openplan/AGENTS.md` に加え、カレントディレクトリからホームディレクトリまでの各階層にある `AGENTS.md` を検出します。ホームディレクトリ外のプロジェクトでは、プロジェクトルートまで探索します。
 
-V2 は V1 の `CLAUDE.md` のフォールバックを保ちます。`AGENTS.md` のないディレクトリはその `CLAUDE.md` を使用し、グローバルの `AGENTS.md` がない場合は `~/.claude/CLAUDE.md` が代わりになります。`OPENCODE_DISABLE_CLAUDE_CODE` はすべての `CLAUDE.md` をスキップし、`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` も同様です（V1 では `~/.claude/CLAUDE.md` のみをスキップしていました）。ツリーのどこかで最初に見つかったファイル名で停止した V1 とは異なり、V2 はディレクトリごとに選択するため、ルートの `AGENTS.md` がネストした `CLAUDE.md` を隠すことはなくなりました。[指示](/instructions)を参照してください。
+V2 は V1 の `CLAUDE.md` のフォールバックを保ちます。`AGENTS.md` のないディレクトリはその `CLAUDE.md` を使用し、グローバルの `AGENTS.md` がない場合は `~/.claude/CLAUDE.md` が代わりになります。`OPENPLAN_DISABLE_CLAUDE_CODE` はすべての `CLAUDE.md` をスキップし、`OPENPLAN_DISABLE_CLAUDE_CODE_PROMPT` も同様です（V1 では `~/.claude/CLAUDE.md` のみをスキップしていました）。ツリーのどこかで最初に見つかったファイル名で停止した V1 とは異なり、V2 はディレクトリごとに選択するため、ルートの `AGENTS.md` がネストした `CLAUDE.md` を隠すことはなくなりました。[指示](/instructions)を参照してください。
 
 ## ターミナルクライアントの設定
 
 V2 は、階層化された V1 の `tui.json(c)` ファイルを、1 つのグローバルなターミナルクライアント設定ファイルに置き換えます。
 
 ```text
-~/.config/opencode/cli.json
+~/.config/openplan/cli.json
 ```
 
 このファイルはターミナルクライアントが所有し、バックグラウンドサービスは読み込みません。`cli.json` がない場合、V2 のターミナルクライアントの初回起動時に、サポート対象のグローバルの `tui.json` 設定と保存済みの環境設定を移行し、V1 のファイルは変更しません。V2 のクライアント設定はグローバルであるため、プロジェクトローカルのクライアント設定は移行されません。現在のクライアント設定のリファレンスについては [CLI の設定](/cli/config)を参照してください。
@@ -518,13 +518,13 @@ V2 は、階層化された V1 の `tui.json(c)` ファイルを、1 つのグ�
 ```jsonc
 // V1
 {
-  "plugin": ["opencode-example-plugin", ["./plugin/local.ts", { "enabled": true }]]
+  "plugin": ["openplan-example-plugin", ["./plugin/local.ts", { "enabled": true }]]
 }
 
 // V2
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugin/local",
       "options": { "enabled": true }
@@ -533,7 +533,7 @@ V2 は、階層化された V1 の `tui.json(c)` ファイルを、1 つのグ�
 }
 ```
 
-V2 は `.opencode/plugin/` と `.opencode/plugins/` の両方からローカルのプラグインを検出します。V2 のファイルには `.opencode/plugins/` を使用してください。設定するローカルパスはディレクトリである必要があるため、移植したプラグインを `./plugin/local/index.ts` に移動します。
+V2 は `.openplan/plugin/` と `.openplan/plugins/` の両方からローカルのプラグインを検出します。V2 のファイルには `.openplan/plugins/` を使用してください。設定するローカルパスはディレクトリである必要があるため、移植したプラグインを `./plugin/local/index.ts` に移動します。
 
 <Callout type="warning">
   V1 のプラグイン実装は V2 では動作しません。ファイルを移動したり設定エントリの名前を変えたりするだけでは足りません。
@@ -543,23 +543,23 @@ V2 は `.opencode/plugin/` と `.opencode/plugins/` の両方からローカル�
 
 ## サーバー API とクライアント
 
-OpenCode 2 では、サーバー API が使いやすくなり、クライアントも一新されました。V1 のサーバー API を呼び出す連携は、V2 の API に移行する必要があります。
+OpenPlan 2 では、サーバー API が使いやすくなり、クライアントも一新されました。V1 のサーバー API を呼び出す連携は、V2 の API に移行する必要があります。
 
-リリースされた V2 の API にアクセスするには `@opencode/client` パッケージを使用します。エンドポイント、リクエストの型、レスポンスについては、生成された [API リファレンス](/build/api)を参照してください。
+リリースされた V2 の API にアクセスするには `@openplan/client` パッケージを使用します。エンドポイント、リクエストの型、レスポンスについては、生成された [API リファレンス](/build/api)を参照してください。
 
 ### サーバーの認証
 
 V2 のサーバーは引き続き HTTP Basic 認証を使用しますが、次の変更があります。
 
-- `OPENCODE_PASSWORD` がパスワードを設定します。`OPENCODE_SERVER_PASSWORD` も引き続き機能します。
-- `OPENCODE_SERVER_USERNAME` はサポートされなくなりました。ユーザー名は常に `opencode` です。
+- `OPENPLAN_PASSWORD` がパスワードを設定します。`OPENPLAN_SERVER_PASSWORD` も引き続き機能します。
+- `OPENPLAN_SERVER_USERNAME` はサポートされなくなりました。ユーザー名は常に `openplan` です。
 
 ```bash
 # V1
-OPENCODE_SERVER_USERNAME=alice OPENCODE_SERVER_PASSWORD=secret opencode serve
+OPENPLAN_SERVER_USERNAME=alice OPENPLAN_SERVER_PASSWORD=secret openplan serve
 
 # V2
-OPENCODE_PASSWORD=secret opencode serve
+OPENPLAN_PASSWORD=secret openplan serve
 ```
 
 [Web](/cli/web#authentication)を参照してください。

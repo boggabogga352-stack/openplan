@@ -2,8 +2,8 @@
 
 use std::collections::HashSet;
 
-use opencode_api::generated::SessionMessageAssistantContentItem;
-use opencode_store::LoadMore;
+use openplan_api::generated::SessionMessageAssistantContentItem;
+use openplan_store::LoadMore;
 
 use super::scroll::{Inner, after_layout};
 
@@ -139,7 +139,7 @@ impl Inner {
             self.to_bottom(tui);
             tui.app.spawn(
                 tui.data.message_latest(&session),
-                bind!(self.this, |inner, _, result: Result<(), opencode_store::Error>| {
+                bind!(self.this, |inner, _, result: Result<(), openplan_store::Error>| {
                     if let (Ok(()), Some(tui)) = (result, inner.tui.upgrade()) {
                         after_layout(&tui.app.clone(), move || inner.last_user(&tui));
                     }

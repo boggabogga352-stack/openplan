@@ -1,47 +1,47 @@
 #!/usr/bin/env bash
 # publish-desktop.sh: publishes Rune desktop binaries, verified ocpatch-v1 deltas, AnomalyFeed targets,
-# external download slug aliases, and electron-updater compatibility manifests to opencode.ai/update,
+# external download slug aliases, and electron-updater compatibility manifests to openplan.ai/update,
 # adjusts staging/rollout percentage (--set-staging), or revokes bad desktop version(s) (--revoke).
 . "$(dirname "$0")/lib.sh"
 
-case "${OPENCODE_CHANNEL:-}" in
+case "${OPENPLAN_CHANNEL:-}" in
   latest) wire_channel=latest ;;
   dev|pr) wire_channel=dev ;;
-  *) die "Unsupported OPENCODE_CHANNEL '${OPENCODE_CHANNEL:-}'" ;;
+  *) die "Unsupported OPENPLAN_CHANNEL '${OPENPLAN_CHANNEL:-}'" ;;
 esac
 
-update_base="https://opencode.ai/update"
-if dry_run && [[ "${OPENCODE_UPDATE_BASE_URL:-}" =~ ^http://127\.0\.0\.1:[0-9]+$ ]]; then
-  update_base="$OPENCODE_UPDATE_BASE_URL"
+update_base="https://openplan.ai/update"
+if dry_run && [[ "${OPENPLAN_UPDATE_BASE_URL:-}" =~ ^http://127\.0\.0\.1:[0-9]+$ ]]; then
+  update_base="$OPENPLAN_UPDATE_BASE_URL"
 fi
-feed_url="$update_base/api/$wire_channel/desktop/opencode"
-rollout_percent=${OPENCODE_STAGING_PERCENTAGE:-100}
+feed_url="$update_base/api/$wire_channel/desktop/openplan"
+rollout_percent=${OPENPLAN_STAGING_PERCENTAGE:-100}
 [[ "$rollout_percent" =~ ^([0-9]|[1-9][0-9]|100)$ ]] ||
-  die "Invalid OPENCODE_STAGING_PERCENTAGE '$rollout_percent' (expected integer 0..100)"
+  die "Invalid OPENPLAN_STAGING_PERCENTAGE '$rollout_percent' (expected integer 0..100)"
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 cmd_set_staging() {
-  [ "$OPENCODE_CHANNEL" = latest ] || die "--set-staging is only allowed on OPENCODE_CHANNEL=latest"
+  [ "$OPENPLAN_CHANNEL" = latest ] || die "--set-staging is only allowed on OPENPLAN_CHANNEL=latest"
   local live="$work/live.json" status live_ver updated
   status=$(fetch_url "$feed_url" "$live")
   [ "$status" = 200 ] || die "Could not fetch live latest desktop feed (HTTP $status)"
   jq -e '
     type == "object" and (.version | type == "string") and (.metadata | type == "object")
-    and .channel == "latest" and .name == "desktop" and .distribution == "opencode"
+    and .channel == "latest" and .name == "desktop" and .distribution == "openplan"
   ' "$live" > /dev/null 2>&1 ||
-    die "Malformed or mismatched HTTP 200 JSON from live latest desktop feed $feed_url (expected latest/desktop/opencode)"
+    die "Malformed or mismatched HTTP 200 JSON from live latest desktop feed $feed_url (expected latest/desktop/openplan)"
   if jq -e '.active == false' "$live" > /dev/null 2>&1; then
-    die "Live latest desktop feed $feed_url returned an inactive rollout fallback (.active == false, version=$(jq -r '.version // "unknown"' "$live")). Set the 'latest' rollout duration to 0 hours (duration_hours=0) in https://opencode.ai/update/admin and retry."
+    die "Live latest desktop feed $feed_url returned an inactive rollout fallback (.active == false, version=$(jq -r '.version // "unknown"' "$live")). Set the 'latest' rollout duration to 0 hours (duration_hours=0) in https://openplan.ai/update/admin and retry."
   fi
   jq -e '.active == true' "$live" > /dev/null 2>&1 ||
     die "Live latest desktop feed $feed_url is missing authoritative .active == true state; refusing set-staging"
   live_ver=$(jq -r '.version // empty' "$live" | tr -d '\r')
-  [ "$live_ver" = "$OPENCODE_VERSION" ] ||
-    die "Live latest desktop version is '$live_ver' (expected '$OPENCODE_VERSION'); refusing set-staging"
-  if jq -e --arg v "$OPENCODE_VERSION" '[(.metadata.revoked_versions // []), (.metadata.revokedVersions // []), (.revoked_versions // []), (.revokedVersions // [])] | add | index($v) != null' "$live" > /dev/null 2>&1; then
-    die "Refusing set-staging for revoked desktop version $OPENCODE_VERSION"
+  [ "$live_ver" = "$OPENPLAN_VERSION" ] ||
+    die "Live latest desktop version is '$live_ver' (expected '$OPENPLAN_VERSION'); refusing set-staging"
+  if jq -e --arg v "$OPENPLAN_VERSION" '[(.metadata.revoked_versions // []), (.metadata.revokedVersions // []), (.revoked_versions // []), (.revokedVersions // [])] | add | index($v) != null' "$live" > /dev/null 2>&1; then
+    die "Refusing set-staging for revoked desktop version $OPENPLAN_VERSION"
   fi
   jq -e '.metadata | type == "object" and (.targets | type == "object") and (.files | type == "object") and (.manifests | type == "object")' "$live" > /dev/null ||
     die "Live latest desktop metadata is missing targets/files/manifests"
@@ -52,7 +52,7 @@ cmd_set_staging() {
     | .rollout_percent = $pct
     | .manifests |= with_entries(.value |= (if $pct < 100 then .stagingPercentage = $pct else del(.stagingPercentage) end))
   ' "$live" > "$work/metadata.json"
-  publish_update desktop opencode "@$work/metadata.json"
+  publish_update desktop openplan "@$work/metadata.json"
 }
 
 cmd_revoke() {
@@ -69,11 +69,11 @@ cmd_revoke() {
   [ "$status" = 200 ] || die "Could not fetch live $wire_channel desktop feed $feed_url for revoke (HTTP $status)"
   jq -e --arg ch "$wire_channel" '
     type == "object" and (.version | type == "string") and (.metadata | type == "object")
-    and .channel == $ch and .name == "desktop" and .distribution == "opencode"
+    and .channel == $ch and .name == "desktop" and .distribution == "openplan"
   ' "$live" > /dev/null 2>&1 ||
-    die "Malformed or mismatched HTTP 200 JSON from live desktop feed $feed_url (expected channel=$wire_channel, name=desktop, distribution=opencode)"
+    die "Malformed or mismatched HTTP 200 JSON from live desktop feed $feed_url (expected channel=$wire_channel, name=desktop, distribution=openplan)"
   if jq -e '.active == false' "$live" > /dev/null 2>&1; then
-    die "Live desktop feed $feed_url returned an inactive rollout fallback (.active == false, version=$(jq -r '.version // "unknown"' "$live")). Set the '$wire_channel' rollout duration to 0 hours (duration_hours=0) in https://opencode.ai/update/admin and retry."
+    die "Live desktop feed $feed_url returned an inactive rollout fallback (.active == false, version=$(jq -r '.version // "unknown"' "$live")). Set the '$wire_channel' rollout duration to 0 hours (duration_hours=0) in https://openplan.ai/update/admin and retry."
   fi
   jq -e '.active == true' "$live" > /dev/null 2>&1 ||
     die "Live desktop feed $feed_url is missing authoritative .active == true state; refusing revoke"
@@ -99,7 +99,7 @@ cmd_revoke() {
     def required_manifests: ["desktop.yml","desktop-mac.yml","desktop-linux.yml","desktop-linux-arm64.yml"];
     def valid_file:
       type == "object"
-      and (.url | type == "string" and test("^https://opencode\\.ai/files/"))
+      and (.url | type == "string" and test("^https://openplan\\.ai/files/"))
       and (.size | type == "number" and . > 0 and . == floor)
       and (.sha256 | type == "string" and test("^[0-9a-f]{64}$"));
     def norm_meta:
@@ -124,7 +124,7 @@ cmd_revoke() {
                 paused: false,
                 version: $next.version,
                 metadata: {
-                  notes_url: ($next.notes_url // (if $ch == "latest" then "https://github.com/anomalyco/opencode/releases/tag/v" + $next.version else "https://github.com/anomalyco/opencode" end)),
+                  notes_url: ($next.notes_url // (if $ch == "latest" then "https://github.com/boggabogga352-stack/openplan/releases/tag/v" + $next.version else "https://github.com/boggabogga352-stack/openplan" end)),
                   rollout_percent: 100,
                   revoked_versions: $rev,
                   targets: ($next.targets | with_entries(.value |= del(.patches))),
@@ -159,18 +159,18 @@ cmd_revoke() {
   ' "$live" > "$work/payload.json" || die "Failed to compute revoked desktop manifest for $*"
 
   if jq -e '.paused == true' "$work/payload.json" > /dev/null && jq -e '.minimum == true' "$live" > /dev/null; then
-    die "Cannot pause desktop version $(jq -r '.version' "$live") while server-side minimum=true is set (rune-update ignores rollout_percent=0 when minimum=true). Clear minimum in https://opencode.ai/update/admin first, then re-run revoke_desktop."
+    die "Cannot pause desktop version $(jq -r '.version' "$live") while server-side minimum=true is set (rune-update ignores rollout_percent=0 when minimum=true). Clear minimum in https://openplan.ai/update/admin first, then re-run revoke_desktop."
   fi
   target_ver=$(jq -er '.version' "$work/payload.json" | tr -d '\r')
   jq -c '.metadata' "$work/payload.json" > "$work/metadata.json"
-  OPENCODE_CHANNEL="$wire_channel" OPENCODE_VERSION="$target_ver" publish_update desktop opencode "@$work/metadata.json"
+  OPENPLAN_CHANNEL="$wire_channel" OPENPLAN_VERSION="$target_ver" publish_update desktop openplan "@$work/metadata.json"
 }
 
 feed_manifest() {
   local pct=$1 date_str=$2
   shift 2
   for file in "$@"; do
-    jq -n --arg url "https://opencode.ai/files/bin/$OPENCODE_VERSION/$(basename "$file")" \
+    jq -n --arg url "https://openplan.ai/files/bin/$OPENPLAN_VERSION/$(basename "$file")" \
       --arg sha512 "$(openssl dgst -sha512 -binary "$file" | base64 | tr -d '\r\n')" \
       --argjson size "$(size "$file")" '{url: $url, sha512: $sha512, size: $size}'
   done | jq -s --arg date "$date_str" --argjson pct "$pct" \
@@ -181,26 +181,26 @@ cmd_publish() {
   local in_dir=${1:?Usage: publish-desktop.sh --publish <in-dir>}
   in_dir=$(posix "$in_dir")
 
-  local mac_arm64_zst="$in_dir/sign-desktop-macos-arm64/opencode-desktop-mac-arm64.tar.zst"
-  local mac_arm64_zip="$in_dir/sign-desktop-macos-arm64/opencode-desktop-mac-arm64.zip"
-  local mac_arm64_dmg="$in_dir/sign-desktop-macos-arm64/opencode-desktop-mac-arm64.dmg"
-  local mac_x64_zst="$in_dir/sign-desktop-macos-x64/opencode-desktop-mac-x64.tar.zst"
-  local mac_x64_zip="$in_dir/sign-desktop-macos-x64/opencode-desktop-mac-x64.zip"
-  local mac_x64_dmg="$in_dir/sign-desktop-macos-x64/opencode-desktop-mac-x64.dmg"
-  local win_x64_zst="$in_dir/sign-desktop-windows-zst-x64/opencode-desktop-win-x64.tar.zst"
-  local win_x64_zip="$in_dir/sign-desktop-windows-zip/opencode-desktop-win-x64.zip"
-  local win_x64_setup="$in_dir/sign-desktop-windows/opencode-desktop-win-x64.exe"
-  local win_arm64_zst="$in_dir/sign-desktop-windows-zst-arm64/opencode-desktop-win-arm64.tar.zst"
-  local win_arm64_zip="$in_dir/sign-desktop-windows-zip/opencode-desktop-win-arm64.zip"
-  local win_arm64_setup="$in_dir/sign-desktop-windows/opencode-desktop-win-arm64.exe"
-  local lin_x64_zst="$in_dir/build-desktop-linux-x64/opencode-desktop-linux-x86_64.tar.zst"
-  local lin_x64_app="$in_dir/build-desktop-linux-x64/opencode-desktop-linux-x86_64.AppImage"
-  local lin_x64_deb="$in_dir/build-desktop-linux-x64/opencode-desktop-linux-amd64.deb"
-  local lin_x64_rpm="$in_dir/build-desktop-linux-x64/opencode-desktop-linux-x86_64.rpm"
-  local lin_arm64_zst="$in_dir/build-desktop-linux-arm64/opencode-desktop-linux-arm64.tar.zst"
-  local lin_arm64_app="$in_dir/build-desktop-linux-arm64/opencode-desktop-linux-arm64.AppImage"
-  local lin_arm64_deb="$in_dir/build-desktop-linux-arm64/opencode-desktop-linux-arm64.deb"
-  local lin_arm64_rpm="$in_dir/build-desktop-linux-arm64/opencode-desktop-linux-aarch64.rpm"
+  local mac_arm64_zst="$in_dir/sign-desktop-macos-arm64/openplan-desktop-mac-arm64.tar.zst"
+  local mac_arm64_zip="$in_dir/sign-desktop-macos-arm64/openplan-desktop-mac-arm64.zip"
+  local mac_arm64_dmg="$in_dir/sign-desktop-macos-arm64/openplan-desktop-mac-arm64.dmg"
+  local mac_x64_zst="$in_dir/sign-desktop-macos-x64/openplan-desktop-mac-x64.tar.zst"
+  local mac_x64_zip="$in_dir/sign-desktop-macos-x64/openplan-desktop-mac-x64.zip"
+  local mac_x64_dmg="$in_dir/sign-desktop-macos-x64/openplan-desktop-mac-x64.dmg"
+  local win_x64_zst="$in_dir/sign-desktop-windows-zst-x64/openplan-desktop-win-x64.tar.zst"
+  local win_x64_zip="$in_dir/sign-desktop-windows-zip/openplan-desktop-win-x64.zip"
+  local win_x64_setup="$in_dir/sign-desktop-windows/openplan-desktop-win-x64.exe"
+  local win_arm64_zst="$in_dir/sign-desktop-windows-zst-arm64/openplan-desktop-win-arm64.tar.zst"
+  local win_arm64_zip="$in_dir/sign-desktop-windows-zip/openplan-desktop-win-arm64.zip"
+  local win_arm64_setup="$in_dir/sign-desktop-windows/openplan-desktop-win-arm64.exe"
+  local lin_x64_zst="$in_dir/build-desktop-linux-x64/openplan-desktop-linux-x86_64.tar.zst"
+  local lin_x64_app="$in_dir/build-desktop-linux-x64/openplan-desktop-linux-x86_64.AppImage"
+  local lin_x64_deb="$in_dir/build-desktop-linux-x64/openplan-desktop-linux-amd64.deb"
+  local lin_x64_rpm="$in_dir/build-desktop-linux-x64/openplan-desktop-linux-x86_64.rpm"
+  local lin_arm64_zst="$in_dir/build-desktop-linux-arm64/openplan-desktop-linux-arm64.tar.zst"
+  local lin_arm64_app="$in_dir/build-desktop-linux-arm64/openplan-desktop-linux-arm64.AppImage"
+  local lin_arm64_deb="$in_dir/build-desktop-linux-arm64/openplan-desktop-linux-arm64.deb"
+  local lin_arm64_rpm="$in_dir/build-desktop-linux-arm64/openplan-desktop-linux-aarch64.rpm"
 
   local -a all_files=(
     "$mac_arm64_zst" "$mac_arm64_zip" "$mac_arm64_dmg"
@@ -217,12 +217,12 @@ cmd_publish() {
   local live="$work/live.json" feed_kind
   printf '[]\n' > "$work/history.json"
   printf '[]\n' > "$work/revoked.json"
-  feed_kind=$(read_desktop_feed "$feed_url" "$live" "$wire_channel" "$OPENCODE_VERSION")
+  feed_kind=$(read_desktop_feed "$feed_url" "$live" "$wire_channel" "$OPENPLAN_VERSION")
   if [ "$feed_kind" != empty ]; then
     jq -c '[(.metadata.revoked_versions // []), (.metadata.revokedVersions // []), (.revoked_versions // []), (.revokedVersions // [])] | add | unique' "$live" > "$work/revoked.json"
   fi
   if [ "$feed_kind" = rune ]; then
-    jq -c --arg cur "$OPENCODE_VERSION" '
+    jq -c --arg cur "$OPENPLAN_VERSION" '
       ([{version: .version, targets: .metadata.targets, files: .metadata.files, manifests: .metadata.manifests, notes_url: .metadata.notes_url}]
        + ((.metadata.history // []) | if type == "array" then map(select(type == "object" and (.version | type == "string") and (.targets | type == "object"))) else [] end))
       | reduce .[] as $e ({seen: [$cur], out: []};
@@ -332,12 +332,12 @@ cmd_publish() {
           die("patch file list mismatch for " + fn + " (patch=" + pFiles.length + ", target=" + tFiles.length + ")");
         }
         if (createHash("sha256").update(buf).digest("hex") !== psha) die("sha256 mismatch " + fn);
-        (out[k] ||= []).push({ format: "ocpatch-v1", from_version: fver, from_sha256: fsha, url: "https://opencode.ai/files/bin/" + ver + "/" + fn, size: sz, sha256: psha });
+        (out[k] ||= []).push({ format: "ocpatch-v1", from_version: fver, from_sha256: fsha, url: "https://openplan.ai/files/bin/" + ver + "/" + fn, size: sz, sha256: psha });
         files.push(pp);
       }
       fs.writeFileSync(outPath, JSON.stringify({ map: out, files }));
 NODE_EOF
-    "$js" "$work/verify-deltas.cjs" "$patches_json" "$in_dir/desktop-deltas" "$OPENCODE_VERSION" "$verified_json" \
+    "$js" "$work/verify-deltas.cjs" "$patches_json" "$in_dir/desktop-deltas" "$OPENPLAN_VERSION" "$verified_json" \
       "macos-arm64-zst=$mac_arm64_zst" "macos-x64-zst=$mac_x64_zst" \
       "windows-x64-zst=$win_x64_zst" "windows-arm64-zst=$win_arm64_zst" \
       "linux-x64-zst=$lin_x64_zst" "linux-arm64-zst=$lin_arm64_zst" || die "Delta patch verification failed"
@@ -353,46 +353,46 @@ NODE_EOF
     def t($name): $f[$name] // error("missing uploaded file " + $name);
     def tz($key; $name): t($name) + (if ($p[$key] // [] | length) > 0 then {patches: $p[$key]} else {} end);
     {
-      "macos-arm64-zst": tz("macos-arm64-zst"; "opencode-desktop-mac-arm64.tar.zst"),
-      "macos-arm64": t("opencode-desktop-mac-arm64.zip"),
-      "macos-arm64-dmg": t("opencode-desktop-mac-arm64.dmg"),
-      "macos-x64-zst": tz("macos-x64-zst"; "opencode-desktop-mac-x64.tar.zst"),
-      "macos-x64": t("opencode-desktop-mac-x64.zip"),
-      "macos-x64-dmg": t("opencode-desktop-mac-x64.dmg"),
-      "windows-x64-zst": tz("windows-x64-zst"; "opencode-desktop-win-x64.tar.zst"),
-      "windows-x64": t("opencode-desktop-win-x64.zip"),
-      "windows-x64-setup": t("opencode-desktop-win-x64.exe"),
-      "windows-arm64-zst": tz("windows-arm64-zst"; "opencode-desktop-win-arm64.tar.zst"),
-      "windows-arm64": t("opencode-desktop-win-arm64.zip"),
-      "windows-arm64-setup": t("opencode-desktop-win-arm64.exe"),
-      "linux-x64-zst": tz("linux-x64-zst"; "opencode-desktop-linux-x86_64.tar.zst"),
-      "linux-x64-appimage": t("opencode-desktop-linux-x86_64.AppImage"),
-      "linux-x64-deb": t("opencode-desktop-linux-amd64.deb"),
-      "linux-x64-rpm": t("opencode-desktop-linux-x86_64.rpm"),
-      "linux-arm64-zst": tz("linux-arm64-zst"; "opencode-desktop-linux-arm64.tar.zst"),
-      "linux-arm64-appimage": t("opencode-desktop-linux-arm64.AppImage"),
-      "linux-arm64-deb": t("opencode-desktop-linux-arm64.deb"),
-      "linux-arm64-rpm": t("opencode-desktop-linux-aarch64.rpm")
+      "macos-arm64-zst": tz("macos-arm64-zst"; "openplan-desktop-mac-arm64.tar.zst"),
+      "macos-arm64": t("openplan-desktop-mac-arm64.zip"),
+      "macos-arm64-dmg": t("openplan-desktop-mac-arm64.dmg"),
+      "macos-x64-zst": tz("macos-x64-zst"; "openplan-desktop-mac-x64.tar.zst"),
+      "macos-x64": t("openplan-desktop-mac-x64.zip"),
+      "macos-x64-dmg": t("openplan-desktop-mac-x64.dmg"),
+      "windows-x64-zst": tz("windows-x64-zst"; "openplan-desktop-win-x64.tar.zst"),
+      "windows-x64": t("openplan-desktop-win-x64.zip"),
+      "windows-x64-setup": t("openplan-desktop-win-x64.exe"),
+      "windows-arm64-zst": tz("windows-arm64-zst"; "openplan-desktop-win-arm64.tar.zst"),
+      "windows-arm64": t("openplan-desktop-win-arm64.zip"),
+      "windows-arm64-setup": t("openplan-desktop-win-arm64.exe"),
+      "linux-x64-zst": tz("linux-x64-zst"; "openplan-desktop-linux-x86_64.tar.zst"),
+      "linux-x64-appimage": t("openplan-desktop-linux-x86_64.AppImage"),
+      "linux-x64-deb": t("openplan-desktop-linux-amd64.deb"),
+      "linux-x64-rpm": t("openplan-desktop-linux-x86_64.rpm"),
+      "linux-arm64-zst": tz("linux-arm64-zst"; "openplan-desktop-linux-arm64.tar.zst"),
+      "linux-arm64-appimage": t("openplan-desktop-linux-arm64.AppImage"),
+      "linux-arm64-deb": t("openplan-desktop-linux-arm64.deb"),
+      "linux-arm64-rpm": t("openplan-desktop-linux-aarch64.rpm")
     }
   ' > "$work/targets.json"
   jq -n --slurpfile fa "$work/uploaded.json" '
     ($fa[0]) as $f | $f + {
-      "macos-arm64-dmg": $f["opencode-desktop-mac-arm64.dmg"],
-      "macos-x64-dmg": $f["opencode-desktop-mac-x64.dmg"],
-      "windows-x64-setup": $f["opencode-desktop-win-x64.exe"],
-      "windows-arm64-setup": $f["opencode-desktop-win-arm64.exe"],
-      "linux-x64-appimage": $f["opencode-desktop-linux-x86_64.AppImage"],
-      "linux-x86_64-appimage": $f["opencode-desktop-linux-x86_64.AppImage"],
-      "linux-x64-deb": $f["opencode-desktop-linux-amd64.deb"],
-      "linux-x86_64-deb": $f["opencode-desktop-linux-amd64.deb"],
-      "linux-x64-rpm": $f["opencode-desktop-linux-x86_64.rpm"],
-      "linux-x86_64-rpm": $f["opencode-desktop-linux-x86_64.rpm"],
-      "linux-arm64-appimage": $f["opencode-desktop-linux-arm64.AppImage"],
-      "linux-aarch64-appimage": $f["opencode-desktop-linux-arm64.AppImage"],
-      "linux-arm64-deb": $f["opencode-desktop-linux-arm64.deb"],
-      "linux-aarch64-deb": $f["opencode-desktop-linux-arm64.deb"],
-      "linux-arm64-rpm": $f["opencode-desktop-linux-aarch64.rpm"],
-      "linux-aarch64-rpm": $f["opencode-desktop-linux-aarch64.rpm"]
+      "macos-arm64-dmg": $f["openplan-desktop-mac-arm64.dmg"],
+      "macos-x64-dmg": $f["openplan-desktop-mac-x64.dmg"],
+      "windows-x64-setup": $f["openplan-desktop-win-x64.exe"],
+      "windows-arm64-setup": $f["openplan-desktop-win-arm64.exe"],
+      "linux-x64-appimage": $f["openplan-desktop-linux-x86_64.AppImage"],
+      "linux-x86_64-appimage": $f["openplan-desktop-linux-x86_64.AppImage"],
+      "linux-x64-deb": $f["openplan-desktop-linux-amd64.deb"],
+      "linux-x86_64-deb": $f["openplan-desktop-linux-amd64.deb"],
+      "linux-x64-rpm": $f["openplan-desktop-linux-x86_64.rpm"],
+      "linux-x86_64-rpm": $f["openplan-desktop-linux-x86_64.rpm"],
+      "linux-arm64-appimage": $f["openplan-desktop-linux-arm64.AppImage"],
+      "linux-aarch64-appimage": $f["openplan-desktop-linux-arm64.AppImage"],
+      "linux-arm64-deb": $f["openplan-desktop-linux-arm64.deb"],
+      "linux-aarch64-deb": $f["openplan-desktop-linux-arm64.deb"],
+      "linux-arm64-rpm": $f["openplan-desktop-linux-aarch64.rpm"],
+      "linux-aarch64-rpm": $f["openplan-desktop-linux-aarch64.rpm"]
     }
   ' > "$work/files.json"
 
@@ -404,13 +404,13 @@ NODE_EOF
     --argjson larm "$(feed_manifest "$rollout_percent" "$date_str" "$lin_arm64_app" "$lin_arm64_deb" "$lin_arm64_rpm")" \
     '{"desktop.yml": $win, "desktop-mac.yml": $mac, "desktop-linux.yml": $lin, "desktop-linux-arm64.yml": $larm}' > "$work/manifests.json"
 
-  notes_url="https://github.com/anomalyco/opencode"
-  [ "$OPENCODE_CHANNEL" != latest ] || notes_url="https://github.com/anomalyco/opencode/releases/tag/v$OPENCODE_VERSION"
+  notes_url="https://github.com/boggabogga352-stack/openplan"
+  [ "$OPENPLAN_CHANNEL" != latest ] || notes_url="https://github.com/boggabogga352-stack/openplan/releases/tag/v$OPENPLAN_VERSION"
   jq -n --arg notes_url "$notes_url" --argjson rollout_percent "$rollout_percent" \
     --slurpfile revoked "$work/revoked.json" --slurpfile targets "$work/targets.json" --slurpfile history "$work/history.json" \
     --slurpfile files "$work/files.json" --slurpfile manifests "$work/manifests.json" \
     '{notes_url: $notes_url, rollout_percent: $rollout_percent, revoked_versions: $revoked[0], targets: $targets[0], history: $history[0], files: $files[0], manifests: $manifests[0]}' > "$work/metadata.json"
-  publish_update desktop opencode "@$work/metadata.json"
+  publish_update desktop openplan "@$work/metadata.json"
 }
 
 case "${1:-}" in

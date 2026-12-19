@@ -1,13 +1,13 @@
 ---
 title: "Eklenti geliştirme"
-description: "Bir OpenCode eklentisi geliştirin: sunucu parçası, TUI parçası, GUI parçası veya bunların herhangi bir birleşimini içeren tek bir paket."
+description: "Bir OpenPlan eklentisi geliştirin: sunucu parçası, TUI parçası, GUI parçası veya bunların herhangi bir birleşimini içeren tek bir paket."
 ---
 
-Eklentiler OpenCode'un davranışını değiştirir ve yeni özellikler ekler. Bir eklenti; sunucu parçası, TUI parçası, GUI
+Eklentiler OpenPlan'un davranışını değiştirir ve yeni özellikler ekler. Bir eklenti; sunucu parçası, TUI parçası, GUI
 parçası veya bunların herhangi bir birleşimini içeren tek bir pakettir.
 
-```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+```ts title=".openplan/plugins/example/index.ts"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -17,15 +17,15 @@ export default Plugin.define({
 })
 ```
 
-Mevcut bir OpenCode 1 eklentisini mi taşıyorsunuz? [V1 eklenti geçiş rehberini](/build/plugins/migrate-v1) izleyin.
+Mevcut bir OpenPlan 1 eklentisini mi taşıyorsunuz? [V1 eklenti geçiş rehberini](/build/plugins/migrate-v1) izleyin.
 
 ## Parçalar
 
-Her parça paketin bir dışa aktarımıdır. Her parçanın SDK'sı tek `@opencode/plugin` bağımlılığından gelir.
+Her parça paketin bir dışa aktarımıdır. Her parçanın SDK'sı tek `@openplan/plugin` bağımlılığından gelir.
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-plugin",
+  "name": "openplan-acme-plugin",
   "version": "1.0.0",
   "type": "module",
   "exports": {
@@ -41,11 +41,11 @@ Her parça paketin bir dışa aktarımıdır. Her parçanın SDK'sı tek `@openc
 }
 ```
 
-- **Sunucu** (`.` veya `./server`), `@opencode/plugin` ile OpenCode sunucusunda çalışır. Araçlar, kancalar,
+- **Sunucu** (`.` veya `./server`), `@openplan/plugin` ile OpenPlan sunucusunda çalışır. Araçlar, kancalar,
   entegrasyonlar, komutlar ve agent'lar ekler. Bkz. [Sunucu](/build/plugins/server) veya Effect API'si için
   [Effect eklentileri](/build/plugins/effect).
-- **TUI** (`./tui`), `@opencode/plugin/tui` ile terminal arayüzünde çalışır. Bkz. [TUI](/build/plugins/cli).
-- **GUI** (`./gui-experimental`), OpenCode Desktop'ın yüklediği bir `plugin.toml` bildirimi ve CommonJS kaynağıdır. Bkz. [GUI](/build/plugins/gui).
+- **TUI** (`./tui`), `@openplan/plugin/tui` ile terminal arayüzünde çalışır. Bkz. [TUI](/build/plugins/cli).
+- **GUI** (`./gui-experimental`), OpenPlan Desktop'ın yüklediği bir `plugin.toml` bildirimi ve CommonJS kaynağıdır. Bkz. [GUI](/build/plugins/gui).
 - **RPC** (`./rpc`), sunucu parçasının uyguladığı ve diğer parçaların ve istemcilerin çağırdığı tipli bir sözleşmedir.
   Bkz. [RPC](/build/plugins/rpc).
 
@@ -53,22 +53,22 @@ Eklentinin `id` değeri sunucu parçasının `Plugin.define` çağrısından gel
 
 ## Yükleme
 
-`.opencode/plugins/` altındaki eklentiler, yukarıdaki yerel örnek gibi otomatik olarak yüklenir. Yayımlanmış paketleri
-veya başka konumlardaki eklenti dizinlerini yüklemek için onları `opencode.json(c)` içindeki `plugins` listesine ekleyin:
+`.openplan/plugins/` altındaki eklentiler, yukarıdaki yerel örnek gibi otomatik olarak yüklenir. Yayımlanmış paketleri
+veya başka konumlardaki eklenti dizinlerini yüklemek için onları `openplan.json(c)` içindeki `plugins` listesine ekleyin:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "plugins": [
-    "opencode-acme-plugin",
-    "opencode-acme-plugin@1.2.0",
-    "@acme/opencode-plugin",
+    "openplan-acme-plugin",
+    "openplan-acme-plugin@1.2.0",
+    "@acme/openplan-plugin",
     "./plugins/local",
     "../shared/plugin",
     "/absolute/path/plugin",
     "file:///home/me/plugins/local",
     {
-      "package": "@acme/opencode-plugin",
+      "package": "@acme/openplan-plugin",
       "options": {
         "agent": "reviewer",
         "strict": true,
@@ -78,8 +78,8 @@ veya başka konumlardaki eklenti dizinlerini yüklemek için onları `opencode.j
 }
 ```
 
-- Tek bir girdi her parçayı yükler. TUI, sunucusunun yüklediği eklentilerin TUI parçalarını yükler ve OpenCode Desktop
-  genel `opencode.json(c)` dosyanızdaki eklentilerin GUI parçalarını yükler.
+- Tek bir girdi her parçayı yükler. TUI, sunucusunun yüklediği eklentilerin TUI parçalarını yükler ve OpenPlan Desktop
+  genel `openplan.json(c)` dosyanızdaki eklentilerin GUI parçalarını yükler.
 - Yalnızca TUI parçası olan bir paket bunun yerine [`cli.json`](/cli/plugins) içine girer.
 - `package.json` içinde `name` ve `exports` olan yerel bir eklenti dizini, parçalarını yayımlanmış paket gibi bunlar üzerinden yükler. Bunlar yoksa kökündeki dosya adlarını kullanır: `.ts`, `.tsx` veya `.js` uzantılı `server` (yoksa `index`), `tui` ve `rpc`, ayrıca GUI parçası için `plugin.toml`.
 - Daha fazla yükleme ve yapılandırma seçeneği için [Eklentileri yapılandırma](/plugins) sayfasına bakın.
@@ -95,18 +95,18 @@ npm publish
 
 - Diğer eklentilerin ve istemcilerin, uygulama kodunuzu yüklemeden [RPC sözleşmenizi](/build/plugins/rpc) içe aktarabilmesi için `./rpc` giriş noktasını dışa aktarın.
 - GUI klasörünü `files` üzerinden dahil edin. Bkz. [Paket](/build/plugins/gui#package).
-- Hedeflediğiniz OpenCode sürümüyle uyumlu sürümler kullanın ve yalnızca çalışma alanına bağlanmış bir kopyayı değil,
+- Hedeflediğiniz OpenPlan sürümüyle uyumlu sürümler kullanın ve yalnızca çalışma alanına bağlanmış bir kopyayı değil,
   kurulu paketi test edin. Daha yeni bir API sözleşmesini benimsediğinizde uyumlu bir eklenti güncellemesi yayımlayın.
 
 <CardGroup cols={2}>
   <Card title="Server" href="/build/plugins/server">
-    OpenCode sunucusunda araçlar, kancalar, entegrasyonlar, komutlar ve agent'lar ekleyin.
+    OpenPlan sunucusunda araçlar, kancalar, entegrasyonlar, komutlar ve agent'lar ekleyin.
   </Card>
   <Card title="TUI" href="/build/plugins/cli">
     Terminal arayüzüne komutlar, rotalar, yuvalar ve Markdown render edicileri ekleyin.
   </Card>
   <Card title="GUI" href="/build/plugins/gui">
-    OpenCode Desktop'a paneller, komutlar, ayar sayfaları ve yerel entegrasyonlar ekleyin.
+    OpenPlan Desktop'a paneller, komutlar, ayar sayfaları ve yerel entegrasyonlar ekleyin.
   </Card>
   <Card title="RPC" href="/build/plugins/rpc">
     Sunucu parçasından tipli yöntemleri ve olayları diğer parçalara ve istemcilere sunun.

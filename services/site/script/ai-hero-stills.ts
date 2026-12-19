@@ -1,7 +1,7 @@
 // Renders public/product-videos/heroes/ai-landscape-{light,dark}.webp (1920×1200) and
 // public/product-videos/card-loops/ai.webp (1064×1330) directly from the `#region hero` slice of
 // packages/ai/examples/tools/bash-agent.ts, matching sdk-landscape-*.webp and card-loops/sdk.webp's
-// editor framing, studio backdrop (#161616 light, #1e1e1e dark), and OpenCode syntax palette.
+// editor framing, studio backdrop (#161616 light, #1e1e1e dark), and OpenPlan syntax palette.
 import { createHash } from "node:crypto"
 import path from "node:path"
 import { chromium } from "playwright-core"

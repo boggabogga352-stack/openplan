@@ -8,7 +8,7 @@ use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::rc::Rc;
 
-use opencode_kernel::Slot;
+use openplan_kernel::Slot;
 use rune::{Spring, Tracked};
 
 use super::super::sidebar;
@@ -152,7 +152,7 @@ pub(super) fn gate_key(
         session_states_ver: cell_ver(&s.services.session_states),
         projects_ver: cell_ver(&s.projects),
         new_worktree_ver: slot_ver(s, &crate::new_worktree::NEW_WORKTREE),
-        sandboxes_ver: opencode_kit::model::project_sandboxes_version(),
+        sandboxes_ver: openplan_kit::model::project_sandboxes_version(),
         checkout_ver: cell_ver(s.checkout.tracked()),
         running_ver: cell_ver(&s.running),
         working_jobs: slot_ver(s, &crate::subagents::WORKING_JOBS),

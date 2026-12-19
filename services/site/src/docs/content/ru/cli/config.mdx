@@ -1,37 +1,37 @@
 ---
 title: "Настройки"
-description: "Настройте все параметры OpenCode CLI и TUI."
+description: "Настройте все параметры OpenPlan CLI и TUI."
 ---
 
-Настройки CLI управляют только терминальными клиентами. Они отделены от серверных и проектных настроек в `opencode.json(c)`.
+Настройки CLI управляют только терминальными клиентами. Они отделены от серверных и проектных настроек в `openplan.json(c)`.
 
 Нажмите `Ctrl+P`, затем выберите **Open settings**, чтобы изменить общие настройки из TUI.
 
-<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenCode TUI settings dialog" />
+<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenPlan TUI settings dialog" />
 
 ## Файл конфигурации
 
-OpenCode хранит настройки CLI в одном глобальном файле:
+OpenPlan хранит настройки CLI в одном глобальном файле:
 
 ```text
-~/.config/opencode/cli.json
+~/.config/openplan/cli.json
 ```
 
-Если задан `$XDG_CONFIG_HOME`, OpenCode использует:
+Если задан `$XDG_CONFIG_HOME`, OpenPlan использует:
 
 ```text
-$XDG_CONFIG_HOME/opencode/cli.json
+$XDG_CONFIG_HOME/openplan/cli.json
 ```
 
 Локального файла настроек CLI для проекта нет. Добавьте опубликованную схему JSON для проверки и автодополнения:
 
 ```json title="cli.json"
 {
-  "$schema": "https://opencode.ai/v2/cli.json"
+  "$schema": "https://openplan.ai/v2/cli.json"
 }
 ```
 
-OpenCode добавляет `$schema` при создании или миграции файла. Если изменения корректны, TUI применяет их без перезапуска.
+OpenPlan добавляет `$schema` при создании или миграции файла. Если изменения корректны, TUI применяет их без перезапуска.
 
 Неизвестные настройки игнорируются. Оставляйте `$schema`, чтобы редактор отмечал недопустимые значения.
 
@@ -47,13 +47,13 @@ OpenCode добавляет `$schema` при создании или мигра�
 
 ## Встроенная конфигурация
 
-Установите `OPENCODE_CLI_CONFIG_CONTENT`, чтобы применить настройки CLI из встроенного JSON:
+Установите `OPENPLAN_CLI_CONFIG_CONTENT`, чтобы применить настройки CLI из встроенного JSON:
 
 ```sh
-OPENCODE_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' opencode
+OPENPLAN_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' openplan
 ```
 
-OpenCode накладывает встроенные настройки поверх глобального `cli.json`. Вложенные объекты сливаются, а массивы и скалярные значения из окружения заменяют глобальные. Встроенные настройки остаются главными, пока переменная задана.
+OpenPlan накладывает встроенные настройки поверх глобального `cli.json`. Вложенные объекты сливаются, а массивы и скалярные значения из окружения заменяют глобальные. Встроенные настройки остаются главными, пока переменная задана.
 
 ## Внешний вид
 Выберите тему, управляйте анимацией интерфейса и переопределите курсор терминала:
@@ -171,7 +171,7 @@ OpenCode накладывает встроенные настройки пове
 }
 ```
 
-Устаревшая булева настройка `tabs.enabled` по-прежнему поддерживается: `true` — это `on`, а `false` — `off`. OpenCode читает её, не переписывая файл конфигурации.
+Устаревшая булева настройка `tabs.enabled` по-прежнему поддерживается: `true` — это `on`, а `false` — `off`. OpenPlan читает её, не переписывая файл конфигурации.
 
 <div class="docs-table-scroll" role="region" aria-label="Tab settings" tabIndex={0}>
 
@@ -228,7 +228,7 @@ OpenCode накладывает встроенные настройки пове
     "notifications": true,
     "sound": true,
     "volume": 0.4,
-    "sound_pack": "opencode.default",
+    "sound_pack": "openplan.default",
     "sounds": {
       "permission": "/home/me/sounds/permission.wav"
     }
@@ -282,7 +282,7 @@ OpenCode накладывает встроенные настройки пове
 
 ## Mini
 
-Группа `mini` управляет [`opencode mini`](/cli#mini) — минимальным интерактивным интерфейсом:
+Группа `mini` управляет [`openplan mini`](/cli#mini) — минимальным интерактивным интерфейсом:
 
 ```json title="cli.json"
 {
@@ -375,7 +375,7 @@ density-wave      seed
 ```json title="cli.json"
 {
   "plugins": [
-    "-opencode.notifications",
+    "-openplan.notifications",
     {
       "package": "./plugins/status",
       "options": {

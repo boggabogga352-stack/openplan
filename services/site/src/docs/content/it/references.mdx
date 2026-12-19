@@ -1,15 +1,15 @@
 ---
 title: "Riferimenti"
-description: "Consenti a OpenCode di accedere tramite alias a directory locali e repository Git esterni al progetto corrente, poi allegali ai prompt."
+description: "Consenti a OpenPlan di accedere tramite alias a directory locali e repository Git esterni al progetto corrente, poi allegali ai prompt."
 ---
 
-I riferimenti consentono a OpenCode di accedere tramite alias a directory fuori dal
-progetto corrente. Aggiungine uno in `opencode.json` o `opencode.jsonc`, poi allega il suo alias nel
+I riferimenti consentono a OpenPlan di accedere tramite alias a directory fuori dal
+progetto corrente. Aggiungine uno in `openplan.json` o `openplan.jsonc`, poi allega il suo alias nel
 client quando ti serve.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
@@ -104,7 +104,7 @@ Usa la forma abbreviata a stringa per seguire il branch predefinito del remote:
 }
 ```
 
-Senza `branch`, OpenCode fa il checkout e aggiorna il branch predefinito del remote.
+Senza `branch`, OpenPlan fa il checkout e aggiorna il branch predefinito del remote.
 I nomi dei branch possono contenere lettere, numeri, `/`, `_`, `.` e `-`, ma non possono
 iniziare con `-` né contenere `..`.
 
@@ -121,24 +121,24 @@ iniziare con `-` né contenere `..`.
 
 ## Archiviazione
 
-OpenCode normalizza ogni remote e archivia un checkout per remote e branch
+OpenPlan normalizza ogni remote e archivia un checkout per remote e branch
 nella propria directory globale dei dati. Senza un branch esplicito, il percorso usa questa
 forma:
 
 ```text
-opencode/repos/<host>/<repository-path>
+openplan/repos/<host>/<repository-path>
 ```
 
 Su un'installazione Linux tipica, `Effect-TS/effect` è archiviato in:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
+~/.local/share/openplan/repos/github.com/Effect-TS/effect
 ```
 
 Un branch esplicito aggiunge un suffisso `@<branch>` codificato:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect@main
+~/.local/share/openplan/repos/github.com/Effect-TS/effect@main
 ```
 
 ## Aggiornamento

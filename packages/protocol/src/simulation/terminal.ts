@@ -3,7 +3,7 @@ import { RpcGroup } from "effect/rpc"
 import { type Handshake, JsonRpc, request } from "../simulation.js"
 
 /**
- * The terminal surface: a frontend that draws cells (the OpenCode TUI). Coordinates and sizes in the core
+ * The terminal surface: a frontend that draws cells (the OpenPlan TUI). Coordinates and sizes in the core
  * protocol are cells. A `ui` endpoint whose handshake declares no surface is a terminal.
  */
 export const Surface = "terminal" satisfies Handshake.Surface

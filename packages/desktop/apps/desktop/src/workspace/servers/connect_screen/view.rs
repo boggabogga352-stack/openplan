@@ -1,8 +1,8 @@
 //! View rendering for [`super`] (`packages/app/src/servers/connect/screen.tsx`, `screen.css`, and
-//! `scanner.tsx`): 160 pt OpenCode wordmark, pairing link / password form, camera scan button and
-//! availability hints, live QR scanner view, and selectable `opencode pair` footer pill.
+//! `scanner.tsx`): 160 pt OpenPlan wordmark, pairing link / password form, camera scan button and
+//! availability hints, live QR scanner view, and selectable `openplan pair` footer pill.
 
-use opencode_i18n::t;
+use openplan_i18n::t;
 use rune::{Align, Color, Cx, Direction, El, TextEdit, TextStyle, Tx, col, el, row, text};
 use rune_kit::{ButtonVariant, TextInput};
 
@@ -31,7 +31,7 @@ fn scan_error_words(e: ScanError) -> &'static str {
     }
 }
 
-/// 160 pt OpenCode wordmark matching `@opencode/ui/wordmark` (`screen.css:19-23`).
+/// 160 pt OpenPlan wordmark matching `@openplan/ui/wordmark` (`screen.css:19-23`).
 fn brand_wordmark(p: &Pal) -> El {
     const RECTS: [(f32, f32, f32, f32, bool); 40] = [
         (0., 6., 24., 6., false), (0., 12., 6., 24., false), (18., 12., 6., 24., false), (6., 30., 12., 6., false), (6., 18., 12., 12., true),
@@ -48,7 +48,7 @@ fn brand_wordmark(p: &Pal) -> El {
     let h = 42.0 * k;
     let stem: Color = p.text.alpha(if p.dark { 0.28 } else { 0.22 });
     let weak: Color = p.text.alpha(if p.dark { 0.12 } else { 0.08 });
-    let mut logo = el().key("server-connect-brand").role("img").label("OpenCode").size(w, h).dir(Direction::Ltr);
+    let mut logo = el().key("server-connect-brand").role("img").label("OpenPlan").size(w, h).dir(Direction::Ltr);
     for (x, y, rw, rh, counter) in RECTS {
         logo = logo.child(el().absolute(x * k, y * k).size(rw * k, rh * k).fill(if counter { weak } else { stem }));
     }
@@ -324,7 +324,7 @@ pub fn view(s: &App, p: &Pal, _cx: &Cx<App>) -> El {
                 .border(1.0, p.border)
                 .border_layout()
                 .fill(p.layer1)
-                .child(text("opencode pair").font(TextStyle::new(13.0, 440.0).mono().lh(20.0)).color(p.text).selectable(true));
+                .child(text("openplan pair").font(TextStyle::new(13.0, 440.0).mono().lh(20.0)).color(p.text).selectable(true));
             let footer = col()
                 .key("server-connect-footer")
                 .w_full()

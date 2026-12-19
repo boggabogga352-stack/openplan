@@ -13,9 +13,9 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use opencode_kit::async_task::spawn_async;
-use opencode_kit::client::Server;
-use opencode_search::query::percent_encode;
+use openplan_kit::async_task::spawn_async;
+use openplan_kit::client::Server;
+use openplan_search::query::percent_encode;
 use serde_json::json;
 
 use crate::{FilesHost, TreeLoadEvent, TreeRefresh, TreeRefreshEvent, shrink_if_empty};
@@ -30,7 +30,7 @@ pub struct WatchKey {
 
 impl WatchKey {
     fn new(server_base: &str, dir: &str, rel: &str) -> Self {
-        let win = opencode_kit::path::windows(dir);
+        let win = openplan_kit::path::windows(dir);
         Self {
             server: normalize_server_base(server_base).to_owned(),
             dir: canonical_watch_part(dir, win),
@@ -61,7 +61,7 @@ pub(crate) fn matches_live_server(host: &dyn FilesHost, server_base: &str) -> bo
 }
 
 fn canonical_watch_part(part: &str, windows: bool) -> String {
-    let mut out = opencode_kit::path::trim(part).replace('\\', "/");
+    let mut out = openplan_kit::path::trim(part).replace('\\', "/");
     if windows {
         out.make_ascii_lowercase();
     }
@@ -210,7 +210,7 @@ pub fn forget_session(host: &mut dyn FilesHost, sid: &str) {
 /// workspace tree immediately, and mark off-screen sessions on this server stale.
 pub fn connected(host: &mut dyn FilesHost) {
     if let Some(base) = host.live_server().map(|s| normalize_server_base(&s.base).to_owned()) {
-        opencode_kit::servers::fs::invalidate_server(&base);
+        openplan_kit::servers::fs::invalidate_server(&base);
         let shown = host.active_session_id().map(str::to_owned);
         let shown_changed = {
             let pane = host.files_mut();
@@ -298,17 +298,17 @@ pub fn on_event(host: &mut dyn FilesHost, ty: &str, data: &serde_json::Value, ev
         } else {
             let shown = host.active_session_id().map(str::to_owned);
             let mut shown_changed = false;
-            let abs_dir = opencode_kit::path::is_absolute(&dir);
+            let abs_dir = openplan_kit::path::is_absolute(&dir);
             {
                 let pane = host.files_untracked();
                 for path in paths {
-                    let target = if abs_dir && !opencode_kit::path::is_absolute(path) {
-                        std::borrow::Cow::Owned(opencode_kit::path::absolute(&dir, path))
+                    let target = if abs_dir && !openplan_kit::path::is_absolute(path) {
+                        std::borrow::Cow::Owned(openplan_kit::path::absolute(&dir, path))
                     } else {
                         std::borrow::Cow::Borrowed(path)
                     };
                     if let Some(base) = live_base.as_deref() {
-                        opencode_kit::servers::fs::invalidate_file(base, &dir, target.as_ref());
+                        openplan_kit::servers::fs::invalidate_file(base, &dir, target.as_ref());
                     }
                     shown_changed |= pane.replies.clear_negative_for_file(live_base.as_deref(), target.as_ref(), shown.as_deref())
                         | pane.media.clear_negative_for_file(live_base.as_deref(), target.as_ref(), shown.as_deref());
@@ -329,7 +329,7 @@ pub fn on_event(host: &mut dyn FilesHost, ty: &str, data: &serde_json::Value, ev
 
 fn clear_negative_dir(host: &mut dyn FilesHost, base: Option<&str>, dir: &str) {
     if let Some(base) = base {
-        opencode_kit::servers::fs::invalidate_dir(base, dir, "");
+        openplan_kit::servers::fs::invalidate_dir(base, dir, "");
     }
     let shown = host.active_session_id().map(str::to_owned);
     let shown_changed = {
@@ -383,7 +383,7 @@ fn checked_out_shown_tree(host: &dyn FilesHost) -> Option<String> {
 }
 
 fn same_directory(a: &str, b: &str) -> bool {
-    opencode_kit::path::contains(a, b) && opencode_kit::path::contains(b, a)
+    openplan_kit::path::contains(a, b) && openplan_kit::path::contains(b, a)
 }
 
 fn event_directory(host: &dyn FilesHost, event_sid: &str, event_dir: Option<&str>) -> Option<String> {
@@ -456,14 +456,14 @@ fn session_tracks_file(
 }
 
 fn same_outside_path(event_doc: &str, tab_path: &str) -> bool {
-    if crate::data::is_virtual(tab_path) || !opencode_kit::path::is_absolute(tab_path) {
+    if crate::data::is_virtual(tab_path) || !openplan_kit::path::is_absolute(tab_path) {
         return false;
     }
     if tab_path == event_doc {
         return true;
     }
     let norm = crate::data::document_path(tab_path);
-    opencode_kit::path::same(event_doc, &norm)
+    openplan_kit::path::same(event_doc, &norm)
 }
 
 fn notify_reply_links_cleared(host: &dyn FilesHost, shown_changed: bool) {
@@ -503,7 +503,7 @@ pub fn changed(host: &mut dyn FilesHost, data: &serde_json::Value) {
             let is_git = !ev_dir.is_empty()
                 && super::data::relative_path(file, ev_dir).is_some_and(|r| r == ".git" || r.starts_with(".git/"));
             if !is_git {
-                opencode_kit::servers::fs::invalidate_file(base, ev_dir, file);
+                openplan_kit::servers::fs::invalidate_file(base, ev_dir, file);
             }
         }
         let shown = host.active_session_id().map(str::to_owned);
@@ -524,7 +524,7 @@ pub fn changed(host: &mut dyn FilesHost, data: &serde_json::Value) {
     } else {
         super::data::document_path(file)
     };
-    let match_outside = opencode_kit::path::is_absolute(&file_doc)
+    let match_outside = openplan_kit::path::is_absolute(&file_doc)
         && (file_doc.starts_with('/') || file_doc.as_bytes().get(2) == Some(&b'/'));
     let files = host.files();
     for (sid, ws) in files.sessions.iter() {
@@ -745,13 +745,13 @@ fn parse_watch_path(path: &str) -> Option<WatchPath> {
     if norm.is_empty() {
         return None;
     }
-    if opencode_kit::path::is_absolute(&norm) {
+    if openplan_kit::path::is_absolute(&norm) {
         let rooted = norm.starts_with('/') || norm.as_bytes().get(2) == Some(&b'/');
         if !rooted {
             return None;
         }
-        let folder = opencode_kit::path::parent(&norm);
-        let name = opencode_kit::path::basename(&norm);
+        let folder = openplan_kit::path::parent(&norm);
+        let name = openplan_kit::path::basename(&norm);
         if folder.is_empty() || name.is_empty() || name == folder {
             return None;
         }

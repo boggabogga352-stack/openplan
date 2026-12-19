@@ -1,5 +1,5 @@
-import type { WebSearch } from "@opencode/schema/websearch"
-import type { WebSearchApi } from "@opencode/client/effect/api"
+import type { WebSearch } from "@openplan/schema/websearch"
+import type { WebSearchApi } from "@openplan/client/effect/api"
 import type { Effect } from "effect"
 import type { Transform } from "./registration.js"
 

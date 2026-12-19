@@ -3,21 +3,21 @@ title: "Effect eklentileri"
 description: "Sunucu eklentilerini Effect'e özgü eklenti API'siyle yazın."
 ---
 
-`@opencode/plugin/effect`, OpenCode eklenti API'sinin Effect'e özgü sürümüdür. Bağlam işlemleri Effect'ler veya Stream'ler
+`@openplan/plugin/effect`, OpenPlan eklenti API'sinin Effect'e özgü sürümüdür. Bağlam işlemleri Effect'ler veya Stream'ler
 döndürür, geri çağırmalar Effect döndürür ve eklenti ömrü `Scope` ile temsil edilir.
 
-OpenCode, eklentileri ve `node_modules` bağımlılıklarını yüklerken `effect` (dışa aktarılan `effect/*` alt yolları dahil)
-ve `@opencode/plugin` paketlerini çalışma zamanında sağlar. Eklentinize paketlemek yerine yerel tür denetimi ve test için
+OpenPlan, eklentileri ve `node_modules` bağımlılıklarını yüklerken `effect` (dışa aktarılan `effect/*` alt yolları dahil)
+ve `@openplan/plugin` paketlerini çalışma zamanında sağlar. Eklentinize paketlemek yerine yerel tür denetimi ve test için
 bunları eş/geleştirme bağımlılığı olarak kurun.
 
 ```sh
-bun add --peer @opencode/plugin effect@4.0.1
+bun add --peer @openplan/plugin effect@4.0.1
 ```
 
-Otomatik yüklemek için `.opencode/plugins/` içinden bir Effect eklentisi dışa aktarın.
+Otomatik yüklemek için `.openplan/plugins/` içinden bir Effect eklentisi dışa aktarın.
 
-```ts title=".opencode/plugins/concise/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+```ts title=".openplan/plugins/concise/index.ts"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -30,19 +30,19 @@ export default Plugin.define({
 })
 ```
 
-Yayımlanmış paketler ve `.opencode/plugins/` dışındaki eklenti dizinleri diğer sunucu eklentileriyle aynı `plugins`
+Yayımlanmış paketler ve `.openplan/plugins/` dışındaki eklenti dizinleri diğer sunucu eklentileriyle aynı `plugins`
 yapılandırmasını kullanır.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "plugins": [
-    "opencode-acme-effect-plugin",
-    "opencode-acme-effect-plugin@1.2.0",
-    "@acme/opencode-effect-plugin",
+    "openplan-acme-effect-plugin",
+    "openplan-acme-effect-plugin@1.2.0",
+    "@acme/openplan-effect-plugin",
     "./plugins/local-effect",
     {
-      "package": "@acme/opencode-effect-plugin",
+      "package": "@acme/openplan-effect-plugin",
       "options": { "agent": "reviewer", "strict": true },
     },
   ],
@@ -52,7 +52,7 @@ yapılandırmasını kullanır.
 Etkinleştirme, paket çözümleme ve yapılandırma önceliği için [Eklentileri yapılandırma](/plugins) sayfasına bakın.
 
 ```ts title="plugins/local-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -69,7 +69,7 @@ export default Plugin.define({
 `effect`, eklenti yüklendiğinde çalışır. Eklenti yeniden yüklendiğinde veya devreden çıkarıldığında kapsamı kapanır; kayıtlar, kapsama bağlı fiber'lar ve sonlandırıcılar birlikte serbest bırakılır.
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -97,8 +97,8 @@ effect: (ctx) =>
 
 ### Bağlam
 
-Bağlam, bağlı OpenCode sunucusu için Effect istemcisini ve eklentiye özgü dönüşümleri, kancaları, depolamayı, yeniden
-yüklemeleri ve seçenekleri sunar. OpenCode'un özel Core hizmetlerini sunmaz.
+Bağlam, bağlı OpenPlan sunucusu için Effect istemcisini ve eklentiye özgü dönüşümleri, kancaları, depolamayı, yeniden
+yüklemeleri ve seçenekleri sunar. OpenPlan'un özel Core hizmetlerini sunmaz.
 
 ```ts
 effect: (ctx) =>
@@ -152,9 +152,9 @@ interface Plugin<R = Scope.Scope> {
 
 ### Seçenekler
 
-Seçenekleri `opencode.json(c)` içinde nesne biçimiyle iletin.
+Seçenekleri `openplan.json(c)` içinde nesne biçimiyle iletin.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": [
     {
@@ -168,7 +168,7 @@ Seçenekleri `opencode.json(c)` içinde nesne biçimiyle iletin.
 Seçenekleri `ctx.options` üzerinden okuyun. Bilinmeyen değerleri kullanmadan önce daraltın.
 
 ```ts title="plugins/company-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -183,12 +183,12 @@ export default Plugin.define({
 
 ## Dönüşümler
 
-Dönüşümler durumu bir düzenleyici üzerinden eşzamanlı düzenler. OpenCode dönüşümleri her alanda kayıt sırasına göre
+Dönüşümler durumu bir düzenleyici üzerinden eşzamanlı düzenler. OpenPlan dönüşümleri her alanda kayıt sırasına göre
 uygular. Kaynaklar önce sağlayıcıları ve değişmez model tanımlarını katkı olarak verir; ardından model dönüşümleri etkin
 sağlayıcıların adaylarını düzenler. Kaydı yield etmek onu eklenti kapsamında tutar.
 
 ```ts title="plugins/models-effect/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin/effect"
+import { Model, Plugin, Provider } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -203,7 +203,7 @@ export default Plugin.define({
             ...Provider.Info.empty(providerID),
             name: "Acme",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@openplan/ai/providers/openai-compatible",
             settings: { baseURL: "http://127.0.0.1:8000/v1" },
           },
           models,
@@ -349,7 +349,7 @@ effect: (ctx) =>
 ```
 
 Hesaba özgü keşif için envanteri yüklemek üzere kullanılan bağlantıyı `sourceConnection` olarak iletin. Eklentiniz
-yenilenmiş envanterini yayımlayana kadar başka bir bağlantı seçiliyken OpenCode o sağlayıcıyı dışlar.
+yenilenmiş envanterini yayımlayana kadar başka bir bağlantı seçiliyken OpenPlan o sağlayıcıyı dışlar.
 
 {/* prettier-ignore */}
 ```ts
@@ -421,7 +421,7 @@ effect: (ctx) =>
   }),
 ```
 
-Geri çağırmalar ham model geçersiz kılmalarını düzenler. OpenCode sonucu işlerken sağlayıcı varsayılanları bir kez
+Geri çağırmalar ham model geçersiz kılmalarını düzenler. OpenPlan sonucu işlerken sağlayıcı varsayılanları bir kez
 birleştirilir; değişmemiş okumalar o sonucu yeniden kullanır. `editor.provider`, model dönüşümü çıktısı yerine etkin
 olmayan şablonlar dahil değişmez kaynak tanımlarını okur.
 
@@ -673,8 +673,8 @@ effect: (ctx) =>
   }),
 ```
 
-Bir sunucuyu devre dışı bırakmak ve bağlantısını kesmek için dönüşümde `disabled: true`, etkinleştirmek ve OpenCode'un
-bağlanmasına izin vermek için `disabled: false` ayarlayın. OpenCode sunucu yaşam döngüsünü dönüştürülmüş
+Bir sunucuyu devre dışı bırakmak ve bağlantısını kesmek için dönüşümde `disabled: true`, etkinleştirmek ve OpenPlan'un
+bağlanmasına izin vermek için `disabled: false` ayarlayın. OpenPlan sunucu yaşam döngüsünü dönüştürülmüş
 yapılandırmadan uzlaştırır.
 
 Bir dönüşümün kullandığı harici durum değiştiğinde dönüşümleri yeniden uygulamak ve sunucuları uzlaştırmak için
@@ -933,7 +933,7 @@ effect: (ctx) =>
         id: Skill.ID.make("review"),
         name: Skill.Name.make("Review"),
         description: "Review the current changes",
-        path: Skill.Info.fields.path.make("/workspace/.opencode/skills/review/SKILL.md"),
+        path: Skill.Info.fields.path.make("/workspace/.openplan/skills/review/SKILL.md"),
         content: "Review the current changes for correctness and missing tests.",
       }))
       const review = editor.get("review")
@@ -1007,7 +1007,7 @@ Effect `Schema` ile tipli araçlar kaydedin. Yürütücü çözülmüş girdiyi 
 veri içeren bir Effect döndürür.
 
 Düzenleyici `add`, `update` ve `remove` destekler. Dönüşüm geri çağırması eşzamanlıdır: bir Effect veya Promise
-döndürmemelidir. Harici verileri kaydetmeden veya yeniden yüklemeden önce yükleyin. OpenCode etkin dönüşümleri yeni bir
+döndürmemelidir. Harici verileri kaydetmeden veya yeniden yüklemeden önce yükleyin. OpenPlan etkin dönüşümleri yeni bir
 düzenleyicide kayıt sırasına göre yeniden oynatır; aynı etkin araç adı için sonraki geçerli kayıt öncekinin yerini alır.
 
 ```ts
@@ -1126,12 +1126,12 @@ effect: (ctx) =>
 ```
 
 Sağlayıcı geri çağırmaları geçerli konumu, çalışma kopyası kökünü, asıl proje kökünü ve isteğe bağlı depo deposunu alır.
-Diff geri çağırmaları ayrıca seçilen modu, istenen bağlamı ve çıktı bayt bütçesini alır. Depo keşfi OpenCode'un yerleşik
+Diff geri çağırmaları ayrıca seçilen modu, istenen bağlamı ve çıktı bayt bütçesini alır. Depo keşfi OpenPlan'un yerleşik
 Git ve Mercurial algılayıcılarını kullanmaya devam eder.
 
 Sağlayıcılar isteğe bağlı olarak `scope.worktree` içinde bir depo oluşturmak için `init(scope)` uygulayabilir. Başlatma
 sağlayıcıyı algılanan depo türüne göre değil kimliğine göre (varsayılan Git) seçer. Konumda henüz depo olmasa bile `init`
-içeren bir sağlayıcı kaydedin; OpenCode onu çağırmadan önce dizinin var olduğunu ve depo içermediğini denetler, ardından
+içeren bir sağlayıcı kaydedin; OpenPlan onu çağırmadan önce dizinin var olduğunu ve depo içermediğini denetler, ardından
 projeyi yeniden keşfeder. Yeni depo biçimleri yine de bu geri çağırmanın ötesinde keşif desteği gerektirir.
 
 Şemalar: [`Vcs.Info`](/build/api#schema-Vcs.Info), [`Vcs.FileStatus`](/build/api#schema-Vcs.FileStatus),
@@ -1167,7 +1167,7 @@ effect: (ctx) =>
     const websearch = ctx.websearch
     const providers = yield* websearch.providers().pipe(Effect.orDie)
     const results = yield* websearch
-      .query({ query: "OpenCode plugins", providerID: WebSearch.ID.make("internal") })
+      .query({ query: "OpenPlan plugins", providerID: WebSearch.ID.make("internal") })
       .pipe(Effect.orDie)
     yield* Effect.logInfo("websearch", { providers: providers.data.length, results: results.data.results.length })
   }),
@@ -1225,7 +1225,7 @@ effect: (ctx) =>
   Effect.gen(function* () {
     const event = ctx.event
     yield* event.subscribe().pipe(
-      Stream.tap((item) => Effect.logDebug("OpenCode event", { type: item.type })),
+      Stream.tap((item) => Effect.logDebug("OpenPlan event", { type: item.type })),
       Stream.runDrain,
       Effect.forkScoped,
     )
@@ -1249,18 +1249,18 @@ effect: (ctx) =>
 Şema: [`V2EventEncoded`](/build/api#schema-V2EventEncoded).
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<OpenPlanEvent["type"], "server.connected">
 
 interface EventDomain {
   readonly subscribe: <Type extends EventType = EventType>(input?: {
     readonly types?: ReadonlyArray<Type>
-  }) => Stream.Stream<Extract<OpenCodeEvent, { type: Type }>, unknown>
+  }) => Stream.Stream<Extract<OpenPlanEvent, { type: Type }>, unknown>
 }
 ```
 
 ## Kancalar
 
-Kancalar, işlemler yürütülürken devreye girer. Aynı kancayı birden fazla eklenti kaydedebilir. OpenCode kancaları eklenti sırasıyla çalıştırır; böylece sonraki kancalar önceki değişiklikleri görür. Kayıtlar eklenti kapsamı boyunca etkin kalır.
+Kancalar, işlemler yürütülürken devreye girer. Aynı kancayı birden fazla eklenti kaydedebilir. OpenPlan kancaları eklenti sırasıyla çalıştırır; böylece sonraki kancalar önceki değişiklikleri görür. Kayıtlar eklenti kapsamı boyunca etkin kalır.
 
 ```ts
 effect: (ctx) =>
@@ -1297,7 +1297,7 @@ effect: (ctx) =>
 `context`, `compaction` ve `generate` kancalarındaki mesajlar, saklanan mesajlarının `metadata` değerini salt okunur
 olarak taşır (örneğin bir `prompt` kancasının ayarladığı değer). Bu, modele gönderilmez.
 
-OpenCode'un talimatlarını tutan `system` parçası ayrıca her kaynağı `metadata.experimental.instructions` içinde
+OpenPlan'un talimatlarını tutan `system` parçası ayrıca her kaynağı `metadata.experimental.instructions` içinde
 `{ key, text }` olarak listeler, örneğin `core/date` veya `core/environment`; böylece bir kanca kaynakları ayırt
 edebilir. Liste bir kopyadır: parçanın `text` değerini düzenlemek onu güncellemez. Bu deneyseldir ve değişebilir.
 
@@ -1363,7 +1363,7 @@ effect: (ctx) =>
 
 `experimental.ws.send` ve `experimental.ws.receive` çerçevelerin kendisini sunar: `send`, sağlayıcı sürücüsü giden bir
 çerçeve oluşturduktan sonra; `receive` ise her gelen çerçevede sürücü onu görmeden önce çalışır. Kanca döndüğünde
-`frame` ne tutuyorsa telden geçen veya sürücüye ulaşan odur; OpenCode bunu doğrulamaz.
+`frame` ne tutuyorsa telden geçen veya sürücüye ulaşan odur; OpenPlan bunu doğrulamaz.
 
 ```ts
 effect: (ctx) =>
@@ -1382,8 +1382,8 @@ effect: (ctx) =>
 ```
 
 Bir sağlayıcı hatası için yeniden deneme kararını geçersiz kılın veya gecikmesini milisaniye olarak değiştirin. Kanca,
-OpenCode hatayı sınıflandırıp politikasını önerdikten sonra ama herhangi bir yeniden deneme planlanmadan önce çalışır.
-OpenCode'un sonraki denemeyi dahili olarak nasıl yaptığını sunmaz.
+OpenPlan hatayı sınıflandırıp politikasını önerdikten sonra ama herhangi bir yeniden deneme planlanmadan önce çalışır.
+OpenPlan'un sonraki denemeyi dahili olarak nasıl yaptığını sunmaz.
 
 ```ts
 effect: (ctx) =>
@@ -1404,7 +1404,7 @@ effect: (ctx) =>
   }),
 ```
 
-Başlangıçtaki `decision` OpenCode'un politikasıdır; bu nedenle kancalar normalde sonlandırıcı olan bir sağlayıcı hatasını
+Başlangıçtaki `decision` OpenPlan'un politikasıdır; bu nedenle kancalar normalde sonlandırıcı olan bir sağlayıcı hatasını
 yeniden denenebilir yapabilir veya önerilen bir yeniden denemeyi veto edebilir. Birden fazla kanca kayıt sırasına göre
 çalışır ve sonraki kancalar geçerli kararı görür. Yerleşik azami deneme sayısı kesin bir sınır olarak kalır. `attempt`,
 önerilen fiziksel denemedir; ilk istek `1`. denemedir, bu nedenle ilk yeniden deneme `2`. denemedir. Geçersiz gecikmeler
@@ -1551,11 +1551,11 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 
 Bir paket eklentisi yerel bir Effect eklentisiyle aynı varsayılan dışa aktarımı kullanır. Effect uygulamasını ana giriş
 noktasından dışa aktarın ve `effect` paketini `peerDependency` olarak bildirin. `devDependencies` altında
-`@opencode/plugin` paketinin kullandığı sürümü sabitleyin; böylece geliştirme kurulumları tek bir kopya kurar.
+`@openplan/plugin` paketinin kullandığı sürümü sabitleyin; böylece geliştirme kurulumları tek bir kopya kurar.
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-effect-plugin",
+  "name": "openplan-acme-effect-plugin",
   "version": "1.0.0",
   "type": "module",
   "exports": {
@@ -1573,24 +1573,24 @@ noktasından dışa aktarın ve `effect` paketini `peerDependency` olarak bildir
 }
 ```
 
-OpenCode, `effect`, dışa aktarılan `effect/*` alt yolları ve `@opencode/plugin` (eklentinin `node_modules` içindeki
+OpenPlan, `effect`, dışa aktarılan `effect/*` alt yolları ve `@openplan/plugin` (eklentinin `node_modules` içindeki
 bağımlılıklardan gelen içe aktarmalar dahil) içe aktarmalarını ana bilgisayarın çalışma zamanı örneklerine yönlendirir;
 böylece fiber'lar, günlükleyiciler ve `Schema` ayrıştırıcıları tek bir çalışma zamanı kopyasını paylaşır.
 
 - `effect` paketini yayımlanan eklenti çıktısına paketlemeyin. Bir paketleyiciyle derliyorsanız `effect` ve `effect/*`
   paketlerini external olarak işaretleyin.
-- Eklentiler ve `node_modules` bağımlılıkları her zaman ana bilgisayar OpenCode sürümünün `effect` örneğine karşı
-  yürütülür. Hedeflediğiniz OpenCode sürümüyle uyumlu `effect` API'lerini ve modül yollarını kullanın; başka bir `effect`
+- Eklentiler ve `node_modules` bağımlılıkları her zaman ana bilgisayar OpenPlan sürümünün `effect` örneğine karşı
+  yürütülür. Hedeflediğiniz OpenPlan sürümüyle uyumlu `effect` API'lerini ve modül yollarını kullanın; başka bir `effect`
   ana sürümü üzerine kurulmuş bağımlılıklar (örneğin Effect 3) de ana bilgisayarın `effect` paketini alır ve desteklenmez.
 - Yalnızca genel `effect` alt yolları sağlanır. Effect'in özel `internal` modüllerinden birini içe aktaran bir eklenti,
   yolu adlandıran bir hatayla yüklenemez.
-- Derlenmiş OpenCode ikili dosyası, Effect'in HTTP API belge sayfalarının kullandığı Scalar ve Swagger UI varlıklarını
+- Derlenmiş OpenPlan ikili dosyası, Effect'in HTTP API belge sayfalarının kullandığı Scalar ve Swagger UI varlıklarını
   içermez; bu sayfaları bir eklentiden sunmak bunun yerine bir bildirim gösterir.
 
 Paket giriş noktası, bir `effect` işleviyle `Plugin.define` dışa aktarır.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -1603,10 +1603,10 @@ export default Plugin.define({
 })
 ```
 
-Hedeflediğiniz OpenCode sürümüyle uyumlu sürümler kullanın ve yalnızca çalışma alanına bağlanmış bir kopyayı değil kurulu
+Hedeflediğiniz OpenPlan sürümüyle uyumlu sürümler kullanın ve yalnızca çalışma alanına bağlanmış bir kopyayı değil kurulu
 paketi test edin.
 
 ```sh
 bun pm pack
-bun add ./opencode-acme-effect-plugin-1.0.0.tgz
+bun add ./openplan-acme-effect-plugin-1.0.0.tgz
 ```

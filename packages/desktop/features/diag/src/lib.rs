@@ -1,5 +1,5 @@
 //! Privacy-safe `.runecap` v1 diagnostic capture, offline time-travel viewer drawer, and live
-//! motion logging for OpenCode (Rune).
+//! motion logging for OpenPlan (Rune).
 //!
 //! - [`host`]: object-safe [`host::DiagHost`] boundary and build-identity/dialog-callback DTOs.
 //! - [`capture`]: strict `.runecap` v1 capture (`diag.save_capture` and `diag.inspect_capture`),

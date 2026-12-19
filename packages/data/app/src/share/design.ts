@@ -1,12 +1,12 @@
 // The share card's options. Visitors set layout, size, style and motion in the share editor; Design mode, as on
-// opencode.ai (services/site design-mode.tsx), adds blue controls above the preview that cycle every option,
+// openplan.ai (services/site design-mode.tsx), adds blue controls above the preview that cycle every option,
 // including the ones visitors don't get (`designOnly`). Ctrl+D turns it on under `vite dev` only.
 import { createSignal } from "solid-js"
 import { createStore } from "solid-js/store"
 import { defaultShareOptions, type ShareOptions } from "./card"
 
-const modeKey = "opencode-data-design-mode"
-const optionsKey = "opencode-data-share-options"
+const modeKey = "openplan-data-design-mode"
+const optionsKey = "openplan-data-share-options"
 
 export const shareControls = [
   {
@@ -51,7 +51,7 @@ export const shareControls = [
     label: "Logo",
     options: [
       ["lockup", "DATA"],
-      ["full", "OPENCODE DATA"],
+      ["full", "OPENPLAN DATA"],
     ],
   },
   {

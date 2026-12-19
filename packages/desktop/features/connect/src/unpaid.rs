@@ -1,19 +1,19 @@
 //! Unpaid free-model picker (`packages/app/src/providers/models/unpaid.tsx`, `#64927`).
 //!
 //! Shown instead of the full model dialog when the user has no paid provider connected: lists
-//! available free models (if any) above a card grid of popular providers (OpenCode, OpenAI,
+//! available free models (if any) above a card grid of popular providers (OpenPlan, OpenAI,
 //! Anthropic, Google, GitHub Copilot) and a link to view all providers in the Connect dialog.
 
-use opencode_i18n::t;
-use opencode_kit::model::Model;
-use opencode_ui::dialog::DialogSize;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal};
+use openplan_i18n::t;
+use openplan_kit::model::Model;
+use openplan_ui::dialog::DialogSize;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::{Elevate as _, Pal};
 use rune::{
     Color, Cx, El, Key, KeyEvent, Mods, Spring, TextStyle, Transition, Tx, col, el, icon, row,
     spacer, text,
 };
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use crate::catalog;
 use crate::ui::{self, BODY, BODY_MED, DIALOG_CLOSE, Fit};
@@ -22,10 +22,10 @@ use crate::{ConnectHost, Modal, ModalEvent};
 /// Header title (`dialog.tsx` / `unpaid.tsx:87`): `15px`, `530`, `-0.13px`.
 const TITLE: TextStyle = TextStyle::new(15.0, 530.0).lh(16.0).tracking(-0.13);
 
-/// Featured provider order (`unpaid.tsx:19`): OpenCode, then top providers. Go connects through
-/// the OpenCode connection, so it is not featured (`#65466`).
+/// Featured provider order (`unpaid.tsx:19`): OpenPlan, then top providers. Go connects through
+/// the OpenPlan connection, so it is not featured (`#65466`).
 const FEATURED: [(&str, &str); 5] = [
-    ("opencode", "OpenCode"),
+    ("openplan", "OpenPlan"),
     ("openai", "OpenAI"),
     ("anthropic", "Anthropic"),
     ("google", "Google"),
@@ -83,8 +83,8 @@ fn featured_providers(host: &dyn ConnectHost) -> Vec<(String, String)> {
         let name = match listed {
             Some(list) => match list.iter().find(|i| i.id == id) {
                 Some(i) => {
-                    if id == "opencode" {
-                        t!("provider.connect.opencode.name").to_owned()
+                    if id == "openplan" {
+                        t!("provider.connect.openplan.name").to_owned()
                     } else {
                         i.name.clone()
                     }
@@ -92,8 +92,8 @@ fn featured_providers(host: &dyn ConnectHost) -> Vec<(String, String)> {
                 None => continue,
             },
             None => {
-                if id == "opencode" {
-                    t!("provider.connect.opencode.name").to_owned()
+                if id == "openplan" {
+                    t!("provider.connect.openplan.name").to_owned()
                 } else {
                     fallback.to_owned()
                 }
@@ -351,7 +351,7 @@ fn dialog_inner(s: &dyn ConnectHost, p: &Pal, win: [f32; 2], hooks: &DialogHooks
     let card_index_base = models.len();
     let provider_card = |idx: usize, id: String, name: String| -> El {
         let is_active = active == Some(card_index_base + idx);
-        let note = (id == "opencode").then(|| t!("dialog.provider.opencode.note"));
+        let note = (id == "openplan").then(|| t!("dialog.provider.openplan.note"));
         let pick_id = id.clone();
         let mut label_col = col()
             .grow(1.0)
@@ -509,7 +509,7 @@ pub fn dialog<H: ConnectHost + 'static>(s: &H, p: &Pal, win: [f32; 2]) -> Vec<El
     };
     let more_btn = |btn: El| btn.on_press(|s: &mut H, tx: &mut Tx| crate::open(s, None, false, tx));
     let scroll = |outer: El, inner: El| {
-        opencode_ui::scroller::scroller("unpaid-models-scroll").build::<H>(p, outer, inner)
+        openplan_ui::scroller::scroller("unpaid-models-scroll").build::<H>(p, outer, inner)
     };
     let modal = |surface: El| surface.modal_tx(true, |s: &mut H, tx: &mut Tx| close(s, tx));
     dialog_inner(

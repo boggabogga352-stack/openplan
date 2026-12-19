@@ -6,12 +6,12 @@ mod widths;
 use std::collections::VecDeque;
 use std::rc::Rc;
 
-use opencode_ui::focus::FocusExt;
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::Pal;
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::keymap::Bind;
+use openplan_ui::palette::Pal;
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{Anim, Color, Drag, El, Live, PointerPress, Tx, WheelEvent, el, icon, row, text};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use crate::SessionPane;
 use crate::drag::side_tab_gesture;
@@ -257,7 +257,7 @@ fn tab_strip_base(keys: &'static PaneKeys) -> El {
 
 #[inline(never)]
 fn add_tab_button_face(p: &Pal, keys: &'static PaneKeys, menu_open: bool) -> El {
-    let mut add = strip_icon_btn(p, keys.add, opencode_i18n::t!("session.tab.add"), 28.0, 6.0)
+    let mut add = strip_icon_btn(p, keys.add, openplan_i18n::t!("session.tab.add"), 28.0, 6.0)
         .has_popup(rune::HasPopup::Menu)
         .expanded(menu_open)
         .focus_inset(p)
@@ -269,7 +269,7 @@ fn add_tab_button_face(p: &Pal, keys: &'static PaneKeys, menu_open: bool) -> El 
         .child(icon(&ic::PLUS, 16.0).color(if menu_open { p.icon } else { p.icon_muted }));
     // Suppress the tooltip while the menu is open so it doesn't cover the first item.
     if !menu_open {
-        add = add.help(opencode_i18n::t!("session.tab.add"));
+        add = add.help(openplan_i18n::t!("session.tab.add"));
     }
     add
 }
@@ -279,11 +279,11 @@ fn bottom_hide_button_face(p: &Pal) -> El {
     strip_icon_btn(
         p,
         "bottom-hide",
-        opencode_i18n::t!("session.panel.bottom.hide"),
+        openplan_i18n::t!("session.panel.bottom.hide"),
         28.0,
         6.0,
     )
-    .help(opencode_i18n::t!("session.panel.bottom.hide"))
+    .help(openplan_i18n::t!("session.panel.bottom.hide"))
     .help_keys(Bind::BottomToggle.keycaps())
     .child(icon(&ic::CHEVRON_DOWN, 16.0).color(p.icon_muted))
 }
@@ -291,15 +291,15 @@ fn bottom_hide_button_face(p: &Pal) -> El {
 #[inline(never)]
 fn side_toggle_slot_face(in_strip: bool) -> El {
     // Reserves space at the end of the top tab bar for the persistent floating `side-toggle` button (`size-7`).
-    // While open, this slot owns the button's Tab stop right after `+` (`opencode#65213`, `UP-131`)
+    // While open, this slot owns the button's Tab stop right after `+` (`openplan#65213`, `UP-131`)
     // while `side-toggle` paints unclipped above it and draws its `focus_ring_for` keyboard ring.
     let slot = el().key("side-toggle-slot").size(28.0, 28.0);
     if in_strip {
         slot.role("button")
-            .label_static(opencode_i18n::t!("command.review.toggle"))
+            .label_static(openplan_i18n::t!("command.review.toggle"))
             .expanded(true)
-            .help(opencode_i18n::t!("command.review.toggle"))
-            .help_keys(opencode_ui::keymap::Bind::SideToggle.keycaps())
+            .help(openplan_i18n::t!("command.review.toggle"))
+            .help_keys(openplan_ui::keymap::Bind::SideToggle.keycaps())
             .radius(6.0)
             .no_focus_ring()
     } else {
@@ -324,7 +324,7 @@ fn assemble_tab_bar(
     // the horizontal tab strip stays in the main render pass with zero offscreen `Kind::Layer`.
     // Rune mirrors `linear_gradient` automatically in RTL (`el/direction.rs:mirror_visual`), while
     // `origin.x` is physical so `live_w_frac` scales inward from each edge in both LTR and RTL.
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = openplan_i18n::direction() == openplan_i18n::Direction::Rtl;
     let (start_ox, end_ox) = if rtl { (1.0, 0.0) } else { (0.0, 1.0) };
     let clear = p.bg_base.alpha(0.0);
     let start_scrim = el()
@@ -563,7 +563,7 @@ fn compact_grip_face(
 
 #[inline(never)]
 fn compact_close_face(p: &Pal, key: &str, title: &str) -> El {
-    let close_word = opencode_i18n::t!("common.close");
+    let close_word = openplan_i18n::t!("common.close");
     let btn = with_prefixed_key("side-compact-close-", &safe_id(key), |k| {
         strip_icon_btn(p, k, close_word, 20.0, 4.0)
     });

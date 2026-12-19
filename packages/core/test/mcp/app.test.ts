@@ -1,7 +1,7 @@
 import { describe, expect } from "bun:test"
-import { Permission } from "@opencode/core/permission"
-import { Session } from "@opencode/core/session"
-import { McpTool } from "@opencode/core/tool/mcp"
+import { Permission } from "@openplan/core/permission"
+import { Session } from "@openplan/core/session"
+import { McpTool } from "@openplan/core/tool/mcp"
 import { Effect, Layer } from "effect"
 import { testEffect } from "../lib/effect"
 import { permissionLayer } from "../lib/permission"
@@ -193,7 +193,7 @@ describe("MCP Apps", () => {
       })
       expect(asked).toEqual([])
       yield* read("docs://readme")
-      expect(asked).toMatchObject([{ action: "opencode_read_mcp_resource", resources: ["charts:docs://readme"] }])
+      expect(asked).toMatchObject([{ action: "openplan_read_mcp_resource", resources: ["charts:docs://readme"] }])
     }),
   )
 

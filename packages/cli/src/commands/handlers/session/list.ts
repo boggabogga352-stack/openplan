@@ -1,5 +1,5 @@
-import { OpenCode, type SessionInfo } from "@opencode/client"
-import { Service } from "@opencode/client/effect/service"
+import { OpenPlan, type SessionInfo } from "@openplan/client"
+import { Service } from "@openplan/client/effect/service"
 import { Effect, Option, Stream } from "effect"
 import { EOL } from "node:os"
 import { Commands } from "../../commands"
@@ -11,7 +11,7 @@ const handler = Effect.fn("cli.session.list")(function* (
   input: Runtime.Input<typeof Commands.commands.session.commands.list>,
 ) {
   const server = yield* ServerConnection.resolve()
-  const client = OpenCode.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) })
+  const client = OpenPlan.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) })
   const location = yield* Effect.tryPromise({
     try: (signal) => client.location.get({ location: { directory: process.cwd() } }, { signal }),
     catch: (cause) => cause,
@@ -56,8 +56,8 @@ const handler = Effect.fn("cli.session.list")(function* (
     return
   }
 
-  const { AppProcess } = yield* Effect.promise(() => import("@opencode/util/process"))
-  const { LayerNode } = yield* Effect.promise(() => import("@opencode/util/effect/layer-node"))
+  const { AppProcess } = yield* Effect.promise(() => import("@openplan/util/process"))
+  const { LayerNode } = yield* Effect.promise(() => import("@openplan/util/effect/layer-node"))
   const { ChildProcess } = yield* Effect.promise(() => import("effect/process"))
   yield* Effect.gen(function* () {
     const processService = yield* AppProcess.Service

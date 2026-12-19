@@ -85,10 +85,10 @@ pub(in crate::plugin_host) fn render_opt_lazy_impl(app: &App, p: &Pal, i: usize,
         (half.surface_version(Some(vm)), f.vm_id(), surface_epoch_for_key(surface)),
         (p.theme, p.generation, p.dark, reduced_motion),
         (
-            opencode_ui::scroller::device_scale().to_bits(),
+            openplan_ui::scroller::device_scale().to_bits(),
             panel_scale,
-            opencode_ui::style::touch_controls(),
-            opencode_ui::style::hover_none(),
+            openplan_ui::style::touch_controls(),
+            openplan_ui::style::hover_none(),
             settings_layout,
         ),
         (dep_stamp, props_hash),
@@ -102,7 +102,7 @@ pub(in crate::plugin_host) fn render_opt_lazy_impl(app: &App, p: &Pal, i: usize,
         impl Drop for Restore { fn drop(&mut self) { FAILED.set(self.0); RENDER_DEPTH.set(self.1); } }
         let restore = Restore(FAILED.replace(false), RENDER_DEPTH.replace(RENDER_DEPTH.get() + 1));
         script.set_reduced_motion(reduced_motion);
-        opencode_ui::odometer::set_reduced_motion(reduced_motion);
+        openplan_ui::odometer::set_reduced_motion(reduced_motion);
         let props = build_props();
         let before = script.metrics().renders;
         let props_for_bench = crate::flag("--plugin-bench").then(|| props.clone());
@@ -152,7 +152,7 @@ pub(in crate::plugin_host) fn render_opt_lazy_impl(app: &App, p: &Pal, i: usize,
         built
     };
     let built = if surface.starts_with("window:") { run_miss() } else {
-        opencode_ui::virtual_key::with_prefixed_key(script.memo_prefix(), surface, |k| {
+        openplan_ui::virtual_key::with_prefixed_key(script.memo_prefix(), surface, |k| {
             rune::memo::memo_with_hash(k, version, run_miss)
         })
     };
@@ -233,7 +233,7 @@ fn hash_dep_unprobed(app: &App, plugins: &crate::plugin_host::PluginHost, dep: &
             (app.has_composer(), app.settings_open(), edit.focused, edit.is_composing()).hash(h);
         }
         cx::Dep::ComposerText => rune::Tracked::untracked(&app.composer).text.hash(h),
-        cx::Dep::Locale => opencode_i18n::locale().id().hash(h),
+        cx::Dep::Locale => openplan_i18n::locale().id().hash(h),
         other => services::dep_version(app, other).hash(h),
     }
 }
@@ -367,7 +367,7 @@ pub use super::slots::{
 #[allow(clippy::too_many_arguments)]
 pub(in crate::plugin_host) fn with_composer_pill_view<R>(
     app: &App, pl: &crate::plugin_host::Plugin, script: &dyn LiveVm, key: &'static str, session: &str, directory: &str, capture_runs: bool,
-    get_show: impl FnOnce() -> Option<JsFn>, f: impl FnOnce(&opencode_plugin_spec::ComposerPillView) -> R,
+    get_show: impl FnOnce() -> Option<JsFn>, f: impl FnOnce(&openplan_plugin_spec::ComposerPillView) -> R,
 ) -> Option<R> {
     super::slots::with_cached_composer_pill(app, pl, script, key, session, directory, capture_runs, get_show, |_, v| f(&v.view))
 }
@@ -441,15 +441,15 @@ pub fn server_row(app: &App, p: &Pal, key: &str, rec: &crate::plugin_host::Serve
         }
         return None;
     };
-    let health = health_data(crate::servers::health::get(&opencode_kit::servers::ServerKey::new(key)).as_ref());
+    let health = health_data(crate::servers::health::get(&openplan_kit::servers::ServerKey::new(key)).as_ref());
     let props = map([("id", Data::String(rec.id.clone())), ("key", Data::String(key.to_owned())), ("health", health)]);
     Some(with_join2("server:", key, |surf| render(app, p, i, surf, &f, props)))
 }
 
 /// A server's health as plugins read it (`ServerHealth`, `toPluginHealth`): it has no stages,
 /// so a server that isn't ready, or not checked yet, has none.
-pub fn health_data(health: Option<&opencode_servers::health::Health>) -> Data {
-    use opencode_servers::health::{Health, ProbeResult};
+pub fn health_data(health: Option<&openplan_servers::health::Health>) -> Data {
+    use openplan_servers::health::{Health, ProbeResult};
     match health {
         Some(Health::Probe(ProbeResult::Healthy { version, .. })) => map([("healthy", Data::Bool(true)), ("version", version.clone().map_or(Data::Nil, Data::String))]),
         Some(Health::Checking { managed: true }) => map([("healthy", Data::Bool(false)), ("checking", Data::Bool(true))]),
@@ -509,7 +509,7 @@ pub fn setting_rows(app: &App, p: &Pal, i: usize) -> Vec<(String, String, String
 
 /// The settings pages plugins add: on host page `page` as sections, or as pages of their own
 /// (`page` None), by key.
-fn page_specs(app: &App, page: Option<&str>) -> Vec<(usize, &'static str, opencode_plugin_spec::SettingsPageSpec, Option<JsFn>)> {
+fn page_specs(app: &App, page: Option<&str>) -> Vec<(usize, &'static str, openplan_plugin_spec::SettingsPageSpec, Option<JsFn>)> {
     each::<(), _>(app, |c| c.settings_pages.iter().map(|s| (s.key, s.spec.clone(), s.f("render").cloned())).collect())
         .into_iter()
         .filter(|(_, (_, spec, _))| spec.page.map(|p| p.as_str()) == page)
@@ -518,12 +518,12 @@ fn page_specs(app: &App, page: Option<&str>) -> Vec<(usize, &'static str, openco
 }
 
 /// What page `spec` of plugin `i` draws at the end of its header, when it draws anything.
-fn page_actions(app: &App, p: &Pal, i: usize, spec: &opencode_plugin_spec::SettingsPageSpec) -> Option<El> {
+fn page_actions(app: &App, p: &Pal, i: usize, spec: &openplan_plugin_spec::SettingsPageSpec) -> Option<El> {
     let f = rune::Tracked::untracked(&app.plugins).list[i].half.contribs.borrow().settings_pages.iter().find(|c| c.spec.id == spec.id).and_then(|c| c.f("renderActions").cloned())?;
     Some(with_join2("page-actions:", &spec.id, |surf| render(app, p, i, surf, &f, Data::Nil)))
 }
 
-fn page_body(app: &App, p: &Pal, i: usize, spec: &opencode_plugin_spec::SettingsPageSpec, f: &JsFn) -> El {
+fn page_body(app: &App, p: &Pal, i: usize, spec: &openplan_plugin_spec::SettingsPageSpec, f: &JsFn) -> El {
     let target = crate::settings::revealed_target_app(app).map(str::to_owned);
     with_join2("page:", &spec.id, |surf| {
         render(app, p, i, surf, f, map([("target", target.map_or(Data::Nil, Data::String))]))
@@ -552,11 +552,11 @@ pub fn settings_pages(app: &App, p: &Pal, page: &str) -> Vec<El> {
     want_asleep(app, &indices, true);
     let plugins = rune::Tracked::untracked(&app.plugins);
     let reduced_motion = *app.appearance_state.reduced_motion;
-    let scale_bits = opencode_ui::scroller::device_scale().to_bits();
-    let pointer = (opencode_ui::style::touch_controls(), opencode_ui::style::hover_none());
+    let scale_bits = openplan_ui::scroller::device_scale().to_bits();
+    let pointer = (openplan_ui::style::touch_controls(), openplan_ui::style::hover_none());
     let layout = (crate::settings::rows_wrap(), crate::settings::compact());
-    let pal_key = (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp());
-    let locale = opencode_i18n::locale().id();
+    let pal_key = (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp());
+    let locale = openplan_i18n::locale().id();
     let target = crate::settings::revealed_target_app(app);
     let reveal = crate::settings::reveal_stamp_app(app);
     found
@@ -593,7 +593,7 @@ pub fn settings_page_ids(app: &App) -> Vec<(String, bool)> {
     page_specs(app, None).into_iter().map(|(_, key, spec, _)| (key.to_owned(), spec.about == Some(true))).collect()
 }
 
-fn own_page(app: &App, key: &str) -> Option<(usize, &'static str, opencode_plugin_spec::SettingsPageSpec, Option<JsFn>)> {
+fn own_page(app: &App, key: &str) -> Option<(usize, &'static str, openplan_plugin_spec::SettingsPageSpec, Option<JsFn>)> {
     page_specs(app, None).into_iter().find(|(_, k, spec, _)| *k == key || spec.id == key)
 }
 
@@ -620,15 +620,15 @@ pub fn settings_page_icon(app: &App, key: &str) -> Option<rune::IconSource> {
 /// Error card with Reload shown when a plugin Settings page fails to render or its plugin errored.
 fn page_error_card(p: &Pal, id: &str, name: &str, why: Option<&str>) -> El {
     let plugin_id = id.to_owned();
-    let title = opencode_i18n::t!("rune.plugins.settingsError.title", name = name);
+    let title = openplan_i18n::t!("rune.plugins.settingsError.title", name = name);
     let desc = why
         .filter(|s| !s.is_empty())
         .map(str::to_owned)
-        .unwrap_or_else(|| opencode_i18n::t!("rune.plugins.settingsError.description").to_owned());
+        .unwrap_or_else(|| openplan_i18n::t!("rune.plugins.settingsError.description").to_owned());
     let btn =
-        opencode_ui::virtual_key::with_prefixed_key("plugin-page-reload-", id, |k| row().key(k))
+        openplan_ui::virtual_key::with_prefixed_key("plugin-page-reload-", id, |k| row().key(k))
         .role("button")
-        .label(opencode_i18n::t!("rune.plugins.reload"))
+        .label(openplan_i18n::t!("rune.plugins.reload"))
         .h(28.0)
         .px(10.0)
         .center()
@@ -646,7 +646,7 @@ fn page_error_card(p: &Pal, id: &str, name: &str, why: Option<&str>) -> El {
                 reload_plugin(app, idx);
             }
         })
-        .child(text(opencode_i18n::t!("rune.plugins.reload")).font(UI_MED).color(p.text));
+        .child(text(openplan_i18n::t!("rune.plugins.reload")).font(UI_MED).color(p.text));
     crate::settings::settings_card(
         p,
         &format!("plugin-page-error-{id}"),
@@ -685,7 +685,7 @@ pub fn take_native() -> Option<El> {
 }
 
 /// The running plugin and code block that render ```` ```language ```` blocks.
-fn code_block_of(app: &App, language: &str) -> Option<(usize, opencode_plugin_spec::CodeBlockSpec, Option<JsFn>)> {
+fn code_block_of(app: &App, language: &str) -> Option<(usize, openplan_plugin_spec::CodeBlockSpec, Option<JsFn>)> {
     let found: Vec<_> = each::<(), _>(app, |c| c.code_blocks.iter().map(|c| (c.spec.clone(), c.f("render").cloned())).collect())
         .into_iter()
         .filter(|(_, (spec, _))| spec.languages.iter().any(|l| l.eq_ignore_ascii_case(language)))
@@ -784,7 +784,7 @@ pub fn file_viewer(app: &App, p: &Pal, session: &str, directory: &str, path: &st
         }
     }
     let (i, (key, spec, f)) = found.into_iter().find(|(i, _)| plugins.list[*i].running())?;
-    let abs = if opencode_kit::path::is_absolute(path) { path.to_owned() } else { format!("{}/{path}", directory.trim_end_matches(['/', '\\'])) };
+    let abs = if openplan_kit::path::is_absolute(path) { path.to_owned() } else { format!("{}/{path}", directory.trim_end_matches(['/', '\\'])) };
     let props = map([("path", Data::String(abs.clone())), ("sessionId", Data::String(session.to_owned())), ("directory", Data::String(directory.to_owned()))]);
     let body = render(app, p, i, &format!("file:{}:{session}:{abs}", spec.id), &f?, props);
     // `artifact-view.tsx:168`: a `flex min-h-0 flex-1 flex-col` container so the viewer owns its

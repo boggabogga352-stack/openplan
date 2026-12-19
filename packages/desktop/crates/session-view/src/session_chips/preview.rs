@@ -1,9 +1,9 @@
-//! Hover preview card for inline session chips (OpenCode V2 session card, matching
+//! Hover preview card for inline session chips (OpenPlan V2 session card, matching
 //! `tab_preview/card.rs` and `tooltip.css` tokens).
 
 use std::borrow::Cow;
 
-use opencode_kit::mention::SessionRef;
+use openplan_kit::mention::SessionRef;
 use rune::{Align, Cx, El, Side, Spring, TextStyle, Transition, Tx, WakeKey, col, el, row, text};
 
 use crate::TimelineHost;
@@ -353,18 +353,18 @@ fn poll_inner(s: &mut dyn ops::ChipPreviewOps, now: f64, tx: &mut Tx) -> bool {
 
 fn eyebrow_text(info: &SessionRef) -> Option<String> {
     match info.parent.as_deref()? {
-        "" => Some(format!("↳ {}", opencode_i18n::t!("rune.session.chip.subagent"))),
-        parent => Some(format!("↳ {}", opencode_i18n::t!("rune.session.chip.subagentOf", parent = parent))),
+        "" => Some(format!("↳ {}", openplan_i18n::t!("rune.session.chip.subagent"))),
+        parent => Some(format!("↳ {}", openplan_i18n::t!("rune.session.chip.subagentOf", parent = parent))),
     }
 }
 
 fn status_row(p: &Pal, info: &SessionRef, now_ms: i64) -> Option<El> {
     let (dot_color, label, text_color) = if info.busy {
-        (p.success, opencode_i18n::t!("rune.session.chip.running").to_owned(), p.text)
+        (p.success, openplan_i18n::t!("rune.session.chip.running").to_owned(), p.text)
     } else if info.updated > 0 {
         (
             p.faint.alpha(0.55),
-            opencode_i18n::t!("rune.session.chip.active", ago = super::ago(now_ms, info.updated)),
+            openplan_i18n::t!("rune.session.chip.active", ago = super::ago(now_ms, info.updated)),
             p.muted,
         )
     } else {

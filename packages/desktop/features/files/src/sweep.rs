@@ -5,7 +5,7 @@
 //! the Files panel is visible, and documents holding an open Find bar or line selection. All
 //! read-only pre-checks avoid bumping `Tracked` slots on clean windows, and evicted payloads
 //! (including final `Arc<[u8]>` PDF drops after revoking loopback preview tokens) drop off the UI
-//! thread via `opencode_code_view::drop_off_ui`.
+//! thread via `openplan_code_view::drop_off_ui`.
 
 use std::collections::HashSet;
 
@@ -32,7 +32,7 @@ fn can_evict_preview(ws: &SessionFiles, path: &str) -> bool {
         && !ws
             .docs
             .get(path)
-            .is_some_and(opencode_code_view::CodeDocState::find_open)
+            .is_some_and(openplan_code_view::CodeDocState::find_open)
 }
 
 fn diagram_owned_by_plugin(ws: &SessionFiles) -> bool {
@@ -46,7 +46,7 @@ fn can_evict_text_doc(
     sid: &str,
     ws: &SessionFiles,
     path: &str,
-    doc: &opencode_code_view::CodeDocState,
+    doc: &openplan_code_view::CodeDocState,
     keep_active_media: bool,
 ) -> bool {
     let image_blocks = if keep_active_media {
@@ -320,7 +320,7 @@ pub fn sweep_files(host: &mut dyn FilesHost, mode: FilesSweepMode) -> bool {
         host.close_pdf_preview(&sid, &path);
     }
     if !dropped_pdfs.is_empty() {
-        opencode_code_view::drop_off_ui(dropped_pdfs);
+        openplan_code_view::drop_off_ui(dropped_pdfs);
     }
     true
 }
@@ -461,7 +461,7 @@ pub fn hibernate_sessions(host: &mut dyn FilesHost, sids: &[&str]) -> bool {
         host.close_pdf_preview(&sid, &path);
     }
     if !dropped_pdfs.is_empty() || !dropped_code_paths.is_empty() || !dropped_searches.is_empty() {
-        opencode_code_view::drop_off_ui((dropped_pdfs, dropped_code_paths, dropped_searches));
+        openplan_code_view::drop_off_ui((dropped_pdfs, dropped_code_paths, dropped_searches));
     }
     if crate::markdown::has_trimmable_cache() {
         crate::markdown::rest_trim_cache();

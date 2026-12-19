@@ -8,7 +8,7 @@
 //! Desktop keeps no copy: a tab whose session its server can't give shows the unavailable panel.
 //! Written when the shown session settles (its stamp changed, nothing streaming), never per token;
 //! only its last [`MESSAGES`] messages, at most [`BYTES`] uncompressed (`zstd -1` packed by
-//! `opencode_kit::model::preview`). During the [`COPY_COOLDOWN_SECS`] per-session cooldown, the
+//! `openplan_kit::model::preview`). During the [`COPY_COOLDOWN_SECS`] per-session cooldown, the
 //! already-encoded `v7` compressed bytes are buffered in memory and only the SQLite write is
 //! deferred, so tab close (after transcript eviction), cross-server tab switches, window
 //! hide/close, and app quit (even mid-stream) flush them immediately without reading live state.
@@ -18,8 +18,8 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 
-use opencode_kit::model::{Message, Transcript, preview};
-use opencode_kit::servers::ServerKey;
+use openplan_kit::model::{Message, Transcript, preview};
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::{RestoreHost, RestoreRoute};

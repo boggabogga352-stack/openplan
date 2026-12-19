@@ -111,7 +111,7 @@ pub(crate) fn display_scale() -> f32 { crate::scroller::device_scale().clamp(1.0
 impl super::MediaStore {
     /// A newly landed ref has no slot yet. Read its header before choosing the
     /// decode bucket, so the first frame uses the real aspect rather than the placeholder.
-    pub(super) fn gallery_size(&self, f: &opencode_kit::model::Attachment) -> (f32, f32) {
+    pub(super) fn gallery_size(&self, f: &openplan_kit::model::Attachment) -> (f32, f32) {
         let Some(hash) = &f.media else { return self.thumbnail_size(f) };
         if self.slot.ref_sizes.borrow().contains_key(hash) || self.slot.refs.borrow().contains_key(hash) {
             return self.thumbnail_size(f);
@@ -682,18 +682,18 @@ pub(crate) fn shrink_store_tables(
     shrink_map(shas, floor);
 }
 
-fn shown_in_slice(files: &[opencode_kit::model::Attachment]) -> usize {
+fn shown_in_slice(files: &[openplan_kit::model::Attachment]) -> usize {
     files.iter().filter(|f| super::shows(std::slice::from_ref(f))).count()
 }
 
 /// Thumbnail target logical size for a slice of attachments (320 pt for a lone image tile,
 /// matching `thumbnail_size`; 480 pt for multi-image bento grids).
-pub(crate) fn slice_max_pt(files: &[opencode_kit::model::Attachment]) -> f32 { if shown_in_slice(files) == 1 { SINGLE_THUMB_MAX_PT } else { THUMB_MAX_PT } }
+pub(crate) fn slice_max_pt(files: &[openplan_kit::model::Attachment]) -> f32 { if shown_in_slice(files) == 1 { SINGLE_THUMB_MAX_PT } else { THUMB_MAX_PT } }
 
 /// Thumbnail target logical size across an assistant message's tool parts (320 pt only when the
 /// whole message holds 1 shown image, since sibling tool calls merge into one bento gallery).
-pub(crate) fn assistant_max_pt(parts: &[opencode_kit::model::Part]) -> f32 {
-    let count: usize = parts.iter().filter_map(|p| match p { opencode_kit::model::Part::Tool(t) => Some(shown_in_slice(t.files())), _ => None }).sum();
+pub(crate) fn assistant_max_pt(parts: &[openplan_kit::model::Part]) -> f32 {
+    let count: usize = parts.iter().filter_map(|p| match p { openplan_kit::model::Part::Tool(t) => Some(shown_in_slice(t.files())), _ => None }).sum();
     if count == 1 { SINGLE_THUMB_MAX_PT } else { THUMB_MAX_PT }
 }
 

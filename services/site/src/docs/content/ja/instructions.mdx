@@ -1,9 +1,9 @@
 ---
 title: "指示"
-description: "AGENTS.md で OpenCode にプロジェクトの継続的な指示を与えます。適用範囲、読み込み順序、CLAUDE.md のフォールバックの仕組みを説明します。"
+description: "AGENTS.md で OpenPlan にプロジェクトの継続的な指示を与えます。適用範囲、読み込み順序、CLAUDE.md のフォールバックの仕組みを説明します。"
 ---
 
-`AGENTS.md` を追加すると、OpenCode がプロジェクトで継続して従う指示を指定できます。ビルドコマンド、アーキテクチャのメモ、コード規約、検証の要件などを記載します。
+`AGENTS.md` を追加すると、OpenPlan がプロジェクトで継続して従う指示を指定できます。ビルドコマンド、アーキテクチャのメモ、コード規約、検証の要件などを記載します。
 
 ```md title="AGENTS.md"
 # Project instructions
@@ -17,10 +17,10 @@ description: "AGENTS.md で OpenCode にプロジェクトの継続的な指示�
 
 ## 適用範囲
 
-`AGENTS.md` は、そのガイダンスを適用するディレクトリに置きます。OpenCode はグローバルファイルを読み込み、続いて現在のワークスペースディレクトリからホームディレクトリに向かって各 `AGENTS.md` を読み込みます。ホームディレクトリの外にあるワークスペースでは、プロジェクトルートで停止します。
+`AGENTS.md` は、そのガイダンスを適用するディレクトリに置きます。OpenPlan はグローバルファイルを読み込み、続いて現在のワークスペースディレクトリからホームディレクトリに向かって各 `AGENTS.md` を読み込みます。ホームディレクトリの外にあるワークスペースでは、プロジェクトルートで停止します。
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 ~/code/my-project/AGENTS.md
 ~/code/my-project/packages/AGENTS.md
 ~/code/my-project/packages/web/AGENTS.md  ← current workspace
@@ -29,21 +29,21 @@ description: "AGENTS.md で OpenCode にプロジェクトの継続的な指示�
 この例では、4 つのファイルがすべて読み込まれます。それらは次の順序で結合されます。
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 packages/web/AGENTS.md
 packages/AGENTS.md
 AGENTS.md
 ```
 
-どこにでも適用されるガイダンスはグローバルファイルに置きます。リポジトリ全体のガイダンスはプロジェクトルートに、より具体的なガイダンスは対象のコードに近い場所に置きます。OpenCode はファイルを結合し、ファイル間の競合は解決しません。
+どこにでも適用されるガイダンスはグローバルファイルに置きます。リポジトリ全体のガイダンスはプロジェクトルートに、より具体的なガイダンスは対象のコードに近い場所に置きます。OpenPlan はファイルを結合し、ファイル間の競合は解決しません。
 
-ワークスペースがプロジェクトルートの外にある場合、読み込まれるのはグローバルファイルだけです。`OPENCODE_DISABLE_PROJECT_CONFIG=1` を設定すると、グローバルファイルを無効にせずにプロジェクトの `AGENTS.md` の検出をスキップできます。
+ワークスペースがプロジェクトルートの外にある場合、読み込まれるのはグローバルファイルだけです。`OPENPLAN_DISABLE_PROJECT_CONFIG=1` を設定すると、グローバルファイルを無効にせずにプロジェクトの `AGENTS.md` の検出をスキップできます。
 
 ### CLAUDE.md のフォールバック
 
-`AGENTS.md` のないディレクトリでは、OpenCode は代わりに `CLAUDE.md` を読み取ります。グローバルの `~/.config/opencode/AGENTS.md` がない場合は、`~/.claude/CLAUDE.md` を読み取ります。ディレクトリの `AGENTS.md` は常にその `CLAUDE.md` より優先されるため、両者の間のシンボリックリンクは 1 回だけ読み込まれます。
+`AGENTS.md` のないディレクトリでは、OpenPlan は代わりに `CLAUDE.md` を読み取ります。グローバルの `~/.config/openplan/AGENTS.md` がない場合は、`~/.claude/CLAUDE.md` を読み取ります。ディレクトリの `AGENTS.md` は常にその `CLAUDE.md` より優先されるため、両者の間のシンボリックリンクは 1 回だけ読み込まれます。
 
-`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` を設定するとすべての `CLAUDE.md` をスキップし、`OPENCODE_DISABLE_CLAUDE_CODE=1` を設定すると `.claude` のスキルもスキップします。サーバーは起動時に両方を読み取ります。バックグラウンドサービスでは、`opencode service set env` で設定を永続化し、`opencode service restart` を実行してください。
+`OPENPLAN_DISABLE_CLAUDE_CODE_PROMPT=1` を設定するとすべての `CLAUDE.md` をスキップし、`OPENPLAN_DISABLE_CLAUDE_CODE=1` を設定すると `.claude` のスキルもスキップします。サーバーは起動時に両方を読み取ります。バックグラウンドサービスでは、`openplan service set env` で設定を永続化し、`openplan service restart` を実行してください。
 
 ## 検出
 
@@ -65,7 +65,7 @@ my-project/                         ← current workspace
 
 ## 順序
 
-選択されたエージェントまたはプロバイダーのシステムプロンプトが最初に送信されます。その後、OpenCode は次の順序で初期の指示を組み立てます。
+選択されたエージェントまたはプロバイダーのシステムプロンプトが最初に送信されます。その後、OpenPlan は次の順序で初期の指示を組み立てます。
 
 ```text
 1. Agent or provider system prompt
@@ -86,7 +86,7 @@ my-project/                         ← current workspace
 $ printf '\n- Run the integration suite before committing.\n' >> AGENTS.md
 ```
 
-次のモデルリクエストの前に、OpenCode は変更を検出し、保留中の入力を配信する前に指示の更新を追加します。
+次のモデルリクエストの前に、OpenPlan は変更を検出し、保留中の入力を配信する前に指示の更新を追加します。
 
 ```text
 AGENTS.md changes
@@ -105,13 +105,13 @@ AGENTS.md changes
 
 `instructions` 配列を使って、検出された `AGENTS.md` ファイルに加えて、ファイル、glob パターン、HTTP(S) の URL を追加します。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "instructions": [
     "CONTRIBUTING.md",
     "docs/guidelines/*.md",
-    "~/rules/opencode.md",
+    "~/rules/openplan.md",
     "https://example.com/instructions.md",
   ],
 }
@@ -128,8 +128,8 @@ AGENTS.md changes
 
 - ローカルファイルは、変更されると `AGENTS.md` と同様に更新されます。glob に一致する新しいファイルは、次に設定が変更されたときに読み込まれます。
 - 存在しないファイルはスキップされます。取得できない URL はスキップされるか、最後に取得した内容が保持されます。
-- `OPENCODE_DISABLE_PROJECT_CONFIG=1` の場合、またはワークスペースがプロジェクトの外にある場合、相対パスはグローバル設定ディレクトリを基準に解決します。
+- `OPENPLAN_DISABLE_PROJECT_CONFIG=1` の場合、またはワークスペースがプロジェクトの外にある場合、相対パスはグローバル設定ディレクトリを基準に解決します。
 
-接続した [OpenCode Console](/console) のワークスペースからも指示を共有できます。
+接続した [OpenPlan Console](/console) のワークスペースからも指示を共有できます。
 
 設定の場所と優先順位は[設定](/config)を参照してください。

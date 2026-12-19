@@ -1,11 +1,11 @@
 ---
 title: 主题
-description: "以 JSON 文件创建自定义 OpenCode 终端主题，支持亮色和暗色模式、色相、状态颜色和 token。"
+description: "以 JSON 文件创建自定义 OpenPlan 终端主题，支持亮色和暗色模式、色相、状态颜色和 token。"
 ---
 
 在终端界面中按 `Ctrl+P`，选择 **Open settings**，然后打开 **Theme**，即可选择主题。你也可以直接在全局 CLI 配置中设置：
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "tokyonight",
@@ -14,16 +14,16 @@ description: "以 JSON 文件创建自定义 OpenCode 终端主题，支持亮�
 }
 ```
 
-主题属于终端客户端，因此请在 `cli.json` 而不是 `opencode.json` 中设置主题。配置文件位置和其他终端设置请参阅 [CLI 设置](/cli/config)。
+主题属于终端客户端，因此请在 `cli.json` 而不是 `openplan.json` 中设置主题。配置文件位置和其他终端设置请参阅 [CLI 设置](/cli/config)。
 
 ## 模式
 
 使用 `system` 跟随终端的外观，或者将主题固定为某一种模式：
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
-    "name": "opencode",
+    "name": "openplan",
     "mode": "dark"
   }
 }
@@ -35,13 +35,13 @@ description: "以 JSON 文件创建自定义 OpenCode 终端主题，支持亮�
 | `dark`   | 始终使用深色主题。                   |
 | `light`  | 始终使用浅色主题。                  |
 
-如果自定义主题只提供了一种模式，那么在请求另一种模式时，OpenCode 也会使用这一种模式。
+如果自定义主题只提供了一种模式，那么在请求另一种模式时，OpenPlan 也会使用这一种模式。
 
 ## 内置主题
 
 按名称选择内置主题：
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "catppuccin"
@@ -54,16 +54,16 @@ description: "以 JSON 文件创建自定义 OpenCode 终端主题，支持亮�
 - `aura`、`ayu`、`carbonfox`、`cobalt2`、`cursor`、`dracula`、`everforest`、`flexoki`
 - `catppuccin`、`catppuccin-frappe`、`catppuccin-macchiato`
 - `github`、`gruvbox`、`kanagawa`、`material`、`matrix`、`mercury`、`monokai`、`nightowl`、`nord`
-- `one-dark`、`opencode`、`opencode-classic`、`orng`、`lucent-orng`、`osaka-jade`、`palenight`、`rosepine`
+- `one-dark`、`openplan`、`openplan-classic`、`orng`、`lucent-orng`、`osaka-jade`、`palenight`、`rosepine`
 - `solarized`、`synthwave84`、`tokyonight`、`vercel`、`vesper`、`zenburn`
 
-当 OpenCode 能够读取终端调色板时，还可以使用 `system` 主题。
+当 OpenPlan 能够读取终端调色板时，还可以使用 `system` 主题。
 
 ## 主题文件
 
 要创建一个名为 `ocean` 的全局主题，请使用主题工具在全局主题目录中生成一个完整的文件。其相关结构如下：
 
-```json title="~/.config/opencode/themes/ocean.json (excerpt)"
+```json title="~/.config/openplan/themes/ocean.json (excerpt)"
 {
   "base": {
     "text": {
@@ -82,14 +82,14 @@ description: "以 JSON 文件创建自定义 OpenCode 终端主题，支持亮�
 
 | 范围   | 目录                                  |
 | ------- | ------------------------------------------ |
-| 全局  | `~/.config/opencode/themes/`               |
-| 项目 | 项目目录树中的 `.opencode/themes/`    |
+| 全局  | `~/.config/openplan/themes/`               |
+| 项目 | 项目目录树中的 `.openplan/themes/`    |
 
-OpenCode 只读取 `.json` 文件。离当前目录越近的主题，会覆盖同名的全局主题或上级目录中的主题。
+OpenPlan 只读取 `.json` 文件。离当前目录越近的主题，会覆盖同名的全局主题或上级目录中的主题。
 
 ## 格式
 
-每个 V2 主题都要声明一棵完整的 `base` token 树，以及至少一个 `light` 或 `dark` 色相调色板。各个模式只继承该文件自身的 base，既不继承内置的 OpenCode 主题，也不会相互继承。请先用主题工具生成完整的 base，再进行自定义。
+每个 V2 主题都要声明一棵完整的 `base` token 树，以及至少一个 `light` 或 `dark` 色相调色板。各个模式只继承该文件自身的 base，既不继承内置的 OpenPlan 主题，也不会相互继承。请先用主题工具生成完整的 base，再进行自定义。
 
 下面的示例只展示与各个概念相关的部分，并不是完整的主题文件。
 

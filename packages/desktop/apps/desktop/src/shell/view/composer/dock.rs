@@ -8,8 +8,8 @@
 use std::cell::Cell;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kernel::Slot;
-use opencode_ui::virtual_key::{with_prefixed_key, with_stack_key_parts};
+use openplan_kernel::Slot;
+use openplan_ui::virtual_key::{with_prefixed_key, with_stack_key_parts};
 use rune::{El, RetainedRegion, Transition, col};
 
 /// Per-window isolated [`RetainedRegion`] handles for the session composer, draft composer, and
@@ -80,7 +80,7 @@ fn pending_requests_stamp(s: &App) -> u64 {
         )
             .hash(&mut h);
         match p {
-            opencode_kit::model::Pending::Permission {
+            openplan_kit::model::Pending::Permission {
                 action,
                 resources,
                 message,
@@ -100,7 +100,7 @@ fn pending_requests_stamp(s: &App) -> u64 {
                 )
                     .hash(&mut h);
             }
-            opencode_kit::model::Pending::Form {
+            openplan_kit::model::Pending::Form {
                 directory,
                 title,
                 fields,
@@ -185,7 +185,7 @@ pub(in crate::shell::view) fn selected_model_badge(s: &App) -> Option<(u64, Opti
 /// skipping `Direction::Rtl` where `matched_crop` anchors cropped children to physical `x = 0`).
 pub(in crate::shell::view) fn composer_launch_token(s: &App) -> Option<&str> {
     if !session_view::TimelineHost::smooth_timeline(s)
-        || opencode_i18n::direction() == opencode_i18n::Direction::Rtl
+        || openplan_i18n::direction() == openplan_i18n::Direction::Rtl
     {
         return None;
     }
@@ -204,7 +204,7 @@ pub(in crate::shell::view) fn composer_launch_token(s: &App) -> Option<&str> {
 pub(in crate::shell::view) fn draft_title_hash(s: &App) -> u64 {
     let text = rune::Tracked::untracked(&s.composer).text.as_str();
     let first = text
-        .split(opencode_ui::style::is_line_break)
+        .split(openplan_ui::style::is_line_break)
         .map(str::trim)
         .find(|l| !l.is_empty());
     let mut h = DefaultHasher::new();
@@ -328,15 +328,15 @@ fn active_dock_stamp(s: &App, pending_stamp: u64) -> Option<ActiveDockStamp> {
     let _paused = rune::tracked::Paused::new();
     let req = s.dock_request()?;
     let (kind, req_id, req_session, q_step) = match req {
-        opencode_kit::model::Pending::Form { id, session, secret: None, .. } => {
+        openplan_kit::model::Pending::Form { id, session, secret: None, .. } => {
             let q = s.kernel.slots.untracked(&crate::question::QUESTION);
             let step = q.state.for_form(id).map(|a| (q.tab, a.checked, q.is_minimized(id)));
             (1u8, id.as_str(), session.as_str(), step)
         }
-        opencode_kit::model::Pending::Form { id, session, secret: Some(_), .. } => {
+        openplan_kit::model::Pending::Form { id, session, secret: Some(_), .. } => {
             (2u8, id.as_str(), session.as_str(), None)
         }
-        opencode_kit::model::Pending::Permission { id, session, .. } => {
+        openplan_kit::model::Pending::Permission { id, session, .. } => {
             (3u8, id.as_str(), session.as_str(), None)
         }
     };
@@ -388,7 +388,7 @@ fn composer_body_hash(
     // Native desktop never uses the touch composer dock (`packages/app/src/composer/editor/editor.tsx:121-124`).
     let touch = cfg!(target_arch = "wasm32") && session_view::style::touch_controls();
     let touch_server_ver = touch.then(|| (crate::servers::runtime::version(), crate::servers::health::version()));
-    let kb = opencode_ui::style::keyboard_inset();
+    let kb = openplan_ui::style::keyboard_inset();
     let kb_bits = if kb > 0.0 { kb.to_bits() } else { 0 };
     let selected = s.selection();
     let presets = s.picker_model_presets();
@@ -415,11 +415,11 @@ fn composer_body_hash(
     let active_option = assistive.then(|| s.composer_active_option());
     let mut h = DefaultHasher::new();
     (
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-        opencode_i18n::locale().id(),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp()),
+        openplan_i18n::locale().id(),
         session_view::style::dock_w().to_bits(),
         (touch, session_view::style::hover_none(), session_view::style::settled_software(), touch_server_ver, kb_bits),
-        (s.narrow(), s.layout.narrow.sm(), opencode_ui::style::a11y_active()),
+        (s.narrow(), s.layout.narrow.sm(), openplan_ui::style::a11y_active()),
         session_view::scroller::device_scale().to_bits(),
         crate::keymap::overrides::version(),
         (crate::speech::listening(s), dictation_stamp(s), s.settings.spellcheck),
@@ -532,8 +532,8 @@ pub(in crate::shell::view) fn composer_dock_hash(
     // `composer_body_hash` already reads and hashes `selected.model`, `presets`, and
     // `model_badge_stamp_for`, so skip the duplicate `selected_model_badge` lookup when present.
     let selected_badge = (!is_child && body_hash.is_none()).then(|| selected_model_badge(s));
-    let pal_key = (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp());
-    let locale_id = opencode_i18n::locale().id();
+    let pal_key = (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp());
+    let locale_id = openplan_i18n::locale().id();
     let dock_w_bits = session_view::style::dock_w().to_bits();
     let go_stamp = (!is_child && !missing).then(|| crate::go_limit::dock_stamp(s)).flatten();
     let has_go_limit = go_stamp.is_some();

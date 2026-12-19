@@ -7,7 +7,7 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::model::{Message, Part, ReasoningText, Transcript};
+use openplan_kit::model::{Message, Part, ReasoningText, Transcript};
 use serde_json::{Value, json};
 
 /// How long after a step starts its page refresh lands.
@@ -51,7 +51,7 @@ fn stored(log: &[(String, Value)], app: &[Part]) -> Vec<Part> {
         match ty.as_str() {
             "session.text.started" | "session.reasoning.started" => {
                 at.insert(key, parts.len());
-                parts.push(if text { Part::Text { text: opencode_kit::model::ProseText::default() } } else { Part::Reasoning { text: ReasoningText::default(), started: 0, completed: None.into() } });
+                parts.push(if text { Part::Text { text: openplan_kit::model::ProseText::default() } } else { Part::Reasoning { text: ReasoningText::default(), started: 0, completed: None.into() } });
             }
             "session.text.delta" | "session.reasoning.delta" | "session.text.ended" | "session.reasoning.ended" => {
                 let Some(part) = at.get(&key).and_then(|&i| parts.get_mut(i)) else { continue };

@@ -3,24 +3,24 @@ title: "Hermes"
 description: "Hermes Agent에서 Console 및 Go 모델을 사용하세요."
 ---
 
-[Hermes Agent](https://hermes-agent.nousresearch.com)에는 종량제와 Go용 OpenCode 제공자가 포함되어 있습니다. 유료
-모델이나 Go 모델을 선택하면 Hermes가 해당 모델에 맞는 API를 사용합니다. 무료 채팅 모델은 OpenCode에서만 쓸 수
+[Hermes Agent](https://hermes-agent.nousresearch.com)에는 종량제와 Go용 OpenPlan 제공자가 포함되어 있습니다. 유료
+모델이나 Go 모델을 선택하면 Hermes가 해당 모델에 맞는 API를 사용합니다. 무료 채팅 모델은 OpenPlan에서만 쓸 수
 있으며, Hermes로 요청하면 HTTP `403`이 반환됩니다.
 
 <Callout>
   [Console CLI](/console/harnesses#console-cli)를 쓰면 워크스페이스의 정책, MCP 서버, 스킬, 지침까지 포함해 명령
-  하나로 Hermes를 설정할 수 있습니다. `npx @opencode/console setup hermes`를 실행하세요. 아래 단계는 직접 설정하는
+  하나로 Hermes를 설정할 수 있습니다. `npx @openplan/console setup hermes`를 실행하세요. 아래 단계는 직접 설정하는
   방법입니다.
 </Callout>
 
 | 제공자         | 요금제        | 키 변수                |
 | -------------- | ------------- | ---------------------- |
-| `opencode-zen` | 종량제        | `OPENCODE_ZEN_API_KEY` |
-| `opencode-go`  | Go            | `OPENCODE_GO_API_KEY`  |
+| `openplan-zen` | 종량제        | `OPENPLAN_ZEN_API_KEY` |
+| `openplan-go`  | Go            | `OPENPLAN_GO_API_KEY`  |
 
 ## 구성
 
-모델 설정을 실행하고 종량제에는 **OpenCode Zen**을, Go에는 **OpenCode Go**를 선택하세요.
+모델 설정을 실행하고 종량제에는 **OpenPlan Zen**을, Go에는 **OpenPlan Go**를 선택하세요.
 
 ```bash
 hermes model
@@ -31,7 +31,7 @@ hermes model
 
 ```yaml title="~/.hermes/config.yaml"
 model:
-  provider: opencode-go
+  provider: openplan-go
   default: kimi-k3
 ```
 
@@ -43,7 +43,7 @@ model:
 세션에서는 `/model`로 모델을 바꾸고, 한 번 실행에만 쓸 모델을 고를 수도 있습니다.
 
 ```bash
-hermes chat --provider opencode-zen --model claude-sonnet-5-5
+hermes chat --provider openplan-zen --model claude-sonnet-5-5
 ```
 
 ## Console MCP
@@ -51,8 +51,8 @@ hermes chat --provider opencode-zen --model claude-sonnet-5-5
 OAuth로 [Console MCP](/console/harnesses#console-mcp) 서버를 추가한 뒤 브라우저에서 로그인하세요.
 
 ```bash
-hermes mcp add opencode-console --url https://opencode.ai/console/mcp --auth oauth
-hermes mcp login opencode-console
+hermes mcp add openplan-console --url https://openplan.ai/console/mcp --auth oauth
+hermes mcp login openplan-console
 ```
 
 또는 `~/.hermes/config.yaml`에 추가하고 세션에서 `/reload-mcp`를 실행하세요.
@@ -60,7 +60,7 @@ hermes mcp login opencode-console
 
 ```yaml title="~/.hermes/config.yaml"
 mcp_servers:
-  opencode-console:
-    url: https://opencode.ai/console/mcp
+  openplan-console:
+    url: https://openplan.ai/console/mcp
     auth: oauth
 ```

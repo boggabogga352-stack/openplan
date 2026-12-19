@@ -14,7 +14,7 @@ pub(super) use turn_text::scan_may_have_ui;
 
 use std::hash::Hash;
 
-use opencode_kit::model::{self, Message, Transcript};
+use openplan_kit::model::{self, Message, Transcript};
 use rune::{El, col, text};
 
 use super::group_hash::RowMemoContext;
@@ -28,7 +28,7 @@ use crate::palette::Pal;
 use crate::style::UI;
 
 fn interrupted_divider<S: TimelineHost>(s: &S, p: &Pal, run: crate::compaction::Run) -> El {
-    crate::compaction::divider_of(s, p, text(opencode_i18n::t!("ui.message.interrupted")).key("label").font(UI).color(p.faint), run)
+    crate::compaction::divider_of(s, p, text(openplan_i18n::t!("ui.message.interrupted")).key("label").font(UI).color(p.faint), run)
 }
 
 pub(super) fn hold_math_if<S: TimelineHost>(s: &S, has_math: bool) {
@@ -69,7 +69,7 @@ impl RowSpec {
     }
 
     fn gap_el<S: TimelineHost>(s: &S, height: f32, divider: Option<crate::compaction::Beside>) -> El {
-        let glide = if s.software_decorative_reduced() { rune::Spring::NONE } else { opencode_ui::roll::SLIDE };
+        let glide = if s.software_decorative_reduced() { rune::Spring::NONE } else { openplan_ui::roll::SLIDE };
         rune::el().w_full().h(Self::gap_height(s, height, divider)).inert().a11y_hidden().no_scroll_anchor().fold_glide(glide).fold_feather(0.0)
     }
 

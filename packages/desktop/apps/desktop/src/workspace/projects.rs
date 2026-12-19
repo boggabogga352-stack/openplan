@@ -1,12 +1,12 @@
-//! Desktop host adapter for `opencode-feature-projects` (`features/projects`).
+//! Desktop host adapter for `openplan-feature-projects` (`features/projects`).
 
-pub use opencode_feature_projects::*;
+pub use openplan_feature_projects::*;
 
-use opencode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::client::{Request, Server};
-use opencode_kit::model::{LocationInfo, Project, SessionInfo};
-use opencode_kit::servers::{Route as KitRoute, ServerKey};
-use opencode_servers::ServerConn;
+use openplan_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
+use openplan_kit::client::{Request, Server};
+use openplan_kit::model::{LocationInfo, Project, SessionInfo};
+use openplan_kit::servers::{Route as KitRoute, ServerKey};
+use openplan_servers::ServerConn;
 use rune::{FileDialogOptions, Tracked, Tx};
 
 use crate::pickers::PickerHost as _;
@@ -183,7 +183,7 @@ impl ProjectsHost for App {
         use rune::Tracked;
         let mut h = std::collections::hash_map::DefaultHasher::new();
         self.home_topology_stamp().hash(&mut h);
-        opencode_i18n::I18N.locale().hash(&mut h);
+        openplan_i18n::I18N.locale().hash(&mut h);
         if let Source::Live { server, .. } = Tracked::untracked(&self.source) {
             server.base.as_str().hash(&mut h);
         }
@@ -394,20 +394,20 @@ impl App {
     }
 
     /// Closes every open tab belonging to project `id` on `server` and hides the project from this
-    /// client until it is used again (`closeProject`, `project-sessions.ts`, `opencode#69108`).
+    /// client until it is used again (`closeProject`, `project-sessions.ts`, `openplan#69108`).
     pub fn close_project(&mut self, server: &ServerKey, id: &str, tx: &mut Tx) {
         let Some(proj_dir) = crate::servers::runtime::with_server(self, server, |s| s.project(id).map(|p| p.directory.clone())).flatten() else {
             return;
         };
-        let target_key = opencode_servers::home::same_directory_key(&proj_dir);
+        let target_key = openplan_servers::home::same_directory_key(&proj_dir);
         let matching_uids: Vec<String> = self
             .tabs
             .iter()
             .filter(|t| t.server == *server)
             .filter(|t| {
                 let face = crate::view::tab_strip::face(self, t);
-                face.project.is_some_and(|p| p.id == id || opencode_servers::home::same_directory_key(&p.directory) == target_key)
-                    || opencode_servers::home::same_directory_key(&t.directory) == target_key
+                face.project.is_some_and(|p| p.id == id || openplan_servers::home::same_directory_key(&p.directory) == target_key)
+                    || openplan_servers::home::same_directory_key(&t.directory) == target_key
             })
             .map(|t| t.uid())
             .collect();
@@ -417,7 +417,7 @@ impl App {
         crate::servers::runtime::with_server(self, server, |s| s.hide_project(id, tx));
     }
 
-    /// Opens Settings directly to project `id` on `server` (`opencode#69108`).
+    /// Opens Settings directly to project `id` on `server` (`openplan#69108`).
     pub fn open_project_settings(&mut self, server: &ServerKey, id: &str, tx: &mut Tx) {
         let Some(dir) = crate::servers::runtime::with_server(self, server, |s| s.project(id).map(|p| p.directory.clone())).flatten() else {
             return;
@@ -451,7 +451,7 @@ impl App {
     }
 
     pub fn project_for_session_in(&self, s: &SessionInfo, dir: &str) -> Option<&Project> {
-        opencode_feature_projects::project_for_session_in(self, s, dir)
+        openplan_feature_projects::project_for_session_in(self, s, dir)
     }
 
     pub fn open_project_dialog(&mut self, tx: &mut Tx) {
@@ -491,10 +491,10 @@ impl App {
                 opened_dir.clone()
             };
             if !target.is_empty()
-                && ((!requested.is_empty() && opencode_kit::path::same(opencode_kit::path::trim(&cur_dir), opencode_kit::path::trim(requested)))
-                    || opencode_kit::path::same(opencode_kit::path::trim(&cur_dir), opencode_kit::path::trim(&opened_dir))
-                    || opencode_kit::path::same(opencode_kit::path::trim(&cur_dir), opencode_kit::path::trim(&target))
-                    || (pid != "global" && opencode_kit::path::contains(&target, &cur_dir)))
+                && ((!requested.is_empty() && openplan_kit::path::same(openplan_kit::path::trim(&cur_dir), openplan_kit::path::trim(requested)))
+                    || openplan_kit::path::same(openplan_kit::path::trim(&cur_dir), openplan_kit::path::trim(&opened_dir))
+                    || openplan_kit::path::same(openplan_kit::path::trim(&cur_dir), openplan_kit::path::trim(&target))
+                    || (pid != "global" && openplan_kit::path::contains(&target, &cur_dir)))
             {
                 let project_st = &mut self.kernel.slots.get_mut(&crate::settings::SETTINGS_PAGES).project;
                 project_st.server = None;
@@ -533,7 +533,7 @@ impl Feature<App> for ProjectsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "open-project",
-                opencode_i18n::key!("command.project.open"),
+                openplan_i18n::key!("command.project.open"),
                 crate::commands::order::OPEN_PROJECT,
                 |s, tx| s.open_project_dialog(tx),
             ),
@@ -541,7 +541,7 @@ impl Feature<App> for ProjectsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "project.copyID",
-                opencode_i18n::key!("command.project.copyID"),
+                openplan_i18n::key!("command.project.copyID"),
                 crate::commands::order::COPY_PROJECT,
                 |s, tx| {
                     let id = s.active_session_id().and_then(|id| s.session(id)).map(|i| i.project.as_str().to_owned());

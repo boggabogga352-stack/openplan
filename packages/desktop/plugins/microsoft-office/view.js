@@ -3,7 +3,7 @@
 // (`artifact-view.tsx` `ArtifactBinary`), or the file: pages for a document or deck, a sheet and
 // its tabs for a workbook (`spreadsheet.tsx` `SpreadsheetWorkbook`).
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 
 const view = {};
 

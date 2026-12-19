@@ -63,11 +63,11 @@ ChatCompletions.path
 ChatCompletions.with({ baseURL: "https://example.test", auth: Provider.apiKey("EXAMPLE_API_KEY") })
 // @ts-expect-error per-model base URLs are internal.
 ChatCompletions.with({ baseURL: (modelID: string) => `https://example.test/${modelID}` })
-// @ts-expect-error Promise-visible `with({ baseURL })` rejects an Effect; use `Api.with` from `@opencode/ai/effect`.
+// @ts-expect-error Promise-visible `with({ baseURL })` rejects an Effect; use `Api.with` from `@openplan/ai/effect`.
 ChatCompletions.with({ baseURL: Effect.succeed("https://example.test") })
 // @ts-expect-error Model `api.with({ baseURL })` rejects an Effect too.
 chat.api.with({ baseURL: Effect.succeed("https://example.test") })
-// Effect callers keep Effect-typed `baseURL` via `Api.with` from `@opencode/ai/effect`.
+// Effect callers keep Effect-typed `baseURL` via `Api.with` from `@openplan/ai/effect`.
 Api.with(ChatCompletions, { baseURL: Effect.succeed("https://example.test") })
 Api.with(chat.api, { baseURL: Effect.succeed("https://example.test") })
 // `CompactionPart.make` accepts a plain provider string.

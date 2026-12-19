@@ -1,54 +1,54 @@
 ---
 title: "Console web search"
-description: "Hosted web search for OpenCode and your own code through Console."
+description: "Hosted web search for OpenPlan and your own code through Console."
 ---
 
-Console provides hosted web search, **OpenCode Web Search**, to connected OpenCode users and to your own code over
+Console provides hosted web search, **OpenPlan Web Search**, to connected OpenPlan users and to your own code over
 [HTTP](#http-api). Members don't need a separate search provider key.
 
 Each successful search costs **$0.01** and counts toward the workspace balance and spending limits.
 
 ## Enable
 
-OpenCode Web Search is on by default. A workspace that has or once had a [Go](/console/go) subscription starts with it
+OpenPlan Web Search is on by default. A workspace that has or once had a [Go](/console/go) subscription starts with it
 off instead.
 
 Workspace owners and admins can turn it on or off at any time:
 
-1. Sign in to the [Console](https://opencode.ai/console) as a workspace owner or admin.
-2. Open **Settings › Workspace** and switch **OpenCode Web Search** on or off under **General**.
+1. Sign in to the [Console](https://openplan.ai/console) as a workspace owner or admin.
+2. Open **Settings › Workspace** and switch **OpenPlan Web Search** on or off under **General**.
 
-Each member then connects OpenCode to the workspace with `/connect`.
+Each member then connects OpenPlan to the workspace with `/connect`.
 
 ```text
 /connect
 ```
 
-The workspace configuration selects **OpenCode Web Search** as the default provider. Members do not need to set
+The workspace configuration selects **OpenPlan Web Search** as the default provider. Members do not need to set
 `websearch.provider` or add a provider API key. A member who sets their own `websearch.provider` keeps that choice
 instead.
 
 ## Search
 
-Ask OpenCode for current information in a prompt. Searches run from OpenCode rather than from an interactive page in
+Ask OpenPlan for current information in a prompt. Searches run from OpenPlan rather than from an interactive page in
 Console.
 
 ```text
 Find the latest Bun release and summarize the changes with source links.
 ```
 
-The hosted provider searches the public web and returns up to eight results. OpenCode uses the results to answer the
+The hosted provider searches the public web and returns up to eight results. OpenPlan uses the results to answer the
 prompt and cite sources.
 
 See the [web search guide](/websearch) to configure permissions or disable the tool.
 
 ## HTTP API
 
-`POST https://opencode.ai/console/api/websearch` runs one search from your own code, with the same provider, price, and
-limits as OpenCode.
+`POST https://openplan.ai/console/api/websearch` runs one search from your own code, with the same provider, price, and
+limits as OpenPlan.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/websearch" \
+curl --fail-with-body "https://openplan.ai/console/api/websearch" \
   --header "Authorization: Bearer oc_sk_..." \
   --header "Content-Type: application/json" \
   --data '{"query": "latest Bun release notes"}'
@@ -86,7 +86,7 @@ Send a JSON body with the query.
 | Field        | Required | Value                                                         |
 | ------------ | -------- | ------------------------------------------------------------- |
 | `query`      | Yes      | 1 to 500 characters, with no leading or trailing whitespace.  |
-| `providerID` | No       | `opencode`, the only provider. Any other value returns `400`. |
+| `providerID` | No       | `openplan`, the only provider. Any other value returns `400`. |
 
 - Other fields, a body over 4 KB, or a query that breaks these rules return `400`.
 - Queries go to a public web search, so leave out secrets and private code.
@@ -97,7 +97,7 @@ A successful search returns `200` with up to eight results. The list can be empt
 
 ```json
 {
-  "providerID": "opencode",
+  "providerID": "openplan",
   "results": [
     {
       "url": "https://bun.sh/blog/bun-v1.3",
@@ -111,7 +111,7 @@ A successful search returns `200` with up to eight results. The list can be empt
 
 | Field                      | Meaning                                                                                    |
 | -------------------------- | ------------------------------------------------------------------------------------------ |
-| `providerID`               | Always `opencode`.                                                                         |
+| `providerID`               | Always `openplan`.                                                                         |
 | `results[].url`            | The page's HTTPS URL.                                                                      |
 | `results[].title`          | The page title. Can be missing.                                                            |
 | `results[].content`        | Passages from the page that best match the query, up to 16,000 characters. Can be missing. |
@@ -119,16 +119,16 @@ A successful search returns `200` with up to eight results. The list can be empt
 
 ### Check availability
 
-`GET https://opencode.ai/console/api/websearch/provider` lists the provider without running a search or charging
+`GET https://openplan.ai/console/api/websearch/provider` lists the provider without running a search or charging
 anything. It returns `404` when web search is off for the workspace. A **Read only** key can call it.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/websearch/provider" \
+curl --fail-with-body "https://openplan.ai/console/api/websearch/provider" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
 ```json
-[{ "id": "opencode", "name": "OpenCode Web Search" }]
+[{ "id": "openplan", "name": "OpenPlan Web Search" }]
 ```
 
 ### Use it as a tool
@@ -150,9 +150,9 @@ calls it, send the query to this endpoint and return the results as the tool res
 
 ```ts
 async function webSearch(query: string) {
-  const response = await fetch("https://opencode.ai/console/api/websearch", {
+  const response = await fetch("https://openplan.ai/console/api/websearch", {
     method: "POST",
-    headers: { Authorization: `Bearer ${process.env.OPENCODE_API_KEY}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${process.env.OPENPLAN_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ query: query.trim() }),
   })
   if (!response.ok) return { error: `Web search failed with status ${response.status}` }

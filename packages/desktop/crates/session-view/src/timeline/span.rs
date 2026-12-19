@@ -12,7 +12,7 @@ use std::num::NonZeroU32;
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_kit::model::{self, Inbox, InboxItem, Message, Transcript};
+use openplan_kit::model::{self, Inbox, InboxItem, Message, Transcript};
 
 use super::{RowContent, RowSpec, TurnMeta, delivery, dividers, rhythm, turn_cache};
 use crate::TimelineHost;

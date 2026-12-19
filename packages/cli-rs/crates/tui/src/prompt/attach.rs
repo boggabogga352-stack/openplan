@@ -1,7 +1,7 @@
 use opentui::native::ImageFit;
 use opentui::widget::ImageView;
 
-pub use opencode_tui_ui::prompt_input::attach::*;
+pub use openplan_tui_ui::prompt_input::attach::*;
 
 use super::editor::Inner;
 
@@ -217,7 +217,7 @@ fn media(file: &Value, local: bool) -> Option<(crate::media::model::MediaKind, S
     let uri = file["uri"].as_str()?;
     let path = file["path"].as_str().filter(|path| !path.is_empty());
     let typed = uri.strip_prefix("data:").map(|rest| rest[..rest.find([';', ',']).unwrap_or(rest.len())].to_owned());
-    let named = || media_mime(path.unwrap_or(uri), opencode_util::path::Flavor::NATIVE).map(str::to_owned);
+    let named = || media_mime(path.unwrap_or(uri), openplan_util::path::Flavor::NATIVE).map(str::to_owned);
     let mime = typed.or_else(named).unwrap_or_default();
     let kind = media_kind(&mime, file["name"].as_str());
     let readable = uri.starts_with("data:") || path.is_some() || (uri.starts_with("file:") && local);

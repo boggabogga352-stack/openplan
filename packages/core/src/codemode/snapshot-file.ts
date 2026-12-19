@@ -2,13 +2,13 @@ export * as CodeModeSnapshotFile from "./snapshot-file.js"
 
 import { ByteSize, Clock, Duration, Effect, Layer, Option, Schema } from "effect"
 import path from "path"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Global } from "@opencode/util/global"
+import { makeGlobalNode } from "@openplan/util/effect/app-node"
+import { FSUtil } from "@openplan/util/fs-util"
+import { Global } from "@openplan/util/global"
 import { CodeModeSnapshots } from "./snapshots.js"
 
 /** Marks a file as a Code Mode snapshot, so a foreign file is refused before its header is decoded. */
-export const MAGIC = "OPENCODE_CODEMODE_SNAPSHOT"
+export const MAGIC = "OPENPLAN_CODEMODE_SNAPSHOT"
 export const VERSION = 1
 /** The most a snapshot file may hold, header included. */
 export const MAX_BYTES = 64 * 1024 * 1024

@@ -8,16 +8,16 @@ use std::time::Duration;
 
 use futures_util::stream::{self, StreamExt};
 use indexmap::IndexMap;
-use opencode_api::client::Client;
-use opencode_api::error::Error as ApiError;
-use opencode_api::generated::{
+use openplan_api::client::Client;
+use openplan_api::error::Error as ApiError;
+use openplan_api::generated::{
     ConflictError, ExperimentalMachineAddInput, ExperimentalMachineRemoveInput, ExperimentalMachineUpdateInput,
     ForbiddenError, InvalidRequestError, MachineInfo, MachineInvite, MachineInviteReachItem, MachineNotFoundError,
     MachineReach, MachineRefusal, MachineStatus, MachineTransport, MachineUpdateMode, MachineUpdateResult,
     MachineUpdateState, ServiceUnavailableError, tag,
 };
-use opencode_util::time::{Zone, now_ms};
-use opencode_util::{bail, error};
+use openplan_util::time::{Zone, now_ms};
+use openplan_util::{bail, error};
 use serde::Deserialize;
 
 use super::Context;
@@ -233,7 +233,7 @@ async fn client(context: &Context) -> error::Result<Connected> {
         bail!("--standalone starts a server for this command only; a machine needs one that keeps running.");
     }
     if context.server.server.is_none() && Local::from_env()?.config().read()?.disabled == Some(true) {
-        bail!("Managing machines requires the background service; run `opencode service unset disabled` first.");
+        bail!("Managing machines requires the background service; run `openplan service unset disabled` first.");
     }
     connect(context).await
 }
@@ -243,7 +243,7 @@ fn reach(urls: &[String]) -> Vec<MachineReach> {
     let parsed: Vec<(String, bool)> = urls
         .iter()
         .filter_map(|raw| {
-            let mut url = opencode_api::js::join_url(&opencode_api::js::parse_url(raw).ok()?, LINK_PATH).ok()?;
+            let mut url = openplan_api::js::join_url(&openplan_api::js::parse_url(raw).ok()?, LINK_PATH).ok()?;
             // As `url.protocol = ...`, a scheme the URL cannot take leaves it as it was.
             let _ = url.set_scheme(if url.scheme() == "https" { "wss" } else { "ws" });
             let loopback = is_loopback(url.host_str().unwrap_or(""));
@@ -271,7 +271,7 @@ fn add_text(invite: &MachineInvite, tty: bool, now: i64, zone: Zone) -> String {
     };
     let reachable = |entry: &MachineInviteReachItem| match entry {
         MachineInviteReachItem::Url(entry) => {
-            opencode_api::js::parse_url(&entry.url).is_ok_and(|url| !is_loopback(url.host_str().unwrap_or("")))
+            openplan_api::js::parse_url(&entry.url).is_ok_and(|url| !is_loopback(url.host_str().unwrap_or("")))
         }
         _ => false,
     };
@@ -358,13 +358,13 @@ fn details(status: &MachineStatus) -> Option<String> {
                 reason.worker,
                 reason.server,
                 if reason.worker < reason.server {
-                    "update opencode-worker on that machine"
+                    "update openplan-worker on that machine"
                 } else {
-                    "update OpenCode on this server"
+                    "update OpenPlan on this server"
                 }
             )),
             MachineRefusal::ProtocolError(_) => Some(
-                "worker sent a first message this server can't read; update opencode-worker on that machine".into(),
+                "worker sent a first message this server can't read; update openplan-worker on that machine".into(),
             ),
             MachineRefusal::Unknown(_) => None,
         },
@@ -413,7 +413,7 @@ fn api_message(api: &ApiError, name: Option<&str>) -> String {
     let Some(declared) = api.declared() else { return api.error_message() };
     let quote = |text: &str| serde_json::to_string(text).unwrap_or_default();
     if declared.is::<ForbiddenError>() {
-        return "Machines are experimental and disabled on this server. Turn them on with OPENCODE_FLAGS=machines or experimental.machines: true in your config.".into();
+        return "Machines are experimental and disabled on this server. Turn them on with OPENPLAN_FLAGS=machines or experimental.machines: true in your config.".into();
     }
     if declared.decode::<InvalidRequestError>().is_ok_and(|invalid| invalid.kind.as_deref() == Some("invalid_name")) {
         let label = name.map_or_else(|| "That name".to_string(), quote);
@@ -438,7 +438,7 @@ fn api_message(api: &ApiError, name: Option<&str>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use opencode_api::error::DeclaredError;
+    use openplan_api::error::DeclaredError;
     use serde_json::json;
 
     fn urls(reach: &[MachineReach]) -> Vec<&str> {
@@ -606,9 +606,9 @@ mod tests {
                 "gpu     online        linux/x64",
                 "laptop  offline",
                 "worker  unpaired",
-                "pro     incompatible  worker speaks protocol 2, this server needs 3; update opencode-worker on that machine",
-                "newer   incompatible  worker speaks protocol 4, this server needs 3; update OpenCode on this server",
-                "bad     incompatible  worker sent a first message this server can't read; update opencode-worker on that machine",
+                "pro     incompatible  worker speaks protocol 2, this server needs 3; update openplan-worker on that machine",
+                "newer   incompatible  worker speaks protocol 4, this server needs 3; update OpenPlan on this server",
+                "bad     incompatible  worker sent a first message this server can't read; update openplan-worker on that machine",
             ]
             .join("\n")
         );
@@ -618,7 +618,7 @@ mod tests {
     fn errors_say_what_to_do() {
         let declared = |status, body| error::Error::new(ApiError::Declared(Box::new(DeclaredError::new(status, body))));
         let forbidden = declared(403, json!({ "_tag": "ForbiddenError", "message": "disabled" }));
-        assert!(message(&forbidden, None).contains("OPENCODE_FLAGS=machines or experimental.machines: true"));
+        assert!(message(&forbidden, None).contains("OPENPLAN_FLAGS=machines or experimental.machines: true"));
         let invalid = declared(400, json!({ "_tag": "InvalidRequestError", "kind": "invalid_name", "message": "bad" }));
         assert!(message(&invalid, Some("Bad")).starts_with("\"Bad\" is not a valid machine name."));
         assert!(message(&invalid, None).contains("That name is not a valid machine name. Use lowercase letters, digits, and hyphens, starting with a letter, 2 to 63 characters"));
@@ -631,7 +631,7 @@ mod tests {
         assert!(message(&anonymous, None).starts_with("This machine is already paired."));
         let missing = declared(404, json!({ "_tag": "MachineNotFoundError", "machine": "x", "message": "missing" }));
         assert_eq!(message(&missing, Some("x")), "No machine named \"x\".");
-        assert_eq!(message(&opencode_util::err!("plain failure"), None), "plain failure");
+        assert_eq!(message(&openplan_util::err!("plain failure"), None), "plain failure");
         for (status, suffix) in [
             (None, ""),
             (Some(json!({ "type": "online", "os": "linux", "arch": "x64", "version": "0.2.0" })), "; it runs 0.2.0"),

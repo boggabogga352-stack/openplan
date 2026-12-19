@@ -1,19 +1,19 @@
 ---
 title: "Политики"
-description: "Разрешайте или запрещайте действия OpenCode с именованными ресурсами: управляемые и организационные политики превосходят пользовательскую и проектную конфигурацию."
+description: "Разрешайте или запрещайте действия OpenPlan с именованными ресурсами: управляемые и организационные политики превосходят пользовательскую и проектную конфигурацию."
 ---
 
-Политики определяют, может ли OpenCode выполнить действие с указанным ресурсом. Политики задаются в разделе `policies` или поступают из подключённого рабочего пространства [OpenCode Console](/console).
+Политики определяют, может ли OpenPlan выполнить действие с указанным ресурсом. Политики задаются в разделе `policies` или поступают из подключённого рабочего пространства [OpenPlan Console](/console).
 
 Политики отделены от [разрешений](/permissions). Разрешения — это правила инструментов для каждого агента, которые могут `allow`, `deny` или `ask`. Политики бинарны, никогда не запрашивают подтверждение и только ужесточают то, что иначе разрешили бы разрешения и провайдеры.
 
 ## Настройка
 
-Запретите одного провайдера везде, добавив правило в `opencode.jsonc`:
+Запретите одного провайдера везде, добавив правило в `openplan.jsonc`:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
@@ -71,13 +71,13 @@ description: "Разрешайте или запрещайте действия 
 
 ## Провайдеры
 
-`provider.use` определяет, можно ли вообще использовать провайдера. Ресурс — ID провайдера: `anthropic`, `openai`, `opencode` или пользовательский ID из [`providers`](/providers).
+`provider.use` определяет, можно ли вообще использовать провайдера. Ресурс — ID провайдера: `anthropic`, `openai`, `openplan` или пользовательский ID из [`providers`](/providers).
 
 ```jsonc
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -88,7 +88,7 @@ description: "Разрешайте или запрещайте действия 
 }
 ```
 
-Запись `providers` настраивает эндпоинт, а правила делают его единственным провайдером, который будет использовать OpenCode. Политика применяется независимо от того, как провайдер стал известен: из данных каталога, переменных окружения, сохранённых аккаунтов, встроенных плагинов или конфигурации.
+Запись `providers` настраивает эндпоинт, а правила делают его единственным провайдером, который будет использовать OpenPlan. Политика применяется независимо от того, как провайдер стал известен: из данных каталога, переменных окружения, сохранённых аккаунтов, встроенных плагинов или конфигурации.
 
 Используйте `provider.use` вместо списков `enabled_providers` и `disabled_providers` из V1. Файлы V1 по-прежнему загружаются; см. [Переход с V1](/migrate-v1#supported-fields-without-direct-native-equivalents).
 
@@ -132,11 +132,11 @@ description: "Разрешайте или запрещайте действия 
 
 ## Интеграции
 
-Интеграция — это всё, что вы подключаете через `/connect`: OpenCode Console (`opencode`), провайдер вроде `anthropic`, сервис веб-поиска вроде `exa` или источник конфигурации well-known вроде `https://ai.acme.com`. Вход в MCP-сервер не зависит от политик интеграций; для управления MCP-серверами используйте `mcp.use`.
+Интеграция — это всё, что вы подключаете через `/connect`: OpenPlan Console (`openplan`), провайдер вроде `anthropic`, сервис веб-поиска вроде `exa` или источник конфигурации well-known вроде `https://ai.acme.com`. Вход в MCP-сервер не зависит от политик интеграций; для управления MCP-серверами используйте `mcp.use`.
 
 `integration.connect` определяет, какие интеграции показывает `/connect` и какие можно подключить. Ресурс — ID интеграции.
 
-`integration.use` управляет доступом ко всему, что предоставляет интеграция: провайдерам, моделям, веб-поиску, а также MCP-серверам и конфигурации из рабочего пространства Console или источника well-known. Ресурс — `<integration>#<account>`, где account — ID подключённой организации или аккаунта, например `opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1`. Если аккаунт не подключён, указывается только ID интеграции: для бесплатного уровня без входа — `opencode`, для переменной окружения `ANTHROPIC_API_KEY` — `anthropic`, для провайдера из `opencode.json` — его ID.
+`integration.use` управляет доступом ко всему, что предоставляет интеграция: провайдерам, моделям, веб-поиску, а также MCP-серверам и конфигурации из рабочего пространства Console или источника well-known. Ресурс — `<integration>#<account>`, где account — ID подключённой организации или аккаунта, например `openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1`. Если аккаунт не подключён, указывается только ID интеграции: для бесплатного уровня без входа — `openplan`, для переменной окружения `ANTHROPIC_API_KEY` — `anthropic`, для провайдера из `openplan.json` — его ID.
 
 Эта политика MDM разрешает доступ только к одному рабочему пространству Console. Другие примеры см. в разделе [Для компаний](/enterprise):
 
@@ -144,14 +144,14 @@ description: "Разрешайте или запрещайте действия 
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
-В `/connect` доступен только вход через Console. Бесплатный уровень, личные аккаунты Console, другие организации, API-ключи из окружения и провайдеры из `opencode.json` недоступны. Провайдеры, MCP-серверы и веб-поиск рабочего пространства доступны. Если изменить их в Console, новый профиль MDM не потребуется.
+В `/connect` доступен только вход через Console. Бесплатный уровень, личные аккаунты Console, другие организации, API-ключи из окружения и провайдеры из `openplan.json` недоступны. Провайдеры, MCP-серверы и веб-поиск рабочего пространства доступны. Если изменить их в Console, новый профиль MDM не потребуется.
 
 Отказаться от MCP-серверов и конфигурации, предоставляемых интеграцией, можно только через управляемые политики. Собственные политики интеграции продолжают действовать в любом случае.
 
@@ -168,7 +168,7 @@ description: "Разрешайте или запрещайте действия 
   "policies": [
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
     { "action": "mcp.use", "resource": "github", "effect": "allow" },
-    { "action": "plugin.use", "resource": "opencode-acme-cli", "effect": "deny" },
+    { "action": "plugin.use", "resource": "openplan-acme-cli", "effect": "deny" },
   ],
 }
 ```
@@ -177,7 +177,7 @@ description: "Разрешайте или запрещайте действия 
 
 ### Переход с `integration.use`
 
-До OpenCode 2.2.3 `integration.use` охватывал MCP-серверы, навыки и плагины через префикс `mcp:`, `skill:` или `plugin:`. Правила с префиксом по-прежнему загружаются и преобразуются в `mcp.use`, `skill.use` или `plugin.use`.
+До OpenPlan 2.2.3 `integration.use` охватывал MCP-серверы, навыки и плагины через префикс `mcp:`, `skill:` или `plugin:`. Правила с префиксом по-прежнему загружаются и преобразуются в `mcp.use`, `skill.use` или `plugin.use`.
 
 Правило без такого префикса, включая голый `*`, теперь относится к интеграциям. Широкий запрет вроде
 
@@ -203,13 +203,13 @@ description: "Разрешайте или запрещайте действия 
 
 ## Веб-поиск
 
-`websearch.use` управляет провайдерами веб-поиска, которые может использовать инструмент `websearch`. Ресурс — ID провайдера: `opencode` для OpenCode Web Search из Console, встроенный провайдер вроде `exa`, `firecrawl`, `parallel`, `tavily` или `tinyfish`, либо ID провайдера, добавленного плагином.
+`websearch.use` управляет провайдерами веб-поиска, которые может использовать инструмент `websearch`. Ресурс — ID провайдера: `openplan` для OpenPlan Web Search из Console, встроенный провайдер вроде `exa`, `firecrawl`, `parallel`, `tavily` или `tinyfish`, либо ID провайдера, добавленного плагином.
 
 ```jsonc
 {
   "policies": [
     { "action": "websearch.use", "resource": "*", "effect": "deny" },
-    { "action": "websearch.use", "resource": "opencode", "effect": "allow" },
+    { "action": "websearch.use", "resource": "openplan", "effect": "allow" },
   ],
 }
 ```
@@ -222,22 +222,22 @@ description: "Разрешайте или запрещайте действия 
 
 | Приоритет     | Источник                                                                                                        |
 | ------------- | --------------------------------------------------------------------------------------------------------------- |
-| 1 (высший)    | Управляемые настройки macOS (`/Library/Managed Preferences/ai.opencode.managed.plist`)                          |
-| 2             | Системный `opencode.json(c)` (`/Library/Application Support/opencode`, `/etc/opencode`, `%ProgramData%\opencode`) |
-| 3             | Подключённое рабочее пространство OpenCode Console |
-| 4             | Глобальный `~/.config/opencode/opencode.json(c)`                                                                |
-| 5             | Прямой `opencode.json(c)`; внешние каталоги важнее внутренних                                                    |
-| 6 (низший)    | `.opencode/opencode.json(c)`; внешние каталоги важнее внутренних                                                |
+| 1 (высший)    | Управляемые настройки macOS (`/Library/Managed Preferences/ai.openplan.managed.plist`)                          |
+| 2             | Системный `openplan.json(c)` (`/Library/Application Support/openplan`, `/etc/openplan`, `%ProgramData%\openplan`) |
+| 3             | Подключённое рабочее пространство OpenPlan Console |
+| 4             | Глобальный `~/.config/openplan/openplan.json(c)`                                                                |
+| 5             | Прямой `openplan.json(c)`; внешние каталоги важнее внутренних                                                    |
+| 6 (низший)    | `.openplan/openplan.json(c)`; внешние каталоги важнее внутренних                                                |
 
 Репозиторий не может снова включить провайдера, запрещённого глобально:
 
-```jsonc title="~/.config/opencode/opencode.jsonc"
+```jsonc title="~/.config/openplan/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
 
-```jsonc title="project/opencode.jsonc"
+```jsonc title="project/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "allow" }],
 }
@@ -247,7 +247,7 @@ description: "Разрешайте или запрещайте действия 
 
 ## Console
 
-Политики Providers и Tools рабочего пространства [OpenCode Console](/console) преобразуются в обычные правила `policies` в его конфигурации. При объединении настроек OpenCode ставит конфигурацию рабочего пространства сразу после управляемых настроек и системного файла по приоритету. Поэтому правило `allow` из конфигурации репозитория или пользователя не может отменить `deny` организации, а `allow` организации отменяет `deny` с меньшим приоритетом. Управляемые настройки и системный файл по-прежнему имеют приоритет над рабочим пространством.
+Политики Providers и Tools рабочего пространства [OpenPlan Console](/console) преобразуются в обычные правила `policies` в его конфигурации. При объединении настроек OpenPlan ставит конфигурацию рабочего пространства сразу после управляемых настроек и системного файла по приоритету. Поэтому правило `allow` из конфигурации репозитория или пользователя не может отменить `deny` организации, а `allow` организации отменяет `deny` с меньшим приоритетом. Управляемые настройки и системный файл по-прежнему имеют приоритет над рабочим пространством.
 
 В сообщении об отказе по этим правилам указано рабочее пространство:
 

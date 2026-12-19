@@ -17,7 +17,7 @@ Omdøb `plugin` til `plugins`. Erstat tuplen med pakkenavn og indstillinger med 
 // V1
 {
   "plugin": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     ["./plugin/local.ts", { "enabled": true }]
   ]
 }
@@ -25,7 +25,7 @@ Omdøb `plugin` til `plugins`. Erstat tuplen med pakkenavn og indstillinger med 
 // V2
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugin/local",
       "options": { "enabled": true }
@@ -34,7 +34,7 @@ Omdøb `plugin` til `plugins`. Erstat tuplen med pakkenavn og indstillinger med 
 }
 ```
 
-V2 finder lokale plugins fra både `.opencode/plugin/` og `.opencode/plugins/`; brug `.opencode/plugins/` til V2-filer.
+V2 finder lokale plugins fra både `.openplan/plugin/` og `.openplan/plugins/`; brug `.openplan/plugins/` til V2-filer.
 Konfigurerede lokale stier skal angive mapper. For eksemplet ovenfor skal du flytte den portede implementering til
 `./plugin/local/index.ts`; en konfigureret `./plugin/local.ts`-fil springes over med en advarsel i loggen.
 Behold understøttende moduler ved siden af pluginet, når du flytter det. Lokale plugins og pakkeplugins bruger samme implementerings-
@@ -46,7 +46,7 @@ Skift pakkeimporten, erstat den eksporterede pluginfunktion med `Plugin.define`,
 `setup`.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
   await client.app.log({
@@ -60,7 +60,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -72,12 +72,12 @@ export default Plugin.define({
 ```
 
 Hvert V2-plugin har brug for et stabilt `id`. Pluginlagring er afgrænset af dette ID, og ID'et identificerer også pluginet i status
-og diagnostik. Publicerede plugins bør afhænge af en version af `@opencode/plugin`, der er kompatibel med den OpenCode-release,
+og diagnostik. Publicerede plugins bør afhænge af en version af `@openplan/plugin`, der er kompatibel med den OpenPlan-release,
 de målretter.
 
 ## Migrér konteksten
 
-V2-konteksten er både en OpenCode-klient og plugin-API'et. De fleste operationer er grupperet efter domæne i stedet for at
+V2-konteksten er både en OpenPlan-klient og plugin-API'et. De fleste operationer er grupperet efter domæne i stedet for at
 ligge på en separat `client`-egenskab.
 
 | V1                                      | V2                                                                  |
@@ -99,7 +99,7 @@ referencer, skills, lagring, VCS, worktrees og websøgning. Se den [komplette pl
 
 ### Migrér katalogdomænet
 
-Tidligere pluginbuilds gjorde udbydere og modeller tilgængelige via `ctx.catalog`. OpenCode stiller nu `ctx.provider` og
+Tidligere pluginbuilds gjorde udbydere og modeller tilgængelige via `ctx.catalog`. OpenPlan stiller nu `ctx.provider` og
 `ctx.model` til rådighed som separate domæner, så et plugin, der kalder `ctx.catalog.transform`, ikke kan indlæses.
 
 | Tidligere katalog-API                         | Nuværende pendant                                                            |
@@ -127,7 +127,7 @@ Se [Udbydere](/build/plugins/server#providers) og [Modeller](/build/plugins/serv
 V1 returnerer hooks med strenge som nøgler. V2 registrerer hvert hook på det domæne, der håndterer operationen. Callbacken modtager en hændelse, der kan ændres, i stedet for separate `input`- og `output`-objekter.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const GuardPlugin: Plugin = async () => ({
   "tool.execute.before": async (input, output) => {
@@ -142,7 +142,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -201,7 +201,7 @@ promptkilder.
 I V2 er registrering af prompts, den kontekst modellen ser, semantiske modelindstillinger og udbyderens HTTP-trafik adskilt. Vælg det mest afgrænsede lag, der dækker dit plugins behov.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const RequestPlugin: Plugin = async () => ({
   "chat.params": async (_input, output) => {
@@ -218,7 +218,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -244,7 +244,7 @@ V1 returnerer et `tool`-map bygget med den gamle `tool()`-hjælper. V2 registrer
 `ctx.tool.transform`-editor. Værktøjsskemaer bruger JSON Schema, og kørsel returnerer struktureret indhold.
 
 ```ts title="V1"
-import { tool } from "@opencode-ai/plugin"
+import { tool } from "@openplan-ai/plugin"
 
 export const ToolsPlugin = async () => ({
   tool: {
@@ -260,7 +260,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -312,7 +312,7 @@ V1's `event`-callback bliver et async-abonnement på den offentlige serverhænde
 som `setup` returnerer.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -349,7 +349,7 @@ const settings = await ctx.storage.get("settings")
 En pakke kan midlertidigt stille begge implementeringer til rådighed i én standardeksport. V1 kalder `server()`, og V2 kalder `setup()`. API'erne er adskilte; denne struktur konverterer ikke automatisk hooks.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -370,7 +370,7 @@ export default {
 }
 ```
 
-V1-objekt-entrypoints understøttes i OpenCode `1.18.29` og nyere. Hvis du understøtter ældre V1-releases, skal du bruge separate
+V1-objekt-entrypoints understøttes i OpenPlan `1.18.29` og nyere. Hvis du understøtter ældre V1-releases, skal du bruge separate
 pakkeversioner eller entrypoints og teste den ældste release, du hævder at understøtte. Fjern V1-implementeringen, når din
 supportperiode slutter.
 

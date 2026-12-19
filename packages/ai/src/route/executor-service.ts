@@ -21,7 +21,7 @@ export type HttpMiddleware = (
 ) => Effect.Effect<HttpClientResponse.HttpClientResponse, Error>
 
 export class RequestExecutorService extends Context.Service<RequestExecutorService, Interface>()(
-  "@opencode/ai/RequestExecutor",
+  "@openplan/ai/RequestExecutor",
 ) {}
 export const Service = RequestExecutorService
 
@@ -29,7 +29,7 @@ export const Service = RequestExecutorService
  * The client certificate for the HTTP request being executed. Transports set it from `http.tls`; the executor's HTTP
  * client presents it, since only the runtime's fetch can.
  */
-export const CurrentTls = Context.Reference<ClientTls | undefined>("@opencode/ai/RequestExecutor/CurrentTls", {
+export const CurrentTls = Context.Reference<ClientTls | undefined>("@openplan/ai/RequestExecutor/CurrentTls", {
   defaultValue: () => undefined,
 })
 
@@ -38,7 +38,7 @@ export const CurrentTls = Context.Reference<ClientTls | undefined>("@opencode/ai
  * through `withTimeout`; by default it holds the defaults (`DEFAULT_HTTP_TIMEOUT_MS` for headers,
  * `DEFAULT_CHUNK_TIMEOUT_MS` between response chunks, no whole-request limit).
  */
-export const CurrentTimeout = Context.Reference<Timeouts>("@opencode/ai/RequestExecutor/CurrentTimeout", {
+export const CurrentTimeout = Context.Reference<Timeouts>("@openplan/ai/RequestExecutor/CurrentTimeout", {
   defaultValue: () => DEFAULT_TIMEOUTS,
 })
 export type Service = RequestExecutorService
@@ -49,7 +49,7 @@ export type Service = RequestExecutorService
  * asset's own `middleware`, which a route sets only for URLs on the provider's origin.
  */
 export const CurrentMiddleware = Context.Reference<HttpMiddleware | undefined>(
-  "@opencode/ai/RequestExecutor/CurrentMiddleware",
+  "@openplan/ai/RequestExecutor/CurrentMiddleware",
   { defaultValue: () => undefined },
 )
 
@@ -58,7 +58,7 @@ export const CurrentMiddleware = Context.Reference<HttpMiddleware | undefined>(
  * sets it; it wraps scoped middleware and an asset's own.
  */
 export const ClientMiddleware = Context.Reference<HttpMiddleware | undefined>(
-  "@opencode/ai/RequestExecutor/ClientMiddleware",
+  "@openplan/ai/RequestExecutor/ClientMiddleware",
   { defaultValue: () => undefined },
 )
 

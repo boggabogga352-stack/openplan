@@ -37,7 +37,7 @@ pub(super) struct UpdaterFiles {
     pub(super) excluded_binary_count: usize,
 }
 
-/// Builds the anonymized `opencode.export.updater.v1` JSON payload on the export worker thread.
+/// Builds the anonymized `openplan.export.updater.v1` JSON payload on the export worker thread.
 ///
 /// The returned `Value` still runs through [`Redactor::redact_json`] in `diagnostics::finalize`.
 pub(super) fn build_updater_json(
@@ -70,7 +70,7 @@ pub(super) fn build_updater_json(
     });
     // Explicitly omit feed URLs, `rolloutBucket`, raw `(dev, ino)` receipts, and raw error text.
     json!({
-        "schema": "opencode.export.updater.v1",
+        "schema": "openplan.export.updater.v1",
         "capturedAt": iso,
         "channel": worker.build.channel,
         "version": worker.build.version,

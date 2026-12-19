@@ -17,7 +17,7 @@ export default defineApp({
     { path: "/api/session/ses_g/inbox", json: { data: [] } },
     {
       method: "POST",
-      path: "/api/rpc/opencode.goal/get",
+      path: "/api/rpc/openplan.goal/get",
       json: { output: { objective: objective.join("\n"), status: "paused", reason: "Paused by the user" } },
     },
   ],

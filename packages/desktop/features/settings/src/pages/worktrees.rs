@@ -11,15 +11,15 @@ mod inspect;
 mod list;
 mod runtime;
 
-use opencode_i18n::t;
-use opencode_kit::model::SessionInfo;
-use opencode_kit::path;
-use opencode_ui::popup::{self, Item, Menu, MenuButton as _, PopupHost};
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_i18n::t;
+use openplan_kit::model::SessionInfo;
+use openplan_kit::path;
+use openplan_ui::popup::{self, Item, Menu, MenuButton as _, PopupHost};
+use openplan_ui::virtual_key::with_prefixed_key;
 use rune::{Align, El, TextStyle, Tx, col, el, icon, row, text};
-use rune_theme_opencode::icons as ic;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
+use rune_theme_openplan::icons as ic;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::Pal;
 
 pub use self::delete::{Effect, Event, Inspection, Machine, Phase, Preflight, Run, Scope, Skip, Target};
 pub use self::dialog::dialog;
@@ -172,7 +172,7 @@ fn toolbar<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, list: &[Worktr
             popup::open(s, menu, "settings-workspaces-more", tx, move |s: &mut H, picked, tx| pick_bulk_delete(s, picked, &unused, &all, &active, tx));
         })
     };
-    let count = text(opencode_i18n::plural!("settings.workspaces.count", list.len())).font(NAME).color(p.text);
+    let count = text(openplan_i18n::plural!("settings.workspaces.count", list.len())).font(NAME).color(p.text);
     let filter_el = filter.and_then(|f| project_menu(s, p, f));
     if crate::rows_wrap() {
         let mut actions = row().key("settings-workspaces-toolbar-actions").w_full().gap(4.0).center_y();
@@ -231,9 +231,9 @@ fn worktree_row<H: SettingsHost + 'static>(s: &H, p: &Pal, w: &Worktree, active:
         delete.hover(p.hover).press(p.pressed).on_press(move |s: &mut H, tx: &mut Tx| open_delete_one(s, active_dir.clone(), target.clone(), tx))
     };
     let meta = if filtered {
-        row().child(text(opencode_i18n::plural!("settings.workspaces.sessions.filtered", linked.len())).font(BODY).color(p.faint))
+        row().child(text(openplan_i18n::plural!("settings.workspaces.sessions.filtered", linked.len())).font(BODY).color(p.faint))
     } else {
-        let label = opencode_i18n::plural!("settings.workspaces.sessions", linked.len(), project = w.name);
+        let label = openplan_i18n::plural!("settings.workspaces.sessions", linked.len(), project = w.name);
         let (before, after) = label.rfind(&w.name).map_or((label.as_str(), ""), |at| (&label[..at], &label[at + w.name.len()..]));
         row()
             .gap(0.0)

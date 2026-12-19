@@ -1,12 +1,12 @@
 //! Hide-until-reply tracking and automatic resurfacing on reply
-//! (`packages/app/src/shell/navigation/hide.ts`, `opencode#67795`).
+//! (`packages/app/src/shell/navigation/hide.ts`, `openplan#67795`).
 
 use super::view_model::{NavSession, Status};
 use crate::{App, Route};
 
 /// Whether `(server, id)` is currently placed in Recent's Hidden section (`Zone::Hidden`),
 /// including subagents inheriting a hidden ancestor.
-pub(crate) fn is_hidden_pin(s: &App, server: &opencode_kit::servers::ServerKey, id: &str) -> bool {
+pub(crate) fn is_hidden_pin(s: &App, server: &openplan_kit::servers::ServerKey, id: &str) -> bool {
     use crate::session_menu::preferences as prefs;
     if s.nav_surface() != crate::tabs::actions::NavSurface::Sessions {
         return false;
@@ -39,7 +39,7 @@ pub fn is_hidden_until_reply(session: &NavSession, hidden_at: Option<i64>) -> bo
 }
 
 /// Shows `(server, id)` in the list again, however long it was hidden for.
-pub fn unhide(s: &mut App, server: &opencode_kit::servers::ServerKey, id: &str) {
+pub fn unhide(s: &mut App, server: &openplan_kit::servers::ServerKey, id: &str) {
     crate::session_menu::preferences::update(s, crate::session_menu::preferences::Kind::Hidden, server, id, false);
     crate::session_menu::preferences::show_again(s, server, id);
 }

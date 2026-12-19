@@ -1,17 +1,17 @@
-//! Desktop host adapter for `opencode-feature-history::rewind` (`features/history`).
+//! Desktop host adapter for `openplan-feature-history::rewind` (`features/history`).
 
-pub use opencode_feature_history::rewind::*;
+pub use openplan_feature_history::rewind::*;
 
-use opencode_kit::client::Write;
-use opencode_kit::model::{Inbox, SessionInfo, Transcript};
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::WireError;
-use opencode_ui::popup::Menu;
+use openplan_kit::client::Write;
+use openplan_kit::model::{Inbox, SessionInfo, Transcript};
+use openplan_kit::servers::ServerKey;
+use openplan_kit::wire_error::WireError;
+use openplan_ui::popup::Menu;
 use rune::Tx;
 
 use crate::{App, Source};
 
-pub(crate) static REWIND: opencode_kernel::Slot<RewindState> = opencode_kernel::Slot::new();
+pub(crate) static REWIND: openplan_kernel::Slot<RewindState> = openplan_kernel::Slot::new();
 
 impl RewindHost for App {
     fn assistive(&self) -> bool {
@@ -187,7 +187,7 @@ impl RewindHost for App {
 
     fn open_message_popup(&mut self, menu: Menu, anchor: String, session: String, message_id: String, tx: &mut Tx) {
         let menu = crate::popup::context::append_plugin_message_items(self, &session, &message_id, menu);
-        let has_slot = crate::plugin_host::has_slot(self, opencode_plugin_spec::SlotName::SessionMessageMenu);
+        let has_slot = crate::plugin_host::has_slot(self, openplan_plugin_spec::SlotName::SessionMessageMenu);
         if has_slot {
             crate::popup::context::snapshot_message_menu(self, &session, &message_id);
         }

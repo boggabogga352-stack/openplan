@@ -3,14 +3,14 @@
 //! Security boundary:
 //! - Accepts ONLY server-supplied `command.files` bytes (`<= 8` files, `<= 5 MiB` total). Never
 //!   reads arbitrary host filesystem paths named in tool arguments.
-//! - Writes staged bytes strictly under `<profile>/opencode-page-uploads/<host_tab_id>/<file_id>/`
-//!   with an ownership marker (`.opencode-page-uploads`) and Windows reserved-name sanitization.
+//! - Writes staged bytes strictly under `<profile>/openplan-page-uploads/<host_tab_id>/<file_id>/`
+//!   with an ownership marker (`.openplan-page-uploads`) and Windows reserved-name sanitization.
 //! - Engine re-verifies every path canonically before calling `DOM.setFileInputFiles` or
 //!   `Input.dispatchDragEvent`.
 
 use std::path::{Path, PathBuf};
 
-use opencode_kit::browser_rpc::{Command, MAX_FILE_BYTES, Outcome, WireFile, failure_code, new_file_id};
+use openplan_kit::browser_rpc::{Command, MAX_FILE_BYTES, Outcome, WireFile, failure_code, new_file_id};
 use serde_json::Value;
 
 use super::super::session::SessionAttachment;
@@ -18,8 +18,8 @@ use super::point::PointResolver;
 use super::{ExecPhase, StepOutcome, cdp_err_msg, check_page_guards};
 use super::super::super::host::BrowserRpcHost;
 
-const UPLOADS_DIR: &str = "opencode-page-uploads";
-const UPLOADS_MARKER: &str = ".opencode-page-uploads";
+const UPLOADS_DIR: &str = "openplan-page-uploads";
+const UPLOADS_MARKER: &str = ".openplan-page-uploads";
 const MAX_UPLOAD_FILES: usize = 8;
 /// Staged files one tab keeps at once, and their bytes.
 const MAX_TAB_UPLOAD_FILES: usize = 64;
@@ -172,7 +172,7 @@ pub(super) fn step_upload(
     }
 }
 
-/// Removes `<profile>/opencode-page-uploads/<host_id>` only when the ownership marker is present.
+/// Removes `<profile>/openplan-page-uploads/<host_id>` only when the ownership marker is present.
 pub(in super::super) fn cleanup_tab_uploads(app: &dyn BrowserRpcHost, host_id: u64) {
     let Some(profile_dir) = app.browser().host.uploads_profile_dir() else { return };
     let root = profile_dir.join(UPLOADS_DIR);
@@ -193,7 +193,7 @@ fn stage_files(profile_dir: &Path, host_id: u64, files: &[WireFile]) -> Result<V
             let marked = std::fs::symlink_metadata(&marker)
                 .is_ok_and(|m| !m.file_type().is_symlink() && m.is_file());
             if !meta.is_dir() || meta.file_type().is_symlink() || !marked {
-                return Err("Refusing to write into an unmarked or symlinked opencode-page-uploads directory.".into());
+                return Err("Refusing to write into an unmarked or symlinked openplan-page-uploads directory.".into());
             }
         }
         Err(_) => {

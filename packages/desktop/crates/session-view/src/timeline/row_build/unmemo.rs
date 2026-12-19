@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_kit::model::{ToolPayload, ToolStatus, Transcript};
+use openplan_kit::model::{ToolPayload, ToolStatus, Transcript};
 use rune::El;
 
 use super::super::super::group_hash::{self, extra_after_for, steps_from_locs};

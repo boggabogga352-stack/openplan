@@ -6,7 +6,7 @@ use crate::App;
 /// A turn of one shell call and a long answer, the next step still thinking.
 pub fn add_shell_fold(app: &mut App, sid: &str) {
     if let Some(t) = app.transcripts.get_mut(sid) {
-        opencode_feature_timeline_extras::shell_fold::apply(t, &mut app.running, sid);
+        openplan_feature_timeline_extras::shell_fold::apply(t, &mut app.running, sid);
     }
 }
 

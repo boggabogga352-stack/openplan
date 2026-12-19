@@ -1,12 +1,12 @@
 //! Desktop plugin source discovery, embedded built-ins table, and `--plugin-dir` scanning,
-//! delegating core origin/manifest/hashing primitives to `opencode_plugin_runtime::sources`.
+//! delegating core origin/manifest/hashing primitives to `openplan_plugin_runtime::sources`.
 
-pub use opencode_plugin_runtime::sources::{Found, Origin, Tier, content_hash};
+pub use openplan_plugin_runtime::sources::{Found, Origin, Tier, content_hash};
 
 /// Sanitizes and interns `plugin`'s `icons/<name>.svg` files, logging any rejected icons to the
 /// plugin console.
 pub fn intern_icons(plugin: &str, files: &[(String, String)]) {
-    log_rejected_icons(plugin, opencode_plugin_runtime::sources::intern_icons(plugin, files));
+    log_rejected_icons(plugin, openplan_plugin_runtime::sources::intern_icons(plugin, files));
 }
 
 /// Sanitizes and interns `plugin`'s `icons/<name>.svg` files directly from `origin` without
@@ -39,15 +39,15 @@ mod embedded {
     include!(concat!(env!("OUT_DIR"), "/js_builtins.rs"));
 }
 
-/// Registers desktop's and `opencode-plugin-runtime`'s build-time precompiled host JS chunks with
-/// `opencode_plugin_runtime::chunk` once per process so `wasm32` builds decode every host JS
+/// Registers desktop's and `openplan-plugin-runtime`'s build-time precompiled host JS chunks with
+/// `openplan_plugin_runtime::chunk` once per process so `wasm32` builds decode every host JS
 /// helper via `CompiledModule::from_bytes` without compiling JavaScript at runtime.
 pub(crate) fn register_host_chunks() {
     #[cfg(all(target_arch = "wasm32", not(disk_builtins)))]
     {
         static ONCE: std::sync::Once = std::sync::Once::new();
         ONCE.call_once(|| {
-            opencode_plugin_runtime::chunk::register_precompiled(embedded::HOST_CHUNKS);
+            openplan_plugin_runtime::chunk::register_precompiled(embedded::HOST_CHUNKS);
         });
     }
 }
@@ -75,12 +75,12 @@ mod disk {
                     continue;
                 }
                 let Some(name) = dir.file_name().map(|n| n.to_string_lossy().into_owned()) else { continue };
-                let files = opencode_plugin_runtime::sources::read_files(&dir);
+                let files = openplan_plugin_runtime::sources::read_files(&dir);
                 // Borrow kinds straight from the sources (no per-match `String` or per-file `Vec`),
                 // then sort + dedup before leaking so only unique names stay resident.
                 let mut kinds: Vec<&str> = files
                     .iter()
-                    .filter(|(rel, _)| opencode_plugin_runtime::sources::is_script(rel))
+                    .filter(|(rel, _)| openplan_plugin_runtime::sources::is_script(rel))
                     .flat_map(|(_, src)| src.split("ctx.Add").skip(1).filter_map(|rest| rest.split_once('(').map(|(k, _)| k)))
                     .filter(|k| !k.is_empty() && k.chars().all(char::is_alphanumeric))
                     .collect();
@@ -89,7 +89,7 @@ mod disk {
                 let kinds: Vec<&'static str> = kinds.into_iter().map(|k| &*Box::leak(Box::<str>::from(k))).collect();
                 let mut sigs: Vec<String> = files
                     .iter()
-                    .filter(|(rel, _)| opencode_plugin_runtime::sources::is_script(rel))
+                    .filter(|(rel, _)| openplan_plugin_runtime::sources::is_script(rel))
                     .flat_map(|(_, src)| extract_signals(src))
                     .collect();
                 sigs.sort_unstable();
@@ -142,8 +142,8 @@ mod disk {
         if let Some(cached) = cached {
             return cached;
         }
-        let files = opencode_plugin_runtime::sources::read_files(&root().join(plugin_id));
-        let catalogs = opencode_plugin_runtime::catalogs::Catalogs::folder(&files);
+        let files = openplan_plugin_runtime::sources::read_files(&root().join(plugin_id));
+        let catalogs = openplan_plugin_runtime::catalogs::Catalogs::folder(&files);
         let text = catalogs.get(lang, key).or_else(|| catalogs.get("en", key)).map(|s| {
             let leaked: &'static str = Box::leak(s.into_owned().into_boxed_str());
             leaked
@@ -174,12 +174,12 @@ fn read_dir_builtin(root: &Path, id: &str) -> Option<Found> {
     if id.is_empty() || id == "." || id == ".." || id.contains(['/', '\\']) {
         return None;
     }
-    opencode_plugin_runtime::sources::read(Tier::Bundled, &root.join(id)).filter(|f| f.manifest.id == id)
+    openplan_plugin_runtime::sources::read(Tier::Bundled, &root.join(id)).filter(|f| f.manifest.id == id)
 }
 
 #[cfg(not(disk_builtins))]
 struct EmbeddedBuiltin {
-    manifest: opencode_plugin_spec::Manifest,
+    manifest: openplan_plugin_spec::Manifest,
     files: &'static [(&'static str, &'static str)],
     psbc: &'static [(&'static str, &'static [u8])],
     catalogs: &'static [u8],
@@ -208,7 +208,7 @@ fn embedded_builtins() -> &'static [EmbeddedBuiltin] {
         embedded::BUILTINS
             .iter()
             .filter_map(|&(_, files, psbc, catalogs)| {
-                let found = opencode_plugin_runtime::sources::read_embedded(files, psbc, catalogs)?;
+                let found = openplan_plugin_runtime::sources::read_embedded(files, psbc, catalogs)?;
                 Some(EmbeddedBuiltin { manifest: found.manifest, files, psbc, catalogs, error: found.error })
             })
             .collect()
@@ -220,13 +220,13 @@ fn embedded_builtins() -> &'static [EmbeddedBuiltin] {
 pub fn builtins() -> Vec<Found> {
     #[cfg(disk_builtins)]
     {
-        opencode_plugin_runtime::sources::scan(Tier::Bundled, disk::root())
+        openplan_plugin_runtime::sources::scan(Tier::Bundled, disk::root())
     }
     #[cfg(not(disk_builtins))]
     {
         #[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
         {
-            let mut out = opencode_plugin_runtime::sources::scan(Tier::Bundled, repo_root());
+            let mut out = openplan_plugin_runtime::sources::scan(Tier::Bundled, repo_root());
             let embedded: Vec<Found> = {
                 let repo_ids: rustc_hash::FxHashSet<&str> = out.iter().map(|f| f.manifest.id.as_str()).collect();
                 embedded_builtins()
@@ -251,7 +251,7 @@ pub fn builtin_by_id(id: &str) -> Option<Found> {
     #[cfg(disk_builtins)]
     {
         read_dir_builtin(disk::root(), id).or_else(|| {
-            opencode_plugin_runtime::sources::scan(Tier::Bundled, disk::root())
+            openplan_plugin_runtime::sources::scan(Tier::Bundled, disk::root())
                 .into_iter()
                 .find(|f| f.manifest.id == id)
         })
@@ -291,15 +291,15 @@ pub fn scan_roots() -> Vec<(Tier, PathBuf)> {
         if let Some(data) = (env.data_dir)() {
             push(Tier::User, data.join("plugins"));
             if let Some(parent) = data.parent() {
-                push(Tier::User, parent.join("rune-opencode").join("plugins"));
+                push(Tier::User, parent.join("rune-openplan").join("plugins"));
             }
         }
-        if let Some(cfg_dir) = std::env::var_os("OPENCODE_CONFIG_DIR").filter(|v| !v.is_empty()) {
+        if let Some(cfg_dir) = std::env::var_os("OPENPLAN_CONFIG_DIR").filter(|v| !v.is_empty()) {
             push(Tier::User, PathBuf::from(cfg_dir).join("plugins"));
         } else {
             let home = (env.home_dir)();
             if !home.is_empty() {
-                push(Tier::User, PathBuf::from(home).join(".config").join("opencode").join("plugins"));
+                push(Tier::User, PathBuf::from(home).join(".config").join("openplan").join("plugins"));
             }
         }
         tiers
@@ -318,7 +318,7 @@ pub fn folders() -> Vec<Found> {
         let mut seen_ids = std::collections::HashSet::new();
         let mut found = Vec::new();
         for (tier, root) in tiers {
-            for mut item in opencode_plugin_runtime::sources::scan(tier, &root) {
+            for mut item in openplan_plugin_runtime::sources::scan(tier, &root) {
                 if let Some(dir) = item.origin.dir() {
                     let canon = std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
                     if !seen_dirs.insert((tier, canon)) {
@@ -474,6 +474,6 @@ pub fn builtin_message(plugin_id: &str, lang: &str, key: &str) -> Option<&'stati
     }
     #[cfg(not(disk_builtins))]
     {
-        opencode_plugin_runtime::sources::builtin_message(embedded::BUILTINS, plugin_id, lang, key)
+        openplan_plugin_runtime::sources::builtin_message(embedded::BUILTINS, plugin_id, lang, key)
     }
 }

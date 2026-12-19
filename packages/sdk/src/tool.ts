@@ -1,2 +1,2 @@
-export { Error, RegistrationError } from "@opencode/schema/tool"
-export type { ToolContext as Context, Info } from "@opencode/plugin/promise/tool"
+export { Error, RegistrationError } from "@openplan/schema/tool"
+export type { ToolContext as Context, Info } from "@openplan/plugin/promise/tool"

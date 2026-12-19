@@ -4,7 +4,7 @@
 
 use std::time::Duration;
 
-use opencode_kit::browser_rpc::{Command, Outcome, TargetMeta, WireFile, failure_code, new_file_id};
+use openplan_kit::browser_rpc::{Command, Outcome, TargetMeta, WireFile, failure_code, new_file_id};
 use rune::time::Instant;
 use serde_json::{Value, json};
 

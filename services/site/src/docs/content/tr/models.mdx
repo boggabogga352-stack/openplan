@@ -9,7 +9,7 @@ Geçerli oturum için `/models` ile bir model seçin:
 /models
 ```
 
-OpenCode, [models.dev](https://models.dev) kataloğundaki, sağlayıcı entegrasyonlarındaki ve kendi yapılandırmanızdaki
+OpenPlan, [models.dev](https://models.dev) kataloğundaki, sağlayıcı entegrasyonlarındaki ve kendi yapılandırmanızdaki
 modelleri listeler. Model seçim ekranında yalnızca etkin ve sağlayıcısı bu projede kullanılabilen modeller gösterilir.
 Sağlayıcı bağlama adımları için [Sağlayıcılar](/providers) sayfasına bakın.
 
@@ -33,24 +33,24 @@ Kullanılabilirlik projeye özgüdür:
 Varsayılan modeli değiştirmeden, yalnızca çalıştırdığınız komut için bir model seçmek üzere `--model` kullanın:
 
 ```bash
-opencode run --model anthropic/claude-sonnet-5-5 "Refactor parseToken"
+openplan run --model anthropic/claude-sonnet-5-5 "Refactor parseToken"
 ```
 
 Agent'lar ve komutlar da kendi modellerini seçebilir. Bkz. [Agent'lar](/agents) ve [Komutlar](/commands).
 
 ## Varsayılanlar
 
-Yeni iş için varsayılanı seçmek üzere `opencode.json` veya `opencode.jsonc` içinde `model` ayarlayın:
+Yeni iş için varsayılanı seçmek üzere `openplan.json` veya `openplan.jsonc` içinde `model` ayarlayın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "anthropic/claude-sonnet-5-5",
 }
 ```
 
 Yapılandırmada belirttiğiniz model etkinse ve sağlayıcısı kullanılabiliyorsa kataloğun varsayılan modeli olur.
-Aksi hâlde OpenCode, desteklenen modeller arasından kullanılabilen en yeni modeli seçer.
+Aksi hâlde OpenPlan, desteklenen modeller arasından kullanılabilen en yeni modeli seçer.
 
 - Bir oturum için zaten seçilmiş bir model, yapılandırılmış varsayılanın önüne geçer.
 - Bir oturumun modelini değiştirmek yapılandırma dosyasını yeniden yazmaz.
@@ -60,22 +60,22 @@ Yapılandırma konumları ve öncelik sırası için [Yapılandırma](/config) s
 
 ## Ücretsiz modeller
 
-[Ücretsiz OpenCode modellerini](/console/models#free-models) gizlemek için sunucu sürecinde `OPENCODE_DISABLE_FREE_MODELS=1`
+[Ücretsiz OpenPlan modellerini](/console/models#free-models) gizlemek için sunucu sürecinde `OPENPLAN_DISABLE_FREE_MODELS=1`
 (veya `true`) ayarlayın:
 
 ```bash
-OPENCODE_DISABLE_FREE_MODELS=1 opencode serve
+OPENPLAN_DISABLE_FREE_MODELS=1 openplan serve
 ```
 
 Paylaşılan arka plan sunucusu için:
 
 ```bash
-opencode service set env OPENCODE_DISABLE_FREE_MODELS 1
+openplan service set env OPENPLAN_DISABLE_FREE_MODELS 1
 ```
 
-Girdi için ücret almayan `opencode` veya `opencode-go` modelleri ücretsiz sayılır. Bu modeller katalogdan ve
+Girdi için ücret almayan `openplan` veya `openplan-go` modelleri ücretsiz sayılır. Bu modeller katalogdan ve
 varsayılan seçeneklerden kaldırılır. Doğrudan seçmeye çalışırsanız `Model unavailable` hatası alırsınız. Oturum
-açmadıysanız `opencode` sağlayıcısı görünmez. Bir OpenCode Console hesabı bağladığınızda veya `OPENCODE_API_KEY`
+açmadıysanız `openplan` sağlayıcısı görünmez. Bir OpenPlan Console hesabı bağladığınızda veya `OPENPLAN_API_KEY`
 değerini ayarladığınızda sağlayıcının ücretli modelleri yeniden görünür.
 
 Ücretsiz modelleri kuruluşunuzdaki herkes için engellemek istiyorsanız bunun yerine bir politika kullanın. Bkz.
@@ -87,7 +87,7 @@ Varyantlar tek bir model için adlandırılmış seçeneklerdir; genellikle akı
 kullanılır. Bir çalıştırma, oturum, agent veya komut için seçerken `#variant` ekleyin:
 
 ```bash
-opencode run --model openai/gpt-6.1-sol#high "Review this migration plan"
+openplan run --model openai/gpt-6.1-sol#high "Review this migration plan"
 ```
 
 Varyant adları seçili modelin güncel katalog üst verisinden gelir. `low`, `high` ve `max` gibi adlar her model için
@@ -95,9 +95,9 @@ kullanılamaz ve bilinmeyen bir varyant model çözümleme hatası üretir.
 
 Modelin `variants` dizisinde yeni varyantlar tanımlayın veya aynı kimliğe sahip katalog varyantlarını değiştirin:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "models": {
@@ -130,10 +130,10 @@ Modelin `variants` dizisinde yeni varyantlar tanımlayın veya aynı kimliğe sa
 Her varyant `settings`, `headers` ve `body` içerebilir. Değerleri sağlayıcı ve model değerlerinden sonra uygulanır.
 
 Bir modelin akıl yürütme varyantlarını değiştirmek için akıl yürütme denetimlerini
-[models.dev](https://models.dev) v2 biçimini kullanarak `capabilities.reasoning` içinde tanımlayın. OpenCode modelin
+[models.dev](https://models.dev) v2 biçimini kullanarak `capabilities.reasoning` içinde tanımlayın. OpenPlan modelin
 paketi için varyantları bunlardan oluşturur:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -165,7 +165,7 @@ paketi için varyantları bunlardan oluşturur:
 
 Sağlayıcı ve model girdileri istekleri `settings`, `headers` ve `body` ile özelleştirebilir:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -196,7 +196,7 @@ Sağlayıcı ve model girdileri istekleri `settings`, `headers` ve `body` ile ö
 | `headers`  | Ek HTTP istek başlıkları.                                          |
 | `body`     | Sağlayıcıya özgü istek gövdesi alanları.                           |
 
-OpenCode önce sağlayıcı değerlerini, sonra model değerlerini, son olarak da seçili varyantın değerlerini uygular.
+OpenPlan önce sağlayıcı değerlerini, sonra model değerlerini, son olarak da seçili varyantın değerlerini uygular.
 
 - İç içe `settings` ve `body` nesneleri birleştirilir.
 - Sonraki diziler ve skaler değerler önceki değerlerin yerini alır.
@@ -207,9 +207,9 @@ OpenCode önce sağlayıcı değerlerini, sonra model değerlerini, son olarak d
 
 Bir API modeline kullanımı daha kolay bir katalog kimliği vermek için `modelID` kullanın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "openai/coding-default",
   "providers": {
     "openai": {
@@ -234,14 +234,14 @@ Bir API modeline kullanımı daha kolay bir katalog kimliği vermek için `model
 }
 ```
 
-Bu örnekte `openai/coding-default` ile modeli seçersiniz. Sağlayıcıya `gpt-6.1-sol` kimliği gönderilir. OpenCode,
+Bu örnekte `openai/coding-default` ile modeli seçersiniz. Sağlayıcıya `gpt-6.1-sol` kimliği gönderilir. OpenPlan,
 katalogda bulunmayan bir model için aşağıdaki varsayımları kullanır:
 
 - JSON araç desteği, metin ve görsel girdisi ve metin çıktısı. `capabilities.freeform` biçimi listelemediği sürece serbest biçimli araç girdisi yoktur.
 - Bağlam limiti 200.000 token, çıktı limiti 32.000 token.
 - Belirtilmemiş bir girdi limiti.
 
-OpenCode `text`, `regex` ve `lark` biçimlerini tanır. models.dev'deki diğer biçim adları yok sayılır, ancak model ve
+OpenPlan `text`, `regex` ve `lark` biçimlerini tanır. models.dev'deki diğer biçim adları yok sayılır, ancak model ve
 araçları kullanılabilir kalır. Katalogdaki modele istek ileten proxy serbest biçimli araçları reddediyorsa o model için
 `capabilities.freeform` değerini `[]` olarak ayarlayın.
 
@@ -250,7 +250,7 @@ değerlerini biliyorsanız ayarlayın; belirttiğiniz değerler varsayımların 
 değerini kullanır ancak `limit.context` sınırını aşmaz. Bkz. [Pencere](/compaction#window).
 Bir modeli kullanılabilir modeller kataloğundan gizlemek için `disabled: true` ekleyin:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -269,7 +269,7 @@ Bir modeli kullanılabilir modeller kataloğundan gizlemek için `disabled: true
 Akıl yürütme verilerini kendine özgü bir asistan mesajı alanında akış hâlinde gönderen OpenAI uyumlu modeller için
 `compatibility.reasoningField` alanını ayarlayın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "local": {
@@ -285,22 +285,22 @@ Akıl yürütme verilerini kendine özgü bir asistan mesajı alanında akış h
 }
 ```
 
-OpenCode `reasoning`, `reasoning_content` ve `reasoning_text` alanlarını tanır. Sağlayıcıya özgü başka bir alan adı da
-kullanabilirsiniz. OpenCode akıştaki akıl yürütme verilerini bu alandan okur ve önceki asistan mesajlarını modele
+OpenPlan `reasoning`, `reasoning_content` ve `reasoning_text` alanlarını tanır. Sağlayıcıya özgü başka bir alan adı da
+kullanabilirsiniz. OpenPlan akıştaki akıl yürütme verilerini bu alandan okur ve önceki asistan mesajlarını modele
 yeniden gönderirken alanı geri yükler.
 İlgili `requireReasoning` alanı için [Uyumluluk](#compatibility) bölümüne bakın.
 
 ## Prompt önbelleği
 
-OpenCode, Anthropic gibi önbellek kesme noktalarına ihtiyaç duyduğu bilinen rotalarda promptlara bu işaretleri otomatik
-olarak ekler. Claude modelleri LiteLLM gibi OpenAI uyumlu bir proxy üzerinden sunulduğunda OpenCode, Anthropic biçimindeki
+OpenPlan, Anthropic gibi önbellek kesme noktalarına ihtiyaç duyduğu bilinen rotalarda promptlara bu işaretleri otomatik
+olarak ekler. Claude modelleri LiteLLM gibi OpenAI uyumlu bir proxy üzerinden sunulduğunda OpenPlan, Anthropic biçimindeki
 `cache_control` işaretlerinin gerekli olduğunu belirleyemez. Bu modeller için `compatibility.cacheFormat` alanını ayarlayın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "litellm": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://litellm.example.com/v1" },
       "models": {
         "claude-sonnet-5-5": {
@@ -317,7 +317,7 @@ olarak ekler. Claude modelleri LiteLLM gibi OpenAI uyumlu bir proxy üzerinden s
 }
 ```
 
-OpenCode ardından son araç tanımını, sistem promptunu ve en son mesajı `cache_control: { "type": "ephemeral" }` ile
+OpenPlan ardından son araç tanımını, sistem promptunu ve en son mesajı `cache_control: { "type": "ephemeral" }` ile
 işaretler; böylece endpoint'in varsayılan beş dakikalık önbellek ömrü kullanılır. Aynı işaretleri kabul eden ancak araç
 tanımlarında yok sayan Alibaba Model Studio modelleri için `"alibaba"` kullanın. Sağladığı her model aynı biçimi kabul
 ediyorsa `compatibility.cacheFormat` değerini bunun yerine sağlayıcıda ayarlayın. Diğer alanlar için
@@ -325,11 +325,11 @@ ediyorsa `compatibility.cacheFormat` değerini bunun yerine sağlayıcıda ayarl
 
 ### Önbellek ömrü
 
-OpenCode varsayılan olarak önbellek süresi göndermez. Her sağlayıcı kendi varsayılan süresini kullanır. Anthropic'te bu
+OpenPlan varsayılan olarak önbellek süresi göndermez. Her sağlayıcı kendi varsayılan süresini kullanır. Anthropic'te bu
 süre beş dakikadır. Farklı bir süre istemek için sağlayıcıda veya modelde `settings.cache.ttl` değerini ayarlayın.
 Model ayarı, sağlayıcı ayarının önüne geçer.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "anthropic": {
@@ -342,7 +342,7 @@ Model ayarı, sağlayıcı ayarının önüne geçer.
 }
 ```
 
-`ttl` bir sayı ve bir birim alır: `ms`, `s`, `m`, `h` veya `d`, örneğin `"5m"`, `"1h"` veya `"24h"`. OpenCode bunu olduğu
+`ttl` bir sayı ve bir birim alır: `ms`, `s`, `m`, `h` veya `d`, örneğin `"5m"`, `"1h"` veya `"24h"`. OpenPlan bunu olduğu
 gibi gönderir; bu nedenle sağlayıcının kabul ettiği bir değer kullanın:
 
 | API | Sürenin gönderildiği alan |
@@ -363,7 +363,7 @@ beş dakikalık önbelleğe yazmak için ise 1,25 katını alır.
 alanda geldiğini veya endpoint'in `prompt_cache_key` kabul edip etmediğini belirtir. Her model tek bir API üzerinden sunulur ve bir alan
 yalnızca o API onu okuduğunda etkili olur. Diğer alanlar yok sayılır.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "local": {
@@ -379,7 +379,7 @@ yalnızca o API onu okuduğunda etkili olur. Diğer alanlar yok sayılır.
 ```
 
 Sağlayıcının `compatibility` ayarı tüm modelleri için geçerlidir. Modelin kendi `compatibility` ayarı, belirttiği her alan
-için sağlayıcı ayarının önüne geçer. OpenCode önce modelin API'si için [models.dev](https://models.dev) tarafından
+için sağlayıcı ayarının önüne geçer. OpenPlan önce modelin API'si için [models.dev](https://models.dev) tarafından
 yayımlanan değerleri kullanır: `reasoningField`, `maxTokensField` ve `mediaInput`, ayrıca models.dev API'nin desteklediğini
 belirtiyorsa `supportsEffortUpdates` ve `supportsSystemUpdates`. Ardından modelin yapılandırmasını uygular. Ayarlanmayan
 alanlar için sağlayıcı paketi kendi varsayılanını kullanır veya değeri otomatik olarak belirler.
@@ -402,7 +402,7 @@ alanlar için sağlayıcı paketi kendi varsayılanını kullanır veya değeri 
 
 ## Yerel
 
-OpenCode Ollama, LM Studio ve vLLM modellerini varsayılan yerel adreslerinde otomatik olarak keşfeder. OpenAI uyumlu herhangi
+OpenPlan Ollama, LM Studio ve vLLM modellerini varsayılan yerel adreslerinde otomatik olarak keşfeder. OpenAI uyumlu herhangi
 bir sunucuyu da elle yapılandırabilirsiniz.
 
 ```text
@@ -415,20 +415,20 @@ vllm/Qwen/Qwen3-Coder-30B-A3B-Instruct
 
 Ollama `http://127.0.0.1:11434` adresinde dinlerken `ollama` sağlayıcı kimliğiyle keşfedilen bir model seçin:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "ollama/gemma3:4b",
 }
 ```
 
-OpenCode model listesini arka planda yeniler. Bağlam, görsel işleme ve araç kullanımı özelliklerini Ollama'dan okur.
+OpenPlan model listesini arka planda yeniler. Bağlam, görsel işleme ve araç kullanımı özelliklerini Ollama'dan okur.
 Yalnızca gömme üreten modeller listeye alınmaz.
 
 Başka bir ana bilgisayar veya bağlantı noktası için Ollama'nın OpenAI uyumlu URL'sini ayarlayın. Keşif yine aynı yol
 önekinde yerel Ollama API'sini kullanır:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "ollama": {
@@ -442,26 +442,26 @@ Başka bir ana bilgisayar veya bağlantı noktası için Ollama'nın OpenAI uyum
 ```
 
 - Endpoint bearer kimlik doğrulaması gerektirmiyorsa `apiKey` alanını atlayın.
-- Keşfi `"plugins": ["-opencode.provider.ollama"]` ile kapatın.
+- Keşfi `"plugins": ["-openplan.provider.ollama"]` ile kapatın.
 
 ### LM Studio
 
 LM Studio sunucusu `http://127.0.0.1:1234` adresinde kimlik doğrulaması olmadan çalışıyorsa bulunan modellerden birini
 `lmstudio` sağlayıcı kimliğiyle seçin:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "lmstudio/google/gemma-4-26b-a4b",
 }
 ```
 
-OpenCode model listesini arka planda yeniler. Bağlam, görsel işleme ve araç kullanımı özelliklerini LM Studio'dan okur.
+OpenPlan model listesini arka planda yeniler. Bağlam, görsel işleme ve araç kullanımı özelliklerini LM Studio'dan okur.
 Gömme modelleri listeye alınmaz.
 
 Başka bir ana bilgisayar veya bağlantı noktası için OpenAI uyumlu URL'yi ayarlayın. Modeller yine otomatik olarak keşfedilir:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "lmstudio": {
@@ -475,20 +475,20 @@ Başka bir ana bilgisayar veya bağlantı noktası için OpenAI uyumlu URL'yi ay
 ```
 
 - LM Studio kimlik doğrulaması kapalıyken `apiKey` alanını atlayın.
-- Keşfi `"plugins": ["-opencode.provider.lmstudio"]` ile kapatın.
+- Keşfi `"plugins": ["-openplan.provider.lmstudio"]` ile kapatın.
 
 ### vLLM
 
 vLLM `http://127.0.0.1:8000` adresinde dinlerken `vllm` sağlayıcı kimliğiyle keşfedilen bir model seçin:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "vllm/Qwen/Qwen3-Coder-30B-A3B-Instruct",
 }
 ```
 
-OpenCode `/health` adresini denetler ve `/v1/models` listesini arka planda yeniler. Bildirilen `max_model_len` değerini
+OpenPlan `/health` adresini denetler ve `/v1/models` listesini arka planda yeniler. Bildirilen `max_model_len` değerini
 bağlam limiti olarak kullanır ve yalnızca sahibi `vllm` olan model kartlarını listeye alır.
 
 Otomatik bulunan modellerin bildirdiği yetenekler arasında metin girdisi ve çıktısı vardır, ancak görsel işleme ve
@@ -497,7 +497,7 @@ etkinleştirebilir. Otomatik model bulma bu seçenekleri bildirmez.
 
 Başka bir endpoint ya da kimlik doğrulaması gerektiren bir sunucu kullanıyorsanız OpenAI uyumlu URL'yi ayarlayın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "vllm": {
@@ -511,22 +511,22 @@ Başka bir endpoint ya da kimlik doğrulaması gerektiren bir sunucu kullanıyor
 ```
 
 - Kimlik doğrulama kapalıyken `apiKey` alanını atlayın.
-- Keşfi `"plugins": ["-opencode.provider.vllm"]` ile kapatın.
-- Yol önekli proxy'ler desteklenir. Örneğin `https://example.com/vllm/v1` adresini ayarlarsanız OpenCode
+- Keşfi `"plugins": ["-openplan.provider.vllm"]` ile kapatın.
+- Yol önekli proxy'ler desteklenir. Örneğin `https://example.com/vllm/v1` adresini ayarlarsanız OpenPlan
   `/vllm/health` adresini denetler ve modelleri `/vllm/v1/models` üzerinden bulur.
 
 ### Uyumlu
 
 Başka bir OpenAI uyumlu sunucu için sağlayıcı paketini, endpoint'i ve en az bir modeli tanımlayın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "local/coder",
   "providers": {
     "local": {
       "name": "Local server",
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "http://127.0.0.1:1234/v1",
       },
@@ -549,7 +549,7 @@ Başka bir OpenAI uyumlu sunucu için sağlayıcı paketini, endpoint'i ve en az
 }
 ```
 
-Sunucunun gerçek model adını, limitlerini, girdi ve çıktı türlerini ve araç desteğini kullanın. OpenCode, özel model için
+Sunucunun gerçek model adını, limitlerini, girdi ve çıktı türlerini ve araç desteğini kullanın. OpenPlan, özel model için
 kullandığı varsayılan değerlerin doğru olup olmadığını belirleyemez. Endpoint anahtar gerektiriyorsa `settings` içine
 `"apiKey": "{env:LOCAL_API_KEY}"` örneğindeki gibi ortam değişkenine başvuran bir `apiKey` ekleyin. Gizli değerleri commit etmeyin.
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Builds, trims, signs, and installs `OpenCode Browser Engine.app` into
-# `~/Library/Application Support/co.anomaly.opencode/browser-engine/<version>/`
+# Builds, trims, signs, and installs `OpenPlan Browser Engine.app` into
+# `~/Library/Application Support/co.anomaly.openplan/browser-engine/<version>/`
 # (or a custom directory passed as `$1`).
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,7 +11,7 @@ CEF_BUILD="$(grep -A1 '^name = "cef-dll-sys"$' "$ENGINE_DIR/Cargo.lock" | sed -n
 ENGINE_REVISION="$(sed -n 's/^pub const ENGINE_REVISION: u32 = \([0-9]*\);$/\1/p' "$ENGINE_DIR/../../crates/browser-pane/src/installer.rs")"
 [[ -n "$CEF_BUILD" && -n "$ENGINE_REVISION" ]] || { echo "CEF build or ENGINE_REVISION not found" >&2; exit 1; }
 ENGINE_VERSION="$CEF_BUILD.$ENGINE_REVISION"
-DEST_ROOT="${1:-$HOME/Library/Application Support/co.anomaly.opencode/browser-engine/$ENGINE_VERSION}"
+DEST_ROOT="${1:-$HOME/Library/Application Support/co.anomaly.openplan/browser-engine/$ENGINE_VERSION}"
 
 MANIFEST="$ENGINE_DIR/Cargo.toml"
 
@@ -22,36 +22,36 @@ mkdir -p "$CEF_PATH"
 
 TARGET_DIR="${CARGO_TARGET_DIR:-$(cd "$SCRIPT_DIR/../../.." && pwd)/target/browser-engine}"
 
-echo "Building opencode-browser-engine (--release)..."
+echo "Building openplan-browser-engine (--release)..."
 cargo build -j 4 --release --manifest-path "$MANIFEST" --target-dir "$TARGET_DIR" --bins
 
-MAIN_BIN="$TARGET_DIR/release/opencode-browser-engine"
-HELPER_BIN="$TARGET_DIR/release/opencode-browser-engine-helper"
+MAIN_BIN="$TARGET_DIR/release/openplan-browser-engine"
+HELPER_BIN="$TARGET_DIR/release/openplan-browser-engine-helper"
 CEF_DIR="$("$MAIN_BIN" --print-cef-dir)"
 
 STAGE="$DEST_ROOT.staging.$$"
-APP="$STAGE/OpenCode Browser Engine.app"
+APP="$STAGE/OpenPlan Browser Engine.app"
 rm -rf "$STAGE"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Frameworks" "$APP/Contents/Resources"
 
-cp "$MAIN_BIN" "$APP/Contents/MacOS/opencode-browser-engine"
+cp "$MAIN_BIN" "$APP/Contents/MacOS/openplan-browser-engine"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>opencode-browser-engine</string>
-  <key>CFBundleDisplayName</key><string>OpenCode Browser Engine</string>
-  <key>CFBundleIdentifier</key><string>co.anomaly.opencode.browser-engine</string>
-  <key>CFBundleExecutable</key><string>opencode-browser-engine</string>
+  <key>CFBundleName</key><string>openplan-browser-engine</string>
+  <key>CFBundleDisplayName</key><string>OpenPlan Browser Engine</string>
+  <key>CFBundleIdentifier</key><string>co.anomaly.openplan.browser-engine</string>
+  <key>CFBundleExecutable</key><string>openplan-browser-engine</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>$ENGINE_VERSION</string>
   <key>CFBundleShortVersionString</key><string>$ENGINE_VERSION</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSUIElement</key><string>1</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSCameraUsageDescription</key><string>OpenCode lets websites you allow in the browser pane use your camera.</string>
-  <key>NSMicrophoneUsageDescription</key><string>OpenCode uses your microphone for voice calls and lets websites you allow in the browser pane use it.</string>
+  <key>NSCameraUsageDescription</key><string>OpenPlan lets websites you allow in the browser pane use your camera.</string>
+  <key>NSMicrophoneUsageDescription</key><string>OpenPlan uses your microphone for voice calls and lets websites you allow in the browser pane use it.</string>
   <key>LSEnvironment</key><dict>
     <key>MallocNanoZone</key><string>0</string>
   </dict>
@@ -68,7 +68,7 @@ find "$APP/Contents/Frameworks/Chromium Embedded Framework.framework/Resources" 
 SIGN_ID="${MAC_APP_SIGN:--}"
 
 for SUFFIX in "Helper" "Helper (GPU)" "Helper (Renderer)" "Helper (Plugin)" "Helper (Alerts)"; do
-  HNAME="opencode-browser-engine $SUFFIX"
+  HNAME="openplan-browser-engine $SUFFIX"
   HAPP="$APP/Contents/Frameworks/$HNAME.app"
   mkdir -p "$HAPP/Contents/MacOS"
   cp "$HELPER_BIN" "$HAPP/Contents/MacOS/$HNAME"
@@ -79,7 +79,7 @@ for SUFFIX in "Helper" "Helper (GPU)" "Helper (Renderer)" "Helper (Plugin)" "Hel
 <plist version="1.0"><dict>
   <key>CFBundleName</key><string>$HNAME</string>
   <key>CFBundleDisplayName</key><string>$HNAME</string>
-  <key>CFBundleIdentifier</key><string>co.anomaly.opencode.browser-engine.$ID_SUFFIX</string>
+  <key>CFBundleIdentifier</key><string>co.anomaly.openplan.browser-engine.$ID_SUFFIX</string>
   <key>CFBundleExecutable</key><string>$HNAME</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>$ENGINE_VERSION</string>
@@ -105,4 +105,4 @@ rm -rf "$DEST_ROOT.old"
 mv "$STAGE" "$DEST_ROOT"
 rm -rf "$DEST_ROOT.old"
 
-echo "Installed: $DEST_ROOT/OpenCode Browser Engine.app"
+echo "Installed: $DEST_ROOT/OpenPlan Browser Engine.app"

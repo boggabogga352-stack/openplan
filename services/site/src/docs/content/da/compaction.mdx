@@ -1,6 +1,6 @@
 ---
 title: "Komprimering"
-description: "Komprimering opsummerer ældre samtale, automatisk eller efter anmodning, så en OpenCode-session kan fortsætte forbi modellens kontekstgrænse."
+description: "Komprimering opsummerer ældre samtale, automatisk eller efter anmodning, så en OpenPlan-session kan fortsætte forbi modellens kontekstgrænse."
 ---
 
 Komprimering skaber plads i en lang session ved at erstatte ældre samtale med et
@@ -8,8 +8,8 @@ resumé, så sessionen kan fortsætte forbi modellens kontekstgrænse.
 
 ## Sådan virker det
 
-Når en session nærmer sig modellens kontekstgrænse, opsummerer OpenCode
-hele den aktuelle samtale. Ud over resuméet bevarer OpenCode den seneste del af samtalen,
+Når en session nærmer sig modellens kontekstgrænse, opsummerer OpenPlan
+hele den aktuelle samtale. Ud over resuméet bevarer OpenPlan den seneste del af samtalen,
 som standard omkring 15.000 tokens, så de seneste detaljer stadig er tilgængelige i deres oprindelige form.
 
 ```text
@@ -26,9 +26,9 @@ resumé med samtalen siden det checkpoint.
 
 Automatisk komprimering er slået til som standard:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": true,
     "keep": { "tokens": 15000 },
@@ -44,7 +44,7 @@ eller start komprimeringen manuelt, før den starter automatisk.
 Anmod om komprimering når som helst, også for en kort historik:
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{}'
+openplan api post /api/session/ses_example/compact --data '{}'
 ```
 
 Kommandoen `api` finder baggrundstjenesten og autentificerer sig over for den. Svaret
@@ -62,16 +62,16 @@ Angiv et `id` for at gøre et præcist retry idempotent. Genbrug af ID'et til en
 anmodning returnerer en konflikt.
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
+openplan api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
 ```
 
 ## Indstillinger
 
-Føj `compaction` til enhver [OpenCode-konfigurationsfil](/config):
+Føj `compaction` til enhver [OpenPlan-konfigurationsfil](/config):
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": false,
     "keep": { "tokens": 24000 },
@@ -106,13 +106,13 @@ Føj `compaction` til enhver [OpenCode-konfigurationsfil](/config):
 ### Kontekstvindue
 
 Kontekstvinduet svarer til modellens inputgrænse (`limit.input`), dog højst dens kontekstgrænse (`limit.context`). Hvis modellen
-kun har den ene grænse, bruges den. Hvis modellen ikke har nogen af grænserne, komprimerer OpenCode ikke automatisk, men
+kun har den ene grænse, bruges den. Hvis modellen ikke har nogen af grænserne, komprimerer OpenPlan ikke automatisk, men
 komprimerer én gang, hvis udbyderen afviser en anmodning, fordi den er for lang.
 
 En grænse i konfigurationen erstatter kun det tilsvarende felt. Hvis kataloget angiver begge grænser, forbliver vinduet
 på katalogets inputgrænse, hvis du kun hæver `limit.context`. Angiv derfor også `limit.input`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -128,23 +128,23 @@ på katalogets inputgrænse, hvis du kun hæver `limit.context`. Angiv derfor og
 
 ## Model
 
-Som standard skriver OpenCode selv resuméet med sessionens model. Angiv
+Som standard skriver OpenPlan selv resuméet med sessionens model. Angiv
 `agents.compaction.model` for at bruge en anden model til resuméer:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "compaction": { "model": "anthropic/claude-sonnet-5-5" },
   },
 }
 ```
 
-Hvis OpenCode ikke kan finde modellen, bruger det i stedet sessionens model.
+Hvis OpenPlan ikke kan finde modellen, bruger det i stedet sessionens model.
 
 ## Baggrundskomprimering
 
-OpenCode skriver resuméet på forhånd, mens sessionen fortsætter, og skifter det ind, når komprimeringen er nødvendig.
+OpenPlan skriver resuméet på forhånd, mens sessionen fortsætter, og skifter det ind, når komprimeringen er nødvendig.
 Automatisk komprimering sætter derefter ikke sessionen på pause for at skrive et:
 
 ```text
@@ -160,15 +160,15 @@ og grænsen.
 | --- | --- |
 | Omkostning | Resuméanmodningen genbruger prompt-cachen. Et resumé, der aldrig bruges, f.eks. fordi sessionen slutter før grænsen, koster stadig tokens. |
 | Ventning | Hvis resuméet stadig skrives, når komprimeringen er nødvendig, venter sessionen på, at det bliver færdigt. |
-| Fallback | OpenCode laver et nyt resumé på normal vis, hvis samtalen siden det klargjorte resumé er vokset med mere end ca. 40 % af grænsen, eller hvis begyndelsen af samtalen har ændret sig. |
+| Fallback | OpenPlan laver et nyt resumé på normal vis, hvis samtalen siden det klargjorte resumé er vokset med mere end ca. 40 % af grænsen, eller hvis begyndelsen af samtalen har ændret sig. |
 | Sprunget over | Bruges ikke til native komprimering. Lige efter et modelskift eller efter en pause længere end prompt-cachens levetid starter det i stedet fra det næste svar. |
 | Lagring | Klargjorte resuméer opbevares i hukommelsen og går tabt ved genstart. |
 
 Slå det fra for kun at skrive resuméet, når komprimeringen er nødvendig:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "background": false,
   },
@@ -180,9 +180,9 @@ Slå det fra for kun at skrive resuméet, når komprimeringen er nødvendig:
 Nogle udbydere kan i stedet komprimere samtalen på deres side. Aktivér det pr.
 udbyder eller model med `settings.compaction`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "compaction": { "type": "native" } },
@@ -195,9 +195,9 @@ udbyder eller model med `settings.compaction`:
 ```
 
 En modelindstilling tilsidesætter udbyderindstillingen. `native` bruger udbyderens
-komprimering; `summary` bruger OpenCodes egen.
+komprimering; `summary` bruger OpenPlans egen.
 
-Med native komprimering sender OpenCode samtalen til udbyderens
+Med native komprimering sender OpenPlan samtalen til udbyderens
 komprimeringsendpoint. Udbyderen returnerer et uigennemsigtigt, krypteret element, der
 erstatter den ældre samtale. Dine nylige beskeder og vedhæftninger op til
 `keep.tokens` beholdes ved siden af det:
@@ -212,7 +212,7 @@ after    [ encrypted checkpoint + recent user messages ]
 | Understøttelse | OpenAI Responses-modeller. Understøttelsen varierer efter deployment og model. |
 | Grænse | Samme `auto`- og `buffer`-indstillinger som resumékomprimering. Manuelle anmodninger virker også. |
 | Portabilitet | Et krypteret checkpoint virker kun med den samme udbyder og model. Hvis du skifter model, fortsætter sessionen i stedet fra den oprindelige samtale. |
-| For lang | Hvis udbyderen afviser en komprimering som for lang, prøver OpenCode igen med en mindre anmodning. Den skifter ikke til et resumé. |
+| For lang | Hvis udbyderen afviser en komprimering som for lang, prøver OpenPlan igen med en mindre anmodning. Den skifter ikke til et resumé. |
 
 ## Resuméer
 
@@ -241,7 +241,7 @@ sessionens baseline; se [Instruktioner](/instructions).
 | --- | --- |
 | Model | Resumékomprimering følger `agents.compaction.model`; ellers bruger den sessionens model. Native komprimering bruger altid sessionens model. |
 | Historik | Komprimering kræver ældre samtale at erstatte. Den kan ikke skabe plads, når en anmodning mest består af faste instruktioner og værktøjsskemaer. |
-| Størrelse | Hvis samtalen, der skal komprimeres, selv er for lang, sender OpenCode en forkortet tekstversion og kan udelade de ældste udvekslinger. |
+| Størrelse | Hvis samtalen, der skal komprimeres, selv er for lang, sender OpenPlan en forkortet tekstversion og kan udelade de ældste udvekslinger. |
 | Gendannelse | En anmodning, der afvises som for lang, komprimeres og prøves igen én gang. En anden afvisning returneres som en fejl. |
 | Lagring | Tidligere beskeder forbliver gemt, også når de ikke længere sendes til modellen. |
 

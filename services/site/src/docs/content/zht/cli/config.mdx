@@ -1,38 +1,38 @@
 ---
 title: "設定"
-description: "設定 OpenCode CLI 與 TUI 的每一項設定。"
+description: "設定 OpenPlan CLI 與 TUI 的每一項設定。"
 ---
 
-CLI 設定只控制終端機用戶端。它們與 `opencode.json(c)` 中的伺服器及專案設定
+CLI 設定只控制終端機用戶端。它們與 `openplan.json(c)` 中的伺服器及專案設定
 各自獨立。
 
 按 `Ctrl+P`，然後選擇 **Open settings**，即可從 TUI 變更常用設定。
 
-<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenCode TUI settings dialog" />
+<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenPlan TUI settings dialog" />
 
 ## 設定檔
 
-OpenCode 將 CLI 設定儲存在單一全域檔案中：
+OpenPlan 將 CLI 設定儲存在單一全域檔案中：
 
 ```text
-~/.config/opencode/cli.json
+~/.config/openplan/cli.json
 ```
 
-設定 `$XDG_CONFIG_HOME` 時，OpenCode 會使用：
+設定 `$XDG_CONFIG_HOME` 時，OpenPlan 會使用：
 
 ```text
-$XDG_CONFIG_HOME/opencode/cli.json
+$XDG_CONFIG_HOME/openplan/cli.json
 ```
 
 沒有專案本機的 CLI 設定檔。加入已發布的 JSON Schema 以供驗證與自動完成：
 
 ```json title="cli.json"
 {
-  "$schema": "https://opencode.ai/v2/cli.json"
+  "$schema": "https://openplan.ai/v2/cli.json"
 }
 ```
 
-OpenCode 會在建立或移轉此檔案時加入 `$schema`。有效的編輯會在 TUI 執行時重新載入。
+OpenPlan 會在建立或移轉此檔案時加入 `$schema`。有效的編輯會在 TUI 執行時重新載入。
 
 未知的設定會被忽略。請保留 `$schema`，讓編輯器標示無效的值。
 
@@ -48,13 +48,13 @@ V1 將終端機用戶端設定儲存在 `tui.json`。V2 只在移轉時讀取一
 
 ## 內嵌設定
 
-設定 `OPENCODE_CLI_CONFIG_CONTENT`，從內嵌 JSON 套用 CLI 設定：
+設定 `OPENPLAN_CLI_CONFIG_CONTENT`，從內嵌 JSON 套用 CLI 設定：
 
 ```sh
-OPENCODE_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' opencode
+OPENPLAN_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' openplan
 ```
 
-OpenCode 會將內嵌設定合併到全域 `cli.json` 之上。巢狀物件會合併，而來自環境的陣列與純量
+OpenPlan 會將內嵌設定合併到全域 `cli.json` 之上。巢狀物件會合併，而來自環境的陣列與純量
 值會取代全域值。只要變數存在，內嵌設定就具有最終決定權。
 
 ## 外觀
@@ -173,7 +173,7 @@ OpenCode 會將內嵌設定合併到全域 `cli.json` 之上。巢狀物件會�
 }
 ```
 
-舊版的布林 `tabs.enabled` 設定仍受支援：`true` 是 `on`，`false` 是 `off`。OpenCode 會讀取它，但不改寫設定檔。
+舊版的布林 `tabs.enabled` 設定仍受支援：`true` 是 `on`，`false` 是 `off`。OpenPlan 會讀取它，但不改寫設定檔。
 
 <div class="docs-table-scroll" role="region" aria-label="Tab settings" tabIndex={0}>
 
@@ -230,7 +230,7 @@ OpenCode 會將內嵌設定合併到全域 `cli.json` 之上。巢狀物件會�
     "notifications": true,
     "sound": true,
     "volume": 0.4,
-    "sound_pack": "opencode.default",
+    "sound_pack": "openplan.default",
     "sounds": {
       "permission": "/home/me/sounds/permission.wav"
     }
@@ -284,7 +284,7 @@ OpenCode 會將內嵌設定合併到全域 `cli.json` 之上。巢狀物件會�
 
 ## Mini
 
-`mini` 群組控制 [`opencode mini`](/cli#mini)，也就是精簡互動式介面：
+`mini` 群組控制 [`openplan mini`](/cli#mini)，也就是精簡互動式介面：
 
 ```json title="cli.json"
 {
@@ -378,7 +378,7 @@ density-wave      seed
 ```json title="cli.json"
 {
   "plugins": [
-    "-opencode.notifications",
+    "-openplan.notifications",
     {
       "package": "./plugins/status",
       "options": {

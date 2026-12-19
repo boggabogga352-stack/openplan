@@ -4,7 +4,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 
 use super::{POLL_SURFACES, PollSurfaces, SIDE, fast_keys};
 use crate::App;
-use opencode_feature_panels::{PanelsHost, SESSION_PANES, SideMenu, SideState, tabs, width::CompactDrag};
+use openplan_feature_panels::{PanelsHost, SESSION_PANES, SideMenu, SideState, tabs, width::CompactDrag};
 
 /// Hashes only the tab-strip and transient-key fields of `side` belonging to `panel_sid`,
 /// excluding open/visibility, focus, close-guard, and resize-only mutations so toggling a pane
@@ -152,7 +152,7 @@ pub(super) fn panel_tabs_stamp(app: &App) -> u64 {
         if !c.panels.is_empty()
             || c.menu_items
                 .iter()
-                .any(|m| m.spec.menu == opencode_plugin_spec::MenuName::SessionPanel)
+                .any(|m| m.spec.menu == openplan_plugin_spec::MenuName::SessionPanel)
         {
             (
                 p.manifest.id.as_str(),
@@ -314,7 +314,7 @@ pub(super) fn panel_tabs_stamp(app: &App) -> u64 {
     }
     (
         sv,
-        opencode_i18n::I18N.locale(),
+        openplan_i18n::I18N.locale(),
         app.narrow(),
         crate::plugin_host::services::servers_version(app),
         crate::updater::revision_untracked(app),

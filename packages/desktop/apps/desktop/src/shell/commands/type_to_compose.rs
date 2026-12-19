@@ -267,7 +267,7 @@ fn paste_audio(s: &mut App, mime: &str, ext: &str, bytes: Vec<u8>) -> attachment
     });
     if bytes.len() > attachments::MAX_BYTES || !s.attachment_input().audio {
         crate::attachments::upload_clipboard(s, name, mime, bytes);
-    } else if !s.composer_paste_attachment(opencode_kit::model::Attachment {
+    } else if !s.composer_paste_attachment(openplan_kit::model::Attachment {
         mime: mime.to_owned(), name, bytes: bytes.into(), media: None,
     }) {
         return attachments::PasteOutcome::Unhandled;

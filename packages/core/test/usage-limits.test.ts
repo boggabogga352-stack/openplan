@@ -1,11 +1,11 @@
 import { expect } from "bun:test"
-import { Credential } from "@opencode/core/credential"
-import { Integration } from "@opencode/core/integration"
-import { ProviderRefresh } from "@opencode/core/plugin/provider/refresh"
-import { UsageLimits } from "@opencode/core/usage-limits"
-import { Model } from "@opencode/schema/model"
-import { Money } from "@opencode/schema/money"
-import { Provider } from "@opencode/schema/provider"
+import { Credential } from "@openplan/core/credential"
+import { Integration } from "@openplan/core/integration"
+import { ProviderRefresh } from "@openplan/core/plugin/provider/refresh"
+import { UsageLimits } from "@openplan/core/usage-limits"
+import { Model } from "@openplan/schema/model"
+import { Money } from "@openplan/schema/money"
+import { Provider } from "@openplan/schema/provider"
 import { Effect, Exit, Layer } from "effect"
 import { HttpClient, type HttpClientRequest, HttpClientResponse } from "effect/http"
 import { TestClock } from "effect/testing"
@@ -21,7 +21,7 @@ const signedIn = Credential.OAuth.make({
   access: "console-access",
   refresh: "console-refresh",
   expires: 1,
-  metadata: { server: "https://dev.opencode.ai/console", orgID: "wrk_anomaly", orgName: "Anomaly" },
+  metadata: { server: "https://dev.openplan.ai/console", orgID: "wrk_anomaly", orgName: "Anomaly" },
 })
 
 const budget = {
@@ -35,7 +35,7 @@ const budget = {
   coverage: "models",
   models: [
     {
-      providerID: "opencode",
+      providerID: "openplan",
       connectionID: "conn_managed",
       modelID: "gpt-6-astra",
       name: "GPT-6 Astra",
@@ -55,7 +55,7 @@ const goUsage = {
   usage: { rolling: meter("ok", 42), weekly: meter("ok", 18), monthly: meter("rate-limited", 100) },
 }
 
-/** Usage limits for a location whose active OpenCode Console connection resolves to `credential`. */
+/** Usage limits for a location whose active OpenPlan Console connection resolves to `credential`. */
 const withLimits = <A, E>(
   credential: Credential.Value | undefined,
   respond: (url: string) => Response,
@@ -145,7 +145,7 @@ it.effect("reads the member's Go allowance and budgets from the Console they sig
       workspace: {
         id: "wrk_anomaly",
         name: "Anomaly",
-        usageURL: "https://dev.opencode.ai/console/wrk_anomaly/activity/overview",
+        usageURL: "https://dev.openplan.ai/console/wrk_anomaly/activity/overview",
       },
       go: {
         rolling: { percent: 42, limited: false, resetsAt: Date.parse("2026-10-24T17:00:00.000Z") },
@@ -162,7 +162,7 @@ it.effect("reads the member's Go allowance and budgets from the Console they sig
           coverage: "models",
           models: [
             {
-              providerID: Provider.ID.make("opencode"),
+              providerID: Provider.ID.make("openplan"),
               modelID: Model.ID.make("gpt-6-astra"),
               name: "GPT-6 Astra",
               spent: Money.USD.make(15),
@@ -177,8 +177,8 @@ it.effect("reads the member's Go allowance and budgets from the Console they sig
       ],
     })
     // A Go allowance is what the provider config may still lack, so the read asks for a reload.
-    expect(refreshes).toEqual(["opencode"])
-    // Console reads the workspace from x-org-id; inference, which serves Go, from x-opencode-org-id.
+    expect(refreshes).toEqual(["openplan"])
+    // Console reads the workspace from x-org-id; inference, which serves Go, from x-openplan-org-id.
     expect(
       requests
         .map((request) => ({
@@ -189,14 +189,14 @@ it.effect("reads the member's Go allowance and budgets from the Console they sig
         .toSorted((a, b) => a.url.localeCompare(b.url)),
     ).toEqual([
       {
-        url: "https://dev.opencode.ai/console/api/policies/current-budgets",
+        url: "https://dev.openplan.ai/console/api/policies/current-budgets",
         authorization: "Bearer console-access",
         workspace: [["x-org-id", "wrk_anomaly"]],
       },
       {
-        url: "https://dev.opencode.ai/zen/go/v1/usage",
+        url: "https://dev.openplan.ai/zen/go/v1/usage",
         authorization: "Bearer console-access",
-        workspace: [["x-opencode-org-id", "wrk_anomaly"]],
+        workspace: [["x-openplan-org-id", "wrk_anomaly"]],
       },
     ])
   }),
@@ -214,13 +214,13 @@ it.effect("asks for a config reload once a minute while Console reports Go", () 
           yield* limits.get()
           yield* TestClock.adjust("30 seconds")
           yield* limits.get()
-          expect(refreshes).toEqual(["opencode"])
+          expect(refreshes).toEqual(["openplan"])
           yield* TestClock.adjust("31 seconds")
           yield* limits.get()
         }),
     )
 
-    expect(refreshes).toEqual(["opencode", "opencode"])
+    expect(refreshes).toEqual(["openplan", "openplan"])
   }),
 )
 
@@ -240,7 +240,7 @@ it.effect("has no Go allowance or budgets to show where Console refuses them", (
       workspace: {
         id: "wrk_anomaly",
         name: "Anomaly",
-        usageURL: "https://dev.opencode.ai/console/wrk_anomaly/activity/overview",
+        usageURL: "https://dev.openplan.ai/console/wrk_anomaly/activity/overview",
       },
       budgets: [],
     })
@@ -249,7 +249,7 @@ it.effect("has no Go allowance or budgets to show where Console refuses them", (
   }),
 )
 
-it.effect("has nothing to show for a location that isn't signed in to OpenCode Console", () =>
+it.effect("has nothing to show for a location that isn't signed in to OpenPlan Console", () =>
   Effect.gen(function* () {
     expect(yield* read(undefined, () => Response.json([budget]))).toBeUndefined()
   }),

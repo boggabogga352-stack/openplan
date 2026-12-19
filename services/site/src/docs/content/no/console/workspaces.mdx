@@ -1,9 +1,9 @@
 ---
 title: "Grunnleggende"
-description: "Opprett, bytt, gi nytt navn til og slett OpenCode Console-arbeidsområder, og forstå medlemsrollene."
+description: "Opprett, bytt, gi nytt navn til og slett OpenPlan Console-arbeidsområder, og forstå medlemsrollene."
 ---
 
-Et arbeidsområde samler alt i [Console](https://opencode.ai/console): medlemmer, kreditter, budsjetter, leverandører,
+Et arbeidsområde samler alt i [Console](https://openplan.ai/console): medlemmer, kreditter, budsjetter, leverandører,
 policyer og tjenestekontoer. Bruk og fakturering registreres per arbeidsområde.
 
 Et arbeidsområde kan ha ett enkelt medlem. Du kan bruke kreditter, [dine egne leverandører](/console/providers), budsjetter og [Go](/console/go) på egen hånd,
@@ -30,16 +30,16 @@ Velg et annet arbeidsområde i arbeidsområdemenyen. Console åpner den tilsvare
 
 Ventende invitasjoner vises øverst i samme meny. Se [Members](/console/members#accept-an-invitation).
 
-## Koble til OpenCode
+## Koble til OpenPlan
 
-Kjør `/connect` i OpenCode og velg arbeidsområdet i nettleseren. OpenCode bruker deretter arbeidsområdets modeller,
+Kjør `/connect` i OpenPlan og velg arbeidsområdet i nettleseren. OpenPlan bruker deretter arbeidsområdets modeller,
 policyer og budsjetter.
 
 ```text
 /connect
 ```
 
-Kjør `/connect` på nytt for å koble OpenCode til et annet arbeidsområde. Det nye arbeidsområdets [policyer](/policies#console)
+Kjør `/connect` på nytt for å koble OpenPlan til et annet arbeidsområde. Det nye arbeidsområdets [policyer](/policies#console)
 erstatter de gamle. Når du kobler fra, fjernes arbeidsområdets policyer.
 
 ## Roller
@@ -48,7 +48,7 @@ Hvert medlem har én rolle. Nye medlemmer blir alltid med som **Member**.
 
 | Rolle          | Kan gjøre                                                                                                            |
 | ------ | -------------------------------------------------------------------------------------------------------------------- |
-| Medlem         | Bruke OpenCode, se egen bruk, egne logger og eget budsjett.                                                           |
+| Medlem         | Bruke OpenPlan, se egen bruk, egne logger og eget budsjett.                                                           |
 | Administrator  | Alt et medlem kan, pluss administrere medlemmer, fakturering, budsjetter, leverandører, policyer, tjenestekontoer og innstillinger. |
 | Eier           | Alt en administrator kan, pluss administrere SSO og katalogsynkronisering, gi eierrollen og slette arbeidsområdet.   |
 

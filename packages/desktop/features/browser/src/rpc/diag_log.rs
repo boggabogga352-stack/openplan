@@ -21,7 +21,7 @@ use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use browser_pane::PageDiagnostic;
-use opencode_kit::browser_rpc::{TunnelDiag, TunnelDiagSink, TunnelUpgradeFailureKind};
+use openplan_kit::browser_rpc::{TunnelDiag, TunnelDiagSink, TunnelUpgradeFailureKind};
 use rune::time::{Instant, SystemTime, UNIX_EPOCH};
 use serde_json::{Value, json};
 

@@ -1,9 +1,9 @@
-//! Desktop host facade for `opencode-feature-plugin-boot` (`features/plugin-boot`).
+//! Desktop host facade for `openplan-feature-plugin-boot` (`features/plugin-boot`).
 //!
 //! Plugin discovery, staged startup (first screen before first frame, dormant records, and
 //! one-per-turn deferred loading), plugin folder scanning, on-demand adoption, and watcher state
-//! transitions live in `opencode-feature-plugin-boot` behind
-//! [`opencode_feature_plugin_boot::host::PluginBootHost`]; this facade and [`adapter`] keep
+//! transitions live in `openplan-feature-plugin-boot` behind
+//! [`openplan_feature_plugin_boot::host::PluginBootHost`]; this facade and [`adapter`] keep
 //! `PLUGIN_ROOT_WATCHER` slot ownership, deferred window-thread delivery callbacks, and every
 //! external `plugin_host::runtime::boot::*` path and signature unchanged.
 
@@ -12,10 +12,10 @@
 mod adapter;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_plugin_boot::watch_core;
-use opencode_feature_plugin_boot::{core, later};
-use opencode_plugin_runtime::dormant::{Record, Wait};
-use opencode_plugin_runtime::sources::Found;
+use openplan_feature_plugin_boot::watch_core;
+use openplan_feature_plugin_boot::{core, later};
+use openplan_plugin_runtime::dormant::{Record, Wait};
+use openplan_plugin_runtime::sources::Found;
 use rune::{KeyEvent, Tx, Waker};
 
 pub(crate) use adapter::PLUGIN_ROOT_WATCHER;
@@ -23,8 +23,8 @@ pub(crate) use adapter::PLUGIN_ROOT_WATCHER;
 pub(super) use adapter::start_deferred_app_half;
 pub(super) use adapter::{background, save_record};
 #[cfg(target_arch = "wasm32")]
-pub(crate) use opencode_feature_plugin_boot::page_later::PageLater;
-pub(crate) use opencode_plugin_runtime::boot::Boot;
+pub(crate) use openplan_feature_plugin_boot::page_later::PageLater;
+pub(crate) use openplan_plugin_runtime::boot::Boot;
 
 use super::engine::ErasedCompiled;
 use crate::App;

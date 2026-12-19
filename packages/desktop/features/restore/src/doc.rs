@@ -1,16 +1,16 @@
 //! The window's rows, read once as the window opens, in Desktop's mixed-server shape. A window
 //! from before that shape was migrated once, as the database took the files in
-//! (`opencode_storage::native::import`, MS-1's `migration::window`).
+//! (`openplan_storage::native::import`, MS-1's `migration::window`).
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use opencode_kit::json::lenient::{
+use openplan_kit::json::lenient::{
     KeyStr, StrictIgnored, StrictLenientBool, StrictLenientString, lenient_arms, strict_drain_seq,
 };
-use opencode_kit::servers::TabKey;
-use opencode_servers::tabs::{ClosedTab, TabInfo, WindowDoc};
-use opencode_storage::Lookup;
+use openplan_kit::servers::TabKey;
+use openplan_servers::tabs::{ClosedTab, TabInfo, WindowDoc};
+use openplan_storage::Lookup;
 use serde::de::{Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value};
 
@@ -66,7 +66,7 @@ pub fn load_window_raw(host: &dyn RestoreHost) -> Value {
         .collect();
     let mut drafts = Map::new();
     if let Some(key) = doc.get("tabs.recent").and_then(|r| r["key"].as_str()).and_then(TabKey::parse)
-        && let Lookup::Ready(Some(text)) = host.storage_doc(&opencode_storage::draft_document(window_id, &key.encode()))
+        && let Lookup::Ready(Some(text)) = host.storage_doc(&openplan_storage::draft_document(window_id, &key.encode()))
         && let Ok(v) = serde_json::from_str(&text)
     {
         drafts.insert(key.encode(), v);
@@ -90,13 +90,13 @@ pub fn read_window_from_rows(
     }
     let (tabs, unread_tabs) = rows
         .remove("tabs")
-        .map_or_else(|| (None, Vec::new()), |raw| opencode_servers::tabs::parse_tabs_str(&raw));
+        .map_or_else(|| (None, Vec::new()), |raw| openplan_servers::tabs::parse_tabs_str(&raw));
     let info = rows
         .remove("tabs.info")
         .map_or_else(Vec::new, |raw| parse_tab_info_map(&raw));
     let (closed, unread_closed) = rows
         .remove("tabs.closed")
-        .map_or_else(|| (Vec::new(), Vec::new()), |raw| opencode_servers::tabs::parse_closed_tabs_str(&raw));
+        .map_or_else(|| (Vec::new(), Vec::new()), |raw| openplan_servers::tabs::parse_closed_tabs_str(&raw));
     let recent = rows
         .remove("tabs.recent")
         .and_then(|raw| parse_recent_key(&raw));
@@ -109,7 +109,7 @@ pub fn read_window_from_rows(
         .filter(|s| !s.is_null());
     let mut drafts = Vec::new();
     if let Some(key) = &recent
-        && let Lookup::Ready(Some(text)) = read_doc(&opencode_storage::draft_document(window_id, &key.encode()))
+        && let Lookup::Ready(Some(text)) = read_doc(&openplan_storage::draft_document(window_id, &key.encode()))
         && let Ok(v) = serde_json::from_str::<Value>(&text)
     {
         drafts.push((key.clone(), v));
@@ -161,7 +161,7 @@ pub(crate) fn load_hydration_rows(host: &dyn RestoreHost) -> HydrationRows {
     let mut rows = host.storage_window_rows(window_id);
     let (closed, unread_closed) = rows
         .remove("tabs.closed")
-        .map_or_else(|| (Vec::new(), Vec::new()), |raw| opencode_servers::tabs::parse_closed_tabs_str(&raw));
+        .map_or_else(|| (Vec::new(), Vec::new()), |raw| openplan_servers::tabs::parse_closed_tabs_str(&raw));
     let parse_or_null = |raw: Option<Arc<str>>| {
         raw.and_then(|text| serde_json::from_str::<Value>(&text).ok())
             .unwrap_or(Value::Null)
@@ -179,7 +179,7 @@ pub(crate) fn load_hydration_rows(host: &dyn RestoreHost) -> HydrationRows {
 /// Window `host`'s drafts the storage holds: `(tab key, draft)` for each in memory, and the
 /// document keys still on disk to load via [`RestoreHost::storage_load_docs`].
 pub fn window_drafts(host: &dyn RestoreHost) -> (Vec<(TabKey, Value)>, Vec<String>) {
-    let prefix = format!("{}:draft:", opencode_storage::window_namespace(host.window_id()));
+    let prefix = format!("{}:draft:", openplan_storage::window_namespace(host.window_id()));
     let (mut ready, mut pending) = (Vec::new(), Vec::new());
     for doc in host.storage_doc_keys(&prefix) {
         let Some(key) = doc.strip_prefix(&prefix).and_then(TabKey::parse) else { continue };
@@ -198,7 +198,7 @@ pub fn save_window_key(host: &mut dyn RestoreHost, key: &str, value: &Value) {
     if window_id.is_empty() {
         return;
     }
-    let ns = opencode_storage::window_namespace(window_id);
+    let ns = openplan_storage::window_namespace(window_id);
     match value {
         Value::Null => host.storage_delete(&ns, key),
         v => host.storage_set_json(&ns, key, v),
@@ -212,7 +212,7 @@ pub fn save_window_key_owned(host: &mut dyn RestoreHost, key: &str, value: Value
     if window_id.is_empty() {
         return;
     }
-    let ns = opencode_storage::window_namespace(window_id);
+    let ns = openplan_storage::window_namespace(window_id);
     match value {
         Value::Null => host.storage_delete(&ns, key),
         v => host.storage_set_json_owned(&ns, key, v),
@@ -223,7 +223,7 @@ pub fn save_window_key_owned(host: &mut dyn RestoreHost, key: &str, value: Value
 pub fn save_window_draft(host: &mut dyn RestoreHost, key: &TabKey, draft: Option<String>) {
     let window_id = host.window_id();
     if !window_id.is_empty() {
-        let doc = opencode_storage::draft_document(window_id, &key.encode());
+        let doc = openplan_storage::draft_document(window_id, &key.encode());
         host.storage_set_doc(&doc, draft);
     }
 }

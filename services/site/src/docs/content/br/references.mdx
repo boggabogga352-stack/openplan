@@ -1,14 +1,14 @@
 ---
 title: "Referências"
-description: "Dê ao OpenCode acesso a diretórios locais e repositórios Git fora do projeto atual por meio de aliases e anexe essas referências aos prompts."
+description: "Dê ao OpenPlan acesso a diretórios locais e repositórios Git fora do projeto atual por meio de aliases e anexe essas referências aos prompts."
 ---
 
-Com as referências, o OpenCode acessa por alias diretórios fora do projeto atual. Adicione a referência em `opencode.json` ou
-`opencode.jsonc` e, quando precisar dela, anexe o alias no cliente.
+Com as referências, o OpenPlan acessa por alias diretórios fora do projeto atual. Adicione a referência em `openplan.json` ou
+`openplan.jsonc` e, quando precisar dela, anexe o alias no cliente.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
@@ -103,7 +103,7 @@ Use a forma abreviada de string para seguir o branch padrão do remoto:
 }
 ```
 
-Sem `branch`, o OpenCode faz checkout e atualiza o branch padrão do remoto.
+Sem `branch`, o OpenPlan faz checkout e atualiza o branch padrão do remoto.
 Os nomes de branch podem conter letras, números, `/`, `_`, `.` e `-`, mas não podem
 começar com `-` nem conter `..`.
 
@@ -120,29 +120,29 @@ começar com `-` nem conter `..`.
 
 ## Armazenamento
 
-O OpenCode normaliza cada remoto e armazena um checkout por remoto e branch
+O OpenPlan normaliza cada remoto e armazena um checkout por remoto e branch
 no diretório de dados global dele. Sem um branch explícito, o caminho usa esta
 forma:
 
 ```text
-opencode/repos/<host>/<repository-path>
+openplan/repos/<host>/<repository-path>
 ```
 
 Em uma instalação Linux típica, `Effect-TS/effect` fica em:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
+~/.local/share/openplan/repos/github.com/Effect-TS/effect
 ```
 
 Um branch explícito acrescenta um sufixo codificado `@<branch>`:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect@main
+~/.local/share/openplan/repos/github.com/Effect-TS/effect@main
 ```
 
 ## Atualização
 
-Repositórios ausentes são clonados de forma assíncrona. O OpenCode verifica os checkouts existentes em segundo plano
+Repositórios ausentes são clonados de forma assíncrona. O OpenPlan verifica os checkouts existentes em segundo plano
 ao carregar ou recarregar as referências e depois de aceitar um novo prompt do usuário no local associado a elas.
 
 ```text

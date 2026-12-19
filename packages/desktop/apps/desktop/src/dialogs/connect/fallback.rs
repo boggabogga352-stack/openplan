@@ -1,7 +1,7 @@
 //! Loading skeleton, retry/reload failure card, and stale-build browser reload helper shared by
 //! the `connect` and `devtools` lazy Wasm split boundaries.
 
-use opencode_i18n::t;
+use openplan_i18n::t;
 use rune::lazy::LazyError;
 use rune::split::SplitError;
 use rune::{El, Tx, col, el, row, text};
@@ -66,7 +66,7 @@ pub(super) fn dialog_failed(p: &Pal, which: SplitOverlay, noun: &str, err: &Lazy
 #[cfg(target_arch = "wasm32")]
 fn try_apply_web_update(window: &web_sys::Window) -> bool {
     use wasm_bindgen::{JsCast, JsValue};
-    js_sys::Reflect::get(window, &JsValue::from_str("opencodeApplyWebUpdate"))
+    js_sys::Reflect::get(window, &JsValue::from_str("openplanApplyWebUpdate"))
         .ok()
         .and_then(|v| v.dyn_into::<js_sys::Function>().ok())
         .and_then(|f| f.call0(window).ok())

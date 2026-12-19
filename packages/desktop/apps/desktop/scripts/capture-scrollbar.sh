@@ -2,9 +2,9 @@
 set -eu
 OUT=${LEASE_OUT:-captures/scrollbar}
 mkdir -p "$OUT"
-cargo build --locked --release -p opencode-desktop
+cargo build --locked --release -p openplan-desktop
 TARGET=$(cargo metadata --format-version 1 --no-deps | python3 -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])')
-BIN="$TARGET/release/opencode-desktop"
+BIN="$TARGET/release/openplan-desktop"
 COMMON="--fixture apps/desktop/assets/fixture.json --scene session --zoom 1.6 --size 1280x820 --scale 2 --theme dark"
 "$BIN" $COMMON --script apps/desktop/scripts/scrollbar.json --pointer --at 1.0 --snap "$OUT/scrolled.png"
 "$BIN" $COMMON --script apps/desktop/scripts/scrollbar.json --pointer --at 3.5 --snap "$OUT/hover.png"

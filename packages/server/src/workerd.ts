@@ -2,20 +2,20 @@ export * as ServerWorkerd from "./workerd"
 
 import { Context, Effect } from "effect"
 import type { Layer } from "effect"
-import { BlobStore } from "@opencode/core/blob-store"
-import { ConfigPluginSource } from "@opencode/core/config/plugin/source"
-import { Database } from "@opencode/core/database/database"
-import { sqliteLayer } from "@opencode/core/database/sqlite.workerd"
-import type { DurableObjectStorage } from "@opencode/core/database/sqlite.workerd"
-import { EnvironmentHost } from "@opencode/core/environment/host"
-import { WorkspaceConnector } from "@opencode/core/environment/workspace-connector"
-import { Image } from "@opencode/core/image"
-import { Identity } from "@opencode/core/machine/identity"
-import { VideoGeneration } from "@opencode/core/video-generation"
-import { Workspace } from "@opencode/core/workspace"
-import { CrossSpawnSpawner } from "@opencode/util/cross-spawn-spawner"
-import type { LayerNode } from "@opencode/util/effect/layer-node"
-import { Npm } from "@opencode/util/npm"
+import { BlobStore } from "@openplan/core/blob-store"
+import { ConfigPluginSource } from "@openplan/core/config/plugin/source"
+import { Database } from "@openplan/core/database/database"
+import { sqliteLayer } from "@openplan/core/database/sqlite.workerd"
+import type { DurableObjectStorage } from "@openplan/core/database/sqlite.workerd"
+import { EnvironmentHost } from "@openplan/core/environment/host"
+import { WorkspaceConnector } from "@openplan/core/environment/workspace-connector"
+import { Image } from "@openplan/core/image"
+import { Identity } from "@openplan/core/machine/identity"
+import { VideoGeneration } from "@openplan/core/video-generation"
+import { Workspace } from "@openplan/core/workspace"
+import { CrossSpawnSpawner } from "@openplan/util/cross-spawn-spawner"
+import type { LayerNode } from "@openplan/util/effect/layer-node"
+import { Npm } from "@openplan/util/npm"
 import { ServerFetch } from "./fetch"
 import { MachinesFlag } from "./handlers/machine"
 import type { ServerOptions } from "./options"
@@ -24,7 +24,7 @@ import { createRoutes } from "./routes"
 import { WorkerdMachineLink } from "./workerd-machine-link"
 
 /**
- * The workerd runtime profile: boots opencode core and server inside a
+ * The workerd runtime profile: boots openplan core and server inside a
  * Cloudflare Durable Object, with every intentionally-local service replaced
  * or disabled.
  *
@@ -32,7 +32,7 @@ import { WorkerdMachineLink } from "./workerd-machine-link"
  * - `Workspace` is configured with `keepWarm: 0`, `pollInterval: null`, and
  *   `storage.setAlarm` scheduling so the Durable Object can hibernate at zero
  *   idle cost. Callers forward the Durable Object's `alarm()` method to
- *   `handler.alarm()` (or `opencode.alarm()` via `@opencode/sdk/workerd`).
+ *   `handler.alarm()` (or `openplan.alarm()` via `@openplan/sdk/workerd`).
  * - Watcher is disabled through its option flag; pty, fff, and photon native
  *   modules resolve to inert stubs under the `workerd` bundle condition (pass
  *   `options.image` to supply a host image resizer).
@@ -59,7 +59,7 @@ export type ImageResizerOutput = Image.ResizerOutput
 export type ImageResizer = Image.Resizer
 
 export interface Options {
-  /** Durable Object storage whose SQLite database backs the opencode database. */
+  /** Durable Object storage whose SQLite database backs the openplan database. */
   readonly storage: DurableObjectStorage
   /**
    * The Durable Object's `ctx`, to accept machine links with WebSocket Hibernation. Forward the object's
@@ -71,15 +71,15 @@ export interface Options {
    */
   readonly state?: WorkerdMachineLink.State
   readonly app?: ServerOptions["app"]
-  /** Enforces HTTP Basic auth (user `opencode`) on every route but the machine link; omit to serve unauthenticated. */
+  /** Enforces HTTP Basic auth (user `openplan`) on every route but the machine link; omit to serve unauthenticated. */
   readonly password?: string
-  /** Extra browser origins allowed to call the API across sites, on top of localhost and opencode.ai. */
+  /** Extra browser origins allowed to call the API across sites, on top of localhost and openplan.ai. */
   readonly cors?: ServerOptions["cors"]
-  /** Inline opencode config content (JSON), same as `ServerOptions.config.content`. */
+  /** Inline openplan config content (JSON), same as `ServerOptions.config.content`. */
   readonly config?: { readonly content?: string }
   /** models.dev catalog options. Fetching is off by default, so a wake serves the bundled snapshot with no network. */
   readonly models?: ServerOptions["models"]
-  /** Replaces `globalThis.fetch` for OpenCode's own HTTP requests, e.g. to route them through a Service Binding. */
+  /** Replaces `globalThis.fetch` for OpenPlan's own HTTP requests, e.g. to route them through a Service Binding. */
   readonly fetch?: ServerOptions["fetch"]
   /**
    * Host-supplied image resizer for runtimes without the bundled Photon WASM

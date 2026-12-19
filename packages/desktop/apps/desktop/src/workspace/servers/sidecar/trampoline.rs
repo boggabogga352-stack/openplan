@@ -1,17 +1,17 @@
-//! Short-lived Windows self-trampoline for spawning the detached OpenCode background server.
+//! Short-lived Windows self-trampoline for spawning the detached OpenPlan background server.
 //!
 //! # Why this exists
 //!
 //! Windows 10 and 11 Task Manager groups background processes under an application row by walking
 //! live parent-child process ancestry (`TaskManagerDataLayer.dll!BaseAggregationManager::GroupByAncestry`).
-//! When `opencode-desktop.exe` spawns `opencode-cli.exe serve --service` directly, `opencode-cli.exe`
+//! When `openplan-desktop.exe` spawns `openplan-cli.exe serve --service` directly, `openplan-cli.exe`
 //! and every MCP server it spawns (`python.exe`, `uv.exe`, `bun.exe`, browser helpers, etc.) remain
-//! live descendants of `opencode-desktop.exe` and are rolled into the `OpenCode (Rune)` app row
+//! live descendants of `openplan-desktop.exe` and are rolled into the `OpenPlan (Rune)` app row
 //! (~2+ GB attributed to the UI process).
 //!
 //! Passing `CREATE_NEW_PROCESS_GROUP`, `CREATE_BREAKAWAY_FROM_JOB`, or `DETACHED_PROCESS` alone
 //! does not break Task Manager's parent-PID ancestry walk while the parent process is still alive.
-//! Instead, `opencode-desktop.exe` spawns a short-lived copy of itself with [`FLAG`] using a
+//! Instead, `openplan-desktop.exe` spawns a short-lived copy of itself with [`FLAG`] using a
 //! bounded two-phase single-owner protocol:
 //!
 //! 1. **Pre-launch gate:** the helper waits (bounded) on its `stdin` pipe for [`START_TOKEN`]
@@ -30,7 +30,7 @@
 //!
 //! This module uses only `std` + four `kernel32` calls (`GetStdHandle`, `SetHandleInformation`,
 //! `PeekNamedPipe`, `WaitForSingleObject`) so `apps/desktop-thin` mounts it directly with zero
-//! crate dependencies and exits before calling `LoadLibraryW("opencode-desktop.dll")`.
+//! crate dependencies and exits before calling `LoadLibraryW("openplan-desktop.dll")`.
 
 use std::ffi::{OsStr, OsString};
 use std::io::{self, Write};
@@ -216,7 +216,7 @@ mod win_pipe {
     }
 
     /// Clears `HANDLE_FLAG_INHERIT` on `stdin` and `stdout` before spawning the server so
-    /// Rust's `bInheritHandles = TRUE` spawn passes only `stderr` to `opencode-cli.exe`.
+    /// Rust's `bInheritHandles = TRUE` spawn passes only `stderr` to `openplan-cli.exe`.
     /// Fails if either standard handle is missing/invalid or `SetHandleInformation` fails.
     pub(super) fn clear_control_pipe_inheritance() -> io::Result<()> {
         for which in [STD_INPUT_HANDLE, STD_OUTPUT_HANDLE] {

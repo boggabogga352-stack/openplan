@@ -24,7 +24,7 @@ impl Verifier {
                 let (tx, rx) = mpsc::channel::<PathBuf>();
                 let name = name.clone();
                 let worker = std::thread::Builder::new()
-                    .name("opencode-browser-verify".into())
+                    .name("openplan-browser-verify".into())
                     .spawn(move || rx.into_iter().try_for_each(|file| signed_by(&file, &name)))
                     .ok();
                 (worker.is_some().then_some(tx), worker)

@@ -7,10 +7,10 @@ mod plan;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use opencode_code_view::diff::view::{DiffRowRenderer, MAX_WHOLE_ROWS, row_count};
-use opencode_code_view::notes::LineNotes;
-use opencode_code_view::{CodeLook, DiffViewer, LINE_H};
-use opencode_ui::palette::Pal;
+use openplan_code_view::diff::view::{DiffRowRenderer, MAX_WHOLE_ROWS, row_count};
+use openplan_code_view::notes::LineNotes;
+use openplan_code_view::{CodeLook, DiffViewer, LINE_H};
+use openplan_ui::palette::Pal;
 use rune::{El, Tx, col, el, memo};
 
 pub(super) use self::plan::NarrowPlan;
@@ -64,7 +64,7 @@ fn list_virtual<H: ReviewHost + 'static>(
     notes: Option<Rc<dyn LineNotes<H>>>,
 ) -> El {
     let scroll_key = format!("narrow-review-scroll-{id}");
-    let touch = opencode_ui::style::touch_controls();
+    let touch = openplan_ui::style::touch_controls();
     let plan = sr.narrow.plan(sr, touch);
     let look = Rc::new(CodeLook::new(p));
     let pal = *p;
@@ -142,7 +142,7 @@ fn list_virtual<H: ReviewHost + 'static>(
                             (
                                 build_sid.as_str(),
                                 look.version,
-                                opencode_i18n::locale().id(),
+                                openplan_i18n::locale().id(),
                                 m.path.as_str(),
                                 m.status,
                                 m.additions,

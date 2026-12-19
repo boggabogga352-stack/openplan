@@ -7,13 +7,13 @@ use std::process::Command;
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_api::generated::{EventKind, SessionID, V2Event};
-use opencode_api::memory::{Memory, Route as MemoryRoute};
-use opencode_api::transport::{BoxFuture, Request, Response, Transport};
-use opencode_plugin::abi::{self, v2};
-use opencode_tui::dialogs::settings;
-use opencode_tui::panel::{Presentation, Target};
-use opencode_tui::{Deps, Route};
+use openplan_api::generated::{EventKind, SessionID, V2Event};
+use openplan_api::memory::{Memory, Route as MemoryRoute};
+use openplan_api::transport::{BoxFuture, Request, Response, Transport};
+use openplan_plugin::abi::{self, v2};
+use openplan_tui::dialogs::settings;
+use openplan_tui::panel::{Presentation, Target};
+use openplan_tui::{Deps, Route};
 use serde_json::{Value, json};
 
 const CHANNEL: &str = "test";
@@ -22,7 +22,7 @@ struct Tabs {
     harness: Harness,
     memory: Memory,
     state: PathBuf,
-    _home: opencode_util::temp::TempDir,
+    _home: openplan_util::temp::TempDir,
 }
 
 deref_harness!(Tabs);
@@ -40,7 +40,7 @@ fn routes() -> Vec<MemoryRoute> {
 }
 
 fn mount(width: u16, config: Value) -> Tabs {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let paths = support::home_paths(home.path());
     std::fs::create_dir_all(&paths.state).unwrap();
     let state = paths.state.clone();
@@ -218,7 +218,7 @@ fn only_the_routed_and_two_recent_sessions_keep_their_transcripts() {
 
 #[test]
 fn a_background_tab_reads_its_pending_permission() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let paths = support::home_paths(home.path());
     let storage = paths.state.join(CHANNEL).join("tui");
     std::fs::create_dir_all(&storage).unwrap();
@@ -249,7 +249,7 @@ fn a_background_tab_reads_its_pending_permission() {
 // the same sessions (#70890).
 #[test]
 fn an_explicit_server_keeps_its_own_tabs() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let paths = support::home_paths(home.path());
     let storage = paths.state.join(CHANNEL).join("tui");
     std::fs::create_dir_all(&storage).unwrap();
@@ -262,7 +262,7 @@ fn an_explicit_server_keeps_its_own_tabs() {
         events: true,
         ..support::deps(Arc::new(Memory::new(routes())))
     };
-    let args = opencode_tui::Args { storage_key: Some("remote".into()), ..opencode_tui::Args::default() };
+    let args = openplan_tui::Args { storage_key: Some("remote".into()), ..openplan_tui::Args::default() };
     let h = support::mount_on(opentui::testing::TestApp::new(100, 30), deps, args);
     let read = |name: &str| -> Value {
         let text = std::fs::read_to_string(storage.join(name)).unwrap_or_default();
@@ -278,7 +278,7 @@ fn an_explicit_server_keeps_its_own_tabs() {
 
 #[test]
 fn closing_a_session_whose_tab_another_tui_closed_selects_its_former_neighbour() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let paths = support::home_paths(home.path());
     let storage = paths.state.join(CHANNEL).join("tui");
     std::fs::create_dir_all(&storage).unwrap();
@@ -309,7 +309,7 @@ fn closing_a_session_whose_tab_another_tui_closed_selects_its_former_neighbour()
     assert!(h.app.wait_until(WAIT, || ids() == ["ses_a", "ses_c"]), "{:?}", ids());
     assert_eq!(*h.tui.route(), support::session_route("ses_b"));
 
-    opencode_tui::tabs::close(&h.tui, None);
+    openplan_tui::tabs::close(&h.tui, None);
     let moved = h.app.wait_until(WAIT, || *h.tui.route() == support::session_route("ses_c"));
     assert!(moved, "{:?}", h.tui.route());
     assert_eq!(ids(), ["ses_a", "ses_c"]);
@@ -322,7 +322,7 @@ fn a_held_tabs_lock_does_not_block_the_ui() {
     h.wait_file("tabs", |file| !file.is_null());
     let file = h.state.join(CHANNEL).join("tui").join("tabs.json");
     let locks = h.state.join(CHANNEL).join("locks");
-    let lock = opencode_local::lock::acquire(&locks, &file.to_string_lossy(), &Default::default()).unwrap();
+    let lock = openplan_local::lock::acquire(&locks, &file.to_string_lossy(), &Default::default()).unwrap();
     let releaser = std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_secs(2));
         lock.release().unwrap();
@@ -330,7 +330,7 @@ fn a_held_tabs_lock_does_not_block_the_ui() {
     let started = std::time::Instant::now();
     h.tui.navigate(support::session_route("ses_b"));
     std::thread::sleep(std::time::Duration::from_millis(200));
-    opencode_tui::tabs::reorder(&h.tui, "ses_b", 0);
+    openplan_tui::tabs::reorder(&h.tui, "ses_b", 0);
     let elapsed = started.elapsed();
     assert!(elapsed < std::time::Duration::from_secs(1), "the UI waited {elapsed:?} for the lock");
     releaser.join().unwrap();
@@ -350,7 +350,7 @@ fn a_reload_keeps_the_writes_held_behind_the_lock() {
     let storage = h.state.join(CHANNEL).join("tui");
     let file = storage.join("tabs.json");
     let locks = h.state.join(CHANNEL).join("locks");
-    let lock = opencode_local::lock::acquire(&locks, &file.to_string_lossy(), &Default::default()).unwrap();
+    let lock = openplan_local::lock::acquire(&locks, &file.to_string_lossy(), &Default::default()).unwrap();
     let title = |id: &str| {
         let tabs = h.tui.tabs.tabs(&h.tui);
         tabs.iter().find(|tab| tab.session_id == id).and_then(|tab| tab.title.clone())
@@ -379,7 +379,7 @@ fn a_deletion_in_a_burst_of_signals_still_closes_its_tab() {
     h.open("ses_b");
     h.tui.navigate(support::session_route("ses_a"));
     h.wait_for("Write the docs");
-    let _listening = opencode_tui::features::events::subscribe(&h.tui, [EventKind::FilesystemChanged], |_, _| {});
+    let _listening = openplan_tui::features::events::subscribe(&h.tui, [EventKind::FilesystemChanged], |_, _| {});
     let deleted = json!({
         "id": "evt_deleted", "created": 3, "type": "session.deleted",
         "durable": { "aggregateID": "ses_b", "seq": 1, "version": 1 },
@@ -418,7 +418,7 @@ fn a_closed_busy_tab_stops_the_pulse_ticks() {
     h.app.render();
     h.app.advance(std::time::Duration::from_millis(200));
     assert!(h.app.needs_frame(), "a busy tab pulses");
-    opencode_tui::tabs::close(&h.tui, Some("ses_a"));
+    openplan_tui::tabs::close(&h.tui, Some("ses_a"));
     h.wait_tabs(&["ses_b"], Some("ses_b"));
     let still = h.app.wait_until(WAIT, || {
         h.app.render();
@@ -492,14 +492,14 @@ fn a_busy_tab_paints_on_its_own_and_stops_when_idle() {
         assert!((busy.saturating_sub(1)..=busy + 2).contains(&idle.frames), "{name}: idle loop, {idle:?}");
         assert!(idle.wakeups <= idle.frames + rest.wakeups, "{name}: idle loop, {idle:?}, at rest {rest:?}");
         if busy > 0 {
-            let frames = opencode_tui_ui::motion::SPINNER_FRAMES;
+            let frames = openplan_tui_ui::motion::SPINNER_FRAMES;
             let glyph = || {
                 let text = h.app.text();
                 let glyph = text.chars().find(|glyph| ('⠁'..='⣿').contains(glyph));
                 glyph.and_then(|glyph| frames.iter().position(|frame| frame.starts_with(glyph)))
             };
             let first = glyph().unwrap_or_else(|| panic!("{name}: no spinner"));
-            h.app.advance(opencode_tui_ui::motion::SPINNER_INTERVAL * 5);
+            h.app.advance(openplan_tui_ui::motion::SPINNER_INTERVAL * 5);
             assert_eq!(glyph(), Some((first + 5) % frames.len()), "{name}: a late frame");
             if name.contains("rail") {
                 // Only the setting switches the rail and the strip; each starts its spinner again when shown.
@@ -511,7 +511,7 @@ fn a_busy_tab_paints_on_its_own_and_stops_when_idle() {
                 };
                 layout("horizontal");
                 h.app.render();
-                h.app.advance(opencode_tui_ui::motion::SPINNER_INTERVAL * 3);
+                h.app.advance(openplan_tui_ui::motion::SPINNER_INTERVAL * 3);
                 assert_eq!(glyph(), Some(3), "{name}: the strip");
                 layout("vertical");
                 assert_eq!(glyph(), Some(0), "{name}: the rail shown again");
@@ -540,7 +540,7 @@ fn clicking_the_open_tab_leaves_the_transcript_as_it_is() {
         .collect();
     let path = "/api/session/ses_a/message";
     routes.insert(0, MemoryRoute::json("GET", path, 200, &json!({ "data": messages, "cursor": {} })));
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let paths = support::home_paths(home.path());
     let config = json!({ "animations": false, "session": { "sidebar": "hide" }, "tabs": { "layout": "vertical" } });
     let deps = Deps {
@@ -637,7 +637,7 @@ fn a_split_panel_shows_beside_the_session_and_resizes() {
         }));
         Ok(())
     };
-    opencode_tui::plugins::host::add(&h.tui, abi::Plugin { id: "test", setup }.into());
+    openplan_tui::plugins::host::add(&h.tui, abi::Plugin { id: "test", setup }.into());
     let target = Target { plugin: "test".into(), name: "diff".into(), session: "ses_a".into() };
     h.tui.panels.open(&h.tui, target, Presentation::Panel);
     let screen = h.wait_for("panel for ses_a");
@@ -690,7 +690,7 @@ fn run(script: &Path, args: &[&str]) -> Value {
         .current_dir(script.parent().unwrap().parent().unwrap())
         .arg(script)
         .args(args)
-        .env("BUN_RUNTIME_TRANSPILER_CACHE_PATH", std::env::temp_dir().join("opencode-rs-e12-bun-cache"));
+        .env("BUN_RUNTIME_TRANSPILER_CACHE_PATH", std::env::temp_dir().join("openplan-rs-e12-bun-cache"));
     support::bun_json(&mut command, None)
 }
 
@@ -699,7 +699,7 @@ fn a_hovered_tab_scrolls_its_overflowing_title_and_resets_when_left() {
     let title = "Trace the flaky marquee across every terminal";
     let mut routes = routes();
     routes.splice(0..0, support::session_routes(&support::test_session("ses_m", title)));
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let paths = support::home_paths(home.path());
     let config = json!({ "session": { "sidebar": "hide" }, "tabs": { "layout": "vertical" } });
     let deps = Deps {
@@ -747,18 +747,18 @@ fn a_reload_keeps_the_rail_width_a_drag_committed() {
     let file = storage.file("layout").expect("layout file");
     let locks = storage.directory().parent().expect("storage root").join("locks");
     // Hold the layout file so the drag's write stays queued, as a reload can find it.
-    let lock = opencode_local::lock::acquire(&locks, &file.to_string_lossy(), &Default::default()).expect("lock");
+    let lock = openplan_local::lock::acquire(&locks, &file.to_string_lossy(), &Default::default()).expect("lock");
     h.app.drag((41, 10), (5, 10));
     assert!(h.app.wait_until(WAIT, || h.tui.frame.rail_width(&h.tui) == 6), "no compact rail");
     // A reload that reads the layout before the drag's write landed keeps the drag.
-    opencode_tui::frame::reload(&h.tui, &storage);
+    openplan_tui::frame::reload(&h.tui, &storage);
     assert_eq!(h.tui.frame.rail_width(&h.tui), 6, "a reload reset the rail a drag committed");
     lock.release().expect("release");
     h.wait_file("layout", |layout| layout["verticalTabsWidth"] == 6);
     // Once that write has landed, another client's width applies, as the TypeScript client's does.
     storage.update("layout", &json!({}), |value| value["verticalTabsWidth"] = json!(50)).expect("write layout");
     let applied = h.app.wait_until(WAIT, || {
-        opencode_tui::frame::reload(&h.tui, &storage);
+        openplan_tui::frame::reload(&h.tui, &storage);
         h.tui.frame.rail_width(&h.tui) == 50
     });
     assert!(applied, "another client's width did not apply: rail {}", h.tui.frame.rail_width(&h.tui));
@@ -915,7 +915,7 @@ impl Transport for Held {
 /// (`tabsAvailable`); once the session opens, the tabs show with it.
 #[test]
 fn continue_shows_no_tab_and_mounts_no_route_until_it_resolves() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = openplan_util::temp::tempdir().unwrap();
     let paths = support::home_paths(home.path());
     let storage = paths.state.join(CHANNEL).join("tui");
     std::fs::create_dir_all(&storage).unwrap();
@@ -936,7 +936,7 @@ fn continue_shows_no_tab_and_mounts_no_route_until_it_resolves() {
     };
     let h = support::mount(100, 30, deps);
     h.app.render();
-    opencode_plugin::Host::remount(&*h.tui);
+    openplan_plugin::Host::remount(&*h.tui);
     h.app.render();
     assert!(!h.tui.mounted() && !h.app.text().contains("Fix the parser"), "{}", h.app.text());
     held.release();
@@ -949,7 +949,7 @@ fn continue_shows_no_tab_and_mounts_no_route_until_it_resolves() {
 /// `skipInitialLoading` never shows it.
 #[test]
 fn continue_shows_loading_only_once_it_resolves_slowly() {
-    // `skipInitialLoading` (`OPENCODE_FAST_BOOT`) shows none however slowly it resolves.
+    // `skipInitialLoading` (`OPENPLAN_FAST_BOOT`) shows none however slowly it resolves.
     for (slow, skip) in [(false, false), (true, false), (true, true)] {
         let shown = slow && !skip;
         let mut routes = routes();
@@ -957,7 +957,7 @@ fn continue_shows_loading_only_once_it_resolves_slowly() {
         routes.insert(0, MemoryRoute::json("GET", "/api/session", 200, &latest));
         let held = Arc::new(Held { memory: Memory::new(routes), gate: Arc::new(tokio::sync::Semaphore::new(0)) });
         let deps = Deps { route: Route::Home, continue_: true, events: true, ..support::deps(held.clone()) };
-        let args = opencode_tui::Args { skip_initial_loading: skip, ..opencode_tui::Args::default() };
+        let args = openplan_tui::Args { skip_initial_loading: skip, ..openplan_tui::Args::default() };
         let h = support::mount_on(opentui::testing::TestApp::new(100, 30), deps, args);
         h.app.advance(Duration::from_millis(if slow { 500 } else { 499 }));
         assert_eq!(h.app.render().text().contains("Loading session…"), shown, "{}", h.app.text());

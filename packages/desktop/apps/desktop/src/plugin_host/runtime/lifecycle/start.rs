@@ -9,8 +9,8 @@
 
 use std::sync::Arc;
 
-use opencode_plugin_runtime::machines::LifeEvent;
-use opencode_plugin_runtime::sources::{Found, Origin};
+use openplan_plugin_runtime::machines::LifeEvent;
+use openplan_plugin_runtime::sources::{Found, Origin};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::Tx;
 use rune_psychoscript::{Compiled, Sources};

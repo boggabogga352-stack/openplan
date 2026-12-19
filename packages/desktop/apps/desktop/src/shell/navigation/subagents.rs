@@ -1,7 +1,7 @@
 //! The launch index contains roots only. Remember which parents have children, not
 //! the child rows themselves: the server supplies those on open or disclosure.
 
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use serde::Deserialize;
 
 use super::nav_key;
@@ -14,7 +14,7 @@ const LIMIT: usize = 128;
 const WARM: usize = 8;
 
 pub(crate) fn restore(s: &mut App) {
-    let ns = opencode_storage::window_namespace(&s.window.id);
+    let ns = openplan_storage::window_namespace(&s.window.id);
     let Some(value) = crate::storage::json(&ns, KEY) else { return };
     let Ok(mut rows) = Vec::<(String, SubagentView)>::deserialize(&value) else { return };
     rows.truncate(LIMIT);

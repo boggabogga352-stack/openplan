@@ -3,8 +3,8 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use opencode_kit::model::{AutomationExpiry, AutomationInfo, AutomationStatus, AutomationUpdate};
-use opencode_kit::servers::ServerKey;
+use openplan_kit::model::{AutomationExpiry, AutomationInfo, AutomationStatus, AutomationUpdate};
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 
 use super::super::DeleteModal;
@@ -32,7 +32,7 @@ pub enum MutatePhase {
 }
 
 /// Whether `entry` is currently running (reported by the server or triggered via `Run now` before
-/// the server's next list response arrives, `packages/app/src/automations/model.ts`, `opencode#68521`).
+/// the server's next list response arrives, `packages/app/src/automations/model.ts`, `openplan#68521`).
 pub fn is_running(s: &dyn AutomationsHost, entry: &Entry) -> bool {
     entry.row.running
         || matches!(

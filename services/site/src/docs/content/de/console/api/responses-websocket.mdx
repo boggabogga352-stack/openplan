@@ -1,6 +1,6 @@
 ---
 title: "Responses WebSocket"
-description: "Führe OpenAI-Responses-Turns über eine einzige WebSocket auf OpenCode Models oder Go aus, setze mit previous_response_id fort und brich eine laufende Antwort ab."
+description: "Führe OpenAI-Responses-Turns über eine einzige WebSocket auf OpenPlan Models oder Go aus, setze mit previous_response_id fort und brich eine laufende Antwort ab."
 ---
 
 Responses WebSocket hält für eine Unterhaltung eine einzige Verbindung offen, statt für jeden Turn eine neue HTTP-Anfrage
@@ -8,15 +8,15 @@ zu senden. Jeder Turn ist eine gewöhnliche Responses-Anfrage, daher funktionier
 Abrechnung und Nutzung wie beim [OpenAI Responses](/console/api/inference#openai-responses)-Endpunkt. Der Kontext der
 Unterhaltung wird nicht gespeichert, nachdem die Verbindung geschlossen wurde.
 
-Nutze es mit einem kostenpflichtigen Modell aus [OpenCode Models](/console/models) oder einem [Go](/console/go)-Abo aus
-deinem eigenen Client. Kostenlose Chat-Modelle sind nur innerhalb von OpenCode verfügbar.
+Nutze es mit einem kostenpflichtigen Modell aus [OpenPlan Models](/console/models) oder einem [Go](/console/go)-Abo aus
+deinem eigenen Client. Kostenlose Chat-Modelle sind nur innerhalb von OpenPlan verfügbar.
 
 ## Endpunkte
 
 | Modelle         | URL                                                  |
 | --------------- | ---------------------------------------------------- |
-| OpenCode Models | `wss://opencode.ai/inference/openai/v1/responses`    |
-| Go              | `wss://opencode.ai/inference/go/openai/v1/responses` |
+| OpenPlan Models | `wss://openplan.ai/inference/openai/v1/responses`    |
+| Go              | `wss://openplan.ai/inference/go/openai/v1/responses` |
 
 Beide Endpunkte akzeptieren dieselben Frames und Header. Verwende ein Go-Modell auf der Go-URL. Die Go-Modell-IDs
 findest du unter [Go-Endpunkte](/console/go#endpoints).
@@ -34,7 +34,7 @@ Unterhaltung.
 
 ```text
 Authorization: Bearer oc_sk_...
-x-opencode-session: conversation-1
+x-openplan-session: conversation-1
 ```
 
 Das Gateway nutzt die Session-ID, um Routing und Prompt-Cache-Affinität für die Unterhaltung stabil zu halten. Sie ist
@@ -58,13 +58,13 @@ npm install ws
 ```js
 import WebSocket from "ws"
 
-const apiKey = process.env.OPENCODE_API_KEY
-if (!apiKey) throw new Error("Set OPENCODE_API_KEY before running this example.")
+const apiKey = process.env.OPENPLAN_API_KEY
+if (!apiKey) throw new Error("Set OPENPLAN_API_KEY before running this example.")
 
-const socket = new WebSocket("wss://opencode.ai/inference/openai/v1/responses", {
+const socket = new WebSocket("wss://openplan.ai/inference/openai/v1/responses", {
   headers: {
     Authorization: `Bearer ${apiKey}`,
-    "x-opencode-session": "conversation-1",
+    "x-openplan-session": "conversation-1",
   },
 })
 
@@ -103,13 +103,13 @@ socket.on("error", (error) => console.error(error))
 ```
 
 ```bash
-OPENCODE_API_KEY=oc_sk_... node example.mjs
+OPENPLAN_API_KEY=oc_sk_... node example.mjs
 ```
 
 Um auf derselben Verbindung fortzufahren, nutze den nächsten Abschnitt.
 
 <Callout>
-  Ein Browser-`WebSocket` kann `Authorization` und `x-opencode-session` nicht setzen. Nutze Node mit `ws`, Bun oder
+  Ein Browser-`WebSocket` kann `Authorization` und `x-openplan-session` nicht setzen. Nutze Node mit `ws`, Bun oder
   einen anderen Client, der Handshake-Header setzen kann.
 </Callout>
 

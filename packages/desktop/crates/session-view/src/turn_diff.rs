@@ -4,7 +4,7 @@
 //! loads the run's diff (`TimelineHost::turn_diff`); until then the header shows alone, and a
 //! failure says Diff unavailable beside Retry. Past five files, Show all and Show less.
 
-use opencode_kit::json::lenient::{
+use openplan_kit::json::lenient::{
     KeyStr, StrictIgnored, StrictLenientStr, StrictLenientString, lenient_arms, strict_drain_map,
     strict_drain_seq,
 };
@@ -75,7 +75,7 @@ impl TurnDiffFile {
     /// compact typed [`TurnDiffFile`] entries without building a `serde_json::Value` DOM or
     /// allocating unused `before`/`after` bodies.
     pub fn parse_json_bytes(bytes: &[u8]) -> Result<Box<[Self]>, String> {
-        let WireTurnDiffList(list) = opencode_kit::json::from_slice(bytes).map_err(|e| e.to_string())?;
+        let WireTurnDiffList(list) = openplan_kit::json::from_slice(bytes).map_err(|e| e.to_string())?;
         list.ok_or_else(|| "missing turn diff array".to_owned())
     }
 
@@ -463,24 +463,24 @@ pub(crate) fn view_state<S: TimelineHost>(s: &S, p: &Pal, session: &str, id: &st
     let failed = matches!(state, State::Failed);
     let (adds, dels) = ready.as_ref().map_or((0, 0), |(_, summary)| (summary.adds, summary.dels));
     let mut head = row().key("turn-diff-head").w_full().h(24.0).gap(8.0).center_y()
-        .child(text(opencode_i18n::plural!("ui.sessionTurn.diffs.changed", count)).font(TITLE.features("'tnum' 1")).color(p.text));
+        .child(text(openplan_i18n::plural!("ui.sessionTurn.diffs.changed", count)).font(TITLE.features("'tnum' 1")).color(p.text));
     if adds > 0 || dels > 0 {
         head = head.child(row().key("changes").gap(8.0).center_y()
             .child(rune::el::text_fmt(format_args!("+{adds}")).dir(rune::Direction::Ltr).font(COUNT).color(p.success))
             .child(rune::el::text_fmt(format_args!("-{dels}")).dir(rune::Direction::Ltr).font(COUNT).color(p.danger)));
     }
     if failed {
-        head = head.child(text(opencode_i18n::t!("ui.sessionTurn.diffs.failed")).key("turn-diff-error").font(NOTE).color(p.faint).truncate().shrink().min_w(0.0));
+        head = head.child(text(openplan_i18n::t!("ui.sessionTurn.diffs.failed")).key("turn-diff-error").font(NOTE).color(p.faint).truncate().shrink().min_w(0.0));
     }
     let overflow = ready.as_ref().is_some_and(|(_, summary)| summary.unique > LIMIT);
     if failed || overflow {
         let (session, from) = (session.to_owned(), from.to_owned());
-        let retry = failed.then(|| text(opencode_i18n::t!("ui.sessionTurn.diffs.retry")).key("turn-diff-retry").role("button").label_static(opencode_i18n::t!("ui.sessionTurn.diffs.retry")).font(ACTION).color(p.accent).radius(4.0).focus_default(p)
+        let retry = failed.then(|| text(openplan_i18n::t!("ui.sessionTurn.diffs.retry")).key("turn-diff-retry").role("button").label_static(openplan_i18n::t!("ui.sessionTurn.diffs.retry")).font(ACTION).color(p.accent).radius(4.0).focus_default(p)
             .on_press(move |s: &mut S, tx: &mut Tx| {
                 tx.instant();
                 s.retry_turn_diff(&session, &from);
             }));
-        let more = overflow.then(|| text(if all { opencode_i18n::t!("ui.sessionTurn.diffs.showLess") } else { opencode_i18n::t!("ui.sessionTurn.diffs.showAll") }).key("turn-diff-all").role("button").font(ACTION).color(p.accent).radius(4.0).focus_default(p)
+        let more = overflow.then(|| text(if all { openplan_i18n::t!("ui.sessionTurn.diffs.showLess") } else { openplan_i18n::t!("ui.sessionTurn.diffs.showAll") }).key("turn-diff-all").role("button").font(ACTION).color(p.accent).radius(4.0).focus_default(p)
             .on_press(move |s: &mut S, tx: &mut Tx| {
                 crate::disclosure::press_fold(s, tx, &show_all, &fold_key, &fold_key, 0.0);
             }));

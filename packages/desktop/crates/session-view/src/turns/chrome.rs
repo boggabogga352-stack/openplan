@@ -3,7 +3,7 @@
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::model::Message;
+use openplan_kit::model::Message;
 use rune::{El, col, el, row};
 
 use super::super::blocks::with_key;
@@ -22,7 +22,7 @@ pub(super) fn is_shutting_in(expanded: &Disclosures, key: &str) -> bool {
 #[inline(never)]
 pub(super) fn group_trigger_face(p: &Pal, words_text: String, open: bool, animate: bool) -> El {
     // Keep the trigger bounded by the timeline width so long multi-tool group labels truncate
-    // instead of overflowing (`packages/session-ui/src/components/message-part.css:1431-1434`, `opencode#66821`).
+    // instead of overflowing (`packages/session-ui/src/components/message-part.css:1431-1434`, `openplan#66821`).
     let mut trigger = row()
         .key("trigger")
         .role("button")
@@ -42,7 +42,7 @@ pub(super) fn group_trigger_face(p: &Pal, words_text: String, open: bool, animat
         trigger = trigger
             .animate_layout()
             .animated_changes()
-            .motion(opencode_ui::roll::SLIDE);
+            .motion(openplan_ui::roll::SLIDE);
     }
     trigger
 }

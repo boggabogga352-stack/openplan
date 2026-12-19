@@ -1,15 +1,15 @@
 ---
 title: "Referanser"
-description: "Gi OpenCode navngitt tilgang til lokale kataloger og Git-repositorier utenfor gjeldende prosjekt, og legg dem ved i prompter."
+description: "Gi OpenPlan navngitt tilgang til lokale kataloger og Git-repositorier utenfor gjeldende prosjekt, og legg dem ved i prompter."
 ---
 
-Med referanser kan OpenCode bruke kataloger utenfor gjeldende prosjekt ved hjelp av et alias.
-Legg til en referanse i `opencode.json` eller `opencode.jsonc`, og legg den deretter ved
+Med referanser kan OpenPlan bruke kataloger utenfor gjeldende prosjekt ved hjelp av et alias.
+Legg til en referanse i `openplan.json` eller `openplan.jsonc`, og legg den deretter ved
 med aliaset i klienten når du trenger den.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
@@ -104,7 +104,7 @@ Bruk strengsnarveien for å følge fjernlagrets standardgren:
 }
 ```
 
-Uten `branch` sjekker OpenCode ut og oppdaterer fjernlagrets standardgren.
+Uten `branch` sjekker OpenPlan ut og oppdaterer fjernlagrets standardgren.
 Grennavn kan inneholde bokstaver, tall, `/`, `_`, `.` og `-`, men kan ikke
 starte med `-` eller inneholde `..`.
 
@@ -121,24 +121,24 @@ starte med `-` eller inneholde `..`.
 
 ## Lagring
 
-OpenCode normaliserer hvert fjernlager og lagrer én utsjekk per fjernlager og gren
+OpenPlan normaliserer hvert fjernlager og lagrer én utsjekk per fjernlager og gren
 under sin globale datakatalog. Uten en eksplisitt gren bruker banen denne
 formen:
 
 ```text
-opencode/repos/<host>/<repository-path>
+openplan/repos/<host>/<repository-path>
 ```
 
 På en typisk Linux-installasjon lagres `Effect-TS/effect` på:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
+~/.local/share/openplan/repos/github.com/Effect-TS/effect
 ```
 
 En eksplisitt gren legger til et kodet `@<branch>`-suffiks:
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect@main
+~/.local/share/openplan/repos/github.com/Effect-TS/effect@main
 ```
 
 ## Oppdater

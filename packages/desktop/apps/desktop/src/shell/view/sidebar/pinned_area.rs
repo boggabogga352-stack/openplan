@@ -10,16 +10,16 @@ use rune_kit::shell::TabItemStatus;
 use super::*;
 use crate::popup::{self, Item, Menu, MenuButton as _};
 use crate::session_menu::{Spot, Target, preferences};
-use opencode_ui::virtual_key::{with_prefixed_key, with_stack_key_parts};
+use openplan_ui::virtual_key::{with_prefixed_key, with_stack_key_parts};
 use crate::shell::navigation::pin_drag::{self, PinDrag};
 use crate::shell::navigation::row::{PinActions, PinDetails, PinTitle};
-use opencode_feature_settings::new_navigation::RowAction;
+use openplan_feature_settings::new_navigation::RowAction;
 use crate::tabs::pins::{self, HiddenMark, PinColor, PinGroup, PinItem, PinRef};
-use opencode_i18n::t;
+use openplan_i18n::t;
 use session_view::style::{DOT, DOT_BADGE, Dot, dot_color, status_dot};
 
 /// `sessions-stack` (`packages/ui/src/icons/catalog.ts:393`): Home's glyph in every layout
-/// (`packages/app/src/shell/titlebar/titlebar.tsx:427,438`, `opencode#66594`).
+/// (`packages/app/src/shell/titlebar/titlebar.tsx:427,438`, `openplan#66594`).
 pub(crate) static SESSIONS_STACK: Icon = Icon {
     name: "sessions-stack",
     view: 16.0,
@@ -216,14 +216,14 @@ pub(crate) fn vertical_with_nav(s: &App, p: &Pal, divider: bool, nav_order: &[&s
     let show_hints = crate::tab_hints::shown(s);
     let nav_order = if show_hints { nav_order } else { &[] };
     let ctx = VerticalPinCtx {
-        pal_key: (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
+        pal_key: (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp()),
         icons_ver: (
             rune::Tracked::id(&s.appearance_state.icons),
             rune::Tracked::version(&s.appearance_state.icons),
         ),
         scale_bits: session_view::scroller::device_scale().to_bits(),
-        locale_id: opencode_i18n::locale().id(),
-        rtl: opencode_i18n::direction() == opencode_i18n::Direction::Rtl,
+        locale_id: openplan_i18n::locale().id(),
+        rtl: openplan_i18n::direction() == openplan_i18n::Direction::Rtl,
         hover_none: session_view::style::hover_none(),
         show_hints,
         recent: nav.recent_list(),
@@ -380,7 +380,7 @@ fn vertical_session(s: &App, p: &Pal, r: &PinRef, nav_order: &[&str], ctx: Verti
                 }
                 pins::open_pin(s, &pin_click, tx);
             })
-            // A middle click unpins it and closes its tab (`onMiddleClick`, opencode#66265).
+            // A middle click unpins it and closes its tab (`onMiddleClick`, openplan#66265).
             .closable_tab(move |s: &mut App, tx: &mut Tx| pins::close(s, &pin_close, tx))
             .on_secondary_press(move |s: &mut App, press: rune::PointerPress, tx: &mut Tx| {
                 if super::selection::handle_context_menu(s, &sel_ctx, press, tx) {
@@ -454,7 +454,7 @@ fn horizontal_session(s: &App, p: &Pal, r: &PinRef, nav_order: &[&str], show_hin
     let mut lead = if let Some(dot) = dot {
         // `El::cutout_circle` is physical (not mirrored in RTL), while `.pin(..., Some(-3.0), ...)`
         // mirrors to the start edge in RTL, so place the hole at physical `[0.0, 0.0]` in RTL.
-        let cut_x = if opencode_i18n::direction() == opencode_i18n::Direction::Rtl { 0.0 } else { 16.0 };
+        let cut_x = if openplan_i18n::direction() == openplan_i18n::Direction::Rtl { 0.0 } else { 16.0 };
         let mark = el().key("mark").size(16.0, 16.0).center().cutout_circle([cut_x, 0.0], 4.0, 5.0).child(avatar);
         el().size(16.0, 16.0).center().child(mark).child(
             el().key("dot").pin(None, Some(-3.0), Some(-3.0), None).size(DOT_BADGE, DOT_BADGE).radius(DOT_BADGE / 2.0).fill(dot_color(p, dot)).a11y_hidden(),
@@ -486,7 +486,7 @@ fn horizontal_session(s: &App, p: &Pal, r: &PinRef, nav_order: &[&str], show_hin
         .hover(if d.active || marked { Color::TRANSPARENT } else { p.hover })
         .hover_motion(INSTANT, INSTANT)
         .on_press(move |s: &mut App, tx: &mut Tx| pins::open_pin(s, &pin_click, tx))
-        // A middle click unpins it and closes its tab (`onMiddleClick`, opencode#66265).
+        // A middle click unpins it and closes its tab (`onMiddleClick`, openplan#66265).
         .closable_tab(move |s: &mut App, tx: &mut Tx| pins::close(s, &pin_close, tx))
         .on_secondary_press(move |s: &mut App, press: rune::PointerPress, tx: &mut Tx| open_pin_menu(s, &pin_ctx, false, press, tx))
         .child(lead);
@@ -501,7 +501,7 @@ fn horizontal_session(s: &App, p: &Pal, r: &PinRef, nav_order: &[&str], show_hin
 
 /// A header's chevron that shows immediately with the pointer over the header's row or with the
 /// keyboard's focus on its toggle (the ancestor keyed `toggle`), and always where the pointer
-/// cannot hover (`pinned-area.tsx:376`, `recent-sessions.tsx:1222-1225`, opencode#66265).
+/// cannot hover (`pinned-area.tsx:376`, `recent-sessions.tsx:1222-1225`, openplan#66265).
 /// It rotates over 150 ms when toggled.
 pub(super) fn group_chevron(p: &Pal, open: bool, toggle: &str) -> El {
     let chevron = icon(&ic::FILL_TRIANGLE_DOWN, 14.0)
@@ -564,7 +564,7 @@ fn vertical_group(s: &App, p: &Pal, g: &PinGroup, nav_order: &[&str], ctx: Verti
                 .radius(6.0)
                 .focus_inset(p)
                 // Commit without `tx.instant()` so the chevron rotates smoothly over 150 ms (`CHEVRON`,
-                // `packages/app/src/shell/titlebar/pinned-area.tsx:376`, `opencode#66265`).
+                // `packages/app/src/shell/titlebar/pinned-area.tsx:376`, `openplan#66265`).
                 .on_press(move |s: &mut App, _tx: &mut Tx| {
                     pins::update(s, |d| d.toggle_group(&toggle_id));
                 })
@@ -604,7 +604,7 @@ fn vertical_group(s: &App, p: &Pal, g: &PinGroup, nav_order: &[&str], ctx: Verti
 
 fn horizontal_group(s: &App, p: &Pal, g: &PinGroup, nav_order: &[&str], show_hints: bool) -> El {
     let open = !pins::state(s).doc.collapsed.get(&g.id).copied().unwrap_or(false);
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = openplan_i18n::direction() == openplan_i18n::Direction::Rtl;
     let marker = group_marker(p, g.color, pins::hidden_mark(s, g), false, rtl);
     let (_, _, outline) = group_colors(g.color, p.dark);
     let toggle_id = g.id.clone();
@@ -621,7 +621,7 @@ fn horizontal_group(s: &App, p: &Pal, g: &PinGroup, nav_order: &[&str], show_hin
         .focus_inset(p)
         .hover(if menu_open { Color::TRANSPARENT } else { p.hover })
         // Commit without `tx.instant()` so the chevron rotates smoothly over 150 ms (`CHEVRON`,
-        // `packages/app/src/shell/titlebar/pinned-area.tsx:376`, `opencode#66265`).
+        // `packages/app/src/shell/titlebar/pinned-area.tsx:376`, `openplan#66265`).
         .on_press(move |s: &mut App, _tx: &mut Tx| {
             pins::update(s, |d| d.toggle_group(&toggle_id));
         })
@@ -633,7 +633,7 @@ fn horizontal_group(s: &App, p: &Pal, g: &PinGroup, nav_order: &[&str], show_hin
     } else {
         trigger.help(g.name.clone())
     };
-    // No gap between the group's square and its sessions (`pinned-area.tsx:390`, opencode#66343).
+    // No gap between the group's square and its sessions (`pinned-area.tsx:390`, openplan#66343).
     let mut r = with_prefixed_key("pin-group-h-", &g.id, |k| row().key(k))
         .center_y()
         .radius(8.0)
@@ -646,7 +646,7 @@ fn horizontal_group(s: &App, p: &Pal, g: &PinGroup, nav_order: &[&str], show_hin
 }
 
 fn open_pin_menu(s: &mut App, r: &PinRef, vertical: bool, press: rune::PointerPress, tx: &mut Tx) {
-    // `pinned-area.tsx:546-562` (opencode#66576, opencode#67499): Rename, PinMenuItems, Mark read/unread, ---, Copy >, Export…, ---, Close tab.
+    // `pinned-area.tsx:546-562` (openplan#66576, openplan#67499): Rename, PinMenuItems, Mark read/unread, ---, Copy >, Export…, ---, Close tab.
     crate::session_menu::hydrate(s);
     let target = Target::on(&r.server, &r.session_id, Spot::Row);
     let (server, id) = (r.server.clone(), r.session_id.clone());

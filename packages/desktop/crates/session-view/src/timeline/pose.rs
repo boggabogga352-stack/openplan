@@ -24,8 +24,8 @@ pub fn pose_layer_id(window_id: u32, session: &str, p: &Pal, scale: f32) -> Reta
         "timeline",
         session,
         (p.theme, p.generation, p.dark, p.forced),
-        opencode_i18n::locale().id(),
-        opencode_i18n::direction() == opencode_i18n::Direction::Rtl,
+        openplan_i18n::locale().id(),
+        openplan_i18n::direction() == openplan_i18n::Direction::Rtl,
         scale.to_bits(),
     )
         .hash(&mut h);

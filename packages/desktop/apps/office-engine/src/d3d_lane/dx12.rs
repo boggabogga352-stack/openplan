@@ -1,4 +1,4 @@
-//! Isolated Windows DX12 / DXGI / Win32 interop helpers for `opencode-office-engine`.
+//! Isolated Windows DX12 / DXGI / Win32 interop helpers for `openplan-office-engine`.
 //!
 //! Every `unsafe` block in the Office GPU frame lane lives in this single Windows-only module.
 

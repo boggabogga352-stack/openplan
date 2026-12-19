@@ -22,7 +22,7 @@ const names = [
   "server",
   "sdk",
 ]
-const temporary = await mkdtemp(join(tmpdir(), "opencode-sdk-package-"))
+const temporary = await mkdtemp(join(tmpdir(), "openplan-sdk-package-"))
 const archives = new Map<string, string>()
 
 try {
@@ -86,30 +86,30 @@ try {
   const consumer = join(temporary, "consumer")
   await Bun.write(
     join(consumer, "package.json"),
-    JSON.stringify({ name: "opencode-sdk-consumer", private: true, type: "module" }),
+    JSON.stringify({ name: "openplan-sdk-consumer", private: true, type: "module" }),
   )
   await Promise.all([
     Bun.write(
       join(consumer, "wrangler.jsonc"),
       JSON.stringify({
-        name: "opencode-sdk-packed-consumer",
+        name: "openplan-sdk-packed-consumer",
         main: "worker.js",
         compatibility_date: "2026-07-15",
         compatibility_flags: ["nodejs_compat"],
-        durable_objects: { bindings: [{ name: "OPENCODE", class_name: "OpenCodeDO" }] },
-        migrations: [{ tag: "v1", new_sqlite_classes: ["OpenCodeDO"] }],
+        durable_objects: { bindings: [{ name: "OPENPLAN", class_name: "OpenPlanDO" }] },
+        migrations: [{ tag: "v1", new_sqlite_classes: ["OpenPlanDO"] }],
       }),
     ),
     Bun.write(
       join(consumer, "worker.js"),
-      `import { bodyDigest } from "@opencode/core/models-dev"
-import { EnvironmentDriver, WorkspaceProvider } from "@opencode/sdk/environment"
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+      `import { bodyDigest } from "@openplan/core/models-dev"
+import { EnvironmentDriver, WorkspaceProvider } from "@openplan/sdk/environment"
+import { OpenPlanWorkerd } from "@openplan/sdk/workerd"
 
-export class OpenCodeDO {
+export class OpenPlanDO {
   constructor(state) {
     this.configurations = 0
-    this.opencode = state.blockConcurrencyWhile(() => OpenCodeWorkerd.create({
+    this.openplan = state.blockConcurrencyWhile(() => OpenPlanWorkerd.create({
       storage: state.storage,
       app: { version: "packed-workerd" },
       password: "packed-secret",
@@ -138,17 +138,17 @@ export class OpenCodeDO {
 
   async fetch() {
     if (typeof WorkspaceProvider.define !== "function" || typeof EnvironmentDriver.memory !== "function") {
-      throw new Error("Packed @opencode/sdk/environment exports missing")
+      throw new Error("Packed @openplan/sdk/environment exports missing")
     }
     if (bodyDigest("packed-workerd") !== "5fc174bf63e8dd108ebb6c53d85e7bbc4525b2f4c1c43280364cdbfd9b37aaf5") {
       throw new Error("Packed workerd SHA-256 mismatch")
     }
-    const opencode = await this.opencode
-    const sessions = await Promise.all([1, 2].map(() => opencode.sessions.create({
+    const openplan = await this.openplan
+    const sessions = await Promise.all([1, 2].map(() => openplan.sessions.create({
       location: { directory: "/workspace" },
       metadata: { thread: "packed-thread" },
     })))
-    const admitted = await Promise.all(sessions.map(session => opencode.sessions.prompt({
+    const admitted = await Promise.all(sessions.map(session => openplan.sessions.prompt({
       sessionID: session.id,
       text: "Packed prompt",
       resume: false,
@@ -156,22 +156,22 @@ export class OpenCodeDO {
     if (this.configurations !== 1 || admitted.some(item => item.payload.text !== "Packed prompt:packed-thread")) {
       throw new Error("Packed instance configuration did not share or prepare prompts correctly")
     }
-    await opencode.alarm()
+    await openplan.alarm()
     // Outside requests need the password; the in-process client below carries it itself.
-    const served = await opencode.fetch(new Request("http://opencode.local/api/info"))
+    const served = await openplan.fetch(new Request("http://openplan.local/api/info"))
     if (served.status !== 401) throw new Error("Packed workerd fetch without a password returned " + served.status)
-    return Response.json(await opencode.server.info())
+    return Response.json(await openplan.server.info())
   }
 
   async alarm() {
-    const opencode = await this.opencode
-    await opencode.alarm()
+    const openplan = await this.openplan
+    await openplan.alarm()
   }
 }
 
 export default {
   fetch(request, env) {
-    return env.OPENCODE.get(env.OPENCODE.idFromName("packed-consumer")).fetch(request)
+    return env.OPENPLAN.get(env.OPENPLAN.idFromName("packed-consumer")).fetch(request)
   },
 }
 `,
@@ -186,11 +186,11 @@ const miniflare = new Miniflare({
   compatibilityFlags: ["nodejs_compat"],
   modules: true,
   scriptPath: fileURLToPath(new URL("./dist/worker.js", import.meta.url)),
-  durableObjects: { OPENCODE: { className: "OpenCodeDO", useSQLite: true } },
+  durableObjects: { OPENPLAN: { className: "OpenPlanDO", useSQLite: true } },
 })
 
 try {
-  const response = await miniflare.dispatchFetch("http://opencode.local/health")
+  const response = await miniflare.dispatchFetch("http://openplan.local/health")
   if (response.status !== 200) throw new Error(
     "Packed workerd health returned " + response.status + ": " + await response.text(),
   )
@@ -206,20 +206,20 @@ try {
     Bun.write(
       join(consumer, "imports.mjs"),
       `const modules = await Promise.all([
-  import("@opencode/sdk"),
-  import("@opencode/sdk/effect"),
-  import("@opencode/sdk/workerd"),
-  import("@opencode/sdk/workerd/effect"),
+  import("@openplan/sdk"),
+  import("@openplan/sdk/effect"),
+  import("@openplan/sdk/workerd"),
+  import("@openplan/sdk/workerd/effect"),
 ])
 
 for (const module of modules) {
-  const api = module.OpenCode ?? module.OpenCodeWorkerd
+  const api = module.OpenPlan ?? module.OpenPlanWorkerd
   if (typeof api?.create !== "function") throw new Error("Packed SDK entrypoint is missing create()")
 }
 
 const envModules = await Promise.all([
-  import("@opencode/sdk/environment"),
-  import("@opencode/sdk/environment/effect"),
+  import("@openplan/sdk/environment"),
+  import("@openplan/sdk/environment/effect"),
 ])
 
 for (const module of envModules) {
@@ -231,7 +231,7 @@ for (const module of envModules) {
     ),
   ])
 
-  const sdk = archives.get("@opencode/sdk")
+  const sdk = archives.get("@openplan/sdk")
   if (!sdk) throw new Error("Packed SDK archive was not created")
   await $`npm install --ignore-scripts --no-audit --no-fund --package-lock=false ${sdk} wrangler@4.110.0`.cwd(consumer)
   const runtimes = (await $`npm ls effect --all --parseable`.cwd(consumer).text()).trim().split("\n")
@@ -269,7 +269,7 @@ for (const module of envModules) {
   ].filter((specifier) => specifier === "bun" || specifier.startsWith("bun:"))
   if (leaked.length > 0) throw new Error(`Packed workerd bundle statically imports Bun builtins: ${leaked.join(", ")}`)
 
-  // Verify @opencode/sdk/environment public declarations never leak @opencode/core/* imports.
+  // Verify @openplan/sdk/environment public declarations never leak @openplan/core/* imports.
   const sdkDist = join(root, "packages", "sdk", "dist")
   const queue = [join(sdkDist, "environment", "index.d.ts")]
   const seenDts = new Set<string>()
@@ -278,8 +278,8 @@ for (const module of envModules) {
     if (!file || seenDts.has(file)) continue
     seenDts.add(file)
     const dts = await Bun.file(file).text()
-    if (dts.includes("@opencode/core")) {
-      throw new Error(`Public @opencode/sdk/environment declaration leaks @opencode/core: ${file}`)
+    if (dts.includes("@openplan/core")) {
+      throw new Error(`Public @openplan/sdk/environment declaration leaks @openplan/core: ${file}`)
     }
     for (const match of dts.matchAll(/(?:from\s+|import\()["'](\.\.?\/[^"']+)["']/g)) {
       const base = join(file, "..", match[1])

@@ -1,22 +1,22 @@
-import { ServerHandoff } from "@opencode/core/codemode/handoff-signal"
-import { Location } from "@opencode/core/location"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { PersistentPty } from "@opencode/core/persistent-pty"
-import { Plugin } from "@opencode/core/plugin/service"
-import { PtyTicket } from "@opencode/core/pty/ticket"
-import { Session } from "@opencode/core/session"
-import { ShellSelect } from "@opencode/core/shell/select"
+import { ServerHandoff } from "@openplan/core/codemode/handoff-signal"
+import { Location } from "@openplan/core/location"
+import { LocationServiceMap } from "@openplan/core/location-service-map"
+import { PersistentPty } from "@openplan/core/persistent-pty"
+import { Plugin } from "@openplan/core/plugin/service"
+import { PtyTicket } from "@openplan/core/pty/ticket"
+import { Session } from "@openplan/core/session"
+import { ShellSelect } from "@openplan/core/shell/select"
 import {
   ForbiddenError,
   InvalidRequestError,
   PtyNotFoundError,
   ServiceUnavailableError,
-} from "@opencode/protocol/errors"
+} from "@openplan/protocol/errors"
 import {
   PTY_CONNECT_TICKET_QUERY,
   PTY_CONNECT_TOKEN_HEADER,
   PTY_CONNECT_TOKEN_HEADER_VALUE,
-} from "@opencode/protocol/groups/persistent-pty"
+} from "@openplan/protocol/groups/persistent-pty"
 import { Cause, Effect, Queue } from "effect"
 import { HttpServerRequest, HttpServerResponse } from "effect/http"
 import { HttpApiBuilder, HttpApiSchema } from "effect/http-api"
@@ -352,4 +352,4 @@ const notFound = (error: PersistentPty.NotFoundError) =>
   new PtyNotFoundError({ ptyID: error.ptyID, message: `PTY session not found: ${error.ptyID}` })
 
 const unavailable = (error: PersistentPty.UnavailableError) =>
-  new ServiceUnavailableError({ message: error.message, service: "opencode-pty" })
+  new ServiceUnavailableError({ message: error.message, service: "openplan-pty" })

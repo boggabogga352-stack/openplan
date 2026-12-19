@@ -11,7 +11,7 @@ sunabilir.
 RPC'nin yöntemlerini, hatalarını ve olaylarını listelemek için `Rpc.define` kullanın.
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@openplan/plugin/rpc"
 
 export const Acme = Rpc.define({
   id: "acme",
@@ -114,7 +114,7 @@ errors: {
 }
 ```
 
-`rpc.` ile başlayan hata adları OpenCode tarafından ayrılmıştır.
+`rpc.` ile başlayan hata adları OpenPlan tarafından ayrılmıştır.
 
 ### Olaylar
 
@@ -138,7 +138,7 @@ Skalerler, diziler, `null` ve `undefined` geçerli olay verisi değildir.
 Uygulamayı `setup` içinde kaydedin:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 import { Acme } from "./rpc.js"
 
 export default Plugin.define({
@@ -174,13 +174,13 @@ RPC kaydedildikten sonra HTTP üzerinden veya başka bir eklentiden çağrılabi
 
 ### HTTP
 
-Bir OpenCode istemcisi oluşturun, ardından RPC için bir alt istemci oluşturmak üzere `client.rpc` kullanın:
+Bir OpenPlan istemcisi oluşturun, ardından RPC için bir alt istemci oluşturmak üzere `client.rpc` kullanın:
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -190,12 +190,12 @@ const result = await acme.search({ query: "hello" })
 
 ### Eklenti
 
-Eklentilerin zaten bir OpenCode istemcisi vardır. Örneğin bir TUI eklentisi aynı RPC alt istemcisini `context.client`
+Eklentilerin zaten bir OpenPlan istemcisi vardır. Örneğin bir TUI eklentisi aynı RPC alt istemcisini `context.client`
 üzerinden oluşturabilir:
 
 ```ts title="src/tui.ts"
-import { Plugin } from "@opencode/plugin/tui"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { Plugin } from "@openplan/plugin/tui"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 export default Plugin.define({
   id: "acme-tui",
@@ -210,7 +210,7 @@ export default Plugin.define({
 Bir [GUI eklentisi](/build/plugins/gui), RPC'yi `Server` servisi üzerinden id değeriyle çağırır. Çağrı için `server-write` yetkisi gerekir:
 
 ```js title="gui/init.js"
-const plugin = require("@opencode/plugin")
+const plugin = require("@openplan/plugin")
 
 module.exports = plugin.defineWindow((ctx) => {
   const Server = ctx.GetService("Server")

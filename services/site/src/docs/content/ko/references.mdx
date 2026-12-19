@@ -3,12 +3,12 @@ title: "참조"
 description: "현재 프로젝트 밖의 로컬 디렉터리와 Git 저장소에 이름으로 접근할 수 있게 하고, 프롬프트에 첨부하세요."
 ---
 
-참조는 OpenCode가 현재 프로젝트 밖의 디렉터리에 이름으로 접근할 수 있게 합니다. `opencode.json`이나
-`opencode.jsonc`에 추가한 다음 필요할 때 클라이언트에서 별칭을 첨부하세요.
+참조는 OpenPlan가 현재 프로젝트 밖의 디렉터리에 이름으로 접근할 수 있게 합니다. `openplan.json`이나
+`openplan.jsonc`에 추가한 다음 필요할 때 클라이언트에서 별칭을 첨부하세요.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
@@ -102,7 +102,7 @@ Read the attached docs reference and summarize api/authentication.md.
 }
 ```
 
-`branch`가 없으면 OpenCode는 원격의 기본 브랜치를 체크아웃하고 갱신합니다.
+`branch`가 없으면 OpenPlan는 원격의 기본 브랜치를 체크아웃하고 갱신합니다.
 브랜치 이름에는 문자, 숫자, `/`, `_`, `.`, `-`가 들어갈 수 있지만 `-`로 시작하거나 `..`를 포함할 수 없습니다.
 
 ```jsonc
@@ -118,23 +118,23 @@ Read the attached docs reference and summarize api/authentication.md.
 
 ## 저장
 
-OpenCode는 각 원격을 정규화하고 전역 데이터 디렉터리 아래에 원격과 브랜치마다 하나의 체크아웃을 저장합니다.
+OpenPlan는 각 원격을 정규화하고 전역 데이터 디렉터리 아래에 원격과 브랜치마다 하나의 체크아웃을 저장합니다.
 명시적 브랜치가 없으면 경로는 다음 형태를 사용합니다.
 
 ```text
-opencode/repos/<host>/<repository-path>
+openplan/repos/<host>/<repository-path>
 ```
 
 일반적인 Linux 설치에서 `Effect-TS/effect`는 다음 위치에 저장됩니다.
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
+~/.local/share/openplan/repos/github.com/Effect-TS/effect
 ```
 
 명시적 브랜치는 인코딩된 `@<branch>` 접미사를 추가합니다.
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect@main
+~/.local/share/openplan/repos/github.com/Effect-TS/effect@main
 ```
 
 ## 갱신

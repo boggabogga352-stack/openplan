@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use opencode_kit::model::{
+use openplan_kit::model::{
     Attachment, Message, Notice, Part, ToolFileSummary, ToolPayload, Transcript,
 };
 use rune::{El, col};
@@ -278,7 +278,7 @@ pub(in super::super) fn step_item_in(
         Step::Thought { msg, index, .. } => with_key(format_args!("r-{msg}-{index}"), |rkey| {
             (hooks.thought)(rkey, (sticky - TRIGGER_INSET).max(0.0))
         }),
-        // No vertical padding on grouped notices (`timeline-next/row.tsx:1066`, `opencode#67760`).
+        // No vertical padding on grouped notices (`timeline-next/row.tsx:1066`, `openplan#67760`).
         Step::Notice(n) => prefixed_full_col("notice-", n.id.as_str(), (hooks.notice)(n)),
         // Commentary is keyed by its place among the group's steps, as it has no id.
         Step::Text { body } => {

@@ -1,18 +1,18 @@
 //! Free limit reached panel (`packages/app/src/session/composer/free-limit-panel.tsx`,
-//! `anomalyco/opencode#63531`).
+//! `anomalyco/openplan#63531`).
 //!
 //! A `provider.free-limit` refusal from any session shows this panel over the composer until the
-//! next send or a paid provider is connected. OpenCode Console jitters a free-tier refusal's
+//! next send or a paid provider is connected. OpenPlan Console jitters a free-tier refusal's
 //! `retry-after` on purpose, so it is no reset time: the panel names none, persists nothing and
 //! never locks the composer.
 
-use opencode_ui::focus::FocusExt;
+use openplan_ui::focus::FocusExt;
 
-use opencode_i18n::t;
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::servers::ServerKey;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::style::{UI, UI_MED, dock_w};
+use openplan_i18n::t;
+use openplan_kernel::{Feature, KernelBuilder, Slot};
+use openplan_kit::servers::ServerKey;
+use openplan_ui::palette::{Elevate as _, Pal};
+use openplan_ui::style::{UI, UI_MED, dock_w};
 use rune::{El, Tx, col, row, text};
 use serde_json::Value;
 use session_view::composer::{RADIUS, composer_fill, submit_surface};
@@ -20,7 +20,7 @@ use session_view::composer::{RADIUS, composer_fill, submit_surface};
 use crate::servers::runtime::same_peer_key;
 use crate::{App, Route};
 
-const GO_URL: &str = "https://opencode.ai/go";
+const GO_URL: &str = "https://openplan.ai/go";
 /// `MAX_RETRY_AFTER_MS` (`usage-exceeded-dialogs.tsx:21`): 45 days.
 const MAX_RETRY_AFTER_MS: i64 = 45 * 86_400_000;
 
@@ -109,7 +109,7 @@ pub(crate) fn panel(p: &Pal) -> El {
         .focus_inset(p)
         .on_press(|s: &mut App, tx: &mut Tx| {
             crate::open_in::open_external(tx, GO_URL);
-            s.open_connect(Some("opencode"), false, tx);
+            s.open_connect(Some("openplan"), false, tx);
         })
         .child(text(subscribe_label).font(UI_MED.features("\"tnum\"")).color(p.text));
 
@@ -169,10 +169,10 @@ impl Feature<App> for FreeLimitFeature {
 rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
     ("free-limit", |s| {
         crate::scenes::open_scene(s);
-        // Keep only a free OpenCode model so `has_paid_provider()` stays false in the scene.
-        s.composer_ext.pickers.catalog.set_provider_order(vec!["opencode".into()]);
+        // Keep only a free OpenPlan model so `has_paid_provider()` stays false in the scene.
+        s.composer_ext.pickers.catalog.set_provider_order(vec!["openplan".into()]);
         s.composer_ext.pickers.catalog.set_models(vec![
-            crate::pickers::Model::new("opencode", "big-pickle", "OpenCode", "Big Pickle")
+            crate::pickers::Model::new("openplan", "big-pickle", "OpenPlan", "Big Pickle")
                 .with_free(true)
                 .with_tools(true),
         ]);

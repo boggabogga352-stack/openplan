@@ -15,8 +15,8 @@ import { emptyThemeSource } from "../fixture/fixture"
 import { TestTuiContexts } from "../fixture/tui-environment"
 import { createTuiResolvedConfig } from "../fixture/tui-runtime"
 
-// Each row is a rule: on in local and dev builds, then all_flags, the config, OPENCODE_FLAGS, a later entry winning.
-// Toggling writes the opposite of the shown value, unless OPENCODE_FLAGS decides it, which no setting overrides.
+// Each row is a rule: on in local and dev builds, then all_flags, the config, OPENPLAN_FLAGS, a later entry winning.
+// Toggling writes the opposite of the shown value, unless OPENPLAN_FLAGS decides it, which no setting overrides.
 test.each([
   ["local", {}, "", true, false],
   ["dev", {}, "todo", true, false],
@@ -29,7 +29,7 @@ test.each([
   ["latest", { rich_media: true }, "rich_media,-rich_media", false, true],
   ["latest", {}, "all,-rich_media", false, true],
 ] as const)(
-  "rich media in a %s build, config %j, OPENCODE_FLAGS=%p: %p",
+  "rich media in a %s build, config %j, OPENPLAN_FLAGS=%p: %p",
   async (channel, experimental, flags, on, env) => {
     const info: Info = { experimental: { ...experimental } }
     const service = {
@@ -39,8 +39,8 @@ test.each([
         return info
       },
     }
-    const previous = process.env.OPENCODE_FLAGS
-    process.env.OPENCODE_FLAGS = flags
+    const previous = process.env.OPENPLAN_FLAGS
+    process.env.OPENPLAN_FLAGS = flags
     const app = await testRender(
       () => (
         <TestTuiContexts>
@@ -74,14 +74,14 @@ test.each([
       app.mockInput.pressArrow("right")
       await app.waitForFrame((frame) =>
         env
-          ? frame.includes("OPENCODE_FLAGS sets Rich media")
+          ? frame.includes("OPENPLAN_FLAGS sets Rich media")
           : (on ? /Rich media +off *$/m : /Rich media +on *$/m).test(frame),
       )
       expect(info.experimental?.rich_media).toBe(env ? (experimental as Info["experimental"])?.rich_media : !on)
     } finally {
       app.renderer.destroy()
-      if (previous === undefined) delete process.env.OPENCODE_FLAGS
-      else process.env.OPENCODE_FLAGS = previous
+      if (previous === undefined) delete process.env.OPENPLAN_FLAGS
+      else process.env.OPENPLAN_FLAGS = previous
     }
   },
 )

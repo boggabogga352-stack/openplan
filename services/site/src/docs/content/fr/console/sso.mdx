@@ -1,6 +1,6 @@
 ---
 title: SSO
-description: Connectez-vous à un espace de travail OpenCode Console via votre fournisseur d’identité avec OIDC ou SAML.
+description: Connectez-vous à un espace de travail OpenPlan Console via votre fournisseur d’identité avec OIDC ou SAML.
 ---
 
 L’authentification unique (SSO) redirige les membres de l’espace de travail vers le fournisseur d’identité de votre entreprise à la connexion. Les propriétaires la configurent dans **Settings › Security**, et elle est incluse dans tous les espaces de travail.
@@ -20,7 +20,7 @@ Chaque espace de travail dispose d’une connexion SSO.
 4. Ajoutez l’URL indiquée dans **Callback URL** aux URI de redirection autorisées de votre fournisseur.
 
 ```text
-https://opencode.ai/console/auth/sso/ssoconn_.../callback
+https://openplan.ai/console/auth/sso/ssoconn_.../callback
 ```
 
 Console vérifie que l’émetteur est joignable lors de l’enregistrement. Le SSO est actif dès que la connexion est enregistrée.
@@ -33,18 +33,18 @@ Console vérifie que l’émetteur est joignable lors de l’enregistrement. Le 
 4. Vérifiez les détails et cliquez sur **Activate SSO**.
 
 ```text
-ACS URL:       https://opencode.ai/console/auth/sso/ssoconn_.../callback
-SP Entity ID:  https://opencode.ai/console/auth/sso/ssoconn_.../metadata
+ACS URL:       https://openplan.ai/console/auth/sso/ssoconn_.../callback
+SP Entity ID:  https://openplan.ai/console/auth/sso/ssoconn_.../metadata
 ```
 
 Votre fournisseur doit signer la réponse ou l’assertion, et envoyer l’adresse e-mail de l’utilisateur comme attribut `email` ou comme NameID.
 
 ## Vérifier les domaines de messagerie
 
-Les personnes qui se connectent à la [Console](https://opencode.ai/console) avec une adresse e-mail d’un domaine vérifié sont envoyées vers votre fournisseur d’identité. Une fois le SSO actif, cliquez sur **Add domain** sous **Email domains**, saisissez votre domaine et publiez l’enregistrement TXT affiché.
+Les personnes qui se connectent à la [Console](https://openplan.ai/console) avec une adresse e-mail d’un domaine vérifié sont envoyées vers votre fournisseur d’identité. Une fois le SSO actif, cliquez sur **Add domain** sous **Email domains**, saisissez votre domaine et publiez l’enregistrement TXT affiché.
 
 ```text
-Name:   _opencode-console-challenge.example.com
+Name:   _openplan-console-challenge.example.com
 Type:   TXT
 Value:  oc-verify=...
 ```
@@ -53,7 +53,7 @@ Cliquez sur **Verify Domain** une fois l’enregistrement publié. La propagatio
 
 ## Connexion SSO obligatoire
 
-Une fois qu’un espace de travail dispose du SSO, les administrateurs et les membres doivent se connecter via le SSO pour accéder à l’espace de travail, et Console les redirige automatiquement. La connexion d’OpenCode avec `/connect` suit la même règle.
+Une fois qu’un espace de travail dispose du SSO, les administrateurs et les membres doivent se connecter via le SSO pour accéder à l’espace de travail, et Console les redirige automatiquement. La connexion d’OpenPlan avec `/connect` suit la même règle.
 
 Les propriétaires peuvent aussi se connecter sans SSO, afin qu’un fournisseur mal configuré ne puisse pas verrouiller l’accès aux réglages de l’espace de travail.
 

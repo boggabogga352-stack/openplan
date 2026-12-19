@@ -1,9 +1,9 @@
 //! Object-safe host boundary for the session side, split, and bottom panels feature.
 
-use opencode_ui::keymap::Chord;
+use openplan_ui::keymap::Chord;
 use rune::{El, Ime, KeyEvent, Tx};
 use rune_knobs::Knobs;
-use opencode_ui::palette::Pal;
+use openplan_ui::palette::Pal;
 
 use crate::state::{SideState, Visibility};
 use crate::{ClosedTabInfo, DockPlacement, PanelLauncherDesc, PanelRegistration, PanelSessionCtx, PanelTabDesc, PanelViewCtx, SessionPane};
@@ -22,10 +22,10 @@ pub struct PanelChrome {
 /// Object-safe host boundary for the session side, split, and bottom panel system.
 ///
 /// Every state machine, resolver, action, key/IME handler, and poll entrypoint in
-/// `opencode-feature-panels` operates on `&dyn PanelsHost` / `&mut dyn PanelsHost`.
+/// `openplan-feature-panels` operates on `&dyn PanelsHost` / `&mut dyn PanelsHost`.
 /// Generic `H: PanelsHost + 'static` bounds appear only at `rune::El` view/callback
 /// boundaries, delegating 1-line to non-generic handlers.
-pub trait PanelsHost: opencode_kernel::AppEnv {
+pub trait PanelsHost: openplan_kernel::AppEnv {
     /// Side/split/bottom panel state (tracked read).
     fn side(&self) -> &SideState;
     /// Side/split/bottom panel state without subscribing the caller's tracked region.
@@ -137,7 +137,7 @@ pub trait PanelsHost: opencode_kernel::AppEnv {
     }
 
     /// The strokes published command `id`'s labels show: more than one for a chord
-    /// (opencode#64395), none when unbound.
+    /// (openplan#64395), none when unbound.
     fn command_strokes(&self, id: &str) -> Vec<Chord> {
         self.command_chord(id).into_iter().collect()
     }

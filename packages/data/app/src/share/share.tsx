@@ -512,7 +512,7 @@ export function ShareDialog(props: { updatedAt: string | null; url: string }) {
     last = now
   })
   // The remembered settings, in this browser: all but the date and the highlighted model, which belong to their section.
-  const settingsKey = "opencode-data-share-settings"
+  const settingsKey = "openplan-data-share-settings"
   const saveSettings = (value: ReturnType<typeof settings>) => {
     const { section, day, model, ...kept } = value
     try {
@@ -1624,7 +1624,7 @@ function link(card: ShareCard) {
 }
 
 function fileName(card: ShareCard, extension: string) {
-  return `opencode-data-${card.id}-${new Date().toISOString().slice(0, 10)}.${extension}`
+  return `openplan-data-${card.id}-${new Date().toISOString().slice(0, 10)}.${extension}`
 }
 
 function download(file: File) {

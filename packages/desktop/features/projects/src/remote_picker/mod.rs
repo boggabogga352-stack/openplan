@@ -14,10 +14,10 @@ pub mod view;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::{Project, parse_project, project_git};
-use opencode_kit::servers::ServerKey;
-use opencode_kit::servers::fs::{Kind, canonical, list_server_dir};
+use openplan_kit::client::Server;
+use openplan_kit::model::{Project, parse_project, project_git};
+use openplan_kit::servers::ServerKey;
+use openplan_kit::servers::fs::{Kind, canonical, list_server_dir};
 use rune::machine::{Attempt, Seq};
 use rune::{FileDialogOptions, Key, KeyEvent, TextEdit, Tx};
 
@@ -272,7 +272,7 @@ pub fn pick_settling(host: &mut dyn ProjectsHost, server: &ServerKey, title: Str
     let local = !cfg!(target_arch = "wasm32")
         && (!host.is_live()
             || entry.as_ref().map_or_else(
-                || server.is_sidecar() && own.as_deref().is_none_or(|url| url.is_empty() || opencode_kit::servers::loopback_origin(url).is_some()),
+                || server.is_sidecar() && own.as_deref().is_none_or(|url| url.is_empty() || openplan_kit::servers::loopback_origin(url).is_some()),
                 |e| e.conn.local(own.as_deref()),
             ));
     tx.instant();
@@ -291,9 +291,9 @@ pub fn pick_settling(host: &mut dyn ProjectsHost, server: &ServerKey, title: Str
                     if open_dialog(h, &fallback_server, fallback_title, true, tx, on_pick, on_cancel.clone()) {
                         return;
                     }
-                    h.toast_fail(opencode_i18n::t!("rune.status.folderPickerFailed"), &e);
+                    h.toast_fail(openplan_i18n::t!("rune.status.folderPickerFailed"), &e);
                 }
-                Err(e) => h.toast_fail(opencode_i18n::t!("rune.status.folderPickerFailed"), &e),
+                Err(e) => h.toast_fail(openplan_i18n::t!("rune.status.folderPickerFailed"), &e),
             }
             run_cancel(on_cancel.as_ref(), h, tx);
         }));
@@ -327,7 +327,7 @@ pub fn open_preview(host: &mut dyn ProjectsHost) {
     let dirs = recent.iter().map(|p| Dir { name: p.name.clone(), absolute: p.directory.clone() }).collect();
     let mut open = Open {
         server: host.active_server(), conn: Some(Server::anonymous("http://localhost")),
-        title: opencode_i18n::t!("command.project.open").into(), subtitle: "Development server".into(),
+        title: openplan_i18n::t!("command.project.open").into(), subtitle: "Development server".into(),
         home: root.clone(), location: Some(root.clone()), tree: Tree::browsing(root.clone(), Node::Loaded(dirs)),
         recent, input: TextEdit::new(""), suggest: Suggest::Closed, git: BTreeSet::new(), seq: Seq::default(),
         on_pick: Rc::new(|h, dir, _| h.set_draft_dir(dir)), on_cancel: None,
@@ -456,7 +456,7 @@ pub(crate) fn read_local_dirs(dir: &str) -> Option<Vec<Dir>> {
                 continue;
             }
             let absolute = canonical(&entry.path().to_string_lossy());
-            let name = opencode_kit::path::basename(&absolute).to_owned();
+            let name = openplan_kit::path::basename(&absolute).to_owned();
             if !name.is_empty() {
                 dirs.push(Dir { name, absolute });
             }
@@ -743,7 +743,7 @@ impl Open {
             return Some(tree_dir.to_owned());
         }
         let resolved = canonical(&resolve(typed, &self.home, tree_dir));
-        opencode_kit::path::same(opencode_kit::path::trim(&resolved), opencode_kit::path::trim(tree_dir))
+        openplan_kit::path::same(openplan_kit::path::trim(&resolved), openplan_kit::path::trim(tree_dir))
             .then(|| tree_dir.to_owned())
     }
 

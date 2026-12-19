@@ -2,10 +2,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use opencode_kit::browser_rpc::{AttachState, BlockReason, LocationRef};
-use opencode_kit::client::Server;
-use opencode_kit::model::BrowserGrant;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::browser_rpc::{AttachState, BlockReason, LocationRef};
+use openplan_kit::client::Server;
+use openplan_kit::model::BrowserGrant;
+use openplan_kit::servers::ServerKey;
 
 use super::{BrowserRpcState, ServerRpcVerdict, WorkerMsg};
 use super::super::host::BrowserRpcHost;
@@ -35,7 +35,7 @@ pub(super) fn session_suppressed(
 }
 
 /// Whether `state` proves the server serves `experimental.browser` (`Suspended` is entered only
-/// after an accepted attach or while `GET /api/plugin` listed `opencode.browser` active).
+/// after an accepted attach or while `GET /api/plugin` listed `openplan.browser` active).
 fn proves_modern_server(state: &AttachState) -> bool {
     matches!(
         state,

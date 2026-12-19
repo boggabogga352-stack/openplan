@@ -6,22 +6,22 @@
 
 use std::cell::OnceCell;
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::popup::{self, Item, Menu, MenuButton as _, PopupHost};
+use openplan_i18n::t;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::popup::{self, Item, Menu, MenuButton as _, PopupHost};
 use rune::{Color, Drag, El, Phase, PointerButton, Tx, col, el, icon, row, text};
-use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
+use rune_theme_openplan::icons as ic;
+use openplan_ui::palette::Pal;
 
 use crate::host::{PluginPageMeta, PluginSearchItem, ServerEntry, SettingsHost};
 use crate::pages::{self, Page};
 use crate::search;
 
 /// `tabs-v2-trigger`: 13 on 16 at 440, -0.04 tracking.
-const TAB: rune::TextStyle = opencode_ui::style::UI;
-const BACK: rune::TextStyle = opencode_ui::style::UI;
+const TAB: rune::TextStyle = openplan_ui::style::UI;
+const BACK: rune::TextStyle = openplan_ui::style::UI;
 /// A page row's hover lands immediately with no hover fade.
-const NAV_FADE: rune::Anim = opencode_ui::style::INSTANT;
+const NAV_FADE: rune::Anim = openplan_ui::style::INSTANT;
 
 /// Lazy per-frame host snapshots shared across `view`, region input stamps, and search so a
 /// single frame allocates each `SettingsHost` listing at most once.
@@ -153,7 +153,7 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, (width, heigh
     let content = content_region(s, p, &resolved, &frame);
     // The whole screen scrolls with no bar, as Desktop hides it.
     let screen = |inner: El| {
-        opencode_ui::scroller::scroller("settings").hidden(
+        openplan_ui::scroller::scroller("settings").hidden(
             col()
                 .role("region")
                 .label_static(t!("command.category.settings"))
@@ -193,7 +193,7 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, (width, heigh
             // keyboard focus while a layout switch or zoom moves the screen across 800.
             .child(screen(row().w_full().px(inset).child(row().w_full().child(col().key("settings-content").w_full().min_w(0.0).child(content)))));
     }
-    // `settings.css` (opencode#65998): at 1008+ Settings lines up with Home's 1056 box centred
+    // `settings.css` (openplan#65998): at 1008+ Settings lines up with Home's 1056 box centred
     // with 24 of padding each side (256 rail, content 28 past it and -4 into the end gutter so
     // cards span Home's 720 sessions column). Across 800..1008 interpolate smoothly so resizing
     // never snaps by 28 pt.
@@ -263,15 +263,15 @@ fn content_region<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, page: &
 fn content_region_inputs(s: &dyn SettingsHost, p: &Pal, page: &Page, frame: &FrameData) -> u64 {
     use std::hash::{DefaultHasher, Hash, Hasher};
 
-    use opencode_servers::settings::Availability;
+    use openplan_servers::settings::Availability;
 
     let mut h = DefaultHasher::new();
     (
         pages::pal_key(p),
         (crate::rows_wrap(), crate::compact()),
-        opencode_i18n::locale().id(),
-        opencode_ui::scroller::device_scale().to_bits(),
-        (opencode_ui::style::touch_controls(), opencode_ui::style::hover_none(), opencode_ui::style::settled_software()),
+        openplan_i18n::locale().id(),
+        openplan_ui::scroller::device_scale().to_bits(),
+        (openplan_ui::style::touch_controls(), openplan_ui::style::hover_none(), openplan_ui::style::settled_software()),
         page,
     )
         .hash(&mut h);
@@ -291,9 +291,9 @@ fn content_region_inputs(s: &dyn SettingsHost, p: &Pal, page: &Page, frame: &Fra
     }
     match page {
         Page::Providers => s.now_minute_ms().hash(&mut h),
-        Page::Worktrees => (opencode_kit::model::project_sandboxes_version(), s.now_minute_ms()).hash(&mut h),
+        Page::Worktrees => (openplan_kit::model::project_sandboxes_version(), s.now_minute_ms()).hash(&mut h),
         Page::Project(_, tab) => {
-            opencode_kit::model::project_sandboxes_version().hash(&mut h);
+            openplan_kit::model::project_sandboxes_version().hash(&mut h);
             match tab {
                 pages::project::Tab::General => rune::text::font_epoch().hash(&mut h),
                 pages::project::Tab::Worktrees => s.now_minute_ms().hash(&mut h),
@@ -301,25 +301,25 @@ fn content_region_inputs(s: &dyn SettingsHost, p: &Pal, page: &Page, frame: &Fra
             }
         }
         Page::Appearance => (
-            opencode_ui::themes::generation(),
-            opencode_ui::scroller::gutter("settings-theme-picker-scroll") > 0.0,
+            openplan_ui::themes::generation(),
+            openplan_ui::scroller::gutter("settings-theme-picker-scroll") > 0.0,
             s.active_renderer(),
             s.is_settled_software(),
         )
             .hash(&mut h),
         Page::Shortcuts => (
-            opencode_ui::keymap::overrides::version(),
+            openplan_ui::keymap::overrides::version(),
             s.commands_catalog_version(),
             rune::text::font_epoch(),
         )
             .hash(&mut h),
-        Page::Experimental => opencode_ui::keymap::overrides::version().hash(&mut h),
+        Page::Experimental => openplan_ui::keymap::overrides::version().hash(&mut h),
         Page::About => {
             let info = s.about_info();
             (
                 &info.version,
                 info.other_contributors,
-                opencode_ui::scroller::gutter("settings-about-notices") > 0.0,
+                openplan_ui::scroller::gutter("settings-about-notices") > 0.0,
             )
                 .hash(&mut h);
         }
@@ -337,14 +337,14 @@ fn nav_region_inputs(s: &dyn SettingsHost, p: &Pal, width: f32, height: f32, fra
     let mut h = DefaultHasher::new();
     let pages = s.settings_pages();
     (
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp()),
         (width.to_bits(), height.to_bits()),
-        opencode_i18n::locale().id(),
-        opencode_ui::scroller::device_scale().to_bits(),
-        (opencode_ui::style::touch_controls(), opencode_ui::style::hover_none()),
+        openplan_i18n::locale().id(),
+        openplan_ui::scroller::device_scale().to_bits(),
+        (openplan_ui::style::touch_controls(), openplan_ui::style::hover_none()),
         (
-            opencode_ui::scroller::gutter("settings-nav-groups") > 0.0,
-            opencode_ui::scroller::gutter("settings-results-scroll") > 0.0,
+            openplan_ui::scroller::gutter("settings-nav-groups") > 0.0,
+            openplan_ui::scroller::gutter("settings-results-scroll") > 0.0,
         ),
         s.is_settings_window(),
         &pages.page,
@@ -370,7 +370,7 @@ fn nav_region_inputs(s: &dyn SettingsHost, p: &Pal, width: f32, height: f32, fra
             pages.find.query.focused,
             pages.find.highlighted.as_deref(),
             pages.find.selected.as_deref(),
-            opencode_ui::keymap::overrides::version(),
+            openplan_ui::keymap::overrides::version(),
             s.commands_catalog_version(),
             s.settings().terminal_leader_key.as_deref(),
         )
@@ -388,7 +388,7 @@ fn nav_region_inputs(s: &dyn SettingsHost, p: &Pal, width: f32, height: f32, fra
     h.finish()
 }
 
-/// `.settings-nav`: Back button, search, then page groups (`navigation.tsx`, `opencode#67970`).
+/// `.settings-nav`: Back button, search, then page groups (`navigation.tsx`, `openplan#67970`).
 /// A project's pages have Back to projects and their tabs, without the search.
 fn nav<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, width: f32, height: f32, frame: &FrameData) -> El {
     let is_project = matches!(s.settings_pages().page, Page::Project(..));
@@ -428,7 +428,7 @@ fn nav<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, width: f32, height
         let items = group.iter().fold(col().key(format!("settings-nav-group-{g}")).w_full().gap(4.0), |c, page| c.child(nav_item(s, p, page, frame)));
         list = list.child(items);
     }
-    let groups = opencode_ui::scroller::scroller("settings-nav-groups")
+    let groups = openplan_ui::scroller::scroller("settings-nav-groups")
         .build::<H>(p, col().w_full().shrink().min_h(0.0).scroll_fade(rune::ScrollFade::feather(24.0)).scroll_margin(24.0), list);
     nav.child(col().key("settings-nav-room").w_full().max_h(room).child(groups))
 }
@@ -442,7 +442,7 @@ fn press_nav_item(host: &mut dyn SettingsHost, to: &Page, tx: &mut Tx) {
 }
 
 fn drag_nav_item(host: &mut dyn SettingsHost, to: &Page, d: &Drag, tx: &mut Tx) {
-    let mouse = tx.button() == PointerButton::Primary && !opencode_ui::style::touch_controls();
+    let mouse = tx.button() == PointerButton::Primary && !openplan_ui::style::touch_controls();
     if d.phase == Phase::Down && mouse && (&host.settings_pages().page != to || search::active(host)) {
         pages::open_page(host, to.clone(), tx);
     } else {
@@ -477,7 +477,7 @@ fn nav_item<H: SettingsHost + 'static>(s: &H, p: &Pal, page: &Page, frame: &Fram
         .w_full()
         .h(28.0)
         .px(6.0)
-        // `tabs-v2-trigger`'s gap is 8 (opencode#65998; measured next to official).
+        // `tabs-v2-trigger`'s gap is 8 (openplan#65998; measured next to official).
         .gap(8.0)
         .center_y()
         .radius(6.0)

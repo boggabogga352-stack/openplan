@@ -1,11 +1,11 @@
 //! Inline-code media mention scanning, folder inheritance, path deduplication, and fallback
-//! lookup targets (`markdown-image.ts`, `runtime/server/image.ts`, `opencode#68464`).
+//! lookup targets (`markdown-image.ts`, `runtime/server/image.ts`, `openplan#68464`).
 
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
-use opencode_kit::machine_path::is_machine_path;
-use opencode_kit::path::{
+use openplan_kit::machine_path::is_machine_path;
+use openplan_kit::path::{
     INLINE_AUDIO_EXTENSIONS, INLINE_IMAGE_EXTENSIONS, INLINE_VIDEO_EXTENSIONS, basename,
     infer_home, mentions_inline_media,
 };

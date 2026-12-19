@@ -1,10 +1,10 @@
 //! Custom in-memory `DiffDocument`s created via `Diff:FromFiles` and `Diff:FromPatch`,
-//! rendered natively inside `ui.diffView` using `opencode_code_view::DiffViewer` and reaped on
+//! rendered natively inside `ui.diffView` using `openplan_code_view::DiffViewer` and reaped on
 //! plugin reload or stop.
 
 use std::cell::RefCell;
 
-use opencode_kernel::Slot;
+use openplan_kernel::Slot;
 use rune_kit::diff::DiffMode;
 use rustc_hash::FxHashMap;
 
@@ -99,7 +99,7 @@ pub(super) fn drop_entries_off_ui(entries: Vec<CustomDiffEntry>) {
     }
     let payloads: Vec<Box<dyn Send + 'static>> =
         entries.into_iter().map(CustomDiffEntry::into_send_drop).collect();
-    opencode_code_view::prepared::drop_off_ui(payloads);
+    openplan_code_view::prepared::drop_off_ui(payloads);
 }
 
 fn shrink_entries_map(entries: &mut FxHashMap<u64, CustomDiffEntry>) {

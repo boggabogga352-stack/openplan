@@ -1,5 +1,5 @@
 //! Incremental cooldown packing driver and transparent near-top unpack hooks for tiered cold
-//! transcript chunks (`opencode_kit::model::cold_chunks`).
+//! transcript chunks (`openplan_kit::model::cold_chunks`).
 //!
 //! **Instant tab switching invariant:** Every open tab keeps its hot window (`Transcript::messages`,
 //! default `BG_KEEP_TAIL = 24` messages, tightening to `BG_HEAVY_KEEP_TAIL = 16` when the packable
@@ -40,8 +40,8 @@
 
 use std::time::Duration;
 
-use opencode_kit::model::{ColdChunk, Transcript};
-use opencode_kit::servers::ServerKey;
+use openplan_kit::model::{ColdChunk, Transcript};
+use openplan_kit::servers::ServerKey;
 use rune::time::Instant;
 use rune::{Tx, WakeKey, Waker};
 

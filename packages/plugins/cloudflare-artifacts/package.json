@@ -1,13 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@opencode/plugin-cloudflare-artifacts",
+  "name": "@openplan/plugin-cloudflare-artifacts",
   "version": "2.6.4",
-  "description": "Publish OpenCode artifacts to Cloudflare Workers, with D1, KV, R2 and Cron Triggers",
+  "description": "Publish OpenPlan artifacts to Cloudflare Workers, with D1, KV, R2 and Cron Triggers",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anomalyco/opencode.git",
+    "url": "git+https://github.com/boggabogga352-stack/openplan",
     "directory": "packages/plugins/cloudflare-artifacts"
   },
   "publishConfig": {
@@ -30,8 +30,8 @@
     "@opencode/plugin": "^2.0.27 || ^0.0.0-dev"
   },
   "devDependencies": {
-    "@opencode/core": "workspace:*",
-    "@opencode/plugin": "workspace:*",
+    "@openplan/core": "workspace:*",
+    "@openplan/plugin": "workspace:*",
     "@tsconfig/bun": "1.0.9",
     "@types/bun": "1.4.3",
     "@typescript/native": "npm:typescript@7.1.0-beta",

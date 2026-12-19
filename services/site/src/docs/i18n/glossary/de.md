@@ -11,7 +11,7 @@ Locale preferences and recurring terms for the German V2 docs (`src/docs/content
 
 ## Keep in English
 
-Product names: OpenCode, Zen, Go, Go Plus, Go Teams, Desktop, Console, Models (OpenCode Models), Anomaly. Role words agent, subagent, harness, and app names (Claude Code, Codex, Pi, Hermes Agent, Cursor, VS Code, …). Acronyms MCP, LSP, SDK, CLI, API, TUI, JSON, ZDR, SSO, SCIM, OIDC, SAML, BCP, PTY. Bold English UI labels quoted from the product (**Settings › Billing**, **Add credits**). Commands, flags, keys, paths, URLs, code.
+Product names: OpenPlan, Zen, Go, Go Plus, Go Teams, Desktop, Console, Models (OpenPlan Models), Anomaly. Role words agent, subagent, harness, and app names (Claude Code, Codex, Pi, Hermes Agent, Cursor, VS Code, …). Acronyms MCP, LSP, SDK, CLI, API, TUI, JSON, ZDR, SSO, SCIM, OIDC, SAML, BCP, PTY. Bold English UI labels quoted from the product (**Settings › Billing**, **Add credits**). Commands, flags, keys, paths, URLs, code.
 
 ## Terms
 
@@ -20,7 +20,7 @@ Product names: OpenCode, Zen, Go, Go Plus, Go Teams, Desktop, Console, Models (O
 | agent, subagent | Agent, Subagent | German nouns, plural Agenten/Subagenten; Coding-Agent hyphenated |
 | workspace | Workspace | der Workspace, plural Workspaces; not Team (Console's simpler "team" stays Team) |
 | team | Team | Go Teams stays English |
-| Console (the product) | Console | die Console; OpenCode Console unchanged |
+| Console (the product) | Console | die Console; OpenPlan Console unchanged |
 | account | Konto | Not Account; provider account → Anbieterkonto |
 | provider (model provider) | Anbieter | Keep Provider where it is a literal identifier, UI label or config/API name |
 | authentication / authenticate | Authentifizierung / authentifizieren | |
@@ -40,7 +40,7 @@ Product names: OpenCode, Zen, Go, Go Plus, Go Teams, Desktop, Console, Models (O
 | request body | Anfrage-Body | |
 | response | Antwort | |
 | endpoint | Endpunkt | |
-| config / configuration | Konfiguration | config file → Konfigurationsdatei; `opencode.json` unchanged |
+| config / configuration | Konfiguration | config file → Konfigurationsdatei; `openplan.json` unchanged |
 | command | Befehl | slash command → Slash-Befehl |
 | permissions | Berechtigungen | |
 | approval / saved approval | Zustimmung / gespeicherte Zustimmung | Keep English labels such as „Allow always“ when quoting the UI |
@@ -55,7 +55,7 @@ Product names: OpenCode, Zen, Go, Go Plus, Go Teams, Desktop, Console, Models (O
 | invoice | Rechnung | |
 | refund | Erstattung | |
 | model | Modell | |
-| model discovery | automatische Modellerkennung | Prefer a verb in prose: „OpenCode erkennt lokale Modelle automatisch“ |
+| model discovery | automatische Modellerkennung | Prefer a verb in prose: „OpenPlan erkennt lokale Modelle automatisch“ |
 | context | Kontext | |
 | gateway | Gateway | |
 | proxy | Proxy | network proxy only |

@@ -5,12 +5,12 @@
 ## 表記ルール
 
 - 本文は です・ます調。体言止めや「〜してください」を混ぜ、英語の命令形は「〜します」「〜してください」に対応させる。
-- 日本語と英数字の間には半角スペースを入れる（`OpenCode の設定`、`API キー`、`5 分`、`3 つ`）。全角約物（、。（）：？「」）の前後には入れない。
+- 日本語と英数字の間には半角スペースを入れる（`OpenPlan の設定`、`API キー`、`5 分`、`3 つ`）。全角約物（、。（）：？「」）の前後には入れない。
 - 句読点は全角の 、。 を使い、コロン・括弧・疑問符は全角の ：（）？ を使う。引用符は 「」。
 - 見出しでは文末の句点を付けない。英語見出しが疑問文でも、自然な日本語の名詞句か平叙文にする。
 - 数値・価格・上限・バージョン・モデル ID・日付は英語のまま正確に。
 - 英語の UI ラベルを引用する太字（例 **Settings › Billing**、**Add credits**）は英語のまま。
-- コード、コマンド、フラグ、設定キー、環境変数、パス、URL、MDX コンポーネントと props は変更しない。フェンス付きコードブロックはバイト単位で同一にする（`title="opencode.jsonc"` などの info string も含む）。
+- コード、コマンド、フラグ、設定キー、環境変数、パス、URL、MDX コンポーネントと props は変更しない。フェンス付きコードブロックはバイト単位で同一にする（`title="openplan.jsonc"` などの info string も含む）。
 - 内部リンクは英語と同じルート相対（`/config`）のまま。リンクテキストだけ翻訳する。
 - 見出しの数・順序・深さは英語と完全に一致させる（アンカー id が英語見出しの位置で再利用されるため）。
 - 箇条書きの項目数、表の行数、注記の有無を英語と一致させる。省略も追加もしない。
@@ -22,7 +22,7 @@
 | --- | --- | --- |
 | agent | エージェント | `coding agent` → コーディングエージェント、`child agent` → 子エージェント |
 | subagent | サブエージェント | |
-| Console (the product) | Console | OpenCode Console はそのまま。コンソールと訳さない。URL・パス・太字 UI ラベル（**Console API URL**）も英語 |
+| Console (the product) | Console | OpenPlan Console はそのまま。コンソールと訳さない。URL・パス・太字 UI ラベル（**Console API URL**）も英語 |
 | workspace | ワークスペース | |
 | team | チーム | Go Teams は英語のまま |
 | account | アカウント | |
@@ -42,7 +42,7 @@
 | request | リクエスト | |
 | permission / permissions | 権限 | |
 | policy / policies | ポリシー | |
-| config / configuration | 設定 | `config file` → 設定ファイル、`OpenCode config` → OpenCode の設定 |
+| config / configuration | 設定 | `config file` → 設定ファイル、`OpenPlan config` → OpenPlan の設定 |
 | formatter | フォーマッター | |
 | theme | テーマ | |
 | keybind / keybinding | キーバインド | |
@@ -119,7 +119,7 @@
 
 ## 判断に迷ったとき
 
-- 「エージェント」と「AI」を組み合わせない。OpenCode は「オープンソースのコーディングエージェント」。
+- 「エージェント」と「AI」を組み合わせない。OpenPlan は「オープンソースのコーディングエージェント」。
 - 英語の名詞列（`budgets, policies, and SSO`）は「予算、ポリシー、SSO」のように読点でつなぐ。
 - 受動態の直訳を避け、主語を補うか能動態にする（`Errors are shown` → エラーが表示されます）。
 - 英語の比喩や口語（`out of the box`、`under the hood`）は日本語の技術文書の言い方（「そのまま」「内部で」）にする。

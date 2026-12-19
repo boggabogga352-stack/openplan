@@ -1,7 +1,7 @@
 //! Sidebar content and footer slots for the current session.
 
-use opencode_local::cli_config::Sidebar as SidebarSetting;
-use opencode_plugin::{SlotInput, SlotMount, slot};
+use openplan_local::cli_config::Sidebar as SidebarSetting;
+use openplan_plugin::{SlotInput, SlotMount, slot};
 
 use crate::frame::layout::SESSION_SIDEBAR_WIDTH;
 use crate::prelude::*;
@@ -55,7 +55,7 @@ pub fn mount(tui: &Tui, row: &View, session: &SessionID) -> Sidebar {
     let title = Text::new(app, "").bold();
     let content = View::new(app).column().shrink(0.0).gap(1).padding_edge(Edge::Right, 1);
     let scroll = ScrollBox::new(app).axes(false, true).scrollbars(false).grow(1.0).min_height(0);
-    opencode_tui_ui::scroll::apply(&scroll, crate::dialogs::scroll_config(&tui.settings.info()));
+    openplan_tui_ui::scroll::apply(&scroll, crate::dialogs::scroll_config(&tui.settings.info()));
     scroll.add(&content);
     let footer = View::new(app).column().shrink(0.0).gap(1).padding_edge(Edge::Top, 1);
     let width = crate::frame::sidebar_width(tui);

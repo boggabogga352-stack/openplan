@@ -20,8 +20,8 @@ use std::sync::atomic::Ordering;
 use rune::{Color, El, Image, ImageCache, SurfaceFit, TextStyle, Waker, col, el, row, text};
 use rustc_hash::FxHashMap;
 
-use opencode_kit::model::{Attachment, Transcript};
-use opencode_ui::virtual_key::with_prefixed_key;
+use openplan_kit::model::{Attachment, Transcript};
+use openplan_ui::virtual_key::with_prefixed_key;
 
 use crate::TimelineHost;
 use crate::focus::FocusExt;
@@ -110,7 +110,7 @@ impl MediaGarbage {
 }
 
 pub(super) fn drop_media_garbage(garbage: MediaGarbage) {
-    if !garbage.is_empty() { opencode_ui::drop_off_ui(garbage); }
+    if !garbage.is_empty() { openplan_ui::drop_off_ui(garbage); }
 }
 
 /// Header dimensions are available before decode; the same handle crosses from prefetch to view.
@@ -136,7 +136,7 @@ impl PreparedImage {
 }
 
 /// Reads a `media:` ref's bytes (`Server::media` live; a stub in tests).
-pub type Fetch = Arc<dyn Fn(&str) -> opencode_kit::async_task::BoxFuture<'static, Result<Vec<u8>, String>> + Send + Sync>;
+pub type Fetch = Arc<dyn Fn(&str) -> openplan_kit::async_task::BoxFuture<'static, Result<Vec<u8>, String>> + Send + Sync>;
 
 /// Result of querying or starting an on-demand full-resolution lightbox load.
 pub(crate) enum FullLoad {
@@ -502,7 +502,7 @@ pub fn markdown_pictures<S: TimelineHost>(p: &Pal, md: rune_kit::Markdown, m: ma
             }
             let dir = m.directory.as_deref().map(str::to_owned);
             let src = f.src.to_owned();
-            let name = if f.alt.is_empty() { opencode_i18n::t!("ui.imagePreview.alt").to_owned() } else { f.alt.to_owned() };
+            let name = if f.alt.is_empty() { openplan_i18n::t!("ui.imagePreview.alt").to_owned() } else { f.alt.to_owned() };
             let (fallback, retain) = (f.image.clone(), m.store.retain_pin(m.directory.as_deref(), f.src));
             let dragged = Dragged::Markdown { directory: dir.clone(), src: src.clone() };
             let img = menu::on_image::<S>(draggable::<S>(img, dragged.clone()), dragged, m.message.as_deref());
@@ -550,7 +550,7 @@ pub(crate) fn classify_tile(store: &MediaStore, f: &Attachment, max_pt: f32) -> 
 }
 
 pub(crate) fn failed_tile_label() -> String {
-    opencode_i18n::t!("ui.fileMedia.state.error", kind = opencode_i18n::t!("ui.fileMedia.kind.image"))
+    openplan_i18n::t!("ui.fileMedia.state.error", kind = openplan_i18n::t!("ui.fileMedia.kind.image"))
 }
 
 pub(crate) fn failed_tile_icon(p: &Pal) -> El {

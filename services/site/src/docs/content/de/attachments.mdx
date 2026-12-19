@@ -1,11 +1,11 @@
 ---
 title: "Anhänge"
-description: "Hänge Dateien, Verzeichnisse und Bilder an OpenCode-Prompts an und sieh, was das Modell für jedes Format erhält."
+description: "Hänge Dateien, Verzeichnisse und Bilder an OpenPlan-Prompts an und sieh, was das Modell für jedes Format erhält."
 ---
 
 ## Anhängen
 
-Hänge eine lokale Datei an und bitte OpenCode dann, sie in deinem Prompt zu verwenden. Wähle im Desktop-
+Hänge eine lokale Datei an und bitte OpenPlan dann, sie in deinem Prompt zu verwenden. Wähle im Desktop-
 oder Web-Client **Attach file**, füge eine Datei ein oder ziehe sie in den Prompt.
 
 ```text
@@ -16,7 +16,7 @@ Die im Dateidialog der Desktop-App ausgewählten Dateien dürfen zusammen bis zu
 können niedrigere clientseitige Limits haben.
 
 <Callout type="warning">
-  Wähle ein Modell mit Bildeingabe, bevor du ein Bild anhängst. OpenCode kann unterstützte Bilder an den Anbieter
+  Wähle ein Modell mit Bildeingabe, bevor du ein Bild anhängst. OpenPlan kann unterstützte Bilder an den Anbieter
   übergeben, aber Anbieter und Modell setzen weiterhin ihre eigenen Formate, Abmessungen, Dateianzahlen und Größen
   durch. Ein reines Textmodell kann die Anfrage ablehnen.
 </Callout>
@@ -66,25 +66,25 @@ Aktuelle V2-Sessions machen diese Anhangstypen für das Modell sichtbar:
 | PDF                     | Dokumentmedien                                           | `report.pdf`       |
 
 PDFs brauchen ein Modell mit PDF-Eingabe. Wenn das Modell den Typ eines Anhangs nicht
-unterstützt, sendet OpenCode stattdessen einen kurzen Hinweis.
+unterstützt, sendet OpenPlan stattdessen einen kurzen Hinweis.
 
 SVG wird als Text behandelt. AVIF, BMP, Audio, Video und andere binäre Prompt-
 Anhänge werden nicht in die Modellanfrage aufgenommen. Wandle eine nicht unterstützte
 Binärdatei zuerst in Text oder ein unterstütztes Bild um; wandle zum Beispiel ein BMP-Bild in
 PNG um, bevor du es anhängst.
 
-OpenCode liest jeden Anhang, bevor es den Prompt annimmt. Es lehnt ungültige
+OpenPlan liest jeden Anhang, bevor es den Prompt annimmt. Es lehnt ungültige
 URLs, nicht lesbare Pfade, Pfade, die keine Dateien oder Verzeichnisse sind, und dekodierte
 Anhänge über 20 MiB ab. Der Medientyp wird anhand der Bytes erkannt, daher macht das Ändern eines
 Dateinamens oder des Medientyps einer `data:`-URL eine nicht unterstützte Binärdatei nicht sichtbar.
 
 ## Bilder
 
-Konfiguriere die Bildnormalisierung in `opencode.json` oder `opencode.jsonc`:
+Konfiguriere die Bildnormalisierung in `openplan.json` oder `openplan.jsonc`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "media": {
     "image": {
       "auto_resize": true,
@@ -107,7 +107,7 @@ Alle Felder sind optional:
 
 Dieses Beispiel lehnt ein Bild breiter als 1200 Pixel ab, statt es zu skalieren:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "media": {
     "image": {
@@ -127,7 +127,7 @@ Das `read`-Tool erkennt PNG, JPEG, GIF und WebP an ihren Inhalten und liest
 bis zu 20 MiB Quelldaten des Bildes. Es prüft Breite, Höhe und Base64-Länge
 gegen die konfigurierten Bildlimits.
 
-Mit `auto_resize: true` bewahrt OpenCode das Seitenverhältnis und skaliert auf
+Mit `auto_resize: true` bewahrt OpenPlan das Seitenverhältnis und skaliert auf
 die Dimensionslimits herunter. Dann probiert es zunehmend kleinere PNG- und JPEG-
 Kodierungen, bis das Base64-Limit erreicht ist, daher kann sich der Ausgabe-Medientyp ändern.
 
@@ -147,7 +147,7 @@ Limit:  max_width = 2000, auto_resize = false
 Result: Image processing fails
 ```
 
-Wenn das Werkzeug zur Bildskalierung nicht verfügbar ist, gibt OpenCode das Originalbild unverändert weiter.
+Wenn das Werkzeug zur Bildskalierung nicht verfügbar ist, gibt OpenPlan das Originalbild unverändert weiter.
 Die Bildeinstellungen begrenzen daher nur die Verarbeitung, nicht den Upload, und dienen nicht als Sicherheitsgrenze.
 
 ## Limits
@@ -157,10 +157,10 @@ Die Bildeinstellungen begrenzen daher nur die Verarbeitung, nicht den Upload, un
 | Direkter Anhang               | 20 MiB dekodiert pro Element; Clients können niedrigere Limits setzen | Zwei 12 MiB große Dateien bestehen das Limit pro Element |
 | Auswahl im Desktop-Picker     | 20 MiB insgesamt                                              | Zwei 12 MiB große Dateien überschreiten das Auswahllimit |
 | `max_base64_bytes`            | Nur kodiertes Base64, ohne die vollständige `data:`-URL       | `SGVsbG8=` zählt als 8 Bytes                 |
-| Bildlimits des Anbieters      | Gelten nach der Verarbeitung durch OpenCode                   | Ein Anbieter kann ein akzeptiertes Bild ablehnen |
+| Bildlimits des Anbieters      | Gelten nach der Verarbeitung durch OpenPlan                   | Ein Anbieter kann ein akzeptiertes Bild ablehnen |
 | Modellunterstützung für Textanhänge | Erfordert kein multimodales Modell                      | `notes.txt` wird als Prompt-Text eingefügt   |
 | Textlimits von `read`         | Nutzt separate Paging- und Kürzungslimits                     | Lies ein großes Log seitenweise              |
 
 Dass ein Client eine Datei akzeptiert, garantiert nicht, dass ihr Inhalt das
-Modell erreicht. Der Anhang muss ein modellsichtbares Format nutzen und sowohl die Limits von OpenCode
+Modell erreicht. Der Anhang muss ein modellsichtbares Format nutzen und sowohl die Limits von OpenPlan
 als auch des Anbieters erfüllen.

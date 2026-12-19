@@ -6,7 +6,7 @@ description: "Definiuj agentów do wielokrotnego użytku w Markdownie lub w konf
 Utwórz plik Markdown, aby dodać agenta do wielokrotnego użytku. W tym przykładzie recenzent ma dostęp tylko do odczytu, a
 główny agent może go uruchomić, by przejrzał kod:
 
-```md title=".opencode/agents/reviewer.md"
+```md title=".openplan/agents/reviewer.md"
 ---
 description: Reviews changes for correctness and regressions
 mode: subagent
@@ -36,15 +36,15 @@ Agent łączy prompt systemowy, preferencję modelu, uprawnienia i szczegóły w
 Zapisuj agentów Markdown globalnie dla wszystkich projektów lub w projekcie:
 
 ```text
-~/.config/opencode/agents/<name>.md
-.opencode/agents/<name>.md
+~/.config/openplan/agents/<name>.md
+.openplan/agents/<name>.md
 ```
 
-OpenCode szuka projektowych katalogów `.opencode` od bieżącego katalogu aż do katalogu głównego systemu plików.
+OpenPlan szuka projektowych katalogów `.openplan` od bieżącego katalogu aż do katalogu głównego systemu plików.
 Zagnieżdżona ścieżka staje się częścią ID agenta:
 
 ```text
-.opencode/agents/team/reviewer.md  →  team/reviewer
+.openplan/agents/team/reviewer.md  →  team/reviewer
 ```
 
 ## Formaty
@@ -53,7 +53,7 @@ Zagnieżdżona ścieżka staje się częścią ID agenta:
 
 Frontmatter przyjmuje te same pola co wpis konfiguracji `agents`. Treść Markdown staje się promptem `system` agenta:
 
-```md title=".opencode/agents/explainer.md"
+```md title=".openplan/agents/explainer.md"
 ---
 description: Explains code without changing it
 mode: subagent
@@ -67,11 +67,11 @@ plików, które ich jeszcze używają.
 
 ### JSONC
 
-Definiuj agentów w sekcji `agents` w dowolnym [pliku konfiguracji OpenCode](/config):
+Definiuj agentów w sekcji `agents` w dowolnym [pliku konfiguracji OpenPlan](/config):
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "reviewer": {
       "description": "Reviews current changes",
@@ -89,9 +89,9 @@ Definiuj agentów w sekcji `agents` w dowolnym [pliku konfiguracji OpenCode](/co
 
 Ustaw głównego agenta używanego, gdy sesja nie wybrała żadnego:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "default_agent": "writer",
   "agents": {
     "writer": { "mode": "primary" },
@@ -99,7 +99,7 @@ Ustaw głównego agenta używanego, gdy sesja nie wybrała żadnego:
 }
 ```
 
-Wybrany agent domyślny musi istnieć, być widoczny i obsługiwać użycie jako główny. W przeciwnym razie OpenCode używa
+Wybrany agent domyślny musi istnieć, być widoczny i obsługiwać użycie jako główny. W przeciwnym razie OpenPlan używa
 `build`, a potem pierwszego widocznego agenta obsługującego tryb główny. Zmiana tego ustawienia nie zastępuje agenta
 zapisanego w istniejącej sesji.
 
@@ -141,12 +141,12 @@ skonfigurowanych uprawnień.
 
 ## Wbudowani agenci
 
-OpenCode zawiera następujących widocznych agentów:
+OpenPlan zawiera następujących widocznych agentów:
 
 | Agent | Tryb | Przeznaczenie |
 | --- | --- | --- |
 | **Build** (`build`) | `primary` | Domyślny agent kodujący. Narzędzia i dostęp poza obszarem roboczym są domyślnie dozwolone; odczyt poufnych plików środowiskowych wymaga zatwierdzenia. |
-| **Plan** (`plan`) | `primary` | Eksploruje i planuje bez edycji zwykłych plików projektu. Na żądanie może zapisywać pliki planów OpenCode, a polecenia powłoki nadal podlegają uprawnieniom. |
+| **Plan** (`plan`) | `primary` | Eksploruje i planuje bez edycji zwykłych plików projektu. Na żądanie może zapisywać pliki planów OpenPlan, a polecenia powłoki nadal podlegają uprawnieniom. |
 | **General** (`general`) | `subagent` | Zajmuje się badaniami i pracą wieloetapową z szerokim dostępem do narzędzi, ale nie może uruchamiać kolejnych subagentów. |
 | **Explore** (`explore`) | `subagent` | Przeszukuje i odczytuje kod lub źródła internetowe bez edycji plików. |
 
@@ -193,7 +193,7 @@ Globalne `permissions` obowiązują przed regułami agenta, więc późniejsze r
 
 ### Description
 
-`description` wyjaśnia przeznaczenie agenta. Dodaj ją do subagentów, ponieważ OpenCode pokazuje ją modelowi wybierającemu
+`description` wyjaśnia przeznaczenie agenta. Dodaj ją do subagentów, ponieważ OpenPlan pokazuje ją modelowi wybierającemu
 agenta do uruchomienia:
 
 ```yaml
@@ -284,7 +284,7 @@ Wygrywa ostatnia pasująca reguła, więc umieszczaj szerokie reguły przed wyj�
 | `webfetch`, `websearch` | Narzędzia sieciowe |
 | `skill` | Wczytywanie skilli |
 
-Dla zasobów `read`, `edit` i `external_directory` OpenCode rozwija `~` i `$HOME`:
+Dla zasobów `read`, `edit` i `external_directory` OpenPlan rozwija `~` i `$HOME`:
 
 ```jsonc
 { "action": "read", "resource": "~/notes/**", "effect": "allow" }
@@ -300,7 +300,7 @@ Zasoby powłoki pozostają surowym tekstem polecenia i nie rozwijają tych warto
 steps: 8
 ```
 
-W ostatnim kroku OpenCode usuwa narzędzia i prosi model o podsumowanie w tekście. Nowe dane wejściowe użytkownika
+W ostatnim kroku OpenPlan usuwa narzędzia i prosi model o podsumowanie w tekście. Nowe dane wejściowe użytkownika
 resetują limit.
 
 ### Ukrywanie

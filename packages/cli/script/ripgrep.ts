@@ -11,7 +11,7 @@ export async function resolveRipgrep(target: { readonly os: string; readonly arc
   const config = PLATFORM[`${target.arch}-${target.os}${musl ? "-musl" : ""}` as keyof typeof PLATFORM]
   if (!config) return undefined
 
-  const signedRoot = process.env.OPENCODE_SIGNED_HELPERS_DIR
+  const signedRoot = process.env.OPENPLAN_SIGNED_HELPERS_DIR
   if (signedRoot && target.os === "win32") {
     const signed = path.resolve(signedRoot, "ripgrep", `win32-${target.arch}`, "rg.exe")
     if (!(await Bun.file(signed).exists())) {

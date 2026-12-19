@@ -1,17 +1,17 @@
-//! Desktop host adapter for `opencode-feature-history::fork` (`features/history`).
+//! Desktop host adapter for `openplan-feature-history::fork` (`features/history`).
 
-pub use opencode_feature_history::fork::*;
+pub use openplan_feature_history::fork::*;
 
-use opencode_feature_history::rewind::SavedDraft;
-use opencode_kit::client::Write;
-use opencode_kit::model::{SessionInfo, Transcript};
-use opencode_kit::wire_error::WireError;
+use openplan_feature_history::rewind::SavedDraft;
+use openplan_kit::client::Write;
+use openplan_kit::model::{SessionInfo, Transcript};
+use openplan_kit::wire_error::WireError;
 use rune::{KeyEvent, Tx};
 
 use crate::pickers::PickerHost as _;
 use crate::{App, Route, Source};
 
-pub(crate) static FORK: opencode_kernel::Slot<ForkState> = opencode_kernel::Slot::new();
+pub(crate) static FORK: openplan_kernel::Slot<ForkState> = openplan_kernel::Slot::new();
 
 impl ForkHost for App {
     fn fork(&self) -> &ForkState {

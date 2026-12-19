@@ -1,37 +1,37 @@
 ---
 title: "설정"
-description: "모든 OpenCode CLI 및 TUI 설정을 구성하세요."
+description: "모든 OpenPlan CLI 및 TUI 설정을 구성하세요."
 ---
 
-CLI 설정은 터미널 클라이언트만 제어합니다. `opencode.json(c)`의 서버 및 프로젝트 설정과는 별개입니다.
+CLI 설정은 터미널 클라이언트만 제어합니다. `openplan.json(c)`의 서버 및 프로젝트 설정과는 별개입니다.
 
 TUI에서 일반 설정을 바꾸려면 `Ctrl+P`를 누른 뒤 **Open settings**를 선택하세요.
 
-<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenCode TUI settings dialog" />
+<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenPlan TUI settings dialog" />
 
 ## 구성 파일
 
-OpenCode는 CLI 설정을 하나의 전역 파일에 저장합니다.
+OpenPlan는 CLI 설정을 하나의 전역 파일에 저장합니다.
 
 ```text
-~/.config/opencode/cli.json
+~/.config/openplan/cli.json
 ```
 
-`$XDG_CONFIG_HOME`이 설정되어 있으면 OpenCode는 다음을 사용합니다.
+`$XDG_CONFIG_HOME`이 설정되어 있으면 OpenPlan는 다음을 사용합니다.
 
 ```text
-$XDG_CONFIG_HOME/opencode/cli.json
+$XDG_CONFIG_HOME/openplan/cli.json
 ```
 
 프로젝트 로컬 CLI 설정 파일은 없습니다. 검증과 자동 완성을 위해 게시된 JSON 스키마를 추가하세요.
 
 ```json title="cli.json"
 {
-  "$schema": "https://opencode.ai/v2/cli.json"
+  "$schema": "https://openplan.ai/v2/cli.json"
 }
 ```
 
-OpenCode는 이 파일을 만들거나 마이그레이션할 때 `$schema`를 추가합니다. 유효한 변경 사항은 TUI를 실행 중이어도 자동으로 반영됩니다.
+OpenPlan는 이 파일을 만들거나 마이그레이션할 때 `$schema`를 추가합니다. 유효한 변경 사항은 TUI를 실행 중이어도 자동으로 반영됩니다.
 
 알 수 없는 설정은 무시됩니다. 편집기가 잘못된 값을 표시하도록 `$schema`를 유지하세요.
 
@@ -49,13 +49,13 @@ V1은 터미널 클라이언트 설정을 `tui.json`에 저장했습니다. V2�
 
 ## 인라인 구성
 
-인라인 JSON에서 CLI 설정을 적용하려면 `OPENCODE_CLI_CONFIG_CONTENT`를 설정하세요.
+인라인 JSON에서 CLI 설정을 적용하려면 `OPENPLAN_CLI_CONFIG_CONTENT`를 설정하세요.
 
 ```sh
-OPENCODE_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' opencode
+OPENPLAN_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' openplan
 ```
 
-OpenCode는 인라인 설정을 전역 `cli.json` 위에 병합합니다. 중첩 객체는 병합되지만 환경의 배열과 스칼라 값은 전역
+OpenPlan는 인라인 설정을 전역 `cli.json` 위에 병합합니다. 중첩 객체는 병합되지만 환경의 배열과 스칼라 값은 전역
 값을 대체합니다. 변수가 설정되어 있는 동안 인라인 설정이 우선합니다.
 
 ## 모양
@@ -174,7 +174,7 @@ OpenCode는 인라인 설정을 전역 `cli.json` 위에 병합합니다. 중첩
 }
 ```
 
-이전 불리언 `tabs.enabled` 설정도 계속 지원됩니다. `true`는 `on`, `false`는 `off`입니다. OpenCode는 구성 파일을 다시 쓰지 않고 이를 읽습니다.
+이전 불리언 `tabs.enabled` 설정도 계속 지원됩니다. `true`는 `on`, `false`는 `off`입니다. OpenPlan는 구성 파일을 다시 쓰지 않고 이를 읽습니다.
 
 <div class="docs-table-scroll" role="region" aria-label="Tab settings" tabIndex={0}>
 
@@ -233,7 +233,7 @@ OpenCode는 인라인 설정을 전역 `cli.json` 위에 병합합니다. 중첩
     "notifications": true,
     "sound": true,
     "volume": 0.4,
-    "sound_pack": "opencode.default",
+    "sound_pack": "openplan.default",
     "sounds": {
       "permission": "/home/me/sounds/permission.wav"
     }
@@ -288,7 +288,7 @@ OpenCode는 인라인 설정을 전역 `cli.json` 위에 병합합니다. 중첩
 
 ## Mini
 
-`mini` 그룹은 최소 대화형 인터페이스인 [`opencode mini`](/cli#mini)를 제어합니다.
+`mini` 그룹은 최소 대화형 인터페이스인 [`openplan mini`](/cli#mini)를 제어합니다.
 
 ```json title="cli.json"
 {
@@ -382,7 +382,7 @@ density-wave      seed
 ```json title="cli.json"
 {
   "plugins": [
-    "-opencode.notifications",
+    "-openplan.notifications",
     {
       "package": "./plugins/status",
       "options": {

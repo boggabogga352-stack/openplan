@@ -1,11 +1,11 @@
 ---
 title: "CLI-Plugins"
-description: "Lade TUI-Plugins aus deiner OpenCode-Konfiguration und trage Plugins, die nur in der CLI laufen, samt Optionen in cli.json ein."
+description: "Lade TUI-Plugins aus deiner OpenPlan-Konfiguration und trage Plugins, die nur in der CLI laufen, samt Optionen in cli.json ein."
 ---
 
-Plugins, die in `opencode.json(c)` konfiguriert sind und eine TUI-Komponente bereitstellen, werden von der CLI automatisch
+Plugins, die in `openplan.json(c)` konfiguriert sind und eine TUI-Komponente bereitstellen, werden von der CLI automatisch
 geladen. Wie du Plugins baust, erfährst du unter [Plugins bauen](/build/plugins). Du musst dasselbe Paket nicht zu
-`cli.json` hinzufügen. Die CLI bezieht die Liste der aktiven Plugins vom verbundenen OpenCode-Server, daher funktioniert
+`cli.json` hinzufügen. Die CLI bezieht die Liste der aktiven Plugins vom verbundenen OpenPlan-Server, daher funktioniert
 das auch bei einem entfernten Server.
 
 Nutze `cli.json` für Plugins, die nur in der CLI laufen. Diese Plugins laufen lokal im Terminal und bleiben aktiv, wenn die CLI sich mit
@@ -14,10 +14,10 @@ einem entfernten Server verbindet:
 ```json title="cli.json"
 {
   "plugins": [
-    "opencode.example",
-    "opencode.example@1.0.0",
-    "@example/opencode-tui",
-    "@example/opencode-tui@1.0.0",
+    "openplan.example",
+    "openplan.example@1.0.0",
+    "@example/openplan-tui",
+    "@example/openplan-tui@1.0.0",
     "./plugins/status",
     "../plugins/status",
     "/home/user/plugins/status",
@@ -31,7 +31,7 @@ Plugins zu deaktivieren:
 
 ```json title="cli.json"
 {
-  "plugins": ["*", "-opencode.notifications", "-team.*"]
+  "plugins": ["*", "-openplan.notifications", "-team.*"]
 }
 ```
 
@@ -41,7 +41,7 @@ Plugins zu deaktivieren:
 {
   "plugins": [
     {
-      "package": "@example/opencode-tui",
+      "package": "@example/openplan-tui",
       "options": {
         "compact": true
       }
@@ -50,16 +50,16 @@ Plugins zu deaktivieren:
 }
 ```
 
-OpenCode entdeckt Plugins außerdem unter dem globalen Konfigurationsverzeichnis und in `.opencode`-Verzeichnissen von
+OpenPlan entdeckt Plugins außerdem unter dem globalen Konfigurationsverzeichnis und in `.openplan`-Verzeichnissen von
 Projekten. Jedes Plugin nutzt dieselbe Struktur wie ein veröffentlichtes Paket, mit Server- und TUI-Einstiegspunkten
 zusammen.
 
 ```text title="Plugin discovery paths"
 <global-config>/plugins/status/index.ts
 <global-config>/plugins/status/tui.ts
-<project>/.opencode/plugins/status/index.ts
-<project>/.opencode/plugins/status/tui.ts
+<project>/.openplan/plugins/status/index.ts
+<project>/.openplan/plugins/status/tui.ts
 ```
 
-Entdeckte Plugins können `@opencode/plugin/tui` direkt importieren; OpenCode löst das Paket zur Laufzeit auf. Siehe
+Entdeckte Plugins können `@openplan/plugin/tui` direkt importieren; OpenPlan löst das Paket zur Laufzeit auf. Siehe
 [TUI-Plugins bauen](/build/plugins/cli) für Beispiele.

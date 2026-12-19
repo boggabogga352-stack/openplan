@@ -26,7 +26,7 @@
   "memory.env": "ENV",
   "memory.label": "MEMLOG",
   "memory.tip": "Diagnostyka pamięci: zapisuje użycie pamięci aplikacji w dziennikach desktopowych co 30 sekund. Pozostaje włączona po ponownym uruchomieniu, dopóki jej nie wyłączysz; pasek pozostaje otwarty, gdy działa.",
-  "memory.tipEnv": "Diagnostyka pamięci jest włączona dla tego uruchomienia: ustawiono OPENCODE_DESKTOP_MEMORY_LOG.",
+  "memory.tipEnv": "Diagnostyka pamięci jest włączona dla tego uruchomienia: ustawiono OPENPLAN_DESKTOP_MEMORY_LOG.",
   "motion.close": "Zamknij pokrętła",
   "motion.enabled": "Włączone",
   "motion.focus": "Fokus",

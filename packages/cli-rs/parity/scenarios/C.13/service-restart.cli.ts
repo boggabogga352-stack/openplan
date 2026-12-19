@@ -11,12 +11,12 @@ export default defineCli({
   args: [],
   env: {
     PATH: `${path.join(import.meta.dir, "bin")}:${process.env.PATH ?? "/usr/bin:/bin"}`,
-    OPENCODE_CHANNEL: "local",
+    OPENPLAN_CHANNEL: "local",
   },
   timeout: 30_000,
   stderrLines: 1,
   setup: async (root) => {
-    const state = path.join(root, "home/.local/state/opencode")
+    const state = path.join(root, "home/.local/state/openplan")
     await mkdir(state, { recursive: true })
     const file = path.join(state, "service-local.json")
     Bun.spawn(["bun", path.join(import.meta.dir, "old-service.ts"), file], { stdio: ["ignore", "ignore", "inherit"] })

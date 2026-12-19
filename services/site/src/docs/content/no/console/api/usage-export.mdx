@@ -3,12 +3,12 @@ title: "API for brukseksport"
 description: "Last ned et arbeidsområdes daglige bruk som CSV, med forespørsler, tokens og kostnad for hver dag, person, leverandør og modell."
 ---
 
-`GET https://opencode.ai/console/api/v2/usage/export` returnerer et arbeidsområdes bruk som CSV, med én rad per UTC-dag,
+`GET https://openplan.ai/console/api/v2/usage/export` returnerer et arbeidsområdes bruk som CSV, med én rad per UTC-dag,
 medlem eller tjenestekonto, leverandør og modell. Det er samme fil som knappen **Export usage** laster ned fra
 **Activity › Usage**.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v2/usage/export?range=30d" \
+curl --fail-with-body "https://openplan.ai/console/api/v2/usage/export?range=30d" \
   --header "Authorization: Bearer oc_sk_..." \
   --output usage-30d.csv
 ```
@@ -45,7 +45,7 @@ fram til midnatt UTC.
 For å eksportere bruken til én tjenestekonto, send ID-en fra `user_id`-kolonnen i en tidligere eksport:
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v2/usage/export?range=7d&user_id=svcacct_01JD8Z4Q2W7N3K5M6P9R0S1T2V" \
+curl --fail-with-body "https://openplan.ai/console/api/v2/usage/export?range=7d&user_id=svcacct_01JD8Z4Q2W7N3K5M6P9R0S1T2V" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
@@ -58,9 +58,9 @@ følger radene, nyeste dag først.
 
 ```csv
 day,user_type,user_id,user_name,provider,model,requests,input_tokens,output_tokens,cache_read_tokens,cache_write_5m_tokens,cache_write_1h_tokens,cost_micro_cents,cost_usd
-2026-11-24,service_account,svcacct_01JD8Z4Q2W7N3K5M6P9R0S1T2V,CI Pipeline,opencode,claude-sonnet-5-5,412,1830211,96402,5120330,210044,0,1512334800,15.123348
-2026-11-24,member,user_01JC2X7Y8Z9A0B1C2D3E4F5G6H,ada@example.com,opencode,claude-haiku-5-5,57,402118,31877,880012,0,0,214500000,2.145
-2026-11-23,member,user_01JC2X7Y8Z9A0B1C2D3E4F5G6H,ada@example.com,opencode,claude-sonnet-5-5,96,711560,48210,2204118,61022,0,587000000,5.87
+2026-11-24,service_account,svcacct_01JD8Z4Q2W7N3K5M6P9R0S1T2V,CI Pipeline,openplan,claude-sonnet-5-5,412,1830211,96402,5120330,210044,0,1512334800,15.123348
+2026-11-24,member,user_01JC2X7Y8Z9A0B1C2D3E4F5G6H,ada@example.com,openplan,claude-haiku-5-5,57,402118,31877,880012,0,0,214500000,2.145
+2026-11-23,member,user_01JC2X7Y8Z9A0B1C2D3E4F5G6H,ada@example.com,openplan,claude-sonnet-5-5,96,711560,48210,2204118,61022,0,587000000,5.87
 ```
 
 - Linjer avsluttes med `\r\n`.
@@ -77,7 +77,7 @@ day,user_type,user_id,user_name,provider,model,requests,input_tokens,output_toke
 | `user_type`             | `member` eller `service_account`.                                                                             |
 | `user_id`               | Medlemmets eller tjenestekontoens ID.                                                                         |
 | `user_name`             | Medlemmets e-postadresse, eller tjenestekontoens navn. Kan være tom.                                          |
-| `provider`              | Leverandøren som betjente forespørslene, for eksempel `opencode` for [OpenCode Models](/console/models).     |
+| `provider`              | Leverandøren som betjente forespørslene, for eksempel `openplan` for [OpenPlan Models](/console/models).     |
 | `model`                 | Modell-ID-en.                                                                                                 |
 | `requests`              | Antall forespørsler.                                                                                          |
 | `input_tokens`          | Inndatatokens.                                                                                                |
@@ -91,7 +91,7 @@ day,user_type,user_id,user_name,provider,model,requests,input_tokens,output_toke
 ### Hva som inkluderes
 
 - Hver modellforespørsel fra arbeidsområdets medlemmer og tjenestekontoer.
-- Forespørsler til gratis modeller, og forespørsler medlemmer gjør gjennom sine egne Claude Code-, Codex- eller OpenCode-abonnementer,
+- Forespørsler til gratis modeller, og forespørsler medlemmer gjør gjennom sine egne Claude Code-, Codex- eller OpenPlan-abonnementer,
   inkluderes med tokens til null kostnad.
 - [Nettsøk](/console/websearch) og andre driftede tjenester er ikke med.
 - Det kan ta omtrent ett minutt før nye forespørsler vises i totalene.

@@ -1,27 +1,27 @@
 ---
 title: "Formatadores"
-description: "Formate arquivos depois que o OpenCode os edita, com formatadores integrados como Prettier, Biome, gofmt e Ruff, ou com os seus próprios comandos."
+description: "Formate arquivos depois que o OpenPlan os edita, com formatadores integrados como Prettier, Biome, gofmt e Ruff, ou com os seus próprios comandos."
 ---
 
-O OpenCode pode formatar arquivos depois que as ferramentas `write`, `edit` ou `patch` os
+O OpenPlan pode formatar arquivos depois que as ferramentas `write`, `edit` ou `patch` os
 alteram. Os formatadores vêm desativados por padrão, então ative-os na sua configuração:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
 
 ## Ativar
 
-Defina `formatter` como `true` para ativar todos os formatadores integrados. O OpenCode executa um
+Defina `formatter` como `true` para ativar todos os formatadores integrados. O OpenPlan executa um
 integrado apenas quando o executável dele e quaisquer requisitos específicos do projeto estão
 disponíveis.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": true,
 }
 ```
@@ -29,16 +29,16 @@ disponíveis.
 Um objeto também ativa os formatadores integrados e permite sobrescrever suas configurações ou adicionar formatadores
 personalizados. Um objeto vazio preserva as configurações herdadas. Já `true` restaura os formatadores integrados.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {},
 }
 ```
 
 ## Formatadores integrados
 
-O OpenCode inclui os formatadores abaixo. Na maioria dos casos, o comando indicado precisa estar disponível.
+O OpenPlan inclui os formatadores abaixo. Na maioria dos casos, o comando indicado precisa estar disponível.
 A tabela também indica as regras adicionais de detecção, quando houver.
 
 | Formatador | Extensões | Requisito |
@@ -70,10 +70,10 @@ A tabela também indica as regras adicionais de detecção, quando houver.
 | `cljfmt` | `.clj`, `.cljs`, `.cljc`, `.edn` | Comando `cljfmt` |
 | `dfmt` | `.d` | Comando `dfmt` |
 
-Por exemplo, ativar os integrados permite que o OpenCode descubra e execute uma dependência
+Por exemplo, ativar os integrados permite que o OpenPlan descubra e execute uma dependência
 Prettier local do projeto para os arquivos correspondentes:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": true,
 }
@@ -84,9 +84,9 @@ Prettier local do projeto para os arquivos correspondentes:
 Adicione uma entrada nomeada para alterar um formatador integrado ou definir um formatador personalizado. Um formatador
 personalizado precisa de `command` e `extensions` para rodar.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": {
     "prettier": {
       "environment": {
@@ -112,7 +112,7 @@ personalizado precisa de `command` e `extensions` para rodar.
 Todos os campos são opcionais. Uma entrada integrada herda os valores omitidos, enquanto uma entrada nova
 sem comando ou extensões não consegue rodar.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {
@@ -124,11 +124,11 @@ sem comando ou extensões não consegue rodar.
 
 ## Comandos
 
-`command` é um array de argumentos, não uma string de comando de shell. O OpenCode substitui
+`command` é um array de argumentos, não uma string de comando de shell. O OpenPlan substitui
 `$FILE` pelo caminho absoluto do arquivo e executa o comando a partir do diretório do projeto
 ativo.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "custom": {
@@ -141,11 +141,11 @@ ativo.
 
 ## Correspondência
 
-O OpenCode compara a extensão final do arquivo com `extensions`. A correspondência diferencia
+O OpenPlan compara a extensão final do arquivo com `extensions`. A correspondência diferencia
 maiúsculas de minúsculas, e entradas compostas como `.part.md` não correspondem a
 `notes.part.md`, porque a extensão final dele é `.md`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "markdown": {
@@ -156,11 +156,11 @@ maiúsculas de minúsculas, e entradas compostas como `.part.md` não correspond
 }
 ```
 
-Se vários formatadores aceitarem a extensão, o OpenCode os executa na ordem em que foram registrados, até o primeiro comando
+Se vários formatadores aceitarem a extensão, o OpenPlan os executa na ordem em que foram registrados, até o primeiro comando
 terminar com sucesso. Os formatadores integrados mantêm a ordem padrão. Os personalizados vêm depois, na ordem do objeto.
-Se um comando falhar, o OpenCode registra a falha e tenta o próximo formatador compatível.
+Se um comando falhar, o OpenPlan registra a falha e tenta o próximo formatador compatível.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "preferred": {
@@ -180,9 +180,9 @@ Se um comando falhar, o OpenCode registra a falha e tenta o próximo formatador 
 A formatação fica desativada quando nenhum arquivo de configuração define `formatter`. Para desativar
 a formatação que um arquivo de prioridade menor ativou, defina-o como `false`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "formatter": false,
 }
 ```
@@ -190,7 +190,7 @@ a formatação que um arquivo de prioridade menor ativou, defina-o como `false`.
 Para desativar um integrado mantendo os outros ativados, marque a entrada nomeada dele
 como desativada.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "formatter": {
     "prettier": {

@@ -6,16 +6,16 @@ description: "Wysyłaj okresowe żądania, które nie pozwalają wygasnąć cach
 Podgrzewanie sesji wysyła okresowe żądania modelu, aby zachować cache promptów po stronie dostawcy lub inny
 krótkotrwały stan podczas przerw między promptami. Jest domyślnie wyłączone.
 
-Włącz podgrzewanie w dowolnym [pliku konfiguracji OpenCode](/config):
+Włącz podgrzewanie w dowolnym [pliku konfiguracji OpenPlan](/config):
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": true,
 }
 ```
 
-Przy tej konfiguracji OpenCode podgrzewa niedawno aktywną sesję tuż przed wygaśnięciem cache promptu: przy 90% wartości
+Przy tej konfiguracji OpenPlan podgrzewa niedawno aktywną sesję tuż przed wygaśnięciem cache promptu: przy 90% wartości
 [`cache.ttl`](/models#cache-lifetime) modelu albo co cztery minuty, gdy model jej nie ma. Trwa to do 30 minut od
 ostatniego żądania innego niż podgrzewanie.
 
@@ -23,9 +23,9 @@ ostatniego żądania innego niż podgrzewanie.
 
 Użyj formy obiektowej, aby zmienić prompt podgrzewania, interwał bezczynności lub aktywne okno:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "warming": {
     "prompt": "Do not perform any work. Reply with exactly: OK",
     "interval": "5 minutes",
@@ -42,7 +42,7 @@ Użyj formy obiektowej, aby zmienić prompt podgrzewania, interwał bezczynnośc
 
 Pominięte pola obiektu zachowują wartości domyślne. Na przykład to zmienia tylko interwał:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "2 minutes",
@@ -52,11 +52,11 @@ Pominięte pola obiektu zachowują wartości domyślne. Na przykład to zmienia 
 
 ## Automatyczny interwał
 
-Domyślnie `interval` ma wartość `"auto"`, która podgrzewa tuż przed wygaśnięciem cache promptu każdego modelu. OpenCode
+Domyślnie `interval` ma wartość `"auto"`, która podgrzewa tuż przed wygaśnięciem cache promptu każdego modelu. OpenPlan
 używa 90% ustawienia [`cache.ttl`](/models#cache-lifetime) modelu, więc cache `"5m"` jest podgrzewany co 4,5 minuty.
 Modele bez `cache.ttl` są podgrzewane co cztery minuty.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": { "duration": "2 hours" },
   "providers": {
@@ -65,8 +65,8 @@ Modele bez `cache.ttl` są podgrzewane co cztery minuty.
 }
 ```
 
-Jeśli cache jest ważny dłużej niż `duration`, np. `"1h"` przy domyślnych 30 minutach, OpenCode go nie podgrzewa:
-cache i tak nie wygaśnie w tym czasie. OpenCode odnotowuje to w logu raz na sesję. Zwiększ `duration`, aby go podgrzewać.
+Jeśli cache jest ważny dłużej niż `duration`, np. `"1h"` przy domyślnych 30 minutach, OpenPlan go nie podgrzewa:
+cache i tak nie wygaśnie w tym czasie. OpenPlan odnotowuje to w logu raz na sesję. Zwiększ `duration`, aby go podgrzewać.
 
 ## Dla dostawcy i modelu
 
@@ -74,7 +74,7 @@ Ustaw `settings.cache.warming` dla dostawcy lub modelu, aby podgrzewać tylko je
 Przyjmuje te same wartości co główne `warming`, z wyjątkiem `prompt`, i zastępuje je. Ustawienie modelu zastępuje
 ustawienie dostawcy.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "anthropic": {
@@ -94,9 +94,9 @@ ustawienie zapisuje ostrzeżenie i wraca do głównego `warming`.
 ## Czasy trwania
 
 `interval` i `duration` przyjmują ciągi czasu trwania. Oba muszą dawać skończone wartości większe od zera, a `interval`
-musi być krótszy niż `duration`; w przeciwnym razie OpenCode pomija podgrzewanie i zapisuje ostrzeżenie.
+musi być krótszy niż `duration`; w przeciwnym razie OpenPlan pomija podgrzewanie i zapisuje ostrzeżenie.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": {
     "interval": "30 seconds",
@@ -131,7 +131,7 @@ przeżywa okno.
 00:50  warming stops
 ```
 
-OpenCode nigdy nie wysyła żądania podgrzewania, gdy trwa żądanie modelu, w tym kompaktowanie. Jeśli jakieś trwa, gdy
+OpenPlan nigdy nie wysyła żądania podgrzewania, gdy trwa żądanie modelu, w tym kompaktowanie. Jeśli jakieś trwa, gdy
 interwał się kończy, podgrzewanie czeka na jego zakończenie i wysyła od razu, o ile cache z tego żądania nie wygasł.
 Jeśli wygasł, podgrzewanie zatrzymuje się do następnego zwykłego żądania.
 
@@ -144,7 +144,7 @@ Jeśli wygasł, podgrzewanie zatrzymuje się do następnego zwykłego żądania.
 
 ## Żądania
 
-Żądanie podgrzewania używa bieżącego modelu, agenta, instrukcji i kontekstu rozmowy sesji. OpenCode tymczasowo dołącza
+Żądanie podgrzewania używa bieżącego modelu, agenta, instrukcji i kontekstu rozmowy sesji. OpenPlan tymczasowo dołącza
 skonfigurowany prompt, wykonuje jedno wywołanie modelu i odrzuca odpowiedź.
 
 ```text
@@ -154,12 +154,12 @@ skonfigurowany prompt, wykonuje jedno wywołanie modelu i odrzuca odpowiedź.
 ```
 
 Żądanie nie przyjmuje danych wejściowych, nie dodaje wiadomości do historii ani nie zmienia trwałego stanu sesji.
-OpenCode nie uruchamia lokalnych wywołań narzędzi ani nie kontynuuje pętli narzędzi; domyślny prompt mówi też modelowi,
+OpenPlan nie uruchamia lokalnych wywołań narzędzi ani nie kontynuuje pętli narzędzi; domyślny prompt mówi też modelowi,
 aby nie używał narzędzi.
 
 ## Błędy
 
-Błędy podgrzewania trafiają do logu, ale nie przerywają ani nie zmieniają sesji. OpenCode podejmuje kolejną próbę dopiero
+Błędy podgrzewania trafiają do logu, ale nie przerywają ani nie zmieniają sesji. OpenPlan podejmuje kolejną próbę dopiero
 po upływie następnego interwału, bez wydłużania czasu podgrzewania.
 
 ```text
@@ -193,7 +193,7 @@ nieprzerwanym 30-minutowym oknie: w minutach 4, 8, 12, 16, 20, 24 i 28.
 
 Ustaw `warming` na `false`, aby jawnie je wyłączyć. Pominięcie pola również pozostawia podgrzewanie wyłączone.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "warming": false,
 }

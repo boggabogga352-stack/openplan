@@ -1,7 +1,7 @@
 //! Non-generic reply-strip scanning, lightbox resolution polling, and viewer chrome helpers
 //! outlined from [`super`].
 
-use opencode_kit::model::Transcript;
+use openplan_kit::model::Transcript;
 use rune::{El, Spring, SpringPair, SurfaceFit, Transition, el};
 
 use super::super::MediaStore;
@@ -49,8 +49,8 @@ pub(super) fn reply_strip_in(
                 reply_items.clear();
             }
             crate::timeline::RowContent::TurnText { message, part, .. } => {
-                if let Some(opencode_kit::model::Message::Assistant(a)) = t.messages.get(*message)
-                    && let Some(opencode_kit::model::Part::Text { text: body }) = a.parts.get(*part)
+                if let Some(openplan_kit::model::Message::Assistant(a)) = t.messages.get(*message)
+                    && let Some(openplan_kit::model::Part::Text { text: body }) = a.parts.get(*part)
                 {
                     let body_cow = body.as_cow();
                     let body = ctx
@@ -118,7 +118,7 @@ pub(super) fn reply_strip_in(
                         .filter(|p| p.may_have_tick() || ctx.index.is_some())
                         .map_or(
                             std::borrow::Cow::Borrowed(""),
-                            opencode_kit::model::ProseText::as_cow,
+                            openplan_kit::model::ProseText::as_cow,
                         );
                     if let Some(media) = crate::media::turn::gallery_for_turn(
                         crate::media::turn::turn_id(t, idx),

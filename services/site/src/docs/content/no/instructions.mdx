@@ -1,9 +1,9 @@
 ---
 title: "Instruksjoner"
-description: "Gi OpenCode vedvarende prosjektveiledning med AGENTS.md-filer, og se hvor de gjelder, i hvilken rekkefølge de lastes, og hvordan CLAUDE.md-fallbacken virker."
+description: "Gi OpenPlan vedvarende prosjektveiledning med AGENTS.md-filer, og se hvor de gjelder, i hvilken rekkefølge de lastes, og hvordan CLAUDE.md-fallbacken virker."
 ---
 
-Legg til en `AGENTS.md`-fil for å gi OpenCode vedvarende prosjektveiledning. Bruk den til byggekommandoer, arkitekturnotater, kodekonvensjoner og krav til verifisering.
+Legg til en `AGENTS.md`-fil for å gi OpenPlan vedvarende prosjektveiledning. Bruk den til byggekommandoer, arkitekturnotater, kodekonvensjoner og krav til verifisering.
 
 ```md title="AGENTS.md"
 # Project instructions
@@ -17,10 +17,10 @@ Sjekk inn prosjektets instruksjonsfiler, slik at alle som jobber i repositoriet,
 
 ## Omfang
 
-Plasser `AGENTS.md` i katalogen der veiledningen skal gjelde. OpenCode laster den globale filen og deretter hver `AGENTS.md` fra gjeldende arbeidskatalog og opp mot hjemmekatalogen. For arbeidsområder utenfor hjemmekatalogen stopper den ved prosjektroten.
+Plasser `AGENTS.md` i katalogen der veiledningen skal gjelde. OpenPlan laster den globale filen og deretter hver `AGENTS.md` fra gjeldende arbeidskatalog og opp mot hjemmekatalogen. For arbeidsområder utenfor hjemmekatalogen stopper den ved prosjektroten.
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 ~/code/my-project/AGENTS.md
 ~/code/my-project/packages/AGENTS.md
 ~/code/my-project/packages/web/AGENTS.md  ← current workspace
@@ -29,25 +29,25 @@ Plasser `AGENTS.md` i katalogen der veiledningen skal gjelde. OpenCode laster de
 I dette eksempelet lastes alle fire filene. De kombineres i denne rekkefølgen:
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 packages/web/AGENTS.md
 packages/AGENTS.md
 AGENTS.md
 ```
 
-Ha veiledning som gjelder overalt, i den globale filen. Legg veiledning for hele repositoriet ved prosjektroten, og mer spesifikk veiledning nærmere koden den gjelder. OpenCode kombinerer filene og løser ikke konflikter mellom dem.
+Ha veiledning som gjelder overalt, i den globale filen. Legg veiledning for hele repositoriet ved prosjektroten, og mer spesifikk veiledning nærmere koden den gjelder. OpenPlan kombinerer filene og løser ikke konflikter mellom dem.
 
-Hvis arbeidsområdet er utenfor prosjektroten, lastes bare den globale filen. Angi `OPENCODE_DISABLE_PROJECT_CONFIG=1` for å hoppe over oppdagelse av prosjektets `AGENTS.md` uten å slå av den globale filen.
+Hvis arbeidsområdet er utenfor prosjektroten, lastes bare den globale filen. Angi `OPENPLAN_DISABLE_PROJECT_CONFIG=1` for å hoppe over oppdagelse av prosjektets `AGENTS.md` uten å slå av den globale filen.
 
 ### CLAUDE.md som reserve
 
-I enhver katalog uten `AGENTS.md` leser OpenCode `CLAUDE.md` i stedet. Uten en global
-`~/.config/opencode/AGENTS.md` leses `~/.claude/CLAUDE.md`. En katalogs `AGENTS.md` vinner alltid over
+I enhver katalog uten `AGENTS.md` leser OpenPlan `CLAUDE.md` i stedet. Uten en global
+`~/.config/openplan/AGENTS.md` leses `~/.claude/CLAUDE.md`. En katalogs `AGENTS.md` vinner alltid over
 `CLAUDE.md`, så en symbolsk lenke mellom de to lastes én gang.
 
-Angi `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` for å hoppe over alle `CLAUDE.md`, eller `OPENCODE_DISABLE_CLAUDE_CODE=1` for også å hoppe over
+Angi `OPENPLAN_DISABLE_CLAUDE_CODE_PROMPT=1` for å hoppe over alle `CLAUDE.md`, eller `OPENPLAN_DISABLE_CLAUDE_CODE=1` for også å hoppe over
 `.claude`-skills. Serveren leser begge når den starter. For bakgrunnstjenesten gjør du dem varige med
-`opencode service set env` og kjører `opencode service restart`.
+`openplan service set env` og kjører `openplan service restart`.
 
 ## Oppdagelse
 
@@ -69,7 +69,7 @@ Endringer i en nestet fil oppdages ikke automatisk etter at den er lastet. Start
 
 ## Rekkefølge
 
-Systemprompten til den valgte agenten eller leverandøren sendes først. OpenCode setter deretter sammen de innledende instruksjonene i denne rekkefølgen:
+Systemprompten til den valgte agenten eller leverandøren sendes først. OpenPlan setter deretter sammen de innledende instruksjonene i denne rekkefølgen:
 
 ```text
 1. Agent or provider system prompt
@@ -84,14 +84,14 @@ Disse kildene kombineres i stedet for å brukes som overstyringer. Nestede `AGEN
 
 ## Oppdateringer
 
-Rediger den globale `AGENTS.md`-filen eller en slik fil OpenCode fant på vei oppover i katalogtreet
+Rediger den globale `AGENTS.md`-filen eller en slik fil OpenPlan fant på vei oppover i katalogtreet
 mens økten kjører, for å oppdatere instruksjonene.
 
 ```bash
 $ printf '\n- Run the integration suite before committing.\n' >> AGENTS.md
 ```
 
-Før neste modellforespørsel oppdager OpenCode endringen og legger til en instruksjonsoppdatering før den leverer ventende inndata:
+Før neste modellforespørsel oppdager OpenPlan endringen og legger til en instruksjonsoppdatering før den leverer ventende inndata:
 
 ```text
 AGENTS.md changes
@@ -102,7 +102,7 @@ AGENTS.md changes
 - Fjerning av alle gjeldende `AGENTS.md`-filer forteller økten at de forrige gjeldende instruksjonene ikke lenger gjelder.
 - En midlertidig lesefeil bevarer de siste kjente instruksjonene i stedet for å behandle dem som slettet.
 - Flytting av en økt beholder instruksjonstilstanden, så veiledning på destinasjonen introduseres som en oppdatering.
-- Når du bekrefter at økten skal tilbakestilles, nullstiller OpenCode instruksjonstilstanden og laster instruksjonene på nytt før neste prompt.
+- Når du bekrefter at økten skal tilbakestilles, nullstiller OpenPlan instruksjonstilstanden og laster instruksjonene på nytt før neste prompt.
 
 Instruksjonsverdier forblir privilegerte. Klienter kan se hvilke kilder som er endret, men ikke innholdet.
 
@@ -110,13 +110,13 @@ Instruksjonsverdier forblir privilegerte. Klienter kan se hvilke kilder som er e
 
 Bruk `instructions`-matrisen til å legge til filer, globmønstre eller HTTP(S)-URL-er ved siden av oppdagede `AGENTS.md`-filer:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "instructions": [
     "CONTRIBUTING.md",
     "docs/guidelines/*.md",
-    "~/rules/opencode.md",
+    "~/rules/openplan.md",
     "https://example.com/instructions.md",
   ],
 }
@@ -133,8 +133,8 @@ Konfigurerte instruksjoner lastes etter `AGENTS.md`-filene, i rekkefølgen de er
 
 - Lokale filer oppdateres som `AGENTS.md` når de endres. Nye filer som samsvarer med en glob, lastes ved neste konfigurasjonsendring.
 - Manglende filer hoppes over. En URL som ikke kan hentes, hoppes over, eller beholder det sist hentede innholdet.
-- Med `OPENCODE_DISABLE_PROJECT_CONFIG=1`, eller når arbeidsområdet er utenfor prosjektet, løses relative oppføringer mot den globale konfigurasjonskatalogen.
+- Med `OPENPLAN_DISABLE_PROJECT_CONFIG=1`, eller når arbeidsområdet er utenfor prosjektet, løses relative oppføringer mot den globale konfigurasjonskatalogen.
 
-Et tilkoblet [OpenCode Console](/console)-arbeidsområde kan også dele instruksjoner.
+Et tilkoblet [OpenPlan Console](/console)-arbeidsområde kan også dele instruksjoner.
 
 Se [Konfigurasjon](/config) for konfigurasjonsplasseringer og prioritet.

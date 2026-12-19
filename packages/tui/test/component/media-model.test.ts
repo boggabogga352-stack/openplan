@@ -1,4 +1,4 @@
-import type { SessionMessageInfo } from "@opencode/client"
+import type { SessionMessageInfo } from "@openplan/client"
 import { expect, test } from "bun:test"
 import FastCheck from "fast-check"
 import path from "node:path"

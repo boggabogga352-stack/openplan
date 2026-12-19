@@ -23,24 +23,24 @@ todo = "warn"
 undocumented_unsafe_blocks = "deny"
 
 [workspace.dependencies]
-opencode-acp = { path = "crates/acp" }
-opencode-api = { path = "crates/api" }
-opencode-api-types = { path = "crates/api-types" }
-opencode-drive = { path = "crates/drive" }
-opencode-latex = { path = "crates/latex" }
-opencode-local = { path = "crates/local" }
-opencode-mermaid = { path = "crates/mermaid" }
-opencode-mini = { path = "crates/mini" }
-opencode-parity = { path = "crates/parity" }
-# Without their default features: `ts` (TypeScript TUI plugins on the JS host) is chosen by opencode-cli, so a build
+openplan-acp = { path = "crates/acp" }
+openplan-api = { path = "crates/api" }
+openplan-api-types = { path = "crates/api-types" }
+openplan-drive = { path = "crates/drive" }
+openplan-latex = { path = "crates/latex" }
+openplan-local = { path = "crates/local" }
+openplan-mermaid = { path = "crates/mermaid" }
+openplan-mini = { path = "crates/mini" }
+openplan-parity = { path = "crates/parity" }
+# Without their default features: `ts` (TypeScript TUI plugins on the JS host) is chosen by openplan-cli, so a build
 # without it has no JS host anywhere (ts-feature).
-opencode-plugin = { path = "crates/plugin", default-features = false }
-opencode-plugin-abi = { path = "crates/plugin-abi", features = ["host"] }
-opencode-service = { path = "crates/service" }
-opencode-store = { path = "crates/store" }
-opencode-tui = { path = "crates/tui", default-features = false }
-opencode-tui-ui = { path = "crates/ui" }
-opencode-util = { path = "crates/util" }
+openplan-plugin = { path = "crates/plugin", default-features = false }
+openplan-plugin-abi = { path = "crates/plugin-abi", features = ["host"] }
+openplan-service = { path = "crates/service" }
+openplan-store = { path = "crates/store" }
+openplan-tui = { path = "crates/tui", default-features = false }
+openplan-tui-ui = { path = "crates/ui" }
+openplan-util = { path = "crates/util" }
 
 # OpenTUI's Rust crates (`packages/rust` of anomalyco/opentui), pinned exactly to a release on crates.io. The crate
 # has no native library: script/opentui-native.ts installs the release's, checked against its table; see README.md.
@@ -50,7 +50,7 @@ opentui = { version = "=0.9.18", features = ["static", "tokio", "tree-sitter"] }
 # `name.workspace = true` and adds features with `features = [...]`.
 base64 = "0.23"
 bytes = "1"
-# `opencode-native upgrade` unpacks the release's .tar.gz in Rust: no C, and no `tar` program.
+# `openplan-native upgrade` unpacks the release's .tar.gz in Rust: no C, and no `tar` program.
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 futures-util = { version = "0.3", default-features = false, features = ["std", "sink"] }
 # The IDNA stub: `url` rejects non-ASCII hosts instead of pulling ICU4X (deviation A10-ascii-hosts). Pinned so a
@@ -67,7 +67,7 @@ oxc_ast_visit = "0.159"
 oxc_parser = { version = "0.159", default-features = false }
 oxc_regular_expression = "0.159"
 oxc_span = "0.159"
-# Script plugins, behind opencode-plugin's default feature `script`: psychoscript's VM and compiler at the 0.6.0
+# Script plugins, behind openplan-plugin's default feature `script`: psychoscript's VM and compiler at the 0.6.0
 # release, with psychoscript-std's ES modules only.
 psychoscript = { git = "https://github.com/anomalyco/psychoscript", rev = "0a0a8dbdc57d2a5f886f800e27f724e0ffe5f19b" }
 psychoscript-std = { git = "https://github.com/anomalyco/psychoscript", rev = "0a0a8dbdc57d2a5f886f800e27f724e0ffe5f19b", default-features = false, features = ["modules"] }
@@ -76,7 +76,7 @@ percent-encoding = "2"
 rand = "0.10"
 regex = "1"
 ring = "0.17"
-# TLS is rustls on ring with the platform's roots, configured once in `opencode_api::transport`, for HTTP/1.1 only, as
+# TLS is rustls on ring with the platform's roots, configured once in `openplan_api::transport`, for HTTP/1.1 only, as
 # Bun's fetch speaks.
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json", "stream"] }
 rustix = { version = "1", features = ["fs", "process"] }
@@ -93,10 +93,10 @@ tokio-util = "0.7"
 unicode-segmentation = "1"
 unicode-width = "0.2"
 url = "2"
-# Win32 calls, for opencode-util's `win` module only (DW1); each use adds its features there.
+# Win32 calls, for openplan-util's `win` module only (DW1); each use adds its features there.
 windows-sys = "0.61"
 
-# Tree-sitter grammars for opencode-tui-ui's `grammars` feature (crates/ui/src/grammars), pinned to
+# Tree-sitter grammars for openplan-tui-ui's `grammars` feature (crates/ui/src/grammars), pinned to
 # the WASM releases packages/tui/src/parsers-config.ts loads where crates.io has them. The five opentui bundles take
 # its versions.
 tree-sitter-javascript = "0.25"

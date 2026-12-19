@@ -4,7 +4,7 @@
 // activation delay, failure notice, Find in page bar, Device toolbar), and page / home /
 // plain-language failure page.
 
-const ui = require("@opencode/ui");
+const ui = require("@openplan/ui");
 const address = require("./address");
 const hostDisplay = require("./host_display");
 
@@ -901,7 +901,7 @@ panel.render = function (env, view, props) {
     return ui.col({ key: "browser-pane", w: "full", h: "full", minW: 0, fill: "bg-base", clip: true }, items);
 };
 
-// Browser address bar at the top of the side panel's New tab view (`packages/gui-plugins/src/browser/new-tab.tsx`, opencode#66818).
+// Browser address bar at the top of the side panel's New tab view (`packages/gui-plugins/src/browser/new-tab.tsx`, openplan#66818).
 panel.newTabBar = function (env, view, width, onEdit, onFocus, onGo, onForget) {
     const addrState = env.state();
     const editing = addrState.edit.status === "editing" && addrState.edit.tab === address.NEW_TAB_ID;
@@ -1032,7 +1032,7 @@ function prStatusIcon(status) {
 }
 
 // Links from the current session and recent browser pages below the side panel's New tab launchers
-// (`new-tab.tsx:71-174`, opencode#66818, opencode#67580).
+// (`new-tab.tsx:71-174`, openplan#66818, openplan#67580).
 panel.newTabRecent = function (env, view, sid, width, onOpen) {
     const list = env.visits();
     const fromSession = (sid != null && sid !== "" && typeof env.Browser.SessionLinks === "function")

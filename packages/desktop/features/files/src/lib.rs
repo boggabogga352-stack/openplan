@@ -1,6 +1,6 @@
 //! Files panel (`packages/gui-extensions/src/file/`): workspace tree, file loading,
 //! live watching, Markdown / HTML / table / Mermaid / image / video previews, inline-code path
-//! resolution, and [`CodeViewer`](opencode_code_view::CodeViewer) integration.
+//! resolution, and [`CodeViewer`](openplan_code_view::CodeViewer) integration.
 
 #![forbid(unsafe_code)]
 
@@ -36,7 +36,7 @@ pub mod watch;
 
 use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 
-use opencode_code_view::CodeDocState;
+use openplan_code_view::CodeDocState;
 use rune::{TextEdit, Waker};
 use rune_kit::{FileNode, TreeModel};
 
@@ -234,11 +234,11 @@ impl SessionFiles {
     pub(crate) fn clear_derived_previews(&mut self, path: &str) {
         if let Some(previous) = self.tables.remove(path) {
             self.table_find.forget(&previous);
-            opencode_code_view::drop_off_ui(previous);
+            openplan_code_view::drop_off_ui(previous);
         }
         if let Some(previous) = self.html.remove(path) {
             self.html_find.forget(&previous);
-            opencode_code_view::drop_off_ui(previous);
+            openplan_code_view::drop_off_ui(previous);
         }
     }
 
@@ -383,7 +383,7 @@ impl SessionFiles {
         // Only `ask_search` enters `Searching` (bumping `search_rev`); `data.rs`, `path_index.rs`,
         // and `sweep.rs` only transition to `Ready` (from `Searching`) or `Idle`, changing `phase`.
         let s_rev = (self.search_rev, self.search_seq, self.search.phase());
-        let locale_id = opencode_i18n::locale().id();
+        let locale_id = openplan_i18n::locale().id();
         if let Some(hit) = self.filtered_cache.borrow().as_ref().filter(|c| {
             c.dir_ver == dir_ver && c.search_rev == s_rev && c.locale_id == locale_id && c.query == q
         }) {
@@ -755,7 +755,7 @@ impl FilesPane {
     }
 
     pub fn set_waker(&mut self, waker: Waker) {
-        opencode_code_view::register_syntax_waker(waker.clone());
+        openplan_code_view::register_syntax_waker(waker.clone());
         self.reads.set_waker(waker.clone());
         self.find_fetches.values().for_each(|entry| entry.fetch.set_waker(waker.clone()));
         self.waker = Some(waker);

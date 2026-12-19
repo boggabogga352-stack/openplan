@@ -206,8 +206,8 @@ fn render_edge_inner(
     let gauges_slice = gauges.as_ref().map_or(&[][..], residency::MemoryGauges::as_slice);
     let gauges_dig = gauges.as_ref().map_or(0, residency::MemoryGauges::digest);
 
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
-    let locale_id = opencode_i18n::locale().id();
+    let rtl = openplan_i18n::direction() == openplan_i18n::Direction::Rtl;
+    let locale_id = openplan_i18n::locale().id();
     let close_hint = close_shortcut_hint(app, locale_id);
     let close_hint_str: &str = &close_hint;
     let export_busy = slot.export_gate.is_saving();

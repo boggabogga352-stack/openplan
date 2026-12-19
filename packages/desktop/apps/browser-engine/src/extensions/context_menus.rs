@@ -108,7 +108,7 @@ struct ExtMenus {
 }
 
 /// Shared catalog of registered extension context-menu items across loaded extensions with the
-/// `"contextMenus"` permission, persisted per extension version under `<profile>/opencode-ext-menus/`.
+/// `"contextMenus"` permission, persisted per extension version under `<profile>/openplan-ext-menus/`.
 #[derive(Clone, Debug, Default)]
 pub struct ExtensionContextMenuCatalog {
     by_ext: BTreeMap<String, ExtMenus>,

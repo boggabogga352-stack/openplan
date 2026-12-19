@@ -1,19 +1,19 @@
 ---
 title: Politiques
-description: Autorisez ou refusez les actions d’OpenCode sur des ressources nommées, les politiques gérées et d’organisation primant sur la configuration utilisateur et projet.
+description: Autorisez ou refusez les actions d’OpenPlan sur des ressources nommées, les politiques gérées et d’organisation primant sur la configuration utilisateur et projet.
 ---
 
-Les politiques décident si OpenCode peut effectuer une action sur une ressource nommée. Elles s’écrivent sous `policies` et peuvent aussi être fournies par un espace de travail [OpenCode Console](/console) connecté.
+Les politiques décident si OpenPlan peut effectuer une action sur une ressource nommée. Elles s’écrivent sous `policies` et peuvent aussi être fournies par un espace de travail [OpenPlan Console](/console) connecté.
 
 Les politiques sont distinctes des [autorisations](/permissions). Les autorisations sont des règles d’outils par agent qui peuvent `allow`, `deny` ou `ask`. Les politiques sont binaires, ne demandent jamais de confirmation et ne font que restreindre ce que les autorisations et les fournisseurs permettraient autrement.
 
 ## Configuration
 
-Refusez un fournisseur partout en ajoutant une déclaration à `opencode.jsonc` :
+Refusez un fournisseur partout en ajoutant une déclaration à `openplan.jsonc` :
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
@@ -71,13 +71,13 @@ Seul Anthropic reste disponible.
 
 ## Fournisseurs
 
-`provider.use` contrôle si un fournisseur est utilisable. La ressource est l’ID du fournisseur : `anthropic`, `openai`, `opencode`, ou un ID personnalisé issu de [`providers`](/providers).
+`provider.use` contrôle si un fournisseur est utilisable. La ressource est l’ID du fournisseur : `anthropic`, `openai`, `openplan`, ou un ID personnalisé issu de [`providers`](/providers).
 
 ```jsonc
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -88,13 +88,13 @@ Seul Anthropic reste disponible.
 }
 ```
 
-L’entrée `providers` configure l’endpoint ; les déclarations en font le seul fournisseur qu’OpenCode utilisera. La politique s’applique quelle que soit la façon dont un fournisseur a été découvert : données de catalogue, variables d’environnement, comptes enregistrés, plugins intégrés ou configuration.
+L’entrée `providers` configure l’endpoint ; les déclarations en font le seul fournisseur qu’OpenPlan utilisera. La politique s’applique quelle que soit la façon dont un fournisseur a été découvert : données de catalogue, variables d’environnement, comptes enregistrés, plugins intégrés ou configuration.
 
 Utilisez `provider.use` au lieu des listes V1 `enabled_providers` et `disabled_providers`. Les fichiers V1 se chargent toujours ; consultez [Migrer depuis V1](/migrate-v1#supported-fields-without-direct-native-equivalents).
 
 ## Outils
 
-Les déclarations `tool.use` peuvent imposer un refus lors d’une vérification d’[autorisation](/permissions). OpenCode compare le motif `<action>:<value>` à chaque ressource vérifiée par l’outil.
+Les déclarations `tool.use` peuvent imposer un refus lors d’une vérification d’[autorisation](/permissions). OpenPlan compare le motif `<action>:<value>` à chaque ressource vérifiée par l’outil.
 
 ```jsonc
 {
@@ -132,11 +132,11 @@ Une déclaration `tool.use` avec `allow` n’accorde jamais d’accès. Elle ne 
 
 ## Intégrations
 
-Une intégration est tout ce que vous connectez dans `/connect` : OpenCode Console (`opencode`), un fournisseur comme `anthropic`, un service de recherche web comme `exa` ou une origine qui publie une configuration well-known, comme `https://ai.acme.com`. Les politiques d’intégration ne s’appliquent pas à l’authentification auprès d’un serveur MCP. Utilisez `mcp.use` pour contrôler les serveurs MCP.
+Une intégration est tout ce que vous connectez dans `/connect` : OpenPlan Console (`openplan`), un fournisseur comme `anthropic`, un service de recherche web comme `exa` ou une origine qui publie une configuration well-known, comme `https://ai.acme.com`. Les politiques d’intégration ne s’appliquent pas à l’authentification auprès d’un serveur MCP. Utilisez `mcp.use` pour contrôler les serveurs MCP.
 
 `integration.connect` contrôle les intégrations que `/connect` liste et celles qui peuvent être connectées. La ressource est l’ID de l’intégration.
 
-`integration.use` contrôle tout ce qu’une intégration fournit : ses fournisseurs et modèles, sa recherche web, ainsi que les serveurs MCP et la configuration qu’un espace de travail Console ou une origine bien connue apporte. La ressource est `<integration>#<account>`, où le compte est l’ID de l’organisation ou du compte connecté, par exemple `opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1`. Sans compte connecté, c’est l’ID d’intégration seul : l’offre gratuite sans compte est `opencode`, une variable d’environnement `ANTHROPIC_API_KEY` est `anthropic`, et un fournisseur issu de `opencode.json` est son ID de fournisseur.
+`integration.use` contrôle tout ce qu’une intégration fournit : ses fournisseurs et modèles, sa recherche web, ainsi que les serveurs MCP et la configuration qu’un espace de travail Console ou une origine bien connue apporte. La ressource est `<integration>#<account>`, où le compte est l’ID de l’organisation ou du compte connecté, par exemple `openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1`. Sans compte connecté, c’est l’ID d’intégration seul : l’offre gratuite sans compte est `openplan`, une variable d’environnement `ANTHROPIC_API_KEY` est `anthropic`, et un fournisseur issu de `openplan.json` est son ID de fournisseur.
 
 Cette politique MDM impose un seul espace de travail Console et rien d’autre. Consultez [Enterprise](/enterprise) pour d’autres exemples :
 
@@ -144,14 +144,14 @@ Cette politique MDM impose un seul espace de travail Console et rien d’autre. 
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
-`/connect` ne propose que la Console, pour que les membres puissent se connecter. L’offre gratuite, les comptes Console personnels, les autres organisations, les clés d’API d’environnement et les fournisseurs issus de `opencode.json` sont tous indisponibles. Les fournisseurs, serveurs MCP et la recherche web de l’espace de travail fonctionnent, et les modifier dans la Console ne nécessite aucun nouveau profil MDM.
+`/connect` ne propose que la Console, pour que les membres puissent se connecter. L’offre gratuite, les comptes Console personnels, les autres organisations, les clés d’API d’environnement et les fournisseurs issus de `openplan.json` sont tous indisponibles. Les fournisseurs, serveurs MCP et la recherche web de l’espace de travail fonctionnent, et les modifier dans la Console ne nécessite aucun nouveau profil MDM.
 
 Seules les politiques gérées peuvent empêcher une intégration de fournir ses serveurs MCP et sa configuration. Les politiques propres à l’intégration restent applicables dans les deux cas.
 
@@ -168,7 +168,7 @@ Seules les politiques gérées peuvent empêcher une intégration de fournir ses
   "policies": [
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
     { "action": "mcp.use", "resource": "github", "effect": "allow" },
-    { "action": "plugin.use", "resource": "opencode-acme-cli", "effect": "deny" },
+    { "action": "plugin.use", "resource": "openplan-acme-cli", "effect": "deny" },
   ],
 }
 ```
@@ -177,7 +177,7 @@ Un serveur MCP ou un skill refusé est retiré, et un plugin refusé n’est pas
 
 ### Mise à niveau depuis `integration.use`
 
-Avant OpenCode 2.2.3, `integration.use` couvrait les serveurs MCP, les skills et les plugins via un préfixe `mcp:`, `skill:` ou `plugin:`. Les déclarations préfixées se chargent toujours et sont converties en `mcp.use`, `skill.use` ou `plugin.use`.
+Avant OpenPlan 2.2.3, `integration.use` couvrait les serveurs MCP, les skills et les plugins via un préfixe `mcp:`, `skill:` ou `plugin:`. Les déclarations préfixées se chargent toujours et sont converties en `mcp.use`, `skill.use` ou `plugin.use`.
 
 Une déclaration sans l’un de ces préfixes, y compris un `*` seul, s’applique désormais aux intégrations. Un refus large comme
 
@@ -203,13 +203,13 @@ Les clients antérieurs à 2.2.3 ignorent `integration.connect`, `integration.us
 
 ## Recherche web
 
-`websearch.use` contrôle les fournisseurs de recherche web que l’outil `websearch` peut utiliser. La ressource est l’ID du fournisseur : `opencode` pour OpenCode Web Search fourni par la Console, un fournisseur intégré comme `exa`, `firecrawl`, `parallel`, `tavily` ou `tinyfish`, ou l’ID d’un fournisseur ajouté par un plugin.
+`websearch.use` contrôle les fournisseurs de recherche web que l’outil `websearch` peut utiliser. La ressource est l’ID du fournisseur : `openplan` pour OpenPlan Web Search fourni par la Console, un fournisseur intégré comme `exa`, `firecrawl`, `parallel`, `tavily` ou `tinyfish`, ou l’ID d’un fournisseur ajouté par un plugin.
 
 ```jsonc
 {
   "policies": [
     { "action": "websearch.use", "resource": "*", "effect": "deny" },
-    { "action": "websearch.use", "resource": "opencode", "effect": "allow" },
+    { "action": "websearch.use", "resource": "openplan", "effect": "allow" },
   ],
 }
 ```
@@ -222,22 +222,22 @@ Pour les réglages ordinaires, la configuration la plus proche l’emporte. Pour
 
 | Autorité | Source |
 | --- | --- |
-| 1 (la plus haute) | Préférences gérées macOS (`/Library/Managed Preferences/ai.opencode.managed.plist`) |
-| 2 | `opencode.json(c)` système (`/Library/Application Support/opencode`, `/etc/opencode`, `%ProgramData%\opencode`) |
-| 3 | Espace de travail OpenCode Console connecté |
-| 4 | `~/.config/opencode/opencode.json(c)` global |
-| 5 | `opencode.json(c)` direct ; les répertoires externes l’emportent sur les internes |
-| 6 (la plus basse) | `.opencode/opencode.json(c)` ; les répertoires externes l’emportent sur les internes |
+| 1 (la plus haute) | Préférences gérées macOS (`/Library/Managed Preferences/ai.openplan.managed.plist`) |
+| 2 | `openplan.json(c)` système (`/Library/Application Support/openplan`, `/etc/openplan`, `%ProgramData%\openplan`) |
+| 3 | Espace de travail OpenPlan Console connecté |
+| 4 | `~/.config/openplan/openplan.json(c)` global |
+| 5 | `openplan.json(c)` direct ; les répertoires externes l’emportent sur les internes |
+| 6 (la plus basse) | `.openplan/openplan.json(c)` ; les répertoires externes l’emportent sur les internes |
 
 Un dépôt ne peut pas réactiver un fournisseur que vous refusez globalement :
 
-```jsonc title="~/.config/opencode/opencode.jsonc"
+```jsonc title="~/.config/openplan/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "deny" }],
 }
 ```
 
-```jsonc title="project/opencode.jsonc"
+```jsonc title="project/openplan.jsonc"
 {
   "policies": [{ "action": "provider.use", "resource": "openai", "effect": "allow" }],
 }
@@ -247,7 +247,7 @@ Un dépôt ne peut pas réactiver un fournisseur que vous refusez globalement :
 
 ## Console
 
-Un espace de travail [OpenCode Console](/console) convertit ses politiques Providers et Tools en déclarations `policies` ordinaires dans sa configuration. OpenCode fusionne cette configuration comme un fichier placé juste après les préférences gérées et le fichier système dans l’ordre de priorité. Un `deny` de l’organisation ne peut donc pas être levé par un `allow` défini par un dépôt ou un utilisateur, tandis qu’un `allow` de l’organisation lève un `deny` moins prioritaire. Les préférences gérées et le fichier système priment toujours sur l’espace de travail.
+Un espace de travail [OpenPlan Console](/console) convertit ses politiques Providers et Tools en déclarations `policies` ordinaires dans sa configuration. OpenPlan fusionne cette configuration comme un fichier placé juste après les préférences gérées et le fichier système dans l’ordre de priorité. Un `deny` de l’organisation ne peut donc pas être levé par un `allow` défini par un dépôt ou un utilisateur, tandis qu’un `allow` de l’organisation lève un `deny` moins prioritaire. Les préférences gérées et le fichier système priment toujours sur l’espace de travail.
 
 Les refus de ces déclarations nomment l’espace de travail :
 

@@ -1,13 +1,13 @@
 ---
 title: Références
-description: Donnez à OpenCode un accès nommé à des répertoires locaux et à des dépôts Git hors du projet courant, puis joignez-les aux prompts.
+description: Donnez à OpenPlan un accès nommé à des répertoires locaux et à des dépôts Git hors du projet courant, puis joignez-les aux prompts.
 ---
 
-Les références permettent à OpenCode d’accéder par un alias à des répertoires situés hors du projet courant. Ajoutez une référence dans `opencode.json` ou `opencode.jsonc`, puis joignez-la par son alias depuis votre client lorsque vous en avez besoin.
+Les références permettent à OpenPlan d’accéder par un alias à des répertoires situés hors du projet courant. Ajoutez une référence dans `openplan.json` ou `openplan.jsonc`, puis joignez-la par son alias depuis votre client lorsque vous en avez besoin.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "references": {
     "docs": {
       "path": "../product-docs",
@@ -101,7 +101,7 @@ Utilisez la forme abrégée en chaîne pour suivre la branche par défaut du dé
 }
 ```
 
-Sans `branch`, OpenCode récupère et rafraîchit la branche par défaut du dépôt distant. Les noms de branche peuvent contenir des lettres, des chiffres, `/`, `_`, `.` et `-`, mais ne peuvent pas commencer par `-` ni contenir `..`.
+Sans `branch`, OpenPlan récupère et rafraîchit la branche par défaut du dépôt distant. Les noms de branche peuvent contenir des lettres, des chiffres, `/`, `_`, `.` et `-`, mais ne peuvent pas commencer par `-` ni contenir `..`.
 
 ```jsonc
 {
@@ -116,22 +116,22 @@ Sans `branch`, OpenCode récupère et rafraîchit la branche par défaut du dép
 
 ## Stockage
 
-OpenCode normalise chaque dépôt distant et stocke une copie de travail par dépôt et par branche sous son répertoire de données global. Sans branche explicite, le chemin suit cette forme :
+OpenPlan normalise chaque dépôt distant et stocke une copie de travail par dépôt et par branche sous son répertoire de données global. Sans branche explicite, le chemin suit cette forme :
 
 ```text
-opencode/repos/<host>/<repository-path>
+openplan/repos/<host>/<repository-path>
 ```
 
 Sur une installation Linux classique, `Effect-TS/effect` est stocké dans :
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
+~/.local/share/openplan/repos/github.com/Effect-TS/effect
 ```
 
 Une branche explicite ajoute un suffixe `@<branch>` encodé :
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect@main
+~/.local/share/openplan/repos/github.com/Effect-TS/effect@main
 ```
 
 ## Rafraîchissement

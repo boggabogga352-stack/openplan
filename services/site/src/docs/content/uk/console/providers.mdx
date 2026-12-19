@@ -1,6 +1,6 @@
 ---
 title: "Провайдери Console"
-description: "Підключайте власні облікові записи провайдерів моделей до робочого простору OpenCode Console і вибирайте, які моделі доступні учасникам."
+description: "Підключайте власні облікові записи провайдерів моделей до робочого простору OpenPlan Console і вибирайте, які моделі доступні учасникам."
 ---
 
 Підключіть облікові записи провайдерів, за які ви вже платите, як-от Anthropic, OpenAI чи AWS Bedrock, і діліться
@@ -9,7 +9,7 @@ description: "Підключайте власні облікові записи 
 [API провайдерів](/console/api/providers).
 
 Власники й адміністратори керують провайдерами на вкладці **Providers**. Учасники отримують увімкнені моделі
-в OpenCode після виконання `/connect`.
+в OpenPlan після виконання `/connect`.
 
 ## Підключення провайдера
 
@@ -85,7 +85,7 @@ description: "Підключайте власні облікові записи 
 Натисніть **Add Model**, щоб додати модель, якої немає в каталозі, вказавши її **Display name** і **Model ID**.
 Скористайтеся **⋯ › Duplicate...** на наявній моделі, щоб почати з її налаштувань.
 
-## Моделі OpenCode
+## Моделі OpenPlan
 
 Вкладка **Models** керує [моделями](/console/models), які надає Console і які оплачуються з кредитів робочого простору.
 Вона працює як сторінка провайдера:
@@ -96,7 +96,7 @@ description: "Підключайте власні облікові записи 
 
 Вимкніть провайдера повністю через **⋯ › Disable**, щоб користуватися лише власними провайдерами.
 
-## Використання в OpenCode
+## Використання в OpenPlan
 
 Учасники виконують `/connect` і вибирають робочий простір. Кожен увімкнений провайдер з'являється як назва робочого
 простору, за якою йде назва провайдера, а `/models` показує його ввімкнені моделі.
@@ -105,24 +105,24 @@ description: "Підключайте власні облікові записи 
 Acme Inc. / Anthropic
 ```
 
-Увімкніть **Managed providers only** у **Settings › General**, щоб обмежити OpenCode провайдерами робочого простору
+Увімкніть **Managed providers only** у **Settings › General**, щоб обмежити OpenPlan провайдерами робочого простору
 для всіх.
 
 ## Передавання даних про відправника
 
 Якщо провайдер — це шлюз, який запускаєте ви, увімкніть **Send identity** на його сторінці. Тоді Console додає
-заголовок `x-opencode-actor` до кожного запиту до моделі, який туди надсилає. Заголовок називає учасника або
+заголовок `x-openplan-actor` до кожного запиту до моделі, який туди надсилає. Заголовок називає учасника або
 сервісний обліковий запис, від імені якого виконано запит, тож ваш шлюз може журналювати запити або обмежувати їх
 за відправником.
 
 ```text
-x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
+x-openplan-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
 ```
 
 - Типово він вимкнений, і зміна базової URL-адреси його вимикає.
 - Якщо ви використовуєте API безпосередньо від постачальника, як-от `https://api.openai.com/v1`, цього налаштування
   немає, оскільки постачальник ігнорує заголовок.
-- Console вилучає будь-який заголовок `x-opencode-*`, який надсилає клієнт, тож єдиний `x-opencode-actor`, який
+- Console вилучає будь-який заголовок `x-openplan-*`, який надсилає клієнт, тож єдиний `x-openplan-actor`, який
   отримає ваш шлюз, — це той, що підписав Console.
 - **Test connection** і список моделей викликають `GET <base URL>/models` лише з обліковими даними, тож не вимагайте
   заголовка на цьому маршруті.
@@ -134,8 +134,8 @@ x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZC
 | Поле         | Значення                                          |
 | ------------ | ------------------------------------------------- |
 | `alg`        | `ES256`                                           |
-| `typ`        | `opencode-actor+jwt`                              |
-| `iss`        | `https://opencode.ai/inference`                   |
+| `typ`        | `openplan-actor+jwt`                              |
+| `iss`        | `https://openplan.ai/inference`                   |
 | `aud`        | Базова URL-адреса провайдера без завершальних слешів |
 | `iat`, `exp` | `exp` настає через 120 секунд після `iat`         |
 
@@ -146,13 +146,13 @@ x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZC
 | `user_id`, `email`   | Учасник, якщо запит надіслав учасник                                    |
 | `service_account_id` | Сервісний обліковий запис, якщо запит надіслав він (зокрема агенти)     |
 | `session_id`         | ID сесії клієнта, якщо клієнт його надіслав                             |
-| `request_id`         | ID, який клієнт отримує у заголовку відповіді `x-opencode-log-id`      |
+| `request_id`         | ID, який клієнт отримує у заголовку відповіді `x-openplan-log-id`      |
 
 Запит учасника містить такий payload:
 
 ```json
 {
-  "iss": "https://opencode.ai/inference",
+  "iss": "https://openplan.ai/inference",
   "aud": "https://llm.example.com/v1",
   "sub": "user_...",
   "workspace_id": "org_...",
@@ -167,7 +167,7 @@ x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZC
 
 ### Перевірка токена
 
-Console публікує свої відкриті ключі за адресою `https://opencode.ai/inference/.well-known/jwks.json` із заголовком
+Console публікує свої відкриті ключі за адресою `https://openplan.ai/inference/.well-known/jwks.json` із заголовком
 `Cache-Control: public, max-age=300`. Перевірте підпис, емітента, аудиторію, тип і час, що минув від видачі токена,
 а потім — робочий простір.
 Цей приклад використовує [jose](https://github.com/panva/jose).
@@ -175,16 +175,16 @@ Console публікує свої відкриті ключі за адресо�
 ```ts
 import { createRemoteJWKSet, jwtVerify } from "jose"
 
-const keys = createRemoteJWKSet(new URL("https://opencode.ai/inference/.well-known/jwks.json"))
+const keys = createRemoteJWKSet(new URL("https://openplan.ai/inference/.well-known/jwks.json"))
 
 export async function sender(request: Request) {
-  const token = request.headers.get("x-opencode-actor")
-  if (!token) throw new Error("Missing x-opencode-actor")
+  const token = request.headers.get("x-openplan-actor")
+  if (!token) throw new Error("Missing x-openplan-actor")
   const { payload } = await jwtVerify(token, keys, {
-    issuer: "https://opencode.ai/inference",
+    issuer: "https://openplan.ai/inference",
     audience: "https://llm.example.com/v1",
     algorithms: ["ES256"],
-    typ: "opencode-actor+jwt",
+    typ: "openplan-actor+jwt",
     maxTokenAge: "120s",
     clockTolerance: "5s",
   })
@@ -213,5 +213,5 @@ export async function sender(request: Request) {
 Провайдер виставляє вам рахунок за токени, а Console не списує за них кредити. Console все одно записує кожен запит
 і його вартість за цінами моделі, тож звіти про використання й [бюджети](/console/budgets) їх враховують.
 
-Щоб звертатися до провайдера зі своїх інструментів, а не з OpenCode, використовуйте
+Щоб звертатися до провайдера зі своїх інструментів, а не з OpenPlan, використовуйте
 [API провайдерів](/console/api/providers).

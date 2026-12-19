@@ -4,15 +4,15 @@
 
 use std::rc::Rc;
 
-use opencode_code_view::notes::LineNotes;
-use opencode_i18n::t;
-use opencode_ui::popup::PopupHost;
+use openplan_code_view::notes::LineNotes;
+use openplan_i18n::t;
+use openplan_ui::popup::PopupHost;
 use rune::{Color, El, TextStyle, Tx, col, el, icon, row, text};
-use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::INSTANT;
-use opencode_ui::tab::TabExt;
-use opencode_ui::virtual_key::with_sanitized_key;
+use rune_theme_openplan::icons as ic;
+use openplan_ui::palette::Pal;
+use openplan_ui::style::INSTANT;
+use openplan_ui::tab::TabExt;
+use openplan_ui::virtual_key::with_sanitized_key;
 
 use crate::data::{file_tab_key, file_tab_path};
 use crate::{FilesHost, ops, view, viewer};
@@ -125,7 +125,7 @@ fn header<H: FilesHost + 'static>(p: &Pal, sid: &str, opened: &[String], selecte
         |strip, id| {
             let on = selected == Some(id.as_str());
             let name = file_tab_path(id)
-                .map(|path| opencode_kit::path::basename(&path).to_owned())
+                .map(|path| openplan_kit::path::basename(&path).to_owned())
                 .unwrap_or_default();
             let (pick, close, mid, sid) = (id.clone(), id.clone(), id.clone(), sid.to_owned());
             let (sid2, sid3) = (sid.clone(), sid.clone());
@@ -154,7 +154,7 @@ fn header<H: FilesHost + 'static>(p: &Pal, sid: &str, opened: &[String], selecte
                             .center_y()
                             .min_w(0.0)
                             .child(
-                                text(opencode_ui::one_line::one_line(&name).into_owned())
+                                text(openplan_ui::one_line::one_line(&name).into_owned())
                                     .font(TAB)
                                     .color(if on { p.text } else { p.muted })
                                     .group_color(p.text)

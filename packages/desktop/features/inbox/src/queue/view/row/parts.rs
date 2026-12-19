@@ -3,12 +3,12 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI, UI_MED, align_baseline, bubble_font};
-use opencode_ui::virtual_key::with_u64_key;
+use openplan_ui::keymap::Bind;
+use openplan_ui::palette::Pal;
+use openplan_ui::style::{UI, UI_MED, align_baseline, bubble_font};
+use openplan_ui::virtual_key::with_u64_key;
 use rune::{Color, El, Icon, col, el, icon, row, text};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::super::super::transfer::CardFace;
 use super::super::reveal::{FlightOwner, RowBindings, RowRevealEntry, Shown};
@@ -206,7 +206,7 @@ pub(super) fn prepare_queue_row(
     let counts = counts_label(r);
     let label = row_a11y_label(r, &counts);
     let shown = match (
-        st.parked || st.editing || opencode_ui::style::hover_none(),
+        st.parked || st.editing || openplan_ui::style::hover_none(),
         st.lifted,
     ) {
         (true, _) => Shown::Always,
@@ -279,7 +279,7 @@ fn apply_carry(
         return line
             .matched(key)
             .matched_crop()
-            .matched_motion(opencode_ui::roll::SLIDE);
+            .matched_motion(openplan_ui::roll::SLIDE);
     }
     line
 }
@@ -291,9 +291,9 @@ pub(super) fn steer_button_face(
     index: usize,
 ) -> El {
     let steer_label = if busy {
-        opencode_i18n::t!("session.queue.steer")
+        openplan_i18n::t!("session.queue.steer")
     } else {
-        opencode_i18n::t!("session.queue.send")
+        openplan_i18n::t!("session.queue.send")
     };
     let steer_ink = row()
         .key("ink")
@@ -319,7 +319,7 @@ pub(super) fn steer_button_face(
         .child(marker(format!("steer-{index}")));
     if busy {
         let s = steer
-            .help(opencode_i18n::t!("session.queue.steerTooltip"))
+            .help(openplan_i18n::t!("session.queue.steerTooltip"))
             .help_above();
         if index == 0 {
             s.help_keys(Bind::SubmitAlternate.keycaps())
@@ -476,7 +476,7 @@ pub(super) fn build_pending_actions(p: &Pal) -> El {
             rune_kit::Loader::new()
                 .size(14.0)
                 .color(p.faint)
-                .build(&opencode_ui::palette::kit(p)),
+                .build(&openplan_ui::palette::kit(p)),
         )
 }
 
@@ -645,7 +645,7 @@ pub(super) fn handle_face(p: &Pal, index: usize) -> El {
     row()
         .key("reorder")
         .role("button")
-        .label_static(opencode_i18n::t!("session.queue.reorder"))
+        .label_static(openplan_i18n::t!("session.queue.reorder"))
         .padding(4.0)
         .gap(2.0)
         .child(column())

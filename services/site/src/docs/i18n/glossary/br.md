@@ -6,7 +6,7 @@ caixa de frase. Não use dois-pontos onde o português pede outra construção.
 
 ## Mantenha em inglês
 
-- Produtos: OpenCode, Zen, Go, Go Plus, Go Teams, OpenCode Models, OpenCode Console, Console, Desktop, Anomaly.
+- Produtos: OpenPlan, Zen, Go, Go Plus, Go Teams, OpenPlan Models, OpenPlan Console, Console, Desktop, Anomaly.
 - Nomes de provedores, modelos, empresas, apps, ferramentas e pacotes.
 - Siglas: MCP, LSP, SDK, CLI, API, TUI, JSON, ZDR, SSO, SCIM, OIDC, SAML, ACP, RPC, GUI, HTTP, URL, IDE, LLM, PTY.
 - `harness`, `skill`/`skills`, `token`/`tokens`, `prompt`, `endpoint`, `gateway`, `loopback`, `bundle`, `checkpoint`,
@@ -20,9 +20,9 @@ caixa de frase. Não use dois-pontos onde o português pede outra construção.
 | Inglês | pt-BR | Notas |
 | --- | --- | --- |
 | agent, subagent | agente, subagente | `coding agent` → agente de codificação; `child agent` → subagente |
-| OpenCode (the product) | OpenCode | nunca “OpenCode” traduzido nem “o OpenCode” quando soar como marca |
+| OpenPlan (the product) | OpenPlan | nunca “OpenPlan” traduzido nem “o OpenPlan” quando soar como marca |
 | workspace / team / member | espaço de trabalho / equipe / membro | Console: o espaço de trabalho é o contêiner; a equipe são as pessoas |
-| Console (product) | Console | “OpenCode Console” fica inteiro |
+| Console (product) | Console | “OpenPlan Console” fica inteiro |
 | provider | provedor | provedor de modelos |
 | model | modelo | |
 | session | sessão | |
@@ -95,4 +95,4 @@ caixa de frase. Não use dois-pontos onde o português pede outra construção.
 | directory sync | sincronização de diretório | |
 | data handling | tratamento de dados | |
 | inference | inferência | |
-| Disclaimer “AI agent” | “agente de IA” only where the English says AI; OpenCode itself is always “agente de codificação de código aberto”, never “agente de codificação de IA” | |
+| Disclaimer “AI agent” | “agente de IA” only where the English says AI; OpenPlan itself is always “agente de codificação de código aberto”, never “agente de codificação de IA” | |

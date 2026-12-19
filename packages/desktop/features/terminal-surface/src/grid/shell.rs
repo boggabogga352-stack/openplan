@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI, UI_SMALL};
+use openplan_ui::palette::Pal;
+use openplan_ui::style::{UI, UI_SMALL};
 use rune::{El, TextStyle, col, el, spacer, text};
 use terminal::{ScrollbarSnapshot, TerminalSnapshot};
 
@@ -168,7 +168,7 @@ pub(super) fn empty_terminal_el(p: &Pal, key: &'static str, loading: bool) -> El
     if loading {
         base.child(notice(
             p,
-            opencode_i18n::t!("plugin.terminal.loading"),
+            openplan_i18n::t!("plugin.terminal.loading"),
             None,
             None,
         ))
@@ -186,7 +186,7 @@ pub(super) fn failed_terminal_el(p: &Pal, err: &str, retry: El) -> El {
         .fill(p.bg_base)
         .child(notice(
             p,
-            opencode_i18n::t!("plugin.terminal.list.failed"),
+            openplan_i18n::t!("plugin.terminal.list.failed"),
             Some(err),
             Some(retry),
         ))
@@ -224,7 +224,7 @@ pub(super) fn pane_shell(
     col()
         .key("terminal-pane")
         .role("region")
-        .label_static(opencode_i18n::t!("plugin.terminal.tab.title"))
+        .label_static(openplan_i18n::t!("plugin.terminal.tab.title"))
         .w_full()
         .h_full()
         .fill(p.bg_base)
@@ -268,18 +268,18 @@ pub(super) fn screen_a11y_shell(target: El, tab: &TerminalTab) -> El {
         .no_focus_ring()
         // A name that holds while a command runs: a shell retitles its window per command, and
         // each change of the focused element's name is said again. The tab shows the shell's.
-        .label(opencode_i18n::t!(
+        .label(openplan_i18n::t!(
             "rune.a11y.terminal",
             title = if tab.custom_title {
                 tab.title.clone()
             } else {
-                opencode_i18n::t!(
+                openplan_i18n::t!(
                     "plugin.terminal.title.numbered",
                     number = tab.title_number.max(1)
                 )
             }
         ))
-        .description_static(opencode_i18n::t!("rune.a11y.terminal.leave"))
+        .description_static(openplan_i18n::t!("rune.a11y.terminal.leave"))
 }
 
 pub(super) fn on_screen_focus_change(host: &mut dyn TerminalSurfaceHost, focused: bool) {

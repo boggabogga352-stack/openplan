@@ -1,17 +1,17 @@
 ---
 title: "JavaScript"
-description: "Conecte a sua aplicação a um servidor OpenCode com @opencode/client, o cliente TypeScript para a API HTTP do OpenCode."
+description: "Conecte a sua aplicação a um servidor OpenPlan com @openplan/client, o cliente TypeScript para a API HTTP do OpenPlan."
 ---
 
-O `@opencode/client` é o cliente TypeScript para a API HTTP do
-OpenCode. Use-o quando a sua aplicação se conecta a um servidor OpenCode pela
+O `@openplan/client` é o cliente TypeScript para a API HTTP do
+OpenPlan. Use-o quando a sua aplicação se conecta a um servidor OpenPlan pela
 rede. Os tipos e métodos nativos do cliente são gerados a partir do mesmo contrato da
 [referência da API](/build/api). Os tipos de RPC de plugin vêm das definições de RPC importadas.
 
 ## Instalar
 
 ```sh
-bun add @opencode/client
+bun add @openplan/client
 ```
 
 ## Criar um cliente
@@ -19,9 +19,9 @@ bun add @opencode/client
 Crie um cliente com a URL do servidor e depois chame os métodos agrupados por recurso de API:
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { OpenPlan } from "@openplan/client"
 
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -37,17 +37,17 @@ await client.session.prompt({
 
 ## Cabeçalhos e requisições
 
-Passe cabeçalhos padrão de autenticação ou de aplicação para `OpenCode.make` com
+Passe cabeçalhos padrão de autenticação ou de aplicação para `OpenPlan.make` com
 `headers`. Você também pode fornecer uma implementação `fetch` personalizada. Cada operação
 aceita opções de requisição como último argumento para um `AbortSignal` ou
 cabeçalhos por requisição. As assinaturas de evento são a exceção: elas aceitam apenas
 cancelamento local do assinante e usam os cabeçalhos do cliente base.
 
 ```ts
-const client = OpenCode.make({
-  baseUrl: "https://opencode.example.com",
+const client = OpenPlan.make({
+  baseUrl: "https://openplan.example.com",
   headers: {
-    authorization: `Bearer ${process.env.OPENCODE_TOKEN}`,
+    authorization: `Bearer ${process.env.OPENPLAN_TOKEN}`,
   },
 })
 
@@ -90,8 +90,8 @@ for await (const event of client.event.subscribe({ types: ["config.updated"] }))
 Importe o contrato compartilhado de um plugin e passe-o para `client.rpc`:
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Acme } from "opencode-acme-plugin/rpc"
+import { OpenPlan } from "@openplan/client"
+import { Acme } from "openplan-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
 const result = await acme.search(
@@ -147,7 +147,7 @@ API de definição e registro. Qualquer cliente HTTP também pode invocar a rota
 
 Os entrypoints principais do cliente são compatíveis com navegador e não incluem gerenciamento de
 processos locais. Em uma aplicação Node, importe a API nativa de serviço Promise
-de `@opencode/client/service`.
+de `@openplan/client/service`.
 
 - `Service.discover()` retorna um endpoint registrado saudável sem iniciar
   um processo.
@@ -156,11 +156,11 @@ de `@opencode/client/service`.
 - `Service.headers(endpoint)` cria os cabeçalhos de autenticação para um cliente.
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Service } from "@opencode/client/service"
+import { OpenPlan } from "@openplan/client"
+import { Service } from "@openplan/client/service"
 
 const endpoint = await Service.ensure()
-const client = OpenCode.make({
+const client = OpenPlan.make({
   baseUrl: endpoint.url,
   headers: Service.headers(endpoint),
 })
@@ -174,9 +174,9 @@ predicado de compatibilidade:
 
 ```ts
 const endpoint = await Service.ensure({
-  file: "/var/run/opencode/service.json",
+  file: "/var/run/openplan/service.json",
   version: (version) => version.startsWith("2."),
-  command: ["opencode", "serve", "--service"],
+  command: ["openplan", "serve", "--service"],
   onStart(reason, previousVersion) {
     console.log(reason, previousVersion)
   },
@@ -184,4 +184,4 @@ const endpoint = await Service.ensure({
 ```
 
 Omita estas opções para usar o caminho de registro padrão e o
-comando `opencode serve --service`.
+comando `openplan serve --service`.

@@ -6,7 +6,7 @@
 use std::fmt::Write as _;
 
 use browser_pane::PickedElement;
-use opencode_kit::model::NoteComment;
+use openplan_kit::model::NoteComment;
 use serde_json::{Value, json};
 
 use super::host::BrowserSurfaceHost;
@@ -254,7 +254,7 @@ pub fn element_note(tab_id: u64, url: &str, element: &PickedElement, live: bool,
         origin: "browser".into(),
         label,
         title: Some(title),
-        subtitle: Some(opencode_i18n::t!("plugin.browser.comment.annotation").to_owned()),
+        subtitle: Some(openplan_i18n::t!("plugin.browser.comment.annotation").to_owned()),
         icon: Some("select-element".into()),
         subject: durable,
         comment: comment.to_owned(),

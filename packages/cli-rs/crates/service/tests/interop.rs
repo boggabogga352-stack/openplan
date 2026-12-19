@@ -7,28 +7,28 @@ use std::process::Command;
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_api::transport::Reqwest;
-use opencode_service::ensure::{self, Options, Timing};
-use opencode_service::ts_command::TsCommand;
+use openplan_api::transport::Reqwest;
+use openplan_service::ensure::{self, Options, Timing};
+use openplan_service::ts_command::TsCommand;
 use rustix::process::{Pid, Signal, kill_process, test_kill_process};
 
 fn ts_root() -> Option<PathBuf> {
-    let root = std::env::var_os("OPENCODE_TS_ROOT")
+    let root = std::env::var_os("OPENPLAN_TS_ROOT")
         .map(PathBuf::from)
         .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../.."));
     let ready = root.join("node_modules").is_dir() && root.join("packages/cli/src/index.ts").is_file();
     if !ready {
         assert!(
-            std::env::var_os("OPENCODE_RS_REQUIRE_TS").is_none(),
-            "OPENCODE_RS_REQUIRE_TS is set, but skipped: no TypeScript checkout with node_modules; set OPENCODE_TS_ROOT"
+            std::env::var_os("OPENPLAN_RS_REQUIRE_TS").is_none(),
+            "OPENPLAN_RS_REQUIRE_TS is set, but skipped: no TypeScript checkout with node_modules; set OPENPLAN_TS_ROOT"
         );
-        eprintln!("skipped: no TypeScript checkout with node_modules; set OPENCODE_TS_ROOT");
+        eprintln!("skipped: no TypeScript checkout with node_modules; set OPENPLAN_TS_ROOT");
     }
     ready.then_some(root)
 }
 
 struct Isolation {
-    root: opencode_util::temp::TempDir,
+    root: openplan_util::temp::TempDir,
 }
 
 impl Isolation {
@@ -44,16 +44,16 @@ impl Isolation {
             ("XDG_CONFIG_HOME", self.path("config")),
             ("XDG_DATA_HOME", self.path("data")),
             ("XDG_CACHE_HOME", self.path("cache")),
-            ("OPENCODE_CONFIG_DIR", self.path("config/opencode")),
+            ("OPENPLAN_CONFIG_DIR", self.path("config/openplan")),
         ]
         .map(|(name, value)| format!("{name}='{}'", value.display()))
         .join(" ");
         let script = format!(
-            "#!/bin/sh\ncd '{}/packages/cli' || exit 1\nexec env -i PATH=\"$PATH\" {vars} OPENCODE_DISABLE_MODELS_FETCH=1 bun run src/index.ts \"$@\"\n",
+            "#!/bin/sh\ncd '{}/packages/cli' || exit 1\nexec env -i PATH=\"$PATH\" {vars} OPENPLAN_DISABLE_MODELS_FETCH=1 bun run src/index.ts \"$@\"\n",
             ts_root.display()
         );
-        let wrapper = self.path("opencode-ts");
-        opencode_service::ts_command::write_script(&wrapper, &script);
+        let wrapper = self.path("openplan-ts");
+        openplan_service::ts_command::write_script(&wrapper, &script);
         wrapper
     }
 }
@@ -94,15 +94,15 @@ fn stop(pid: u32) {
 #[tokio::test(flavor = "multi_thread")]
 async fn typescript_service_status_sees_a_service_rust_started() {
     let Some(ts_root) = ts_root() else { return };
-    let isolation = Isolation { root: opencode_util::temp::tempdir().unwrap() };
-    for dir in ["home", "state/opencode", "config/opencode", "data", "cache"] {
+    let isolation = Isolation { root: openplan_util::temp::tempdir().unwrap() };
+    for dir in ["home", "state/openplan", "config/openplan", "data", "cache"] {
         std::fs::create_dir_all(isolation.path(dir)).unwrap();
     }
     let port = free_port();
     // A source build is channel `local`: its service config is `service-local.json`.
-    std::fs::write(isolation.path("config/opencode/service-local.json"), format!("{{\"port\":{port}}}\n")).unwrap();
+    std::fs::write(isolation.path("config/openplan/service-local.json"), format!("{{\"port\":{port}}}\n")).unwrap();
     let wrapper = isolation.wrapper(&ts_root);
-    let state = isolation.path("state/opencode");
+    let state = isolation.path("state/openplan");
     let mut options = Options::new(state.join("service.json"), state.clone(), &TsCommand::new(&wrapper));
     options.timing = Timing { deadline: Duration::from_secs(60), ..Timing::default() };
     let mut started = 0;

@@ -13,8 +13,8 @@
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 
-use opencode_kit::servers::ServerKey;
-use opencode_runtime::machines::memory_reclaim::slice::{
+use openplan_kit::servers::ServerKey;
+use openplan_runtime::machines::memory_reclaim::slice::{
     SLICE_GAP_SECS, SliceEffect, SliceEvent, next_pace, step_slice,
 };
 use rune::{Tracked, WakeKey};
@@ -100,7 +100,7 @@ impl Drop for MaintenanceBracket {
 }
 
 type MaintenanceSlice =
-    opencode_runtime::machines::memory_reclaim::slice::MaintenanceSlice<ServerKey, SweepAccum>;
+    openplan_runtime::machines::memory_reclaim::slice::MaintenanceSlice<ServerKey, SweepAccum>;
 
 /// Identifies whether an incremental slice run is a 30-second active sweep (or Linux fast-drop
 /// sweep) or a 5-minute maintenance sweep. Only `Maintenance` acquires the process-wide perf
@@ -480,9 +480,9 @@ fn execute_slice(
                 );
             }
             if !ran_user_retain {
-                opencode_kit::model::prune_interners();
+                openplan_kit::model::prune_interners();
             }
-            opencode_kit::model::release_tls_zstd_contexts();
+            openplan_kit::model::release_tls_zstd_contexts();
             (MaintenanceSlice::QuietTailCleanups { pace: next_pace(now) }, Some(due))
         }
         MaintenanceSlice::ActiveTailHooks { mut acc, .. } => {

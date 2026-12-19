@@ -1,7 +1,7 @@
 //! `BrowserTab` JS handle builder and per-VM cached async wrappers.
 
 use browser_pane::BrowserTab;
-use opencode_plugin_runtime::js::{
+use openplan_plugin_runtime::js::{
     Data, HostCtx, JsError, JsResult, JsVal, Val, arg_opt_bool, arg_opt_decode, arg_opt_f64,
     arg_str, call_fn_val, data_to_val, json_to_data, method,
 };
@@ -46,13 +46,13 @@ fn tab_asyncs(ctx: &mut HostCtx<'_>) -> JsResult<BrowserTabAsyncs> {
     if let Some(existing) = ctx.get_user_data::<BrowserTabAsyncs>() {
         return Ok(existing);
     }
-    use opencode_plugin_runtime::js::tracked_async_fn;
+    use openplan_plugin_runtime::js::tracked_async_fn;
     let raw_devtools = tracked_async_fn(ctx, "BrowserTab.DevtoolsAsync", devtools::devtools)?;
     let raw_site_cookies = tracked_async_fn(ctx, "BrowserTab.SiteCookiesAsync", devtools::site_cookies)?;
     let raw_clear_site = tracked_async_fn(ctx, "BrowserTab.ClearSiteAsync", devtools::clear_site)?;
     let raw_clear_cache = tracked_async_fn(ctx, "BrowserTab.ClearCacheAsync", chrome::clear_cache)?;
     let raw_read_file = tracked_async_fn(ctx, "BrowserTab.ReadFileAsync", chrome::read_file)?;
-    let wrapped = opencode_plugin_runtime::chunk::eval_call(
+    let wrapped = openplan_plugin_runtime::chunk::eval_call(
         ctx,
         "=BrowserTab.asyncs",
         TAB_ASYNCS_WRAPPER,
@@ -320,7 +320,7 @@ pub(super) fn tab(ctx: &mut HostCtx<'_>, id: u64) -> JsResult<Val> {
         Ok(Val::UNDEFINED)
     });
     method(ctx, obj, "Show", move |ctx, args| {
-        let o: opencode_plugin_spec::BrowserShowOptions = arg_opt_decode(ctx, args, 0, "BrowserShowOptions")?;
+        let o: openplan_plugin_spec::BrowserShowOptions = arg_opt_decode(ctx, args, 0, "BrowserShowOptions")?;
         let scope = scope::TabScope::capture(ctx);
         later(ctx, id, "BrowserTab:Show", move |s, id, tx| {
             let Some(sid) = scope.target_session(s, o.session_id.as_deref()) else { return };

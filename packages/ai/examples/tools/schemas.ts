@@ -1,8 +1,8 @@
 import { toStandardJsonSchema } from "@valibot/to-json-schema"
 import * as v from "valibot"
 import { z } from "zod"
-import { AI, tool } from "@opencode/ai"
-import { openai } from "@opencode/ai/providers"
+import { AI, tool } from "@openplan/ai"
+import { openai } from "@openplan/ai/providers"
 
 export async function main(fetch?: typeof globalThis.fetch) {
   const ai = AI.make({ fetch })

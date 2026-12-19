@@ -5,18 +5,18 @@
 
 use std::borrow::Cow;
 
-use opencode_i18n::t;
-use opencode_kit::model::Project;
-use opencode_kit::path;
-use opencode_search::case_fold::{contains_fold, lower_query};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::popup::PopupHost;
-use opencode_ui::virtual_key::with_prefixed_key;
-use opencode_ui::widgets;
+use openplan_i18n::t;
+use openplan_kit::model::Project;
+use openplan_kit::path;
+use openplan_search::case_fold::{contains_fold, lower_query};
+use openplan_ui::focus::FocusExt;
+use openplan_ui::popup::PopupHost;
+use openplan_ui::virtual_key::with_prefixed_key;
+use openplan_ui::widgets;
 use rune::{Align, Color, El, Key, KeyEvent, TextEdit, TextStyle, Tx, col, el, icon, row, text};
 use rune_kit::ButtonVariant;
-use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Pal, kit};
+use rune_theme_openplan::icons as ic;
+use openplan_ui::palette::{Pal, kit};
 
 use super::{filter_field, ghost_button, header_with, page, tab_no_results};
 use crate::host::SettingsHost;
@@ -192,7 +192,7 @@ fn card<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, x: &Project, _oth
         .fill(if menu_open || renaming { p.layer2 } else { Color::TRANSPARENT })
         .hover(p.layer2);
     if renaming {
-        let field = opencode_ui::style::field(&st.rename, NAME)
+        let field = openplan_ui::style::field(&st.rename, NAME)
             .key("settings-project-rename")
             .spellcheck(s.settings().spellcheck)
             .single_line()
@@ -211,7 +211,7 @@ fn card<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, x: &Project, _oth
     }
     let dir = x.directory.clone();
     // The button opens the project and covers the whole row, so its inset ring is the row's, as
-    // `.settings-project-card:has(> button:first-child:focus-visible)` draws it (opencode#64909);
+    // `.settings-project-card:has(> button:first-child:focus-visible)` draws it (openplan#64909);
     // the menu's button sits over its end with a ring of its own.
     let open = row()
         .key("open")

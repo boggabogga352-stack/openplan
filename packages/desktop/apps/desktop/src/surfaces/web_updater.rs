@@ -1,13 +1,13 @@
 //! Browser / PWA service-worker update UI (`packages/gui-plugins/src/updater/web.tsx`,
-//! `web-driver.ts`, `web-machine.ts`): explicit state machine receiving `opencodewebupdate`
+//! `web-driver.ts`, `web-machine.ts`): explicit state machine receiving `openplanwebupdate`
 //! notifications from `apps/web/boot.js` and rendering the native `oc-2` **Update ready**
 //! toast + **Update** titlebar pill in place of any standalone HTML banner.
 
 use std::cell::{Cell, RefCell};
 
-use opencode_i18n::t;
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_ui::toast::ToastButton;
+use openplan_i18n::t;
+use openplan_kernel::{Feature, KernelBuilder, Slot};
+use openplan_ui::toast::ToastButton;
 use rune::Tx;
 use wasm_bindgen::{JsCast, JsValue, closure::Closure};
 
@@ -130,7 +130,7 @@ fn ensure_js_listener(waker: Option<rune::Waker>) {
             }
         });
     });
-    let _ = window.add_event_listener_with_callback("opencodewebupdate", on_event.as_ref().unchecked_ref());
+    let _ = window.add_event_listener_with_callback("openplanwebupdate", on_event.as_ref().unchecked_ref());
     on_event.forget();
 }
 
@@ -138,7 +138,7 @@ fn read_js_phase() -> JsPhase {
     let Some(window) = web_sys::window() else {
         return JsPhase::Idle;
     };
-    let value = js_sys::Reflect::get(&window, &JsValue::from_str("opencodeWebUpdateState"))
+    let value = js_sys::Reflect::get(&window, &JsValue::from_str("openplanWebUpdateState"))
         .ok()
         .and_then(|v| v.as_string());
     match value.as_deref() {
@@ -152,7 +152,7 @@ fn call_js_apply() {
     let Some(window) = web_sys::window() else {
         return;
     };
-    let Ok(func) = js_sys::Reflect::get(&window, &JsValue::from_str("opencodeApplyWebUpdate")) else {
+    let Ok(func) = js_sys::Reflect::get(&window, &JsValue::from_str("openplanApplyWebUpdate")) else {
         return;
     };
     if let Ok(func) = func.dyn_into::<js_sys::Function>() {

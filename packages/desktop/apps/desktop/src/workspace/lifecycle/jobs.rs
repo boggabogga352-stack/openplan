@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender, TryRecvError, channel};
 use std::time::Duration;
 
-use opencode_kit::client::Server;
+use openplan_kit::client::Server;
 use rune::Tx;
 use rune::time::Instant;
 
@@ -291,7 +291,7 @@ impl App {
             Arc::clone(&self.jobs.server.has_mail),
             (*self.waker).clone(),
         );
-        rune::task::spawn_after("opencode-job", delay, move || {
+        rune::task::spawn_after("openplan-job", delay, move || {
             if out.send(QueuedJob { apply: work(&server), caller }).is_ok() {
                 has_mail.store(true, Ordering::SeqCst);
             }
@@ -340,7 +340,7 @@ impl App {
                     .jobs
                     .server
                     .tx
-                    .send(QueuedJob { apply: opencode_kit::async_task::block_on_fast(work(server.clone())), caller })
+                    .send(QueuedJob { apply: openplan_kit::async_task::block_on_fast(work(server.clone())), caller })
                     .is_ok()
             {
                 self.jobs.server.has_mail.store(true, Ordering::SeqCst);
@@ -362,9 +362,9 @@ impl App {
             }
         };
         if delay.is_zero() {
-            opencode_kit::async_task::spawn_async("opencode-job", fut).ok();
+            openplan_kit::async_task::spawn_async("openplan-job", fut).ok();
         } else {
-            opencode_kit::async_task::spawn_async_after("opencode-job", delay, fut).ok();
+            openplan_kit::async_task::spawn_async_after("openplan-job", delay, fut).ok();
         }
     }
 
@@ -393,9 +393,9 @@ impl App {
             }
         };
         if delay.is_zero() {
-            opencode_kit::async_task::spawn_async("opencode-job", fut).ok();
+            openplan_kit::async_task::spawn_async("openplan-job", fut).ok();
         } else {
-            opencode_kit::async_task::spawn_async_after("opencode-job", delay, fut).ok();
+            openplan_kit::async_task::spawn_async_after("openplan-job", delay, fut).ok();
         }
     }
 
@@ -597,7 +597,7 @@ impl App {
         (ran, changed, more)
     }
 
-    fn picker_sync_stamp(&self, active_srv: &opencode_kit::servers::ServerKey) -> crate::connect::SyncActiveStamp {
+    fn picker_sync_stamp(&self, active_srv: &openplan_kit::servers::ServerKey) -> crate::connect::SyncActiveStamp {
         let checkout_ver = self.checkout.version();
         let source_id = rune::Tracked::id(&self.source);
         let active_server_hash = match self.jobs.active_server_hash.get() {

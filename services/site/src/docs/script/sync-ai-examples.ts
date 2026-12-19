@@ -1,4 +1,4 @@
-// Copies exact #region slices from packages/ai/examples and packages/ai-rs/crates/opencode-ai/examples
+// Copies exact #region slices from packages/ai/examples and packages/ai-rs/crates/openplan-ai/examples
 // into the docs pages under content/build/ai (lib/ai-examples.ts). Run from services/site after changing an example.
 import { loadExamples, pagesOf, syncExamples } from "../lib/ai-examples"
 

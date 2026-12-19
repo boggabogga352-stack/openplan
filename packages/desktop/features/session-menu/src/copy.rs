@@ -1,8 +1,8 @@
 //! Copy submenu for session context menus (`packages/app/src/session/session-copy-menu.tsx`,
-//! `opencode#66576`): copies Session ID, Session title (when non-fallback), or Project ID.
+//! `openplan#66576`): copies Session ID, Session title (when non-fallback), or Project ID.
 
-use opencode_kit::servers::ServerKey;
-use opencode_ui::popup::{self, Menu};
+use openplan_kit::servers::ServerKey;
+use openplan_ui::popup::{self, Menu};
 use rune::Tx;
 
 use crate::host::{SessionMenuHost, on_server};
@@ -47,18 +47,18 @@ pub fn is_fallback_title(title: &str) -> bool {
 /// (`packages/app/src/session/session-copy-menu.tsx:40-87`).
 pub fn submenu(host: &dyn SessionMenuHost, server: &ServerKey, id: &str) -> Option<Line> {
     let (title, project_id) = host.session_copy_info(server, id)?;
-    let mut sub = Menu::new(opencode_i18n::t!("session.copy"))
+    let mut sub = Menu::new(openplan_i18n::t!("session.copy"))
         .min_width(164.0)
-        .item(popup::Item::new(COPY_ID, opencode_i18n::t!("session.copy.id")));
+        .item(popup::Item::new(COPY_ID, openplan_i18n::t!("session.copy.id")));
     if !is_fallback_title(&title) {
-        sub = sub.item(popup::Item::new(COPY_TITLE, opencode_i18n::t!("session.copy.title")));
+        sub = sub.item(popup::Item::new(COPY_TITLE, openplan_i18n::t!("session.copy.title")));
     }
     if !project_id.is_empty() {
-        sub = sub.item(popup::Item::new(COPY_PROJECT_ID, opencode_i18n::t!("session.copy.projectID")));
+        sub = sub.item(popup::Item::new(COPY_PROJECT_ID, openplan_i18n::t!("session.copy.projectID")));
     }
     Some(Line::Sub {
         id: "copy-menu".into(),
-        title: opencode_i18n::t!("session.copy").into(),
+        title: openplan_i18n::t!("session.copy").into(),
         menu: sub,
     })
 }

@@ -1,4 +1,4 @@
-// Writes crates/plugin/src/script/opencode-plugin.d.ts: the ambient declaration of `opencode:plugin`.
+// Writes crates/plugin/src/script/openplan-plugin.d.ts: the ambient declaration of `openplan:plugin`.
 // Emits only the contract definitions (crates/plugin-abi/schema/v2.json) and HTTP API schemas (openapi.json)
 // reachable from the script plugin surface; `Setup`, `Read`, `Host` and `View` match crates/plugin/src/bindings.rs.
 type Schema = {
@@ -392,7 +392,7 @@ const api = `  // The plugin's objects -----------------------------------------
     models(location?: LocationRef): ${server("Model.Info")}[] | undefined
     /** The providers of \`location\`, or where the TUI works; \`undefined\` while they are not loaded. */
     providers(location?: LocationRef): ${server("Provider.Info")}[] | undefined
-    /** The OpenCode Console workspace's usage limits; \`undefined\` while they are not loaded. */
+    /** The OpenPlan Console workspace's usage limits; \`undefined\` while they are not loaded. */
     limits(): ${server("UsageLimits.Info")} | undefined
     model(): ${server("Model.Ref")} | undefined
     info(): Info
@@ -654,11 +654,11 @@ const served = [
   ...[...written.keys()].toSorted().map((name) => written.get(name)!),
 ]
 
-const header = `// OpenCode plugin contract ${schema["x-abi"].major}.${schema["x-abi"].minor}: the types of a script plugin, as the module \`opencode:plugin\`.
+const header = `// OpenPlan plugin contract ${schema["x-abi"].major}.${schema["x-abi"].minor}: the types of a script plugin, as the module \`openplan:plugin\`.
 // Generated from crates/plugin-abi/schema/v2.json by \`bun run generate\` (script/gen/plugin-types-ts.ts). Do not edit.
 //
 // The host registers the real module; this file only types it for \`tsc\` and editors. Place it beside your plugin
-// (or run \`opencode-native plugin types <dir>\`) and check with \`opencode-native plugin check <dir>\`.
+// (or run \`openplan-native plugin types <dir>\`) and check with \`openplan-native plugin check <dir>\`.
 //
 // Handlers that act may be \`async\`: \`await host.confirm({ ... })\` and \`await host.fetch({ ... })\` wait in a
 // straight line, and the plugin goes on with other calls meanwhile. A failed wait rejects with an \`Error\` named
@@ -666,12 +666,12 @@ const header = `// OpenCode plugin contract ${schema["x-abi"].major}.${schema["x
 // what it asks for after a wait is still that mount's, or the activation's. \`sleep\` and \`every\` keep time on the
 // host's clock, with no thread.
 
-declare module "opencode:plugin" {
+declare module "openplan:plugin" {
   // The contract's definitions --------------------------------------------------------------------------------------
 `
 
 await Bun.write(
-  `${root}crates/plugin/src/script/opencode-plugin.d.ts`,
+  `${root}crates/plugin/src/script/openplan-plugin.d.ts`,
   `${header}\n${generated.join("\n")}\n  // The HTTP API's types (packages/protocol/openapi.json) ${"-".repeat(55)}\n\n${served.join("\n")}\n${api}}\n`,
 )
 console.log(`plugin-types-ts: ${writtenDefs.size} definitions, ${written.size} of the API's schemas`)

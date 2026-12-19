@@ -8,7 +8,7 @@ eller sikkerhetskopier for alt viktig.
 
 ## Arbeidsflyt
 
-Kjør `/undo` etter et svar du vil revidere. OpenCode forbereder tilbakestillingen, gjenoppretter de berørte filene og setter den
+Kjør `/undo` etter et svar du vil revidere. OpenPlan forbereder tilbakestillingen, gjenoppretter de berørte filene og setter den
 fjernede prompten tilbake i composer, slik at du kan redigere den.
 
 ```text
@@ -36,7 +36,7 @@ Du kan også velge en tidligere melding og velge **Revert** for å forberede en 
 
 ## Slik tas snapshots
 
-For hvert modelltrinn prøver OpenCode å ta ett snapshot rett før modellkallet og ett når trinnet er registrert
+For hvert modelltrinn prøver OpenPlan å ta ett snapshot rett før modellkallet og ett når trinnet er registrert
 som fullført eller mislykket. Assistentmeldingen viser hvilke stier som ble endret mellom snapshottene.
 
 ```text
@@ -45,7 +45,7 @@ model edits src/api.ts
 step finishes ────── snapshot B ── changed: src/api.ts
 ```
 
-OpenCode tar snapshots når det er mulig. Hvis ett av snapshottene mangler, fortsetter samtalen,
+OpenPlan tar snapshots når det er mulig. Hvis ett av snapshottene mangler, fortsetter samtalen,
 men det kan hende filendringene fra trinnet ikke kan gjenopprettes.
 
 ## Omfang
@@ -85,7 +85,7 @@ git diff
 
 ## Lagring
 
-OpenCode lagrer snapshots lokalt i en separat intern Git-objektdatabase under datakatalogen. Snapshot-opptak
+OpenPlan lagrer snapshots lokalt i en separat intern Git-objektdatabase under datakatalogen. Snapshot-opptak
 oppretter ikke commits, flytter ikke grener og endrer ikke repositoriets indeks med vilje.
 
 ```sh
@@ -93,16 +93,16 @@ oppretter ikke commits, flytter ikke grener og endrer ikke repositoriets indeks 
 git status --short
 ```
 
-Snapshot-objekter kan inneholde hele innholdet i sporede og kvalifiserte ikke-sporede filer. Behandle OpenCode-datakatalogen som sensitive lokale data.
+Snapshot-objekter kan inneholde hele innholdet i sporede og kvalifiserte ikke-sporede filer. Behandle OpenPlan-datakatalogen som sensitive lokale data.
 
 ## Innstillinger
 
 Snapshots er slått på som standard. Angi `snapshots` til `false` i [konfigurasjonen](/config#snapshots) for å stoppe fremtidig
 filsystemsopptak.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "snapshots": false,
 }
 ```
@@ -118,7 +118,7 @@ Snapshots er en bekvemmelighet, ikke en transaksjon eller sikkerhetskopi:
   den aktive katalogen. Gjenoppretting av et snapshot reverserer ikke disse effektene.
 - Avbrutt eller mislykket arbeid kan etterlate endringer når opptaket mislykkes eller det ikke finnes et brukbart snapshot-par.
 - Gjenoppretting av berørte baner overskriver gjeldende innhold. Avbrytelse av en forberedt tilbakestilling kan også overskrive senere endringer.
-- OpenCode avviser tilbakestillingsoperasjoner mens økten kjører, men eksterne editorer og kommandoer kan fortsatt endre
+- OpenPlan avviser tilbakestillingsoperasjoner mens økten kjører, men eksterne editorer og kommandoer kan fortsatt endre
   worktreen mellom opptak og gjenoppretting.
 - Når du bekrefter en tilbakestilling, fjernes meldinger fra den aktive samtalevisningen, men ikke fra den lagrede økthistorikken eller
   eksisterende snapshots. Dette er ikke sikker sletting.

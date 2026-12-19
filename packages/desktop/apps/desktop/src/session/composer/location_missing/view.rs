@@ -3,12 +3,12 @@
 //! Git project's), Choose directory and, when the project's own checkout is another folder, Move
 //! to it. The button whose move runs reads "Moving session…".
 
-use opencode_i18n::t;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
-use opencode_ui::style::dock_w;
+use openplan_i18n::t;
+use openplan_ui::palette::{Elevate as _, Pal, kit};
+use openplan_ui::style::dock_w;
 use rune::{El, TextStyle, Tx, col, el, icon, row, text};
 use rune_kit::Loader;
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 use session_view::dock::{Variant, button};
 
 use super::card::{Card, Source};
@@ -32,7 +32,7 @@ pub(crate) fn panel(s: &App, p: &Pal) -> El {
     // A frame before the poll that mounts its steps still draws what is running or at rest.
     let Some((subject, card)) = super::current(s) else { return el() };
     // `light-dark(yellow-800, yellow-700)`.
-    let yellow = opencode_ui::palette::token(p.dark, if p.dark { "yellow-700" } else { "yellow-800" }).unwrap_or(p.warning);
+    let yellow = openplan_ui::palette::token(p.dark, if p.dark { "yellow-700" } else { "yellow-800" }).unwrap_or(p.warning);
     let (title, description) = match subject.kind {
         Kind::Session => (t!("session.location.unavailable"), t!("session.location.description").to_owned()),
         Kind::Draft => {
@@ -99,7 +99,7 @@ pub(crate) fn panel(s: &App, p: &Pal) -> El {
 }
 
 fn session_actions(s: &App, p: &Pal, subject: &Subject, card: &Card, footer: El) -> El {
-    let git = subject.project.as_deref().is_some_and(opencode_kit::model::project_git);
+    let git = subject.project.as_deref().is_some_and(openplan_kit::model::project_git);
     let live = !card.disabled();
     // Back to the project's own checkout, the likely move when it is another folder than this
     // one: it leads the tray, and Choose directory steps back to quiet.
@@ -175,11 +175,11 @@ fn loading(p: &Pal, key: &str, label: &'static str) -> El {
 /// The project's own checkout, when the session can obviously go back to it: a Git project whose
 /// checkout is another folder than the one that's gone. Its folder and its name.
 pub(super) fn root(s: &App, subject: &Subject) -> Option<(String, String)> {
-    let project = subject.project.as_deref().filter(|id| opencode_kit::model::project_git(id))?;
+    let project = subject.project.as_deref().filter(|id| openplan_kit::model::project_git(id))?;
     let dir = s
         .project(project)
         .map(|p| p.directory.clone())
-        .filter(|d| !d.is_empty() && !opencode_kit::path::same(opencode_kit::path::trim(d), opencode_kit::path::trim(&subject.directory)))?;
-    let name = opencode_kit::path::basename(&dir).to_owned();
+        .filter(|d| !d.is_empty() && !openplan_kit::path::same(openplan_kit::path::trim(d), openplan_kit::path::trim(&subject.directory)))?;
+    let name = openplan_kit::path::basename(&dir).to_owned();
     Some((dir, name))
 }

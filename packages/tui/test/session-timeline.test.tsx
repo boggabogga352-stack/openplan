@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 import { InputRenderable, ScrollBoxRenderable, TextareaRenderable, type Renderable } from "@opentui/core"
-import type { SessionMessageInfo } from "@opencode/client"
+import type { SessionMessageInfo } from "@openplan/client"
 import { createAppFixture } from "./fixture/app"
 import { directory, json } from "./fixture/tui-client"
 

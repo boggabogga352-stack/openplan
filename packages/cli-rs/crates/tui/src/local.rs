@@ -6,18 +6,18 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, mpsc};
 
-use opencode_api::client::Client;
-use opencode_api::generated::{
+use openplan_api::client::Client;
+use openplan_api::generated::{
     AgentInfo, AgentInfoMode, IntegrationInfo, LocationQueryInput, ModelInfo, ModelInfoStatus, ModelRef, ProviderInfo,
     SessionInfo, UsageLimitsInfo,
 };
-use opencode_local::model_pref::{self, Model, ModelPreferences, Preference};
-use opencode_local::storage::Storage;
-use opencode_local::watch::Watch;
-use opencode_store::location::{Catalog, Location, LocationData};
-use opencode_store::{Data, Parts, Selected};
-use opencode_tui_ui::dialog::Dialogs;
-use opencode_tui_ui::toast::Toasts;
+use openplan_local::model_pref::{self, Model, ModelPreferences, Preference};
+use openplan_local::storage::Storage;
+use openplan_local::watch::Watch;
+use openplan_store::location::{Catalog, Location, LocationData};
+use openplan_store::{Data, Parts, Selected};
+use openplan_tui_ui::dialog::Dialogs;
+use openplan_tui_ui::toast::Toasts;
 
 use crate::prelude::*;
 
@@ -249,7 +249,7 @@ impl Local {
     pub(crate) fn reload(
         &self,
         catalog: Catalog,
-    ) -> impl Future<Output = Result<(), opencode_store::Error>> + Send + use<> {
+    ) -> impl Future<Output = Result<(), openplan_store::Error>> + Send + use<> {
         let remote = self.data.remote();
         let location = self.catalog_location();
         async move {
@@ -361,7 +361,7 @@ impl Local {
     }
 
     // `model.json` writes, in order, off the UI thread.
-    fn write(&self, job: impl FnOnce(&ModelPreferences) -> Result<(), opencode_local::lock::Error> + Send + 'static) {
+    fn write(&self, job: impl FnOnce(&ModelPreferences) -> Result<(), openplan_local::lock::Error> + Send + 'static) {
         let (Some(writer), Some(preferences)) = (&self.writer, self.preferences.clone()) else { return };
         self.writes.set(self.writes.get() + 1);
         let written = self.written.clone();
@@ -430,7 +430,7 @@ impl Local {
     }
 
     /// `useUsageLimits().info`, from the store: `None` until loaded, `Some(None)` when the location is not signed in
-    /// to OpenCode Console.
+    /// to OpenPlan Console.
     pub fn usage(&self) -> Option<Option<UsageLimitsInfo>> {
         self.catalog(|data| data?.usage_limits.clone())
     }
@@ -457,7 +457,7 @@ impl Local {
         }
     }
 
-    /// Load limits when OpenCode Console serves the selected model.
+    /// Load limits when OpenPlan Console serves the selected model.
     pub(crate) fn load_served_usage(&self) {
         let served = self
             .current()
@@ -961,7 +961,7 @@ fn listed(data: Option<&LocationData>) -> impl Iterator<Item = &AgentInfo> + Clo
     primary(data).filter(|agent| !agent.hidden)
 }
 
-/// Any stored or detected connection, or a listed provider with models beyond the keyless OpenCode catalog, such as
+/// Any stored or detected connection, or a listed provider with models beyond the keyless OpenPlan catalog, such as
 /// one declared only in config. Matches `hasConnectedProvider` in `packages/tui/src/util/connected-provider.ts`.
 pub fn has_connected_provider(
     integrations: &[IntegrationInfo],
@@ -973,7 +973,7 @@ pub fn has_connected_provider(
     }
     let providers: HashSet<&str> = providers.iter().map(|provider| provider.id.0.as_str()).collect();
     models.iter().any(|model| {
-        model.provider_id.0 != "opencode"
+        model.provider_id.0 != "openplan"
             && !matches!(model.status, ModelInfoStatus::Deprecated)
             && providers.contains(model.provider_id.0.as_str())
     })
@@ -1010,17 +1010,17 @@ mod tests {
 
     #[test]
     fn has_connected_provider_matches_typescript() {
-        let opencode = model("opencode", "active");
+        let openplan = model("openplan", "active");
         let ollama = model("ollama", "active");
         let deprecated = model("ollama", "deprecated");
-        let providers = vec![provider("opencode"), provider("ollama")];
+        let providers = vec![provider("openplan"), provider("ollama")];
         let cases = [
             ("nothing listed", vec![], vec![], vec![], false),
             (
-                "only OpenCode's keyless models",
+                "only OpenPlan's keyless models",
                 vec![integration(json!([]))],
                 providers.clone(),
-                vec![opencode.clone()],
+                vec![openplan.clone()],
                 false,
             ),
             (
@@ -1039,9 +1039,9 @@ mod tests {
                 vec![],
                 true,
             ),
-            ("a provider declared only in config", vec![], providers.clone(), vec![opencode, ollama.clone()], true),
+            ("a provider declared only in config", vec![], providers.clone(), vec![openplan, ollama.clone()], true),
             ("only deprecated models", vec![], providers, vec![deprecated], false),
-            ("models of a provider that is not listed", vec![], vec![provider("opencode")], vec![ollama], false),
+            ("models of a provider that is not listed", vec![], vec![provider("openplan")], vec![ollama], false),
         ];
         for (name, integrations, providers, models, expected) in cases {
             assert_eq!(has_connected_provider(&integrations, &providers, &models), expected, "{name}");

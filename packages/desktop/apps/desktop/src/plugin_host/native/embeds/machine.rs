@@ -11,7 +11,7 @@ use std::rc::Rc;
 
 use rustc_hash::FxHashMap;
 
-use opencode_plugin_spec as spec;
+use openplan_plugin_spec as spec;
 use rune::time::Instant;
 use rune_psychoscript::{Completer, Data};
 
@@ -325,7 +325,7 @@ pub struct EmbedEntry {
     pub plugin_id: Rc<str>,
     pub vm_id: Option<u64>,
     pub phase: EmbedPhase,
-    pub background_color: Option<opencode_plugin_spec::ColorSpec>,
+    pub background_color: Option<openplan_plugin_spec::ColorSpec>,
     pub injected_css: BTreeMap<String, String>,
     pub pending_messages: VecDeque<String>,
     #[cfg(not(target_arch = "wasm32"))]
@@ -435,4 +435,4 @@ impl PluginEmbeds {
 }
 
 /// Per-window kernel state slot for plugin-owned embeds.
-pub static EMBEDS: opencode_kernel::Slot<PluginEmbeds> = opencode_kernel::Slot::new();
+pub static EMBEDS: openplan_kernel::Slot<PluginEmbeds> = openplan_kernel::Slot::new();

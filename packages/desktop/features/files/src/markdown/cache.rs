@@ -567,7 +567,7 @@ pub(super) fn compute_read_width(vw: f32, frame: ReadFrame) -> f32 {
         if vw <= 600.0 || frame.width == ReadWidth::Full {
             vw - 48.0
         } else {
-            vw * 0.75 - opencode_ui::scroller::GUTTER * 0.25
+            vw * 0.75 - openplan_ui::scroller::GUTTER * 0.25
         }
     } else {
         vw - 56.0
@@ -630,7 +630,7 @@ pub(super) fn attach_scroll_recall<H: FilesHost + 'static>(
         }
     });
     // Attach viewport layout tracking on the outer scroll area returned by `scroller::build` so
-    // `opencode_ui::scroller`'s own overflow-measurement `on_layout_tx` on `viewport` stays intact.
+    // `openplan_ui::scroller`'s own overflow-measurement `on_layout_tx` on `viewport` stays intact.
     // `on_layout_any` updates only untracked `(vy, vh)` with `live_only` (never transient widths),
     // while `on_drawn_layout_tx` (suppressed by Rune while any ancestor `P_LIVE_W` spring animates)
     // owns `settled_vw` and bumps `read_w_rev` only outside live `"side-panel-resizing"` drags.

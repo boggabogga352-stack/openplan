@@ -6,7 +6,7 @@
 //! or adds its members to the section already called that. Both old values stay, marked
 //! `converted`, so an older build still finds its groups.
 
-use opencode_kit::servers::{ServerKey, TabKey};
+use openplan_kit::servers::{ServerKey, TabKey};
 use rustc_hash::{FxHashMap, FxHashSet};
 use serde_json::{Value, json};
 
@@ -132,7 +132,7 @@ pub(super) fn convert_tab_groups(doc: &mut Doc, ns: &str, tabs: &[Tab]) -> Optio
             sec.members.extend(members);
         } else {
             let section_name = if trimmed.is_empty() {
-                doc.unique_name(opencode_i18n::t!("rune.sections.new"), "")
+                doc.unique_name(openplan_i18n::t!("rune.sections.new"), "")
             } else {
                 name.to_owned()
             };

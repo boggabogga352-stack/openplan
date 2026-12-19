@@ -1,6 +1,6 @@
 //! Assistant text and streaming Markdown.
 
-use opencode_api::generated::{AbsolutePath, LocationRef, SessionMessageAssistant, SessionMessageAssistantText};
+use openplan_api::generated::{AbsolutePath, LocationRef, SessionMessageAssistant, SessionMessageAssistantText};
 use opentui::widget::Markdown;
 
 use super::super::find::FindPartId;
@@ -25,13 +25,13 @@ pub struct TextPart {
     asked: RefCell<std::collections::HashSet<String>>,
     /// Renders the part's row again once a check finds a file it names.
     found: Rc<dyn Fn(&Tui)>,
-    key: Rc<Cell<Option<opencode_store::MessageKey>>>,
+    key: Rc<Cell<Option<openplan_store::MessageKey>>>,
 }
 
 impl TextPart {
     pub fn new(cx: &Context<'_>) -> Self {
         let markdown =
-            opencode_tui_ui::markdown::view_without_hook(cx.app, cx.theme, cx.syntax, cx.renderers, cx.conceal, true);
+            openplan_tui_ui::markdown::view_without_hook(cx.app, cx.theme, cx.syntax, cx.renderers, cx.conceal, true);
         let links = session_links::clicks(cx.tui, &markdown);
         let body = View::new(cx.app).padding_edge(Edge::Left, 3).shrink(0.0).child(&markdown);
         let images = Images::new(cx, 3);
@@ -61,10 +61,10 @@ impl TextPart {
     }
 
     pub fn restyle(&self, cx: &Context<'_>) {
-        let colors = opencode_tui_ui::markdown::view_colors(cx.theme, cx.syntax);
+        let colors = openplan_tui_ui::markdown::view_colors(cx.theme, cx.syntax);
         let width = self.markdown.rect().width as u16;
-        opencode_plugin::claim::with_fence_width(width, || {
-            opencode_tui_ui::markdown::restyle(&self.markdown, cx.theme, colors, cx.syntax);
+        openplan_plugin::claim::with_fence_width(width, || {
+            openplan_tui_ui::markdown::restyle(&self.markdown, cx.theme, colors, cx.syntax);
         });
     }
 
@@ -78,7 +78,7 @@ impl TextPart {
         // A fence a plugin claims gets the Markdown's width before the Markdown is laid out.
         let laid = self.markdown.rect().width as u16;
         let width = if laid > 0 { laid } else { cx.content.saturating_sub(3) };
-        opencode_plugin::claim::with_fence_width(width, || self.show(cx, message, ordinal, part));
+        openplan_plugin::claim::with_fence_width(width, || self.show(cx, message, ordinal, part));
     }
 
     pub fn update_find(
@@ -105,7 +105,7 @@ impl TextPart {
         let text = part.text.trim();
         self.root.visible(!text.is_empty());
         if self.find.is_hook_free()
-            && (opencode_tui_ui::markdown::may_hold_math(text, cx.renderers) || text.contains("ses_"))
+            && (openplan_tui_ui::markdown::may_hold_math(text, cx.renderers) || text.contains("ses_"))
         {
             self._links.hook(cx.tui, cx.renderers);
             self.find.hooked();

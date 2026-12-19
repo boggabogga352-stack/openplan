@@ -1,37 +1,37 @@
 ---
 title: "设置"
-description: "配置 OpenCode CLI 和 TUI 的所有设置。"
+description: "配置 OpenPlan CLI 和 TUI 的所有设置。"
 ---
 
-CLI 设置只作用于终端客户端，与 `opencode.json(c)` 中的服务器和项目设置相互独立。
+CLI 设置只作用于终端客户端，与 `openplan.json(c)` 中的服务器和项目设置相互独立。
 
 按 `Ctrl+P`，然后选择 **Open settings**，即可在 TUI 中修改常用设置。
 
-<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenCode TUI 设置对话框" />
+<img src={`${import.meta.env.BASE_URL}assets/cli/settings.png`} alt="OpenPlan TUI 设置对话框" />
 
 ## 配置文件
 
-OpenCode 将 CLI 设置保存在一个全局文件中：
+OpenPlan 将 CLI 设置保存在一个全局文件中：
 
 ```text
-~/.config/opencode/cli.json
+~/.config/openplan/cli.json
 ```
 
-如果设置了 `$XDG_CONFIG_HOME`，OpenCode 会使用：
+如果设置了 `$XDG_CONFIG_HOME`，OpenPlan 会使用：
 
 ```text
-$XDG_CONFIG_HOME/opencode/cli.json
+$XDG_CONFIG_HOME/openplan/cli.json
 ```
 
 CLI 设置没有项目级配置文件。添加已发布的 JSON Schema，即可获得校验和自动补全：
 
 ```json title="cli.json"
 {
-  "$schema": "https://opencode.ai/v2/cli.json"
+  "$schema": "https://openplan.ai/v2/cli.json"
 }
 ```
 
-OpenCode 在创建或迁移该文件时会自动添加 `$schema`。TUI 运行期间，合法的修改会自动重新加载。
+OpenPlan 在创建或迁移该文件时会自动添加 `$schema`。TUI 运行期间，合法的修改会自动重新加载。
 
 未知设置会被忽略。请保留 `$schema`，这样编辑器会标记无效的值。
 
@@ -47,13 +47,13 @@ V1 将终端客户端设置保存在 `tui.json` 中。V2 只在迁移时读取�
 
 ## 内联配置
 
-设置 `OPENCODE_CLI_CONFIG_CONTENT`，即可通过内联 JSON 应用 CLI 设置：
+设置 `OPENPLAN_CLI_CONFIG_CONTENT`，即可通过内联 JSON 应用 CLI 设置：
 
 ```sh
-OPENCODE_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' opencode
+OPENPLAN_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' openplan
 ```
 
-OpenCode 会将内联设置合并到全局 `cli.json` 之上。嵌套对象会合并，而环境变量中的数组和标量值会直接替换全局值。只要设置了该变量，内联设置就始终优先。
+OpenPlan 会将内联设置合并到全局 `cli.json` 之上。嵌套对象会合并，而环境变量中的数组和标量值会直接替换全局值。只要设置了该变量，内联设置就始终优先。
 
 ## 外观
 选择主题、控制界面动效，并覆盖终端光标设置：
@@ -171,7 +171,7 @@ OpenCode 会将内联设置合并到全局 `cli.json` 之上。嵌套对象会�
 }
 ```
 
-旧版布尔设置 `tabs.enabled` 仍然受支持：`true` 等同于 `on`，`false` 等同于 `off`。OpenCode 会读取它，但不会改写配置文件。
+旧版布尔设置 `tabs.enabled` 仍然受支持：`true` 等同于 `on`，`false` 等同于 `off`。OpenPlan 会读取它，但不会改写配置文件。
 
 <div class="docs-table-scroll" role="region" aria-label="Tab settings" tabIndex={0}>
 
@@ -228,7 +228,7 @@ OpenCode 会将内联设置合并到全局 `cli.json` 之上。嵌套对象会�
     "notifications": true,
     "sound": true,
     "volume": 0.4,
-    "sound_pack": "opencode.default",
+    "sound_pack": "openplan.default",
     "sounds": {
       "permission": "/home/me/sounds/permission.wav"
     }
@@ -282,7 +282,7 @@ OpenCode 会将内联设置合并到全局 `cli.json` 之上。嵌套对象会�
 
 ## Mini
 
-`mini` 设置组控制 [`opencode mini`](/cli#mini)，即精简交互界面：
+`mini` 设置组控制 [`openplan mini`](/cli#mini)，即精简交互界面：
 
 ```json title="cli.json"
 {
@@ -375,7 +375,7 @@ density-wave      seed
 ```json title="cli.json"
 {
   "plugins": [
-    "-opencode.notifications",
+    "-openplan.notifications",
     {
       "package": "./plugins/status",
       "options": {

@@ -8,7 +8,7 @@ eller backups til alt vigtigt.
 
 ## Arbejdsgang
 
-Kør `/undo` efter et svar, du vil revidere. OpenCode klargør tilbagerulningen, gendanner de berørte filer og lægger den
+Kør `/undo` efter et svar, du vil revidere. OpenPlan klargør tilbagerulningen, gendanner de berørte filer og lægger den
 fjernede prompt tilbage i inputfeltet, så du kan redigere den.
 
 ```text
@@ -36,7 +36,7 @@ Du kan også vælge en tidligere besked og vælge **Revert** for at klargøre en
 
 ## Sådan tages snapshots
 
-For hvert modeltrin forsøger OpenCode at tage et snapshot umiddelbart før modelkaldet og et til, når trinnet når en
+For hvert modeltrin forsøger OpenPlan at tage et snapshot umiddelbart før modelkaldet og et til, når trinnet når en
 registreret succes eller fejl. Assistant-beskeden registrerer, hvilke stier der ændrede sig mellem snapshottene.
 
 ```text
@@ -86,7 +86,7 @@ git diff
 
 ## Lagring
 
-OpenCode gemmer snapshots lokalt i en separat intern Git-objektdatabase under sin datamappe. Snapshotoptagelse
+OpenPlan gemmer snapshots lokalt i en separat intern Git-objektdatabase under sin datamappe. Snapshotoptagelse
 opretter ikke commits, flytter ikke branches og ændrer ikke din repositories index med vilje.
 
 ```sh
@@ -94,7 +94,7 @@ opretter ikke commits, flytter ikke branches og ændrer ikke din repositories in
 git status --short
 ```
 
-Snapshotobjekter kan indeholde det fulde indhold af sporede og kvalificerede usporede filer. Behandl OpenCode-datamappen
+Snapshotobjekter kan indeholde det fulde indhold af sporede og kvalificerede usporede filer. Behandl OpenPlan-datamappen
 som følsomme lokale data.
 
 ## Indstillinger
@@ -102,9 +102,9 @@ som følsomme lokale data.
 Snapshots er aktiveret som standard. Angiv `snapshots` til `false` i din [konfiguration](/config#snapshots) for at stoppe fremtidig
 filsystemoptagelse.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "snapshots": false,
 }
 ```
@@ -120,7 +120,7 @@ Snapshots er en bekvemmelighed, ikke en transaktion eller backup:
   den aktive mappe. Gendannelse af et snapshot ophæver ikke disse effekter.
 - Afbrudt eller mislykket arbejde kan efterlade ændringer, når optagelsen fejler, eller der ikke findes et brugbart snapshotpar.
 - Gendannelse af berørte stier overskriver deres aktuelle indhold. Annullering af en klargjort tilbagerulning kan også overskrive senere ændringer.
-- OpenCode afviser tilbagerulningshandlinger, mens sessionen kører, men eksterne editorer og kommandoer kan stadig ændre
+- OpenPlan afviser tilbagerulningshandlinger, mens sessionen kører, men eksterne editorer og kommandoer kan stadig ændre
   worktreen mellem optagelse og gendannelse.
 - Når en tilbagerulning gennemføres, fjernes beskeder fra den aktive samtalevisning, ikke fra den varige sessionshistorik eller eksisterende
   snapshotlagring. Det er ikke sikker sletning.

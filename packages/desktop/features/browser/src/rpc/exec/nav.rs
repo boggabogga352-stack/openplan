@@ -8,7 +8,7 @@ use std::time::Duration;
 use browser_pane::PreviewSpec;
 use browser_pane::policy::local_file_path;
 use browser_pane::policy::preview::relative_to_root;
-use opencode_kit::browser_rpc::{Command, Outcome, Tab, failure_code};
+use openplan_kit::browser_rpc::{Command, Outcome, Tab, failure_code};
 use rune::Tx;
 use rune::time::Instant;
 use serde_json::Value;
@@ -347,7 +347,7 @@ fn start_tabs_open(
 /// while the strip is on the page for another session of its family (the person reads the parent,
 /// or a sibling subagent): Desktop shows for the routed session only (`presentation.onScreen`,
 /// `packages/gui-plugins/src/browser/model.ts`), and the strip is the whole family's here.
-pub(super) fn shows_on_request(app: &dyn BrowserRpcHost, server: &opencode_kit::servers::ServerKey, sid: &str) -> bool {
+pub(super) fn shows_on_request(app: &dyn BrowserRpcHost, server: &openplan_kit::servers::ServerKey, sid: &str) -> bool {
     *server == *app.active_server() && (app.routed_session().is_some_and(|(r, id)| r == server && id == sid) || !app.browser_panel_shows(server, sid))
 }
 
@@ -632,7 +632,7 @@ pub(super) fn step_wait_load(
     let tab_now = settle::TabNow { url: &tab_url, loading: tab_loading, document: tab_doc };
     let is_blank_url = tab_url.is_empty() || tab_url.eq_ignore_ascii_case("about:blank");
     if now >= st.deadline && tab_loading && tab_load_error.is_none() {
-        // `navigationProgressDeadline` (`opencode#66217`): return a committed document immediately;
+        // `navigationProgressDeadline` (`openplan#66217`): return a committed document immediately;
         // close uncommitted abandoned `about:blank` opens; keep slow real-URL opens (`UP-147`).
         if settle::deadline_outcome(&st.commit_base, tab_now, frames) == settle::DeadlineOutcome::TimedOut {
             let closed_blank = is_blank_url && maybe_close_failed_open(att, app, st, Some("nav_timeout"), tx);
@@ -730,7 +730,7 @@ fn resolve_workspace_preview(
         rel_in_roots(&local)?
     } else {
         let clean = trimmed.split(['?', '#']).next().unwrap_or(trimmed);
-        if opencode_kit::path::is_absolute(clean) {
+        if openplan_kit::path::is_absolute(clean) {
             rel_in_roots(&clean.replace('\\', "/"))?
         } else {
             clean.to_owned()

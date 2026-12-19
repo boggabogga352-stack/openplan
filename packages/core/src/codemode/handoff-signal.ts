@@ -1,7 +1,7 @@
 export * as ServerHandoff from "./handoff-signal.js"
 
 import { Context, Duration, Effect, Layer } from "effect"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
+import { makeGlobalNode } from "@openplan/util/effect/app-node"
 
 /** The process daemon's ticket lifetime; a Code Mode handoff lasts as long as the ticket it replaces. */
 export const TTL = Duration.seconds(120)
@@ -22,7 +22,7 @@ export interface Interface {
   active(): boolean
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/ServerHandoff") {}
+export class Service extends Context.Service<Service, Interface>()("@openplan/ServerHandoff") {}
 
 /** Visible for tests so the clock and lifetime can be controlled. */
 export const make = (options: { readonly ttl?: Duration.Input; readonly now?: () => number } = {}) =>

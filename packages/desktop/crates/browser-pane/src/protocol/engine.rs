@@ -249,7 +249,7 @@ pub enum EngineMsg {
     /// A download started, moved on or ended (agent-driven tabs only). An engine from before it sends none.
     Download { tab_id: u64, file: DownloadFile },
     /// A human-initiated download (or right-click "Save image as…") awaiting a native OS Save
-    /// dialog path outside the engine profile and `opencode-page-downloads`.
+    /// dialog path outside the engine profile and `openplan-page-downloads`.
     DownloadSaveRequest {
         tab_id: u64,
         id: u64,

@@ -1,6 +1,6 @@
 name: check-desktop
 
-# Runs OpenCode (Rune)'s cheap repository guardrails for packages/desktop. Pull requests run it only when they touch
+# Runs OpenPlan (Rune)'s cheap repository guardrails for packages/desktop. Pull requests run it only when they touch
 # packages/desktop (or this workflow). Pushes to dev that touch packages/protocol or packages/schema also run it so
 # shared contract changes stay visible without blocking unrelated TypeScript pull requests.
 on:

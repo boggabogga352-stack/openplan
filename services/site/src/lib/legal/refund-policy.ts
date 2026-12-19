@@ -3,15 +3,15 @@ import type { LegalDocumentContent } from "~/lib/legal"
 export const refundPolicy: LegalDocumentContent = {
   path: "/legal/refund-policy",
   title: "Refund Policy",
-  metaTitle: "OpenCode | Refund Policy for Go and OpenCode Models",
+  metaTitle: "OpenPlan | Refund Policy for Go and OpenPlan Models",
   effective: "Effective date: Nov 25, 2026",
   description:
-    "When you can get a refund for OpenCode Go subscriptions and OpenCode Models credits, how to ask for one, how to cancel and how refunds are paid.",
+    "When you can get a refund for OpenPlan Go subscriptions and OpenPlan Models credits, how to ask for one, how to cancel and how refunds are paid.",
   body: [
     [
       "p",
       {},
-      "This policy covers payments to Anomaly Innovations, Inc. for OpenCode Go subscriptions and OpenCode Models credits.",
+      "This policy covers payments to Anomaly Innovations, Inc. for OpenPlan Go subscriptions and OpenPlan Models credits.",
     ],
     ["h2", { id: "requesting-a-refund" }, "Requesting a refund"],
     [
@@ -19,9 +19,9 @@ export const refundPolicy: LegalDocumentContent = {
       {},
       "Email ",
       ["a", { href: "mailto:help@anoma.ly" }, "help@anoma.ly"],
-      " from the email address on the OpenCode account that made the payment. For a workspace, write from the workspace owner's email address. Include the invoice or receipt number, or the date of the charge, if you have it.",
+      " from the email address on the OpenPlan account that made the payment. For a workspace, write from the workspace owner's email address. Include the invoice or receipt number, or the date of the charge, if you have it.",
     ],
-    ["h2", { id: "opencode-go-and-go-plus" }, "OpenCode Go and Go Plus"],
+    ["h2", { id: "openplan-go-and-go-plus" }, "OpenPlan Go and Go Plus"],
     [
       "p",
       {},
@@ -39,7 +39,7 @@ export const refundPolicy: LegalDocumentContent = {
       ["a", { href: "#your-legal-rights" }, "Your legal rights"],
       ").",
     ],
-    ["h2", { id: "opencode-models-credits" }, "OpenCode Models credits"],
+    ["h2", { id: "openplan-models-credits" }, "OpenPlan Models credits"],
     [
       "p",
       {},
@@ -65,7 +65,7 @@ export const refundPolicy: LegalDocumentContent = {
       "We don't refund payments or remaining credit for an account or workspace that we suspend or close because it violated our ",
       ["a", { href: "/legal/terms-of-service" }, "Terms of Use"],
       " or ",
-      ["a", { href: "https://opencode.ai/console/legal/opencode-customer-agreement.pdf" }, "Customer Agreement"],
+      ["a", { href: "https://openplan.ai/console/legal/openplan-customer-agreement.pdf" }, "Customer Agreement"],
       ", or because it was used for fraudulent or abusive activity, except where the law requires a refund. If a payment is disputed or reversed, we may suspend the account and remove the credit or access that payment bought.",
     ],
     ["h2", { id: "cancelling" }, "Cancelling"],
@@ -92,7 +92,7 @@ export const refundPolicy: LegalDocumentContent = {
       " with any questions. Our ",
       ["a", { href: "/legal/terms-of-service" }, "Terms of Use"],
       " and ",
-      ["a", { href: "https://opencode.ai/console/legal/opencode-customer-agreement.pdf" }, "Customer Agreement"],
+      ["a", { href: "https://openplan.ai/console/legal/openplan-customer-agreement.pdf" }, "Customer Agreement"],
       " also apply.",
     ],
   ],

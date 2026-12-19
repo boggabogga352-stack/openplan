@@ -6,7 +6,7 @@ use rune_kit::shell::TabOrientation;
 
 use super::*;
 use crate::layout_state::SidebarPeekState;
-use opencode_i18n::t;
+use openplan_i18n::t;
 
 mod dock;
 pub(crate) mod list_stamp;
@@ -92,7 +92,7 @@ pub(super) fn action_row(p: &Pal, key: &str, glyph: &'static Icon, label: &str, 
                     .a11y_hidden()
                     .group_opacity(0.0, 1.0)
                     .child(row().grow(1.0).min_w(0.0).h(28.0).center_y().child(name()))
-                    .child(row().key("hint").h(28.0).center_y().child(opencode_ui::keycap::chord(p, &keys, opencode_ui::keycap::Size::Md, opencode_ui::keycap::Tone::Selected))),
+                    .child(row().key("hint").h(28.0).center_y().child(openplan_ui::keycap::chord(p, &keys, openplan_ui::keycap::Size::Md, openplan_ui::keycap::Tone::Selected))),
             ),
     )
 }
@@ -105,7 +105,7 @@ pub(super) fn action_row(p: &Pal, key: &str, glyph: &'static Icon, label: &str, 
 /// from a peek only widens the aside under it.
 pub(crate) fn sidebar(s: &App, p: &Pal) -> El {
     let switching = s.switching_layout();
-    let sw = opencode_ui::style::settled_software();
+    let sw = openplan_ui::style::settled_software();
     // The aside reaches into the gap before the panel, taking it back with its end margin so the
     // panel keeps its place: scroll thumbs can run past the sidebar's end inside the aside's clip.
     // Snap springs and live resize to whole device pixels so docked tabs stay on `PaintKeep::shift`.
@@ -123,7 +123,7 @@ pub(crate) fn sidebar(s: &App, p: &Pal) -> El {
     // Past the window's start: closed, or a peek sliding away. Under Reduce Motion a peek fades
     // where it is instead.
     let away = !open && !peek.open();
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = openplan_i18n::direction() == openplan_i18n::Direction::Rtl;
     let surface = w + if peek_shown { GAP_ROOM } else { 0.0 };
     // Keep the dock's trailing edge on the split, including mid-reversal. A peek instead
     // pins to the window's start and stays there as the dock opens underneath it.
@@ -211,7 +211,7 @@ pub(crate) fn sidebar(s: &App, p: &Pal) -> El {
         lv.inner_w.snap(surface);
         inner = inner.live_width(&lv.inner_w);
     }
-    let inner = crate::plugin_host::services::shaders::apply(s, opencode_plugin_spec::ShaderTarget::Sidebar, inner);
+    let inner = crate::plugin_host::services::shaders::apply(s, openplan_plugin_spec::ShaderTarget::Sidebar, inner);
     if peek_shown {
         // Over the panel, which comes after it; the aside's clip would hide it.
         aside.child(inner.raise())
@@ -256,7 +256,7 @@ impl Default for SidebarLive {
 }
 
 /// Kernel slot owning this window's live sidebar resize handles (keeps `App` field count flat).
-pub(crate) static SIDEBAR_LIVE: opencode_kernel::Slot<SidebarLive> = opencode_kernel::Slot::new();
+pub(crate) static SIDEBAR_LIVE: openplan_kernel::Slot<SidebarLive> = openplan_kernel::Slot::new();
 
 /// Effective sidebar width without subscribing to `s.sidebar_w`.
 fn effective_w_untracked(s: &App) -> f32 {
@@ -294,14 +294,14 @@ fn sidebar_sessions_stamp(s: &App) -> (u8, u64, u64) {
 /// Untracked inputs shared by every sidebar cache boundary. Nested regions propagate
 /// Tracked/Cx reads, not input hashes: the outer region must see gutter changes too.
 pub(super) fn region_inputs(s: &App, p: &Pal) -> impl std::hash::Hash {
-    let hover_none = opencode_ui::style::hover_none();
+    let hover_none = openplan_ui::style::hover_none();
     let touch_buckets = (hover_none
         && s.shows_sidebar()
         && s.nav_surface() == crate::tabs::actions::NavSurface::Tabs)
         .then(|| {
             sections::touch_action_buckets(
                 effective_w_untracked(s),
-                opencode_ui::scroller::gutter(crate::tabs::sections::SCROLL_KEY),
+                openplan_ui::scroller::gutter(crate::tabs::sections::SCROLL_KEY),
                 rune::Tracked::untracked(&s.settings).new_navigation.row_actions.len(),
             )
         });
@@ -310,12 +310,12 @@ pub(super) fn region_inputs(s: &App, p: &Pal) -> impl std::hash::Hash {
             p.theme,
             p.generation,
             p.dark,
-            opencode_ui::style::settled_software(),
+            openplan_ui::style::settled_software(),
             hover_none,
             touch_buckets,
         ),
         chrome(),
-        opencode_i18n::locale().id(),
+        openplan_i18n::locale().id(),
         crate::plugin_host::sidebar_surfaces_version(s, chrome().layout != crate::layout_state::TabLayout::Horizontal),
         crate::plugin_host::ui::tooltip::slot_version_any(s, &["slot:sidebar.header:", "slot:sidebar.section:", "slot:sidebar.footer:", "titlebar:"]),
         crate::keymap::overrides::version(),
@@ -329,7 +329,7 @@ pub(super) fn region_inputs(s: &App, p: &Pal) -> impl std::hash::Hash {
             crate::servers::runtime::sidecar_stamp(),
             crate::plugin_host::server_sources::version(),
             crate::projects::home::store_version(),
-            opencode_kit::model::project_sandboxes_version(),
+            openplan_kit::model::project_sandboxes_version(),
         ),
         // Action-row active states read untracked so `sidebar-contents` avoids a direct `&*s.route`
         // subscription across Session A -> Session B switches while still updating on Automations.
@@ -340,7 +340,7 @@ pub(super) fn region_inputs(s: &App, p: &Pal) -> impl std::hash::Hash {
         // Native gutters are measured after layout, outside Tracked state. A list must
         // rebuild once when its scrollbar appears/disappears, even if its rows are unchanged.
         [crate::shell::navigation::list::SCROLL_KEY, crate::tabs::sections::SCROLL_KEY, "plugin-sidebar-footer-scroll"]
-            .map(|key| opencode_ui::scroller::gutter(key) > 0.0),
+            .map(|key| openplan_ui::scroller::gutter(key) > 0.0),
     )
 }
 
@@ -362,8 +362,8 @@ fn contents(s: &App, p: &Pal, top: f32, peek_shown: bool, inputs: impl std::hash
         let automations_open = *route == Route::Automations && !settings_open;
         let home = *route == Route::Home && *rune::Tracked::untracked(&s.gestures.home_open) && !settings_open;
         let actions_inputs = (
-            (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-            opencode_i18n::locale().id(),
+            (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp()),
+            openplan_i18n::locale().id(),
             session_view::scroller::device_scale().to_bits(),
             crate::keymap::overrides::version(),
             (home, automations_open, settings_open),
@@ -443,8 +443,8 @@ fn native_header(s: &App, p: &Pal, lights_end: f32, header_slots: Vec<El>) -> El
         return build_row(Some(header_slots)).key("sidebar-header");
     }
     let inputs = (
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-        opencode_i18n::locale().id(), lights_end.to_bits(), session_view::scroller::device_scale().to_bits(),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, openplan_ui::readability::stamp()),
+        openplan_i18n::locale().id(), lights_end.to_bits(), session_view::scroller::device_scale().to_bits(),
     );
     rune::region_with("sidebar-header", inputs, || build_row(None))
 }
@@ -466,7 +466,7 @@ fn actions(p: &Pal, home: bool, automations_open: bool) -> Vec<El> {
             s.close_settings();
             s.open_session_search(tx)
         });
-    // No active count on the Automations sidebar item (`packages/app/src/shell/titlebar/titlebar.tsx:535`, `opencode#67187`).
+    // No active count on the Automations sidebar item (`packages/app/src/shell/titlebar/titlebar.tsx:535`, `openplan#67187`).
     let automations = action_row(p, "vertical-tabs-automations", &crate::automations::CLOCK, t!("automations.title"), vec![], automations_open)
         .matched(super::titlebar::NAV_AUTOMATIONS).matched_crop().motion(GLIDE)
         .on_press(|s: &mut App, tx: &mut Tx| crate::automations::toggle(s, tx));
@@ -502,7 +502,7 @@ impl Resize {
 }
 
 pub(super) fn sidebar_direction() -> DragDirection {
-    DragDirection::from_reversed(opencode_i18n::direction() == opencode_i18n::Direction::Rtl)
+    DragDirection::from_reversed(openplan_i18n::direction() == openplan_i18n::Direction::Rtl)
 }
 
 fn snap_sidebar_live(s: &App, width: f32, drag_from: Option<f32>) {
@@ -614,14 +614,14 @@ pub(super) fn resize_handle(s: &App, w: f32) -> El {
                     }
                     if !need_commit
                         && open_shown
-                        && opencode_ui::style::hover_none()
+                        && openplan_ui::style::hover_none()
                         && s.nav_surface() == crate::tabs::actions::NavSurface::Tabs
                     {
                         let max_actions =
                             rune::Tracked::untracked(&s.settings).new_navigation.row_actions.len();
                         if max_actions > 0 {
                             let gutter_w =
-                                opencode_ui::scroller::gutter(crate::tabs::sections::SCROLL_KEY);
+                                openplan_ui::scroller::gutter(crate::tabs::sections::SCROLL_KEY);
                             need_commit |= sections::touch_action_buckets(prev_w, gutter_w, max_actions)
                                 != sections::touch_action_buckets(width, gutter_w, max_actions);
                         }

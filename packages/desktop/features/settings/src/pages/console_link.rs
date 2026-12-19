@@ -1,14 +1,14 @@
-//! OpenCode Console extension sources and link components for Settings › Extensions and
+//! OpenPlan Console extension sources and link components for Settings › Extensions and
 //! Project › Extensions (`packages/app/src/settings/providers/console-link.tsx`,
-//! `anomalyco/opencode#63125`).
+//! `anomalyco/openplan#63125`).
 
-use opencode_i18n::t;
-use opencode_kit::integration::{McpServer, McpStatus};
-use opencode_kit::model::{ConsoleMcp, ConsoleMcpLinks, ConsoleWorkspace, SkillInfo, console_mcp_links, console_skill_link, console_workspace};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::virtual_key::with_prefixed_key;
-use opencode_ui::widgets;
+use openplan_i18n::t;
+use openplan_kit::integration::{McpServer, McpStatus};
+use openplan_kit::model::{ConsoleMcp, ConsoleMcpLinks, ConsoleWorkspace, SkillInfo, console_mcp_links, console_skill_link, console_workspace};
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::virtual_key::with_prefixed_key;
+use openplan_ui::widgets;
 use rune::{Cursor, El, Icon, Span, TextStyle, Tx, icon, row, text};
 use rune_kit::{ButtonVariant, ControlSize};
 
@@ -73,13 +73,13 @@ impl ConsoleSources {
     }
 }
 
-/// Whether the user has an active OpenCode Console credential on the server (`console-link.tsx:47`).
+/// Whether the user has an active OpenPlan Console credential on the server (`console-link.tsx:47`).
 pub fn console_signed_in(s: &dyn SettingsHost, dir: Option<&str>) -> bool {
     let list = s.integrations(dir).or_else(|| dir.and_then(|_| s.integrations(None)));
     list.is_some_and(|items| {
         items
             .iter()
-            .find(|i| i.id == "opencode")
+            .find(|i| i.id == "openplan")
             .is_some_and(|i| i.connections.iter().any(|c| c.credential))
     })
 }
@@ -104,7 +104,7 @@ fn console_link_button<H: SettingsHost + 'static>(p: &Pal, key: String, name: &s
         .child(icon(&ARROW_UP_RIGHT, 16.0).color(p.icon_muted).group_color(p.icon))
 }
 
-/// `.settings-console-name`: an extension's name that opens where OpenCode Console manages it.
+/// `.settings-console-name`: an extension's name that opens where OpenPlan Console manages it.
 pub fn console_name<H: SettingsHost + 'static>(p: &Pal, key: String, name: &str, href: String, muted: bool) -> El {
     let ink = if muted { p.muted } else { p.text };
     let text_el = text(name.to_owned())
@@ -130,7 +130,7 @@ pub fn console_replaced<H: SettingsHost + 'static>(p: &Pal, key: String, name: &
 /// `.settings-extension-link`: underlined in `text-accent`, `text-accent-hover` under the pointer.
 pub(super) fn skills_link<H: SettingsHost + 'static>(p: &Pal, font: TextStyle) -> El {
     let words = t!("settings.extensions.addSkills");
-    const URL: &str = "https://opencode.ai/docs/skills";
+    const URL: &str = "https://openplan.ai/docs/skills";
     text(words)
         .key("settings-extension-link")
         .font(font)

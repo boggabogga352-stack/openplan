@@ -2,7 +2,7 @@
 //! "stream", where sessions only their messages matched sit between one-line title matches, each
 //! with its line of context and its other matches as "+n", one of them running.
 
-use opencode_search::fulltext::{Kind, Snippet};
+use openplan_search::fulltext::{Kind, Snippet};
 use rune::{El, Play, TextEdit, Tx};
 
 use crate::{App, Route};

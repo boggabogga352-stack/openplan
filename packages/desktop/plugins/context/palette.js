@@ -1,4 +1,4 @@
-// OpenCode v2 (`oc-2`) theme palette resolver (`Theme.Resolve` returns sRGB `#RRGGBBAA` hex).
+// OpenPlan v2 (`oc-2`) theme palette resolver (`Theme.Resolve` returns sRGB `#RRGGBBAA` hex).
 // For all structural `ui.*` surfaces, prefer semantic token strings (`"bg-base"`, `"surface-1"`,
 // `"surface-2"`, `"surface-3"`, `"border-base"`, `"border-weak"`, `"surface-inverse"`, etc.).
 
@@ -155,7 +155,7 @@ function resolve(theme) {
     const avOrange = flat("avatar-orange");
     const avYellow = flat("avatar-yellow");
 
-    // Restrained Swiss / OpenCode v2 tinting: true warm charcoal base (`layer1`/`layer2`)
+    // Restrained Swiss / OpenPlan v2 tinting: true warm charcoal base (`layer1`/`layer2`)
     // kissed with gentle desaturated theme pigment — never neon, never pitch black.
     const dotLift = dark ? textStrong : { r: 22, g: 22, b: 22, a: 255 };
     function tone(seed, lift, wash) {
@@ -166,7 +166,7 @@ function resolve(theme) {
         return [dot, fill, edge];
     }
 
-    // Harmonious, quiet OpenCode v2 tokens:
+    // Harmonious, quiet OpenPlan v2 tokens:
     const [shDot, shFill, shEdge] = tone(success, 0.10, 0.13);
     const [agDot, agFill, agEdge] = tone(avPurple, 0.42, 0.14);
     const [cmDot, cmFill, cmEdge] = tone(mix(textMuted, infoCol, 0.35), 0.12, 0.11);

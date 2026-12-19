@@ -13,7 +13,7 @@ impl BrowserHost {
         matches!(self.caps, EngineCaps::Known { cookies: true, .. })
     }
 
-    /// The profile folder the engine is (or would be) started with: `OPENCODE_BROWSER_PROFILE`,
+    /// The profile folder the engine is (or would be) started with: `OPENPLAN_BROWSER_PROFILE`,
     /// else the app's chosen one, else the app's own (`profile::for_spawn`). Its shared profile's
     /// cookie store is `Default/Network/Cookies` in it.
     #[cfg(feature = "engine")]

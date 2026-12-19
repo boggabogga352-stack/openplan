@@ -1,17 +1,17 @@
 //! Store (values kept with the app, shared by every window), Contracts (delegated to
-//! `opencode_plugin_runtime::contracts`) and Console (the Studio output and command bar).
+//! `openplan_plugin_runtime::contracts`) and Console (the Studio output and command bar).
 
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 use std::sync::Arc;
 use std::thread::LocalKey;
 
-use opencode_plugin_runtime::bindings::{
+use openplan_plugin_runtime::bindings::{
     Encoded, HostHandle,
     records::store_value as store_val_keys,
     services::{console as console_binding, contracts as contracts_binding, store as store_binding},
 };
-use opencode_plugin_spec as spec;
+use openplan_plugin_spec as spec;
 use rune_psychoscript::LogLevel;
 use rustc_hash::FxHashMap;
 
@@ -322,7 +322,7 @@ fn value(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, name: String, default: Val, per_s
     let default = Data::from_val(ctx, default);
     let o = ctx.new_object(4);
     let name: Rc<str> = name.into();
-    let ns: Rc<str> = opencode_storage::plugin_namespace(&plugin).into();
+    let ns: Rc<str> = openplan_storage::plugin_namespace(&plugin).into();
     let read = {
         let (plugin, ns, name, default) = (plugin.clone(), ns.clone(), name.clone(), default);
         // Bounded LRU of each key's value as last parsed, by its version: cleared on window rest.
@@ -407,7 +407,7 @@ pub(crate) fn scope_session(app: &crate::App, session: &str) -> String {
 /// [`scope_session`], and whether the session's folder is known: it isn't while the server
 /// hasn't listed the session and no tab holds it, and the scope then names no folder.
 fn session_scope(app: &crate::App, session: &str) -> (String, bool) {
-    use opencode_kit::servers::key::{base64_url_encode, session_route_key, session_state_key};
+    use openplan_kit::servers::key::{base64_url_encode, session_route_key, session_state_key};
     if session.is_empty() {
         return (String::new(), true);
     }
@@ -440,13 +440,13 @@ pub(crate) fn session_text(plugin: &str, ns: &str, name: &str, session: &str, ke
 
 /// The generation of contract `id` visible to `app` whose provider VM is still running (0 when none).
 pub fn contract_generation(app: &crate::App, id: &str) -> u64 {
-    opencode_plugin_runtime::contracts::live_generation(id, window_scope(app), |vm| {
+    openplan_plugin_runtime::contracts::live_generation(id, window_scope(app), |vm| {
         is_contract_vm_live_in(Some(app), vm)
     })
 }
 
 pub fn registry_generation(id: &str) -> u64 {
-    opencode_plugin_runtime::contracts::registry_generation(id)
+    openplan_plugin_runtime::contracts::registry_generation(id)
 }
 
 /// Forgets what plugin `owner`'s `kind` half provided from any VM but `keep`.
@@ -461,14 +461,14 @@ pub(crate) fn window_scope(app: &crate::App) -> u64 {
 }
 
 pub fn withdraw_owner(owner: &str, kind: Kind, scope: u64, keep: Option<u64>) {
-    if opencode_plugin_runtime::contracts::withdraw_owner(owner, kind, scope, keep) {
+    if openplan_plugin_runtime::contracts::withdraw_owner(owner, kind, scope, keep) {
         crate::plugin_host::bump();
     }
 }
 
 /// Forgets what plugin `owner`'s `kind` half provided specifically from `vm`.
 pub fn withdraw_vm(owner: &str, kind: Kind, vm: u64) {
-    if opencode_plugin_runtime::contracts::withdraw_vm(owner, kind, vm) {
+    if openplan_plugin_runtime::contracts::withdraw_vm(owner, kind, vm) {
         crate::plugin_host::bump();
     }
 }
@@ -482,7 +482,7 @@ pub fn any_contract_owned_in_scope(
     vm: u64,
     matches_id: impl FnMut(bool, &str) -> bool,
 ) -> bool {
-    opencode_plugin_runtime::contracts::any_owned_in_scope(owner, kind, scope, vm, matches_id)
+    openplan_plugin_runtime::contracts::any_owned_in_scope(owner, kind, scope, vm, matches_id)
 }
 
 fn is_contract_vm_live_in(app: Option<&crate::App>, vm_id: u64) -> bool {
@@ -541,7 +541,7 @@ fn contracts(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> JsResult<()> {
         Kind::App => 0,
         Kind::Window => cx::with_app(window_scope).unwrap_or_else(|| std::rc::Rc::as_ptr(&vmx.half.token).addr() as u64 | 1),
     };
-    opencode_plugin_runtime::contracts::build(
+    openplan_plugin_runtime::contracts::build(
         ctx,
         obj,
         vmx.half.id.clone(),
@@ -549,7 +549,7 @@ fn contracts(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> JsResult<()> {
         scope,
         move || v_vm.vm.get(),
         move |ctx, name| make_signal(ctx, &v_sig, name),
-        opencode_plugin_runtime::contracts::Hooks {
+        openplan_plugin_runtime::contracts::Hooks {
             on_read: |id| cx::read(Dep::Contract(id.to_owned())),
             on_registry_read: |id| cx::read(Dep::Registry(id.to_owned())),
             on_change: crate::plugin_host::bump,

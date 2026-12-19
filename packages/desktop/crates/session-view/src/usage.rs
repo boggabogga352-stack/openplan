@@ -2,7 +2,7 @@
 //! context window. The Context plugin draws it (the header's ring and the Context tab), reading
 //! it through the plugin host; the cost is the server's (`App::session_cost`).
 
-use opencode_kit::model::{Assistant, CompactionStatus, Message, Tokens, Transcript};
+use openplan_kit::model::{Assistant, CompactionStatus, Message, Tokens, Transcript};
 
 /// Desktop's `lastAssistantWithUsage` (`client/src/solid/usage.ts:8-21`) over the messages Desktop
 /// holds (`held`): the last step that reported its tokens, after the last finished compaction and

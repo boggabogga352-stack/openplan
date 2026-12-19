@@ -1,19 +1,19 @@
 //! Redesigned Settings > Appearance > Theme picker with 5-band swatches, search filter, and
 //! live hover/keyboard theme preview (`packages/app/src/settings/appearance/theme-picker-machine.ts`,
-//! `theme-picker.tsx`, `theme-picker.css`, `opencode#67752`).
+//! `theme-picker.tsx`, `theme-picker.css`, `openplan#67752`).
 
-use opencode_i18n::t;
-use opencode_search::case_fold::{contains_fold, lower_query};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::popover;
-use opencode_ui::theme_swatch;
-use opencode_ui::themes;
+use openplan_i18n::t;
+use openplan_search::case_fold::{contains_fold, lower_query};
+use openplan_ui::focus::FocusExt;
+use openplan_ui::palette::{Elevate as _, Pal};
+use openplan_ui::popover;
+use openplan_ui::theme_swatch;
+use openplan_ui::themes;
 use rune::{
     Align, Color, Cursor, El, EscapeBand, Key, KeyEvent, Side, TextEdit, TextStyle, Transition, Tx,
     col, el, icon, row, rule, text,
 };
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use crate::host::SettingsHost;
 
@@ -202,7 +202,7 @@ fn trigger_shell(p: &Pal, open: bool, committed_id: &str, committed_name: &str) 
                 .color(p.text)
                 .truncate(),
         )
-        .child(opencode_ui::style::turn_icon(
+        .child(openplan_ui::style::turn_icon(
             icon(&ic::CHEVRON_DOWN, 14.0).color(p.icon_muted).ml(-2.0),
             if open { std::f32::consts::PI } else { 0.0 },
         ))
@@ -241,8 +241,8 @@ pub fn trigger<H: SettingsHost + 'static>(
     );
     if let Some((scrim, placed)) = popover_portals(s, p) {
         btn = btn
-            .portal(opencode_ui::portal::POPOVERS, scrim)
-            .portal(opencode_ui::portal::POPOVERS, placed);
+            .portal(openplan_ui::portal::POPOVERS, scrim)
+            .portal(openplan_ui::portal::POPOVERS, placed);
     }
     btn
 }
@@ -417,7 +417,7 @@ fn popover_portals_inner(
     Some((scrim, placed))
 }
 
-/// Dismiss scrim and anchored theme picker listbox portaled into `opencode_ui::portal::POPOVERS`.
+/// Dismiss scrim and anchored theme picker listbox portaled into `openplan_ui::portal::POPOVERS`.
 fn popover_portals<H: SettingsHost + 'static>(s: &H, p: &Pal) -> Option<(El, El)> {
     let wire_input = |input: El| {
         input
@@ -478,8 +478,8 @@ fn popover_portals<H: SettingsHost + 'static>(s: &H, p: &Pal) -> Option<(El, El)
         })
     };
     let wrap_scroll = |outer: El, list: El| {
-        opencode_ui::scroller::scroller("settings-theme-picker-scroll")
-            .bar(opencode_ui::scroller::Bar::MenuScroll)
+        openplan_ui::scroller::scroller("settings-theme-picker-scroll")
+            .bar(openplan_ui::scroller::Bar::MenuScroll)
             .build::<H>(p, outer, list)
     };
     let wire_surface = |surface: El| {

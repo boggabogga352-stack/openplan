@@ -3,9 +3,9 @@ title: "Komutlar"
 description: "Promptları Markdown veya JSON ile yeniden kullanılabilir eğik çizgi komutlarına dönüştürün; argümanlar, kabuk çıktısı ve eklerle birlikte."
 ---
 
-Bir promptu `/review` komutuna dönüştürmek için `.opencode/commands/review.md` dosyasını oluşturun:
+Bir promptu `/review` komutuna dönüştürmek için `.openplan/commands/review.md` dosyasını oluşturun:
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 Review $ARGUMENTS for bugs and missing tests.
 ```
 
@@ -15,20 +15,20 @@ TUI'dan bir hedef vererek çalıştırın:
 /review src/auth.ts
 ```
 
-OpenCode, `Review src/auth.ts for bugs and missing tests.` metnini bir kullanıcı promptu olarak gönderir.
+OpenPlan, `Review src/auth.ts for bugs and missing tests.` metnini bir kullanıcı promptu olarak gönderir.
 
 ## Markdown
 
-Genel komutları `~/.config/opencode/commands/` dizinine, proje komutlarını `.opencode/commands/` dizinine koyun.
+Genel komutları `~/.config/openplan/commands/` dizinine, proje komutlarını `.openplan/commands/` dizinine koyun.
 
 ```text
-~/.config/opencode/commands/review.md
-.opencode/commands/review.md
+~/.config/openplan/commands/review.md
+.openplan/commands/review.md
 ```
 
 Yalnızca `.md` dosyaları keşfedilir. İç içe yollar, `/` ayırıcılarıyla komut adlarına dönüşür:
 
-```md title=".opencode/commands/team/review.md"
+```md title=".openplan/commands/team/review.md"
 Review $ARGUMENTS using the team's checklist.
 ```
 
@@ -37,7 +37,7 @@ için `commands/` kullanın.
 
 Komutun üst veriye ihtiyacı olduğunda YAML frontmatter ekleyin. Kırpılmış Markdown gövdesi her zaman prompt şablonudur.
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 ---
 description: Review code for correctness
 agent: plan
@@ -49,12 +49,12 @@ Review $ARGUMENTS. Report bugs first.
 
 ## JSON
 
-Komutları herhangi bir OpenCode JSON veya JSONC [yapılandırma dosyasında](/config) `commands` altında tanımlayın. Her komut
+Komutları herhangi bir OpenPlan JSON veya JSONC [yapılandırma dosyasında](/config) `commands` altında tanımlayın. Her komut
 bir `template` gerektirir.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "commands": {
     "review": {
       "description": "Review code for correctness",
@@ -79,7 +79,7 @@ Markdown frontmatter ve JSON girdileri aynı alanları kabul eder; ancak Markdow
 
 Örneğin bu JSON komutu güncel tüm isteğe bağlı alanları ayarlar:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "commands": {
     "audit": {
@@ -99,7 +99,7 @@ Markdown frontmatter ve JSON girdileri aynı alanları kabul eder; ancak Markdow
 
 Girilen argüman dizesinin tamamı için `$ARGUMENTS` kullanın.
 
-```md title=".opencode/commands/component.md"
+```md title=".openplan/commands/component.md"
 Create a typed React component named $ARGUMENTS.
 ```
 
@@ -110,7 +110,7 @@ Create a typed React component named $ARGUMENTS.
 Ayrıştırılmış konumsal argümanlar için `$1`, `$2` ve daha yüksek sayıları kullanın. Tek veya çift tırnak sözcükleri
 gruplar ve kaldırılır.
 
-```md title=".opencode/commands/check.md"
+```md title=".openplan/commands/check.md"
 Check $1. Focus on $2.
 ```
 
@@ -118,17 +118,17 @@ Check $1. Focus on $2.
 
 En yüksek numaralı yer tutucu kendi argümanını ve sonrasındaki her şeyi tüketir. Eksik konumlar boş dize olur.
 
-```md title=".opencode/commands/compare.md"
+```md title=".openplan/commands/compare.md"
 Compare $1 with $2.
 ```
 
-`/compare api stable branch` için OpenCode `Compare api with stable branch.` metnini gönderir.
+`/compare api stable branch` için OpenPlan `Compare api with stable branch.` metnini gönderir.
 
 ## Yedek davranış
 
-Bir şablonda `$ARGUMENTS` veya konumsal yer tutucu yoksa OpenCode boş olmayan argümanları boş bir satırdan sonra ekler.
+Bir şablonda `$ARGUMENTS` veya konumsal yer tutucu yoksa OpenPlan boş olmayan argümanları boş bir satırdan sonra ekler.
 
-```md title=".opencode/commands/explain.md"
+```md title=".openplan/commands/explain.md"
 Explain this code clearly.
 ```
 
@@ -144,16 +144,16 @@ src/cache.ts
 
 Kabuk komutunun çıktısını prompt gönderilmeden önce eklemek için komutu ters tırnak içine alın ve açılış tırnağının önüne `!` koyun.
 
-```md title=".opencode/commands/review-diff.md"
+```md title=".openplan/commands/review-diff.md"
 Review this diff:
 
 !`git diff --stat && git diff`
 ```
 
-OpenCode her bloğu yapılandırılmış kabukla etkin proje konumunda çalıştırır ve birleşik çıktısını ekler. Argüman yer
+OpenPlan her bloğu yapılandırılmış kabukla etkin proje konumunda çalıştırır ve birleşik çıktısını ekler. Argüman yer
 tutucuları önce genişletilir:
 
-```md title=".opencode/commands/history.md"
+```md title=".openplan/commands/history.md"
 Summarize these commits:
 
 !`git log --oneline -$1`
@@ -162,7 +162,7 @@ Summarize these commits:
 `/history 5` için kabuk `git log --oneline -5` alır. Güvenilmeyen argümanları kabuk bloklarının içine koymayın.
 
 <Callout type="warning">
-  Kabuk blokları, OpenCode komutu değerlendirdiğinde agent'ın araç izin akışının dışında çalışır. Yalnızca güvendiğiniz
+  Kabuk blokları, OpenPlan komutu değerlendirdiğinde agent'ın araç izin akışının dışında çalışır. Yalnızca güvendiğiniz
   kaynaklardan gelen komutları kullanın.
 </Callout>
 
@@ -170,11 +170,11 @@ Summarize these commits:
 
 Saklanan şablonlar `@path` ifadesini genişletmez; bu ifade normal prompt metni olarak kalır.
 
-```md title=".opencode/commands/readme.md"
+```md title=".openplan/commands/readme.md"
 Review @README.md.
 ```
 
-Bir dosya eklemek için komutu çağırırken dosyayı giriş alanından ekleyin. OpenCode, genişletilmiş promptu gönderirken bu
+Bir dosya eklemek için komutu çağırırken dosyayı giriş alanından ekleyin. OpenPlan, genişletilmiş promptu gönderirken bu
 giriş alanı eklerini korur.
 
 ## Yürütme
@@ -182,7 +182,7 @@ giriş alanı eklerini korur.
 Komutlar, kalıcı bir kullanıcı promptu göndermeden önce argümanları ve kabuk bloklarını genişletir. Varsayılan olarak geçerli
 oturumda çalışırlar.
 
-```md title=".opencode/commands/plan.md"
+```md title=".openplan/commands/plan.md"
 ---
 agent: plan
 ---
@@ -200,7 +200,7 @@ Model seçimi şu kuralları izler:
 
 Örneğin bu komut hem agent'ını hem de açık bir model seçer:
 
-```md title=".opencode/commands/design.md"
+```md title=".openplan/commands/design.md"
 ---
 agent: plan
 model: openai/gpt-6.1-sol#high
@@ -213,7 +213,7 @@ Design $ARGUMENTS.
 
 Bir komutu arka plandaki alt oturumda çalıştırmak için `subagent: true` ayarlayın.
 
-```md title=".opencode/commands/audit.md"
+```md title=".openplan/commands/audit.md"
 ---
 description: Audit changes
 agent: general
@@ -223,7 +223,7 @@ subagent: true
 Audit $ARGUMENTS for bugs and missing tests.
 ```
 
-Üst oturum kullanılabilir kalır ve agent'ını ve modelini korur. OpenCode, alt oturum bittiğinde sonucunu veya hatasını üst
+Üst oturum kullanılabilir kalır ve agent'ını ve modelini korur. OpenPlan, alt oturum bittiğinde sonucunu veya hatasını üst
 oturuma geri gönderir.
 
 | Değer | Davranış |
@@ -247,16 +247,16 @@ Bu örnek, `subagent` öncelikli olduğu için geçerli oturumda çalışır.
 Markdown ve JSON komutları tek bir kayıt defterini paylaşır. Sonraki kaynaklar aynı ada sahip önceki komutların yerini alır.
 
 ```text
-~/.config/opencode/commands/review.md   # Lower priority
-.opencode/commands/review.md           # Replaces the global command
+~/.config/openplan/commands/review.md   # Lower priority
+.openplan/commands/review.md           # Replaces the global command
 ```
 
 Proje kaynakları genel kaynakların, yakın proje kaynakları üst dizin kaynaklarının önüne geçer. Özel bir tanım daha önceki
-yerleşik bir komutun yerini de alabilir. OpenCode komut dosyalarını ve yapılandırma değişikliklerini otomatik olarak yeniden
+yerleşik bir komutun yerini de alabilir. OpenPlan komut dosyalarını ve yapılandırma değişikliklerini otomatik olarak yeniden
 yükler.
 
-```md title=".opencode/commands/review.md"
+```md title=".openplan/commands/review.md"
 Review only the staged changes: !`git diff --cached`
 ```
 
-Bu dosyayı kaydetmek, OpenCode'u yeniden başlatmadan `/review` komutunu günceller.
+Bu dosyayı kaydetmek, OpenPlan'u yeniden başlatmadan `/review` komutunu günceller.

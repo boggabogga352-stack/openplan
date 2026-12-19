@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 import path from "node:path"
-import { pack } from "@opencode/script/pack"
+import { pack } from "@openplan/script/pack"
 import { syncGuiTypes } from "./sync-gui-types"
 
 await syncGuiTypes()

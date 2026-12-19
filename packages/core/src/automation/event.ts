@@ -1,7 +1,7 @@
 export * as AutomationEvent from "./event.js"
 
-import type { Automation } from "@opencode/schema/automation"
-import { TextBoundary } from "@opencode/util/text-boundary"
+import type { Automation } from "@openplan/schema/automation"
+import { TextBoundary } from "@openplan/util/text-boundary"
 import { Effect, Stream } from "effect"
 import { LocationLifecycle } from "../location-lifecycle.js"
 import { Mcp } from "../mcp/index.js"

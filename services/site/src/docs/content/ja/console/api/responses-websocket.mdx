@@ -1,18 +1,18 @@
 ---
 title: "Responses WebSocket"
-description: "OpenCode Models または Go で 1 つの WebSocket 上で OpenAI Responses のターンを実行し、previous_response_id で続行し、実行中のレスポンスを中断します。"
+description: "OpenPlan Models または Go で 1 つの WebSocket 上で OpenAI Responses のターンを実行し、previous_response_id で続行し、実行中のレスポンスを中断します。"
 ---
 
 Responses WebSocket は、ターンごとに新しい HTTP リクエストを送る代わりに、1 つの会話に対して接続を 1 つ開いたままにします。各ターンは通常の Responses リクエストであるため、モデルのルーティング、プロトコル変換、課金、使用量は [OpenAI Responses](/console/api/inference#openai-responses) エンドポイントと同様に動作します。会話のコンテキストは、接続を閉じた後に保存されません。
 
-独自のクライアントから、[OpenCode Models](/console/models) の有料モデルまたは [Go](/console/go) のサブスクリプションで使用します。無料のチャットモデルは OpenCode 内でのみ利用できます。
+独自のクライアントから、[OpenPlan Models](/console/models) の有料モデルまたは [Go](/console/go) のサブスクリプションで使用します。無料のチャットモデルは OpenPlan 内でのみ利用できます。
 
 ## エンドポイント
 
 | モデル          | URL                                                  |
 | --------------- | ---------------------------------------------------- |
-| OpenCode Models | `wss://opencode.ai/inference/openai/v1/responses`    |
-| Go              | `wss://opencode.ai/inference/go/openai/v1/responses` |
+| OpenPlan Models | `wss://openplan.ai/inference/openai/v1/responses`    |
+| Go              | `wss://openplan.ai/inference/go/openai/v1/responses` |
 
 どちらのエンドポイントも同じフレームとヘッダーを受け付けます。Go のモデルは Go の URL で使用します。Go のモデル ID は [Go のエンドポイント](/console/go#endpoints)を参照してください。
 
@@ -24,7 +24,7 @@ Responses WebSocket は、ターンごとに新しい HTTP リクエストを送
 
 ```text
 Authorization: Bearer oc_sk_...
-x-opencode-session: conversation-1
+x-openplan-session: conversation-1
 ```
 
 ゲートウェイはセッション ID を使用して、会話のルーティングとプロンプトキャッシュのアフィニティを安定させます。セッション ID は会話のコンテキストではありません。セッション ID を再利用しても、新しい接続はチェックポイントなしで開始します。会話を維持するには、再接続して以前の入力を含むフルフレームを送信します。
@@ -42,13 +42,13 @@ npm install ws
 ```js
 import WebSocket from "ws"
 
-const apiKey = process.env.OPENCODE_API_KEY
-if (!apiKey) throw new Error("Set OPENCODE_API_KEY before running this example.")
+const apiKey = process.env.OPENPLAN_API_KEY
+if (!apiKey) throw new Error("Set OPENPLAN_API_KEY before running this example.")
 
-const socket = new WebSocket("wss://opencode.ai/inference/openai/v1/responses", {
+const socket = new WebSocket("wss://openplan.ai/inference/openai/v1/responses", {
   headers: {
     Authorization: `Bearer ${apiKey}`,
-    "x-opencode-session": "conversation-1",
+    "x-openplan-session": "conversation-1",
   },
 })
 
@@ -87,13 +87,13 @@ socket.on("error", (error) => console.error(error))
 ```
 
 ```bash
-OPENCODE_API_KEY=oc_sk_... node example.mjs
+OPENPLAN_API_KEY=oc_sk_... node example.mjs
 ```
 
 同じ接続で続行するには、次のセクションを使用します。
 
 <Callout>
-  ブラウザーの `WebSocket` は `Authorization` や `x-opencode-session`
+  ブラウザーの `WebSocket` は `Authorization` や `x-openplan-session`
   を設定できません。ハンドシェイクヘッダーを設定できる Node と `ws`、Bun、または別のクライアントを使用してください。
 </Callout>
 

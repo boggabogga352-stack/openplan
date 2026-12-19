@@ -110,7 +110,7 @@ export const dict = {
 
   "dialog.usageExceeded.freeTier.title": "Gratis grænse nået",
   "dialog.usageExceeded.freeTier.description":
-    "Abonnér på OpenCode Go for $10/måned, og få pålidelig adgang til de bedste open source-modeller.",
+    "Abonnér på OpenPlan Go for $10/måned, og få pålidelig adgang til de bedste open source-modeller.",
   "dialog.usageExceeded.freeTier.actionLabel": "Abonnér",
 
   "ui.sessionTurn.status.delegating": "Delegerer arbejde",
@@ -287,8 +287,8 @@ export const dict = {
     "Modelbudgettet er nået · denne model er sat på pause, indtil det nulstilles",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Brug en gratis model",
   "ui.sessionTurn.budgetLimit.switchModel": "Skift model",
-  "ui.sessionTurn.goLimit.title": "Du har nået din forbrugsgrænse for OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Du har nået din forbrugsgrænse for OpenCode Go. Den nulstilles kl. {{time}}.",
+  "ui.sessionTurn.goLimit.title": "Du har nået din forbrugsgrænse for OpenPlan Go.",
+  "ui.sessionTurn.goLimit.lineReset": "Du har nået din forbrugsgrænse for OpenPlan Go. Den nulstilles kl. {{time}}.",
   "ui.sessionTurn.goLimit.titleWindow": "Du har nået din forbrugsgrænse for {{product}} ({{window}}).",
   "ui.sessionTurn.goLimit.lineWindowReset": "Du har nået din forbrugsgrænse for {{product}} ({{window}}). Den nulstilles kl. {{time}}.",
   "ui.sessionTurn.goLimit.window.fiveHour": "5-timers",
@@ -305,7 +305,7 @@ export const dict = {
   "ui.sessionTurn.goAccess.paused": "{{product}} er sat på pause indtil {{date}}.",
   "ui.sessionTurn.goAccess.pausedUndated": "{{product}} er sat på pause.",
   "ui.sessionTurn.goAction.addBalance": "Tilføj saldo",
-  "ui.sessionTurn.goBalance.goTitle": "OpenCode Go-grænsen er brugt op.",
+  "ui.sessionTurn.goBalance.goTitle": "OpenPlan Go-grænsen er brugt op.",
   "ui.sessionTurn.goBalance.empty": "Din saldo er brugt op.",
   "ui.sessionTurn.goBalance.title": "Din saldo er tom.",
   "ui.sessionTurn.goBalance.ownerOrAdmin": "En ejer eller administrator kan tilføje saldo.",

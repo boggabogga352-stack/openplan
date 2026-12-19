@@ -1,9 +1,9 @@
 ---
 title: "Console web araması"
-description: "Console üzerinden OpenCode ve kendi kodunuz için barındırılan web araması."
+description: "Console üzerinden OpenPlan ve kendi kodunuz için barındırılan web araması."
 ---
 
-Console, bağlı OpenCode kullanıcılarına ve [HTTP](#http-api) üzerinden kendi kodunuza **OpenCode Web Search** adlı
+Console, bağlı OpenPlan kullanıcılarına ve [HTTP](#http-api) üzerinden kendi kodunuza **OpenPlan Web Search** adlı
 barındırılan web aramasını sunar. Üyelerin ayrı bir arama sağlayıcısı anahtarına ihtiyacı yoktur.
 
 Her başarılı aramanın ücreti **$0,01**'dir. Bu tutar çalışma alanı bakiyesinden düşülür ve harcama limitlerine dahil
@@ -11,45 +11,45 @@ edilir.
 
 ## Etkinleştirme
 
-OpenCode Web Search varsayılan olarak açıktır. [Go](/console/go) aboneliği olan veya daha önce olmuş bir çalışma
+OpenPlan Web Search varsayılan olarak açıktır. [Go](/console/go) aboneliği olan veya daha önce olmuş bir çalışma
 alanında ise başlangıçta kapalıdır.
 
 Çalışma alanı sahipleri ve yöneticileri bunu istedikleri zaman açıp kapatabilir:
 
-1. Çalışma alanı sahibi veya yöneticisi olarak [Console'da](https://opencode.ai/console) oturum açın.
-2. **Settings › Workspace** bölümünü açın ve **General** altında **OpenCode Web Search** seçeneğini açın veya kapatın.
+1. Çalışma alanı sahibi veya yöneticisi olarak [Console'da](https://openplan.ai/console) oturum açın.
+2. **Settings › Workspace** bölümünü açın ve **General** altında **OpenPlan Web Search** seçeneğini açın veya kapatın.
 
-Ardından her üye OpenCode'u `/connect` ile çalışma alanına bağlar.
+Ardından her üye OpenPlan'u `/connect` ile çalışma alanına bağlar.
 
 ```text
 /connect
 ```
 
-Çalışma alanı yapılandırması varsayılan sağlayıcı olarak **OpenCode Web Search** sağlayıcısını seçer. Üyelerin `websearch.provider`
+Çalışma alanı yapılandırması varsayılan sağlayıcı olarak **OpenPlan Web Search** sağlayıcısını seçer. Üyelerin `websearch.provider`
 ayarlaması veya bir sağlayıcı API anahtarı eklemesi gerekmez. Kendi `websearch.provider` ayarını yapan bir üye o seçimi
 korur.
 
 ## Arama
 
-Promptunuzda OpenCode'dan güncel bilgi isteyin. Aramayı Console'daki etkileşimli bir sayfadan değil, OpenCode üzerinden
+Promptunuzda OpenPlan'dan güncel bilgi isteyin. Aramayı Console'daki etkileşimli bir sayfadan değil, OpenPlan üzerinden
 yaparsınız.
 
 ```text
 Find the latest Bun release and summarize the changes with source links.
 ```
 
-Barındırılan sağlayıcı genel web'de arama yapar ve en fazla sekiz sonuç döndürür. OpenCode sonuçları promptu yanıtlamak ve
+Barındırılan sağlayıcı genel web'de arama yapar ve en fazla sekiz sonuç döndürür. OpenPlan sonuçları promptu yanıtlamak ve
 kaynakları belirtmek için kullanır.
 
 İzinleri yapılandırmak veya aracı devre dışı bırakmak için [web araması rehberine](/websearch) bakın.
 
 ## HTTP API
 
-`POST https://opencode.ai/console/api/websearch`, OpenCode ile aynı sağlayıcı, fiyat ve limitlerle kendi kodunuzdan tek
+`POST https://openplan.ai/console/api/websearch`, OpenPlan ile aynı sağlayıcı, fiyat ve limitlerle kendi kodunuzdan tek
 bir arama çalıştırır.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/websearch" \
+curl --fail-with-body "https://openplan.ai/console/api/websearch" \
   --header "Authorization: Bearer oc_sk_..." \
   --header "Content-Type: application/json" \
   --data '{"query": "latest Bun release notes"}'
@@ -87,7 +87,7 @@ Sorguyu içeren bir JSON gövdesi gönderin.
 | Alan         | Zorunlu | Değer                                                               |
 | ------------ | ------- | ------------------------------------------------------------------- |
 | `query`      | Evet    | Başında veya sonunda boşluk olmadan 1 ile 500 karakter arası.       |
-| `providerID` | Hayır   | `opencode`, tek sağlayıcı. Başka herhangi bir değer `400` döndürür. |
+| `providerID` | Hayır   | `openplan`, tek sağlayıcı. Başka herhangi bir değer `400` döndürür. |
 
 - Başka alanlar, 4 KB'ı aşan bir gövde veya bu kurallara uymayan bir sorgu `400` döndürür.
 - Sorgular herkese açık bir web aramasına gider; bu yüzden gizli bilgileri ve özel kodu sorgulara eklemeyin.
@@ -98,7 +98,7 @@ Başarılı bir arama, en fazla sekiz sonuçla birlikte `200` döndürür. Liste
 
 ```json
 {
-  "providerID": "opencode",
+  "providerID": "openplan",
   "results": [
     {
       "url": "https://bun.sh/blog/bun-v1.3",
@@ -112,7 +112,7 @@ Başarılı bir arama, en fazla sekiz sonuçla birlikte `200` döndürür. Liste
 
 | Alan                       | Anlamı                                                                                         |
 | -------------------------- | ---------------------------------------------------------------------------------------------- |
-| `providerID`               | Her zaman `opencode`.                                                                          |
+| `providerID`               | Her zaman `openplan`.                                                                          |
 | `results[].url`            | Sayfanın HTTPS URL'si.                                                                         |
 | `results[].title`          | Sayfa başlığı. Bulunmayabilir.                                                                 |
 | `results[].content`        | Sayfadan sorguyla en iyi eşleşen pasajlar, en fazla 16.000 karakter. Bulunmayabilir.           |
@@ -120,16 +120,16 @@ Başarılı bir arama, en fazla sekiz sonuçla birlikte `200` döndürür. Liste
 
 ### Kullanılabilirliği kontrol etme
 
-`GET https://opencode.ai/console/api/websearch/provider`, arama çalıştırmadan veya ücret almadan sağlayıcıyı listeler.
+`GET https://openplan.ai/console/api/websearch/provider`, arama çalıştırmadan veya ücret almadan sağlayıcıyı listeler.
 Çalışma alanında web araması kapalıysa `404` döndürür. **Read only** anahtarı bu endpoint'i çağırabilir.
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/websearch/provider" \
+curl --fail-with-body "https://openplan.ai/console/api/websearch/provider" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
 ```json
-[{ "id": "opencode", "name": "OpenCode Web Search" }]
+[{ "id": "openplan", "name": "OpenPlan Web Search" }]
 ```
 
 ### Araç olarak kullanma
@@ -151,9 +151,9 @@ Model bu aracı çağırdığında sorguyu bu endpoint'e gönderin ve sonuçlar�
 
 ```ts
 async function webSearch(query: string) {
-  const response = await fetch("https://opencode.ai/console/api/websearch", {
+  const response = await fetch("https://openplan.ai/console/api/websearch", {
     method: "POST",
-    headers: { Authorization: `Bearer ${process.env.OPENCODE_API_KEY}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${process.env.OPENPLAN_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ query: query.trim() }),
   })
   if (!response.ok) return { error: `Web search failed with status ${response.status}` }

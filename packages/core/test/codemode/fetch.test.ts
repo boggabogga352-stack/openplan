@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { CodeModeFetch } from "@opencode/core/codemode/fetch"
-import { Host } from "@opencode/codemode"
+import { CodeModeFetch } from "@openplan/core/codemode/fetch"
+import { Host } from "@openplan/codemode"
 
 const idempotent = (init?: Readonly<Record<string, unknown>>) => {
   const fetch = CodeModeFetch.extension.globals.fetch

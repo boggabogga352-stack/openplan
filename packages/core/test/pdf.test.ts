@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import path from "node:path"
-import { Pdf } from "@opencode/core/pdf"
+import { Pdf } from "@openplan/core/pdf"
 
 // Generated with pypdf: `-owner` files have only an owner password (permissions-only), `-user` files need "secret" to
 // open. RC4-40 is revision 2, RC4-128 revision 3, AES-128 revision 4 and AES-256 revisions 5 and 6.

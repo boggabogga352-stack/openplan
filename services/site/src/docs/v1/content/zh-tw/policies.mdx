@@ -1,15 +1,15 @@
 ---
 title: 政策
-description: 控制 OpenCode 可以使用哪些已設定的資源。
+description: 控制 OpenPlan 可以使用哪些已設定的資源。
 ---
 
-:::caution[需要 OpenCode 2]
-OpenCode 1 不會執行政策。本頁中的範例需要 OpenCode 2。在 OpenCode 1 中，請使用 [`disabled_providers`](/docs/config#disabled-providers) 或 [`enabled_providers`](/docs/config#enabled-providers) 來控制供應商的可用性。目前的用法請參閱 [OpenCode 2 政策文件](https://opencode.ai/docs/policies/)。
+:::caution[需要 OpenPlan 2]
+OpenPlan 1 不會執行政策。本頁中的範例需要 OpenPlan 2。在 OpenPlan 1 中，請使用 [`disabled_providers`](/docs/config#disabled-providers) 或 [`enabled_providers`](/docs/config#enabled-providers) 來控制供應商的可用性。目前的用法請參閱 [OpenPlan 2 政策文件](https://openplan.ai/docs/policies/)。
 :::
 
-政策用於控制 OpenCode 是否可以對指定資源執行某個操作。這是 OpenCode 2 的實驗性功能，透過 `opencode.json` 中的 `experimental.policies` 陣列進行設定。
+政策用於控制 OpenPlan 是否可以對指定資源執行某個操作。這是 OpenPlan 2 的實驗性功能，透過 `openplan.json` 中的 `experimental.policies` 陣列進行設定。
 
-政策與[權限](/docs/permissions)彼此獨立。權限控制工具在工作階段中可以做什麼，而政策控制 OpenCode 是否可以使用某個資源，例如 LLM 供應商。
+政策與[權限](/docs/permissions)彼此獨立。權限控制工具在工作階段中可以做什麼，而政策控制 OpenPlan 是否可以使用某個資源，例如 LLM 供應商。
 
 ---
 
@@ -23,9 +23,9 @@ OpenCode 1 不會執行政策。本頁中的範例需要 OpenCode 2。在 OpenCo
 
 例如，禁止使用 `openai` 供應商：
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "policies": [
       {
@@ -44,7 +44,7 @@ OpenCode 1 不會執行政策。本頁中的範例需要 OpenCode 2。在 OpenCo
 
 ## 可用政策
 
-OpenCode 目前支援一種政策操作：
+OpenPlan 目前支援一種政策操作：
 
 | 操作           | 資源                     | 說明                            |
 | -------------- | ------------------------ | ------------------------------- |
@@ -58,9 +58,9 @@ OpenCode 目前支援一種政策操作：
 
 `resource` 欄位支援萬用字元比對。使用 `*` 比對零個或多個字元，使用 `?` 比對一個字元。
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "policies": [
       {
@@ -83,9 +83,9 @@ OpenCode 目前支援一種政策操作：
 
 例如，只允許 Anthropic：
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "policies": [
       {
@@ -111,11 +111,11 @@ OpenCode 目前支援一種政策操作：
 
 ## 供應商清單
 
-在 OpenCode 2 中，控制供應商存取時請使用政策，而不是舊的 `disabled_providers` 和 `enabled_providers` 設定。在 OpenCode 1 中請繼續使用這些供應商清單。
+在 OpenPlan 2 中，控制供應商存取時請使用政策，而不是舊的 `disabled_providers` 和 `enabled_providers` 設定。在 OpenPlan 1 中請繼續使用這些供應商清單。
 
 取代 `disabled_providers`：
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
   "experimental": {
     "policies": [
@@ -128,7 +128,7 @@ OpenCode 目前支援一種政策操作：
 
 取代 `enabled_providers` 時，先禁止所有供應商，再在其後允許選定的供應商：
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
   "experimental": {
     "policies": [

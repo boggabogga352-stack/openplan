@@ -1,6 +1,6 @@
 // @ts-check
 // The quick start: a command in the palette and as `/hello`, and a line in the home footer that runs it.
-import { click, define, show, span, text } from "opencode:plugin"
+import { click, define, show, span, text } from "openplan:plugin"
 
 export default define((setup) => {
   // A command in the palette and as `/hello`.

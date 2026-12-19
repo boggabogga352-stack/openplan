@@ -1,19 +1,19 @@
 ---
 title: "Вебпошук"
-description: "Дозвольте OpenCode шукати в інтернеті через Exa, Firecrawl, Parallel, Tavily, TinyFish або ваш тариф Claude і вибирайте провайдера й дозволи для пошуку."
+description: "Дозвольте OpenPlan шукати в інтернеті через Exa, Firecrawl, Parallel, Tavily, TinyFish або ваш тариф Claude і вибирайте провайдера й дозволи для пошуку."
 ---
 
-Попросіть OpenCode про актуальну інформацію, і він може пошукати в інтернеті, прочитати результати й додати посилання на джерела у відповідь.
+Попросіть OpenPlan про актуальну інформацію, і він може пошукати в інтернеті, прочитати результати й додати посилання на джерела у відповідь.
 
 ```text
 Find the latest Bun release and summarize the changes.
 ```
 
-Під час першого пошуку OpenCode попросить дозволу на вебпошук і запропонує вибрати провайдера. Він запам'ятає вибір для наступних сесій.
+Під час першого пошуку OpenPlan попросить дозволу на вебпошук і запропонує вибрати провайдера. Він запам'ятає вибір для наступних сесій.
 
 ## Провайдери
 
-OpenCode містить п'ять провайдерів пошуку:
+OpenPlan містить п'ять провайдерів пошуку:
 
 | Провайдер | ID | Змінна середовища |
 | --- | --- | --- |
@@ -23,21 +23,21 @@ OpenCode містить п'ять провайдерів пошуку:
 | Tavily | `tavily` | `TAVILY_API_KEY` |
 | TinyFish | `tinyfish` | `TINYFISH_API_KEY` (необов'язково) |
 
-Підключіть обліковий запис із TUI через `/connect` або встановіть змінну середовища провайдера перед запуском OpenCode.
+Підключіть обліковий запис із TUI через `/connect` або встановіть змінну середовища провайдера перед запуском OpenPlan.
 
 ```bash
-$ TAVILY_API_KEY=your-key opencode
+$ TAVILY_API_KEY=your-key openplan
 ```
 
 ### Claude Agent
 
 Коли [Claude Agent](/claude-agent) підключено, він також пропонує провайдера пошуку з ID `claude-agent`. Він запускає WebSearch із Claude Code, тож пошуки зараховуються до вашого тарифу Claude і не потребують API-ключа пошуку. Його може використовувати кожна модель, не лише Claude.
 
-Claude Agent ніколи не вибирається автоматично. Виберіть його в `opencode.jsonc`:
+Claude Agent ніколи не вибирається автоматично. Виберіть його в `openplan.jsonc`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "claude-agent",
   },
@@ -48,22 +48,22 @@ WebSearch повертає вміст сторінок зашифрованим,
 
 ## Вибір
 
-Встановіть провайдера в `opencode.jsonc`, щоб пропустити запит вибору.
+Встановіть провайдера в `openplan.jsonc`, щоб пропустити запит вибору.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "tavily",
   },
 }
 ```
 
-Задайте `"random"`, щоб OpenCode автоматично вибирав доступного провайдера. Сесія використовує вибраного провайдера, доки не спрацює його ліміт частоти запитів.
+Задайте `"random"`, щоб OpenPlan автоматично вибирав доступного провайдера. Сесія використовує вибраного провайдера, доки не спрацює його ліміт частоти запитів.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "random",
   },
@@ -77,7 +77,7 @@ WebSearch повертає вміст сторінок зашифрованим,
 ```text
 Exa returns HTTP 429
 → Exa enters cooldown
-→ OpenCode retries with another provider
+→ OpenPlan retries with another provider
 ```
 
 Якщо всі провайдери в періоді очікування, пошук негайно завершується невдачею. Переміщення сесії або перезапуск її сервера очищає запам'ятованого провайдера; періоди очікування спільні для сесій в одному робочому просторі.
@@ -86,9 +86,9 @@ Exa returns HTTP 429
 
 Вебпошуки використовують дію дозволу `websearch` і пошуковий запит як ресурс. Запитуйте перед пошуками, які явно не дозволені.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     {
       "action": "websearch",
@@ -105,9 +105,9 @@ Exa returns HTTP 429
 
 Встановіть `websearch` у `false`, щоб прибрати інструмент вебпошуку із запитів до моделі.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": false,
 }
 ```

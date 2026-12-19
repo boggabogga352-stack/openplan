@@ -1,8 +1,8 @@
 //! Wire formatting, response parsing, and off-thread HTTP execution for background shell requests.
 
-use opencode_kit::client::{JobEndpoint, Server};
-use opencode_kit::model::{JobInfo, JobListScope};
-use opencode_kit::wire_error::{WireError, WireKind};
+use openplan_kit::client::{JobEndpoint, Server};
+use openplan_kit::model::{JobInfo, JobListScope};
+use openplan_kit::wire_error::{WireError, WireKind};
 use serde_json::Value;
 
 use crate::activity::{EndInfo, EndStatus};

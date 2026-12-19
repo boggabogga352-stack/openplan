@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use browser_pane::{ContextKind, DownloadState, PermissionKind, PreviewSpec, SiteSetting, TabResidency};
-use opencode_kit::servers::ServerKey;
+use openplan_kit::servers::ServerKey;
 use rune::time::Instant;
 
 use super::host::{BrowserRpcHost, BrowserSurfaceHost};

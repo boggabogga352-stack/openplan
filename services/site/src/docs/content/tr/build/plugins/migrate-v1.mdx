@@ -21,7 +21,7 @@ değiştirin:
 // V1
 {
   "plugin": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     ["./plugin/local.ts", { "enabled": true }]
   ]
 }
@@ -29,7 +29,7 @@ değiştirin:
 // V2
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugin/local",
       "options": { "enabled": true }
@@ -38,8 +38,8 @@ değiştirin:
 }
 ```
 
-V2 yerel eklentileri hem `.opencode/plugin/` hem de `.opencode/plugins/` altından keşfeder; V2 dosyaları için
-`.opencode/plugins/` kullanın. Yapılandırılmış yerel yollar dizin belirtmelidir. Yukarıdaki örnek için taşınan uygulamayı
+V2 yerel eklentileri hem `.openplan/plugin/` hem de `.openplan/plugins/` altından keşfeder; V2 dosyaları için
+`.openplan/plugins/` kullanın. Yapılandırılmış yerel yollar dizin belirtmelidir. Yukarıdaki örnek için taşınan uygulamayı
 `./plugin/local/index.ts` konumuna taşıyın; yapılandırılmış bir `./plugin/local.ts` dosyası günlükte bir uyarıyla atlanır.
 Eklentiyi taşırken destekleyici modülleri yanında tutun. Yerel eklentiler ve paket eklentileri aynı uygulama API'sini
 kullanır.
@@ -50,7 +50,7 @@ Paket içe aktarmasını değiştirin, dışa aktarılan eklenti işlevini `Plug
 içine taşıyın.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
   await client.app.log({
@@ -64,7 +64,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -76,12 +76,12 @@ export default Plugin.define({
 ```
 
 Her V2 eklentisi kararlı bir `id` gerektirir. Eklenti depolaması bu kimliğe göre kapsamlanır ve kimlik eklentiyi durum ile
-tanılamada da tanımlar. Yayımlanmış eklentiler, hedefledikleri OpenCode sürümüyle uyumlu bir `@opencode/plugin`
+tanılamada da tanımlar. Yayımlanmış eklentiler, hedefledikleri OpenPlan sürümüyle uyumlu bir `@openplan/plugin`
 sürümüne bağlı olmalıdır.
 
 ## Bağlamı taşıma
 
-V2 bağlamı hem OpenCode istemcisi hem de eklenti API'si olarak kullanılır. Çoğu işlem ayrı bir `client` özelliği altında toplanmak yerine ilgili işlev alanında yer alır.
+V2 bağlamı hem OpenPlan istemcisi hem de eklenti API'si olarak kullanılır. Çoğu işlem ayrı bir `client` özelliği altında toplanmak yerine ilgili işlev alanında yer alır.
 
 | V1                                      | V2                                                                  |
 | --------------------------------------- | ------------------------------------------------------------------- |
@@ -102,7 +102,7 @@ worktree'ler ve web araması gibi birçok alan sunar. Bkz. [Eklenti bağlamını
 
 ### Katalog alanını taşıma
 
-Önceki eklenti derlemeleri, sağlayıcıları ve modelleri `ctx.catalog` üzerinden yayımlıyordu. OpenCode artık
+Önceki eklenti derlemeleri, sağlayıcıları ve modelleri `ctx.catalog` üzerinden yayımlıyordu. OpenPlan artık
 `ctx.provider` ve `ctx.model` alanlarını ayrı ayrı sunduğundan `ctx.catalog.transform` çağıran eklentiler yüklenmez.
 
 | Önceki katalog API'si | Güncel karşılığı |
@@ -132,7 +132,7 @@ V1 kancaları dize anahtarıyla döndürür. V2 her kancayı işlemin sahibi ola
 `output` nesneleri yerine değiştirilebilir tek bir olay alır.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const GuardPlugin: Plugin = async () => ({
   "tool.execute.before": async (input, output) => {
@@ -147,7 +147,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -209,7 +209,7 @@ V2 prompt kabulünü, modelin gördüğü bağlamı, anlamsal model seçenekleri
 duyduğu en dar katmanı seçin.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const RequestPlugin: Plugin = async () => ({
   "chat.params": async (_input, output) => {
@@ -226,7 +226,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -255,7 +255,7 @@ V1 eski `tool()` yardımcısıyla oluşturulmuş bir `tool` eşlemesi döndürü
 döndürür.
 
 ```ts title="V1"
-import { tool } from "@opencode-ai/plugin"
+import { tool } from "@openplan-ai/plugin"
 
 export const ToolsPlugin = async () => ({
   tool: {
@@ -271,7 +271,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -327,7 +327,7 @@ V1'in `event` geri çağırması, genel sunucu olay akışına eşzamansız bir 
 temizleme işlevinden iptal edin.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -365,7 +365,7 @@ Bir paket geçici olarak iki uygulamayı tek varsayılan dışa aktarımdan suna
 çağırır. API'ler ayrı kalır; bu biçim kancaları otomatik olarak çevirmez.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -386,7 +386,7 @@ export default {
 }
 ```
 
-V1 nesne giriş noktaları OpenCode `1.18.29` ve üstünde desteklenir. Daha eski V1 sürümlerini destekliyorsanız ayrı paket
+V1 nesne giriş noktaları OpenPlan `1.18.29` ve üstünde desteklenir. Daha eski V1 sürümlerini destekliyorsanız ayrı paket
 sürümleri veya giriş noktaları kullanın ve desteklediğinizi belirttiğiniz en eski sürümü test edin. Destek pencereniz
 bittiğinde V1 uygulamasını kaldırın.
 

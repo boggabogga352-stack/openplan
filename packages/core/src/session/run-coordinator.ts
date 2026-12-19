@@ -1,6 +1,6 @@
 export * as SessionRunCoordinator from "./run-coordinator.js"
 
-import { withoutParentSpan } from "@opencode/util/observability/tracing"
+import { withoutParentSpan } from "@openplan/util/observability/tracing"
 import { Cause, Deferred, Effect, Exit, Fiber, FiberSet, Scope } from "effect"
 
 /** Serializes execution for each key while allowing different keys to run concurrently. */

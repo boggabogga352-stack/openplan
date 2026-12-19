@@ -1,7 +1,7 @@
 //! Memoized and unmemoized row builders for delivered user prompts (`RowContent::User`) and
 //! undelivered steers (`RowContent::Pending`, `RowContent::PendingFooter`).
 
-use opencode_kit::model::{self, Message, Transcript};
+use openplan_kit::model::{self, Message, Transcript};
 use rune::{El, col};
 
 use super::RowShell;
@@ -44,7 +44,7 @@ fn prompt_viewport(
     let scan = crate::user_markdown::scan_str(body);
     if defer_badges
         && !scan.is_active()
-        && (!opencode_kit::mention::user_mentions(id).is_empty() || body.contains("ses_"))
+        && (!openplan_kit::mention::user_mentions(id).is_empty() || body.contains("ses_"))
     {
         0.0 // deferred to `user_bubble` against badge-expanded `shown`
     } else if crate::fold::needs_viewport_scan(scan, body.len()) {
@@ -97,7 +97,7 @@ fn unmemoized_prompt_fold<S: TimelineHost>(s: &S, session: &str, id: &str, body:
 fn can_memo_prompt(menu_open: bool, id: &str, text: &str) -> bool {
     !menu_open
         && model::user_comments(id).is_empty()
-        && opencode_kit::mention::user_mentions(id).is_empty()
+        && openplan_kit::mention::user_mentions(id).is_empty()
         && !text.contains("ses_")
 }
 
@@ -129,7 +129,7 @@ impl RowSpec {
         if s.user_glow_at(id).is_some()
             || s.user_menu_open_on(id)
             || !model::user_comments(id).is_empty()
-            || !opencode_kit::mention::user_mentions(id).is_empty()
+            || !openplan_kit::mention::user_mentions(id).is_empty()
             || text.may_have_session_id()
         {
             return None;

@@ -13,7 +13,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Weak};
 use std::time::Duration;
 
-use opencode_ui::palette::Pal;
+use openplan_ui::palette::Pal;
 use rune::time::Instant;
 use rune::{Color, Family, GridRow, LineCap, Shape, Span, TextStyle};
 use rustc_hash::FxHashMap;

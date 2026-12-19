@@ -1,11 +1,11 @@
 // `vite dev` without the database variables: the home page reads the live site's public JSON
-// (opencode.ai/data/index.json) and maps it back to HomePageData, so UI work needs no credentials.
+// (openplan.ai/data/index.json) and maps it back to HomePageData, so UI work needs no credentials.
 // The JSON leaves out new models and lab paths, so those sections render empty.
 import { buildBenchmarkSeries } from "./benchmarks"
 import type { HomePageData } from "./page-data"
 import { loadModelCatalog, modelPagePath } from "../routes/model-catalog"
 
-const source = "https://opencode.ai/data/index.json"
+const source = "https://openplan.ai/data/index.json"
 const DAY_MS = 86_400_000
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -144,7 +144,7 @@ function path(page: string) {
   return new URL(page).pathname.replace(/\/$/, "")
 }
 
-// Local dev fallback until opencode.ai/data/index.json publishes model speed rows.
+// Local dev fallback until openplan.ai/data/index.json publishes model speed rows.
 const devSpeedFallback = [
   { model: "muse-spark-1.3", provider: "meta", author: "Meta", name: "Muse Spark 1.3", openWeights: false, tps: 256.5, ttfbMs: 2896 },
   { model: "claude-haiku-5-5", provider: "anthropic", author: "Anthropic", name: "Claude Haiku 5.5", openWeights: false, tps: 242.5, ttfbMs: 639 },

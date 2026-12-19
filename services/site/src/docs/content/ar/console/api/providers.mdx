@@ -4,11 +4,11 @@ description: "استدع المزوّدين المرتبطين بمساحة عم
 ---
 
 تتيح بوابة Console عنوان URL خاصًا بكل [مزوّد](/console/providers) مرتبط بمساحة عملك.
-يستخدم OpenCode هذا العنوان تلقائيًا بعد `/connect`، ويمكنك إرسال الطلبات إليه مباشرةً من أدواتك لاستخدام المزوّدين أنفسهم.
+يستخدم OpenPlan هذا العنوان تلقائيًا بعد `/connect`، ويمكنك إرسال الطلبات إليه مباشرةً من أدواتك لاستخدام المزوّدين أنفسهم.
 وتضيف Console بيانات اعتماد المزوّد قبل التمرير، فلا يغادر سرّ المزوّد مساحة العمل أبدًا.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -22,7 +22,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 انسخ **Console API URL** من صفحة المزوّد تحت **Providers**.
 
 ```text
-https://opencode.ai/inference/custom/<connection_id>
+https://openplan.ai/inference/custom/<connection_id>
 ```
 
 ## المصادقة
@@ -56,7 +56,7 @@ Authorization: Bearer <token>
 ### Chat Completions
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -68,7 +68,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 ### Responses API
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../responses" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -82,7 +82,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
 يُشترط `max_tokens`.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../messages" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -98,7 +98,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
 الاستجابة.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{

@@ -1,10 +1,10 @@
 # 繁體中文（台灣）用語表
 
-OpenCode V2 文件 `content/zht/` 的翻譯用語。英文欄與 `zh.md` 一致；台灣用語以自然、常見的開發者說法為準。
+OpenPlan V2 文件 `content/zht/` 的翻譯用語。英文欄與 `zh.md` 一致；台灣用語以自然、常見的開發者說法為準。
 
 ## 保留英文
 
-- 產品名稱：OpenCode、Zen、Go、Go Plus、Go Teams、Desktop、Console（產品全名 OpenCode Console 譯為「OpenCode 控制台」）。
+- 產品名稱：OpenPlan、Zen、Go、Go Plus、Go Teams、Desktop、Console（產品全名 OpenPlan Console 譯為「OpenPlan 控制台」）。
 - `agent`、`subagent`（含 `coding agent` → 編碼 agent）。永不譯為「代理」。
 - 供應商、模型、公司、應用程式與工具名稱。
 - 縮寫：MCP、LSP、SDK、CLI、API、TUI、JSON、ZDR、SSO、SCIM、OIDC、SAML、harness、profile（Codex）、bundle、schema。
@@ -18,7 +18,7 @@ OpenCode V2 文件 `content/zht/` 的翻譯用語。英文欄與 `zh.md` 一致�
 | agent, subagent | agent、subagent | `child agent` → 子 agent；`coding agent` → 編碼 agent |
 | session | 工作階段 | `child session` → 子工作階段 |
 | workspace / team | 工作區 / 團隊 | Go Teams 保留英文 |
-| Console（產品） | 控制台 | OpenCode Console → OpenCode 控制台；URL、路徑、程式碼與粗體介面標籤保留英文 |
+| Console（產品） | 控制台 | OpenPlan Console → OpenPlan 控制台；URL、路徑、程式碼與粗體介面標籤保留英文 |
 | console（瀏覽器） | 主控台 | 例如瀏覽器開發人員主控台 |
 | account | 帳號 | 不用「帳戶」 |
 | member / owner / admin | 成員 / 擁有者 / 管理員 | |
@@ -87,7 +87,7 @@ OpenCode V2 文件 `content/zht/` 的翻譯用語。英文欄與 `zh.md` 一致�
 
 - 稱呼讀者為「你」，不用「您」。
 - 全形標點：「」，。：；！？（）與破折號「——」；省略號用「…」。
-- 中文與英文、數字之間加半形空格（「OpenCode 是一個」「5 分鐘」）；中文與全形標點之間不加空格。
+- 中文與英文、數字之間加半形空格（「OpenPlan 是一個」「5 分鐘」）；中文與全形標點之間不加空格。
 - 中文句子中的括號用全形（）；純程式碼或英文縮寫的短括號可用半形，例如 (`build`)。
 - 引號用「」；巢狀引號用『』。
 - 避免翻譯腔：不照抄英文語序，主詞與連接詞能省則省；長句拆短。

@@ -15,7 +15,7 @@ it.live(
       const directory = yield* tmpdirScoped()
       const handler = yield* ServerFetch.make(options)
       const request = makeRequest(handler)
-      const headers = { "x-opencode-directory": encodeURIComponent(directory.path) }
+      const headers = { "x-openplan-directory": encodeURIComponent(directory.path) }
       yield* waitForAskPermission(request, headers)
 
       const created = yield* request("/api/session", { body: { location: { directory: directory.path } } })

@@ -1,10 +1,10 @@
 //! Inline transcript notices for skills and session changes.
 
-use opencode_api::generated::{ModelInfo, ModelRef};
+use openplan_api::generated::{ModelInfo, ModelRef};
 use unicode_width::UnicodeWidthStr;
 
 use super::list::Context;
-use opencode_tui_ui::locale::{titlecase, truncate_width};
+use openplan_tui_ui::locale::{titlecase, truncate_width};
 
 use crate::prelude::*;
 
@@ -42,7 +42,7 @@ impl Notice {
         });
         inner.root.on_hover(bind!(inner, |inner, _, hovered| {
             let child = matches!(&*inner.rendered.borrow(), Some(Line::Completion { child: Some(_), .. }));
-            inner.root.mouse_pointer(opencode_tui_ui::click_pointer(child));
+            inner.root.mouse_pointer(openplan_tui_ui::click_pointer(child));
             inner.hover.set(hovered);
             inner.paint();
         }));

@@ -1,7 +1,7 @@
 export * as McpResilience from "./resilience.js"
 
-import type { Mcp } from "@opencode/schema/mcp"
-import { Hash } from "@opencode/util/hash"
+import type { Mcp } from "@openplan/schema/mcp"
+import { Hash } from "@openplan/util/hash"
 import { and, gte, lt, lte, or, sql } from "drizzle-orm"
 import { Clock, Effect, Schema } from "effect"
 import { Database } from "../database/database.js"

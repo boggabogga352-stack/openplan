@@ -3,7 +3,7 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_kit::model::Transcript;
+use openplan_kit::model::Transcript;
 
 /// Explicit state machine tracking timeline top proximity across `El::on_near_top_if`,
 /// bottom-pinned short-overflow sessions (`max < 200 pt`), and post-page-load anchoring frames.

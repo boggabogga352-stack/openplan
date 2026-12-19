@@ -70,7 +70,7 @@ describe("ai.video.start / Meta", () => {
     }).pipe(Effect.provide(layer(() => Effect.die("an unsupported request reached the network")))),
   )
 
-  it.effect("starts from OpenCode's create answer, which carries only the id and status", () =>
+  it.effect("starts from OpenPlan's create answer, which carries only the id and status", () =>
     Effect.gen(function* () {
       const job = yield* ai.video.start({ model, prompt: "x" })
       expect(job).toEqual({ id })
@@ -97,10 +97,10 @@ describe("ai.video.status / result / Meta", () => {
     }),
   )
 
-  it.effect("downloads the content path with the API key and reads OpenCode's billing as the cost", () =>
+  it.effect("downloads the content path with the API key and reads OpenPlan's billing as the cost", () =>
     Effect.gen(function* () {
       const calls: Array<Call> = []
-      const gateway = Meta.meta({ apiKey: "zen", baseURL: "https://opencode.test/inference/meta/v1" }).video(
+      const gateway = Meta.meta({ apiKey: "zen", baseURL: "https://openplan.test/inference/meta/v1" }).video(
         "muse-video-2.0",
         { api: "meta-video" },
       )
@@ -122,20 +122,20 @@ describe("ai.video.status / result / Meta", () => {
                 status: "completed",
                 progress: 100,
                 completed_at: 1797478488,
-                usage: { cost: 0.32, opencode: { tier: "pay" }, is_byok: false },
+                usage: { cost: 0.32, openplan: { tier: "pay" }, is_byok: false },
               })
             }),
           ),
         ),
       )
       expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
-        `GET https://opencode.test/inference/meta/v1/videos/${id}`,
-        `GET https://opencode.test/inference/meta/v1/videos/${id}/content`,
+        `GET https://openplan.test/inference/meta/v1/videos/${id}`,
+        `GET https://openplan.test/inference/meta/v1/videos/${id}/content`,
       ])
       expect(calls[1].headers.get("authorization")).toBe("Bearer zen")
       expect(response.videos[0].source).toEqual({
         type: "url",
-        url: `https://opencode.test/inference/meta/v1/videos/${id}/content`,
+        url: `https://openplan.test/inference/meta/v1/videos/${id}/content`,
         mediaType: "video/mp4",
         expiresAt: (1797478488 + 30 * 24 * 60 * 60) * 1000,
       })

@@ -1,9 +1,9 @@
 ---
 title: "Instrukcje"
-description: "Zapewnij OpenCode stałe wskazówki projektowe plikami AGENTS.md i sprawdź, gdzie obowiązują, w jakiej kolejności się wczytują i jak działa mechanizm zapasowy CLAUDE.md."
+description: "Zapewnij OpenPlan stałe wskazówki projektowe plikami AGENTS.md i sprawdź, gdzie obowiązują, w jakiej kolejności się wczytują i jak działa mechanizm zapasowy CLAUDE.md."
 ---
 
-Dodaj plik `AGENTS.md`, aby zapewnić OpenCode stałe wskazówki projektowe. Używaj go do poleceń budowania, notatek
+Dodaj plik `AGENTS.md`, aby zapewnić OpenPlan stałe wskazówki projektowe. Używaj go do poleceń budowania, notatek
 o architekturze, konwencji kodu i wymagań weryfikacji.
 
 ```md title="AGENTS.md"
@@ -18,12 +18,12 @@ Commituj pliki instrukcji projektu, aby każdy pracujący w repozytorium otrzymy
 
 ## Zakres
 
-Umieść `AGENTS.md` w katalogu, w którym jego wskazówki mają obowiązywać. OpenCode wczytuje plik globalny, a następnie
+Umieść `AGENTS.md` w katalogu, w którym jego wskazówki mają obowiązywać. OpenPlan wczytuje plik globalny, a następnie
 każdy `AGENTS.md` od bieżącego katalogu obszaru roboczego w stronę katalogu domowego. W przypadku obszarów roboczych poza
 katalogiem domowym zatrzymuje się na katalogu głównym projektu.
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 ~/code/my-project/AGENTS.md
 ~/code/my-project/packages/AGENTS.md
 ~/code/my-project/packages/web/AGENTS.md  ← current workspace
@@ -32,28 +32,28 @@ katalogiem domowym zatrzymuje się na katalogu głównym projektu.
 W tym przykładzie wczytywane są wszystkie cztery pliki. Są łączone w tej kolejności:
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 packages/web/AGENTS.md
 packages/AGENTS.md
 AGENTS.md
 ```
 
 Wskazówki obowiązujące wszędzie trzymaj w pliku globalnym. Wskazówki dla całego repozytorium umieść w katalogu głównym
-projektu, a bardziej szczegółowe bliżej kodu, którego dotyczą. OpenCode łączy pliki i nie rozwiązuje konfliktów między
+projektu, a bardziej szczegółowe bliżej kodu, którego dotyczą. OpenPlan łączy pliki i nie rozwiązuje konfliktów między
 nimi.
 
 Jeśli obszar roboczy jest poza katalogiem głównym projektu, wczytywany jest tylko plik globalny. Ustaw
-`OPENCODE_DISABLE_PROJECT_CONFIG=1`, aby pominąć odkrywanie projektowych `AGENTS.md` bez wyłączania pliku globalnego.
+`OPENPLAN_DISABLE_PROJECT_CONFIG=1`, aby pominąć odkrywanie projektowych `AGENTS.md` bez wyłączania pliku globalnego.
 
 ### Mechanizm zapasowy CLAUDE.md
 
-W każdym katalogu bez `AGENTS.md` OpenCode czyta zamiast niego `CLAUDE.md`. Bez globalnego
-`~/.config/opencode/AGENTS.md` czyta `~/.claude/CLAUDE.md`. `AGENTS.md` w katalogu zawsze wygrywa z jego `CLAUDE.md`,
+W każdym katalogu bez `AGENTS.md` OpenPlan czyta zamiast niego `CLAUDE.md`. Bez globalnego
+`~/.config/openplan/AGENTS.md` czyta `~/.claude/CLAUDE.md`. `AGENTS.md` w katalogu zawsze wygrywa z jego `CLAUDE.md`,
 więc dowiązanie symboliczne między nimi wczytuje się raz.
 
-Ustaw `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`, aby pominąć każdy `CLAUDE.md`, lub `OPENCODE_DISABLE_CLAUDE_CODE=1`,
+Ustaw `OPENPLAN_DISABLE_CLAUDE_CODE_PROMPT=1`, aby pominąć każdy `CLAUDE.md`, lub `OPENPLAN_DISABLE_CLAUDE_CODE=1`,
 aby pominąć też skille `.claude`. Serwer odczytuje obie przy starcie. W przypadku usługi w tle zapisz je przez
-`opencode service set env` i uruchom `opencode service restart`.
+`openplan service set env` i uruchom `openplan service restart`.
 
 ## Odkrywanie
 
@@ -79,7 +79,7 @@ zaktualizowany tekst musi obowiązywać natychmiast.
 
 ## Kolejność
 
-Najpierw wysyłany jest prompt systemowy wybranego agenta lub dostawcy. Następnie OpenCode składa początkowe instrukcje
+Najpierw wysyłany jest prompt systemowy wybranego agenta lub dostawcy. Następnie OpenPlan składa początkowe instrukcje
 w tej kolejności:
 
 ```text
@@ -102,7 +102,7 @@ Aby zaktualizować wskazówki w trakcie sesji, zmień globalny `AGENTS.md` lub p
 $ printf '\n- Run the integration suite before committing.\n' >> AGENTS.md
 ```
 
-Przed następnym żądaniem modelu OpenCode wykrywa zmianę i dodaje aktualizację instrukcji przed dostarczeniem
+Przed następnym żądaniem modelu OpenPlan wykrywa zmianę i dodaje aktualizację instrukcji przed dostarczeniem
 oczekującego wejścia:
 
 ```text
@@ -122,13 +122,13 @@ Treść instrukcji pozostaje chroniona. Aplikacje klienckie widzą, które źró
 
 Użyj tablicy `instructions`, aby dodać pliki, wzorce glob lub adresy URL HTTP(S) obok odkrytych plików `AGENTS.md`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "instructions": [
     "CONTRIBUTING.md",
     "docs/guidelines/*.md",
-    "~/rules/opencode.md",
+    "~/rules/openplan.md",
     "https://example.com/instructions.md",
   ],
 }
@@ -147,9 +147,9 @@ konfiguracji są łączone.
 - Pliki lokalne aktualizują się jak `AGENTS.md` po zmianie. Nowe pliki pasujące do wzorca glob wczytują się przy
   następnej zmianie konfiguracji.
 - Brakujące pliki są pomijane. URL, którego nie można pobrać, jest pomijany albo zachowuje ostatnio pobraną treść.
-- Przy `OPENCODE_DISABLE_PROJECT_CONFIG=1` lub gdy obszar roboczy jest poza projektem, wpisy względne są rozwiązywane
+- Przy `OPENPLAN_DISABLE_PROJECT_CONFIG=1` lub gdy obszar roboczy jest poza projektem, wpisy względne są rozwiązywane
   względem globalnego katalogu konfiguracji.
 
-Podłączony obszar roboczy [OpenCode Console](/console) może też udostępniać instrukcje.
+Podłączony obszar roboczy [OpenPlan Console](/console) może też udostępniać instrukcje.
 
 Zobacz [Konfiguracja](/config), aby poznać lokalizacje i pierwszeństwo konfiguracji.

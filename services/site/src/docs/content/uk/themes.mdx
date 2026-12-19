@@ -1,12 +1,12 @@
 ---
 title: "Теми"
-description: "Створюйте власні теми термінала OpenCode як JSON-файли, зі світлим і темним режимами, відтінками, кольорами станів і токенами."
+description: "Створюйте власні теми термінала OpenPlan як JSON-файли, зі світлим і темним режимами, відтінками, кольорами станів і токенами."
 ---
 
 Виберіть тему в термінальному інтерфейсі: натисніть `Ctrl+P`, виберіть **Open settings** і відкрийте **Theme**. Також
 можна задати її напряму в глобальній конфігурації CLI:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "tokyonight",
@@ -15,17 +15,17 @@ description: "Створюйте власні теми термінала OpenCo
 }
 ```
 
-Теми належать термінальному клієнту. Розміщуйте вибір теми в `cli.json`, а не в `opencode.json`. Дивіться
+Теми належать термінальному клієнту. Розміщуйте вибір теми в `cli.json`, а не в `openplan.json`. Дивіться
 [Налаштування CLI](/cli/config), щоб дізнатися про розташування конфігурації та інші налаштування термінала.
 
 ## Режими
 
 Використовуйте `system`, щоб наслідувати вигляд термінала, або зафіксуйте тему в одному режимі:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
-    "name": "opencode",
+    "name": "openplan",
     "mode": "dark"
   }
 }
@@ -37,13 +37,13 @@ description: "Створюйте власні теми термінала OpenCo
 | `dark`   | Завжди використовує темну тему.                   |
 | `light`  | Завжди використовує світлу тему.                  |
 
-Якщо власна тема надає лише один режим, OpenCode використовує його, коли запитано інший.
+Якщо власна тема надає лише один режим, OpenPlan використовує його, коли запитано інший.
 
 ## Вбудовані теми
 
 Виберіть вбудовану тему за назвою:
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "catppuccin"
@@ -56,17 +56,17 @@ description: "Створюйте власні теми термінала OpenCo
 - `aura`, `ayu`, `carbonfox`, `cobalt2`, `cursor`, `dracula`, `everforest`, `flexoki`
 - `catppuccin`, `catppuccin-frappe`, `catppuccin-macchiato`
 - `github`, `gruvbox`, `kanagawa`, `material`, `matrix`, `mercury`, `monokai`, `nightowl`, `nord`
-- `one-dark`, `opencode`, `opencode-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
+- `one-dark`, `openplan`, `openplan-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
 - `solarized`, `synthwave84`, `tokyonight`, `vercel`, `vesper`, `zenburn`
 
-Тема `system` доступна, коли OpenCode може прочитати палітру вашого термінала.
+Тема `system` доступна, коли OpenPlan може прочитати палітру вашого термінала.
 
 ## Файли
 
 Щоб створити глобальну тему з назвою `ocean`, скористайтеся інструментом тем, щоб згенерувати повний файл у
 глобальному каталозі тем. Її важлива структура виглядає так:
 
-```json title="~/.config/opencode/themes/ocean.json (excerpt)"
+```json title="~/.config/openplan/themes/ocean.json (excerpt)"
 {
   "base": {
     "text": {
@@ -86,16 +86,16 @@ description: "Створюйте власні теми термінала OpenCo
 
 | Область | Каталог                                  |
 | ------- | ------------------------------------------ |
-| Глобальна  | `~/.config/opencode/themes/`               |
-| Проєкт | `.opencode/themes/` у дереві проєкту    |
+| Глобальна  | `~/.config/openplan/themes/`               |
+| Проєкт | `.openplan/themes/` у дереві проєкту    |
 
-OpenCode читає лише файли `.json`. Тема, ближча до поточного каталогу, замінює глобальну або батьківську тему з такою
+OpenPlan читає лише файли `.json`. Тема, ближча до поточного каталогу, замінює глобальну або батьківську тему з такою
 самою назвою.
 
 ## Формат
 
 Кожна тема V2 оголошує одне повне дерево токенів `base` і щонайменше одну палітру відтінків `light` або `dark`.
-Режими успадковують значення лише з базового дерева цього файлу, а не з вбудованої теми OpenCode чи один з одного.
+Режими успадковують значення лише з базового дерева цього файлу, а не з вбудованої теми OpenPlan чи один з одного.
 Спершу згенеруйте повне базове дерево інструментом для роботи з темами, а вже потім його налаштовуйте.
 
 Наведені нижче приклади показують лише розділи, що стосуються кожної концепції; це не повні файли тем.

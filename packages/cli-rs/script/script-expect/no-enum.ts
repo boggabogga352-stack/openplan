@@ -1,6 +1,6 @@
 // expect: erasableSyntaxOnly
 // Script plugins support only erasable TypeScript syntax; `enum` must be refused.
-import { define } from "opencode:plugin"
+import { define } from "openplan:plugin"
 
 enum Mode {
   On,

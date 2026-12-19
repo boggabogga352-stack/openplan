@@ -1,26 +1,26 @@
 ---
 title: "การกำหนดค่า"
-description: "กำหนดค่า OpenCode ใน opencode.json หรือ opencode.jsonc และดูว่าไฟล์กำหนดค่าอยู่ที่ใด ลำดับความสำคัญ และวิธีแทนที่ตัวแปร"
+description: "กำหนดค่า OpenPlan ใน openplan.json หรือ openplan.jsonc และดูว่าไฟล์กำหนดค่าอยู่ที่ใด ลำดับความสำคัญ และวิธีแทนที่ตัวแปร"
 ---
 
-สร้าง `opencode.jsonc` ในโปรเจกต์เพื่อกำหนดค่า OpenCode เพิ่ม schema ให้อีดิเตอร์ตรวจสอบค่าได้ แล้วตั้งเฉพาะตัวเลือกที่ต้องการ
+สร้าง `openplan.jsonc` ในโปรเจกต์เพื่อกำหนดค่า OpenPlan เพิ่ม schema ให้อีดิเตอร์ตรวจสอบค่าได้ แล้วตั้งเฉพาะตัวเลือกที่ต้องการ
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "anthropic/claude-sonnet-5-5",
 }
 ```
 
-คุณยังขอให้ OpenCode อัปเดตไฟล์นี้ให้ได้
+คุณยังขอให้ OpenPlan อัปเดตไฟล์นี้ให้ได้
 
 ## รูปแบบ
 
-OpenCode รองรับ JSON และ JSONC ใช้ JSONC หากต้องการใส่คอมเมนต์หรือเครื่องหมายจุลภาคท้ายรายการ
+OpenPlan รองรับ JSON และ JSONC ใช้ JSONC หากต้องการใส่คอมเมนต์หรือเครื่องหมายจุลภาคท้ายรายการ
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   // Use this model by default.
   "model": "anthropic/claude-sonnet-5-5",
 }
@@ -32,28 +32,28 @@ OpenCode รองรับ JSON และ JSONC ใช้ JSONC หากต้
 
 | แพลตฟอร์ม | ไดเรกทอรี                               |
 | -------- | --------------------------------------- |
-| macOS    | `/Library/Application Support/opencode` |
-| Linux    | `/etc/opencode`                         |
-| Windows  | `%ProgramData%\opencode`                |
+| macOS    | `/Library/Application Support/openplan` |
+| Linux    | `/etc/openplan`                         |
+| Windows  | `%ProgramData%\openplan`                |
 
 ไดเรกทอรีระบบทำงานเหมือนไดเรกทอรีส่วนกลาง นอกจาก
-`opencode.json(c)` ยังโหลด `agents/`, `commands/`, `skills/` และ `plugins/`
+`openplan.json(c)` ยังโหลด `agents/`, `commands/`, `skills/` และ `plugins/`
 สำหรับผู้ใช้ทุกคนบนเครื่อง
 
 ```text
-/etc/opencode/
-├── opencode.json
+/etc/openplan/
+├── openplan.json
 ├── agents/review.md
 ├── commands/release.md
 └── skills/deploy/SKILL.md
 ```
 
-บน macOS OpenCode ยังอ่านค่ากำหนดแบบมีการจัดการที่เครื่องมือ MDM เผยแพร่สำหรับ
-โดเมน `ai.opencode.managed` โปรไฟล์เฉพาะผู้ใช้จะแทนที่โปรไฟล์ทั่วเครื่อง
+บน macOS OpenPlan ยังอ่านค่ากำหนดแบบมีการจัดการที่เครื่องมือ MDM เผยแพร่สำหรับ
+โดเมน `ai.openplan.managed` โปรไฟล์เฉพาะผู้ใช้จะแทนที่โปรไฟล์ทั่วเครื่อง
 
 ```text
-/Library/Managed Preferences/<user>/ai.opencode.managed.plist
-/Library/Managed Preferences/ai.opencode.managed.plist
+/Library/Managed Preferences/<user>/ai.openplan.managed.plist
+/Library/Managed Preferences/ai.openplan.managed.plist
 ```
 
 การตั้งค่าแบบมีการจัดการมีลำดับสูงสุด ผู้ใช้และโปรเจกต์จึงแทนที่ค่าที่ตั้งไว้ไม่ได้
@@ -64,41 +64,41 @@ OpenCode รองรับ JSON และ JSONC ใช้ JSONC หากต้
 วางการตั้งค่าผู้ใช้สำหรับทุกโปรเจกต์ในการกำหนดค่าส่วนกลาง
 
 ```text
-~/.config/opencode/opencode.json(c)
+~/.config/openplan/openplan.json(c)
 ```
 
 วางการตั้งค่าโปรเจกต์ในไฟล์ใดไฟล์หนึ่งเหล่านี้
 
 ```text
-/home/user/projects/my-app/opencode.json(c)
-/home/user/projects/my-app/.opencode/opencode.json(c)
+/home/user/projects/my-app/openplan.json(c)
+/home/user/projects/my-app/.openplan/openplan.json(c)
 ```
 
-OpenCode ค้นหาไฟล์กำหนดค่าจากไดเรกทอรีปัจจุบันขึ้นไปถึงรากของระบบไฟล์ โดยรวมไฟล์ `opencode.json(c)`
-ที่วางไว้ในแต่ละไดเรกทอรีโดยตรงจากไกลสุดมาใกล้สุดก่อน แล้วจึงรวมไฟล์ในไดเรกทอรี `.opencode` ตามลำดับเดียวกัน
-ค่าจากไฟล์ใน `.opencode` ทุกไฟล์ที่พบจึงมีลำดับสูงกว่าค่าจากไฟล์ที่วางไว้โดยตรงทุกไฟล์
+OpenPlan ค้นหาไฟล์กำหนดค่าจากไดเรกทอรีปัจจุบันขึ้นไปถึงรากของระบบไฟล์ โดยรวมไฟล์ `openplan.json(c)`
+ที่วางไว้ในแต่ละไดเรกทอรีโดยตรงจากไกลสุดมาใกล้สุดก่อน แล้วจึงรวมไฟล์ในไดเรกทอรี `.openplan` ตามลำดับเดียวกัน
+ค่าจากไฟล์ใน `.openplan` ทุกไฟล์ที่พบจึงมีลำดับสูงกว่าค่าจากไฟล์ที่วางไว้โดยตรงทุกไฟล์
 ควรใช้รูปแบบเดียวกันตลอดทั้งโครงสร้างไดเรกทอรี เว้นแต่จะตั้งใจใช้ลำดับนี้
 
-ตัวอย่างเช่น เริ่ม OpenCode จาก `/home/user/projects/acme/packages/web`
+ตัวอย่างเช่น เริ่ม OpenPlan จาก `/home/user/projects/acme/packages/web`
 
 ```text
-/etc/opencode/opencode.json
-~/.config/opencode/opencode.json
+/etc/openplan/openplan.json
+~/.config/openplan/openplan.json
 
 /home/user/projects/acme/
-├── opencode.json
+├── openplan.json
 └── packages/
     └── web/
-        ├── opencode.json
+        ├── openplan.json
         └── src/
 ```
 
-OpenCode ใช้ไฟล์เหล่านี้จากลำดับต่ำไปสูง
+OpenPlan ใช้ไฟล์เหล่านี้จากลำดับต่ำไปสูง
 
-1. `~/.config/opencode/opencode.json`
-2. `/home/user/projects/acme/opencode.json`
-3. `/home/user/projects/acme/packages/web/opencode.json`
-4. `/etc/opencode/opencode.json`
+1. `~/.config/openplan/openplan.json`
+2. `/home/user/projects/acme/openplan.json`
+3. `/home/user/projects/acme/packages/web/openplan.json`
+4. `/etc/openplan/openplan.json`
 
 การกำหนดค่าแพ็กเกจแทนที่การตั้งค่าที่ตรงกันจากรีโพ ซึ่งแทนที่การกำหนดค่าส่วนกลาง การกำหนดค่าระบบแทนที่ทั้งหมด
 การตั้งค่าที่ไม่ขัดกันจะถูกเก็บไว้ [นโยบาย](/policies#precedence)
@@ -106,15 +106,15 @@ OpenCode ใช้ไฟล์เหล่านี้จากลำดับ�
 
 ## Schema
 
-schema การกำหนดค่าฉบับเต็มของ OpenCode อยู่ที่
-[opencode.ai/config.json](https://opencode.ai/config.json)
+schema การกำหนดค่าฉบับเต็มของ OpenPlan อยู่ที่
+[openplan.ai/config.json](https://openplan.ai/config.json)
 
 เพิ่มฟิลด์ `$schema` ในไฟล์กำหนดค่าเพื่อเปิดการตรวจสอบและ
 เติมอัตโนมัติในอีดิเตอร์ที่รองรับ JSON Schema
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json"
+  "$schema": "https://openplan.ai/config.json"
 }
 ```
 
@@ -172,7 +172,7 @@ schema การกำหนดค่าฉบับเต็มของ OpenCo
 
 ### ชื่อผู้ใช้
 
-ตั้งชื่อผู้ใช้ OpenCode รับฟิลด์นี้แต่ไม่แสดงใน
+ตั้งชื่อผู้ใช้ OpenPlan รับฟิลด์นี้แต่ไม่แสดงใน
 บทสนทนา
 
 ```jsonc
@@ -311,7 +311,7 @@ schema การกำหนดค่าฉบับเต็มของ OpenCo
 
 ### การค้นหา
 
-เลือกวิธีที่ OpenCode ค้นหาเว็บ ใช้ `"random"` เพื่อเลือกผู้ให้บริการที่พร้อมใช้
+เลือกวิธีที่ OpenPlan ค้นหาเว็บ ใช้ `"random"` เพื่อเลือกผู้ให้บริการที่พร้อมใช้
 โดยอัตโนมัติ
 
 ```jsonc
@@ -407,7 +407,7 @@ schema การกำหนดค่าฉบับเต็มของ OpenCo
 
 ### สกิล
 
-เพิ่มไดเรกทอรีหรือ URL ที่ OpenCode ควรค้นหาสกิลของเอเจนต์
+เพิ่มไดเรกทอรีหรือ URL ที่ OpenPlan ควรค้นหาสกิลของเอเจนต์
 
 ```jsonc
 {
@@ -415,7 +415,7 @@ schema การกำหนดค่าฉบับเต็มของ OpenCo
 }
 ```
 
-ดู[คู่มือสกิล](/skills)สำหรับโครงสร้างสกิลและการค้นพบอัตโนมัติใต้ `.opencode/skills/`
+ดู[คู่มือสกิล](/skills)สำหรับโครงสร้างสกิลและการค้นพบอัตโนมัติใต้ `.openplan/skills/`
 
 ### คำสั่ง
 
@@ -436,7 +436,7 @@ schema การกำหนดค่าฉบับเต็มของ OpenCo
 
 ### คำแนะนำ
 
-ประกาศไฟล์คำแนะนำ glob หรือ URL แบบ HTTP(S) เพิ่มเติม OpenCode โหลด
+ประกาศไฟล์คำแนะนำ glob หรือ URL แบบ HTTP(S) เพิ่มเติม OpenPlan โหลด
 ควบคู่กับไฟล์ `AGENTS.md` ที่ค้นพบ
 
 ```jsonc
@@ -470,7 +470,7 @@ schema การกำหนดค่าฉบับเต็มของ OpenCo
 
 ### เวิร์กทรี
 
-ตั้งไดเรกทอรีแม่สำหรับเวิร์กทรีในเครื่องใหม่ OpenCode ต่อท้ายชื่อเวิร์กทรีที่ขอหรือสร้างขึ้น
+ตั้งไดเรกทอรีแม่สำหรับเวิร์กทรีในเครื่องใหม่ OpenPlan ต่อท้ายชื่อเวิร์กทรีที่ขอหรือสร้างขึ้น
 
 ```jsonc
 {
@@ -508,7 +508,7 @@ Git เป็นค่าเริ่มต้นในตัว [ปลั๊�
 ```jsonc
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugins/local",
       "options": {
@@ -557,10 +557,10 @@ Git เป็นค่าเริ่มต้นในตัว [ปลั๊�
 
 ใช้ `{env:VARIABLE_NAME}` เพื่อแทนที่ตัวแปรสภาพแวดล้อม
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "model": "{env:OPENCODE_MODEL}",
+  "$schema": "https://openplan.ai/config.json",
+  "model": "{env:OPENPLAN_MODEL}",
   "providers": {
     "anthropic": {
       "settings": {
@@ -577,9 +577,9 @@ Git เป็นค่าเริ่มต้นในตัว [ปลั๊�
 
 ใช้ `{file:path/to/file}` เพื่อแทนที่เนื้อหาไฟล์
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": {
@@ -610,9 +610,9 @@ Git เป็นค่าเริ่มต้นในตัว [ปลั๊�
 
 การตั้งค่าทดลองทั้งหมดอยู่ภายใต้คีย์ `experimental`
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "todo": true,
     "subagent_depth": 2,
@@ -634,7 +634,7 @@ Git เป็นค่าเริ่มต้นในตัว [ปลั๊�
 ### การสร้างภาพ
 
 `image_generate` ตั้งโมเดลเริ่มต้นสำหรับเครื่องมือ [`generate_image`](/tools#image-generate) เป็น
-`providerID/modelID` พร้อม `#variant` ที่ไม่บังคับ เมื่อโมเดลนั้นไม่พร้อมใช้หรือจัดการคำขอไม่ได้ OpenCode
+`providerID/modelID` พร้อม `#variant` ที่ไม่บังคับ เมื่อโมเดลนั้นไม่พร้อมใช้หรือจัดการคำขอไม่ได้ OpenPlan
 จะเลือกโมเดลสร้างภาพอื่นโดยอัตโนมัติ
 
 ```jsonc
@@ -649,7 +649,7 @@ Git เป็นค่าเริ่มต้นในตัว [ปลั๊�
 
 ### ระยะเวลาก่อนหยุดบริการของ location ที่ไม่ได้ใช้งาน
 
-`location_idle_timeout` กำหนดว่า location ของโปรเจกต์ไม่มีเซสชันทำงานได้นานเท่าใดก่อนที่ OpenCode จะเลิกโหลดบริการของ location นั้น
+`location_idle_timeout` กำหนดว่า location ของโปรเจกต์ไม่มีเซสชันทำงานได้นานเท่าใดก่อนที่ OpenPlan จะเลิกโหลดบริการของ location นั้น
 ระบุเป็นช่วงเวลา เช่น `"2 hours"` ค่าเริ่มต้นคือ `"60 minutes"` หากยังมีเซสชันหรืองานเบื้องหลังทำงานอยู่ ระบบจะไม่เลิกโหลด location
 ตั้งเป็น `false` หากไม่ต้องการให้ระบบเลิกโหลด location ที่ไม่ได้ใช้งานเลย ค่าของโปรเจกต์แทนที่ค่าส่วนกลางได้
 

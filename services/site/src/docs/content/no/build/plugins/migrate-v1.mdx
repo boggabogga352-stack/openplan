@@ -19,7 +19,7 @@ Endre navnet `plugin` til `plugins`. Erstatt tuppelen med pakken og alternativen
 // V1
 {
   "plugin": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     ["./plugin/local.ts", { "enabled": true }]
   ]
 }
@@ -27,7 +27,7 @@ Endre navnet `plugin` til `plugins`. Erstatt tuppelen med pakken og alternativen
 // V2
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugin/local",
       "options": { "enabled": true }
@@ -36,7 +36,7 @@ Endre navnet `plugin` til `plugins`. Erstatt tuppelen med pakken og alternativen
 }
 ```
 
-V2 oppdager lokale plugins fra både `.opencode/plugin/` og `.opencode/plugins/`; bruk `.opencode/plugins/` for V2-filer.
+V2 oppdager lokale plugins fra både `.openplan/plugin/` og `.openplan/plugins/`; bruk `.openplan/plugins/` for V2-filer.
 Konfigurerte lokale stier må peke til kataloger. I eksempelet ovenfor flytter du den porterte implementasjonen til
 `./plugin/local/index.ts`; en konfigurert `./plugin/local.ts`-fil hoppes over med en advarsel i loggen.
 Behold støttemoduler ved siden av plugin'en når du flytter den. Lokale plugins og pakkeplugins bruker samme implementasjons-
@@ -48,7 +48,7 @@ Endre pakkeimporten, erstatt den eksporterte plugin-funksjonen med `Plugin.defin
 `setup`.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
   await client.app.log({
@@ -62,7 +62,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -74,12 +74,12 @@ export default Plugin.define({
 ```
 
 Hver V2-plugin trenger en stabil `id`. Plugin-lagring er avgrenset av denne ID-en, og ID-en identifiserer også plugin'en i status
-og diagnostikk. Publiserte plugins bør avhenge av en versjon av `@opencode/plugin` som er kompatibel med OpenCode-utgivelsen
+og diagnostikk. Publiserte plugins bør avhenge av en versjon av `@openplan/plugin` som er kompatibel med OpenPlan-utgivelsen
 de sikter mot.
 
 ## Migrer konteksten
 
-V2-konteksten er både en OpenCode-klient og plugin-API-et. De fleste operasjoner er gruppert etter domene i stedet for å
+V2-konteksten er både en OpenPlan-klient og plugin-API-et. De fleste operasjoner er gruppert etter domene i stedet for å
 ligge på en egen `client`-egenskap.
 
 | V1                                      | V2                                                                  |
@@ -101,7 +101,7 @@ referanser, skills, lagring, VCS, worktrees og nettsøk. Se [hele pluginkontekst
 
 ### Migrer katalogdomenet
 
-Tidligere plugin-bygg publiserte leverandører og modeller gjennom `ctx.catalog`. OpenCode har nå to separate domener,
+Tidligere plugin-bygg publiserte leverandører og modeller gjennom `ctx.catalog`. OpenPlan har nå to separate domener,
 `ctx.provider` og `ctx.model`. En plugin som kaller `ctx.catalog.transform`, kan derfor ikke lastes inn.
 
 | Tidligere katalog-API                         | Tilsvarende i dagens API |
@@ -131,7 +131,7 @@ V1 returnerer hooks etter strengnøkkel. V2 registrerer hver hook på domenet so
 muterbar hendelse i stedet for separate `input`- og `output`-objekter.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const GuardPlugin: Plugin = async () => ({
   "tool.execute.before": async (input, output) => {
@@ -146,7 +146,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -209,7 +209,7 @@ V2 skiller promptgodtakelse, modell-synlig kontekst, semantiske modellalternativ
 laget plugin'en trenger.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const RequestPlugin: Plugin = async () => ({
   "chat.params": async (_input, output) => {
@@ -226,7 +226,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -254,7 +254,7 @@ V1 returnerer et `tool`-kart bygget med den gamle `tool()`-hjelperen. V2 registr
 `ctx.tool.transform`-redigerer. Verktøyskjemaer bruker JSON Schema, og kjøring returnerer strukturert innhold.
 
 ```ts title="V1"
-import { tool } from "@opencode-ai/plugin"
+import { tool } from "@openplan-ai/plugin"
 
 export const ToolsPlugin = async () => ({
   tool: {
@@ -270,7 +270,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -324,7 +324,7 @@ V1s `event`-tilbakeringing blir et asynkront abonnement på den offentlige serve
 som returneres av `setup`.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -362,7 +362,7 @@ En pakke kan midlertidig eksponere begge implementasjonene fra én standardekspo
 `setup()`. API-ene forblir separate; denne formen oversetter ikke hooks automatisk.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -383,7 +383,7 @@ export default {
 }
 ```
 
-V1-objektinngangspunkter støttes i OpenCode `1.18.29` og nyere. Hvis du støtter eldre V1-utgivelser, bruk separate
+V1-objektinngangspunkter støttes i OpenPlan `1.18.29` og nyere. Hvis du støtter eldre V1-utgivelser, bruk separate
 pakkeversjoner eller inngangspunkter og test den eldste utgivelsen du hevder å støtte. Fjern V1-implementasjonen når
 støttevinduet ditt er over.
 

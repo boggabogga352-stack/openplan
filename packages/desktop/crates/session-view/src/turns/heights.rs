@@ -8,7 +8,7 @@
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use opencode_kit::model::{Message, ToolStatus, Transcript};
+use openplan_kit::model::{Message, ToolStatus, Transcript};
 
 use super::blocks::{ScriptChangeItem, fill_script_changes, is_open_in, with_key};
 use super::plan::GroupPlan;
@@ -29,7 +29,7 @@ mod ops {
     use std::collections::{HashMap, HashSet};
     use std::rc::Rc;
 
-    use opencode_kit::model::Transcript;
+    use openplan_kit::model::Transcript;
 
     use super::{
         Call, Ctx, Disclosures, GroupLocs, GroupPlan, Prepared, Projection, ScriptChangeItem, Step,

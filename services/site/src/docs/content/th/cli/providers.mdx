@@ -32,20 +32,20 @@ TUI รองรับคีย์ API, OAuth และคำสั่งตร�
 ตัวเลือกผู้ให้บริการแบบอินเทอร์แอกทีฟ
 
 ```bash
-opencode auth login
+openplan auth login
 ```
 
 ส่ง ID หรือชื่อการเชื่อมต่อเพื่อข้ามตัวเลือกแรก ใช้ `--method key` เพื่อเลือกการป้อนคีย์ API อย่างชัดเจน
 
 ```bash
-opencode auth login anthropic --method key
+openplan auth login anthropic --method key
 ```
 
 ID วิธีขึ้นกับผู้ให้บริการ รันคำสั่งโดยไม่ใส่ `--method` เพื่อดูวิธีที่ใช้ได้เมื่อผู้ให้บริการมี
 มากกว่าหนึ่งวิธี
 
 ```bash
-opencode auth login openai
+openplan auth login openai
 ```
 
 การป้อนคีย์ API และแบบฟอร์มของผู้ให้บริการต้องใช้เทอร์มินัลแบบอินเทอร์แอกทีฟ วิธี OAuth ที่ขอให้วางรหัสการอนุญาต
@@ -53,7 +53,7 @@ opencode auth login openai
 
 ## วิธี
 
-OpenCode รับข้อมูลรับรองของผู้ให้บริการผ่านวิธีเชื่อมต่อสี่แบบ
+OpenPlan รับข้อมูลรับรองของผู้ให้บริการผ่านวิธีเชื่อมต่อสี่แบบ
 
 | วิธี | ลักษณะการทำงาน |
 | --- | --- |
@@ -71,15 +71,15 @@ Enterprise CLI และ TUI จะแสดงแบบฟอร์มเหล
 แบบครั้งเดียว ให้ส่งตอนเริ่มโหมด standalone
 
 ```bash
-ANTHROPIC_API_KEY=sk-ant-... opencode --standalone
+ANTHROPIC_API_KEY=sk-ant-... openplan --standalone
 ```
 
 สำหรับเซิร์ฟเวอร์เบื้องหลังที่ใช้ร่วมกัน ให้เพิ่มตัวแปรในสภาพแวดล้อมแบบมีการจัดการ คำสั่งนี้จะหยุดบริการที่ทำงานอยู่
-คำสั่ง OpenCode ถัดไปจะเริ่มใหม่ด้วยค่าใหม่
+คำสั่ง OpenPlan ถัดไปจะเริ่มใหม่ด้วยค่าใหม่
 
 ```bash
-opencode service set env ANTHROPIC_API_KEY sk-ant-...
-opencode auth list
+openplan service set env ANTHROPIC_API_KEY sk-ant-...
+openplan auth list
 ```
 
 การเชื่อมต่อผ่านสภาพแวดล้อมจะปรากฏใน `auth list` ด้วยชนิด `environment` ไม่ใช่บัญชี: `auth logout` ลบไม่ได้
@@ -87,8 +87,8 @@ opencode auth list
 การเชื่อมต่อเดียวกัน
 
 ```bash
-opencode auth list
-opencode service unset env ANTHROPIC_API_KEY
+openplan auth list
+openplan service unset env ANTHROPIC_API_KEY
 ```
 
 ผู้ให้บริการบางรายยังใช้กลไกของตนเองเพื่อค้นหาข้อมูลรับรองตามลำดับจากแหล่งที่มีอยู่ในสภาพแวดล้อม แทนการใช้ตัวแปรคีย์ API
@@ -102,7 +102,7 @@ opencode service unset env ANTHROPIC_API_KEY
 
 ```bash
 gcloud auth application-default login
-GOOGLE_CLOUD_PROJECT=my-project opencode
+GOOGLE_CLOUD_PROJECT=my-project openplan
 ```
 
 ดู[ผู้ให้บริการ](/providers)สำหรับการตั้งค่าเฉพาะผู้ให้บริการและฝั่งเซิร์ฟเวอร์
@@ -113,15 +113,15 @@ GOOGLE_CLOUD_PROJECT=my-project opencode
 บัญชีที่ใช้งานตามป้ายชื่อหรือ ID ข้อมูลรับรอง
 
 ```bash
-opencode auth list
-opencode auth switch anthropic work
+openplan auth list
+openplan auth switch anthropic work
 ```
 
 ลบบัญชีที่บันทึกไว้ด้วย `auth logout` ทั้งสองคำสั่งจะเปิดตัวเลือกเมื่อไม่ระบุอาร์กิวเมนต์ หากไม่มีเทอร์มินัลแบบโต้ตอบ
 ให้ระบุทั้งอินทิเกรชันและป้ายกำกับหรือ ID ข้อมูลรับรองของบัญชี
 
 ```bash
-opencode auth logout anthropic work
+openplan auth logout anthropic work
 ```
 
 ใน TUI `/connect` มีการเพิ่ม เปิดใช้งาน เปลี่ยนชื่อ และลบสำหรับบัญชีที่บันทึกไว้เหมือนกัน
@@ -131,11 +131,11 @@ opencode auth logout anthropic work
 เซิร์ฟเวอร์เก็บคีย์ API และโทเคน OAuth ไว้ในฐานข้อมูล SQLite หากใช้เซิร์ฟเวอร์ในเครื่อง ให้แสดงพาธฐานข้อมูลด้วยคำสั่งนี้
 
 ```bash
-opencode debug paths db
+openplan debug paths db
 ```
 
-พาธปกติของรุ่นที่เผยแพร่คือ `~/.local/share/opencode/opencode.db`; `XDG_DATA_HOME`, ช่องทางการออกรุ่น และ `OPENCODE_DB`
+พาธปกติของรุ่นที่เผยแพร่คือ `~/.local/share/openplan/openplan.db`; `XDG_DATA_HOME`, ช่องทางการออกรุ่น และ `OPENPLAN_DB`
 เปลี่ยนได้ อย่าแก้ไขฐานข้อมูลเพื่อจัดการข้อมูลรับรอง ให้ใช้ `/connect` หรือคำสั่ง `auth`
 
-V2 นำเข้าข้อมูลรับรองที่รองรับจาก `auth.json` แบบเดิมในไดเรกทอรีข้อมูลของ OpenCode ระหว่างการย้าย
+V2 นำเข้าข้อมูลรับรองที่รองรับจาก `auth.json` แบบเดิมในไดเรกทอรีข้อมูลของ OpenPlan ระหว่างการย้าย
 ฐานข้อมูล ข้อมูลรับรองใหม่และที่อัปเดตจะถูกเก็บใน SQLite ไม่ได้เขียนกลับไปยังไฟล์นั้น

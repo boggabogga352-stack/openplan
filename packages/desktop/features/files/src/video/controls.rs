@@ -1,14 +1,14 @@
 //! Stage layout and Chromium-style playback controls for a video open in the Files panel.
 
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::video_overlay::speed;
-use opencode_ui::widgets::button as ui_button;
+use openplan_ui::palette::{Pal, kit};
+use openplan_ui::video_overlay::speed;
+use openplan_ui::widgets::button as ui_button;
 use rune::{
     Anim, Color, Curve, Cx, Easing, El, Family, Icon, Key, Shadow, SurfaceFit, TextStyle, Tx, el,
     icon, row, text,
 };
 use rune_kit::ButtonVariant;
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use super::{
     FileVideo, Scrub, TRACK_INSET, active_fullscreen, enter_fullscreen, exit_fullscreen,
@@ -38,7 +38,7 @@ fn failed_stage<H: FilesHost + 'static>(s: &H, p: &Pal, session_id: &str, path: 
         && s.can_preview_in_browser(session_id);
     let primary = can_browser.then(|| {
         let (sid, at) = (session_id.to_owned(), path.to_owned());
-        ui_button(opencode_i18n::t!("plugin.file.view.openInBrowser"), ButtonVariant::Neutral)
+        ui_button(openplan_i18n::t!("plugin.file.view.openInBrowser"), ButtonVariant::Neutral)
             .build(&kit(p))
             .key("artifact-video-open-browser")
             .on_press(move |h: &mut H, tx: &mut Tx| {
@@ -53,8 +53,8 @@ fn failed_stage<H: FilesHost + 'static>(s: &H, p: &Pal, session_id: &str, path: 
         "artifact-stage",
         "artifact-video-unsupported",
         "artifact-video-reveal",
-        opencode_i18n::t!("rune.files.video.unsupported"),
-        opencode_i18n::t!("rune.files.video.unsupportedHint"),
+        openplan_i18n::t!("rune.files.video.unsupported"),
+        openplan_i18n::t!("rune.files.video.unsupportedHint"),
         primary,
     )
 }
@@ -146,7 +146,7 @@ fn fullscreen_picture_face(v: &FileVideo, controls: Option<El>) -> El {
 
 #[inline(never)]
 fn fullscreen_stage_shell(p: &Pal, path: &str, picture: El, loading: bool) -> El {
-    el().key("artifact-video-fullscreen-stage").role("dialog").label(opencode_kit::path::basename(path).to_owned())
+    el().key("artifact-video-fullscreen-stage").role("dialog").label(openplan_kit::path::basename(path).to_owned())
         .absolute(0.0, 0.0).w_full().h_full().fill(Color::BLACK)
         .child(picture)
         .children(loading.then(|| loading_overlay(p)))
@@ -377,8 +377,8 @@ fn timeline<H: FilesHost + 'static>(sid: &str, path: &str, v: &FileVideo, w: f32
 #[inline(never)]
 fn expand_button_face(shown: bool) -> El {
     el().key("artifact-video-fullscreen").size(BUTTON, BUTTON).center().opacity(if shown { 1.0 } else { 0.0 })
-        .role("button").label_static(opencode_i18n::t!("plugin.file.view.fullscreen"))
-        .help(opencode_i18n::t!("plugin.file.view.fullscreen").to_owned())
+        .role("button").label_static(openplan_i18n::t!("plugin.file.view.fullscreen"))
+        .help(openplan_i18n::t!("plugin.file.view.fullscreen").to_owned())
         .child(el().size(HOVER_DISC, HOVER_DISC).radius(HOVER_DISC / 2.0).hover(Color::BLACK.alpha(0.55)).center().child(icon(&ic::OUTLINE_EXPAND, 20.0).color(Color::WHITE)))
 }
 
@@ -393,8 +393,8 @@ fn expand_button<H: FilesHost + 'static>(sid: &str, path: &str, shown: bool) -> 
 #[inline(never)]
 fn exit_fullscreen_button_face() -> El {
     el().key("artifact-video-exit-fullscreen").size(BUTTON, BUTTON).center()
-        .role("button").label_static(opencode_i18n::t!("rune.files.video.exitFullscreen"))
-        .help(opencode_i18n::t!("rune.files.video.exitFullscreen").to_owned())
+        .role("button").label_static(openplan_i18n::t!("rune.files.video.exitFullscreen"))
+        .help(openplan_i18n::t!("rune.files.video.exitFullscreen").to_owned())
         .child(
             el().size(HOVER_DISC, HOVER_DISC).radius(HOVER_DISC / 2.0).hover(hover())
                 .hover_motion(Anim::new(Curve::tween(0.25, Easing::EASE)), Anim::new(Curve::tween(0.25, Easing::EASE)))

@@ -1,25 +1,25 @@
 ---
 title: "Плагины"
-description: "Добавляйте в OpenCode пакеты npm или локальные каталоги плагинов в opencode.json и включайте или отключайте плагины по ID или шаблону."
+description: "Добавляйте в OpenPlan пакеты npm или локальные каталоги плагинов в openplan.json и включайте или отключайте плагины по ID или шаблону."
 ---
 
-В `opencode.json(c)` можно указать опубликованный пакет, пакет с версией или с префиксом области видимости npm, либо локальный каталог плагина.
+В `openplan.json(c)` можно указать опубликованный пакет, пакет с версией или с префиксом области видимости npm, либо локальный каталог плагина.
 
 ## Настройка
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "plugins": [
-    "opencode-acme-plugin",
-    "opencode-acme-plugin@1.2.0",
-    "@acme/opencode-plugin",
+    "openplan-acme-plugin",
+    "openplan-acme-plugin@1.2.0",
+    "@acme/openplan-plugin",
     "./plugins/local",
     "../shared/plugin",
     "/absolute/path/plugin",
     "file:///home/me/plugins/local",
     {
-      "package": "@acme/opencode-plugin",
+      "package": "@acme/openplan-plugin",
       "options": {
         "agent": "reviewer",
         "strict": true,
@@ -31,37 +31,37 @@ description: "Добавляйте в OpenCode пакеты npm или лока�
 
 Относительные пути разрешаются от файла конфигурации, содержащего запись.
 
-Настроенные локальные пути должны быть каталогами. Путь к отдельному файлу пропускается. О том, как OpenCode находит каждую часть в каталоге, см. [Загрузка](/build/plugins#load).
+Настроенные локальные пути должны быть каталогами. Путь к отдельному файлу пропускается. О том, как OpenPlan находит каждую часть в каталоге, см. [Загрузка](/build/plugins#load).
 
 Массивы плагинов из применимых файлов конфигурации применяются от низшего приоритета к высшему, а не заменяют друг друга.
 
 ```text
-~/.config/opencode/opencode.jsonc
-./opencode.jsonc
-./.opencode/opencode.jsonc
+~/.config/openplan/openplan.jsonc
+./openplan.jsonc
+./.openplan/openplan.jsonc
 ```
 
 ## Обнаружение
 
-OpenCode также загружает непосредственные файлы `.ts` и `.js` и каталоги пакетов плагинов первого уровня из каждого обнаруженного каталога `.opencode/plugins/`.
+OpenPlan также загружает непосредственные файлы `.ts` и `.js` и каталоги пакетов плагинов первого уровня из каждого обнаруженного каталога `.openplan/plugins/`.
 
 ```text
-.opencode/
+.openplan/
 └── plugins/
     ├── concise.ts
     ├── reviewer.js
     └── acme-package/
 ```
 
-Глобальные плагины используют ту же схему обнаружения в каталоге конфигурации OpenCode.
+Глобальные плагины используют ту же схему обнаружения в каталоге конфигурации OpenPlan.
 
 ```text
-~/.config/opencode/plugins/
+~/.config/openplan/plugins/
 ```
 
-Каталог `plugins/` рядом с `opencode.json(c)` в корне проекта не обнаруживается автоматически; настройте его каталоги плагинов явно или перенесите его в `.opencode/`.
+Каталог `plugins/` рядом с `openplan.json(c)` в корне проекта не обнаруживается автоматически; настройте его каталоги плагинов явно или перенесите его в `.openplan/`.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": ["./plugins/local"]
 }
@@ -71,63 +71,63 @@ OpenCode также загружает непосредственные файл
 
 Записи плагинов обрабатываются по порядку. Поставьте `-` перед ID или шаблоном, чтобы отключить его, используйте `*` для всех плагинов и `.*` для совпадения с префиксом ID. Более поздний ID снова включает плагин.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "plugins": ["*", "-opencode.provider.*", "opencode.provider.openai", "-acme.reviewer"]
+  "plugins": ["*", "-openplan.provider.*", "openplan.provider.openai", "-acme.reviewer"]
 }
 ```
 
-Чтобы отключить уведомление, добавляемое в новые форки, добавьте `"-opencode.fork-notice"` в `plugins`.
+Чтобы отключить уведомление, добавляемое в новые форки, добавьте `"-openplan.fork-notice"` в `plugins`.
 
-Два встроенных плагина игнорируют удаление, чтобы репозиторий не мог отключить применение [политик](/policies): `opencode.config.policy` и `opencode.provider.opencode` — подключение Console, доставляющее политики организации.
+Два встроенных плагина игнорируют удаление, чтобы репозиторий не мог отключить применение [политик](/policies): `openplan.config.policy` и `openplan.provider.openplan` — подключение Console, доставляющее политики организации.
 
 ## Команды CLI
 
 Устанавливайте, перечисляйте, проверяйте, обновляйте и удаляйте глобальные пакетные плагины через CLI.
 
 ```sh
-opencode plugin add opencode-acme-plugin@1.2.0
-opencode plugin list
-opencode plugin list --builtin
-opencode plugin check
-opencode plugin update
-opencode plugin update opencode-acme-plugin
-opencode plugin remove opencode-acme-plugin@1.2.0
+openplan plugin add openplan-acme-plugin@1.2.0
+openplan plugin list
+openplan plugin list --builtin
+openplan plugin check
+openplan plugin update
+openplan plugin update openplan-acme-plugin
+openplan plugin remove openplan-acme-plugin@1.2.0
 ```
 
 `plugin check` проверяет обновления пакетных плагинов для сервера, только GUI и только TUI. `plugin update` обновляет все устаревшие пакеты; передайте настроенную цель пакета, чтобы проверить или обновить только его. Локальные плагины и точные ревизии пакетов пропускаются.
 
-Пакет обновляет себя, если указывает, за чем следовать: `name@latest`, диапазон версий вроде `name@^1.2.0`, `name@~1.2.0`, `name@1.x` или `name@>=1.2.0 <2`, ветку Git вроде `github:acme/plugin#main` или диапазон Git `semver:`. OpenCode проверяет его при запуске и каждые 24 часа, устанавливает более новую версию и перезагружает её. Диапазон переходит только на версии внутри него. Если новая версия не загружается, предыдущая продолжает работать и остаётся установленной.
+Пакет обновляет себя, если указывает, за чем следовать: `name@latest`, диапазон версий вроде `name@^1.2.0`, `name@~1.2.0`, `name@1.x` или `name@>=1.2.0 <2`, ветку Git вроде `github:acme/plugin#main` или диапазон Git `semver:`. OpenPlan проверяет его при запуске и каждые 24 часа, устанавливает более новую версию и перезагружает её. Диапазон переходит только на версии внутри него. Если новая версия не загружается, предыдущая продолжает работать и остаётся установленной.
 
 Если указать только имя (`name`) или репозиторий (`github:acme/plugin`), пакет останется на установленной версии. То же касается других тегов npm вроде `name@next` и тегов Git. `plugin check` всё равно сообщает о доступных обновлениях, а `plugin update` устанавливает их. Если указать точную версию или хеш коммита, пакет закрепляется на этой версии.
 
 Установка пакетов принимает имена npm с версиями, тегами или диапазонами, а также совместимые с npm спецификации Git-пакетов. Git-репозитории могут использовать хостинговые сокращения, HTTPS или SSH, включая приватные репозитории, доступные через ваши существующие учётные данные Git.
 
 ```sh
-opencode plugin add @acme/opencode-plugin@latest
-opencode plugin add github:acme/opencode-plugin
-opencode plugin add git+ssh://git@github.com/acme/opencode-plugin.git#main
-opencode plugin add 'github:acme/plugins#main::path:packages/opencode-plugin'
+openplan plugin add @acme/openplan-plugin@latest
+openplan plugin add github:acme/openplan-plugin
+openplan plugin add git+ssh://git@github.com/acme/opencode-plugin.git#main
+openplan plugin add 'github:acme/plugins#main::path:packages/openplan-plugin'
 ```
 
 Поддерживаются ветки, теги, полные хеши коммитов и селекторы подкаталога репозитория npm `::path:`. Локальные пути настраивайте напрямую; tarball и цели-псевдонимы npm не принимаются `plugin add`.
 
 ## Перезагрузка
 
-Изменения в отслеживаемых каталогах конфигурации перезагружаются автоматически. При запуске сервер сразу загружает кэшированные пакетные плагины, устанавливает отсутствующие пакеты в фоне и проверяет обновления незакреплённых плагинов npm и Git. Точные версии npm и полные хеши коммитов Git остаются закреплёнными. Изменения в неотслеживаемых локальных зависимостях всё ещё могут требовать перезапуска OpenCode.
+Изменения в отслеживаемых каталогах конфигурации перезагружаются автоматически. При запуске сервер сразу загружает кэшированные пакетные плагины, устанавливает отсутствующие пакеты в фоне и проверяет обновления незакреплённых плагинов npm и Git. Точные версии npm и полные хеши коммитов Git остаются закреплёнными. Изменения в неотслеживаемых локальных зависимостях всё ещё могут требовать перезапуска OpenPlan.
 
 ```sh
-touch .opencode/plugins/concise/index.ts
-opencode service restart
+touch .openplan/plugins/concise/index.ts
+openplan service restart
 ```
 
 ## Desktop
 
-Плагин, экспортирующий `./gui-experimental`, также добавляет панели, команды или настройки в OpenCode Desktop. Приложение загружает плагины с сервера, который запускает, поэтому настройте плагин в глобальном `opencode.json(c)`, чтобы использовать его в каждом окне.
+Плагин, экспортирующий `./gui-experimental`, также добавляет панели, команды или настройки в OpenPlan Desktop. Приложение загружает плагины с сервера, который запускает, поэтому настройте плагин в глобальном `openplan.json(c)`, чтобы использовать его в каждом окне.
 
-```jsonc title="~/.config/opencode/opencode.jsonc"
+```jsonc title="~/.config/openplan/openplan.jsonc"
 {
-  "plugins": ["opencode-acme-plugin"],
+  "plugins": ["openplan-acme-plugin"],
 }
 ```
 
@@ -139,7 +139,7 @@ opencode service restart
 
 ```json title="cli.json"
 {
-  "plugins": ["opencode-acme-cli"]
+  "plugins": ["openplan-acme-cli"]
 }
 ```
 

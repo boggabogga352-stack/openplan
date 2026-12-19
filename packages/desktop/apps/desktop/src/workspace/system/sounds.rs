@@ -1,4 +1,4 @@
-//! Desktop's sound effects (`shell/notifications/sound.ts`, `@opencode/ui/assets/audio`): the
+//! Desktop's sound effects (`shell/notifications/sound.ts`, `@openplan/ui/assets/audio`): the
 //! sound Settings › Notifications › Sound effects picks for each event, played when the agent
 //! finishes or fails in a session with an open tab (or a listed session in list-based navigation layouts), or asks
 //! a permission or a question, and as
@@ -68,7 +68,7 @@ fn claim_key(key: &str) -> bool {
 /// window with the session's tab decides, and the sound plays once for the event.
 /// Matches `packages/app/src/shell/notifications/notification.tsx` (`handleSessionIdle`,
 /// `handleSessionError`, `handleRequest`) and `coordinator.ts` (`coordinator.sound`).
-fn completion_turn_key(server: &opencode_kit::servers::ServerKey, ty: &str, sid: &str, idle_ms: i64) -> String {
+fn completion_turn_key(server: &openplan_kit::servers::ServerKey, ty: &str, sid: &str, idle_ms: i64) -> String {
     format!("{}\0turn:{ty}:{sid}:{idle_ms}", server.as_str())
 }
 
@@ -80,7 +80,7 @@ fn form_kind_sound<'a>(sounds: &'a crate::settings::Sounds, kind: &str) -> Optio
     }
 }
 
-fn request_sound_key(server: &opencode_kit::servers::ServerKey, kind: &str, req_id: &str) -> String {
+fn request_sound_key(server: &openplan_kit::servers::ServerKey, kind: &str, req_id: &str) -> String {
     format!("{}\0{kind}:{req_id}", server.as_str())
 }
 
@@ -124,7 +124,7 @@ pub enum ResyncSoundPriority {
 #[derive(Clone, Copy)]
 pub enum ResyncSoundKind<'a> {
     Session { sid: &'a str, failed: bool, stamp: i64 },
-    Pending(&'a opencode_kit::model::Pending),
+    Pending(&'a openplan_kit::model::Pending),
 }
 
 /// Decides whether `kind` should sound using the same rules as [`decide`] and claims its dedup
@@ -155,13 +155,13 @@ pub fn claim_and_decide_resync<'a>(
         ResyncSoundKind::Pending(pending) => {
             let sounds = &app.settings.sounds;
             let (kind_tag, asker, req_id, clip) = match pending {
-                opencode_kit::model::Pending::Permission { id, session, required, .. } => {
+                openplan_kit::model::Pending::Permission { id, session, required, .. } => {
                     if !*required && app.auto_accepts(session) {
                         return None;
                     }
                     ("permission", session.as_str(), id.as_str(), sounds.permissions.as_deref()?)
                 }
-                opencode_kit::model::Pending::Form { id, session, kind, .. } => {
+                openplan_kit::model::Pending::Form { id, session, kind, .. } => {
                     let kind = kind.as_deref()?;
                     (kind, session.as_str(), id.as_str(), form_kind_sound(sounds, kind)?)
                 }
@@ -355,7 +355,7 @@ mod platform {
         let ticket = GENERATION.fetch_add(1, Ordering::AcqRel).wrapping_add(1);
         WAKE.notify_all();
         std::thread::Builder::new()
-            .name("opencode-sound".into())
+            .name("openplan-sound".into())
             .spawn(move || {
                 if GENERATION.load(Ordering::Acquire) != ticket || !ensure_cached(&dir, &path, wav) {
                     return;
@@ -371,7 +371,7 @@ mod platform {
         let ticket = GENERATION.fetch_add(1, Ordering::AcqRel).wrapping_add(1);
         WAKE.notify_all();
         std::thread::Builder::new()
-            .name("opencode-sound".into())
+            .name("openplan-sound".into())
             .spawn(move || {
                 if GENERATION.load(Ordering::Acquire) != ticket {
                     return;

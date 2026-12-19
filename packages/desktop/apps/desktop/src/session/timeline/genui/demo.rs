@@ -4,7 +4,7 @@
 //! and after outline, code and Mermaid. `--scene genui-stream` streams a plan into it. The
 //! story (Timeline › Generative UI) streams either one again on R; F finishes it.
 
-use opencode_kit::model::{Assistant, Message, Part};
+use openplan_kit::model::{Assistant, Message, Part};
 use rune::Play;
 use serde_json::json;
 

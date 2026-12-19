@@ -1,4 +1,4 @@
-//! Line-delimited JSON wire protocol between `crates/browser-pane` and `opencode-browser-engine`.
+//! Line-delimited JSON wire protocol between `crates/browser-pane` and `openplan-browser-engine`.
 
 mod engine;
 mod host;

@@ -2,13 +2,13 @@
 //! overlays, and per-frame polling).
 
 use super::{SETTINGS_PAGES, SETTINGS_SCREEN};
-use opencode_feature_settings::{
+use openplan_feature_settings::{
     ABOUT_NOTICES_OVERLAY_ID, GO_USAGE_OVERLAY_ID, OVERLAY_ID, PROVIDER_REMOVAL_OVERLAY_ID, Scheme, Settings,
     THEME_PICKER_OVERLAY_ID, WORKTREE_DELETE_OVERLAY_ID, change_settings, pages, set_fold_user, set_scheme,
     set_show_agent,
 };
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration};
-use opencode_kit::model::Project;
+use openplan_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration};
+use openplan_kit::model::Project;
 use rune::{KeyEvent, Tx};
 
 use crate::App;
@@ -157,7 +157,7 @@ impl App {
         }
     }
 
-    /// Whether Settings can be popped out into its own window from this window (`opencode#67759`).
+    /// Whether Settings can be popped out into its own window from this window (`openplan#67759`).
     pub fn can_pop_out_settings(&self) -> bool {
         #[cfg(target_arch = "wasm32")]
         {
@@ -170,7 +170,7 @@ impl App {
     }
 
     /// Opens (or focuses and navigates) Settings in a dedicated window and closes inline Settings
-    /// here if it was open (`surface.popOut()`, `opencode#67759`).
+    /// here if it was open (`surface.popOut()`, `openplan#67759`).
     pub fn pop_out_settings(&mut self, tx: &mut Tx) -> bool {
         if !self.can_pop_out_settings() {
             return false;
@@ -197,7 +197,7 @@ impl App {
 
     /// Initializes a freshly opened dedicated Settings window at `(page, server)`.
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) fn open_settings_window_target(&mut self, page: pages::Page, server: opencode_kit::servers::ServerKey) {
+    pub(crate) fn open_settings_window_target(&mut self, page: pages::Page, server: openplan_kit::servers::ServerKey) {
         if self.kernel.slots.untracked(&SETTINGS_PAGES).server.key != server {
             self.kernel.slots.get_mut(&SETTINGS_PAGES).server.key = server;
         }
@@ -206,7 +206,7 @@ impl App {
 
     /// Navigates an already-open dedicated Settings window to `(page, server)`.
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) fn navigate_settings_window(&mut self, page: pages::Page, server: opencode_kit::servers::ServerKey, tx: &mut Tx) {
+    pub(crate) fn navigate_settings_window(&mut self, page: pages::Page, server: openplan_kit::servers::ServerKey, tx: &mut Tx) {
         if self.kernel.slots.untracked(&SETTINGS_PAGES).server.key != server {
             self.kernel.slots.get_mut(&SETTINGS_PAGES).server.key = server;
         }
@@ -251,7 +251,7 @@ impl Feature<App> for SettingsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "settings",
-                opencode_i18n::key!("command.settings.open"),
+                openplan_i18n::key!("command.settings.open"),
                 crate::commands::order::SETTINGS,
                 |s, tx| s.toggle_settings(tx),
             )
@@ -260,7 +260,7 @@ impl Feature<App> for SettingsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "settings.openWindow",
-                opencode_i18n::key!("command.settings.openWindow"),
+                openplan_i18n::key!("command.settings.openWindow"),
                 crate::commands::order::SETTINGS_WINDOW,
                 |s, tx| {
                     s.pop_out_settings(tx);
@@ -272,7 +272,7 @@ impl Feature<App> for SettingsFeature {
         // Flips Text rendering from the palette, to compare renderers on the same screen.
         builder.add_command(CommandEntry::<App>::from_key(
             "text-rendering.cycle",
-            opencode_i18n::key!("rune.textRendering.cycle"),
+            openplan_i18n::key!("rune.textRendering.cycle"),
             crate::commands::order::TEXT_RENDERING_CYCLE,
             |s, _| s.set_text_renderer(s.settings.text_renderer.cycle()),
         ));
@@ -357,13 +357,13 @@ impl Feature<App> for SettingsFeature {
         #[cfg(target_arch = "wasm32")]
         {
             builder.add_setup("settings.themes_waker", |_, w| {
-                opencode_ui::themes::register_waker(w);
+                openplan_ui::themes::register_waker(w);
             });
             builder.schedule(stage::REACT_STATUS, "settings.themes_catalog", |_, _, tx| {
                 thread_local! {
                     static SEEN_GENERATION: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
                 }
-                let generation = opencode_ui::themes::generation();
+                let generation = openplan_ui::themes::generation();
                 if SEEN_GENERATION.replace(generation) != generation {
                     tx.instant();
                     return true;

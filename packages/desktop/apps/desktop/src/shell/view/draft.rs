@@ -48,7 +48,7 @@ pub(super) fn composer_stamp(s: &App, p: &Pal) -> u64 {
             missing,
             retained,
             super::draft_location::used_state(),
-            s.draft_project().is_some_and(|proj| opencode_kit::model::project_git(&proj.id)),
+            s.draft_project().is_some_and(|proj| openplan_kit::model::project_git(&proj.id)),
         ),
         super::composer::selected_model_badge(s),
         (
@@ -89,7 +89,7 @@ fn draft_heading() -> El {
         .h(1.0)
         .role("heading")
         .level(1)
-        .label_static(opencode_i18n::t!("command.session.new"))
+        .label_static(openplan_i18n::t!("command.session.new"))
 }
 
 /// The new-session page, as Desktop's `new-session/view.tsx`: the wordmark about a quarter of
@@ -156,7 +156,7 @@ pub(crate) fn draft_page(s: &App, p: &Pal, panel_sz: (f32, f32)) -> El {
             super::project_servers_stamp(),
             s.kernel.slots.version(&crate::new_worktree::NEW_WORKTREE),
             super::draft_location::used_state(),
-            s.draft_project().is_some_and(|proj| opencode_kit::model::project_git(&proj.id)),
+            s.draft_project().is_some_and(|proj| openplan_kit::model::project_git(&proj.id)),
             show_folder,
         );
         // Sibling region keeps `has_retained` from propagating onto the location bar; the inner

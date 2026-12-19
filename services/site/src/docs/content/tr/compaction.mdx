@@ -1,6 +1,6 @@
 ---
 title: "Sıkıştırma"
-description: "Sıkıştırma, daha eski konuşmayı otomatik olarak veya istendiğinde özetler; böylece bir OpenCode oturumu modelin bağlam sınırını aşarak devam edebilir."
+description: "Sıkıştırma, daha eski konuşmayı otomatik olarak veya istendiğinde özetler; böylece bir OpenPlan oturumu modelin bağlam sınırını aşarak devam edebilir."
 ---
 
 Sıkıştırma, daha eski konuşmayı bir özetle değiştirerek uzun bir oturumda yer açar; böylece oturum modelin bağlam sınırını
@@ -8,7 +8,7 @@ aşarak devam edebilir.
 
 ## Nasıl çalışır
 
-Bir oturum modelin bağlam sınırına yaklaştığında OpenCode mevcut konuşmanın tamamını özetler. Ayrıca en son konuşmayı,
+Bir oturum modelin bağlam sınırına yaklaştığında OpenPlan mevcut konuşmanın tamamını özetler. Ayrıca en son konuşmayı,
 varsayılan olarak yaklaşık 15.000 token, özetin yanında tutar; böylece son döneme ait kesin ayrıntılar kullanılabilir kalır.
 
 ```text
@@ -24,9 +24,9 @@ kullanmasını sağlar. Sonraki sıkıştırmalar, o kontrol noktasından bu yan
 
 Otomatik sıkıştırma varsayılan olarak açıktır:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": true,
     "keep": { "tokens": 15000 },
@@ -42,7 +42,7 @@ Sıkıştırma kayıplıdır. Son döneme ait kesin ayrıntılar önemliyse `kee
 Kısa bir geçmişte bile istediğiniz zaman sıkıştırma isteyebilirsiniz:
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{}'
+openplan api post /api/session/ses_example/compact --data '{}'
 ```
 
 `api` komutu arka plan hizmetini keşfeder ve kimliğini doğrular. Yanıtı, isteğin kabul edildiğini doğrular; özeti beklemez.
@@ -59,16 +59,16 @@ Kesin bir yeniden denemeyi idempotent yapmak için bir `id` iletin. Aynı kimli�
 çakışma döndürür.
 
 ```sh
-opencode api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
+openplan api post /api/session/ses_example/compact --data '{"id":"msg_compact_once"}'
 ```
 
 ## Ayarlar
 
-Herhangi bir [OpenCode yapılandırma dosyasına](/config) `compaction` ekleyin:
+Herhangi bir [OpenPlan yapılandırma dosyasına](/config) `compaction` ekleyin:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "auto": false,
     "keep": { "tokens": 24000 },
@@ -104,13 +104,13 @@ Herhangi bir [OpenCode yapılandırma dosyasına](/config) `compaction` ekleyin:
 
 Pencerenin boyutunu modelin girdi limiti (`limit.input`) belirler. Modelin bağlam limiti (`limit.context`) daha düşükse
 o limit kullanılır. Modelde bu limitlerden yalnızca biri varsa pencerenin boyutu o limite eşittir. İkisi de yoksa
-otomatik sıkıştırma yapılmaz. Ancak sağlayıcı bir isteği fazla uzun olduğu için reddederse OpenCode bir kez sıkıştırma yapar.
+otomatik sıkıştırma yapılmaz. Ancak sağlayıcı bir isteği fazla uzun olduğu için reddederse OpenPlan bir kez sıkıştırma yapar.
 
 Yapılandırmada belirttiğiniz limitler yalnızca karşılık geldikleri alanın değerini değiştirir. Katalogda her iki limit de
 ayarlıysa yalnızca `limit.context` değerini artırmak, pencereyi katalogdaki girdi limitiyle sınırlı bırakır. Bu durumda
 `limit.input` değerini de ayarlayın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
     "openai": {
@@ -126,23 +126,23 @@ ayarlıysa yalnızca `limit.context` değerini artırmak, pencereyi katalogdaki 
 
 ## Model
 
-Varsayılan olarak OpenCode özeti oturumun modelini kullanarak kendisi yazar. Özetler için başka bir model kullanmak üzere
+Varsayılan olarak OpenPlan özeti oturumun modelini kullanarak kendisi yazar. Özetler için başka bir model kullanmak üzere
 `agents.compaction.model` ayarlayın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "compaction": { "model": "anthropic/claude-sonnet-5-5" },
   },
 }
 ```
 
-Bu model çözülemezse OpenCode oturumun modeline geri döner.
+Bu model çözülemezse OpenPlan oturumun modeline geri döner.
 
 ## Arka plan sıkıştırması
 
-OpenCode özeti oturum devam ederken önceden yazar ve sıkıştırma zamanı geldiğinde onu devreye alır. Böylece otomatik
+OpenPlan özeti oturum devam ederken önceden yazar ve sıkıştırma zamanı geldiğinde onu devreye alır. Böylece otomatik
 sıkıştırma, özet yazmak için oturumu duraklatmaz:
 
 ```text
@@ -163,9 +163,9 @@ Küçük bağlam pencerelerinde özetleme en geç, son sıkıştırmadan sonraki
 
 Yalnızca sıkıştırma zamanı geldiğinde özet yazmak için bunu kapatın:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "compaction": {
     "background": false,
   },
@@ -177,9 +177,9 @@ Yalnızca sıkıştırma zamanı geldiğinde özet yazmak için bunu kapatın:
 Bazı sağlayıcılar konuşmayı kendi taraflarında sıkıştırabilir. Bunu `settings.compaction` ile sağlayıcı veya model başına
 etkinleştirin:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": { "compaction": { "type": "native" } },
@@ -191,10 +191,10 @@ etkinleştirin:
 }
 ```
 
-Model ayarı sağlayıcı ayarını geçersiz kılar. `native` sağlayıcının sıkıştırmasını, `summary` OpenCode'un kendi
+Model ayarı sağlayıcı ayarını geçersiz kılar. `native` sağlayıcının sıkıştırmasını, `summary` OpenPlan'un kendi
 sıkıştırmasını kullanır.
 
-Sağlayıcı tarafında sıkıştırma için OpenCode konuşmayı sağlayıcının sıkıştırma endpoint'ine gönderir. Sağlayıcı, daha eski konuşmanın
+Sağlayıcı tarafında sıkıştırma için OpenPlan konuşmayı sağlayıcının sıkıştırma endpoint'ine gönderir. Sağlayıcı, daha eski konuşmanın
 yerine geçen opak ve şifreli bir öğe döndürür. Son mesajlarınız ve ekleriniz `keep.tokens` değerine kadar onun yanında
 tutulur:
 
@@ -208,7 +208,7 @@ after    [ encrypted checkpoint + recent user messages ]
 | Destek | OpenAI Responses modelleri. Destek dağıtıma ve modele göre değişir. |
 | Eşik | Özet sıkıştırmayla aynı `auto` ve `buffer` ayarları. Elle istekler de çalışır. |
 | Taşınabilirlik | Şifreli bir kontrol noktası yalnızca aynı sağlayıcı ve modelle çalışır. Model değiştirirseniz oturum bunun yerine özgün konuşmadan devam eder. |
-| Çok uzun | Sağlayıcı bir sıkıştırmayı çok uzun diye reddederse OpenCode daha küçük bir istekle yeniden dener. Özete geçmez. |
+| Çok uzun | Sağlayıcı bir sıkıştırmayı çok uzun diye reddederse OpenPlan daha küçük bir istekle yeniden dener. Özete geçmez. |
 
 ## Özetler
 
@@ -234,7 +234,7 @@ Sıkıştırmadan sonra talimat dosyalarınızın güncel sürümleri oturumun t
 | --- | --- |
 | Model | Özetle sıkıştırmada `agents.compaction.model` ayarı varsa o model, yoksa oturumun modeli kullanılır. Sağlayıcı tarafında sıkıştırmada her zaman oturumun modeli kullanılır. |
 | Geçmiş | Sıkıştırma, yerine geçecek daha eski konuşmaya ihtiyaç duyar. Bir istek çoğunlukla sabit talimatlar ve araç şemalarından oluşuyorsa yer açamaz. |
-| Boyut | Sıkıştırılacak konuşma çok uzunsa OpenCode kısaltılmış bir metin gönderir ve en eski mesajlaşmaları atlayabilir. |
+| Boyut | Sıkıştırılacak konuşma çok uzunsa OpenPlan kısaltılmış bir metin gönderir ve en eski mesajlaşmaları atlayabilir. |
 | Kurtarma | Çok uzun diye reddedilen bir istek sıkıştırılır ve bir kez yeniden denenir. İkinci ret hata olarak döndürülür. |
 | Depolama | Daha eski mesajlar artık modele gönderilmese de saklı kalır. |
 

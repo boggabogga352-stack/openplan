@@ -2,7 +2,7 @@
 //! code block, or a table, wider than the timeline (it scrolls sideways), and the `/` command list
 //! long enough to scroll. `--scene scroll-wide-code`, `scroll-wide-table`, `scroll-commands`.
 
-use opencode_kit::model::{Assistant, Message, Part};
+use openplan_kit::model::{Assistant, Message, Part};
 use rune::{TextEdit, Tx};
 use serde_json::json;
 

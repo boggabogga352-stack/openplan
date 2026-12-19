@@ -1,10 +1,10 @@
 //! Settings > Preferences > Navigation: Tabs or Sidebar; the sidebar's own List options menu holds
 //! the rest, its Sort included (`packages/app/src/shell/navigation/settings-page.tsx`,
-//! `opencode#67793`, `opencode#67795`).
+//! `openplan#67793`, `openplan#67795`).
 
-use opencode_i18n::t;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::PopupHost;
+use openplan_i18n::t;
+use openplan_ui::palette::Pal;
+use openplan_ui::popup::PopupHost;
 use rune::{El, Tx};
 
 use crate::host::SettingsHost;

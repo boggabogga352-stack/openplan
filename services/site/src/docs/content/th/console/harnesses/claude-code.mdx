@@ -7,12 +7,12 @@ Claude Code ใช้ Anthropic Messages API ตั้งค่าตัวแ�
 
 <Callout>
   [Console CLI](/console/harnesses#console-cli) ตั้งค่า Claude Code ได้ด้วยคำสั่งเดียว รวมถึงนโยบาย
-  เซิร์ฟเวอร์ MCP สกิล และคำแนะนำของเวิร์กสเปซ รัน `npx @opencode/console setup claude-code` ขั้นตอนด้านล่างเป็น
+  เซิร์ฟเวอร์ MCP สกิล และคำแนะนำของเวิร์กสเปซ รัน `npx @openplan/console setup claude-code` ขั้นตอนด้านล่างเป็น
   การตั้งค่าด้วยตัวเอง
 </Callout>
 
 ```bash
-export ANTHROPIC_BASE_URL="https://opencode.ai/inference/anthropic"
+export ANTHROPIC_BASE_URL="https://openplan.ai/inference/anthropic"
 export ANTHROPIC_AUTH_TOKEN="oc_sk_..."
 claude --model claude-sonnet-5-5
 ```
@@ -27,7 +27,7 @@ claude --model claude-sonnet-5-5
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
@@ -51,7 +51,7 @@ Claude Code จะต่อท้าย `/v1/messages` เข้ากับ bas
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://opencode.ai/inference/go/anthropic",
+    "ANTHROPIC_BASE_URL": "https://openplan.ai/inference/go/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "oc_sk_...",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "minimax-m3",
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-5-5"
@@ -73,7 +73,7 @@ claude --model gpt-6.1-sol
 เพิ่มเซิร์ฟเวอร์ [Console MCP](/console/harnesses#console-mcp) สำหรับทุกโปรเจกต์ของคุณ
 
 ```bash
-claude mcp add --transport http --scope user opencode-console https://opencode.ai/console/mcp
+claude mcp add --transport http --scope user openplan-console https://openplan.ai/console/mcp
 ```
 
-รัน `/mcp` ใน Claude Code เลือก `opencode-console` แล้วลงชื่อเข้าใช้จากเบราว์เซอร์
+รัน `/mcp` ใน Claude Code เลือก `openplan-console` แล้วลงชื่อเข้าใช้จากเบราว์เซอร์

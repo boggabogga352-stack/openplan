@@ -8,8 +8,8 @@
 
 use std::borrow::Cow;
 
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::PopupHost;
+use openplan_ui::palette::Pal;
+use openplan_ui::popup::PopupHost;
 use rune::{El, Tx};
 
 use crate::Settings;
@@ -62,7 +62,7 @@ pub enum RowDescription {
     /// No description rendered below the row title.
     None,
     /// Static translated message key.
-    Static(opencode_i18n::Key),
+    Static(openplan_i18n::Key),
     /// Dynamic description derived from live settings/host state (e.g. keybind chord or directory).
     Dynamic(fn(&Settings, &dyn SettingsHost) -> Cow<'static, str>),
 }
@@ -75,7 +75,7 @@ pub enum SearchDescription {
     /// Omit description from `Entry.description` (matches official `search-catalog.ts` entries).
     Omit,
     /// Index a specific static key (for rows whose rendered description is dynamic).
-    Key(opencode_i18n::Key),
+    Key(openplan_i18n::Key),
 }
 
 /// Search-index metadata shared with `search::index`.
@@ -178,9 +178,9 @@ pub enum PreferenceControl {
 #[derive(Clone, Copy)]
 pub struct PreferenceRow {
     pub page: PreferencePage,
-    pub section: Option<opencode_i18n::Key>,
+    pub section: Option<openplan_i18n::Key>,
     pub key: PreferenceKey,
-    pub title: opencode_i18n::Key,
+    pub title: openplan_i18n::Key,
     pub description: RowDescription,
     pub visible: fn(&Settings, &dyn SettingsHost) -> bool,
     pub search: Option<PreferenceSearch>,
@@ -201,7 +201,7 @@ pub(crate) fn map_options<T: Copy>(items: &[T], name: fn(T) -> &'static str, lab
 }
 
 impl PreferenceRow {
-    const fn new(page: PreferencePage, key: PreferenceKey, title: opencode_i18n::Key, description: RowDescription, control: PreferenceControl) -> Self {
+    const fn new(page: PreferencePage, key: PreferenceKey, title: openplan_i18n::Key, description: RowDescription, control: PreferenceControl) -> Self {
         Self {
             page,
             section: None,
@@ -218,8 +218,8 @@ impl PreferenceRow {
     pub const fn switch(
         page: PreferencePage,
         key: PreferenceKey,
-        title: opencode_i18n::Key,
-        description: opencode_i18n::Key,
+        title: openplan_i18n::Key,
+        description: openplan_i18n::Key,
         get: fn(&Settings) -> bool,
         write: fn(&mut Settings, bool),
     ) -> Self {
@@ -236,8 +236,8 @@ impl PreferenceRow {
     pub const fn switch_host(
         page: PreferencePage,
         key: PreferenceKey,
-        title: opencode_i18n::Key,
-        description: opencode_i18n::Key,
+        title: openplan_i18n::Key,
+        description: openplan_i18n::Key,
         get: fn(&Settings) -> bool,
         write: fn(&mut dyn SettingsHost, bool),
     ) -> Self {
@@ -254,8 +254,8 @@ impl PreferenceRow {
     pub const fn switch_host_tx(
         page: PreferencePage,
         key: PreferenceKey,
-        title: opencode_i18n::Key,
-        description: opencode_i18n::Key,
+        title: openplan_i18n::Key,
+        description: openplan_i18n::Key,
         get: fn(&Settings) -> bool,
         write: fn(&mut dyn SettingsHost, bool, &mut Tx),
     ) -> Self {
@@ -272,7 +272,7 @@ impl PreferenceRow {
     pub const fn choice<C: Choice>(
         page: PreferencePage,
         key: PreferenceKey,
-        title: opencode_i18n::Key,
+        title: openplan_i18n::Key,
         description: RowDescription,
         current: fn(&Settings) -> &'static str,
         write: fn(&mut Settings, &str),
@@ -284,7 +284,7 @@ impl PreferenceRow {
     pub const fn select(
         page: PreferencePage,
         key: PreferenceKey,
-        title: opencode_i18n::Key,
+        title: openplan_i18n::Key,
         description: RowDescription,
         options: fn(&dyn SettingsHost) -> Vec<(String, String)>,
         current: ChoiceCurrent,
@@ -293,7 +293,7 @@ impl PreferenceRow {
         Self::new(page, key, title, description, PreferenceControl::Choice(ChoiceControl { options, current, set, preview: None }))
     }
 
-    pub const fn section(mut self, section: opencode_i18n::Key) -> Self {
+    pub const fn section(mut self, section: openplan_i18n::Key) -> Self {
         self.section = Some(section);
         self
     }
@@ -319,7 +319,7 @@ impl PreferenceRow {
         self
     }
 
-    pub const fn search_description(mut self, key: opencode_i18n::Key) -> Self {
+    pub const fn search_description(mut self, key: openplan_i18n::Key) -> Self {
         if let Some(mut search) = self.search {
             search.description = SearchDescription::Key(key);
             self.search = Some(search);
@@ -363,20 +363,20 @@ impl PreferenceRow {
 
     /// Translated title string in the active locale.
     pub fn title_text(&self) -> &'static str {
-        opencode_i18n::I18N.text(self.title)
+        openplan_i18n::I18N.text(self.title)
     }
 
     /// Translated description string for rendering (borrowed when static or empty).
     pub fn description_text(&self, host: &dyn SettingsHost) -> Cow<'static, str> {
         match self.description {
             RowDescription::None => Cow::Borrowed(""),
-            RowDescription::Static(key) => Cow::Borrowed(opencode_i18n::I18N.text(key)),
+            RowDescription::Static(key) => Cow::Borrowed(openplan_i18n::I18N.text(key)),
             RowDescription::Dynamic(format) => format(host.settings(), host),
         }
     }
 
     /// Translation key indexed as `search::Entry.description`, if any.
-    pub fn search_description_key(&self) -> Option<opencode_i18n::Key> {
+    pub fn search_description_key(&self) -> Option<openplan_i18n::Key> {
         let search = self.search?;
         match search.description {
             SearchDescription::SameAsRow => match self.description {

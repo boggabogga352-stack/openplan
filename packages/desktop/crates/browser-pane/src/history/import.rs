@@ -31,7 +31,7 @@ const MAC_EPOCH_SECONDS: i64 = 978_307_200;
 const MOST_VISITS: i64 = 10_000_000;
 const LATEST_VISIT_MS: i64 = 4_102_444_800_000;
 const MAX_IMPORT_DB_BYTES: u64 = 256 << 20;
-const SNAP_PREFIX: &str = "opencode-hist-snap-";
+const SNAP_PREFIX: &str = "openplan-hist-snap-";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ImportEngine {
@@ -59,7 +59,7 @@ impl ImportEngine {
     }
 }
 
-/// Removes stale `opencode-hist-snap-*` directories left behind by an earlier process that exited
+/// Removes stale `openplan-hist-snap-*` directories left behind by an earlier process that exited
 /// mid-import.
 pub fn sweep_stale_import_dirs(scratch_base: &Path) {
     let Ok(entries) = fs::read_dir(scratch_base) else { return };

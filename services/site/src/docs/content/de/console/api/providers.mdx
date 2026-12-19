@@ -4,12 +4,12 @@ description: "Rufe die mit deinem Workspace verbundenen Anbieter mit einem Conso
 ---
 
 Jeder mit deinem Workspace verbundene [Anbieter](/console/providers) ist über eine eigene URL am
-Console-Gateway erreichbar. Nach `/connect` nutzt OpenCode diese URL automatisch. Rufe sie direkt auf, um
+Console-Gateway erreichbar. Nach `/connect` nutzt OpenPlan diese URL automatisch. Rufe sie direkt auf, um
 denselben Anbieter in deinen eigenen Tools zu nutzen. Die Console ergänzt die Zugangsdaten erst beim
 Weiterleiten der Anfrage, sodass sie den Workspace nie verlassen.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -23,7 +23,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 Kopiere die **Console API URL** von der Seite des Anbieters unter **Providers**.
 
 ```text
-https://opencode.ai/inference/custom/<connection_id>
+https://openplan.ai/inference/custom/<connection_id>
 ```
 
 ## Authentifizierung
@@ -59,7 +59,7 @@ aktiviert sind, werden abgelehnt.
 ### Chat Completions
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../chat/completions" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -71,7 +71,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../chat/completions" \
 ### Responses API
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../responses" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -85,7 +85,7 @@ curl -X POST "https://opencode.ai/inference/custom/conn_.../responses" \
 `max_tokens` ist erforderlich.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../messages" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../messages" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -101,7 +101,7 @@ Modell und Methode sind Teil des Pfads. Ersetze `:generateContent` durch `:strea
 streamen.
 
 ```bash
-curl -X POST "https://opencode.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
+curl -X POST "https://openplan.ai/inference/custom/conn_.../models/gemini-4-argon:generateContent" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{

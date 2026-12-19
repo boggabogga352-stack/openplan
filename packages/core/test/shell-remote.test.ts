@@ -3,25 +3,25 @@ import { stat } from "node:fs/promises"
 import path from "node:path"
 import { Deferred, Duration, Effect, Exit, Fiber, Layer, PlatformError, Tracer } from "effect"
 import { TestClock } from "effect/testing"
-import { Config } from "@opencode/core/config"
-import { Document, Info } from "@opencode/schema/config"
-import { ConfigToolOutput } from "@opencode/schema/config/tool-output"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { EnvironmentHost } from "@opencode/core/environment/host"
-import { Environment, EnvironmentDriver, makeMemoryDriver } from "@opencode/core/environment/index"
-import { EnvironmentPath } from "@opencode/core/environment/path"
-import { FileAccess } from "@opencode/core/file-access"
-import { Flag } from "@opencode/core/flag"
-import { Location } from "@opencode/core/location"
-import { Machine } from "@opencode/core/machine/index"
-import { PersistentPty } from "@opencode/core/persistent-pty"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Shell } from "@opencode/core/shell"
-import { ShellCapture } from "@opencode/core/shell/capture"
-import { Workspace } from "@opencode/core/workspace"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Global } from "@opencode/util/global"
+import { Config } from "@openplan/core/config"
+import { Document, Info } from "@openplan/schema/config"
+import { ConfigToolOutput } from "@openplan/schema/config/tool-output"
+import { AppNodeBuilder } from "@openplan/core/effect/app-node-builder"
+import { EnvironmentHost } from "@openplan/core/environment/host"
+import { Environment, EnvironmentDriver, makeMemoryDriver } from "@openplan/core/environment/index"
+import { EnvironmentPath } from "@openplan/core/environment/path"
+import { FileAccess } from "@openplan/core/file-access"
+import { Flag } from "@openplan/core/flag"
+import { Location } from "@openplan/core/location"
+import { Machine } from "@openplan/core/machine/index"
+import { PersistentPty } from "@openplan/core/persistent-pty"
+import { AbsolutePath } from "@openplan/core/schema"
+import { Shell } from "@openplan/core/shell"
+import { ShellCapture } from "@openplan/core/shell/capture"
+import { Workspace } from "@openplan/core/workspace"
+import { LayerNode } from "@openplan/util/effect/layer-node"
+import { FSUtil } from "@openplan/util/fs-util"
+import { Global } from "@openplan/util/global"
 import { hostEnvironmentLayer } from "./fixture/environment"
 import { tempGlobalLayer } from "./fixture/global"
 import { location, tempLocationLayer } from "./fixture/location"
@@ -220,7 +220,7 @@ describe("Shell unified lifecycle and remote output capture", () => {
         })
 
         // Off-Location remote output path is project-scoped under /tmp when home is absent and prefixed with target ID.
-        const expectedPath = `/tmp/opencode-shell-${loc.project.id}/${info.id}.out`
+        const expectedPath = `/tmp/openplan-shell-${loc.project.id}/${info.id}.out`
         expect(info.file).toBe(EnvironmentPath.format(env.id, expectedPath))
         const parsed = EnvironmentPath.parse(info.file)
         expect(parsed).toEqual({ environment: env.id, path: expectedPath })
@@ -350,8 +350,8 @@ describe("Shell unified lifecycle and remote output capture", () => {
 
         const createSpan = spans.find((span) => span.name === "Shell.create")
         const getSpan = spans.find((span) => span.name === "Shell.get")
-        expect(createSpan?.attributes.get("opencode.shell.background")).toBe(true)
-        expect(getSpan?.attributes.get("opencode.shell.background")).toBe(true)
+        expect(createSpan?.attributes.get("openplan.shell.background")).toBe(true)
+        expect(getSpan?.attributes.get("openplan.shell.background")).toBe(true)
       }).pipe(Effect.provide(shellLayer()), Effect.withTracer(tracer))
     }),
   )
@@ -367,7 +367,7 @@ describe("Shell unified lifecycle and remote output capture", () => {
       yield* Effect.gen(function* () {
         const shell = yield* Shell.Service
         const info = yield* shell.create({ command: "echo ok", cwd: "C:\\repo", environment: env })
-        const expected = `C:\\Users\\dev\\AppData\\Local\\Temp\\opencode-shell\\${info.id}.out`
+        const expected = `C:\\Users\\dev\\AppData\\Local\\Temp\\openplan-shell\\${info.id}.out`
         expect(info.file).toBe(EnvironmentPath.format(env.id, expected))
         expect(EnvironmentPath.parse(info.file)).toEqual({ environment: env.id, path: expected })
       }).pipe(Effect.provide(shellLayer()))
@@ -388,19 +388,19 @@ describe("Shell unified lifecycle and remote output capture", () => {
         const posixCwd = yield* shell.create({ command: "echo posix", cwd: "/repo", environment: env })
         expect(EnvironmentPath.parse(posixCwd.file)).toEqual({
           environment: env.id,
-          path: `C:\\opencode-shell-${loc.project.id}\\${posixCwd.id}.out`,
+          path: `C:\\openplan-shell-${loc.project.id}\\${posixCwd.id}.out`,
         })
 
         const driveRelative = yield* shell.create({ command: "echo rel", cwd: "C:sub", environment: env })
         expect(EnvironmentPath.parse(driveRelative.file)).toEqual({
           environment: env.id,
-          path: `C:\\opencode-shell-${loc.project.id}\\${driveRelative.id}.out`,
+          path: `C:\\openplan-shell-${loc.project.id}\\${driveRelative.id}.out`,
         })
 
         const driveRoot = yield* shell.create({ command: "echo d", cwd: "D:\\work", environment: env })
         expect(EnvironmentPath.parse(driveRoot.file)).toEqual({
           environment: env.id,
-          path: `D:\\opencode-shell-${loc.project.id}\\${driveRoot.id}.out`,
+          path: `D:\\openplan-shell-${loc.project.id}\\${driveRoot.id}.out`,
         })
       }).pipe(Effect.provide(shellLayer()))
     }),
@@ -420,7 +420,7 @@ describe("Shell unified lifecycle and remote output capture", () => {
         const access = yield* FileAccess.Service
         const info = yield* shell.create({ command: "seq 2050", cwd: "/workspace" })
         // Same environment as the sandboxed Location: plain POSIX path (no wrk_...: prefix).
-        expect(info.file).toBe(`/tmp/opencode-shell-${loc.project.id}/${info.id}.out`)
+        expect(info.file).toBe(`/tmp/openplan-shell-${loc.project.id}/${info.id}.out`)
         const res = yield* shell.result(info)
         expect(res.capture?.truncated).toBe(true)
 
@@ -512,7 +512,7 @@ describe("Shell unified lifecycle and remote output capture", () => {
       const longOutput = [Buffer.from(Array.from({ length: 2050 }, (_, i) => `line ${i}\n`).join(""))]
       const remote = makeRemoteEnv("pro", { home: "/home/alice", chunks: longOutput })
       const offline = makeRemoteEnv("broken", { home: "/home/bob", chunks: longOutput })
-      const remoteDir = "/home/alice/.cache/opencode/shell"
+      const remoteDir = "/home/alice/.cache/openplan/shell"
       const expiredShell = `${remoteDir}/sh_000000000001expired.out`
       const expiredOther = `${remoteDir}/notes.out`
       const recentShell = `${remoteDir}/sh_ffffffffffffrecent.out`
@@ -666,7 +666,7 @@ describe("Shell worker-owned remote output files", () => {
         const shell = yield* Shell.Service
 
         const empty = yield* shell.create({ command: "true", cwd: "/work", environment: machine.environment })
-        expect(worker.runs[0]?.outputFile).toBe(`/home/worker/.cache/opencode/shell/${empty.id}.out`)
+        expect(worker.runs[0]?.outputFile).toBe(`/home/worker/.cache/openplan/shell/${empty.id}.out`)
         yield* worker.runs[0]!.exit(0)
         expect((yield* shell.result(empty)).capture).toEqual({ output: "", truncated: false })
         expect(fsCalls(worker.received, "read")).toHaveLength(0)
@@ -1019,7 +1019,7 @@ describe("Shell worker-owned remote output files", () => {
 
         const res = yield* shell.result(info)
         expect(res.capture?.output).toContain(
-          `[output file ${info.file} stopped early: worker went offline before its output could be read: worker sent a first message this server can't read; update opencode-worker on that machine]`,
+          `[output file ${info.file} stopped early: worker went offline before its output could be read: worker sent a first message this server can't read; update openplan-worker on that machine]`,
         )
       }).pipe(Effect.provide(shellLayer()))
     }),
@@ -1185,7 +1185,7 @@ describe("Shell worker-owned remote output files", () => {
         const loc = yield* Location.Service
         const info = yield* shell.create({ command: "build", cwd: "/work", environment: machine.environment })
 
-        const expectedPath = `/tmp/opencode-shell-${loc.project.id}/${info.id}.out`
+        const expectedPath = `/tmp/openplan-shell-${loc.project.id}/${info.id}.out`
         expect(EnvironmentPath.parse(info.file)).toEqual({ environment: machine.environment.id, path: expectedPath })
         expect(worker.runs[0]?.outputFile).toBe(expectedPath)
         yield* worker.runs[0]!.exit(0)

@@ -1,4 +1,4 @@
-//! Whether the video and audio files a reply names in inline code are there (`opencode#68464`).
+//! Whether the video and audio files a reply names in inline code are there (`openplan#68464`).
 //! Official reads each file and shows the ones it could read, so a path that names nothing
 //! changes nothing (`packages/session-ui/src/components/markdown-image.ts`
 //! `createMarkdownImages`). Here a clip's bytes stay unread until its Play is clicked, so its
@@ -7,7 +7,7 @@
 //! refuses a network path before touching it (the click's own check follows local symlinks, so a
 //! clip behind one gets no tile). An agent that only announces where a file will go gets no tile.
 
-use opencode_kit::client::Server;
+use openplan_kit::client::Server;
 
 use super::ReplyMatch;
 use super::replies::Resolver;
@@ -42,8 +42,8 @@ impl MediaProbe {
             Self::Listed { directory, path } => match server {
                 Some(srv) => {
                     let same_loc = !session_dir.is_empty()
-                        && opencode_kit::path::contains(session_dir, directory)
-                        && opencode_kit::path::contains(directory, session_dir);
+                        && openplan_kit::path::contains(session_dir, directory)
+                        && openplan_kit::path::contains(directory, session_dir);
                     let res = if same_loc {
                         check_code_file_status(srv, directory, path, missing).await
                     } else {
@@ -61,7 +61,7 @@ impl MediaProbe {
             },
             Self::Within { root, path } => {
                 let within = |root: &str| {
-                    browser_policy::verify_within_root(&opencode_kit::path::absolute(root, path), root, true).is_some()
+                    browser_policy::verify_within_root(&openplan_kit::path::absolute(root, path), root, true).is_some()
                 };
                 // A root nothing has pinned yet may be an alias (a workspace under macOS's `/tmp`):
                 // the file is then looked for in the folder the alias names.

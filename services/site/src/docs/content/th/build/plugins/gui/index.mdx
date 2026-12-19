@@ -1,10 +1,10 @@
 ---
 title: "GUI"
-description: "สร้างส่วน GUI ของปลั๊กอิน OpenCode สำหรับ OpenCode Desktop ด้วย @opencode/plugin/gui"
+description: "สร้างส่วน GUI ของปลั๊กอิน OpenPlan สำหรับ OpenPlan Desktop ด้วย @openplan/plugin/gui"
 ---
 
-ปลั๊กอิน GUI เพิ่มแผง คำสั่ง หน้าการตั้งค่า และการเชื่อมต่อเนทีฟใน OpenCode Desktop ด้วย SDK ปลั๊กอิน GUI
-`@opencode/plugin/gui` เป็นส่วน `./gui-experimental` ของ[แพ็กเกจปลั๊กอิน](/build/plugins) เดี่ยวๆ หรือข้าง
+ปลั๊กอิน GUI เพิ่มแผง คำสั่ง หน้าการตั้งค่า และการเชื่อมต่อเนทีฟใน OpenPlan Desktop ด้วย SDK ปลั๊กอิน GUI
+`@openplan/plugin/gui` เป็นส่วน `./gui-experimental` ของ[แพ็กเกจปลั๊กอิน](/build/plugins) เดี่ยวๆ หรือข้าง
 [ส่วนเซิร์ฟเวอร์](/build/plugins/server)และ[ส่วน TUI](/build/plugins/cli)
 
 <Callout type="note">
@@ -15,7 +15,7 @@ description: "สร้างส่วน GUI ของปลั๊กอิน 
 ไฟล์ `./gui-experimental` ส่งออกค่าเริ่มต้น `Plugin.define` เช่นเดียวกับส่วนเซิร์ฟเวอร์และ TUI
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@openplan/plugin/gui"
 import { Acme } from "./rpc"
 
 export default Plugin.define({
@@ -43,11 +43,11 @@ export default Plugin.define({
 ## แพ็กเกจ
 
 แพ็กเกจปลั๊กอินส่งโค้ดเซิร์ฟเวอร์ TUI และ GUI จากแพ็กเกจ npm เดียวได้ เพิ่ม export `./gui-experimental` ข้าง
-`./tui` แล้ว OpenCode Desktop จะโหลดให้แต่ละปลั๊กอินบนเซิร์ฟเวอร์เบื้องหลังของตัวเอง
+`./tui` แล้ว OpenPlan Desktop จะโหลดให้แต่ละปลั๊กอินบนเซิร์ฟเวอร์เบื้องหลังของตัวเอง
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-plugin",
+  "name": "openplan-acme-plugin",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -67,9 +67,9 @@ export default Plugin.define({
 
 ผู้ใช้ติดตั้งเหมือนปลั๊กอินอื่น ไม่มีขั้นตอนติดตั้ง GUI แยก
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "plugins": ["opencode-acme-plugin"],
+  "plugins": ["openplan-acme-plugin"],
 }
 ```
 
@@ -83,7 +83,7 @@ GUI ไม่ประกาศ id: ใช้ของปลั๊กอิน `
 
 ```tsx title="src/gui.tsx"
 import { shell } from "electron"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@openplan/plugin/gui"
 
 export default Plugin.define({
   setup(ctx) {
@@ -106,17 +106,17 @@ export default Plugin.define({
 ตัวแทนแทนค่าที่ใช้งานได้
 
 `Plugin.define` และตัวช่วยสัญญามาจาก SDK เดียวในทั้งสองโปรเซส ในโปรเซสหลัก
-`@opencode/plugin/gui` ชี้ไปยัง SDK หลัก ซึ่งส่งออก `Plugin`, `Store`, `Ipc`, `Contract` และ
+`@openplan/plugin/gui` ชี้ไปยัง SDK หลัก ซึ่งส่งออก `Plugin`, `Store`, `Ipc`, `Contract` และ
 `Registry` เดียวกัน คำจำกัดความเดียวให้บริการทั้งสองโปรเซส export เฉพาะหน้าต่างเช่น `Command`, `bindPlugin` และ
 `createKeyed` เป็น `undefined` ในโปรเซสหลัก จึงควรใช้เฉพาะใน `setup`
 
 ## สร้างบันเดิล
 
-`./gui-experimental` ต้องเป็นไฟล์ CommonJS ที่สร้างไว้ล่วงหน้าหนึ่งไฟล์ สร้างด้วยพรีเซ็ต Vite จาก `@opencode/plugin/gui/vite`
+`./gui-experimental` ต้องเป็นไฟล์ CommonJS ที่สร้างไว้ล่วงหน้าหนึ่งไฟล์ สร้างด้วยพรีเซ็ต Vite จาก `@openplan/plugin/gui/vite`
 
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite"
-import { gui } from "@opencode/plugin/gui/vite"
+import { gui } from "@openplan/plugin/gui/vite"
 
 export default defineConfig({ plugins: [gui()] })
 ```
@@ -131,11 +131,11 @@ vite build
 - ส่งออกไฟล์ CommonJS หนึ่งไฟล์และฝัง `import()` แบบไดนามิกทั้งหมด เพราะแอปโหลดชังก์ที่สองไม่ได้
 - กัน[โมดูลที่ใช้ร่วมกัน](#shared-modules)ของแอป รวมถึง Electron และโมดูลในตัวของ Node ไว้นอกบันเดิล แล้วรวม
   แพ็กเกจอื่นที่ต้องใช้ทั้งหมดไว้ในบันเดิล
-- ทำให้บิลด์ล้มเหลวเมื่อมีโมดูล `effect/*`, `solid-js/*` หรือ `@opencode/*` อื่น แอปไม่ได้ให้โมดูลนั้น และ
+- ทำให้บิลด์ล้มเหลวเมื่อมีโมดูล `effect/*`, `solid-js/*` หรือ `@openplan/*` อื่น แอปไม่ได้ให้โมดูลนั้น และ
   สำเนาที่รวมมาจะไม่แชร์อินสแตนซ์ของแอป
 
 ```text
-effect/Schema is not a module the OpenCode app provides to plugin GUIs: effect, @opencode/plugin/gui, …
+effect/Schema is not a module the OpenPlan app provides to plugin GUIs: effect, @openplan/plugin/gui, …
 ```
 
 ให้นำเข้าจากจุดนำเข้าที่ใช้ร่วมกันแทน เช่น `import { Schema } from "effect"`
@@ -164,8 +164,8 @@ interface GuiOptions {
 
 ### แพ็กเกจที่ต้องใช้
 
-เพิ่มเครื่องมือบิลด์เป็น devDependencies แอปให้ `@opencode/plugin/gui` ขณะรัน บันเดิลจึงต้องการเพียง
-ชนิดข้อมูลจากแพ็กเกจ `@opencode/plugin`
+เพิ่มเครื่องมือบิลด์เป็น devDependencies แอปให้ `@openplan/plugin/gui` ขณะรัน บันเดิลจึงต้องการเพียง
+ชนิดข้อมูลจากแพ็กเกจ `@openplan/plugin`
 
 ```bash
 bun add -d vite vite-plugin-solid solid-js
@@ -188,21 +188,21 @@ import { createSignal } from "solid-js" // Windows; an inert placeholder in the 
 import { readFile } from "node:fs/promises" // The main process; an inert placeholder in windows
 ```
 
-- **ทั้งสองโปรเซส:** `effect`, `@opencode/plugin/gui`, `@opencode/plugin/gui/main`, `@opencode/plugin/rpc`,
-  `@opencode/schema/rpc`, `@opencode/client` และ `@opencode/client/effect`
-- **เฉพาะหน้าต่าง:** `solid-js`, `solid-js/web`, `solid-js/store`, `@opencode/client/solid` และ
-  `@opencode/plugin/gui/{file,review,browser}` โปรเซสหลักจะได้ค่าตัวแทนที่ไม่ทำงานจริง
+- **ทั้งสองโปรเซส:** `effect`, `@openplan/plugin/gui`, `@openplan/plugin/gui/main`, `@openplan/plugin/rpc`,
+  `@openplan/schema/rpc`, `@openplan/client` และ `@openplan/client/effect`
+- **เฉพาะหน้าต่าง:** `solid-js`, `solid-js/web`, `solid-js/store`, `@openplan/client/solid` และ
+  `@openplan/plugin/gui/{file,review,browser}` โปรเซสหลักจะได้ค่าตัวแทนที่ไม่ทำงานจริง
 - **เฉพาะโปรเซสหลัก:** `electron` และโมดูลในตัวของ Node เช่น `node:fs` หน้าต่างจะได้ค่าตัวแทนที่ไม่ทำงานจริง
 
 ## ตำแหน่งที่ GUI โหลด
 
-OpenCode Desktop โหลดรายการ GUI จากเซิร์ฟเวอร์เบื้องหลังของตัวเอง ซึ่งโหลดปลั๊กอินจากการกำหนดค่าของคุณอยู่แล้ว
-จึงไม่เพิ่มแหล่งโค้ดใหม่ กำหนดปลั๊กอินใน `opencode.json(c)` ส่วนกลางเพื่อให้ GUI ใช้ได้ใน
+OpenPlan Desktop โหลดรายการ GUI จากเซิร์ฟเวอร์เบื้องหลังของตัวเอง ซึ่งโหลดปลั๊กอินจากการกำหนดค่าของคุณอยู่แล้ว
+จึงไม่เพิ่มแหล่งโค้ดใหม่ กำหนดปลั๊กอินใน `openplan.json(c)` ส่วนกลางเพื่อให้ GUI ใช้ได้ใน
 ทุกหน้าต่าง
 
 <Callout type="note">
-  TUI อ่านปลั๊กอินจาก `cli.json` แต่แอปเดสก์ท็อปอ่านเฉพาะ `opencode.json(c)` แพ็กเกจที่ส่งเฉพาะ
-  ส่วน TUI และผู้ใช้ระบุใน `cli.json` ต้องระบุใน `opencode.json(c)` ด้วยเมื่อเพิ่ม
+  TUI อ่านปลั๊กอินจาก `cli.json` แต่แอปเดสก์ท็อปอ่านเฉพาะ `openplan.json(c)` แพ็กเกจที่ส่งเฉพาะ
+  ส่วน TUI และผู้ใช้ระบุใน `cli.json` ต้องระบุใน `openplan.json(c)` ด้วยเมื่อเพิ่ม
   `./gui-experimental`
 </Callout>
 
@@ -223,14 +223,14 @@ vite build --watch
   ระบบจะโหลด `gui-experimental.cjs` (หรือ `.js`) จากไดเรกทอรีราก ไฟล์หลักต้องเป็น `.cjs` หรือ `.js` ระบบจะไม่โหลดไฟล์ประเภทอื่น
 - การสร้างใหม่แต่ละครั้งโหลด GUI ของปลั๊กอินใหม่ในทุกหน้าต่างและในโปรเซสหลัก ส่วนเซิร์ฟเวอร์ไม่รีสตาร์ต
 - GUI ของแพ็กเกจที่ติดตั้งเปลี่ยนเฉพาะตามเวอร์ชัน
-- การเปลี่ยน `options` ของปลั๊กอินใน `opencode.json(c)` โหลดปลั๊กอินใหม่
-- `opencode plugin update` แทนที่ GUI ของแพ็กเกจเมื่ออัปเดตเสร็จ
+- การเปลี่ยน `options` ของปลั๊กอินใน `openplan.json(c)` โหลดปลั๊กอินใหม่
+- `openplan plugin update` แทนที่ GUI ของแพ็กเกจเมื่ออัปเดตเสร็จ
 - [**Settings > Extensions > Plugins**](/plugins#desktop) แสดงปลั๊กอินพร้อมสวิตช์ที่ปิด GUI หากต้องการ
-  นำออก ให้ลบจาก `opencode.json(c)` หรือรัน `opencode plugin remove <package>`
+  นำออก ให้ลบจาก `openplan.json(c)` หรือรัน `openplan plugin remove <package>`
 
 <Callout type="note">
   ปลั๊กอินของแอปเองสงวน id ไว้ หาก id ของปลั๊กอินคุณเป็นหนึ่งในนั้น ซ้อนอยู่ใต้ id หนึ่งด้วย `.` มี id หนึ่ง
-  ซ้อนอยู่ใต้มัน หรืออยู่ในเนมสเปซ `opencode` GUI จะไม่โหลด และ **Settings > Extensions > Plugins**
+  ซ้อนอยู่ใต้มัน หรืออยู่ในเนมสเปซ `openplan` GUI จะไม่โหลด และ **Settings > Extensions > Plugins**
   จะแสดงว่าไม่ได้โหลด
 </Callout>
 
@@ -241,7 +241,7 @@ vite build --watch
 
 ```ts title="src/gui/definition.ts"
 import { Schema } from "effect"
-import { Plugin, Store } from "@opencode/plugin/gui"
+import { Plugin, Store } from "@openplan/plugin/gui"
 
 export const definition = Plugin.define({
   os: ["macos", "linux"],
@@ -297,7 +297,7 @@ type Cleanup = () => void | Promise<void>
 
 ```text
 src/
-├── index.ts            Server part: Plugin.define from @opencode/plugin
+├── index.ts            Server part: Plugin.define from @openplan/plugin
 ├── rpc.ts              RPC contract between the server part and its clients
 ├── gui.tsx             ./gui-experimental entry: export default Plugin.define({ ...definition, setup, main })
 └── gui/
@@ -317,7 +317,7 @@ src/
 
 ```ts title="src/gui/definition.ts"
 import { Schema } from "effect"
-import { Plugin, Store } from "@opencode/plugin/gui"
+import { Plugin, Store } from "@openplan/plugin/gui"
 
 export const definition = Plugin.define({
   stores: { notes: Store.global(Schema.Struct({ count: Schema.Number }), { count: 0 }) },
@@ -325,7 +325,7 @@ export const definition = Plugin.define({
 ```
 
 ```tsx title="src/gui/window.tsx"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@openplan/plugin/gui"
 import { Notes } from "./contract"
 import type { definition } from "./definition"
 
@@ -335,7 +335,7 @@ export const setup: Plugin.Setup<typeof definition> = (ctx) => {
 ```
 
 ```ts title="src/gui/main.ts"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@openplan/plugin/gui"
 
 export const main: Plugin.MainSetup = (ctx) => {
   ctx.log.write("info", "acme started")
@@ -343,7 +343,7 @@ export const main: Plugin.MainSetup = (ctx) => {
 ```
 
 ```tsx title="src/gui.tsx"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@openplan/plugin/gui"
 import { definition } from "./gui/definition"
 import { main } from "./gui/main"
 import { setup } from "./gui/window"
@@ -355,21 +355,21 @@ export default Plugin.define({ ...definition, setup, main })
   `ctx.icons` จากไอคอนที่ประกาศ
 - `Plugin.MainSetup` เป็นชนิดของฟังก์ชันตั้งค่าฝั่งโปรเซสหลัก ส่วน `Plugin.Cleanup` เป็นชนิดของฟังก์ชันสำหรับคืนทรัพยากรที่ฟังก์ชันตั้งค่าทั้งสองฝั่งสามารถคืนได้
 - นำเข้า registry โทเคน และตัวช่วย เช่น `Command`, `SettingsPage`, `Panel`, `Slot`, `Contract`, `Ipc`,
-  `Registry`, `Store`, `createKeyed`, `usePlugin` และ `bindPlugin` จาก `@opencode/plugin/gui`
-- นำเข้า registry ที่ใช้ได้เฉพาะในโปรเซสหลัก เช่น `MenubarItem` จาก `@opencode/plugin/gui/main`
+  `Registry`, `Store`, `createKeyed`, `usePlugin` และ `bindPlugin` จาก `@openplan/plugin/gui`
+- นำเข้า registry ที่ใช้ได้เฉพาะในโปรเซสหลัก เช่น `MenubarItem` จาก `@openplan/plugin/gui/main`
 
 ## บริบทที่ใช้ร่วมกัน
 
-ทั้งสอง setup ได้รับตัวเลือกของปลั๊กอิน ไคลเอนต์สำหรับเซิร์ฟเวอร์ OpenCode และข้อมูลเมตาแอป เช่นเดียวกับส่วนเซิร์ฟเวอร์
+ทั้งสอง setup ได้รับตัวเลือกของปลั๊กอิน ไคลเอนต์สำหรับเซิร์ฟเวอร์ OpenPlan และข้อมูลเมตาแอป เช่นเดียวกับส่วนเซิร์ฟเวอร์
 และ TUI
 
 ### ตัวเลือก
 
-`ctx.options` เก็บ `options` จากรายการ `opencode.json(c)` ของปลั๊กอิน: ค่าเดียวกับที่ส่วนเซิร์ฟเวอร์ได้รับ
+`ctx.options` เก็บ `options` จากรายการ `openplan.json(c)` ของปลั๊กอิน: ค่าเดียวกับที่ส่วนเซิร์ฟเวอร์ได้รับ
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "plugins": [{ "package": "opencode-acme-plugin", "options": { "team": "core" } }],
+  "plugins": [{ "package": "openplan-acme-plugin", "options": { "team": "core" } }],
 }
 ```
 
@@ -383,11 +383,11 @@ setup(ctx) {
 
 ### ไคลเอนต์เซิร์ฟเวอร์
 
-`ctx.client` เป็นไคลเอนต์ OpenCode ของเซิร์ฟเวอร์ที่รันปลั๊กอิน: เซิร์ฟเวอร์ของแอปเดสก์ท็อปเอง ใช้เรียก
+`ctx.client` เป็นไคลเอนต์ OpenPlan ของเซิร์ฟเวอร์ที่รันปลั๊กอิน: เซิร์ฟเวอร์ของแอปเดสก์ท็อปเอง ใช้เรียก
 ส่วนเซิร์ฟเวอร์ของคุณผ่าน [RPC](/build/plugins/rpc)
 
 ```ts
-import { Command } from "@opencode/plugin/gui"
+import { Command } from "@openplan/plugin/gui"
 import { Acme } from "./rpc"
 
 ctx.add(Command, () => ({
@@ -411,7 +411,7 @@ ctx.add(Command, () => ({
 if (!ctx.app.packaged) console.log(`Acme on ${ctx.app.name} ${ctx.app.version} (${ctx.app.channel})`)
 ```
 
-- `name` คือ `"opencode"` เช่น `ctx.app.name` ของปลั๊กอินเซิร์ฟเวอร์
+- `name` คือ `"openplan"` เช่น `ctx.app.name` ของปลั๊กอินเซิร์ฟเวอร์
 - `platform` คือ `"desktop"` ในแอป Electron และใน `main` และ `"web"` ในแท็บเบราว์เซอร์
 - `packaged` เป็น `true` เมื่อแอปเดสก์ท็อปทำงานแบบแพ็กเกจ บนเว็บเป็น `false` เสมอ
 - ปลั๊กอินเซิร์ฟเวอร์ได้ `name`, `version` และ `channel` ส่วนปลั๊กอิน TUI ได้ `version` และ `channel`
@@ -451,7 +451,7 @@ Contract.define<AcmeBadge, "badge">("badge") // ctx.provide throws in plugin acm
 
 ```ts title="src/gui/contract.ts"
 import type { JSX } from "solid-js"
-import { Contract } from "@opencode/plugin/gui"
+import { Contract } from "@openplan/plugin/gui"
 
 export interface AcmeBadge {
   Badge(props: { readonly label: string }): JSX.Element
@@ -464,7 +464,7 @@ export const AcmeBadge = Contract.define<AcmeBadge, "acme.badge">("acme.badge")
 ใช้ `ctx.provide` เปิดให้เรียกสัญญาจากฟังก์ชันตั้งค่าฝั่งหน้าต่าง ถ้าสัญญามีคอมโพเนนต์ ให้ห่อคอมโพเนนต์ด้วย `bindPlugin` ในขั้นตอนตั้งค่า จากนั้น `usePlugin()` ภายในคอมโพเนนต์จะอ่านบริบทของปลั๊กอินที่ให้บริการ ไม่ใช่ของปลั๊กอินที่เรียกใช้
 
 ```tsx title="src/gui.tsx"
-import { bindPlugin, Plugin } from "@opencode/plugin/gui"
+import { bindPlugin, Plugin } from "@openplan/plugin/gui"
 import { AcmeBadge } from "./gui/contract"
 
 export default Plugin.define({
@@ -495,8 +495,8 @@ export default Plugin.define({
 เริ่มใหม่ จึงควรอ่าน ณ จุดที่ใช้
 
 ```tsx title="src/gui.tsx"
-import { Plugin, Slot } from "@opencode/plugin/gui"
-import { AcmeBadge } from "opencode-acme-plugin/contract"
+import { Plugin, Slot } from "@openplan/plugin/gui"
+import { AcmeBadge } from "openplan-acme-plugin/contract"
 
 export default Plugin.define({
   setup(ctx) {
@@ -524,7 +524,7 @@ export default Plugin.define({
 
 ```ts title="src/gui/contract.ts"
 import { Schema } from "effect"
-import { Ipc } from "@opencode/plugin/gui"
+import { Ipc } from "@openplan/plugin/gui"
 
 export const KeepAwake = Ipc.define({
   id: "acme.awake",
@@ -550,7 +550,7 @@ await awake.setScreenActive(true)
 ด้วย `ctx.list`
 
 ```ts title="src/gui/contract.ts"
-import { Registry } from "@opencode/plugin/gui"
+import { Registry } from "@openplan/plugin/gui"
 
 export interface Exporter {
   readonly id: string
@@ -571,12 +571,12 @@ const exporters = () => ctx.list(Exporter)
 
 ## หน้าต่าง
 
-`setup` ของปลั๊กอินทำงานทุกหน้าต่างของแอปเดสก์ท็อป ส่งให้ `Plugin.define` จาก `@opencode/plugin/gui` ใน
+`setup` ของปลั๊กอินทำงานทุกหน้าต่างของแอปเดสก์ท็อป ส่งให้ `Plugin.define` จาก `@openplan/plugin/gui` ใน
 [ไฟล์ `./gui-experimental`](#define-the-gui-plugin)ของปลั๊กอิน `setup` เป็นซิงโครนัสและอาจคืน
 ฟังก์ชันสำหรับคืนทรัพยากร ดู[อายุการทำงานและการคืนทรัพยากร](#lifetimes-and-cleanup)
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@openplan/plugin/gui"
 
 export default Plugin.define({
   i18n: { en: { open: "Open Acme" } },
@@ -597,7 +597,7 @@ export default Plugin.define({
 และคำจำกัดความจึงไม่นำเข้ากันและกัน
 
 ```tsx title="src/gui/window.tsx"
-import { Slot, usePlugin, type Plugin } from "@opencode/plugin/gui"
+import { Slot, usePlugin, type Plugin } from "@openplan/plugin/gui"
 import type { definition } from "./definition"
 
 function StatusLabel() {
@@ -629,7 +629,7 @@ ctx.add(TitlebarItem, () => ({ id: "sync", label: ctx.t("sync"), icon: "server",
 `icons` นำเข้าไฟล์ด้วย `?raw` ซึ่งพรีเซ็ต `gui()` รวมเป็นข้อความ
 
 ```ts title="src/gui/definition.ts"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@openplan/plugin/gui"
 import logo from "./icons/logo.svg?raw"
 
 export const definition = Plugin.define({
@@ -640,7 +640,7 @@ export const definition = Plugin.define({
 จากนั้นส่งชื่อไอคอนจาก `ctx.icons` ทุกที่ที่ต้องใช้ `IconName`
 
 ```tsx title="src/gui/window.tsx"
-import { ComposerPill, Slot, type Plugin } from "@opencode/plugin/gui"
+import { ComposerPill, Slot, type Plugin } from "@openplan/plugin/gui"
 import type { definition } from "./definition"
 
 export const setup: Plugin.Setup<typeof definition> = (ctx) => {
@@ -760,7 +760,7 @@ ctx.add(Command, () => ({ id: "open", title: ctx.t("command.open"), run: () => o
 โฮสต์เผยแพร่คำสั่งเป็น `<plugin id>.<command id>`
 
 ```ts
-import { Command } from "@opencode/plugin/gui"
+import { Command } from "@openplan/plugin/gui"
 
 ctx.add(
   Command,
@@ -849,7 +849,7 @@ interface Command {
 ไทม์ไลน์ได้
 
 ```tsx
-import { Panel, type PanelTab } from "@opencode/plugin/gui"
+import { Panel, type PanelTab } from "@openplan/plugin/gui"
 
 const mainTab: PanelTab = {
   id: "main",
@@ -1043,7 +1043,7 @@ interface ClosedPanelTab {
 แถวในส่วน General ของโฮสต์ (`page: "general", section: "general"`)
 
 ```tsx
-import { SettingsPage } from "@opencode/plugin/gui"
+import { SettingsPage } from "@openplan/plugin/gui"
 import { AcmeSettings } from "./settings"
 
 ctx.add(SettingsPage, {
@@ -1114,7 +1114,7 @@ interface SettingEntry {
 `Slot` แสดง UI ในหนึ่งในสี่สล็อตของหน้าต่าง
 
 ```tsx
-import { Slot } from "@opencode/plugin/gui"
+import { Slot } from "@openplan/plugin/gui"
 
 ctx.add(Slot, {
   at: "session.header",
@@ -1171,7 +1171,7 @@ interface SlotMap {
 หรือเมนูแถวของแต่ละเซิร์ฟเวอร์ในการตั้งค่า (`"server.row"`)
 
 ```ts
-import { MenuItem } from "@opencode/plugin/gui"
+import { MenuItem } from "@openplan/plugin/gui"
 
 ctx.add(MenuItem, (): MenuItem => {
   const session = ctx.sessions.current()
@@ -1249,7 +1249,7 @@ interface ServerRowMenuItem {
 `TitlebarItem` แสดงปุ่มทรงแคปซูลบนแถบชื่อหน้าต่างหรือส่วนท้ายแท็บ ป้ายจะปรากฏเมื่อวางเมาส์เหนือปุ่ม
 
 ```ts
-import { TitlebarItem } from "@opencode/plugin/gui"
+import { TitlebarItem } from "@openplan/plugin/gui"
 
 ctx.add(TitlebarItem, (): TitlebarItem | undefined =>
   syncing() ? { id: "sync", label: ctx.t("syncing"), icon: "server", busy: true, run: () => sync() } : undefined,
@@ -1285,7 +1285,7 @@ interface TitlebarItem {
 
 ```tsx
 import { createStore } from "solid-js/store"
-import { ComposerPill, createKeyed } from "@opencode/plugin/gui"
+import { ComposerPill, createKeyed } from "@openplan/plugin/gui"
 import { GitHub, type Pull } from "./rpc"
 
 const [pulls, setPulls] = createStore<Record<string, readonly Pull[]>>({})
@@ -1377,7 +1377,7 @@ type ComposerPillTone = "success" | "warning" | "danger"
 
 ```tsx
 import { For } from "solid-js"
-import { CodeBlock } from "@opencode/plugin/gui"
+import { CodeBlock } from "@openplan/plugin/gui"
 
 ctx.add(CodeBlock, {
   languages: ["csv"],
@@ -1438,7 +1438,7 @@ ctx.add(CodeBlock, {
 บล็อกเดียวกับที่ render `CodeBlock` ได้รับ
 
 ```ts
-import { CodeBlockAction } from "@opencode/plugin/gui"
+import { CodeBlockAction } from "@openplan/plugin/gui"
 
 ctx.add(CodeBlockAction, {
   id: "run",
@@ -1486,7 +1486,7 @@ interface CodeBlockProps {
 `priority` สูงสุดซึ่ง `match` คืน true จะเปิดลิงก์
 
 ```ts
-import { LinkHandler } from "@opencode/plugin/gui"
+import { LinkHandler } from "@openplan/plugin/gui"
 
 ctx.add(LinkHandler, {
   priority: 10,
@@ -1528,7 +1528,7 @@ interface Link {
 `Server` เพิ่มรายการเชื่อมต่อเซิร์ฟเวอร์ เช่นเซิร์ฟเวอร์ที่ปลั๊กอินเริ่มบนเครื่องอื่น
 
 ```ts
-import { Server } from "@opencode/plugin/gui"
+import { Server } from "@openplan/plugin/gui"
 
 ctx.add(
   Server,
@@ -1602,7 +1602,7 @@ interface ServerHealth {
 `Style` แทรกสตริง CSS ลงในเอกสารตราบที่สไตล์ที่เพิ่มนี้ยังใช้งานอยู่
 
 ```ts
-import { Style } from "@opencode/plugin/gui"
+import { Style } from "@openplan/plugin/gui"
 import css from "./panel.css?inline"
 
 ctx.add(Style, css)
@@ -1614,7 +1614,7 @@ ctx.add(Style, css)
 จึงนำเข้าได้ตามเดิม
 
 ```ts
-import { Theme } from "@opencode/plugin/gui"
+import { Theme } from "@openplan/plugin/gui"
 import midnight from "./midnight.json"
 
 ctx.add(Theme, midnight)
@@ -1625,7 +1625,7 @@ ctx.add(Theme, midnight)
 
 ```json
 {
-  "$schema": "https://opencode.ai/desktop-theme.json",
+  "$schema": "https://openplan.ai/desktop-theme.json",
   "name": "Midnight",
   "id": "midnight",
   "light": {
@@ -1692,7 +1692,7 @@ interface SetupContext<D> extends Context {
 interface Context {
   id: string
   options: PluginOptions
-  client: OpenCodeClient
+  client: OpenPlanClient
   app: App
   signal: AbortSignal
   add<T>(registry: Registry<T>, item: () => T | undefined): Cleanup
@@ -2088,7 +2088,7 @@ interface ComposerModel {
 
 ```ts
 import { onCleanup } from "solid-js"
-import { createKeyed } from "@opencode/plugin/gui"
+import { createKeyed } from "@openplan/plugin/gui"
 
 createKeyed(
   () => ctx.servers.get("sidecar")?.data,
@@ -2120,7 +2120,7 @@ interface ServerRef {
   name: string
   url: string
   password?: string
-  client: OpenCodeClient
+  client: OpenPlanClient
   data: Data
   local: boolean
   builtin: boolean
@@ -2232,12 +2232,12 @@ interface SelectOptions<T> {
 
 ### คอมโพเนนต์แอป
 
-บันเดิลปลั๊กอินนำเข้า `@opencode/ui` ไม่ได้ `ctx.ui` จึงให้คอมโพเนนต์ของแอปเอง แสดงใน
+บันเดิลปลั๊กอินนำเข้า `@openplan/ui` ไม่ได้ `ctx.ui` จึงให้คอมโพเนนต์ของแอปเอง แสดงใน
 ธีม ฟอนต์ และภาษาของผู้ใช้ UI ของปลั๊กอินจึงดูและทำงานเหมือนของแอป
 
 ```tsx
 import { Show } from "solid-js"
-import { createLatest, Panel } from "@opencode/plugin/gui"
+import { createLatest, Panel } from "@openplan/plugin/gui"
 
 const ui = ctx.ui
 const summary = createLatest(
@@ -2698,10 +2698,10 @@ interface NotifyResult {
 ### ข้อมูลการใช้งาน
 
 จำนวนโทเคน ค่าใช้จ่าย และตัวเลขตามแพ็กเกจของเซสชันอยู่ในข้อมูลของเซิร์ฟเวอร์ โดยใช้ store แบบรีแอกทีฟชุดเดียวกับที่แอปอ่าน
-เพื่อแสดง "28k · $0.28" ในส่วนหัว ให้ใช้ข้อมูลจาก store นี้แทนการอ่านฐานข้อมูลของ opencode
+เพื่อแสดง "28k · $0.28" ในส่วนหัว ให้ใช้ข้อมูลจาก store นี้แทนการอ่านฐานข้อมูลของ openplan
 
 ```ts
-import { lastAssistantWithUsage } from "@opencode/client/solid"
+import { lastAssistantWithUsage } from "@openplan/client/solid"
 
 const data = session.server.data
 const info = () => data.session.get(session.id)
@@ -2714,7 +2714,7 @@ const limits = () => (session.location ? data.location.usage.limits(session.loca
 
 - `step()` คือขั้นการทำงานของผู้ช่วยที่เป็นแหล่งของโทเคนในหน้าต่างบริบทปัจจุบัน ซึ่งเป็นข้อมูลเดียวกับที่วงแหวนแสดงบริบทของแอปใช้ เทียบ
   `tokens` กับ `limit.context` ของโมเดลจาก `data.location.model.list`
-- `limits()` เก็บงบประมาณ OpenCode Console และวงเงินแพ็กเกจ Go เมื่อ `data.location.usage.sync(location)`
+- `limits()` เก็บงบประมาณ OpenPlan Console และวงเงินแพ็กเกจ Go เมื่อ `data.location.usage.sync(location)`
   โหลดแล้ว เป็น `null` เมื่อเซิร์ฟเวอร์ไม่รายงาน
 
 ### แท็บ
@@ -2724,7 +2724,7 @@ const limits = () => (session.location ? data.location.usage.limits(session.loca
 
 ```ts
 import { onCleanup } from "solid-js"
-import { createKeyed } from "@opencode/plugin/gui"
+import { createKeyed } from "@openplan/plugin/gui"
 
 createKeyed(
   () => ctx.servers.get("sidecar")?.data,
@@ -2967,7 +2967,7 @@ interface Persisted<T, V = T | undefined> {
 
 ```tsx
 import { Schema } from "effect"
-import { usePlugin, type MountedSession } from "@opencode/plugin/gui"
+import { usePlugin, type MountedSession } from "@openplan/plugin/gui"
 import type { definition } from "./definition"
 
 function DraftView(props: { readonly session: MountedSession }) {
@@ -3021,8 +3021,8 @@ type StorageScope = "global" | { server: string; directory?: string } | { sessio
 
 ```tsx
 import { onCleanup } from "solid-js"
-import { createKeyed, usePlugin, type SessionScreen } from "@opencode/plugin/gui"
-import { Changes } from "@opencode/plugin/gui/review"
+import { createKeyed, usePlugin, type SessionScreen } from "@openplan/plugin/gui"
+import { Changes } from "@openplan/plugin/gui/review"
 
 function ChangedFiles(props: { readonly screen: SessionScreen }) {
   const ctx = usePlugin()
@@ -3145,11 +3145,11 @@ interface DrawerView {
 
 ### ไฟล์
 
-`@opencode/plugin/gui/file` ส่งออกต้นไม้ไฟล์และปุ่ม **Open in** ของแอป พร้อม registry `FileViewer`
+`@openplan/plugin/gui/file` ส่งออกต้นไม้ไฟล์และปุ่ม **Open in** ของแอป พร้อม registry `FileViewer`
 
 ```tsx
-import { bindPlugin } from "@opencode/plugin/gui"
-import { FileViewer, type FileViewerProps } from "@opencode/plugin/gui/file"
+import { bindPlugin } from "@openplan/plugin/gui"
+import { FileViewer, type FileViewerProps } from "@openplan/plugin/gui/file"
 
 // A viewer for a kind of file the file view does not render itself.
 ctx.add(FileViewer, {
@@ -3212,11 +3212,11 @@ interface FileViewerProps {
 
 ### รีวิวการเปลี่ยนแปลง
 
-`@opencode/plugin/gui/review` ส่งออก `Changes` มุมมองการเปลี่ยนแปลงของเซสชันในแอป และ `ChangeKind`
+`@openplan/plugin/gui/review` ส่งออก `Changes` มุมมองการเปลี่ยนแปลงของเซสชันในแอป และ `ChangeKind`
 (`"add"`, `"del"` หรือ `"mix"`)
 
 ```ts
-import { Changes } from "@opencode/plugin/gui/review"
+import { Changes } from "@openplan/plugin/gui/review"
 
 const changes = ctx.use(Changes)
 
@@ -3259,10 +3259,10 @@ type ChangeKind = "add" | "del" | "mix"
 
 ### เบราว์เซอร์
 
-`@opencode/plugin/gui/browser` ส่งออก `Browser` บานเบราว์เซอร์เดสก์ท็อปของเซสชัน
+`@openplan/plugin/gui/browser` ส่งออก `Browser` บานเบราว์เซอร์เดสก์ท็อปของเซสชัน
 
 ```ts
-import { Browser } from "@opencode/plugin/gui/browser"
+import { Browser } from "@openplan/plugin/gui/browser"
 
 const session = ctx.sessions.current()
 const live = ctx.use(Browser)()
@@ -3289,14 +3289,14 @@ interface Browser {
 
 ## โปรเซสหลัก
 
-บน OpenCode Desktop `main` ของปลั๊กอินจะทำงานเพียงครั้งเดียวในโปรเซสหลักของ Electron โดยมีอินสแตนซ์เดียวทั้งแอป
+บน OpenPlan Desktop `main` ของปลั๊กอินจะทำงานเพียงครั้งเดียวในโปรเซสหลักของ Electron โดยมีอินสแตนซ์เดียวทั้งแอป
 และเข้าถึงโมดูลในตัวของ Node.js, `electron` และ API ของโฮสต์ในโปรเซสหลักได้เต็มที่ ส่งให้ `Plugin.define` ใน
 [ไฟล์ `./gui-experimental`](#define-the-gui-plugin)ของปลั๊กอิน ข้าง `setup` ของหน้าต่างหรือเดี่ยวๆ
 
 ```tsx title="src/gui.tsx"
 import { Schema } from "effect"
 import { powerSaveBlocker } from "electron"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@openplan/plugin/gui"
 import { KeepAwake } from "./gui/contract"
 
 export default Plugin.define({
@@ -3353,18 +3353,18 @@ main(ctx) {
 - `ctx.windows` แสดงรายการหน้าต่างของแอปและรายงานเมื่อเปิดหรือปิด
 - `ctx.embeds` วาง `WebContentsView` ในเลย์เอาต์ของหน้าต่าง ดู[เว็บวิวแบบฝัง](#embedded-web-views)
 - `ctx.serverEndpoints.get(id)` คืน URL และข้อมูลรับรองของเซิร์ฟเวอร์ เซิร์ฟเวอร์ของแอปเดสก์ท็อปคือ `"sidecar"`
-- `ctx.cli` อธิบาย OpenCode CLI ที่แอปเดสก์ท็อปรัน
+- `ctx.cli` อธิบาย OpenPlan CLI ที่แอปเดสก์ท็อปรัน
 - `ctx.log.write` เขียนลงไฟล์บันทึกของเดสก์ท็อป
 
 #### Reference
 
-`@opencode/plugin/gui/main` ส่งออก `MainStorage` และ `MainEmbeds` ด้านล่างเป็น `Storage` และ `Embeds`
+`@openplan/plugin/gui/main` ส่งออก `MainStorage` และ `MainEmbeds` ด้านล่างเป็น `Storage` และ `Embeds`
 
 ```ts
 interface MainContext {
   id: string
   options: PluginOptions
-  client: OpenCodeClient
+  client: OpenPlanClient
   app: App
   signal: AbortSignal
   onCleanup(fn: Cleanup): void
@@ -3409,7 +3409,7 @@ interface ServerEndpoint {
 
 ```ts title="src/gui/contract.ts"
 import { Schema } from "effect"
-import { Ipc } from "@opencode/plugin/gui"
+import { Ipc } from "@openplan/plugin/gui"
 
 export const Counter = Ipc.define({
   id: "acme.counter",
@@ -3448,7 +3448,7 @@ interface IpcSpec {
 อีเวนต์
 
 ```ts title="src/gui/main.ts"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@openplan/plugin/gui"
 import { Counter } from "./contract"
 
 export const main: Plugin.MainSetup = (ctx) => {
@@ -3505,7 +3505,7 @@ interface IpcProvider<S extends IpcSpec> {
 รับเพียงตัวเลือกการเรียก `{ signal }` ที่ไม่บังคับ อย่าส่ง `undefined` เป็นอาร์กิวเมนต์แรก
 
 ```tsx title="src/gui/window.tsx"
-import { Command, type Plugin } from "@opencode/plugin/gui"
+import { Command, type Plugin } from "@openplan/plugin/gui"
 import { Counter } from "./contract"
 import type { definition } from "./definition"
 
@@ -3573,10 +3573,10 @@ const count = () => {
 ## เมนูแอปเนทีฟ
 
 `main` เพิ่มรายการในเมนูเนทีฟ (เมนูแอป macOS, File, Edit, View, Go, Window และ Help) และใน
-เมนูในแอปบน Windows และ Linux ด้วย `MenubarItem` จาก `@opencode/plugin/gui/main`
+เมนูในแอปบน Windows และ Linux ด้วย `MenubarItem` จาก `@openplan/plugin/gui/main`
 
 ```ts
-import { MenubarItem } from "@opencode/plugin/gui/main"
+import { MenubarItem } from "@openplan/plugin/gui/main"
 
 ctx.add(
   MenubarItem,
@@ -3619,7 +3619,7 @@ interface MenubarItem {
 
 ```ts title="src/gui/main.ts"
 import { type BrowserWindow, WebContentsView } from "electron"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@openplan/plugin/gui"
 
 export const main: Plugin.MainSetup = (ctx) => {
   const attach = (window: BrowserWindow) => {
@@ -3691,7 +3691,7 @@ interface EmbedProps {
 `ctx.use(token)` คืนตัวเข้าถึง `Live<T>` แบบรีแอกทีฟซึ่งบอกสถานะของปลั๊กอินที่ให้บริการตามโทเคน ปลั๊กอินของคุณยังทำงานต่อได้แม้ผู้ให้บริการปิดอยู่ จึงต้องรองรับสถานะอื่นนอกจาก `active` ไม่ควรปล่อยให้ตัวควบคุมกดแล้วไม่ตอบสนอง หรือแสดงตัวบ่งชี้การโหลดไม่รู้จบ
 
 ```ts
-import { Browser } from "@opencode/plugin/gui/browser"
+import { Browser } from "@openplan/plugin/gui/browser"
 
 const browser = ctx.use(Browser)
 
@@ -3748,8 +3748,8 @@ type Live<T> =
 `setup` ของหน้าต่างต้องซิงโครนัส เริ่มงานอะซิงโครนัสใน `createKeyed` หรือ `createLatest`
 
 ```tsx title="src/gui.tsx"
-import { Command, createKeyed, Plugin } from "@opencode/plugin/gui"
-import { Changes } from "@opencode/plugin/gui/review"
+import { Command, createKeyed, Plugin } from "@openplan/plugin/gui"
+import { Changes } from "@openplan/plugin/gui/review"
 
 export default Plugin.define({
   i18n: { en: { changes: "Show changes" } },

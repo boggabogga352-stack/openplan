@@ -11,8 +11,8 @@
 pub mod order;
 pub mod type_to_compose;
 
-use opencode_kernel::{CommandEntry, KernelBuilder};
-use opencode_kit::client::Write;
+use openplan_kernel::{CommandEntry, KernelBuilder};
+use openplan_kit::client::Write;
 use rune::{KeyEvent, Tx};
 
 use crate::App;
@@ -34,7 +34,7 @@ pub struct Command {
     pub description: &'static str,
     pub slash: Option<&'static str>,
     /// What its `/slash` argument completes as in the composer (`/cd` lists directories).
-    pub complete: Option<opencode_kernel::SlashComplete>,
+    pub complete: Option<openplan_kernel::SlashComplete>,
     pub keys: Option<Bind>,
     /// A command's default first chord when it has no static keymap entry (for example a plugin or
     /// `.keybind(...)` feature command).
@@ -64,7 +64,7 @@ impl Command {
     }
 
     /// The strokes its rows show (`formatKeybind`'s first combo): a chord Settings › Shortcuts
-    /// bound it (opencode#64395), else its first chord alone. Empty when unbound.
+    /// bound it (openplan#64395), else its first chord alone. Empty when unbound.
     pub fn strokes(&self) -> Vec<rune::Chord> {
         match self.keys {
             Some(bind) => bind.strokes(),
@@ -170,7 +170,7 @@ impl App {
     pub(crate) fn copy_id(&mut self, id: Option<String>, tx: &mut Tx) {
         let Some(id) = id.filter(|i| !i.is_empty()) else { return };
         tx.copy(id);
-        *self.diag.status = opencode_i18n::t!("common.copied").into();
+        *self.diag.status = openplan_i18n::t!("common.copied").into();
     }
 
     /// The open root session, which the session commands act on (a subagent's has no composer).
@@ -242,7 +242,7 @@ fn is_live(s: &App) -> bool {
 /// `/reload` (`composer/commands.tsx:45-84`): the server rebuilds every location, and the app
 /// says so while it does and once it has.
 fn reload(s: &mut App, _: &mut Tx) {
-    *s.diag.status = opencode_i18n::t!("command.config.reload.pending").into();
+    *s.diag.status = openplan_i18n::t!("command.config.reload.pending").into();
     s.write(Write::Reload);
 }
 
@@ -255,7 +255,7 @@ fn compact(s: &mut App, _: &mut Tx) {
     if let Some(m) = model.clone() {
         s.composer_ext.pickers.note_switched(&session, m);
     }
-    let id = opencode_kit::client::message_id();
+    let id = openplan_kit::client::message_id();
     s.write(Write::Compact { session, id, model });
 }
 
@@ -272,67 +272,67 @@ fn has_sidebar(s: &App) -> bool {
 pub fn register_shell_commands(b: &mut KernelBuilder<App>) {
     // `session.new` has no keybind of its own; it runs `tab.new` (`use-session-commands.tsx:446-451`).
     b.add_command(
-        CommandEntry::<App>::from_key("session.new", opencode_i18n::key!("command.session.new"), order::NEW, |s, tx| s.new_session(tx))
+        CommandEntry::<App>::from_key("session.new", openplan_i18n::key!("command.session.new"), order::NEW, |s, tx| s.new_session(tx))
             .slash("new")
             .section("session"),
     );
     // `titlebar.tsx:428-434`: hidden from the palette; its key and Settings keep it.
     b.add_command(
-        CommandEntry::<App>::from_key("home", opencode_i18n::key!("home.title"), order::HOME, |s, tx| s.open_home(tx))
+        CommandEntry::<App>::from_key("home", openplan_i18n::key!("home.title"), order::HOME, |s, tx| s.open_home(tx))
             .bind_id(Bind::Home.id())
             .hidden(),
     );
     // `titlebar.tsx:148-160`.
     b.add_command(
-        CommandEntry::<App>::from_key("back", opencode_i18n::key!("common.goBack"), order::BACK, |s, tx| {
+        CommandEntry::<App>::from_key("back", openplan_i18n::key!("common.goBack"), order::BACK, |s, tx| {
             s.navigate(false, tx);
         })
         .bind_id(Bind::GoBack.id()),
     );
     b.add_command(
-        CommandEntry::<App>::from_key("forward", opencode_i18n::key!("common.goForward"), order::FORWARD, |s, tx| {
+        CommandEntry::<App>::from_key("forward", openplan_i18n::key!("common.goForward"), order::FORWARD, |s, tx| {
             s.navigate(true, tx);
         })
         .bind_id(Bind::GoForward.id()),
     );
     b.add_command(
-        CommandEntry::<App>::from_key("sidebar", opencode_i18n::key!("command.sidebar.toggle"), order::SIDEBAR, toggle_sidebar)
+        CommandEntry::<App>::from_key("sidebar", openplan_i18n::key!("command.sidebar.toggle"), order::SIDEBAR, toggle_sidebar)
             .bind_id(Bind::Sidebar.id())
             .when(has_sidebar),
     );
     b.add_command(
-        CommandEntry::<App>::from_key("config.reload", opencode_i18n::key!("command.config.reload"), order::RELOAD, reload)
-            .describe(opencode_i18n::key!("command.config.reload.description"))
+        CommandEntry::<App>::from_key("config.reload", openplan_i18n::key!("command.config.reload"), order::RELOAD, reload)
+            .describe(openplan_i18n::key!("command.config.reload.description"))
             .slash("reload")
             .when(is_live),
     );
     b.add_command(
         CommandEntry::<App>::from_key(
             "secret.set",
-            opencode_i18n::key!("command.secret.set"),
+            openplan_i18n::key!("command.secret.set"),
             order::SECRET_SET,
             |s, tx| crate::session::composer::secrets::open_add(s, "", tx),
         )
-        .describe(opencode_i18n::key!("command.secret.set.description"))
+        .describe(openplan_i18n::key!("command.secret.set.description"))
         .slash("secret")
         .slash_words(|s, args, tx| crate::session::composer::secrets::open_from_command(s, args, tx))
         .when(|s| s.has_composer() && crate::session::meta::flags::env_secrets_for_composer(s)),
     );
     b.add_command(
-        CommandEntry::<App>::from_key("session.compact", opencode_i18n::key!("command.session.compact"), order::COMPACT, compact)
-            .describe(opencode_i18n::key!("command.session.compact.description"))
+        CommandEntry::<App>::from_key("session.compact", openplan_i18n::key!("command.session.compact"), order::COMPACT, compact)
+            .describe(openplan_i18n::key!("command.session.compact.description"))
             .slash("compact")
             .section("session")
             .when(App::in_root_session),
     );
     b.add_command(
-        CommandEntry::<App>::from_key("next-tab", opencode_i18n::key!("command.session.next"), order::NEXT_TAB, |s, tx| {
+        CommandEntry::<App>::from_key("next-tab", openplan_i18n::key!("command.session.next"), order::NEXT_TAB, |s, tx| {
             s.select_adjacent(1, tx);
         })
         .bind_id(Bind::SessionNext.id()),
     );
     b.add_command(
-        CommandEntry::<App>::from_key("previous-tab", opencode_i18n::key!("command.session.previous"), order::PREVIOUS_TAB, |s, tx| {
+        CommandEntry::<App>::from_key("previous-tab", openplan_i18n::key!("command.session.previous"), order::PREVIOUS_TAB, |s, tx| {
             s.select_adjacent(-1, tx);
         })
         .bind_id(Bind::SessionPrev.id()),
@@ -340,7 +340,7 @@ pub fn register_shell_commands(b: &mut KernelBuilder<App>) {
     b.add_command(
         CommandEntry::<App>::from_key(
             "previous-unread",
-            opencode_i18n::key!("command.session.previous.unseen"),
+            openplan_i18n::key!("command.session.previous.unseen"),
             order::PREVIOUS_UNREAD,
             |s, tx| s.select_unread(-1, tx),
         )
@@ -349,14 +349,14 @@ pub fn register_shell_commands(b: &mut KernelBuilder<App>) {
     b.add_command(
         CommandEntry::<App>::from_key(
             "next-unread",
-            opencode_i18n::key!("command.session.next.unseen"),
+            openplan_i18n::key!("command.session.next.unseen"),
             order::NEXT_UNREAD,
             |s, tx| s.select_unread(1, tx),
         )
         .bind_id(Bind::UnseenNext.id()),
     );
     b.add_command(
-        CommandEntry::<App>::from_key("close-tab", opencode_i18n::key!("command.tab.close"), order::CLOSE_TAB, |s, tx| {
+        CommandEntry::<App>::from_key("close-tab", openplan_i18n::key!("command.tab.close"), order::CLOSE_TAB, |s, tx| {
             s.close_tab_key(tx);
         })
         .bind_id(Bind::TabClose.id())
@@ -368,7 +368,7 @@ pub fn register_shell_commands(b: &mut KernelBuilder<App>) {
     b.add_command(
         CommandEntry::<App>::from_key(
             "close-session-tab",
-            opencode_i18n::key!("command.tab.closeSession"),
+            openplan_i18n::key!("command.tab.closeSession"),
             order::CLOSE_SESSION_TAB,
             |s, tx| {
                 if let Some(id) = s.current_tab() {
@@ -380,7 +380,7 @@ pub fn register_shell_commands(b: &mut KernelBuilder<App>) {
         .when(|s| s.current_tab().is_some()),
     );
     b.add_command(
-        CommandEntry::<App>::from_key("reopen-tab", opencode_i18n::key!("command.tab.reopenClosed"), order::REOPEN_TAB, |s, tx| {
+        CommandEntry::<App>::from_key("reopen-tab", openplan_i18n::key!("command.tab.reopenClosed"), order::REOPEN_TAB, |s, tx| {
             s.reopen_tab(tx);
         })
         .bind_id(Bind::TabReopen.id()),
@@ -388,7 +388,7 @@ pub fn register_shell_commands(b: &mut KernelBuilder<App>) {
     b.add_command(
         CommandEntry::<App>::from_key(
             "tab.closedSearch",
-            opencode_i18n::key!("session.tabs.closed.search"),
+            openplan_i18n::key!("session.tabs.closed.search"),
             order::TAB_CLOSED_SEARCH,
             crate::recently_closed::toggle,
         )
@@ -399,35 +399,35 @@ pub fn register_shell_commands(b: &mut KernelBuilder<App>) {
     #[cfg(not(target_arch = "wasm32"))]
     b.add_command(CommandEntry::<App>::from_key(
         "reopen-window",
-        opencode_i18n::key!("rune.command.window.reopenClosed"),
+        openplan_i18n::key!("rune.command.window.reopenClosed"),
         order::REOPEN_WINDOW,
         |s, _| crate::windows::reopen::reopen_newest(s),
     ));
     b.add_command(
-        CommandEntry::<App>::from_key("zoom-in", opencode_i18n::key!("desktop.menu.zoomIn"), order::ZOOM_IN, |s, tx| s.zoom_by(1, tx))
+        CommandEntry::<App>::from_key("zoom-in", openplan_i18n::key!("desktop.menu.zoomIn"), order::ZOOM_IN, |s, tx| s.zoom_by(1, tx))
             .bind_id(Bind::ZoomIn.id()),
     );
     b.add_command(
-        CommandEntry::<App>::from_key("zoom-out", opencode_i18n::key!("desktop.menu.zoomOut"), order::ZOOM_OUT, |s, tx| s.zoom_by(-1, tx))
+        CommandEntry::<App>::from_key("zoom-out", openplan_i18n::key!("desktop.menu.zoomOut"), order::ZOOM_OUT, |s, tx| s.zoom_by(-1, tx))
             .bind_id(Bind::ZoomOut.id()),
     );
     b.add_command(
-        CommandEntry::<App>::from_key("zoom-reset", opencode_i18n::key!("desktop.menu.actualSize"), order::ZOOM_RESET, |s, tx| s.zoom_by(0, tx))
+        CommandEntry::<App>::from_key("zoom-reset", openplan_i18n::key!("desktop.menu.actualSize"), order::ZOOM_RESET, |s, tx| s.zoom_by(0, tx))
             .bind_id(Bind::ZoomReset.id()),
     );
     // Beyond Desktop: the same link as Help & feedback (`settings/general/general.tsx`), from the composer.
     b.add_command(
-        CommandEntry::<App>::from_key("feedback", opencode_i18n::key!("rune.command.feedback"), order::FEEDBACK, |_, tx| {
-            crate::open_in::open_external(tx, "https://opencode.ai/desktop-feedback");
+        CommandEntry::<App>::from_key("feedback", openplan_i18n::key!("rune.command.feedback"), order::FEEDBACK, |_, tx| {
+            crate::open_in::open_external(tx, "https://openplan.ai/desktop-feedback");
         })
-        .describe(opencode_i18n::key!("rune.command.feedback.description"))
+        .describe(openplan_i18n::key!("rune.command.feedback.description"))
         .slash("feedback"),
     );
     // Desktop's `logs.export` (`shell/commands/desktop.tsx`), beside the app menu's Export Logs….
     #[cfg(not(target_arch = "wasm32"))]
     b.add_command(CommandEntry::<App>::from_key(
         "logs.export",
-        opencode_i18n::key!("command.logs.export"),
+        openplan_i18n::key!("command.logs.export"),
         order::LOGS_EXPORT,
         |s, _| s.export_logs(),
     ));
@@ -436,17 +436,17 @@ pub fn register_shell_commands(b: &mut KernelBuilder<App>) {
     b.add_command(
         CommandEntry::<App>::from_key(
             "diag.save_capture",
-            opencode_i18n::key!("rune.command.diag.saveCapture"),
+            openplan_i18n::key!("rune.command.diag.saveCapture"),
             order::DIAG_SAVE_CAPTURE,
             |s, _| s.save_diagnostic_capture(),
         )
-        .describe(opencode_i18n::key!("rune.command.diag.saveCapture.description")),
+        .describe(openplan_i18n::key!("rune.command.diag.saveCapture.description")),
     );
     #[cfg(not(target_arch = "wasm32"))]
     b.add_command(
         CommandEntry::<App>::from_key(
             "diag.inspect_capture",
-            opencode_i18n::key!("rune.diagCapture.inspectLive"),
+            openplan_i18n::key!("rune.diagCapture.inspectLive"),
             order::DIAG_INSPECT_CAPTURE,
             |s, tx| {
                 // Carry the palette's focus-return origin across Open/Dispatching instead of
@@ -463,7 +463,7 @@ pub fn register_shell_commands(b: &mut KernelBuilder<App>) {
                 s.inspect_diagnostic_capture(return_focus, tx);
             },
         )
-        .describe(opencode_i18n::key!("rune.diagCapture.inspectLiveHelp"))
+        .describe(openplan_i18n::key!("rune.diagCapture.inspectLiveHelp"))
         .when(|s| !s.window.is_settings()),
     );
     #[cfg(feature = "perf-monitor")]

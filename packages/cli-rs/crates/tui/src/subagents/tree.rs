@@ -4,8 +4,8 @@ use std::collections::HashSet;
 
 use indexmap::IndexMap;
 
-use opencode_api::generated::SessionInfo;
-use opencode_store::State;
+use openplan_api::generated::SessionInfo;
+use openplan_store::State;
 
 use super::{Family, Glyph, Names, marker};
 use crate::prelude::*;

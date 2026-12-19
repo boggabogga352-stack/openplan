@@ -1,6 +1,6 @@
 ---
 title: "SSO"
-description: "OIDC veya SAML ile kimlik sağlayıcınız üzerinden bir OpenCode Console çalışma alanında oturum açın."
+description: "OIDC veya SAML ile kimlik sağlayıcınız üzerinden bir OpenPlan Console çalışma alanında oturum açın."
 ---
 
 Tek oturum açma (SSO), çalışma alanı üyelerini oturum açtıklarında şirketinizin kimlik sağlayıcısı üzerinden yönlendirir.
@@ -23,7 +23,7 @@ Her çalışma alanının tek bir SSO bağlantısı vardır.
 4. Bağlantıdaki **Callback URL** değerini sağlayıcınızın izin verilen yönlendirme URI'lerine kopyalayın.
 
 ```text
-https://opencode.ai/console/auth/sso/ssoconn_.../callback
+https://openplan.ai/console/auth/sso/ssoconn_.../callback
 ```
 
 Console, kaydettiğinizde issuer'ın erişilebilir olduğunu denetler. SSO, bağlantı kaydedilir kaydedilmez etkindir.
@@ -38,8 +38,8 @@ Console, kaydettiğinizde issuer'ın erişilebilir olduğunu denetler. SSO, bağ
 4. Ayrıntıları gözden geçirin ve **Activate SSO** düğmesine tıklayın.
 
 ```text
-ACS URL:       https://opencode.ai/console/auth/sso/ssoconn_.../callback
-SP Entity ID:  https://opencode.ai/console/auth/sso/ssoconn_.../metadata
+ACS URL:       https://openplan.ai/console/auth/sso/ssoconn_.../callback
+SP Entity ID:  https://openplan.ai/console/auth/sso/ssoconn_.../metadata
 ```
 
 Sağlayıcınız yanıtı veya assertion'ı imzalamalı ve kullanıcının e-postasını bir `email` özniteliği ya da NameID olarak
@@ -47,12 +47,12 @@ göndermelidir.
 
 ## E-posta alan adlarını doğrulama
 
-[Console](https://opencode.ai/console) uygulamasına doğrulanmış bir alan adındaki e-postayla oturum açan kişiler kimlik
+[Console](https://openplan.ai/console) uygulamasına doğrulanmış bir alan adındaki e-postayla oturum açan kişiler kimlik
 sağlayıcınıza yönlendirilir. SSO etkinleştikten sonra **Email domains** altında **Add domain** düğmesine tıklayın, alan
 adınızı girin ve gösterilen TXT kaydını yayımlayın.
 
 ```text
-Name:   _opencode-console-challenge.example.com
+Name:   _openplan-console-challenge.example.com
 Type:   TXT
 Value:  oc-verify=...
 ```
@@ -63,7 +63,7 @@ adı yalnızca tek bir çalışma alanına ait olabilir.
 ## SSO zorunluluğu
 
 Bir çalışma alanında SSO olduğunda yöneticiler ve üyeler çalışma alanını açmak için onun üzerinden oturum açmalıdır ve
-Console onları otomatik olarak yönlendirir. OpenCode'u `/connect` ile bağlamak da aynı kuralı izler.
+Console onları otomatik olarak yönlendirir. OpenPlan'u `/connect` ile bağlamak da aynı kuralı izler.
 
 Çalışma alanı sahipleri SSO olmadan da oturum açabilir. Böylece kimlik sağlayıcısı yanlış yapılandırılsa bile çalışma alanı ayarlarına erişebilirler.
 

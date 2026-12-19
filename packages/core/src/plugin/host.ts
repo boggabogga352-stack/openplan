@@ -1,10 +1,10 @@
 export * as PluginHost from "./host.js"
 
-import { Plugin } from "@opencode/plugin/effect"
-import type { IntegrationMethodRegistration } from "@opencode/plugin/effect/integration"
-import { EventManifest } from "@opencode/schema/event-manifest"
-import type { Event } from "@opencode/schema/event"
-import { ServerConfig } from "@opencode/schema/mcp"
+import { Plugin } from "@openplan/plugin/effect"
+import type { IntegrationMethodRegistration } from "@openplan/plugin/effect/integration"
+import { EventManifest } from "@openplan/schema/event-manifest"
+import type { Event } from "@openplan/schema/event"
+import { ServerConfig } from "@openplan/schema/mcp"
 import { App } from "../app.js"
 import { Clock, Effect, Schema, Stream } from "effect"
 import { Agent } from "../agent.js"
@@ -43,7 +43,7 @@ import { Generate } from "../generate.js"
 import { Permission } from "../permission.js"
 import { PluginHooks } from "./hooks.js"
 import type { Interface } from "../plugin.js"
-import { LayerNode } from "@opencode/util/effect/layer-node"
+import { LayerNode } from "@openplan/util/effect/layer-node"
 
 const mutable = <T>(value: T) => value as DeepMutable<T>
 type RpcEvent = Event.Payload & {
@@ -342,14 +342,14 @@ export const makeFactory = Effect.fn("PluginHost.makeFactory")(function* (plugin
             sessionID: session.id,
             directory: session.location.directory,
             time: yield* Clock.currentTimeMillis,
-            title: input.title ?? (session.title || "OpenCode"),
+            title: input.title ?? (session.title || "OpenPlan"),
             body: input.body,
             data: {},
             attention: input.attention ?? false,
           }
           const event = yield* hooks.trigger("push", "send", { ...notification, skip: false })
           if (event.skip) return
-          // Only these fields are the hook's to change, as for OpenCode's own notifications.
+          // Only these fields are the hook's to change, as for OpenPlan's own notifications.
           yield* pushSender.send({
             ...notification,
             title: event.title,

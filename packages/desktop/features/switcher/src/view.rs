@@ -2,12 +2,12 @@
 //! dialog (`dialog.css:141-234`) over `SearchList` (`ui/forms/search-list/search-list.css`), its
 //! rows `PaletteRow` with `palette-menu.css`'s title and `keybind.css`'s chips.
 
-use opencode_i18n::t;
-use opencode_ui::dialog as dlg;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI, UI_SMALL, touch_controls};
-use opencode_ui::virtual_key::{format_u64, with_prefixed_key, with_stack_key_parts};
-use opencode_ui::widgets::DialogSize;
+use openplan_i18n::t;
+use openplan_ui::dialog as dlg;
+use openplan_ui::palette::Pal;
+use openplan_ui::style::{UI, UI_SMALL, touch_controls};
+use openplan_ui::virtual_key::{format_u64, with_prefixed_key, with_stack_key_parts};
+use openplan_ui::widgets::DialogSize;
 use rune::{Cx, Direction, El, Span, TextStyle, Tx, col, el, row, text};
 
 mod entry_row;
@@ -18,7 +18,7 @@ mod snippet;
 use memo::memo_row;
 use snippet::{SNIPPET_H, SnippetQuery, snippet};
 
-pub use opencode_ui::dialog::highlight_match as highlighted;
+pub use openplan_ui::dialog::highlight_match as highlighted;
 pub use parts::relative_time;
 pub use snippet::{snippet_line, snippet_line_parts};
 
@@ -148,8 +148,8 @@ pub fn dialog<H: SwitcherPalette>(s: &H, p: &Pal, w: f32, max_h: f32) -> El {
     let header = dlg::COMPACT_HEAD_H + entry_height(false) - dlg::COMPACT_ROW_H;
     let scroll_h = content_h.min(max_h - header).max(0.0);
     // `MenuScroll`: the thumb shows while the list scrolls (`search-list.tsx:311`).
-    let scroll = opencode_ui::scroller::scroller("switcher-scroll")
-        .bar(opencode_ui::scroller::Bar::MenuScroll)
+    let scroll = openplan_ui::scroller::scroller("switcher-scroll")
+        .bar(openplan_ui::scroller::Bar::MenuScroll)
         .build::<H>(p, scroll_box(host, scroll_h, placeholder), results);
     let card = dlg::CompactCard { dialog: "switcher", label: placeholder, search: "switcher-search", divider: "switcher-divider" };
     dlg::compact_dialog_card(p, card, [w, header + scroll_h], search, None, scroll).modal_tx(true, |s: &mut H, tx: &mut Tx| crate::close_with_tx(s, true, tx))

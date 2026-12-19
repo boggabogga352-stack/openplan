@@ -1,18 +1,18 @@
 ---
 title: "Responses WebSocket"
-description: "在 OpenCode Models 或 Go 上透過單一 WebSocket 執行 OpenAI Responses 輪次，用 previous_response_id 延續對話，並中斷正在執行的回應。"
+description: "在 OpenPlan Models 或 Go 上透過單一 WebSocket 執行 OpenAI Responses 輪次，用 previous_response_id 延續對話，並中斷正在執行的回應。"
 ---
 
 Responses WebSocket 會為一段對話保持一條連線開啟，而不是每一輪都送出新的 HTTP 請求。每個輪次都是普通的 Responses 請求，因此模型路由、協定轉譯、計費與用量都與 [OpenAI Responses](/console/api/inference#openai-responses) 端點一致。連線關閉後，對話上下文不會被保存。
 
-在自己的用戶端中，可將它與 [OpenCode Models](/console/models) 的付費模型或 [Go](/console/go) 訂閱一起使用。免費聊天模型只能在 OpenCode 內使用。
+在自己的用戶端中，可將它與 [OpenPlan Models](/console/models) 的付費模型或 [Go](/console/go) 訂閱一起使用。免費聊天模型只能在 OpenPlan 內使用。
 
 ## 端點
 
 | 模型            | URL                                                  |
 | --------------- | ---------------------------------------------------- |
-| OpenCode Models | `wss://opencode.ai/inference/openai/v1/responses`    |
-| Go              | `wss://opencode.ai/inference/go/openai/v1/responses` |
+| OpenPlan Models | `wss://openplan.ai/inference/openai/v1/responses`    |
+| Go              | `wss://openplan.ai/inference/go/openai/v1/responses` |
 
 兩個端點接受相同的幀與標頭。Go 模型要使用 Go 的 URL。Go 模型 ID 請參閱 [Go 端點](/console/go#endpoints)。
 
@@ -24,7 +24,7 @@ Responses WebSocket 會為一段對話保持一條連線開啟，而不是每一
 
 ```text
 Authorization: Bearer oc_sk_...
-x-opencode-session: conversation-1
+x-openplan-session: conversation-1
 ```
 
 閘道用工作階段 ID 讓該對話的路由與提示詞快取親和性保持穩定。它不是對話上下文。即使重複使用工作階段 ID，新連線也會從沒有檢查點的狀態開始。要延續對話，請重新連線，並傳送包含先前輸入的全量幀。
@@ -42,13 +42,13 @@ npm install ws
 ```js
 import WebSocket from "ws"
 
-const apiKey = process.env.OPENCODE_API_KEY
-if (!apiKey) throw new Error("Set OPENCODE_API_KEY before running this example.")
+const apiKey = process.env.OPENPLAN_API_KEY
+if (!apiKey) throw new Error("Set OPENPLAN_API_KEY before running this example.")
 
-const socket = new WebSocket("wss://opencode.ai/inference/openai/v1/responses", {
+const socket = new WebSocket("wss://openplan.ai/inference/openai/v1/responses", {
   headers: {
     Authorization: `Bearer ${apiKey}`,
-    "x-opencode-session": "conversation-1",
+    "x-openplan-session": "conversation-1",
   },
 })
 
@@ -87,13 +87,13 @@ socket.on("error", (error) => console.error(error))
 ```
 
 ```bash
-OPENCODE_API_KEY=oc_sk_... node example.mjs
+OPENPLAN_API_KEY=oc_sk_... node example.mjs
 ```
 
 若要在同一條連線上繼續，請參閱下一節。
 
 <Callout>
-  瀏覽器的 `WebSocket` 無法設定 `Authorization` 或 `x-opencode-session`。請使用搭配 `ws` 的
+  瀏覽器的 `WebSocket` 無法設定 `Authorization` 或 `x-openplan-session`。請使用搭配 `ws` 的
   Node、Bun，或能設定握手標頭的其他用戶端。
 </Callout>
 

@@ -31,7 +31,7 @@ async function main(): Promise<void> {
   if (!existsSync(script)) throw new Error(`script not found: ${script}`)
   if (!existsSync(fixture)) throw new Error(`fixture not found: ${fixture}`)
 
-  const work = mkdtempSync(join(tmpdir(), "opencode-script-bench-"))
+  const work = mkdtempSync(join(tmpdir(), "openplan-script-bench-"))
   const home = join(work, "home")
   const frameLogPath = join(work, "frames.jsonl")
   const snapPath = join(work, "snap.png")
@@ -40,8 +40,8 @@ async function main(): Promise<void> {
   try {
     const env = buildIsolatedEnv(home, {
       RUNE_FRAME_LOG: frameLogPath,
-      OPENCODE_RUNE_OTEL: "0",
-      OPENCODE_RUNE_HOLD_UPDATER_DORMANT: "1",
+      OPENPLAN_RUNE_OTEL: "0",
+      OPENPLAN_RUNE_HOLD_UPDATER_DORMANT: "1",
       RUNE_PERF_WARN: "0",
     })
     const args = [

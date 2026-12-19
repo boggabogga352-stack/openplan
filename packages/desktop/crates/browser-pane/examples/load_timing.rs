@@ -2,7 +2,7 @@
 //! loading done. On Linux, use a private directory for the socket and a separate profile:
 //! ```sh
 //! d=$(mktemp -d /tmp/browser-pane.XXXXXX) && \
-//! OPENCODE_BROWSER_SOCKET="$d/x.sock" OPENCODE_BROWSER_PROFILE="$d/profile" \
+//! OPENPLAN_BROWSER_SOCKET="$d/x.sock" OPENPLAN_BROWSER_PROFILE="$d/profile" \
 //! cargo run -p browser-pane --features engine --example load_timing -- URL…
 //! ```
 

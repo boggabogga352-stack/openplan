@@ -1,4 +1,4 @@
-//! Crate-root domain compatibility index for `opencode-desktop`.
+//! Crate-root domain compatibility index for `openplan-desktop`.
 //!
 //! Physical code lives in seven progressive-disclosure domain directories (`shell`, `session`,
 //! `workspace`, `surfaces`, `dialogs`, `stories`, `plugin_host`). Re-exporting them here keeps

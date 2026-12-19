@@ -1,26 +1,26 @@
 ---
 title: "Konfigurasjon"
-description: "Konfigurer OpenCode i opencode.json eller opencode.jsonc, og se hvor konfigurasjonsfiler ligger, hvordan de prioriteres, og hvordan du erstatter variabler."
+description: "Konfigurer OpenPlan i openplan.json eller openplan.jsonc, og se hvor konfigurasjonsfiler ligger, hvordan de prioriteres, og hvordan du erstatter variabler."
 ---
 
-Lag `opencode.jsonc` i prosjektet ditt for å konfigurere OpenCode. Legg til skjemaet slik at editoren kan validere filen, og angi bare alternativene du trenger.
+Lag `openplan.jsonc` i prosjektet ditt for å konfigurere OpenPlan. Legg til skjemaet slik at editoren kan validere filen, og angi bare alternativene du trenger.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "model": "anthropic/claude-sonnet-5-5",
 }
 ```
 
-Du kan også be OpenCode oppdatere denne filen for deg.
+Du kan også be OpenPlan oppdatere denne filen for deg.
 
 ## Format
 
-OpenCode støtter JSON og JSONC. Bruk JSONC når du vil ha kommentarer eller etterfølgende komma.
+OpenPlan støtter JSON og JSONC. Bruk JSONC når du vil ha kommentarer eller etterfølgende komma.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   // Use this model by default.
   "model": "anthropic/claude-sonnet-5-5",
 }
@@ -32,29 +32,29 @@ Legg administrerte innstillinger for hele maskinen i systemkonfigurasjonskatalog
 
 | Plattform | Katalog                                 |
 | -------- | --------------------------------------- |
-| macOS    | `/Library/Application Support/opencode` |
-| Linux    | `/etc/opencode`                         |
-| Windows  | `%ProgramData%\opencode`                |
+| macOS    | `/Library/Application Support/openplan` |
+| Linux    | `/etc/openplan`                         |
+| Windows  | `%ProgramData%\openplan`                |
 
 Systemkatalogen fungerer som den globale katalogen. I tillegg til
-`opencode.json(c)` laster den `agents/`, `commands/`, `skills/` og `plugins/`
+`openplan.json(c)` laster den `agents/`, `commands/`, `skills/` og `plugins/`
 for hver bruker på maskinen:
 
 ```text
-/etc/opencode/
-├── opencode.json
+/etc/openplan/
+├── openplan.json
 ├── agents/review.md
 ├── commands/release.md
 └── skills/deploy/SKILL.md
 ```
 
-På macOS leser OpenCode også administrerte innstillinger som MDM-verktøy distribuerer for
-domenet `ai.opencode.managed`. En brukerspesifikk profil erstatter den
+På macOS leser OpenPlan også administrerte innstillinger som MDM-verktøy distribuerer for
+domenet `ai.openplan.managed`. En brukerspesifikk profil erstatter den
 maskinbrede:
 
 ```text
-/Library/Managed Preferences/<user>/ai.opencode.managed.plist
-/Library/Managed Preferences/ai.opencode.managed.plist
+/Library/Managed Preferences/<user>/ai.openplan.managed.plist
+/Library/Managed Preferences/ai.openplan.managed.plist
 ```
 
 Administrerte innstillinger har høyest prioritet, så brukere og prosjekter kan ikke
@@ -66,42 +66,42 @@ konfigurasjon for å håndheve begrensninger.
 Legg brukerinnstillinger for alle prosjekter i den globale konfigurasjonen:
 
 ```text
-~/.config/opencode/opencode.json(c)
+~/.config/openplan/openplan.json(c)
 ```
 
 Legg prosjektinnstillinger i en av disse filene:
 
 ```text
-/home/user/projects/my-app/opencode.json(c)
-/home/user/projects/my-app/.opencode/opencode.json(c)
+/home/user/projects/my-app/openplan.json(c)
+/home/user/projects/my-app/.openplan/openplan.json(c)
 ```
 
-OpenCode søker fra gjeldende katalog til filsystemroten. Den fletter først
-direkte `opencode.json(c)`-filer fra den fjerneste katalogen til den
-nærmeste, og fletter deretter filer inne i `.opencode`-kataloger i samme rekkefølge.
-Dette betyr at hver oppdaget `.opencode`-konfigurasjon overstyrer hver direkte konfigurasjon.
+OpenPlan søker fra gjeldende katalog til filsystemroten. Den fletter først
+direkte `openplan.json(c)`-filer fra den fjerneste katalogen til den
+nærmeste, og fletter deretter filer inne i `.openplan`-kataloger i samme rekkefølge.
+Dette betyr at hver oppdaget `.openplan`-konfigurasjon overstyrer hver direkte konfigurasjon.
 Bruk én form gjennom et katalogtre med mindre du trenger den oppførselen.
 
-For eksempel, start OpenCode fra `/home/user/projects/acme/packages/web`:
+For eksempel, start OpenPlan fra `/home/user/projects/acme/packages/web`:
 
 ```text
-/etc/opencode/opencode.json
-~/.config/opencode/opencode.json
+/etc/openplan/openplan.json
+~/.config/openplan/openplan.json
 
 /home/user/projects/acme/
-├── opencode.json
+├── openplan.json
 └── packages/
     └── web/
-        ├── opencode.json
+        ├── openplan.json
         └── src/
 ```
 
-OpenCode bruker disse filene fra lavest til høyest prioritet:
+OpenPlan bruker disse filene fra lavest til høyest prioritet:
 
-1. `~/.config/opencode/opencode.json`
-2. `/home/user/projects/acme/opencode.json`
-3. `/home/user/projects/acme/packages/web/opencode.json`
-4. `/etc/opencode/opencode.json`
+1. `~/.config/openplan/openplan.json`
+2. `/home/user/projects/acme/openplan.json`
+3. `/home/user/projects/acme/packages/web/openplan.json`
+4. `/etc/openplan/openplan.json`
 
 Pakkekonfigurasjonen overstyrer samsvarende innstillinger fra repositoriekonfigurasjonen,
 som overstyrer den globale konfigurasjonen. Systemkonfigurasjonen overstyrer alle.
@@ -111,15 +111,15 @@ går foran alle.
 
 ## Skjema
 
-Det komplette OpenCode-konfigurasjonsskjemaet er tilgjengelig på
-[opencode.ai/config.json](https://opencode.ai/config.json).
+Det komplette OpenPlan-konfigurasjonsskjemaet er tilgjengelig på
+[openplan.ai/config.json](https://openplan.ai/config.json).
 
 Legg til `$schema`-feltet i konfigurasjonsfilen for å aktivere validering og
 autofullføring i editorer som støtter JSON Schema:
 
-```json title="opencode.json"
+```json title="openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json"
+  "$schema": "https://openplan.ai/config.json"
 }
 ```
 
@@ -179,7 +179,7 @@ Verdier på prosjektnivå ignoreres.
 
 ### Brukernavn
 
-Angi et brukernavn. OpenCode godtar dette feltet, men viser det ikke i
+Angi et brukernavn. OpenPlan godtar dette feltet, men viser det ikke i
 samtaler.
 
 ```jsonc
@@ -318,7 +318,7 @@ Angi maksimalt antall linjer og byte som beholdes fra et verktøyresultat.
 
 ### Søk
 
-Velg hvordan OpenCode søker på nettet. Bruk `"random"` for å velge en tilgjengelig
+Velg hvordan OpenPlan søker på nettet. Bruk `"random"` for å velge en tilgjengelig
 leverandør automatisk.
 
 ```jsonc
@@ -417,7 +417,7 @@ og [levetid for cachen](/models#cache-lifetime) for `cache.ttl`.
 
 ### Skills
 
-Legg til kataloger eller URL-er som OpenCode skal søke etter agentskills i.
+Legg til kataloger eller URL-er som OpenPlan skal søke etter agentskills i.
 
 ```jsonc
 {
@@ -425,7 +425,7 @@ Legg til kataloger eller URL-er som OpenCode skal søke etter agentskills i.
 }
 ```
 
-Se [skillveiledningen](/skills) for skillstruktur og automatisk oppdagelse under `.opencode/skills/`.
+Se [skillveiledningen](/skills) for skillstruktur og automatisk oppdagelse under `.openplan/skills/`.
 
 ### Kommandoer
 
@@ -446,7 +446,7 @@ Se [kommandoveiledningen](/commands) for argumenter, modeller, agenter og filbas
 
 ### Instruksjoner
 
-Angi flere instruksjonsfiler, globmønstre eller HTTP(S)-URL-er. OpenCode laster
+Angi flere instruksjonsfiler, globmønstre eller HTTP(S)-URL-er. OpenPlan laster
 dem sammen med `AGENTS.md`-filene den finner.
 
 ```jsonc
@@ -480,7 +480,7 @@ Se [referanseveiledningen](/references) for snarveier, synlighet og baneoppløsn
 
 ### Worktrees
 
-Angi overordnet katalog for nye lokale worktrees. OpenCode legger til det forespurte eller genererte worktree-navnet.
+Angi overordnet katalog for nye lokale worktrees. OpenPlan legger til det forespurte eller genererte worktree-navnet.
 
 ```jsonc
 {
@@ -520,7 +520,7 @@ godtar alternativer.
 ```jsonc
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugins/local",
       "options": {
@@ -569,10 +569,10 @@ Du kan sette inn verdier fra miljøvariabler eller filer i konfigurasjonsfilene 
 
 Bruk `{env:VARIABLE_NAME}` for å sette inn verdien av en miljøvariabel:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "model": "{env:OPENCODE_MODEL}",
+  "$schema": "https://openplan.ai/config.json",
+  "model": "{env:OPENPLAN_MODEL}",
   "providers": {
     "anthropic": {
       "settings": {
@@ -589,9 +589,9 @@ Hvis miljøvariabelen ikke er angitt, erstattes den med en tom streng.
 
 Bruk `{file:path/to/file}` for å sette inn innholdet i en fil:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "providers": {
     "openai": {
       "settings": {
@@ -623,9 +623,9 @@ Dette er nyttig for:
 
 Alle eksperimentelle innstillinger ligger under `experimental`-nøkkelen:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "experimental": {
     "todo": true,
     "subagent_depth": 2,
@@ -647,7 +647,7 @@ starte egne subagenter, men de kan ikke starte flere. Den innebygde subagenten `
 ### Bildegenerering
 
 `image_generate` angir standardmodellen for [`generate_image`](/tools#image-generate)-verktøyet, som
-`providerID/modelID`, eventuelt med `#variant`. Når den modellen ikke er tilgjengelig eller ikke kan håndtere en forespørsel, velger OpenCode
+`providerID/modelID`, eventuelt med `#variant`. Når den modellen ikke er tilgjengelig eller ikke kan håndtere en forespørsel, velger OpenPlan
 automatisk en annen bildemodell.
 
 ```jsonc
@@ -662,7 +662,7 @@ automatisk en annen bildemodell.
 
 ### Tidsavbrudd for ledig plassering
 
-`location_idle_timeout` styrer hvor lenge en prosjektplassering kan gå uten øktaktivitet før OpenCode losser
+`location_idle_timeout` styrer hvor lenge en prosjektplassering kan gå uten øktaktivitet før OpenPlan losser
 tjenestene sine. Den tar en varighet som `"2 hours"` og er som standard `"60 minutes"`. Kjørende økter og bakgrunns-
 jobber holder en plassering lastet. Angi den til `false` for aldri å losse ledige plasseringer. Prosjektkonfigurasjon kan overstyre den globale
 verdien.

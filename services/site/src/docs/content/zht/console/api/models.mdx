@@ -4,43 +4,43 @@ description: "列出工作區可使用的模型，包含其限制、價格、能
 ---
 
 模型清單有兩種。[控制台清單](#console-model-list)會回傳工作區可使用的所有內容，
-包括其連接的供應商。[推論清單](#inference-model-lists)會以 OpenAI 的清單形式回傳公開的 OpenCode Models 與
+包括其連接的供應商。[推論清單](#inference-model-lists)會以 OpenAI 的清單形式回傳公開的 OpenPlan Models 與
 Go 目錄。
 
 | 清單 | 回傳 | 金鑰 |
 | --- | --- | --- |
 | [`/console/api/v1/models`](#console-model-list) | 呼叫者可使用的每個供應商與模型，並套用工作區的編輯。 | 必填 |
-| [`/inference/v1/models`](#inference-model-lists) | OpenCode Models。沒有金鑰時為每個公開模型；有金鑰時為其工作區可使用的模型。 | 選用 |
+| [`/inference/v1/models`](#inference-model-lists) | OpenPlan Models。沒有金鑰時為每個公開模型；有金鑰時為其工作區可使用的模型。 | 選用 |
 | [`/inference/go/v1/models`](#inference-model-lists) | [Go](/console/go) 模型，形式相同。 | 選用 |
 
-當用戶端應提供與 OpenCode 相同的模型（包括已連接的供應商）時，請使用控制台清單。當你只需要 OpenCode Models 或 Go，
+當用戶端應提供與 OpenPlan 相同的模型（包括已連接的供應商）時，請使用控制台清單。當你只需要 OpenPlan Models 或 Go，
 或還沒有金鑰而想要公開目錄時，請使用推論清單。
 
 ## 控制台模型清單
 
-`GET https://opencode.ai/console/api/v1/models` 會回傳呼叫者可使用的每個供應商，以及每個供應商下可呼叫的模型。
+`GET https://openplan.ai/console/api/v1/models` 會回傳呼叫者可使用的每個供應商，以及每個供應商下可呼叫的模型。
 
 ```bash
-curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
+curl --fail-with-body "https://openplan.ai/console/api/v1/models" \
   --header "Authorization: Bearer oc_sk_..."
 ```
 
-任何工作區成員都可以呼叫它：瀏覽器工作階段、OpenCode 登入、[個人 API 金鑰](/console/api#personal-api-keys)，
-或具有 **Models › Read** 的[服務帳號金鑰](/console/api#service-accounts)。這個 API 採用的規則和控制台為 OpenCode
-產生設定時使用的規則相同，因此清單會與 OpenCode 中 `/models` 顯示的內容一致。回應不會快取
+任何工作區成員都可以呼叫它：瀏覽器工作階段、OpenPlan 登入、[個人 API 金鑰](/console/api#personal-api-keys)，
+或具有 **Models › Read** 的[服務帳號金鑰](/console/api#service-accounts)。這個 API 採用的規則和控制台為 OpenPlan
+產生設定時使用的規則相同，因此清單會與 OpenPlan 中 `/models` 顯示的內容一致。回應不會快取
 （`Cache-Control: private, no-store`）。
 
 ### 供應商
 
-回應是以供應商 ID 為鍵的物件，該 ID 就是 OpenCode 使用的 ID。
+回應是以供應商 ID 為鍵的物件，該 ID 就是 OpenPlan 使用的 ID。
 
 | 供應商 ID | 供應商 |
 | --- | --- |
-| `opencode` | [OpenCode Models](/console/models)，從工作區額度付費。 |
-| `opencode-go` | [Go](/console/go) 模型。只有在具有 Go 訂閱時出現。 |
+| `openplan` | [OpenPlan Models](/console/models)，從工作區額度付費。 |
+| `openplan-go` | [Go](/console/go) 模型。只有在具有 Go 訂閱時出現。 |
 | `console-<connection slug>` | 工作區新增的[連線](/console/providers)，例如 `console-openai`、`console-anthropic` 或 `console-aws-bedrock`。 |
 
-每個供應商都有 `id`、`name` 與 `models`。`name` 是 OpenCode 顯示的名稱，通常是工作區名稱後接
+每個供應商都有 `id`、`name` 與 `models`。`name` 是 OpenPlan 顯示的名稱，通常是工作區名稱後接
 供應商名稱。`models` 是以模型 ID 為鍵的物件。
 
 ### 範例
@@ -49,9 +49,9 @@ curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
 
 ```json
 {
-  "opencode": {
-    "id": "opencode",
-    "name": "Acme Inc. / OpenCode",
+  "openplan": {
+    "id": "openplan",
+    "name": "Acme Inc. / OpenPlan",
     "models": {
       "claude-sonnet-5-5": {
         "type": "chat",
@@ -90,10 +90,10 @@ curl --fail-with-body "https://opencode.ai/console/api/v1/models" \
         },
         "api": {
           "messages": {
-            "base_url": "https://opencode.ai/inference/anthropic/v1",
+            "base_url": "https://openplan.ai/inference/anthropic/v1",
             "sdk": {
               "aisdk": "@ai-sdk/anthropic",
-              "opencodeai": "@opencode/ai/providers/anthropic"
+              "openplanai": "@openplan/ai/providers/anthropic"
             }
           }
         }
@@ -129,9 +129,9 @@ models.dev 項目，並將廠商 URL 替換為控制台的 URL，其他協定則
 
 | 欄位 | 意義 |
 | --- | --- |
-| `base_url` | 此模型的請求傳送位置。OpenCode Models 使用 `https://opencode.ai/inference/...`，Go 使用 `https://opencode.ai/inference/go/...`，連線則使用其控制台 API URL，`https://opencode.ai/inference/custom/<connection_id>`。 |
+| `base_url` | 此模型的請求傳送位置。OpenPlan Models 使用 `https://openplan.ai/inference/...`，Go 使用 `https://openplan.ai/inference/go/...`，連線則使用其控制台 API URL，`https://openplan.ai/inference/custom/<connection_id>`。 |
 | `sdk.aisdk` | 該協定的 AI SDK 套件，與[模型端點](/console/models#endpoints)表中的相同。 |
-| `sdk.opencodeai` | OpenCode 載入的對應供應商模組。 |
+| `sdk.openplanai` | OpenPlan 載入的對應供應商模組。 |
 
 你新增之連線上的模型看起來像這樣。請依[供應商 API](/console/api/providers#endpoints)所述，附加協定的路徑，例如 `/chat/completions` 或
 `/responses`。
@@ -139,10 +139,10 @@ models.dev 項目，並將廠商 URL 替換為控制台的 URL，其他協定則
 ```json
 "api": {
   "responses": {
-    "base_url": "https://opencode.ai/inference/custom/conn_...",
+    "base_url": "https://openplan.ai/inference/custom/conn_...",
     "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai/responses"
+      "openplanai": "@openplan/ai/providers/openai/responses"
     }
   }
 }
@@ -150,11 +150,11 @@ models.dev 項目，並將廠商 URL 替換為控制台的 URL，其他協定則
 
 ## 推論模型清單
 
-`GET https://opencode.ai/inference/v1/models` 會列出 OpenCode Models，`GET https://opencode.ai/inference/go/v1/models`
+`GET https://openplan.ai/inference/v1/models` 會列出 OpenPlan Models，`GET https://openplan.ai/inference/go/v1/models`
 則列出 Go 模型。兩者都回傳 OpenAI 的清單形式。
 
 ```bash
-curl https://opencode.ai/inference/v1/models
+curl https://openplan.ai/inference/v1/models
 ```
 
 精簡為一個模型及其常用欄位：
@@ -167,7 +167,7 @@ curl https://opencode.ai/inference/v1/models
       "id": "claude-sonnet-5-5",
       "object": "model",
       "created": 1795006281,
-      "owned_by": "opencode",
+      "owned_by": "openplan",
       "name": "Claude Sonnet 5.5",
       "type": "chat",
       "limit": { "context": 1000000, "output": 128000 },

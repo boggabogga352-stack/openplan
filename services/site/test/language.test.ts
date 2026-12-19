@@ -33,7 +33,7 @@ describe("language.route", () => {
 
 describe("pageLocale", () => {
   const request = (path: string, headers: Record<string, string> = {}) =>
-    new Request(`https://opencode.ai${path}`, { headers })
+    new Request(`https://openplan.ai${path}`, { headers })
   const german = { "accept-language": "de-DE,de;q=0.9", cookie: "oc_locale=de" }
 
   test("ignores the browser language and cookie on unprefixed pages", () => {

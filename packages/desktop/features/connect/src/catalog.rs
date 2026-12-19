@@ -8,10 +8,10 @@ mod decode;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, Weak};
 use std::time::Duration;
 
-use opencode_kit::client::Server;
-use opencode_kit::integration::Integration;
-use opencode_kit::path::{same as same_path, trim as trim_path};
-use opencode_kit::servers::ServerKey;
+use openplan_kit::client::Server;
+use openplan_kit::integration::Integration;
+use openplan_kit::path::{same as same_path, trim as trim_path};
+use openplan_kit::servers::ServerKey;
 use rune::Tx;
 use rustc_hash::{FxHashMap, FxHashSet};
 use serde_json::Value;
@@ -337,7 +337,7 @@ impl Catalogs {
                 .saturating_add(item.name.capacity())
                 .saturating_add(item.source.as_ref().map_or(0, String::capacity))
                 .saturating_add(item.status.as_ref().map_or(0, |st| {
-                    std::mem::size_of::<opencode_kit::integration::ConnectionStatus>()
+                    std::mem::size_of::<openplan_kit::integration::ConnectionStatus>()
                         .saturating_add(st.message.capacity())
                         .saturating_add(st.url.as_ref().map_or(0, String::capacity))
                 }));
@@ -346,7 +346,7 @@ impl Catalogs {
                     .saturating_add(std::mem::size_of_val(m))
                     .saturating_add(m.id.as_ref().map_or(0, String::capacity))
                     .saturating_add(m.label.as_ref().map_or(0, String::capacity))
-                    .saturating_add(m.form.capacity().saturating_mul(std::mem::size_of::<opencode_kit::integration::Field>()));
+                    .saturating_add(m.form.capacity().saturating_mul(std::mem::size_of::<openplan_kit::integration::Field>()));
             }
             for c in &item.connections {
                 n = n
@@ -408,7 +408,7 @@ pub struct CatalogRead {
 }
 
 /// Result of reloading `/api/provider` and `/api/model` for one location (`chooseGo` in
-/// `packages/app/src/session/composer/go-limit-tray.tsx`, `opencode#69823`).
+/// `packages/app/src/session/composer/go-limit-tray.tsx`, `openplan#69823`).
 #[derive(Clone, Debug)]
 pub struct ProviderModelsRead {
     pub providers: Option<Value>,
@@ -596,7 +596,7 @@ fn apply_list_part(host: &mut dyn ConnectHost, list: PickerList, dir: Option<&st
     }
 }
 
-/// Fetches `/api/provider` and `/api/model` off the UI thread for one location (`opencode#69823`).
+/// Fetches `/api/provider` and `/api/model` off the UI thread for one location (`openplan#69823`).
 pub async fn fetch_provider_models(server: &Server, dir: Option<&str>) -> ProviderModelsRead {
     ProviderModelsRead {
         providers: crate::picker_reads::fetch_staged(server, PickerList::Providers, dir).await,
@@ -605,7 +605,7 @@ pub async fn fetch_provider_models(server: &Server, dir: Option<&str>) -> Provid
 }
 
 /// Applies a completed [`ProviderModelsRead`] to the host's catalogs and pickers, returning `true`
-/// only when both `/api/provider` and `/api/model` answered (`opencode#69823`).
+/// only when both `/api/provider` and `/api/model` answered (`openplan#69823`).
 pub fn apply_provider_models(host: &mut dyn ConnectHost, dir: Option<&str>, read: ProviderModelsRead, tx: &mut Tx) -> bool {
     let server = host.server_key();
     let providers_ok = apply_providers_part(host, &server, dir, read.providers.as_ref());

@@ -5,7 +5,7 @@ description: "Definer gjenbrukbare agenter i Markdown eller konfigurasjon, hver 
 
 Lag en Markdown-fil for å legge til en gjenbrukbar agent. I dette eksempelet kan hovedagenten starte en agent som gjennomgår kode uten å endre den:
 
-```md title=".opencode/agents/reviewer.md"
+```md title=".openplan/agents/reviewer.md"
 ---
 description: Reviews changes for correctness and regressions
 mode: subagent
@@ -35,14 +35,14 @@ En agent kombinerer en systemprompt, modellpreferanse, tillatelser og visningsde
 Lagre Markdown-agenter globalt for alle prosjekter eller inne i et prosjekt:
 
 ```text
-~/.config/opencode/agents/<name>.md
-.opencode/agents/<name>.md
+~/.config/openplan/agents/<name>.md
+.openplan/agents/<name>.md
 ```
 
-OpenCode leter etter prosjektets `.opencode`-kataloger fra gjeldende katalog og opp til roten av filsystemet. Ligger filen i en underkatalog, blir stien en del av agent-ID-en:
+OpenPlan leter etter prosjektets `.openplan`-kataloger fra gjeldende katalog og opp til roten av filsystemet. Ligger filen i en underkatalog, blir stien en del av agent-ID-en:
 
 ```text
-.opencode/agents/team/reviewer.md  →  team/reviewer
+.openplan/agents/team/reviewer.md  →  team/reviewer
 ```
 
 ## Formater
@@ -51,7 +51,7 @@ OpenCode leter etter prosjektets `.opencode`-kataloger fra gjeldende katalog og 
 
 Frontmatter godtar de samme feltene som en `agents`-konfigurasjonsoppføring. Markdown-teksten blir agentens `system`-prompt:
 
-```md title=".opencode/agents/explainer.md"
+```md title=".openplan/agents/explainer.md"
 ---
 description: Explains code without changing it
 mode: subagent
@@ -64,11 +64,11 @@ V1-frontmatterfelt er utgått. Se [Agentfiler](/migrate-v1#agent-files) for hvor
 
 ### JSONC
 
-Definer agenter under `agents` i en hvilken som helst [OpenCode-konfigurasjonsfil](/config):
+Definer agenter under `agents` i en hvilken som helst [OpenPlan-konfigurasjonsfil](/config):
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "agents": {
     "reviewer": {
       "description": "Reviews current changes",
@@ -86,9 +86,9 @@ Definer agenter under `agents` i en hvilken som helst [OpenCode-konfigurasjonsfi
 
 Angi primæragenten som brukes når en økt ikke har valgt en:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "default_agent": "writer",
   "agents": {
     "writer": { "mode": "primary" },
@@ -96,7 +96,7 @@ Angi primæragenten som brukes når en økt ikke har valgt en:
 }
 ```
 
-Standardvalget må finnes, være synlig og støtte primærbruk. Ellers bruker OpenCode `build`, deretter den første synlige agenten som kan brukes som primær. Endring av denne innstillingen erstatter ikke agenten som er lagret på en eksisterende økt.
+Standardvalget må finnes, være synlig og støtte primærbruk. Ellers bruker OpenPlan `build`, deretter den første synlige agenten som kan brukes som primær. Endring av denne innstillingen erstatter ikke agenten som er lagret på en eksisterende økt.
 
 ## Moduser
 
@@ -136,12 +136,12 @@ avgjør hvilke agenter den kan starte. Subagenten bruker sine egne tillatelser.
 
 ## Innebygde agenter
 
-OpenCode inkluderer disse synlige agentene:
+OpenPlan inkluderer disse synlige agentene:
 
 | Agent | Modus | Formål |
 | --- | --- | --- |
 | **Build** (`build`) | `primary` | Standard kodingsagent. Verktøy og tilgang utenfor arbeidsområdet er tillatt som standard, men agenten må be om godkjenning for å lese sensitive miljøfiler. |
-| **Plan** (`plan`) | `primary` | Utforsker og planlegger uten å redigere vanlige prosjektfiler. Den kan skrive OpenCode-planfiler når du ber om det. Tillatelsene gjelder fortsatt for terminalkommandoer. |
+| **Plan** (`plan`) | `primary` | Utforsker og planlegger uten å redigere vanlige prosjektfiler. Den kan skrive OpenPlan-planfiler når du ber om det. Tillatelsene gjelder fortsatt for terminalkommandoer. |
 | **General** (`general`) | `subagent` | Håndterer research og arbeid i flere trinn med bred verktøytilgang, men kan ikke starte flere subagenter. |
 | **Explore** (`explore`) | `subagent` | Søker og leser kode eller webkilder uten å redigere filer. |
 
@@ -186,7 +186,7 @@ Globale `permissions` gjelder før agentspesifikke regler, så senere agentregle
 
 ### Beskrivelse
 
-`description` forklarer agentens formål. Legg den til subagenter, fordi OpenCode viser den til modellen som velger hvilken agent som skal startes:
+`description` forklarer agentens formål. Legg den til subagenter, fordi OpenPlan viser den til modellen som velger hvilken agent som skal startes:
 
 ```yaml
 description: Reviews database migrations for safety
@@ -275,7 +275,7 @@ Den siste samsvarende regelen vinner, så legg brede regler før unntakene. Vanl
 | `webfetch`, `websearch` | Webverktøy |
 | `skill` | Innlasting av skills |
 
-For ressursene `read`, `edit` og `external_directory` utvider OpenCode `~` og `$HOME`:
+For ressursene `read`, `edit` og `external_directory` utvider OpenPlan `~` og `$HOME`:
 
 ```jsonc
 { "action": "read", "resource": "~/notes/**", "effect": "allow" }
@@ -291,7 +291,7 @@ Ressurser for shell-kommandoer behandles som rå kommandotekst, uten at disse ve
 steps: 8
 ```
 
-På det siste trinnet fjerner OpenCode verktøy og ber modellen oppsummere i tekst. Nye brukerinndata tilbakestiller kvoten.
+På det siste trinnet fjerner OpenPlan verktøy og ber modellen oppsummere i tekst. Nye brukerinndata tilbakestiller kvoten.
 
 ### Skjult
 

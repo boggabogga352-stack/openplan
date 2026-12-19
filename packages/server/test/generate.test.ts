@@ -1,9 +1,9 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import { expect } from "bun:test"
-import { Config } from "@opencode/core/config"
-import { Generate } from "@opencode/core/generate"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { Config } from "@openplan/core/config"
+import { Generate } from "@openplan/core/generate"
+import { makeLocationNode } from "@openplan/util/effect/app-node"
 import { Effect, Layer, Predicate, Stream } from "effect"
 import { tmpdir } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
@@ -50,14 +50,14 @@ const generate = makeLocationNode({
 
 it.live("uses base configuration without depending on process.cwd()", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-generate-endpoint-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-generate-endpoint-")))
     const global = path.join(tmp.path, "global")
     const project = path.join(tmp.path, "project")
     yield* Effect.promise(() => Promise.all([fs.mkdir(global), fs.mkdir(project)]))
     yield* Effect.promise(() =>
       Promise.all([
-        fs.writeFile(path.join(global, "opencode.json"), JSON.stringify({ model: "base/default" })),
-        fs.writeFile(path.join(project, "opencode.json"), JSON.stringify({ model: "project/default" })),
+        fs.writeFile(path.join(global, "openplan.json"), JSON.stringify({ model: "base/default" })),
+        fs.writeFile(path.join(project, "openplan.json"), JSON.stringify({ model: "project/default" })),
       ]),
     )
     const handler = yield* ServerFetch.make(
@@ -71,17 +71,17 @@ it.live("uses base configuration without depending on process.cwd()", () =>
     )
 
     expect(global).not.toBe(process.cwd())
-    expect(yield* request(handler, new URL("http://opencode.local/api/experimental/generate/text"))).toEqual({
+    expect(yield* request(handler, new URL("http://openplan.local/api/experimental/generate/text"))).toEqual({
       model: { providerID: "base", model: "default" },
     })
 
-    const legacy = new URL("http://opencode.local/api/experimental/generate/text")
+    const legacy = new URL("http://openplan.local/api/experimental/generate/text")
     legacy.searchParams.set("location[directory]", project)
     expect(yield* request(handler, legacy)).toEqual({
       model: { providerID: "base", model: "default" },
     })
 
-    const deprecatedPath = new URL("http://opencode.local/api/experimental/generate")
+    const deprecatedPath = new URL("http://openplan.local/api/experimental/generate")
     expect(yield* request(handler, deprecatedPath)).toEqual({
       model: { providerID: "base", model: "default" },
     })
@@ -90,7 +90,7 @@ it.live("uses base configuration without depending on process.cwd()", () =>
 
 it.live("transcribes through the Generate service and wraps the result in data", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-generate-transcription-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-generate-transcription-")))
     const handler = yield* ServerFetch.make(
       {
         database: { path: ":memory:" },
@@ -102,11 +102,11 @@ it.live("transcribes through the Generate service and wraps the result in data",
     )
     const transcription = yield* Effect.promise(() =>
       handler(
-        new Request("http://opencode.local/api/experimental/generate/transcription", {
+        new Request("http://openplan.local/api/experimental/generate/transcription", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
-            model: { providerID: "opencode", id: "grok-voice-transcribe-2.0" },
+            model: { providerID: "openplan", id: "grok-voice-transcribe-2.0" },
             audio: { data: "UklGRg==", mime: "audio/wav" },
             language: "en",
           }),
@@ -119,11 +119,11 @@ it.live("transcribes through the Generate service and wraps the result in data",
     })
     const timed = yield* Effect.promise(() =>
       handler(
-        new Request("http://opencode.local/api/experimental/generate/transcription", {
+        new Request("http://openplan.local/api/experimental/generate/transcription", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
-            model: { providerID: "opencode", id: "jeff-asr" },
+            model: { providerID: "openplan", id: "jeff-asr" },
             audio: { data: "UklGRg==", mime: "audio/wav" },
             timestamps: "segment",
           }),
@@ -143,7 +143,7 @@ it.live("transcribes through the Generate service and wraps the result in data",
 
 it.live("streams speech audio with its format's media type", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-generate-speech-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-generate-speech-")))
     const requests: unknown[] = []
     const speaker = makeLocationNode({
       service: Generate.Service,
@@ -179,7 +179,7 @@ it.live("streams speech audio with its format's media type", () =>
       { overrides: [Generate.node.replace(speaker)] },
     )
     const body = {
-      model: { providerID: "opencode", id: "eleven-v4-turbo" },
+      model: { providerID: "openplan", id: "eleven-v4-turbo" },
       text: "Hola [laughs]",
       voice: "A3b5TePKEPlJ2JbL6n1c",
       format: "wav",
@@ -188,7 +188,7 @@ it.live("streams speech audio with its format's media type", () =>
 
     const response = yield* Effect.promise(() =>
       handler(
-        new Request("http://opencode.local/api/experimental/generate/speech", {
+        new Request("http://openplan.local/api/experimental/generate/speech", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(body),
@@ -205,7 +205,7 @@ it.live("streams speech audio with its format's media type", () =>
 
 it.live("rejects unknown image, decision and transcription models and duplicate question names", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-generate-media-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("openplan-generate-media-")))
     const handler = yield* ServerFetch.make({
       database: { path: ":memory:" },
       config: { directory: tmp.path },
@@ -217,7 +217,7 @@ it.live("rejects unknown image, decision and transcription models and duplicate 
     const post = (path: string, body: unknown) =>
       Effect.promise(() =>
         handler(
-          new Request(`http://opencode.local/api/experimental/generate/${path}`, {
+          new Request(`http://openplan.local/api/experimental/generate/${path}`, {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify(body),

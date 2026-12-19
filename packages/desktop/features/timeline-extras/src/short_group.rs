@@ -3,7 +3,7 @@
 
 use std::collections::HashSet;
 
-use opencode_kit::model::{Assistant, Message, Part, ToolPayload, ToolStatus, Transcript};
+use openplan_kit::model::{Assistant, Message, Part, ToolPayload, ToolStatus, Transcript};
 use serde_json::json;
 
 /// Messages for the short-group capture: one thought and one shell, five queued prompts, and a

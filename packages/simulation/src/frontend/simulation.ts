@@ -7,7 +7,7 @@ import { SimulationServer } from "./server"
 
 /** Drive-mode renderer and control-server acquisition. */
 export const create = Effect.fn("Drive.create")(function* (options: CliRendererConfig, version: string) {
-  const headless = (yield* Config.String("OPENCODE_DRIVE_RENDERER").pipe(Config.withDefault("visible"))) === "headless"
+  const headless = (yield* Config.String("OPENPLAN_DRIVE_RENDERER").pipe(Config.withDefault("visible"))) === "headless"
   const manifest = yield* DriveManifest.resolve()
   const recording = manifest.recording
   const timeline = recording && "timeline" in recording ? recording.timeline : undefined
@@ -27,7 +27,7 @@ export const create = Effect.fn("Drive.create")(function* (options: CliRendererC
     manifest.endpoints.ui,
     version,
   )
-  yield* Effect.sync(() => process.stderr.write(`opencode drive ui websocket: ${server.url}\n`))
+  yield* Effect.sync(() => process.stderr.write(`openplan drive ui websocket: ${server.url}\n`))
   return renderer
 })
 

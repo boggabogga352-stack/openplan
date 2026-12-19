@@ -48,19 +48,19 @@ revision=$(sed -n 's/^pub const OFFICE_ENGINE_REVISION: u32 = \([0-9][0-9]*\);$/
 version="$bo_ver.$revision"
 release_version="$bo_ver-$revision"
 
-OPENCODE_OFFICE_ENGINE_VERSION="$version" cargo build --release --locked --manifest-path "$engine/Cargo.toml"
-bin="$engine/target/release/opencode-office-engine"
+OPENPLAN_OFFICE_ENGINE_VERSION="$version" cargo build --release --locked --manifest-path "$engine/Cargo.toml"
+bin="$engine/target/release/openplan-office-engine"
 [ -x "$bin" ] || { echo "Missing built binary $bin" >&2; exit 1; }
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-bundle="$work/OpenCode Office Engine"
+bundle="$work/OpenPlan Office Engine"
 mkdir -p "$bundle"
 check_elf_glibc() {
   local elf=$1
   local max_glibc=$2
   command -v readelf >/dev/null 2>&1 || {
-    echo "package-linux: readelf not found (install binutils) while OPENCODE_RUNE_MAX_GLIBC=$max_glibc is set" >&2
+    echo "package-linux: readelf not found (install binutils) while OPENPLAN_RUNE_MAX_GLIBC=$max_glibc is set" >&2
     return 1
   }
   local elf_info
@@ -89,20 +89,20 @@ check_elf_glibc() {
   echo "package-linux: $elf glibc ok (max GLIBC_${max_found:-none} <= GLIBC_$max_glibc, no libstdc++.so.6)" >&2
 }
 
-install -Dm755 "$bin" "$bundle/opencode-office-engine"
+install -Dm755 "$bin" "$bundle/openplan-office-engine"
 if command -v strip >/dev/null 2>&1; then
-  strip --strip-unneeded "$bundle/opencode-office-engine"
+  strip --strip-unneeded "$bundle/openplan-office-engine"
 fi
-if [ -n "${OPENCODE_RUNE_MAX_GLIBC:-}" ]; then
-  check_elf_glibc "$bundle/opencode-office-engine" "$OPENCODE_RUNE_MAX_GLIBC"
+if [ -n "${OPENPLAN_RUNE_MAX_GLIBC:-}" ]; then
+  check_elf_glibc "$bundle/openplan-office-engine" "$OPENPLAN_RUNE_MAX_GLIBC"
 fi
-"$bundle/opencode-office-engine" --self-check
+"$bundle/openplan-office-engine" --self-check
 
-name="OpenCode-Office-Engine-$version-linux-$arch.tar.zst"
+name="OpenPlan-Office-Engine-$version-linux-$arch.tar.zst"
 archive="$out/$name"
 rm -f "$archive"
 tar --format=ustar --numeric-owner --owner=0 --group=0 --mtime='UTC 2020-01-01' \
-  -C "$work" -cf - "OpenCode Office Engine/opencode-office-engine" | zstd -19 -T2 -o "$archive"
+  -C "$work" -cf - "OpenPlan Office Engine/openplan-office-engine" | zstd -19 -T2 -o "$archive"
 
 size=$(stat -c %s "$archive")
 sha=$(sha256sum "$archive" | awk '{print $1}')

@@ -1,11 +1,11 @@
 ---
 title: "Провайдеры Console"
-description: "Подключайте свои аккаунты провайдеров моделей к рабочему пространству OpenCode Console и выбирайте модели, доступные участникам."
+description: "Подключайте свои аккаунты провайдеров моделей к рабочему пространству OpenPlan Console и выбирайте модели, доступные участникам."
 ---
 
 Подключайте аккаунты провайдеров, за которые уже платите, например Anthropic, OpenAI или AWS Bedrock, и предоставляйте доступ к их моделям всем участникам рабочего пространства. Console хранит учётные данные и отправляет запросы к провайдерам через свой шлюз. Участники пользуются моделями, не получая ключи провайдеров. Тот же шлюз доступен вашим инструментам через [API провайдеров](/console/api/providers).
 
-Владельцы и администраторы управляют провайдерами на вкладке **Providers**. Участники получают включённые модели в OpenCode после `/connect`.
+Владельцы и администраторы управляют провайдерами на вкладке **Providers**. Участники получают включённые модели в OpenPlan после `/connect`.
 
 ## Подключение провайдера
 
@@ -74,7 +74,7 @@ description: "Подключайте свои аккаунты провайде�
 
 Нажмите **Add Model**, чтобы добавить модель, которой нет в каталоге, с её **Display name** и **Model ID**. Используйте **⋯ › Duplicate...** у существующей модели, чтобы начать с её настроек.
 
-## Модели OpenCode
+## Модели OpenPlan
 
 На вкладке **Models** можно управлять [моделями](/console/models) Console, запросы к которым оплачиваются с баланса рабочего пространства. Вкладка работает как страница провайдера:
 
@@ -84,27 +84,27 @@ description: "Подключайте свои аккаунты провайде�
 
 Отключите провайдера целиком через **⋯ › Disable**, чтобы использовать только своих провайдеров.
 
-## Использование в OpenCode
+## Использование в OpenPlan
 
-Участники выполняют `/connect` и выбирают рабочее пространство. Для каждого включённого провайдера OpenCode показывает название рабочего пространства, затем название провайдера. Команда `/models` выводит список его включённых моделей.
+Участники выполняют `/connect` и выбирают рабочее пространство. Для каждого включённого провайдера OpenPlan показывает название рабочего пространства, затем название провайдера. Команда `/models` выводит список его включённых моделей.
 
 ```text
 Acme Inc. / Anthropic
 ```
 
-Включите **Managed providers only** в **Settings › General**, чтобы все участники OpenCode могли пользоваться только провайдерами рабочего пространства.
+Включите **Managed providers only** в **Settings › General**, чтобы все участники OpenPlan могли пользоваться только провайдерами рабочего пространства.
 
 ## Передача данных об отправителе
 
-Если в качестве провайдера вы используете свой шлюз, включите **Send identity** на его странице. Console будет добавлять заголовок `x-opencode-actor` в каждый запрос к модели через этот шлюз. Заголовок указывает, кто отправил запрос — участник или сервисный аккаунт, — чтобы шлюз мог вести журнал или ограничивать запросы по отправителю.
+Если в качестве провайдера вы используете свой шлюз, включите **Send identity** на его странице. Console будет добавлять заголовок `x-openplan-actor` в каждый запрос к модели через этот шлюз. Заголовок указывает, кто отправил запрос — участник или сервисный аккаунт, — чтобы шлюз мог вести журнал или ограничивать запросы по отправителю.
 
 ```text
-x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
+x-openplan-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZCI6Ii4uLiJ9...
 ```
 
 - По умолчанию выключено; изменение базового URL выключает его.
 - У провайдера, который всё ещё использует собственный API поставщика, например `https://api.openai.com/v1`, настройка не показывается, так как поставщик игнорирует заголовок.
-- Console удаляет любой заголовок `x-opencode-*`, отправленный клиентом, поэтому единственный `x-opencode-actor`, который получает ваш шлюз, — подписанный Console.
+- Console удаляет любой заголовок `x-openplan-*`, отправленный клиентом, поэтому единственный `x-openplan-actor`, который получает ваш шлюз, — подписанный Console.
 - **Test connection** и перечисление моделей вызывают `GET <base URL>/models` только с учётными данными, поэтому не требуйте заголовок на этом маршруте.
 
 ### Токен
@@ -114,8 +114,8 @@ x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZC
 | Поле         | Значение                                         |
 | ------------ | ------------------------------------------------ |
 | `alg`        | `ES256`                                          |
-| `typ`        | `opencode-actor+jwt`                             |
-| `iss`        | `https://opencode.ai/inference`                  |
+| `typ`        | `openplan-actor+jwt`                             |
+| `iss`        | `https://openplan.ai/inference`                  |
 | `aud`        | Базовый URL провайдера без завершающих слешей    |
 | `iat`, `exp` | `exp` на 120 секунд позже `iat`                  |
 
@@ -126,13 +126,13 @@ x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZC
 | `user_id`, `email`   | Участник, когда запрос отправил участник                               |
 | `service_account_id` | Сервисный аккаунт, когда запрос отправил он (включая агентов)          |
 | `session_id`         | ID сессии клиента, если он его отправил                                |
-| `request_id`         | ID, который клиент получает обратно в заголовке ответа `x-opencode-log-id` |
+| `request_id`         | ID, который клиент получает обратно в заголовке ответа `x-openplan-log-id` |
 
 Пример содержимого токена в запросе участника:
 
 ```json
 {
-  "iss": "https://opencode.ai/inference",
+  "iss": "https://openplan.ai/inference",
   "aud": "https://llm.example.com/v1",
   "sub": "user_...",
   "workspace_id": "org_...",
@@ -147,21 +147,21 @@ x-opencode-actor: eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5jb2RlLWFjdG9yK2p3dCIsImtpZC
 
 ### Проверка токена
 
-Console публикует открытые ключи по адресу `https://opencode.ai/inference/.well-known/jwks.json` с заголовком `Cache-Control: public, max-age=300`. Проверьте подпись, эмитента, получателя, тип и давность выдачи токена, затем рабочее пространство. В примере используется [jose](https://github.com/panva/jose).
+Console публикует открытые ключи по адресу `https://openplan.ai/inference/.well-known/jwks.json` с заголовком `Cache-Control: public, max-age=300`. Проверьте подпись, эмитента, получателя, тип и давность выдачи токена, затем рабочее пространство. В примере используется [jose](https://github.com/panva/jose).
 
 ```ts
 import { createRemoteJWKSet, jwtVerify } from "jose"
 
-const keys = createRemoteJWKSet(new URL("https://opencode.ai/inference/.well-known/jwks.json"))
+const keys = createRemoteJWKSet(new URL("https://openplan.ai/inference/.well-known/jwks.json"))
 
 export async function sender(request: Request) {
-  const token = request.headers.get("x-opencode-actor")
-  if (!token) throw new Error("Missing x-opencode-actor")
+  const token = request.headers.get("x-openplan-actor")
+  if (!token) throw new Error("Missing x-openplan-actor")
   const { payload } = await jwtVerify(token, keys, {
-    issuer: "https://opencode.ai/inference",
+    issuer: "https://openplan.ai/inference",
     audience: "https://llm.example.com/v1",
     algorithms: ["ES256"],
-    typ: "opencode-actor+jwt",
+    typ: "openplan-actor+jwt",
     maxTokenAge: "120s",
     clockTolerance: "5s",
   })
@@ -185,4 +185,4 @@ export async function sender(request: Request) {
 
 Провайдер выставляет вам счёт за токены; Console не списывает за них кредиты. Console всё равно записывает каждый запрос и его стоимость по цене модели, поэтому отчёты об использовании и [бюджеты](/console/budgets) их учитывают.
 
-Чтобы вызывать провайдера из своих инструментов, а не из OpenCode, используйте [API провайдеров](/console/api/providers).
+Чтобы вызывать провайдера из своих инструментов, а не из OpenPlan, используйте [API провайдеров](/console/api/providers).

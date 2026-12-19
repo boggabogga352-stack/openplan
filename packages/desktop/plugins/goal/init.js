@@ -1,11 +1,11 @@
 // Desktop's built-in Goal plugin (`packages/gui-plugins/src/goal`): the session's `/goal` as a
 // pill above its composer with its own glyph, Following goal, Goal paused or Goal reached, and a
 // popover with the objective, the last reason and the actions that apply. The server's goal
-// plugin owns the goal and serves it over its RPC (`opencode.goal`): `get` reads it, `changed`
+// plugin owns the goal and serves it over its RPC (`openplan.goal`): `get` reads it, `changed`
 // keeps it current, and the actions run `/goal pause|resume|clear` as the session's command.
 
-const plugin = require("@opencode/plugin");
-const ui = require("@opencode/ui");
+const plugin = require("@openplan/plugin");
+const ui = require("@openplan/ui");
 const machine = require("./machine");
 
 // The pill and the popover's status line of each goal status (`renderer.tsx`). The glyphs are the
@@ -107,7 +107,7 @@ module.exports = plugin.defineWindow((ctx) => {
         for (const effect of effects) {
             if (effect.type === "fetch") {
                 const attempt = effect.attempt;
-                const path = `/api/rpc/opencode.goal/get?location%5Bdirectory%5D=${Server.EncodeUri(effect.directory)}`;
+                const path = `/api/rpc/openplan.goal/get?location%5Bdirectory%5D=${Server.EncodeUri(effect.directory)}`;
                 const body = { input: { sessionID: effect.session } };
                 guard(
                     attempt,
@@ -258,7 +258,7 @@ module.exports = plugin.defineWindow((ctx) => {
     }
     attach(Sessions.Routed());
 
-    Server.OnEvent("rpc.opencode.goal.changed").Connect((event) => {
+    Server.OnEvent("rpc.openplan.goal.changed").Connect((event) => {
         const srv = typeof event.serverId === "string" ? event.serverId : currentServer();
         const payload = event.data;
         const data =

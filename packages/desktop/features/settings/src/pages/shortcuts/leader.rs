@@ -1,10 +1,10 @@
 //! Terminal leader key card at the top of Settings › Shortcuts.
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
-use opencode_ui::keymap::sequence;
-use opencode_ui::palette::Pal;
+use openplan_i18n::t;
+use openplan_ui::focus::FocusExt;
+use openplan_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
+use openplan_ui::keymap::sequence;
+use openplan_ui::palette::Pal;
 use rune::{Chord, El, KeyPlatform, Tx, col, row, text};
 
 use super::conflicts::chord_matches;
@@ -27,13 +27,13 @@ fn prepare_leader_section(
     let matched = match filter {
         SearchFilter::None => true,
         SearchFilter::Text(query) => {
-            opencode_search::model_search::score(query, &[title]).is_some()
-                || opencode_search::model_search::score(query, &[description]).is_some()
-                || opencode_search::model_search::score(query, &["leader terminal prefix"]).is_some()
+            openplan_search::model_search::score(query, &[title]).is_some()
+                || openplan_search::model_search::score(query, &[description]).is_some()
+                || openplan_search::model_search::score(query, &["leader terminal prefix"]).is_some()
                 || (!keys.is_empty()
-                    && opencode_search::model_search::score(query, &[&keys]).is_some())
+                    && openplan_search::model_search::score(query, &[&keys]).is_some())
                 || (keys.is_empty()
-                    && opencode_search::model_search::score(query, &[unassigned]).is_some())
+                    && openplan_search::model_search::score(query, &[unassigned]).is_some())
         }
         SearchFilter::Chords(strokes) => chord.is_some_and(|c| {
             strokes.len() == 1 && chord_matches(strokes[0], c, KeyPlatform::current())

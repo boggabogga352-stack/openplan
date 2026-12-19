@@ -1,9 +1,9 @@
 ---
 title: "ย้ายจาก V1"
-description: "อัปเกรดจาก OpenCode 1 เป็น OpenCode 2 ซึ่งมีการเปลี่ยนแปลงที่ไม่เข้ากันในปลั๊กอิน API เซิร์ฟเวอร์ และการกำหนดค่าไคลเอนต์เทอร์มินัล"
+description: "อัปเกรดจาก OpenPlan 1 เป็น OpenPlan 2 ซึ่งมีการเปลี่ยนแปลงที่ไม่เข้ากันในปลั๊กอิน API เซิร์ฟเวอร์ และการกำหนดค่าไคลเอนต์เทอร์มินัล"
 ---
 
-OpenCode 1 และ OpenCode 2 ใช้คำสั่ง `opencode` เหมือนกันและไม่ติดตั้งเคียงกันโดยค่าเริ่มต้นอีกต่อไป ให้ลบ
+OpenPlan 1 และ OpenPlan 2 ใช้คำสั่ง `openplan` เหมือนกันและไม่ติดตั้งเคียงกันโดยค่าเริ่มต้นอีกต่อไป ให้ลบ
 การติดตั้ง V1 ที่จัดการผ่านแพ็กเกจก่อนติดตั้ง V2 ตัวติดตั้ง curl ของ V2 จะแทนที่ไบนารี V1
 
 ## การเปลี่ยนแปลงที่ไม่เข้ากัน
@@ -19,7 +19,7 @@ V2 มีการเปลี่ยนแปลงที่ไม่เข้�
 ไม่เคยมีค่าเทียบเท่าใน V2 และถูกเพิกเฉยโดยเจตนา ซึ่งระบุไว้ใน
 [ฟิลด์ที่รับแต่ไม่รองรับ](#accepted-but-unsupported-fields)
 
-ฟิลด์การกำหนดค่าเซิร์ฟเวอร์ที่รองรับซึ่งมีอยู่ คำจำกัดความเอเจนต์ คำจำกัดความคำสั่ง สกิล และไฟล์อื่นใน `.opencode/`
+ฟิลด์การกำหนดค่าเซิร์ฟเวอร์ที่รองรับซึ่งมีอยู่ คำจำกัดความเอเจนต์ คำจำกัดความคำสั่ง สกิล และไฟล์อื่นใน `.openplan/`
 ควรทำงานต่อโดยไม่ต้องเปลี่ยน หากพฤติกรรมที่รองรับซึ่งอธิบายในคู่มือนี้หยุดทำงานใน V2 ให้ถือว่าเป็น
 ข้อบกพร่องด้านความเข้ากันได้ ไม่ใช่ข้อกำหนดการย้ายที่คาดไว้
 
@@ -45,21 +45,21 @@ V2 มีการเปลี่ยนแปลงที่ไม่เข้�
 
 ## การกำหนดค่า
 
-ส่วนนี้ครอบคลุมทั้งการกำหนดค่า JSON/JSONC และคำจำกัดความแบบไฟล์ใต้ `.opencode/`
+ส่วนนี้ครอบคลุมทั้งการกำหนดค่า JSON/JSONC และคำจำกัดความแบบไฟล์ใต้ `.openplan/`
 
 ### ใช้การกำหนดค่าที่มีอยู่
 
 V2 อ่านการกำหนดค่าระบบ ส่วนกลาง และโปรเจกต์ที่มีอยู่จากตำแหน่งเดียวกับ V1
 
 ```text
-/Library/Application Support/opencode/opencode.json(c)
-/etc/opencode/opencode.json(c)
-%ProgramData%\opencode\opencode.json(c)
-/Library/Managed Preferences/<user>/ai.opencode.managed.plist
-/Library/Managed Preferences/ai.opencode.managed.plist
-~/.config/opencode/opencode.json(c)
-<project>/opencode.json(c)
-<project>/.opencode/opencode.json(c)
+/Library/Application Support/openplan/openplan.json(c)
+/etc/openplan/openplan.json(c)
+%ProgramData%\openplan\openplan.json(c)
+/Library/Managed Preferences/<user>/ai.openplan.managed.plist
+/Library/Managed Preferences/ai.openplan.managed.plist
+~/.config/openplan/openplan.json(c)
+<project>/openplan.json(c)
+<project>/.openplan/openplan.json(c)
 ```
 
 V2 ปรับฟิลด์ V1 ที่รองรับและฟิลด์เนทีฟ V2 ให้เป็นมาตรฐานในหน่วยความจำโดยไม่เขียนไฟล์ต้นฉบับใหม่
@@ -72,23 +72,23 @@ V2
 ผู้ให้บริการ เซิร์ฟเวอร์ MCP เอเจนต์ หรือปลั๊กอินไม่ได้ จึงควรแสดงข้อจำกัดที่ผู้ดูแลบังคับใช้เป็น `policies` แทน
 การตั้งค่าธรรมดาอย่าง `permissions`
 
-### ขอให้ OpenCode ย้ายให้
+### ขอให้ OpenPlan ย้ายให้
 
 รูปแบบการกำหนดค่า V1 ยังรองรับ รูปแบบเนทีฟ V2 เป็นทางเลือกและทำให้หลายการตั้งค่าชัดเจนและ
 ใช้งานง่ายขึ้น
 
-เส้นทางการย้ายที่แนะนำคือขอให้ OpenCode อัปเดตการกำหนดค่าให้คุณ
+เส้นทางการย้ายที่แนะนำคือขอให้ OpenPlan อัปเดตการกำหนดค่าให้คุณ
 
 ```text
-Migrate my OpenCode configuration, including file-based definitions, from the V1 format to the native V2 format.
+Migrate my OpenPlan configuration, including file-based definitions, from the V1 format to the native V2 format.
 Preserve its behavior and all unrelated settings.
 ```
 
-OpenCode ตรวจไฟล์ทั้งหมด ใช้การเปลี่ยนแปลงที่เกี่ยวข้องด้านล่าง และหลีกเลี่ยงการเขียนการตั้งค่าที่ไม่ต้อง
+OpenPlan ตรวจไฟล์ทั้งหมด ใช้การเปลี่ยนแปลงที่เกี่ยวข้องด้านล่าง และหลีกเลี่ยงการเขียนการตั้งค่าที่ไม่ต้อง
 เปลี่ยนได้ การแปลงไม่จำเป็นต้องทำทั้งหมดในครั้งเดียว ฟิลด์ V1 ที่รองรับและฟิลด์เนทีฟ V2 อยู่ร่วมกันที่ระดับบนสุดได้
 เมื่อทั้งสองรูปแบบตั้งค่า canonical เดียวกัน ค่าเนทีฟ V2 ที่ถูกต้องจะมีลำดับเหนือกว่าโดยไม่สนลำดับคีย์ JSON
 
-การผสมแบบซ้อนถูกจำกัดโดยเจตนา OpenCode รู้จักสมาชิก V1 และ V2 ที่ผสมกันภายใน `mcp`, `compaction` และ
+การผสมแบบซ้อนถูกจำกัดโดยเจตนา OpenPlan รู้จักสมาชิก V1 และ V2 ที่ผสมกันภายใน `mcp`, `compaction` และ
 `experimental` แต่ไม่อนุมานรูปแบบซ้ำภายในเอเจนต์ ผู้ให้บริการ คำสั่ง หรือโมเดลแต่ละรายการ ให้เก็บ
 รายการที่ซ้อนกันแต่ละรายการในรูปแบบเดียวทั้งหมด ไวยากรณ์ V1 ที่รองรับจะเงียบเอง ค่าที่ผิดรูป
 ฟิลด์เดิมที่ไม่รองรับ และค่าขัดแย้ง V1/V2 จะสร้างคำเตือนขณะการตั้งค่าที่ถูกต้องอื่นโหลดต่อ
@@ -183,10 +183,10 @@ Todos ปิดโดยค่าเริ่มต้นใน V2 หากต�
 ของ V1 จึงไม่มีผลในส่วนนี้ ให้ตั้งในตัวเลือกย่อยของโมเดลแทน DeepSeek ใช้ `temperature` เฉพาะเมื่อปิดการคิด
 ตัวเลือกย่อยนี้จึงปิดการคิดด้วย
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "providers": {
-    "opencode": {
+    "openplan": {
       "models": {
         "deepseek-v4.1-flash": {
           "variants": [{ "id": "review", "body": { "thinking": { "type": "disabled" }, "temperature": 0.2 } }],
@@ -195,7 +195,7 @@ Todos ปิดโดยค่าเริ่มต้นใน V2 หากต�
     },
   },
   "agents": {
-    "reviewer": { "model": "opencode/deepseek-v4.1-flash#review" },
+    "reviewer": { "model": "openplan/deepseek-v4.1-flash#review" },
   },
 }
 ```
@@ -314,7 +314,7 @@ V1 แยกพาธและ URL ของสกิลเพิ่มเติ
 }
 ```
 
-ไฟล์สกิลที่มีอยู่และการค้นพบ `.opencode/skills/` อัตโนมัติไม่เปลี่ยน ดู[สกิล](/skills)
+ไฟล์สกิลที่มีอยู่และการค้นพบ `.openplan/skills/` อัตโนมัติไม่เปลี่ยน ดู[สกิล](/skills)
 
 ### คำสั่ง
 
@@ -464,14 +464,14 @@ V2 รับและเก็บการกำหนดค่า `lsp` แต�
 - `small_model` กลายเป็นการเลือก `model` สำหรับเอเจนต์ `title` ในตัว การกำหนดค่าเนทีฟ V2 ควรใช้
   `agents.title.model` แทน
 
-คุณเก็บฟิลด์เหล่านี้ในไวยากรณ์ V1 ได้ OpenCode ปรับให้เป็นมาตรฐานโดยไม่เตือน
+คุณเก็บฟิลด์เหล่านี้ในไวยากรณ์ V1 ได้ OpenPlan ปรับให้เป็นมาตรฐานโดยไม่เตือน
 
 ### ฟิลด์ที่รับแต่ไม่รองรับ
 
 schema ของ V1 ยังรองรับฟิลด์ที่ไม่มีการทำงานเทียบเท่าใน V2 ระบบจะข้ามค่าเหล่านี้และแจ้งเตือนเพื่อ
 ไม่ให้เข้าใจผิดว่าเป็นการกำหนดค่าที่ใช้งาน
 
-- `logLevel`: ใช้ `OPENCODE_LOG_LEVEL` เมื่อเริ่ม OpenCode
+- `logLevel`: ใช้ `OPENPLAN_LOG_LEVEL` เมื่อเริ่ม OpenPlan
 - `server`: ใช้บริการ V2 และตัวเลือกเซิร์ฟเวอร์อย่างชัดเจน API เซิร์ฟเวอร์เป็นการเปลี่ยนแปลงที่ไม่เข้ากันโดยเจตนา
 - `subagent_depth` ระดับบนสุด: ใช้ `experimental.subagent_depth` แทน
 - `compaction.tail_turns` และ `compaction.prune`: V2 ใช้ `compaction.keep.tokens` และการบีบอัดแบบเช็กพอยต์แทน
@@ -491,7 +491,7 @@ schema ของ V1 ยังรองรับฟิลด์ที่ไม่
 ที่แนะนำคือ
 
 ```text
-.opencode/agents/<name>.md
+.openplan/agents/<name>.md
 ```
 
 ไฟล์ใต้ไดเรกทอรี `mode/` หรือ `modes/` ของ V1 แทนเอเจนต์หลัก เมื่อย้ายเข้า `agents/` ให้เพิ่ม
@@ -515,7 +515,7 @@ frontmatter เอเจนต์ V1 เลิกใช้แต่ยังถ�
 ไฟล์คำสั่ง V1 ใช้ `command/` หรือ `commands/` ได้ V2 ค้นพบทั้งสอง ตำแหน่งที่แนะนำคือ
 
 ```text
-.opencode/commands/<name>.md
+.openplan/commands/<name>.md
 ```
 
 ย้ายไฟล์จาก `command/` ไปยังพาธสัมพัทธ์เดียวกันใต้ `commands/` เพื่อรักษาชื่อคำสั่ง เนื้อหา Markdown ยังเป็น
@@ -538,10 +538,10 @@ subagent: true
 
 ### ไฟล์สกิล
 
-V2 ค้นพบสกิลจากทั้ง `.opencode/skill/` และ `.opencode/skills/` โครงสร้างที่แนะนำคือ
+V2 ค้นพบสกิลจากทั้ง `.openplan/skill/` และ `.openplan/skills/` โครงสร้างที่แนะนำคือ
 
 ```text
-.opencode/skills/<skill-id>/SKILL.md
+.openplan/skills/<skill-id>/SKILL.md
 ```
 
 ย้ายไดเรกทอรีสกิลทั้งหมด ไม่ใช่เฉพาะ `SKILL.md` เพื่อให้สคริปต์ การอ้างอิง และไฟล์ประกอบอื่นที่สัมพันธ์กันยัง
@@ -550,12 +550,12 @@ V2 ค้นพบสกิลจากทั้ง `.opencode/skill/` และ
 
 ### ไฟล์คำแนะนำ
 
-ไฟล์ `AGENTS.md` ที่มีอยู่คงอยู่ V2 ค้นพบ `~/.config/opencode/AGENTS.md` ส่วนกลางและไฟล์ `AGENTS.md`
+ไฟล์ `AGENTS.md` ที่มีอยู่คงอยู่ V2 ค้นพบ `~/.config/openplan/AGENTS.md` ส่วนกลางและไฟล์ `AGENTS.md`
 โดยรอบจากไดเรกทอรีปัจจุบันขึ้นไปถึงบ้าน สำหรับโปรเจกต์นอกบ้าน การค้นพบหยุดที่รากโปรเจกต์
 
 V2 คงการถอยไปใช้ `CLAUDE.md` ของ V1: ไดเรกทอรีที่ไม่มี `AGENTS.md` ใช้ `CLAUDE.md` ของมัน และ `~/.claude/CLAUDE.md`
-แทน `AGENTS.md` ส่วนกลางที่ขาด `OPENCODE_DISABLE_CLAUDE_CODE` ข้าม `CLAUDE.md` ทั้งหมด และ
-`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` ก็เช่นกัน ซึ่งใน V1 ข้ามเฉพาะ `~/.claude/CLAUDE.md` ต่างจาก V1 ที่หยุดที่
+แทน `AGENTS.md` ส่วนกลางที่ขาด `OPENPLAN_DISABLE_CLAUDE_CODE` ข้าม `CLAUDE.md` ทั้งหมด และ
+`OPENPLAN_DISABLE_CLAUDE_CODE_PROMPT` ก็เช่นกัน ซึ่งใน V1 ข้ามเฉพาะ `~/.claude/CLAUDE.md` ต่างจาก V1 ที่หยุดที่
 ชื่อไฟล์แรกที่พบที่ใดก็ตามขึ้นไปในต้นไม้ V2 เลือกตามไดเรกทอรี `AGENTS.md` ที่รากจึงไม่ซ่อน
 `CLAUDE.md` ที่ซ้อนอยู่ ดู[คำแนะนำ](/instructions)
 
@@ -564,7 +564,7 @@ V2 คงการถอยไปใช้ `CLAUDE.md` ของ V1: ไดเ�
 V2 แทนไฟล์ `tui.json(c)` หลายชั้นของ V1 ด้วยไฟล์กำหนดค่าไคลเอนต์เทอร์มินัลส่วนกลางหนึ่งไฟล์
 
 ```text
-~/.config/opencode/cli.json
+~/.config/openplan/cli.json
 ```
 
 ไคลเอนต์เทอร์มินัลเป็นเจ้าของไฟล์นี้ บริการเบื้องหลังไม่โหลด เมื่อไม่มี `cli.json` การเริ่ม
@@ -581,13 +581,13 @@ V2 แทนไฟล์ `tui.json(c)` หลายชั้นของ V1 ด�
 ```jsonc
 // V1
 {
-  "plugin": ["opencode-example-plugin", ["./plugin/local.ts", { "enabled": true }]]
+  "plugin": ["openplan-example-plugin", ["./plugin/local.ts", { "enabled": true }]]
 }
 
 // V2
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugin/local",
       "options": { "enabled": true }
@@ -596,7 +596,7 @@ V2 แทนไฟล์ `tui.json(c)` หลายชั้นของ V1 ด�
 }
 ```
 
-V2 ค้นพบปลั๊กอินในเครื่องจากทั้ง `.opencode/plugin/` และ `.opencode/plugins/` ให้ใช้ `.opencode/plugins/` สำหรับไฟล์ V2
+V2 ค้นพบปลั๊กอินในเครื่องจากทั้ง `.openplan/plugin/` และ `.openplan/plugins/` ให้ใช้ `.openplan/plugins/` สำหรับไฟล์ V2
 พาธในเครื่องที่กำหนดค่าไว้ต้องเป็นไดเรกทอรี จึงย้ายปลั๊กอินที่พอร์ตแล้วไปที่ `./plugin/local/index.ts`
 
 <Callout type="warning">
@@ -608,25 +608,25 @@ V2 ค้นพบปลั๊กอินในเครื่องจาก�
 
 ## API เซิร์ฟเวอร์และไคลเอนต์
 
-OpenCode 2 มี API เซิร์ฟเวอร์ที่ปรับปรุงและใช้งานง่ายขึ้น และชุดไคลเอนต์ใหม่ การเชื่อมต่อที่เรียก API เซิร์ฟเวอร์ V1
+OpenPlan 2 มี API เซิร์ฟเวอร์ที่ปรับปรุงและใช้งานง่ายขึ้น และชุดไคลเอนต์ใหม่ การเชื่อมต่อที่เรียก API เซิร์ฟเวอร์ V1
 ต้องย้ายไปยัง API V2
 
-ใช้แพ็กเกจ `@opencode/client` เพื่อเข้าถึง API V2 ที่เผยแพร่ ดู[เอกสารอ้างอิง API](/build/api)ที่สร้างขึ้นสำหรับ
+ใช้แพ็กเกจ `@openplan/client` เพื่อเข้าถึง API V2 ที่เผยแพร่ ดู[เอกสารอ้างอิง API](/build/api)ที่สร้างขึ้นสำหรับ
 เอนด์พอยต์ ชนิดคำขอ และการตอบกลับ
 
 ### การตรวจสอบสิทธิ์เซิร์ฟเวอร์
 
 เซิร์ฟเวอร์ V2 ยังใช้การยืนยันตัวตนแบบ HTTP Basic แต่มีการเปลี่ยนแปลงดังนี้
 
-- `OPENCODE_PASSWORD` ตั้งรหัสผ่าน `OPENCODE_SERVER_PASSWORD` ยังใช้ได้
-- `OPENCODE_SERVER_USERNAME` ไม่รองรับอีกต่อไป ชื่อผู้ใช้คือ `opencode` เสมอ
+- `OPENPLAN_PASSWORD` ตั้งรหัสผ่าน `OPENPLAN_SERVER_PASSWORD` ยังใช้ได้
+- `OPENPLAN_SERVER_USERNAME` ไม่รองรับอีกต่อไป ชื่อผู้ใช้คือ `openplan` เสมอ
 
 ```bash
 # V1
-OPENCODE_SERVER_USERNAME=alice OPENCODE_SERVER_PASSWORD=secret opencode serve
+OPENPLAN_SERVER_USERNAME=alice OPENPLAN_SERVER_PASSWORD=secret openplan serve
 
 # V2
-OPENCODE_PASSWORD=secret opencode serve
+OPENPLAN_PASSWORD=secret openplan serve
 ```
 
 ดู[เว็บ](/cli/web#authentication)

@@ -1,16 +1,16 @@
 ---
 title: "ACP"
-description: "Usa OpenCode con un client Agent Client Protocol."
+description: "Usa OpenPlan con un client Agent Client Protocol."
 ---
 
-`opencode acp` esegue OpenCode come agente [Agent Client Protocol](https://agentclientprotocol.com), così puoi usarlo
-da un client ACP come Zed. Questo esempio aggiunge OpenCode a Zed:
+`openplan acp` esegue OpenPlan come agente [Agent Client Protocol](https://agentclientprotocol.com), così puoi usarlo
+da un client ACP come Zed. Questo esempio aggiunge OpenPlan a Zed:
 
 ```json title="~/.config/zed/settings.json"
 {
   "agent_servers": {
-    "OpenCode": {
-      "command": "opencode",
+    "OpenPlan": {
+      "command": "openplan",
       "args": ["acp"]
     }
   }
@@ -18,77 +18,77 @@ da un client ACP come Zed. Questo esempio aggiunge OpenCode a Zed:
 ```
 
 Gli altri client ACP usano lo stesso comando e l'argomento `acp`, ma il loro file di configurazione e i nomi dei campi possono differire. Se
-un client grafico non trova `opencode`, imposta `command` sul percorso assoluto che stampa `which opencode`.
+un client grafico non trova `openplan`, imposta `command` sul percorso assoluto che stampa `which openplan`.
 
 ## Autenticazione
 
-OpenCode usa le credenziali dei provider che ha già. Accedi da un terminale prima di avviare il client ACP:
+OpenPlan usa le credenziali dei provider che ha già. Accedi da un terminale prima di avviare il client ACP:
 
 ```bash
-opencode auth login
+openplan auth login
 ```
 
-OpenCode offre un solo metodo di autenticazione, `opencode-login`. Per impostazione predefinita è un metodo di autenticazione dell'agente. La richiesta
+OpenPlan offre un solo metodo di autenticazione, `openplan-login`. Per impostazione predefinita è un metodo di autenticazione dell'agente. La richiesta
 `authenticate` accetta solo quel metodo e non raccoglie credenziali. Se un prompt fallisce perché un provider richiede l'autenticazione,
-OpenCode restituisce l'errore `auth_required` di ACP.
+OpenPlan restituisce l'errore `auth_required` di ACP.
 
 Se il client imposta `clientCapabilities.auth.terminal` su `true`, il metodo di autenticazione è un metodo di autenticazione del terminale:
 
 ```json
 {
-  "id": "opencode-login",
-  "name": "Login with opencode",
-  "description": "Run `opencode auth login` in the terminal",
+  "id": "openplan-login",
+  "name": "Login with openplan",
+  "description": "Run `openplan auth login` in the terminal",
   "type": "terminal",
   "args": ["--login"]
 }
 ```
 
-Il client non deve inviare questo metodo a `authenticate`. Aggiunge invece `--login` al comando che avvia OpenCode,
-ad esempio `opencode acp --login`, e lo esegue in un terminale. OpenCode esegue il flusso `opencode auth login` ed esce.
+Il client non deve inviare questo metodo a `authenticate`. Aggiunge invece `--login` al comando che avvia OpenPlan,
+ad esempio `openplan acp --login`, e lo esegue in un terminale. OpenPlan esegue il flusso `openplan auth login` ed esce.
 Il codice di uscita 0 indica che l'accesso è riuscito. Il client si riconnette e invia di nuovo `initialize`.
 
 Se il client imposta `clientCapabilities._meta["terminal-auth"]` su `true`, il metodo di autenticazione include il comando di accesso:
 
 ```json
 {
-  "id": "opencode-login",
-  "name": "Login with opencode",
-  "description": "Run `opencode auth login` in the terminal",
-  "_meta": { "terminal-auth": { "command": "opencode", "args": ["auth", "login"], "label": "OpenCode Login" } }
+  "id": "openplan-login",
+  "name": "Login with openplan",
+  "description": "Run `openplan auth login` in the terminal",
+  "_meta": { "terminal-auth": { "command": "openplan", "args": ["auth", "login"], "label": "OpenPlan Login" } }
 }
 ```
 
 ## Risoluzione dei problemi
 
-`opencode acp` aspetta messaggi ACP su stdin, quindi sembra bloccato quando lo esegui direttamente in un terminale. Avvialo da
+`openplan acp` aspetta messaggi ACP su stdin, quindi sembra bloccato quando lo esegui direttamente in un terminale. Avvialo da
 un client ACP.
 
 Se il client segnala che il processo è terminato o ha scritto output di protocollo non valido, aggiungi `--print-logs` prima di `acp` negli
-argomenti del client. OpenCode scrive allora i suoi log ACP e del server privato su stderr. Stdout trasporta solo messaggi ACP.
+argomenti del client. OpenPlan scrive allora i suoi log ACP e del server privato su stderr. Stdout trasporta solo messaggi ACP.
 
 ```bash
-opencode --print-logs acp
+openplan --print-logs acp
 ```
 
 ## Riferimento del protocollo
 
-Questa sezione è per gli autori di client ACP. Elenca le parti di ACP supportate da OpenCode e le chiavi `_meta` che
-OpenCode aggiunge. I client che non riconoscono queste chiavi possono ignorarle. La
+Questa sezione è per gli autori di client ACP. Elenca le parti di ACP supportate da OpenPlan e le chiavi `_meta` che
+OpenPlan aggiunge. I client che non riconoscono queste chiavi possono ignorarle. La
 [documentazione ACP](https://agentclientprotocol.com) definisce i messaggi.
 
 ### Trasporto
 
-Il client avvia `opencode acp` come processo figlio. I due si scambiano messaggi JSON-RPC delimitati da newline su stdin e
+Il client avvia `openplan acp` come processo figlio. I due si scambiano messaggi JSON-RPC delimitati da newline su stdin e
 stdout, usando la versione 1 del protocollo ACP.
 
-`opencode acp` avvia un server OpenCode privato per il proprio uso. Non si collega al servizio in background condiviso
+`openplan acp` avvia un server OpenPlan privato per il proprio uso. Non si collega al servizio in background condiviso
 e non apre una porta di rete per ACP. Un processo può servire molte sessioni ACP. Esce quando il client chiude
 stdin.
 
 ### Capacità
 
-La risposta `initialize` di OpenCode include queste capacità dell'agente:
+La risposta `initialize` di OpenPlan include queste capacità dell'agente:
 
 ```json
 {
@@ -106,34 +106,34 @@ La risposta `initialize` di OpenCode include queste capacità dell'agente:
 }
 ```
 
-OpenCode legge queste capacità del client:
+OpenPlan legge queste capacità del client:
 
 | Capacità                                | Effetto                                                         |
 | --------------------------------------- | -------------------------------------------------------------- |
 | `auth.terminal` impostata su `true`     | Il metodo di autenticazione è un [metodo del terminale](#authentication). |
-| `elicitation.form`                      | OpenCode pone [domande](#questions) come moduli.                |
-| `session.compaction`                    | OpenCode riporta la [compattazione](#compaction) con gli aggiornamenti di ACP. |
+| `elicitation.form`                      | OpenPlan pone [domande](#questions) come moduli.                |
+| `session.compaction`                    | OpenPlan riporta la [compattazione](#compaction) con gli aggiornamenti di ACP. |
 | `_meta["terminal-auth"]` impostata su `true` | Il metodo di autenticazione include il [comando di accesso](#authentication). |
 
 ### Sessioni
 
-Il client imposta la directory di lavoro quando crea una sessione. OpenCode usa la configurazione di quella directory,
+Il client imposta la directory di lavoro quando crea una sessione. OpenPlan usa la configurazione di quella directory,
 compresi modelli, agenti, comandi, skill, istruzioni, plugin e server MCP.
 
-- `cwd` deve essere un percorso assoluto. OpenCode rifiuta un `cwd` relativo con un errore di parametri non validi.
+- `cwd` deve essere un percorso assoluto. OpenPlan rifiuta un `cwd` relativo con un errore di parametri non validi.
 - `session/load` riproduce i messaggi salvati. `session/resume` e `session/fork` non li riproducono.
 - Per caricare, riprendere o creare un fork di una sessione, il client deve passare la directory di quella sessione come `cwd`, o un'altra directory dello
-  stesso progetto, ad esempio il checkout principale di una sessione spostata in un worktree. OpenCode rifiuta qualsiasi altro
+  stesso progetto, ad esempio il checkout principale di una sessione spostata in un worktree. OpenPlan rifiuta qualsiasi altro
   `cwd` con un errore di parametri non validi il cui `data.directory` è la directory della sessione.
 - `session/list` restituisce fino a 100 sessioni per pagina. Accetta un filtro `cwd` e un `cursor`. Ogni sessione di subagente
-  porta `_meta["opencode/child-session"]` con il suo `id`, `parentID` e `title`.
-- Quando OpenCode rinomina una sessione, ad esempio dopo aver generato un titolo, invia `session_info_update` con il nuovo
+  porta `_meta["openplan/child-session"]` con il suo `id`, `parentID` e `title`.
+- Quando OpenPlan rinomina una sessione, ad esempio dopo aver generato un titolo, invia `session_info_update` con il nuovo
   `title`.
-- `session/close` interrompe il lavoro attivo e scollega la sessione dal processo ACP. OpenCode conserva la sessione
+- `session/close` interrompe il lavoro attivo e scollega la sessione dal processo ACP. OpenPlan conserva la sessione
   salvata.
 - `session/delete` termina un prompt attivo come `session/cancel`, poi rimuove la sessione. Eliminare una sessione che
   non esiste riesce.
-- Una sessione esegue un prompt alla volta. OpenCode restituisce un errore per un secondo `session/prompt` mentre il primo è
+- Una sessione esegue un prompt alla volta. OpenPlan restituisce un errore per un secondo `session/prompt` mentre il primo è
   attivo.
 - Se un prompt fallisce, i `data` dell'errore contengono l'`errorName` del fallimento. Contengono anche `status` e `retryAfterMs` quando
   il provider li ha inviati.
@@ -141,7 +141,7 @@ compresi modelli, agenti, comandi, skill, istruzioni, plugin e server MCP.
 ### Annullamento
 
 `session/cancel` termina il prompt attivo con `stopReason: "cancelled"`. Un `$/cancel_request` per la richiesta del prompt fa
-lo stesso. OpenCode rifiuta le richieste di permesso in attesa. Riporta le chiamate agli strumenti che non finiscono dopo un annullamento come
+lo stesso. OpenPlan rifiuta le richieste di permesso in attesa. Riporta le chiamate agli strumenti che non finiscono dopo un annullamento come
 `failed`.
 
 ### Directory aggiuntive
@@ -153,11 +153,11 @@ Il client può passare `additionalDirectories` su `session/new`, `session/load`,
 ```
 
 - Ogni voce deve essere un percorso assoluto senza `*` o `?`.
-- OpenCode consente l'accesso alle directory esterne dentro ogni radice. Le regole di permesso di lettura, modifica e shell si applicano comunque.
+- OpenPlan consente l'accesso alle directory esterne dentro ogni radice. Le regole di permesso di lettura, modifica e shell si applicano comunque.
 - L'elenco di ogni richiesta sostituisce l'elenco precedente della sessione, come specifica la
   [RFD sulle directory aggiuntive](https://agentclientprotocol.com/rfds/additional-directories).
-- OpenCode archivia le concessioni sulla sessione, quindi si applicano anche quando un altro client OpenCode usa la sessione. Le sessioni figlie
-  copiano le concessioni quando OpenCode le crea.
+- OpenPlan archivia le concessioni sulla sessione, quindi si applicano anche quando un altro client OpenPlan usa la sessione. Le sessioni figlie
+  copiano le concessioni quando OpenPlan le crea.
 
 `session/list` restituisce l'elenco archiviato di ogni sessione in `additionalDirectories`.
 
@@ -179,15 +179,15 @@ Ogni opzione `model` prende il nome dal nome visualizzato del suo provider e dal
 { "sessionId": "ses_123", "configId": "model", "value": "anthropic/claude-sonnet-5-5" }
 ```
 
-`session/set_mode` imposta anche l'agente. OpenCode invia `config_option_update` quando i modelli o gli agenti disponibili
+`session/set_mode` imposta anche l'agente. OpenPlan invia `config_option_update` quando i modelli o gli agenti disponibili
 cambiano. Ne invia uno anche quando un altro client cambia il modello o l'agente della sessione.
 
 ### Contenuto del prompt
 
-I prompt possono contenere testo, immagini, risorse incorporate e link alle risorse. OpenCode ignora i blocchi audio. Gestisce gli
+I prompt possono contenere testo, immagini, risorse incorporate e link alle risorse. OpenPlan ignora i blocchi audio. Gestisce gli
 altri blocchi così:
 
-| Blocco                                                | Cosa fa OpenCode                                                                     |
+| Blocco                                                | Cosa fa OpenPlan                                                                     |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | `text`                                                | Lo invia al modello.                                                                 |
 | `text` con audience solo `assistant`                  | Lo invia al modello come contesto separato, fuori dal messaggio dell'utente.          |
@@ -200,7 +200,7 @@ altri blocchi così:
 | `resource_link` a un URI `zed://` con una query `path` | Allega il file in `path`.                                                           |
 | `resource_link` a un altro URI                        | Invia un link Markdown come `[spec](https://example.com/spec.md)`.                   |
 
-L'audience viene dalle `annotations` del blocco. OpenCode rifiuta un blocco `image` che non ha né `data` né `uri`.
+L'audience viene dalle `annotations` del blocco. OpenPlan rifiuta un blocco `image` che non ha né `data` né `uri`.
 Questo blocco è contesto solo per il modello:
 
 ```json
@@ -209,7 +209,7 @@ Questo blocco è contesto solo per il modello:
 
 ### Comandi
 
-Dopo `session/new`, `session/load`, `session/resume` o `session/fork`, OpenCode invia `available_commands_update`
+Dopo `session/new`, `session/load`, `session/resume` o `session/fork`, OpenPlan invia `available_commands_update`
 con i comandi della directory, il comando integrato `compact` e le skill della directory. Invia un altro aggiornamento
 quando i comandi o le skill cambiano.
 
@@ -220,8 +220,8 @@ quando i comandi o le skill cambiano.
 }
 ```
 
-Se un prompt inizia con `/` e il nome di un comando disponibile, OpenCode esegue quel comando con il resto del testo
-come argomenti. Se inizia con `/` e l'ID di una skill, OpenCode invia il prompt con quella skill allegata. OpenCode invia
+Se un prompt inizia con `/` e il nome di un comando disponibile, OpenPlan esegue quel comando con il resto del testo
+come argomenti. Se inizia con `/` e l'ID di una skill, OpenPlan invia il prompt con quella skill allegata. OpenPlan invia
 altro testo che inizia con `/` come prompt normale. `/compact` esegue la [compattazione](/compaction). Una skill
 il cui ID corrisponde a un comando non viene elencata.
 
@@ -231,9 +231,9 @@ Se un comando fallisce, il prompt fallisce con il messaggio del comando stesso, 
 ### Server MCP
 
 Il client può passare server MCP stdio e HTTP su `session/new`, `session/load`, `session/resume` e `session/fork`.
-OpenCode li aggiunge alla directory della sessione per tutta la vita del processo `opencode acp`, così le altre sessioni in quella
-directory possono usarli. Se OpenCode scarica una directory inattiva, li aggiunge di nuovo prima del prompt successivo della sessione.
-OpenCode passa gli header HTTP e non usa OAuth per questi server. Non
+OpenPlan li aggiunge alla directory della sessione per tutta la vita del processo `openplan acp`, così le altre sessioni in quella
+directory possono usarli. Se OpenPlan scarica una directory inattiva, li aggiunge di nuovo prima del prompt successivo della sessione.
+OpenPlan passa gli header HTTP e non usa OAuth per questi server. Non
 annuncia MCP su SSE e non supporta MCP su ACP.
 
 | Caso                             | Comportamento                                                      |
@@ -257,12 +257,12 @@ Le richieste di permesso offrono tre opzioni:
 ]
 ```
 
-Quando una richiesta modifica file, OpenCode include il contenuto `diff` se riesce a costruire un'anteprima della modifica.
+Quando una richiesta modifica file, OpenPlan include il contenuto `diff` se riesce a costruire un'anteprima della modifica.
 
 ### Domande
 
-Se il client annuncia `elicitation.form`, OpenCode pone domande con `elicitation/create` in modalità form. La richiesta
-include `toolCallId` quando OpenCode ha inviato quella chiamata allo strumento come `session/update` per questa sessione.
+Se il client annuncia `elicitation.form`, OpenPlan pone domande con `elicitation/create` in modalità form. La richiesta
+include `toolCallId` quando OpenPlan ha inviato quella chiamata allo strumento come `session/update` per questa sessione.
 
 ```json
 {
@@ -278,19 +278,19 @@ include `toolCallId` quando OpenCode ha inviato quella chiamata allo strumento c
 }
 ```
 
-- OpenCode non invia mai moduli che potrebbero raccogliere segreti. Invia comunque una domanda a scelta come “Quale token API devo usare?”, ma senza il campo per digitare una risposta.
+- OpenPlan non invia mai moduli che potrebbero raccogliere segreti. Invia comunque una domanda a scelta come “Quale token API devo usare?”, ma senza il campo per digitare una risposta.
 - Se un campo accetta una risposta digitata accanto alle sue opzioni, lo schema aggiunge una proprietà stringa facoltativa `<key>_custom`.
-  Per una scelta singola, una risposta personalizzata non vuota sostituisce l'opzione selezionata. Per una scelta multipla, OpenCode la aggiunge
+  Per una scelta singola, una risposta personalizzata non vuota sostituisce l'opzione selezionata. Per una scelta multipla, OpenPlan la aggiunge
   alle opzioni selezionate.
-- Se l'utente rifiuta o annulla il modulo, OpenCode annulla la domanda.
+- Se l'utente rifiuta o annulla il modulo, OpenPlan annulla la domanda.
 
-Se OpenCode non riesce a mostrare una domanda, la annulla e dice al modello di continuare senza risposta.
+Se OpenPlan non riesce a mostrare una domanda, la annulla e dice al modello di continuare senza risposta.
 
 ### Compattazione
 
-Se il client annuncia `session.compaction`, OpenCode segnala la compattazione con gli aggiornamenti `compaction_update` e
+Se il client annuncia `session.compaction`, OpenPlan segnala la compattazione con gli aggiornamenti `compaction_update` e
 `compaction_summary_chunk` della RFD di ACP sulla
-[session compaction](https://agentclientprotocol.com/rfds/session-compaction), attualmente in anteprima. Quando il client carica una sessione, OpenCode riproduce ogni compattazione completata o fallita come un unico
+[session compaction](https://agentclientprotocol.com/rfds/session-compaction), attualmente in anteprima. Quando il client carica una sessione, OpenPlan riproduce ogni compattazione completata o fallita come un unico
 aggiornamento.
 
 ```json
@@ -313,9 +313,9 @@ La risposta al prompt include `usage` dall'RFD
 { "stopReason": "end_turn", "usage": { "inputTokens": 1200, "outputTokens": 340, "totalTokens": 1540 }, "_meta": {} }
 ```
 
-Prima della risposta, OpenCode invia `usage_update` dall'RFD
+Prima della risposta, OpenPlan invia `usage_update` dall'RFD
 [session usage](https://agentclientprotocol.com/rfds/session-usage). Lo invia solo se il prompt ha usato token e
-OpenCode conosce la dimensione del contesto del modello. `cost` è il costo totale in USD della sessione e delle sue sessioni figlie.
+OpenPlan conosce la dimensione del contesto del modello. `cost` è il costo totale in USD della sessione e delle sue sessioni figlie.
 
 ```json
 { "sessionUpdate": "usage_update", "used": 1540, "size": 200000, "cost": { "amount": 0.012, "currency": "USD" } }
@@ -323,8 +323,8 @@ OpenCode conosce la dimensione del contesto del modello. `cost` è il costo tota
 
 ### Sessioni figlie
 
-Mentre un prompt è in esecuzione, OpenCode invia gli aggiornamenti delle sue sessioni figlie come notifiche `session/update` sulla sessione
-del prompt. Ogni aggiornamento porta `_meta["opencode/child-session"]`. OpenCode antepone agli ID delle chiamate agli strumenti
+Mentre un prompt è in esecuzione, OpenPlan invia gli aggiornamenti delle sue sessioni figlie come notifiche `session/update` sulla sessione
+del prompt. Ogni aggiornamento porta `_meta["openplan/child-session"]`. OpenPlan antepone agli ID delle chiamate agli strumenti
 `<childSessionId>:`. Antepone ai titoli delle chiamate agli strumenti il titolo della sessione figlia, se la sessione figlia ne ha uno.
 
 ```json
@@ -333,7 +333,7 @@ del prompt. Ogni aggiornamento porta `_meta["opencode/child-session"]`. OpenCode
   "toolCallId": "ses_child:call_1",
   "title": "Explore the codebase: src/app.ts",
   "_meta": {
-    "opencode/child-session": { "id": "ses_child", "parentID": "ses_123", "depth": 1, "title": "Explore the codebase" }
+    "openplan/child-session": { "id": "ses_child", "parentID": "ses_123", "depth": 1, "title": "Explore the codebase" }
   }
 }
 ```
@@ -343,21 +343,21 @@ del prompt. Ogni aggiornamento porta `_meta["opencode/child-session"]`. OpenCode
 | `id`       | `string` | L'ID della sessione figlia.                                                            |
 | `parentID` | `string` | L'ID della sessione padre della sessione figlia.                                       |
 | `depth`    | `number` | 1 per un figlio della sessione del prompt, 2 per un figlio di quella sessione figlia, e così via. |
-| `title`    | `string` | Il titolo della sessione figlia. OpenCode lo omette quando la sessione figlia non ha un titolo. |
+| `title`    | `string` | Il titolo della sessione figlia. OpenPlan lo omette quando la sessione figlia non ha un titolo. |
 
-Le richieste di permesso da una sessione figlia portano la stessa chiave su `toolCall._meta`. Dopo la fine del prompt, OpenCode smette
+Le richieste di permesso da una sessione figlia portano la stessa chiave su `toolCall._meta`. Dopo la fine del prompt, OpenPlan smette
 di inviare aggiornamenti delle sessioni figlie. Le richieste di permesso e le domande delle sessioni figlie raggiungono comunque il client.
 
 ### Stato dei tentativi
 
-Quando una chiamata al modello fallisce e OpenCode pianifica un nuovo tentativo, invia `session_info_update` con `_meta["opencode/retry"]`.
-Quando il nuovo tentativo parte, OpenCode invia `"opencode/retry": null`. Cancella ogni stato di retry quando arriva la risposta al prompt.
+Quando una chiamata al modello fallisce e OpenPlan pianifica un nuovo tentativo, invia `session_info_update` con `_meta["openplan/retry"]`.
+Quando il nuovo tentativo parte, OpenPlan invia `"openplan/retry": null`. Cancella ogni stato di retry quando arriva la risposta al prompt.
 
 ```json
 {
   "sessionUpdate": "session_info_update",
   "_meta": {
-    "opencode/retry": {
+    "openplan/retry": {
       "attempt": 1,
       "nextRetryAt": "2026-10-02T12:00:05.000Z",
       "error": { "type": "provider.rate-limit", "message": "Rate limit exceeded", "status": 429 }
@@ -374,13 +374,13 @@ Quando il nuovo tentativo parte, OpenCode invia `"opencode/retry": null`. Cancel
 
 ### Marker di compattazione
 
-Se il client non annuncia `session.compaction`, OpenCode riporta l'avanzamento della compattazione come `session_info_update` con
-`_meta["opencode/compaction"]`. OpenCode usa sempre il marker per le compattazioni delle sessioni figlie.
+Se il client non annuncia `session.compaction`, OpenPlan riporta l'avanzamento della compattazione come `session_info_update` con
+`_meta["openplan/compaction"]`. OpenPlan usa sempre il marker per le compattazioni delle sessioni figlie.
 
 ```json
 {
   "sessionUpdate": "session_info_update",
-  "_meta": { "opencode/compaction": { "status": "started", "messageId": "msg_123", "reason": "auto" } }
+  "_meta": { "openplan/compaction": { "status": "started", "messageId": "msg_123", "reason": "auto" } }
 }
 ```
 
@@ -392,4 +392,4 @@ Se il client non annuncia `session.compaction`, OpenCode riporta l'avanzamento d
 | `error`     | `object` | Presente quando `status` è `failed`. Stessa forma dell'`error` di [retry](#retry-status). |
 
 Il marker non include un riassunto. Una compattazione automatica può fallire senza un marker `started`. Quando il client
-carica una sessione, OpenCode riproduce ogni compattazione completata o fallita come un unico marker.
+carica una sessione, OpenPlan riproduce ogni compattazione completata o fallita come un unico marker.

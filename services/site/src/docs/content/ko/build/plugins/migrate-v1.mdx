@@ -19,7 +19,7 @@ description: "V1 플러그인의 도구와 훅을 V2 플러그인 API로 이식�
 // V1
 {
   "plugin": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     ["./plugin/local.ts", { "enabled": true }]
   ]
 }
@@ -27,7 +27,7 @@ description: "V1 플러그인의 도구와 훅을 V2 플러그인 API로 이식�
 // V2
 {
   "plugins": [
-    "opencode-example-plugin",
+    "openplan-example-plugin",
     {
       "package": "./plugin/local",
       "options": { "enabled": true }
@@ -36,8 +36,8 @@ description: "V1 플러그인의 도구와 훅을 V2 플러그인 API로 이식�
 }
 ```
 
-V2는 `.opencode/plugin/`과 `.opencode/plugins/` 모두에서 로컬 플러그인을 찾습니다. V2 파일에는
-`.opencode/plugins/`를 사용하세요. 구성된 로컬 경로는 디렉터리를 가리켜야 합니다. 위 예제에서는 이식한 구현을
+V2는 `.openplan/plugin/`과 `.openplan/plugins/` 모두에서 로컬 플러그인을 찾습니다. V2 파일에는
+`.openplan/plugins/`를 사용하세요. 구성된 로컬 경로는 디렉터리를 가리켜야 합니다. 위 예제에서는 이식한 구현을
 `./plugin/local/index.ts`로 옮기세요. 구성된 `./plugin/local.ts` 파일은 로그 경고와 함께 건너뜁니다. 플러그인을
 옮길 때 보조 모듈도 함께 두세요. 로컬 플러그인과 패키지 플러그인은 같은 구현 API를 사용합니다.
 
@@ -46,7 +46,7 @@ V2는 `.opencode/plugin/`과 `.opencode/plugins/` 모두에서 로컬 플러그�
 패키지 import를 바꾸고 export한 플러그인 함수를 `Plugin.define`으로 교체하며 초기화를 `setup`으로 옮기세요.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
   await client.app.log({
@@ -60,7 +60,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -72,12 +72,12 @@ export default Plugin.define({
 ```
 
 모든 V2 플러그인에는 안정적인 `id`가 필요합니다. 플러그인 저장소는 이 ID로 범위가 정해지며, 상태와 진단에서도
-플러그인을 식별합니다. 게시된 플러그인은 대상 OpenCode 릴리스와 호환되는 `@opencode/plugin` 버전에 의존해야
+플러그인을 식별합니다. 게시된 플러그인은 대상 OpenPlan 릴리스와 호환되는 `@openplan/plugin` 버전에 의존해야
 합니다.
 
 ## 컨텍스트 마이그레이션
 
-V2 컨텍스트는 OpenCode 클라이언트이자 플러그인 API입니다. 대부분의 작업은 별도 `client` 속성이 아니라 도메인별로
+V2 컨텍스트는 OpenPlan 클라이언트이자 플러그인 API입니다. 대부분의 작업은 별도 `client` 속성이 아니라 도메인별로
 묶여 있습니다.
 
 | V1                                      | V2                                                                  |
@@ -99,7 +99,7 @@ VCS, 워크트리, 웹 검색 등입니다. [전체 플러그인 컨텍스트](/
 
 ### 카탈로그 도메인 마이그레이션
 
-이전 플러그인 빌드에서는 `ctx.catalog`를 통해 제공자와 모델을 게시했습니다. 이제 OpenCode는 `ctx.provider`와
+이전 플러그인 빌드에서는 `ctx.catalog`를 통해 제공자와 모델을 게시했습니다. 이제 OpenPlan는 `ctx.provider`와
 `ctx.model`을 별도 도메인으로 제공합니다. 따라서 `ctx.catalog.transform`을 호출하는 플러그인은 로드되지 않습니다.
 
 | 이전 카탈로그 API | 현재 API |
@@ -128,7 +128,7 @@ V1은 문자열 키로 훅을 반환합니다. V2는 작업을 소유한 도메�
 `output` 객체 대신 변경 가능한 이벤트 하나를 받습니다.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const GuardPlugin: Plugin = async () => ({
   "tool.execute.before": async (input, output) => {
@@ -143,7 +143,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -206,7 +206,7 @@ V2는 프롬프트 접수, 모델이 보는 컨텍스트, 시맨틱 모델 옵�
 좁은 계층을 고르세요.
 
 ```ts title="V1"
-import type { Plugin } from "@opencode-ai/plugin"
+import type { Plugin } from "@openplan-ai/plugin"
 
 export const RequestPlugin: Plugin = async () => ({
   "chat.params": async (_input, output) => {
@@ -223,7 +223,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -250,7 +250,7 @@ export default Plugin.define({
 V1은 `tool` 맵을 반환하며 이전 `tool()` 도우미로 만듭니다. V2는 동기식 `ctx.tool.transform` 편집기로 도구 정의를 등록합니다. 도구 스키마는 JSON Schema를 사용하고 실행은 구조화된 콘텐츠를 반환합니다.
 
 ```ts title="V1"
-import { tool } from "@opencode-ai/plugin"
+import { tool } from "@openplan-ai/plugin"
 
 export const ToolsPlugin = async () => ({
   tool: {
@@ -266,7 +266,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -320,7 +320,7 @@ V1의 `event` 콜백은 공개 서버 이벤트 스트림에 대한 비동기 �
 중단하세요.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -358,7 +358,7 @@ const settings = await ctx.storage.get("settings")
 `setup()`을 호출합니다. API는 계속 별개이며 이 형태가 훅을 자동 변환하지는 않습니다.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default {
   ...Plugin.define({
@@ -379,7 +379,7 @@ export default {
 }
 ```
 
-V1 객체 진입점은 OpenCode `1.18.29` 이상에서 지원됩니다. 더 오래된 V1 릴리스도 지원한다면 별도 패키지 버전이나
+V1 객체 진입점은 OpenPlan `1.18.29` 이상에서 지원됩니다. 더 오래된 V1 릴리스도 지원한다면 별도 패키지 버전이나
 진입점을 사용하고 지원한다고 밝힌 가장 오래된 릴리스를 테스트하세요. 지원 기간이 끝나면 V1 구현을 제거하세요.
 
 ## 이식한 플러그인 검증

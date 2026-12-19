@@ -1,6 +1,6 @@
 ---
 title: "TUI eklentileri geliştirme"
-description: "Terminal arayüzü için bir OpenCode eklentisinin TUI parçasını @opencode/plugin/tui ile geliştirin."
+description: "Terminal arayüzü için bir OpenPlan eklentisinin TUI parçasını @openplan/plugin/tui ile geliştirin."
 ---
 
 TUI eklentileri terminal arayüzünü komutlar, rotalar, yuvalar, Markdown render edicileri, bildirimler ve yerel durumla
@@ -8,7 +8,7 @@ genişletir. Bir TUI eklentisi bir [eklenti paketinin](/build/plugins) `./tui` p
 [sunucu parçasının](/build/plugins/server) yanındadır.
 
 ```ts title="src/tui.tsx"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@openplan/plugin/tui"
 
 export default Plugin.define({
   id: "acme.cli",
@@ -18,12 +18,12 @@ export default Plugin.define({
 })
 ```
 
-`@opencode/plugin/tui` paketini doğrudan içe aktarın. OpenCode bu içe aktarmayı çalışma zamanında çözer; bu nedenle yerel
-TUI eklentileri bir OpenCode checkout'una mutlak yol gerektirmez.
+`@openplan/plugin/tui` paketini doğrudan içe aktarın. OpenPlan bu içe aktarmayı çalışma zamanında çözer; bu nedenle yerel
+TUI eklentileri bir OpenPlan checkout'una mutlak yol gerektirmez.
 
 ## Bağlam
 
-`setup` yapılandırmayı, uygulama üst verisini, geçerli konumu, OpenCode istemcisini, önbelleğe alınmış verileri, tema
+`setup` yapılandırmayı, uygulama üst verisini, geçerli konumu, OpenPlan istemcisini, önbelleğe alınmış verileri, tema
 token'larını, OpenTUI render edicisini ve aşağıda belgelenen arayüz API'lerini alır.
 
 ```ts
@@ -49,7 +49,7 @@ setup(context) {
 
 ## İstemci
 
-`context.client`, oluşturulmuş OpenCode istemcisidir ve uzak bir sunucu dahil bağlı sunucuyu çağırabilir.
+`context.client`, oluşturulmuş OpenPlan istemcisidir ve uzak bir sunucu dahil bağlı sunucuyu çağırabilir.
 
 ```ts
 const response = await context.client.plugin.list({
@@ -114,7 +114,7 @@ context.data.session.permission.invalidate(sessionID)
 Formlar bir konumda listelenebilir, yenilenebilir, yanıtlanabilir veya iptal edilebilir.
 
 ```ts
-import type { SessionFormCancelInput, SessionFormReplyInput } from "@opencode/client"
+import type { SessionFormCancelInput, SessionFormReplyInput } from "@openplan/client"
 
 async function handleForm(reply: SessionFormReplyInput, cancel: SessionFormCancelInput) {
   const location = context.location
@@ -206,7 +206,7 @@ birden yapabilir.
 
 ```ts
 const result = await context.attention.notify({
-  title: "OpenCode",
+  title: "OpenPlan",
   message: "Session done",
   notification: { when: "blurred" },
   sound: { name: "done", volume: 0.5, when: "always" },
@@ -240,14 +240,14 @@ değildir. Yapıları ve stilleri her sürümde değişebilir.
 
 ### OpenTUI 0.5 için geliştirilmiş eklentiler
 
-OpenCode eklentileri kendi OpenTUI'siyle çalıştırır. OpenTUI 0.6'dan bu yana:
+OpenPlan eklentileri kendi OpenTUI'siyle çalıştırır. OpenTUI 0.6'dan bu yana:
 
 - `SyntaxStyle.create()`, `SyntaxStyle.fromStyles()`, `SyntaxStyle.fromTheme()`, `TextBuffer.create()` ve
   `EditBuffer.create()` son argüman olarak bir sahip alır. `OptimizedBuffer.create()` bunu `owner` seçeneğinde alır.
-  `context.renderer.nativeScene` iletin. OpenTUI 0.5 ek argümanı yok sayar; bu nedenle eklenti daha eski OpenCode
+  `context.renderer.nativeScene` iletin. OpenTUI 0.5 ek argümanı yok sayar; bu nedenle eklenti daha eski OpenPlan
   sürümlerinde de çalışır.
-- `@opencode/theme/tui` içindeki `generateSyntax()` sahibi ikinci argüman olarak alır:
-  `generateSyntax(context.theme, context.renderer.nativeScene)`. Eski `@opencode/theme` sürümleri stili sahibi olmadan
+- `@openplan/theme/tui` içindeki `generateSyntax()` sahibi ikinci argüman olarak alır:
+  `generateSyntax(context.theme, context.renderer.nativeScene)`. Eski `@openplan/theme` sürümleri stili sahibi olmadan
   oluşturur; bu nedenle paketi de güncelleyin.
 - `getLayoutNode()` kaldırıldı. OpenTUI 0.6.5 veya üstünde `getLayoutNode().getMaxWidth()` ve diğer stil alıcılarını
   aynı adlı render edilebilir yöntemiyle değiştirin. `getComputedLayout()` ve diğer hesaplanmış konum ve boyut
@@ -263,7 +263,7 @@ OpenCode eklentileri kendi OpenTUI'siyle çalıştırır. OpenTUI 0.6'dan bu yan
 Bir rota, iletişim kutusu veya yuva tarafından render edilen JSX içinde geçerli bağlama erişmek için `usePlugin` kullanın.
 
 ```tsx
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -311,7 +311,7 @@ kaldırılır:
 - Eklenti devre dışı bırakılır, yeniden yüklenir veya kurulumu başarısız olur.
 - Onu oluşturan bileşen veya tepkisel hesaplama, örneğin bir yuva, rota veya iletişim kutusu, elden çıkarılır.
 
-Katmanı oluşturan işlev yan etkisiz olmalıdır. OpenCode, ilk komut yapısını doğrulamak için işlevi önce bağımlılıkları izlemeden bir kez, ardından reaktif olarak değerlendirir. Komut paleti komutunun kimliğinin eksik olması gibi ilk doğrulama hatalarını `layer()` çağrısı fırlatır. Tuş atamalarını ayrıştırırken oluşan hataları OpenTUI, sonraki reaktif güncellemelerdeki hataları ise Solid yönetir.
+Katmanı oluşturan işlev yan etkisiz olmalıdır. OpenPlan, ilk komut yapısını doğrulamak için işlevi önce bağımlılıkları izlemeden bir kez, ardından reaktif olarak değerlendirir. Komut paleti komutunun kimliğinin eksik olması gibi ilk doğrulama hatalarını `layer()` çağrısı fırlatır. Tuş atamalarını ayrıştırırken oluşan hataları OpenTUI, sonraki reaktif güncellemelerdeki hataları ise Solid yönetir.
 
 ```ts
 async setup(context) {
@@ -545,7 +545,7 @@ context.ui.slot({ replace: "home.footer", render: () => <text>New footer</text> 
 ```
 
 Yerleşik altbilgi satırının yerini almadan ona içerik eklemek için `home.footer.status` kullanın. Durum katkıları
-OpenCode'un sağlık göstergelerinden sonra ve sürümden önce görünür.
+OpenPlan'un sağlık göstergelerinden sonra ve sürümden önce görünür.
 
 ```tsx
 context.ui.slot({ append: "home.footer.status", render: () => <text>SYNCED</text> })
@@ -604,8 +604,8 @@ Yuva tepkisel `name`, `sessionID`, `width`, `presentation` ve `focused` özellik
 olana kadar `toggleFullscreen` etkisizdir.
 
 ```tsx
-import type { PanelInput } from "@opencode/plugin/tui/context"
-import { usePlugin } from "@opencode/plugin/tui"
+import type { PanelInput } from "@openplan/plugin/tui/context"
+import { usePlugin } from "@openplan/plugin/tui"
 
 function ReviewPanel(props: { panel: PanelInput }) {
   const context = usePlugin()
@@ -645,7 +645,7 @@ TUI eklentisini `./tui` üzerinden sunun; eklenti JSX render ediyorsa OpenTUI e�
 
 ```json title="package.json"
 {
-  "name": "opencode-acme-plugin",
+  "name": "openplan-acme-plugin",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -666,7 +666,7 @@ Otomatik yükleme için `./tui` dosyasını bir [sunucu parçasının](/build/pl
 [GUI parçasının](/build/plugins/gui) yanında dışa aktarın.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@openplan/plugin"
 
 export default Plugin.define({
   id: "acme.server",
@@ -678,6 +678,6 @@ Yalnızca TUI içeren bir paketi [`cli.json`](/cli/plugins) içinde yapılandır
 
 ```json title="cli.json"
 {
-  "plugins": ["opencode-acme-plugin"]
+  "plugins": ["openplan-acme-plugin"]
 }
 ```

@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
-use opencode_kit::model::{parse_projects, parse_session};
+use openplan_kit::model::{parse_projects, parse_session};
 use serde_json::{Value, json};
 
 use crate::App;

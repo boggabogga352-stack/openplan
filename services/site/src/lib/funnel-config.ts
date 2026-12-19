@@ -29,7 +29,7 @@ const stores: Record<string, string> = {
   "open-vsx.org": "ide",
   "plugins.jetbrains.com": "ide",
 }
-// Anomaly's other apps in the App Store, by their listing's id, so they don't count as OpenCode's mobile app.
+// Anomaly's other apps in the App Store, by their listing's id, so they don't count as OpenPlan's mobile app.
 const storeApps: Record<string, string> = { "6836837368": "hex" }
 
 /** The config `start` of `/console/funnel/v1.js` takes for this site's and the docs' pages. */
@@ -79,9 +79,9 @@ export function localeOf(path: string) {
  * Anomaly's other apps' App Store listings, by app (`hex`).
  */
 export function downloadOf(link: URL) {
-  const build = /^\/update\/api\/([a-z0-9-]+)\/(desktop|cli)\/opencode\/([A-Za-z0-9_.-]+)$/.exec(link.pathname)
+  const build = /^\/update\/api\/([a-z0-9-]+)\/(desktop|cli)\/openplan\/([A-Za-z0-9_.-]+)$/.exec(link.pathname)
   // Always production's: there is one release service (lib/download.ts).
-  if (build && link.hostname === "opencode.ai")
+  if (build && link.hostname === "openplan.ai")
     return {
       target: build[2],
       properties: { file: build[3], channel: build[1], os_match: systemOf(build[3]) === systemOf(visitorSystem()) },

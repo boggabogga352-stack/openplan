@@ -4,7 +4,7 @@
 //! mid-word. P lands the prompt again, R replays.
 //! `--playground 'Composer/Quote cards' --variant Three --snap out.png`.
 
-use opencode_kit::model::{PromptComment, Quote};
+use openplan_kit::model::{PromptComment, Quote};
 use rune::{Play, TextEdit, Tx};
 use serde_json::json;
 
@@ -57,7 +57,7 @@ fn open(s: &mut App, tx: &mut Play<App>) {
 fn prompt(s: &mut App, tx: &mut Tx) {
     let n = s.transcripts.get(&sid(s)).map_or(0, |t| t.messages.len());
     let id = format!("msg_zzzzquotecards{n:04}");
-    opencode_kit::model::set_user_comments(&id, quotes(*s.fixture_run.variant));
+    openplan_kit::model::set_user_comments(&id, quotes(*s.fixture_run.variant));
     emit(s, "session.prompted", json!({ "messageID": id, "text": ASK }), tx);
 }
 

@@ -1,13 +1,13 @@
 ---
 title: "Effect SDK"
-description: "โฮสต์ OpenCode ในโปรแกรม Effect ด้วย @opencode/sdk/effect ซึ่งเป็น SDK แบบฝังที่ใช้ Effect โดยตรง"
+description: "โฮสต์ OpenPlan ในโปรแกรม Effect ด้วย @openplan/sdk/effect ซึ่งเป็น SDK แบบฝังที่ใช้ Effect โดยตรง"
 ---
 
-`@opencode/sdk/effect` เป็น SDK แบบฝังที่ใช้ Effect โดยตรง การดำเนินการคืน Effect และ Stream ที่มีชนิด และการปิด
+`@openplan/sdk/effect` เป็น SDK แบบฝังที่ใช้ Effect โดยตรง การดำเนินการคืน Effect และ Stream ที่มีชนิด และการปิด
 Scope ที่เป็นเจ้าของจะคืนทรัพยากรของเราเตอร์ บริการ Location และ Fiber รวมถึงยกเลิกการลงทะเบียนปลั๊กอิน
 
 ```sh
-bun add @opencode/sdk effect@4.0.1
+bun add @openplan/sdk effect@4.0.1
 ```
 
 ## สร้างโฮสต์
@@ -15,16 +15,16 @@ bun add @opencode/sdk effect@4.0.1
 สร้างโฮสต์ภายใน `Effect.scoped` แล้วใช้กลุ่ม API ที่สร้างขึ้นหรือนามแฝง `sessions`
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/sdk/effect"
+import { AbsolutePath, Location, OpenPlan } from "@openplan/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.scoped(
   Effect.gen(function* () {
-    const opencode = yield* OpenCode.create()
-    const session = yield* opencode.sessions.create({
+    const openplan = yield* OpenPlan.create()
+    const session = yield* openplan.sessions.create({
       location: Location.Ref.make({ directory: AbsolutePath.make("/workspace") }),
     })
-    yield* opencode.sessions.prompt({
+    yield* openplan.sessions.prompt({
       sessionID: session.id,
       text: "Review the current changes",
     })
@@ -36,11 +36,11 @@ const session = await Effect.runPromise(program)
 ```
 
 โฮสต์แบบฝังใช้ค่าตาม schema ข้อผิดพลาดที่ประกาศไว้ ตัวเลือกคำขอ และ Stream แบบเดียวกับ
-`@opencode/client/effect`
+`@openplan/client/effect`
 
 ```ts
-const info = yield* opencode.server.info()
-const sessions = yield* opencode.sessions.list()
+const info = yield* openplan.server.info()
+const sessions = yield* openplan.sessions.list()
 ```
 
 ## สตรีมอีเวนต์
@@ -50,19 +50,19 @@ const sessions = yield* opencode.sessions.list()
 ```ts
 import { Effect, Stream } from "effect"
 
-yield* opencode.events.subscribe().pipe(
-  Stream.runForEach((event) => Effect.logInfo("OpenCode event", { type: event.type })),
+yield* openplan.events.subscribe().pipe(
+  Stream.runForEach((event) => Effect.logInfo("OpenPlan event", { type: event.type })),
   Effect.forkScoped,
 )
 ```
 
 ## ปรับแต่ง
 
-ปรับแต่งอินสแตนซ์ OpenCode ของคุณด้วยการลงทะเบียนปลั๊กอิน Effect ใช้โฮสต์
+ปรับแต่งอินสแตนซ์ OpenPlan ของคุณด้วยการลงทะเบียนปลั๊กอิน Effect ใช้โฮสต์
 แบบฝังเพื่อปรับแต่งเอเจนต์ โมเดล เครื่องมือ และพฤติกรรมอื่น
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@openplan/plugin/effect"
 import { Effect } from "effect"
 
 const plugin = Plugin.define({
@@ -78,7 +78,7 @@ const plugin = Plugin.define({
     }),
 })
 
-yield* opencode.plugin(plugin)
+yield* openplan.plugin(plugin)
 ```
 
 ดู[เอกสารปลั๊กอิน Effect ฉบับเต็ม](/build/plugins/effect)สำหรับฮุก
@@ -86,16 +86,16 @@ yield* opencode.plugin(plugin)
 
 ## Layer
 
-ใช้ `OpenCode.layer()` เมื่อโฮสต์แบบฝังควรเป็นบริการของแอป
+ใช้ `OpenPlan.layer()` เมื่อโฮสต์แบบฝังควรเป็นบริการของแอป
 
 ```ts
-import { OpenCode } from "@opencode/sdk/effect"
+import { OpenPlan } from "@openplan/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.gen(function* () {
-  const opencode = yield* OpenCode.Service
-  return yield* opencode.server.info()
+  const openplan = yield* OpenPlan.Service
+  return yield* openplan.server.info()
 })
 
-const health = await Effect.runPromise(program.pipe(Effect.provide(OpenCode.layer())))
+const health = await Effect.runPromise(program.pipe(Effect.provide(OpenPlan.layer())))
 ```

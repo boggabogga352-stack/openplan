@@ -1,6 +1,6 @@
 import { expect } from "bun:test"
-import { Flag } from "@opencode/core/flag"
-import { Global } from "@opencode/util/global"
+import { Flag } from "@openplan/core/flag"
+import { Global } from "@openplan/util/global"
 import { Effect, Schedule } from "effect"
 import { tempGlobalLayer } from "../../core/test/fixture/global"
 import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
@@ -19,7 +19,7 @@ const server = (flags: string) =>
     [Global.node.replace(tempGlobalLayer)],
   ).pipe(Effect.provideService(Flag.Overrides, flags))
 
-const url = "http://opencode.local/api"
+const url = "http://openplan.local/api"
 
 it.live("rejects scratch creation when no_project is disabled", () =>
   Effect.gen(function* () {

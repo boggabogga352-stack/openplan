@@ -2,7 +2,7 @@
 //! rows around it (p265): each divider row learns what's above and below it, and the row above a
 //! divider learns to hold the room over the divider's words (`compaction::Over`).
 
-use opencode_kit::model::{Message, NoticeKind, Transcript};
+use openplan_kit::model::{Message, NoticeKind, Transcript};
 
 use super::{RowContent, RowSpec};
 use crate::TimelineHost;
@@ -11,7 +11,7 @@ use crate::compaction::{Beside, Over, Run};
 /// Collapses consecutive switch notices (`Agent`, `Model`, `Moved`) with nothing between into at
 /// most one separator for agent+model and one for a move, dropping any kind switched back to where
 /// the run started (`pairSwitches`, `packages/session-ui/src/timeline-next/projection.ts:786-872`,
-/// `opencode#67519`).
+/// `openplan#67519`).
 pub(super) fn pair_switches(t: &Transcript, out: &mut Vec<RowSpec>) {
     let is_switch = |row: &RowSpec| match row.content {
         RowContent::Notice { message, .. } => matches!(
@@ -69,22 +69,22 @@ fn flush_switch_run(t: &Transcript, run: &[RowSpec], out: &mut Vec<RowSpec>) {
     }
     let agent = net_switch(&agents, |first, last| match (&t.messages[first], &t.messages[last]) {
         (
-            Message::Notice(opencode_kit::model::Notice { kind: NoticeKind::Agent { previous: Some(p), .. }, .. }),
-            Message::Notice(opencode_kit::model::Notice { kind: NoticeKind::Agent { agent: a, .. }, .. }),
+            Message::Notice(openplan_kit::model::Notice { kind: NoticeKind::Agent { previous: Some(p), .. }, .. }),
+            Message::Notice(openplan_kit::model::Notice { kind: NoticeKind::Agent { agent: a, .. }, .. }),
         ) => p == a,
         _ => false,
     });
     let model = net_switch(&models, |first, last| match (&t.messages[first], &t.messages[last]) {
         (
-            Message::Notice(opencode_kit::model::Notice { kind: NoticeKind::Model { previous: Some(p), .. }, .. }),
-            Message::Notice(opencode_kit::model::Notice { kind: NoticeKind::Model { model: m, .. }, .. }),
+            Message::Notice(openplan_kit::model::Notice { kind: NoticeKind::Model { previous: Some(p), .. }, .. }),
+            Message::Notice(openplan_kit::model::Notice { kind: NoticeKind::Model { model: m, .. }, .. }),
         ) => p.provider == m.provider && p.id == m.id && p.variant == m.variant,
         _ => false,
     });
     let location = net_switch(&moves, |first, last| match (&t.messages[first], &t.messages[last]) {
         (
-            Message::Notice(opencode_kit::model::Notice { kind: NoticeKind::Moved { previous: Some(p), .. }, .. }),
-            Message::Notice(opencode_kit::model::Notice { kind: NoticeKind::Moved { directory: d, .. }, .. }),
+            Message::Notice(openplan_kit::model::Notice { kind: NoticeKind::Moved { previous: Some(p), .. }, .. }),
+            Message::Notice(openplan_kit::model::Notice { kind: NoticeKind::Moved { directory: d, .. }, .. }),
         ) => p == d,
         _ => false,
     });

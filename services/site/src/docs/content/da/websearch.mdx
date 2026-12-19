@@ -1,19 +1,19 @@
 ---
 title: "Websøgning"
-description: "Lad OpenCode søge på web med Exa, Firecrawl, Parallel, Tavily, TinyFish eller dit Claude-abonnement, og vælg udbyder og tilladelser for søgninger."
+description: "Lad OpenPlan søge på web med Exa, Firecrawl, Parallel, Tavily, TinyFish eller dit Claude-abonnement, og vælg udbyder og tilladelser for søgninger."
 ---
 
-Bed OpenCode om aktuelle oplysninger, og den kan søge på web, læse resultaterne og medtage kildelinks i sit svar.
+Bed OpenPlan om aktuelle oplysninger, og den kan søge på web, læse resultaterne og medtage kildelinks i sit svar.
 
 ```text
 Find the latest Bun release and summarize the changes.
 ```
 
-Den første søgning beder dig tillade websøgning og vælge en udbyder. OpenCode husker dit valg til senere sessioner.
+Den første søgning beder dig tillade websøgning og vælge en udbyder. OpenPlan husker dit valg til senere sessioner.
 
 ## Udbydere
 
-OpenCode indeholder fem søgeudbydere:
+OpenPlan indeholder fem søgeudbydere:
 
 | Udbyder | ID | Miljøvariabel |
 | --- | --- | --- |
@@ -23,21 +23,21 @@ OpenCode indeholder fem søgeudbydere:
 | Tavily | `tavily` | `TAVILY_API_KEY` |
 | TinyFish | `tinyfish` | `TINYFISH_API_KEY` (valgfri) |
 
-Forbind en konto fra TUI'en med `/connect`, eller angiv udbyderens miljøvariabel, før du starter OpenCode.
+Forbind en konto fra TUI'en med `/connect`, eller angiv udbyderens miljøvariabel, før du starter OpenPlan.
 
 ```bash
-$ TAVILY_API_KEY=your-key opencode
+$ TAVILY_API_KEY=your-key openplan
 ```
 
 ### Claude Agent
 
 Når [Claude Agent](/claude-agent) er forbundet, tilbyder den også en søgeudbyder med ID'et `claude-agent`. Den kører Claude Codes WebSearch, så søgninger tæller med i dit Claude-abonnement og kræver ingen søge-API-nøgle. Alle modeller kan bruge den, ikke kun Claude.
 
-Claude Agent vælges aldrig automatisk. Vælg den i `opencode.jsonc`:
+Claude Agent vælges aldrig automatisk. Vælg den i `openplan.jsonc`:
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "claude-agent",
   },
@@ -48,11 +48,11 @@ WebSearch returnerer sideindhold krypteret, så en Claude-model skal køre hver 
 
 ## Valg
 
-Angiv en udbyder i `opencode.jsonc` for at springe valgprompten over.
+Angiv en udbyder i `openplan.jsonc` for at springe valgprompten over.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "tavily",
   },
@@ -61,9 +61,9 @@ Angiv en udbyder i `opencode.jsonc` for at springe valgprompten over.
 
 Brug `"random"` til automatisk at vælge en tilgængelig udbyder. Hver session fortsætter med at bruge sin valgte udbyder, indtil den udbyder rammer en rate limit.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": {
     "provider": "random",
   },
@@ -72,12 +72,12 @@ Brug `"random"` til automatisk at vælge en tilgængelig udbyder. Hver session f
 
 ## Grænser
 
-Hvis du bruger tilfældigt valg, og en udbyder returnerer HTTP 429, prøver OpenCode søgningen igen hos en anden tilgængelig udbyder. Udbyderen, der har nået sin rate limit, sættes på pause i den tid, der er angivet i `Retry-After`, eller i 60 sekunder, hvis svaret ikke angiver en gyldig ventetid.
+Hvis du bruger tilfældigt valg, og en udbyder returnerer HTTP 429, prøver OpenPlan søgningen igen hos en anden tilgængelig udbyder. Udbyderen, der har nået sin rate limit, sættes på pause i den tid, der er angivet i `Retry-After`, eller i 60 sekunder, hvis svaret ikke angiver en gyldig ventetid.
 
 ```text
 Exa returns HTTP 429
 → Exa enters cooldown
-→ OpenCode retries with another provider
+→ OpenPlan retries with another provider
 ```
 
 Hvis alle udbydere er sat på pause, mislykkes søgningen med det samme. Når du flytter en session eller genstarter dens server, nulstilles dens valg af udbyder; sessioner i samme arbejdsområde deler udbydernes ventetider.
@@ -86,9 +86,9 @@ Hvis alle udbydere er sat på pause, mislykkes søgningen med det samme. Når du
 
 Websøgninger bruger tilladelseshandlingen `websearch` og søgeforespørgslen som ressource. Spørg før søgninger, der ikke er eksplicit tilladt.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "permissions": [
     {
       "action": "websearch",
@@ -105,9 +105,9 @@ Se [Tilladelser](/permissions) for reglerækkefølge og matchning.
 
 Angiv `websearch` til `false` for at fjerne websøgeværktøjet fra modelanmodninger.
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "websearch": false,
 }
 ```

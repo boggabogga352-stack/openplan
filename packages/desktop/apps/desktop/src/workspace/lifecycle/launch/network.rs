@@ -24,7 +24,7 @@ pub(super) fn subscribe(_: rune::Waker) -> Option<Arc<Change>> {
 
 /// Browser (`wasm32`): listens to `window`'s `online` event so `Link` steps `Event::NetworkChanged`,
 /// nudges health, and pumps the outbox. Chromium `navigator.connection` `change` events are handled
-/// non-disruptively inside `opencode_kit::client::web::lifecycle` (filtered on `(type, effectiveType)`)
+/// non-disruptively inside `openplan_kit::client::web::lifecycle` (filtered on `(type, effectiveType)`)
 /// so `NetworkQualityEstimator` jitter never double-fires `/api/info` pairs.
 #[cfg(target_arch = "wasm32")]
 pub(super) fn subscribe(wake: rune::Waker) -> Option<Arc<Change>> {
@@ -43,7 +43,7 @@ pub(super) fn subscribe(wake: rune::Waker) -> Option<Arc<Change>> {
     }
 
     fn notify() {
-        opencode_kit::client::Server::wake_reconnects();
+        openplan_kit::client::Server::wake_reconnects();
         let wake_list: Vec<Arc<Change>> = WATCH.with(|cell| {
             let mut slot = cell.borrow_mut();
             let Some(watch) = slot.as_mut() else { return Vec::new() };
@@ -205,10 +205,10 @@ pub(super) fn subscribe(wake: rune::Waker) -> Option<Arc<Change>> {
             let mut wake_list = Vec::new();
             while rx.recv().is_ok() {
                 while rx.recv_timeout(Duration::from_millis(150)).is_ok() {}
-                opencode_kit::client::Server::wake_reconnects();
+                openplan_kit::client::Server::wake_reconnects();
                 // No stream that looks up can be trusted now: each is checked, and replaced unless it
                 // speaks (`client::streams`).
-                opencode_kit::client::verify_streams();
+                openplan_kit::client::verify_streams();
                 {
                     let mut windows = WINDOWS.lock().unwrap_or_else(|e| e.into_inner());
                     windows.retain(|w| {
@@ -279,8 +279,8 @@ pub(super) fn subscribe(wake: rune::Waker) -> Option<Arc<Change>> {
                 let mut file = std::mem::ManuallyDrop::new(unsafe { std::fs::File::from_raw_fd(fd) });
                 let mut wake_list = Vec::new();
                 while file.read_exact(&mut [0; 4]).is_ok() {
-                    opencode_kit::client::Server::wake_reconnects();
-                    opencode_kit::client::verify_streams();
+                    openplan_kit::client::Server::wake_reconnects();
+                    openplan_kit::client::verify_streams();
                     {
                         let mut windows = WINDOWS.lock().unwrap();
                         windows.retain(|w| {

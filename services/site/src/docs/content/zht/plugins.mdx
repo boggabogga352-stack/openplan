@@ -1,25 +1,25 @@
 ---
 title: "外掛"
-description: "在 opencode.json 中將 npm 套件或本機外掛目錄加入 OpenCode，並依 ID 或萬用字元啟用或停用外掛。"
+description: "在 openplan.json 中將 npm 套件或本機外掛目錄加入 OpenPlan，並依 ID 或萬用字元啟用或停用外掛。"
 ---
 
-在 `opencode.json(c)` 中加入已發布的套件（可指定版本或命名空間），或本機外掛目錄。
+在 `openplan.json(c)` 中加入已發布的套件（可指定版本或命名空間），或本機外掛目錄。
 
 ## 設定
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "plugins": [
-    "opencode-acme-plugin",
-    "opencode-acme-plugin@1.2.0",
-    "@acme/opencode-plugin",
+    "openplan-acme-plugin",
+    "openplan-acme-plugin@1.2.0",
+    "@acme/openplan-plugin",
     "./plugins/local",
     "../shared/plugin",
     "/absolute/path/plugin",
     "file:///home/me/plugins/local",
     {
-      "package": "@acme/opencode-plugin",
+      "package": "@acme/openplan-plugin",
       "options": {
         "agent": "reviewer",
         "strict": true,
@@ -31,38 +31,38 @@ description: "在 opencode.json 中將 npm 套件或本機外掛目錄加入 Ope
 
 相對路徑會從包含該項目的設定檔解析。
 
-設定的本機路徑必須是目錄。指向單一檔案的路徑會略過。OpenCode 如何在目錄中找到每個部分，請參閱[載入](/build/plugins#load)。
+設定的本機路徑必須是目錄。指向單一檔案的路徑會略過。OpenPlan 如何在目錄中找到每個部分，請參閱[載入](/build/plugins#load)。
 
 適用設定檔中的外掛陣列會依優先順序由低到高套用，而不是互相取代。
 
 ```text
-~/.config/opencode/opencode.jsonc
-./opencode.jsonc
-./.opencode/opencode.jsonc
+~/.config/openplan/openplan.jsonc
+./openplan.jsonc
+./.openplan/openplan.jsonc
 ```
 
 ## 探索
 
-OpenCode 也會從每個找到的 `.opencode/plugins/` 目錄載入直接的 `.ts` 與 `.js` 檔案，以及第一層外掛套件目錄。
+OpenPlan 也會從每個找到的 `.openplan/plugins/` 目錄載入直接的 `.ts` 與 `.js` 檔案，以及第一層外掛套件目錄。
 
 ```text
-.opencode/
+.openplan/
 └── plugins/
     ├── concise.ts
     ├── reviewer.js
     └── acme-package/
 ```
 
-全域外掛在 OpenCode 設定目錄下使用相同的探索配置。
+全域外掛在 OpenPlan 設定目錄下使用相同的探索配置。
 
 ```text
-~/.config/opencode/plugins/
+~/.config/openplan/plugins/
 ```
 
-專案根目錄 `opencode.json(c)` 旁的 `plugins/` 目錄不會自動探索；請明確設定其外掛
-目錄，或將其移到 `.opencode/` 下。
+專案根目錄 `openplan.json(c)` 旁的 `plugins/` 目錄不會自動探索；請明確設定其外掛
+目錄，或將其移到 `.openplan/` 下。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
   "plugins": ["./plugins/local"]
 }
@@ -73,17 +73,17 @@ OpenCode 也會從每個找到的 `.opencode/plugins/` 目錄載入直接的 `.t
 外掛項目會依序處理。在 ID 或萬用字元前加上 `-` 可停用它，使用 `*` 表示所有外掛，使用
 `.*` 比對 ID 前綴。後面的 ID 會重新啟用外掛。
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "plugins": ["*", "-opencode.provider.*", "opencode.provider.openai", "-acme.reviewer"]
+  "plugins": ["*", "-openplan.provider.*", "openplan.provider.openai", "-acme.reviewer"]
 }
 ```
 
-若要停用建立工作階段分支時加入的提示，請將 `"-opencode.fork-notice"` 加入 `plugins`。
+若要停用建立工作階段分支時加入的提示，請將 `"-openplan.fork-notice"` 加入 `plugins`。
 
 兩個內建外掛會忽略移除，以免儲存庫關閉
-[原則](/policies)強制執行：`opencode.config.policy` 與
-`opencode.provider.opencode`，也就是傳遞組織
+[原則](/policies)強制執行：`openplan.config.policy` 與
+`openplan.provider.openplan`，也就是傳遞組織
 原則的控制台連線。
 
 ## 管理
@@ -91,13 +91,13 @@ OpenCode 也會從每個找到的 `.opencode/plugins/` 目錄載入直接的 `.t
 使用 CLI 安裝、列出、檢查、更新或移除全域套件外掛。
 
 ```sh
-opencode plugin add opencode-acme-plugin@1.2.0
-opencode plugin list
-opencode plugin list --builtin
-opencode plugin check
-opencode plugin update
-opencode plugin update opencode-acme-plugin
-opencode plugin remove opencode-acme-plugin@1.2.0
+openplan plugin add openplan-acme-plugin@1.2.0
+openplan plugin list
+openplan plugin list --builtin
+openplan plugin check
+openplan plugin update
+openplan plugin update openplan-acme-plugin
+openplan plugin remove openplan-acme-plugin@1.2.0
 ```
 
 `plugin check` 會檢查伺服器、僅 GUI 與僅 TUI 的套件外掛是否有更新。`plugin update` 會更新每個過期的套件；
@@ -106,7 +106,7 @@ opencode plugin remove opencode-acme-plugin@1.2.0
 
 套件會在指定要跟隨的目標時自行更新：`name@latest`、`name@^1.2.0`、
 `name@~1.2.0`、`name@1.x` 或 `name@>=1.2.0 <2` 等版本範圍、`github:acme/plugin#main` 等 Git 分支，或 Git `semver:` 範圍。
-OpenCode 會在啟動時與每 24 小時檢查、安裝較新版本並重新載入。範圍只會移至
+OpenPlan 會在啟動時與每 24 小時檢查、安裝較新版本並重新載入。範圍只會移至
 其中的版本。若新版本載入失敗，前一個版本會繼續執行並保持安裝。
 
 單獨名稱（`name`）或儲存庫（`github:acme/plugin`）會停留在安裝時的版本。`name@next` 與 Git 標籤等
@@ -118,10 +118,10 @@ Git 儲存庫可以使用託管捷徑、HTTPS 或 SSH，包括透過你現有
 Git 憑證存取的私有儲存庫。
 
 ```sh
-opencode plugin add @acme/opencode-plugin@latest
-opencode plugin add github:acme/opencode-plugin
-opencode plugin add git+ssh://git@github.com/acme/opencode-plugin.git#main
-opencode plugin add 'github:acme/plugins#main::path:packages/opencode-plugin'
+openplan plugin add @acme/openplan-plugin@latest
+openplan plugin add github:acme/openplan-plugin
+openplan plugin add git+ssh://git@github.com/acme/opencode-plugin.git#main
+openplan plugin add 'github:acme/plugins#main::path:packages/openplan-plugin'
 ```
 
 支援分支、標籤、完整提交雜湊與 npm 的 `::path:` 儲存庫子目錄選擇器。請直接設定
@@ -132,21 +132,21 @@ opencode plugin add 'github:acme/plugins#main::path:packages/opencode-plugin'
 受監看設定目錄下的變更會自動重新載入。伺服器啟動時會立即載入快取的套件外掛、
 在背景安裝缺少的套件，並檢查未固定的 npm 與 Git 外掛是否有更新。確切的 npm 版本與
 完整 Git 提交雜湊會保持固定。未受監看之本機相依性的變更
-可能仍需要重新啟動 OpenCode。
+可能仍需要重新啟動 OpenPlan。
 
 ```sh
-touch .opencode/plugins/concise/index.ts
-opencode service restart
+touch .openplan/plugins/concise/index.ts
+openplan service restart
 ```
 
 ## 桌面
 
-匯出 `./gui-experimental` 的外掛也會為 OpenCode Desktop 新增面板、指令或設定。應用程式會從其執行的伺服器載入
-外掛，因此請在全域 `opencode.json(c)` 中設定外掛，讓每個視窗都能使用。
+匯出 `./gui-experimental` 的外掛也會為 OpenPlan Desktop 新增面板、指令或設定。應用程式會從其執行的伺服器載入
+外掛，因此請在全域 `openplan.json(c)` 中設定外掛，讓每個視窗都能使用。
 
-```jsonc title="~/.config/opencode/opencode.jsonc"
+```jsonc title="~/.config/openplan/openplan.jsonc"
 {
-  "plugins": ["opencode-acme-plugin"],
+  "plugins": ["openplan-acme-plugin"],
 }
 ```
 
@@ -160,7 +160,7 @@ opencode service restart
 
 ```json title="cli.json"
 {
-  "plugins": ["opencode-acme-cli"]
+  "plugins": ["openplan-acme-cli"]
 }
 ```
 

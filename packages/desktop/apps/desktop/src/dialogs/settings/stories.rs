@@ -49,19 +49,19 @@ rune_register::register!(crate::stories::STORY_LIST: crate::stories::Story = [
 
 fn providers_with_accounts(s: &mut App) {
     use crate::connect::catalog::ProviderInfo;
-    use opencode_kit::integration::{Connection, Integration};
+    use openplan_kit::integration::{Connection, Integration};
     let account = |id: &str, label: &str| Connection { credential: true, id: id.into(), label: label.into(), method: "oauth".into(), status: None, identity: None };
     let integration = |id: &str, name: &str, connections| Integration { id: id.into(), name: name.into(), connections, ..Default::default() };
     let provider = |id: &str, name: &str, via: Option<&str>| ProviderInfo { id: id.into(), name: name.into(), integration: via.map(str::to_owned) };
     s.seed_catalogs(
         vec![
-            integration("opencode", "OpenCode", vec![account("cred-console", "Anomaly")]),
+            integration("openplan", "OpenPlan", vec![account("cred-console", "Anomaly")]),
             integration("anthropic", "Anthropic", vec![account("cred-claude-work", "Work"), account("cred-claude-home", "Personal")]),
         ],
         vec![
-            provider("opencode", "OpenCode Zen", None),
-            provider("opencode-go", "OpenCode Go", Some("opencode")),
-            provider("console-anomaly", "Anomaly", Some("opencode")),
+            provider("openplan", "OpenPlan Zen", None),
+            provider("openplan-go", "OpenPlan Go", Some("openplan")),
+            provider("console-anomaly", "Anomaly", Some("openplan")),
             provider("anthropic", "Anthropic", None),
         ],
     );
@@ -102,7 +102,7 @@ rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
     ("settings-extensions", |s| on(s, Page::Extensions)),
     // Extensions > Plugins matching official `app-dialog-settings--plugins` story (#64511).
     ("settings-extensions-plugins", |s| {
-        use opencode_kit::model::{PluginFeatures, PluginInfo, PluginSource, PluginState};
+        use openplan_kit::model::{PluginFeatures, PluginInfo, PluginSource, PluginState};
         on(s, Page::Extensions);
         let sp = s.kernel.slots.get_mut(&super::SETTINGS_PAGES);
         sp.tab = super::pages::ExtensionsTab::Plugins;
@@ -113,9 +113,9 @@ rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
             state: PluginState::Active,
         };
         sp.extensions.plugins = Some(Ok(vec![
-            pkg("wakatime", "opencode-wakatime@latest", true),
-            pkg("notifier", "opencode-notifier@latest", true),
-            pkg("review", "opencode-review@latest", false),
+            pkg("wakatime", "openplan-wakatime@latest", true),
+            pkg("notifier", "openplan-notifier@latest", true),
+            pkg("review", "openplan-review@latest", false),
         ]));
     }),
     ("settings-projects", |s| on(s, Page::Projects)),
@@ -178,7 +178,7 @@ rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
             super::pages::providers::Event::Ask(super::pages::providers::Removal::Provider {
                 id: "anthropic".into(),
                 name: "Anthropic".into(),
-                description: opencode_i18n::t!("settings.providers.disconnect.description").into(),
+                description: openplan_i18n::t!("settings.providers.disconnect.description").into(),
             }),
             &mut rune::Tx::default(),
         );

@@ -75,7 +75,7 @@ export const dict = {
 
   "dialog.usageExceeded.freeTier.title": "ถึงขีดจำกัดฟรีแล้ว",
   "dialog.usageExceeded.freeTier.description":
-    "สมัครสมาชิก OpenCode Go ในราคา $10/เดือน เพื่อการเข้าถึงโมเดลโอเพนซอร์สที่ดีที่สุดอย่างเชื่อถือได้",
+    "สมัครสมาชิก OpenPlan Go ในราคา $10/เดือน เพื่อการเข้าถึงโมเดลโอเพนซอร์สที่ดีที่สุดอย่างเชื่อถือได้",
   "dialog.usageExceeded.freeTier.actionLabel": "สมัครสมาชิก",
 
   "ui.sessionTurn.status.delegating": "กำลังมอบหมายงาน",
@@ -287,8 +287,8 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "ถึงงบประมาณโมเดลแล้ว · โมเดลนี้หยุดชั่วคราวจนกว่าจะรีเซ็ต",
   "ui.sessionTurn.budgetLimit.useFreeModel": "ใช้โมเดลฟรี",
   "ui.sessionTurn.budgetLimit.switchModel": "เปลี่ยนโมเดล",
-  "ui.sessionTurn.goLimit.title": "คุณใช้งาน OpenCode Go ถึงขีดจำกัดแล้ว",
-  "ui.sessionTurn.goLimit.lineReset": "คุณใช้งาน OpenCode Go ถึงขีดจำกัดแล้ว จะรีเซ็ตเวลา {{time}}",
+  "ui.sessionTurn.goLimit.title": "คุณใช้งาน OpenPlan Go ถึงขีดจำกัดแล้ว",
+  "ui.sessionTurn.goLimit.lineReset": "คุณใช้งาน OpenPlan Go ถึงขีดจำกัดแล้ว จะรีเซ็ตเวลา {{time}}",
   "ui.sessionTurn.goLimit.titleWindow": "คุณใช้งาน {{product}} ถึงขีดจำกัดแล้ว ({{window}})",
   "ui.sessionTurn.goLimit.lineWindowReset": "คุณใช้งาน {{product}} ถึงขีดจำกัดแล้ว ({{window}}) จะรีเซ็ตเวลา {{time}}",
   "ui.sessionTurn.goLimit.window.fiveHour": "5 ชั่วโมง",
@@ -305,7 +305,7 @@ export const dict = {
   "ui.sessionTurn.goAccess.paused": "{{product}} หยุดชั่วคราวจนถึง {{date}}",
   "ui.sessionTurn.goAccess.pausedUndated": "{{product}} หยุดชั่วคราว",
   "ui.sessionTurn.goAction.addBalance": "เติมยอดคงเหลือ",
-  "ui.sessionTurn.goBalance.goTitle": "ใช้ขีดจำกัด OpenCode Go หมดแล้ว",
+  "ui.sessionTurn.goBalance.goTitle": "ใช้ขีดจำกัด OpenPlan Go หมดแล้ว",
   "ui.sessionTurn.goBalance.empty": "ยอดคงเหลือของคุณหมดแล้ว",
   "ui.sessionTurn.goBalance.title": "ยอดคงเหลือของคุณว่างเปล่า",
   "ui.sessionTurn.goBalance.ownerOrAdmin": "เจ้าของหรือผู้ดูแลระบบสามารถเติมยอดคงเหลือได้",

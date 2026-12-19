@@ -1,6 +1,6 @@
 ---
 title: "Responses WebSocket"
-description: "Kjør OpenAI Responses-turer over én WebSocket på OpenCode Models eller Go, fortsett med previous_response_id, og avbryt et svar som kjører."
+description: "Kjør OpenAI Responses-turer over én WebSocket på OpenPlan Models eller Go, fortsett med previous_response_id, og avbryt et svar som kjører."
 ---
 
 Responses WebSocket holder én tilkobling åpen for en samtale i stedet for å sende en ny HTTP-forespørsel for hver tur.
@@ -8,15 +8,15 @@ Hver tur er en vanlig Responses-forespørsel, så modellruting, protokolloverset
 på [OpenAI Responses](/console/api/inference#openai-responses)-endepunktet. Samtalekonteksten lagres ikke etter at
 tilkoblingen er lukket.
 
-Bruk det med en betalt modell fra [OpenCode Models](/console/models) eller et [Go](/console/go)-abonnement fra din egen
-klient. Gratis chatmodeller er bare tilgjengelige i OpenCode.
+Bruk det med en betalt modell fra [OpenPlan Models](/console/models) eller et [Go](/console/go)-abonnement fra din egen
+klient. Gratis chatmodeller er bare tilgjengelige i OpenPlan.
 
 ## Endepunkter
 
 | Modeller        | URL                                                  |
 | --------------- | ---------------------------------------------------- |
-| OpenCode Models | `wss://opencode.ai/inference/openai/v1/responses`    |
-| Go              | `wss://opencode.ai/inference/go/openai/v1/responses` |
+| OpenPlan Models | `wss://openplan.ai/inference/openai/v1/responses`    |
+| Go              | `wss://openplan.ai/inference/go/openai/v1/responses` |
 
 Begge endepunktene godtar de samme frames og headerne. Bruk en Go-modell på Go-URL-en. Se [Go-endepunkter](/console/go#endpoints) for Go-modell-ID-er.
 
@@ -28,7 +28,7 @@ Send en [personlig API-nøkkel](/console/api#personal-api-keys) eller en [tjenes
 
 ```text
 Authorization: Bearer oc_sk_...
-x-opencode-session: conversation-1
+x-openplan-session: conversation-1
 ```
 
 Gatewayen bruker økt-ID-en til å holde rutingen og promptcache-affiniteten stabil for samtalen. Den er ikke samtalekonteksten. En ny tilkobling starter uten et sjekkpunkt, også når du bruker samme økt-ID. For å beholde samtalen må du koble til på nytt og sende en full frame som inneholder den tidligere inputen.
@@ -46,13 +46,13 @@ npm install ws
 ```js
 import WebSocket from "ws"
 
-const apiKey = process.env.OPENCODE_API_KEY
-if (!apiKey) throw new Error("Set OPENCODE_API_KEY before running this example.")
+const apiKey = process.env.OPENPLAN_API_KEY
+if (!apiKey) throw new Error("Set OPENPLAN_API_KEY before running this example.")
 
-const socket = new WebSocket("wss://opencode.ai/inference/openai/v1/responses", {
+const socket = new WebSocket("wss://openplan.ai/inference/openai/v1/responses", {
   headers: {
     Authorization: `Bearer ${apiKey}`,
-    "x-opencode-session": "conversation-1",
+    "x-openplan-session": "conversation-1",
   },
 })
 
@@ -91,13 +91,13 @@ socket.on("error", (error) => console.error(error))
 ```
 
 ```bash
-OPENCODE_API_KEY=oc_sk_... node example.mjs
+OPENPLAN_API_KEY=oc_sk_... node example.mjs
 ```
 
 Bruk neste del hvis du vil fortsette på samme tilkobling.
 
 <Callout>
-  En `WebSocket` i nettleseren kan ikke sette `Authorization` eller `x-opencode-session`. Bruk Node med `ws`, Bun eller
+  En `WebSocket` i nettleseren kan ikke sette `Authorization` eller `x-openplan-session`. Bruk Node med `ws`, Bun eller
   en annen klient som kan sette handshake-headere.
 </Callout>
 

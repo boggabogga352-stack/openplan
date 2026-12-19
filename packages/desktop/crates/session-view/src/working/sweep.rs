@@ -69,7 +69,7 @@ pub fn band<S: TimelineHost>(s: &S, w: f32) -> Band {
 
 #[inline(never)]
 fn band_of_in(k: &rune_knobs::Knobs, words: &str) -> Band {
-    let waiting = words == opencode_i18n::t!("session.timeline.status.waitingShell");
+    let waiting = words == openplan_i18n::t!("session.timeline.status.waitingShell");
     band_for(k, width(words), if waiting { WAITING_SPEED } else { k.get(&WORKING_SPEED) })
 }
 
@@ -114,13 +114,13 @@ pub(super) fn pass_phase(t: f64, since: f64, period: f64) -> f32 {
 /// Uncover the letters at the speed of the highlight. The soft edge runs off the last
 /// glyph without consuming any of the space reserved for the heading or hint.
 pub(crate) fn reveal<S: TimelineHost>(s: &S, fades: Option<&super::Fades>, words: &str, word: El) -> El {
-    let edge = opencode_ui::roll::EDGE_X;
+    let edge = openplan_ui::roll::EDGE_X;
     let reverse = s.knobs().get(&WORKING_DIRECTION) > 0.5;
     // Keep the same padded slot through handoff. Its edge has to follow
     // the drum's width spring when a shorter label rolls in.
     let mut slot = rune::row().key("word-reveal").h(super::H).center_y().child(word);
     if s.smooth_timeline() && !s.reduced_motion() && !s.software_decorative_reduced() {
-        slot = slot.motion(opencode_ui::roll::SLIDE).width_leads().animated_changes();
+        slot = slot.motion(openplan_ui::roll::SLIDE).width_leads().animated_changes();
     }
     let slot = if reverse { slot.pl(edge).ml(-edge) } else { slot.pr(edge).mr(-edge) };
     let Some(fades) = fades else { return slot };

@@ -1,9 +1,9 @@
 //! Project menu shared by the General tab and Projects rows.
 
-use opencode_i18n::t;
-use opencode_kit::model::Project;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::{self, Item, Menu, PopupHost};
+use openplan_i18n::t;
+use openplan_kit::model::Project;
+use openplan_ui::palette::Pal;
+use openplan_ui::popup::{self, Item, Menu, PopupHost};
 use rune::{El, TextEdit, Tx};
 
 use crate::host::SettingsHost;
@@ -55,7 +55,7 @@ fn handle_option_pick(s: &mut dyn SettingsHost, picked: Option<&str>, dir: &str,
                     let name = project_by_id(s, id)
                         .map(|p| p.name.clone())
                         .filter(|n| !n.is_empty())
-                        .unwrap_or_else(|| opencode_kit::path::basename(dir).to_owned());
+                        .unwrap_or_else(|| openplan_kit::path::basename(dir).to_owned());
                     s.toast_fail(t!("home.project.missing.title").into(), t!("home.project.missing.description", name = name));
                 } else {
                     s.toast_fail(t!("common.requestFailed").into(), e);

@@ -4,9 +4,9 @@
 use std::cell::RefCell;
 use std::collections::{HashSet, VecDeque};
 
-use opencode_kit::client::Request;
-use opencode_kit::mention::SessionRef;
-use opencode_kit::servers::ServerKey;
+use openplan_kit::client::Request;
+use openplan_kit::mention::SessionRef;
+use openplan_kit::servers::ServerKey;
 use rune::{Icon, PointerPress, Tx};
 
 use crate::{MentionsHost, title_of};
@@ -245,7 +245,7 @@ fn look_up_session(host: &dyn MentionsHost, id: &str) {
     host.send_request(Request::Lookup(id.to_owned()));
 }
 
-/// The session reference menu at the pointer (`SessionReferenceMenu`, anomalyco/opencode#63083):
+/// The session reference menu at the pointer (`SessionReferenceMenu`, anomalyco/openplan#63083):
 /// Open Session (when not the active session), Copy Session ID, and Copy Session Title (when known
 /// and unarchived).
 pub fn open_session_chip_menu(host: &mut dyn MentionsHost, id: &str, press: PointerPress, tx: &mut Tx) {
@@ -260,14 +260,14 @@ pub fn open_session_chip_menu(host: &mut dyn MentionsHost, id: &str, press: Poin
         .map(str::to_owned);
     let mut items = Vec::with_capacity(3);
     if !is_current {
-        items.push(ContextMenuItem { id: OPEN_SESSION, label: opencode_i18n::t!("session.reference.open"), icon: None });
+        items.push(ContextMenuItem { id: OPEN_SESSION, label: openplan_i18n::t!("session.reference.open"), icon: None });
     }
-    items.push(ContextMenuItem { id: COPY_ID, label: opencode_i18n::t!("command.session.copyID"), icon: None });
+    items.push(ContextMenuItem { id: COPY_ID, label: openplan_i18n::t!("command.session.copyID"), icon: None });
     if title.is_some() {
-        items.push(ContextMenuItem { id: COPY_TITLE, label: opencode_i18n::t!("session.reference.copyTitle"), icon: None });
+        items.push(ContextMenuItem { id: COPY_TITLE, label: openplan_i18n::t!("session.reference.copyTitle"), icon: None });
     }
     let spec = ContextMenuSpec {
-        label: opencode_i18n::t!("ui.message.moreActions"),
+        label: openplan_i18n::t!("ui.message.moreActions"),
         min_width: 160.0,
         items,
     };
@@ -281,12 +281,12 @@ pub fn open_session_chip_menu(host: &mut dyn MentionsHost, id: &str, press: Poin
             Some(OPEN_SESSION) if host.same_peer_key(&host.server_key(), &server) => crate::open_mentioned(host, &id, tx),
             Some(COPY_ID) => {
                 tx.copy(id.clone());
-                host.toast_succeed(opencode_i18n::t!("common.copied").to_owned(), id);
+                host.toast_succeed(openplan_i18n::t!("common.copied").to_owned(), id);
             }
             Some(COPY_TITLE) => {
                 if let Some(title) = title {
                     tx.copy(title.clone());
-                    host.toast_succeed(opencode_i18n::t!("common.copied").to_owned(), title);
+                    host.toast_succeed(openplan_i18n::t!("common.copied").to_owned(), title);
                 }
             }
             _ => {}

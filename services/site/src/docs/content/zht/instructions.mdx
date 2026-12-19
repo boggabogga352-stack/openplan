@@ -1,9 +1,9 @@
 ---
 title: "指示"
-description: "使用 AGENTS.md 檔案為 OpenCode 提供持續的專案指引，並了解其適用範圍、載入順序，以及 CLAUDE.md 備援的運作方式。"
+description: "使用 AGENTS.md 檔案為 OpenPlan 提供持續的專案指引，並了解其適用範圍、載入順序，以及 CLAUDE.md 備援的運作方式。"
 ---
 
-新增 `AGENTS.md` 檔案，為 OpenCode 提供持續的專案指引。可用於建置指令、架構說明、程式碼慣例與驗證要求。
+新增 `AGENTS.md` 檔案，為 OpenPlan 提供持續的專案指引。可用於建置指令、架構說明、程式碼慣例與驗證要求。
 
 ```md title="AGENTS.md"
 # Project instructions
@@ -17,10 +17,10 @@ description: "使用 AGENTS.md 檔案為 OpenCode 提供持續的專案指引，
 
 ## 範圍
 
-將 `AGENTS.md` 放在其指引應適用的目錄。OpenCode 會載入全域檔案，接著從目前工作區目錄往主目錄方向載入每個 `AGENTS.md`。若工作區位於主目錄之外，則會在專案根目錄停止。
+將 `AGENTS.md` 放在其指引應適用的目錄。OpenPlan 會載入全域檔案，接著從目前工作區目錄往主目錄方向載入每個 `AGENTS.md`。若工作區位於主目錄之外，則會在專案根目錄停止。
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 ~/code/my-project/AGENTS.md
 ~/code/my-project/packages/AGENTS.md
 ~/code/my-project/packages/web/AGENTS.md  ← current workspace
@@ -29,25 +29,25 @@ description: "使用 AGENTS.md 檔案為 OpenCode 提供持續的專案指引，
 在此範例中，四個檔案都會載入。它們會依下列順序合併：
 
 ```text
-~/.config/opencode/AGENTS.md
+~/.config/openplan/AGENTS.md
 packages/web/AGENTS.md
 packages/AGENTS.md
 AGENTS.md
 ```
 
-適用於所有地方的指引請放在全域檔案。儲存庫範圍的指引放在專案根目錄，較特定的指引則放在更接近其涵蓋程式碼的位置。OpenCode 會合併這些檔案，不會解決它們之間的衝突。
+適用於所有地方的指引請放在全域檔案。儲存庫範圍的指引放在專案根目錄，較特定的指引則放在更接近其涵蓋程式碼的位置。OpenPlan 會合併這些檔案，不會解決它們之間的衝突。
 
-若工作區位於專案根目錄之外，只會載入全域檔案。設定 `OPENCODE_DISABLE_PROJECT_CONFIG=1` 可略過專案 `AGENTS.md` 的探索，而不停用全域檔案。
+若工作區位於專案根目錄之外，只會載入全域檔案。設定 `OPENPLAN_DISABLE_PROJECT_CONFIG=1` 可略過專案 `AGENTS.md` 的探索，而不停用全域檔案。
 
 ### CLAUDE.md 備援
 
-在任何沒有 `AGENTS.md` 的目錄中，OpenCode 會改讀 `CLAUDE.md`。若沒有全域
-`~/.config/opencode/AGENTS.md`，則會讀取 `~/.claude/CLAUDE.md`。目錄的 `AGENTS.md` 一律優先於其
+在任何沒有 `AGENTS.md` 的目錄中，OpenPlan 會改讀 `CLAUDE.md`。若沒有全域
+`~/.config/openplan/AGENTS.md`，則會讀取 `~/.claude/CLAUDE.md`。目錄的 `AGENTS.md` 一律優先於其
 `CLAUDE.md`，因此兩者之間的符號連結只會載入一次。
 
-設定 `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` 可略過所有 `CLAUDE.md`，或設定 `OPENCODE_DISABLE_CLAUDE_CODE=1` 一併略過
+設定 `OPENPLAN_DISABLE_CLAUDE_CODE_PROMPT=1` 可略過所有 `CLAUDE.md`，或設定 `OPENPLAN_DISABLE_CLAUDE_CODE=1` 一併略過
 `.claude` 技能。伺服器會在啟動時讀取兩者。對於背景服務，請使用
-`opencode service set env` 保存它們，並執行 `opencode service restart`。
+`openplan service set env` 保存它們，並執行 `openplan service restart`。
 
 ## 探索
 
@@ -69,7 +69,7 @@ my-project/                         ← current workspace
 
 ## 順序
 
-所選 agent 或供應商的系統提示詞會先送出。接著 OpenCode 會依下列順序組合初始指示：
+所選 agent 或供應商的系統提示詞會先送出。接著 OpenPlan 會依下列順序組合初始指示：
 
 ```text
 1. Agent or provider system prompt
@@ -90,7 +90,7 @@ my-project/                         ← current workspace
 $ printf '\n- Run the integration suite before committing.\n' >> AGENTS.md
 ```
 
-在下一次模型請求之前，OpenCode 會偵測到變更，並在傳遞待處理輸入前加入指示更新：
+在下一次模型請求之前，OpenPlan 會偵測到變更，並在傳遞待處理輸入前加入指示更新：
 
 ```text
 AGENTS.md changes
@@ -109,13 +109,13 @@ AGENTS.md changes
 
 除了自動找到的 `AGENTS.md` 檔案，也可在 `instructions` 陣列中指定其他檔案、glob 模式或 HTTP(S) URL：
 
-```jsonc title="opencode.jsonc"
+```jsonc title="openplan.jsonc"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "instructions": [
     "CONTRIBUTING.md",
     "docs/guidelines/*.md",
-    "~/rules/opencode.md",
+    "~/rules/openplan.md",
     "https://example.com/instructions.md",
   ],
 }
@@ -132,8 +132,8 @@ AGENTS.md changes
 
 - 本機檔案變更時會像 `AGENTS.md` 一樣更新。符合 glob 的新檔案會在下一次設定變更時載入。
 - 缺少的檔案會略過。無法擷取的 URL 會略過，或保留上次擷取的內容。
-- 使用 `OPENCODE_DISABLE_PROJECT_CONFIG=1`，或工作區位於專案之外時，相對項目會依全域設定目錄解析。
+- 使用 `OPENPLAN_DISABLE_PROJECT_CONFIG=1`，或工作區位於專案之外時，相對項目會依全域設定目錄解析。
 
-已連接的 [OpenCode 控制台](/console)工作區也可以分享指示。
+已連接的 [OpenPlan 控制台](/console)工作區也可以分享指示。
 
 設定位置與優先順序請參閱[設定](/config)。

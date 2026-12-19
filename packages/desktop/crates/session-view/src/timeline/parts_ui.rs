@@ -3,7 +3,7 @@
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::model::{self, Message, Transcript};
+use openplan_kit::model::{self, Message, Transcript};
 use rune::{Color, El, col, el, row, text};
 
 use super::{PENDING_H, markdown_style};
@@ -52,9 +52,9 @@ pub(super) fn user_bubble_shell(
                 .opacity_motion(INSTANT),
         );
     }
-    let base_surface = opencode_ui::palette::flat(fill, p.bg_base);
+    let base_surface = openplan_ui::palette::flat(fill, p.bg_base);
     let surface = if glow > 0.0 {
-        opencode_ui::palette::flat(p.lift.alpha(0.1 * glow), base_surface)
+        openplan_ui::palette::flat(p.lift.alpha(0.1 * glow), base_surface)
     } else {
         base_surface
     };
@@ -90,7 +90,7 @@ pub(super) fn match_pending_el(e: El, pending: bool, session: &str, id: &str, rt
     if pending && !session.is_empty() && !rtl {
         e.matched(format!("pending-words-{session}-{id}"))
             .matched_crop()
-            .matched_motion(opencode_ui::roll::SLIDE)
+            .matched_motion(openplan_ui::roll::SLIDE)
     } else {
         e
     }
@@ -241,9 +241,9 @@ pub(super) fn pending_footer_row_inner(p: &Pal, status: Option<El>) -> El {
     // The row owns the entry and exit. Changes inside the slot share a baseline
     // and never leave two different captions fading over each other.
     let label = status.unwrap_or_else(|| {
-        text(opencode_i18n::t!("ui.message.pending"))
+        text(openplan_i18n::t!("ui.message.pending"))
             .key("pending")
-            .font(opencode_ui::style::UI_SMALL)
+            .font(openplan_ui::style::UI_SMALL)
             .color(p.faint)
     });
     row()
@@ -257,9 +257,9 @@ pub(super) fn pending_footer_row_inner(p: &Pal, status: Option<El>) -> El {
         .child(label)
 }
 
-/// Relative age without falling back to a date (`relativeAge`, `relative-time.ts:29-45`, `opencode#67995`).
+/// Relative age without falling back to a date (`relativeAge`, `relative-time.ts:29-45`, `openplan#67995`).
 fn relative_age(at_ms: i64, now_ms: i64) -> String {
-    use opencode_i18n::date::{Unit, relative};
+    use openplan_i18n::date::{Unit, relative};
     const MINUTE: i64 = 60_000;
     const HOUR: i64 = 60 * MINUTE;
     const DAY: i64 = 24 * HOUR;
@@ -268,7 +268,7 @@ fn relative_age(at_ms: i64, now_ms: i64) -> String {
     const YEAR: i64 = 365 * DAY;
     let elapsed = (now_ms - at_ms).max(0);
     if elapsed < MINUTE {
-        opencode_i18n::t!("ui.message.time.justNow").to_owned()
+        openplan_i18n::t!("ui.message.time.justNow").to_owned()
     } else if elapsed < HOUR {
         relative(-(elapsed / MINUTE), Unit::Minute)
     } else if elapsed < DAY {
@@ -327,10 +327,10 @@ pub(super) fn cache_bytes() -> usize {
 /// "Nov 7, 2025, 6:03 AM". `now` is the app's clock (ms). Cached per `(sent minute, now minute,
 /// locale)` so a timeline build skips `rune::LocalTime::at` for prompts it already labelled.
 pub(super) fn sent_label(id: &str, now: i64) -> Option<String> {
-    let ms = opencode_kit::mention::user_created(id)
+    let ms = openplan_kit::mention::user_created(id)
         .or_else(|| model::user_created(id).filter(|&at| at > 0))?;
     let (at_min, now_min) = (ms.div_euclid(60_000), now.div_euclid(60_000));
-    let locale = opencode_i18n::locale().id();
+    let locale = openplan_i18n::locale().id();
     Some(
         SENT_CACHE.with_borrow_mut(|(cached_min, cached_locale, map)| {
             if *cached_min != now_min
@@ -352,7 +352,7 @@ pub(super) fn sent_label(id: &str, now: i64) -> Option<String> {
 }
 
 fn format_sent(ms: i64, now: i64) -> String {
-    use opencode_i18n::date::{self, Style};
+    use openplan_i18n::date::{self, Style};
     let (sent, today) = (
         crate::turn_errors::moment(rune::LocalTime::at(ms)),
         crate::turn_errors::moment(rune::LocalTime::at(now)),
@@ -381,7 +381,7 @@ fn format_sent(ms: i64, now: i64) -> String {
     )
 }
 
-/// Sent-time tooltip on response duration (`SentTimeTooltip`, `message-content.tsx:130-163`, `opencode#67995`).
+/// Sent-time tooltip on response duration (`SentTimeTooltip`, `message-content.tsx:130-163`, `openplan#67995`).
 /// Caches formatted absolute timestamps per `(at_minute, now_minute, locale)` so repeated row/tail
 /// builds within a minute skip `rune::LocalTime::at` (`localtime_r` / `tzsetwall_basic` on macOS)
 /// while still picking up OS timezone changes at the next minute boundary.
@@ -389,7 +389,7 @@ fn sent_time_tooltip(at_ms: i64, now_ms: i64) -> String {
     let rel = relative_age(at_ms, now_ms);
     let at_min = at_ms.div_euclid(60_000);
     let now_min = now_ms.div_euclid(60_000);
-    let locale_info = opencode_i18n::locale();
+    let locale_info = openplan_i18n::locale();
     let locale = locale_info.id();
     ABS_CACHE.with_borrow_mut(|(cached_min, cached_locale, map)| {
         if *cached_min != now_min
@@ -404,8 +404,8 @@ fn sent_time_tooltip(at_ms: i64, now_ms: i64) -> String {
             }
         }
         let abs = map.entry(at_min).or_insert_with(|| {
-            opencode_i18n::date::format(
-                opencode_i18n::date::Style::MonthDayYearTime,
+            openplan_i18n::date::format(
+                openplan_i18n::date::Style::MonthDayYearTime,
                 crate::turn_errors::moment(rune::LocalTime::at(at_ms)),
             )
         });
@@ -519,15 +519,15 @@ pub(super) fn build_reply_meta(
     if let Some((done, total)) = facts.duration {
         let tip = (done > 0).then(|| sent_time_tooltip(done, now_min.unwrap_or(0)));
         let label = if total < 60 {
-            opencode_i18n::t!(
+            openplan_i18n::t!(
                 "ui.message.duration.seconds",
-                count = opencode_i18n::integer(total)
+                count = openplan_i18n::integer(total)
             )
         } else {
-            opencode_i18n::t!(
+            openplan_i18n::t!(
                 "ui.message.duration.minutesSeconds",
-                minutes = opencode_i18n::integer(total / 60),
-                seconds = opencode_i18n::integer(total % 60)
+                minutes = openplan_i18n::integer(total / 60),
+                seconds = openplan_i18n::integer(total % 60)
             )
         };
         items.push((label, false, tip));
@@ -537,9 +537,9 @@ pub(super) fn build_reply_meta(
     // `routes/session/index.tsx:2065-2067`).
     if let Some(tps) = facts.tps {
         items.push((
-            opencode_i18n::t!(
+            openplan_i18n::t!(
                 "ui.message.tokensPerSecond",
-                value = opencode_i18n::fraction_digits(tps, 1, 1)
+                value = openplan_i18n::fraction_digits(tps, 1, 1)
             ),
             false,
             None,
@@ -551,11 +551,11 @@ pub(super) fn build_reply_meta(
 #[inline(never)]
 pub(super) fn bleed_style_for(
     p: &Pal,
-    tw: opencode_ui::readability::TableWidth,
+    tw: openplan_ui::readability::TableWidth,
     col_w: f32,
     avail_w: f32,
 ) -> Option<(rune_kit::MarkdownStyle, bool, f32, f32)> {
-    use opencode_ui::readability::TableWidth;
+    use openplan_ui::readability::TableWidth;
     if avail_w <= col_w {
         return None;
     }

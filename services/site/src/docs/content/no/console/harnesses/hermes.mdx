@@ -3,22 +3,22 @@ title: "Hermes"
 description: "Bruk Console- og Go-modeller fra Hermes Agent."
 ---
 
-[Hermes Agent](https://hermes-agent.nousresearch.com) har innebygd støtte for OpenCode-leverandører med betaling etter bruk og Go.
-Hermes velger riktig API for hver betalte modell og Go-modell. Chatmodeller på gratisnivået krever OpenCode. Bruker du dem fra Hermes, får du HTTP `403`.
+[Hermes Agent](https://hermes-agent.nousresearch.com) har innebygd støtte for OpenPlan-leverandører med betaling etter bruk og Go.
+Hermes velger riktig API for hver betalte modell og Go-modell. Chatmodeller på gratisnivået krever OpenPlan. Bruker du dem fra Hermes, får du HTTP `403`.
 
 <Callout>
   [Console CLI](/console/harnesses#console-cli) setter opp Hermes med én kommando, inkludert arbeidsområdets policyer,
-  MCP-servere, skills og instruksjoner. Kjør `npx @opencode/console setup hermes`. Trinnene nedenfor setter det opp manuelt.
+  MCP-servere, skills og instruksjoner. Kjør `npx @openplan/console setup hermes`. Trinnene nedenfor setter det opp manuelt.
 </Callout>
 
 | Leverandør     | Plan          | Nøkkelvariabel         |
 | -------------- | ------------- | ---------------------- |
-| `opencode-zen` | Betaling etter bruk | `OPENCODE_ZEN_API_KEY` |
-| `opencode-go`  | Go            | `OPENCODE_GO_API_KEY`  |
+| `openplan-zen` | Betaling etter bruk | `OPENPLAN_ZEN_API_KEY` |
+| `openplan-go`  | Go            | `OPENPLAN_GO_API_KEY`  |
 
 ## Konfigurer
 
-Kjør modelloppsettet og velg **OpenCode Zen** for betaling etter bruk eller **OpenCode Go** for Go.
+Kjør modelloppsettet og velg **OpenPlan Zen** for betaling etter bruk eller **OpenPlan Go** for Go.
 
 ```bash
 hermes model
@@ -29,7 +29,7 @@ nøkkelen i `~/.hermes/.env` og valget i `~/.hermes/config.yaml`.
 
 ```yaml title="~/.hermes/config.yaml"
 model:
-  provider: opencode-go
+  provider: openplan-go
   default: kimi-k3
 ```
 
@@ -41,7 +41,7 @@ Bruk modell-ID-er fra tabellen for [Console](/console/models#endpoints) eller [G
 Bytt modell i en økt med `/model`, eller velg én for en enkelt kjøring.
 
 ```bash
-hermes chat --provider opencode-zen --model claude-sonnet-5-5
+hermes chat --provider openplan-zen --model claude-sonnet-5-5
 ```
 
 ## Console MCP
@@ -49,15 +49,15 @@ hermes chat --provider opencode-zen --model claude-sonnet-5-5
 Legg til [Console MCP](/console/harnesses#console-mcp)-serveren med OAuth, og logg inn i nettleseren.
 
 ```bash
-hermes mcp add opencode-console --url https://opencode.ai/console/mcp --auth oauth
-hermes mcp login opencode-console
+hermes mcp add openplan-console --url https://openplan.ai/console/mcp --auth oauth
+hermes mcp login openplan-console
 ```
 
 Eller legg den til i `~/.hermes/config.yaml` og kjør `/reload-mcp` i en økt.
 
 ```yaml title="~/.hermes/config.yaml"
 mcp_servers:
-  opencode-console:
-    url: https://opencode.ai/console/mcp
+  openplan-console:
+    url: https://openplan.ai/console/mcp
     auth: oauth
 ```

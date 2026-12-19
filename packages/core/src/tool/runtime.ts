@@ -1,6 +1,6 @@
-import { ToolFailure, type ToolDefinition } from "@opencode/ai/effect"
-import { isRecord } from "@opencode/util/record"
-import { Tool } from "@opencode/schema/tool"
+import { ToolFailure, type ToolDefinition } from "@openplan/ai/effect"
+import { isRecord } from "@openplan/util/record"
+import { Tool } from "@openplan/schema/tool"
 import type { StandardJSONSchemaV1, StandardSchemaV1 } from "@standard-schema/spec"
 import { Effect, JsonPointer, JsonSchema, Result, Schema, SchemaAST, SchemaIssue, SchemaRepresentation } from "effect"
 import { $ZodType, toJSONSchema } from "zod/v4/core"
@@ -151,7 +151,7 @@ const formatCodeModeIssues = (
   issues: ReadonlyArray<StandardSchemaV1.Issue>,
   value: unknown,
 ) =>
-  Effect.promise(() => import("@opencode/codemode")).pipe(
+  Effect.promise(() => import("@openplan/codemode")).pipe(
     Effect.map((codemode) =>
       formatInputIssues(effectiveName(tool), issues, value, codemode.jsonSchemaToTypeScript(inputJsonSchema(schema))),
     ),

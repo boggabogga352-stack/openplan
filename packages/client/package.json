@@ -1,12 +1,12 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@opencode/client",
+  "name": "@openplan/client",
   "version": "2.6.4",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anomalyco/opencode.git",
+    "url": "git+https://github.com/boggabogga352-stack/openplan",
     "directory": "packages/client"
   },
   "publishConfig": {
@@ -30,14 +30,14 @@
     "build": "bun run script/build.ts",
     "pack": "bun run script/pack.ts",
     "generate": "bun run script/generate.ts && bun run --cwd ../cli-rs generate:api",
-    "check:generated": "bun run generate && git diff --exit-code -- src/promise/generated src/effect/generated src/effect/api ../cli-rs/crates/api/src/generated ../cli-rs/crates/api-types/src/types.rs ../cli-rs/crates/api-types/src/client.rs ../cli-rs/crates/local/src/generated/flags.rs ../cli-rs/crates/plugin/src/operations.json ../cli-rs/crates/plugin/src/client-samples.json ../cli-rs/crates/plugin/src/script/opencode-plugin.d.ts ../cli-rs/crates/plugin/src/pipe/compat.js ../cli-rs/crates/plugin/src/pipe/compat/events.gen.ts ../cli-rs/crates/plugin/src/pipe/compat/opentui.gen.ts",
+    "check:generated": "bun run generate && git diff --exit-code -- src/promise/generated src/effect/generated src/effect/api ../cli-rs/crates/api/src/generated ../cli-rs/crates/api-types/src/types.rs ../cli-rs/crates/api-types/src/client.rs ../cli-rs/crates/local/src/generated/flags.rs ../cli-rs/crates/plugin/src/operations.json ../cli-rs/crates/plugin/src/client-samples.json ../cli-rs/crates/plugin/src/script/openplan-plugin.d.ts ../cli-rs/crates/plugin/src/pipe/compat.js ../cli-rs/crates/plugin/src/pipe/compat/events.gen.ts ../cli-rs/crates/plugin/src/pipe/compat/opentui.gen.ts",
     "test": "bun test --timeout 5000",
     "typecheck": "bun check --no-script",
     "typecheck:tsc": "tsc --noEmit"
   },
   "dependencies": {
-    "@opencode/schema": "workspace:*",
-    "@opencode/protocol": "workspace:*"
+    "@openplan/schema": "workspace:*",
+    "@openplan/protocol": "workspace:*"
   },
   "peerDependencies": {
     "effect": "catalog:",
@@ -54,7 +54,7 @@
   "devDependencies": {
     "@effect/platform-node": "catalog:",
     "@modelcontextprotocol/client": "2.4.0",
-    "@opencode/httpapi-codegen": "workspace:*",
+    "@openplan/httpapi-codegen": "workspace:*",
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

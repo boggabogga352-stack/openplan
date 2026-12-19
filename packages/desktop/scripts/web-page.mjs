@@ -16,7 +16,7 @@ const out = process.argv[2]
 const playground = process.argv.includes("--playground")
 if (!out) throw new Error("usage: node scripts/web-page.mjs <built folder> [--playground]")
 const root = fileURLToPath(new URL("..", import.meta.url))
-const locales = join(root, "crates", "opencode-i18n", "locales")
+const locales = join(root, "crates", "openplan-i18n", "locales")
 const SHARED = ["server.connect.address.invalid"]
 const PAGE_MARKER = '<script id="page" type="application/json">{}</script>'
 const PRELOAD_MARKER = "<!-- modulepreload -->"
@@ -35,7 +35,7 @@ if (playground && !hasPlaygroundExport) {
   throw new Error("built wasm does not include the `playground` feature; rebuild with -Playground (without -SkipCargo)")
 }
 if (!playground && hasPlaygroundExport) {
-  throw new Error("built wasm includes the `playground` feature; rebuild default opencode-web without -Playground (without -SkipCargo)")
+  throw new Error("built wasm includes the `playground` feature; rebuild default openplan-web without -Playground (without -SkipCargo)")
 }
 
 const files = (dir) =>

@@ -19,7 +19,7 @@ describe("share cards", () => {
     const card = retentionCard("de", retention)
     expect(card?.locale).toBe("de")
     expect(card?.title).toBe("Wöchentliche Nutzerbindung")
-    expect(card?.headline).toBe("GLM-5 hielt 61.2% seiner OpenCode-Nutzer von einer Woche zur nächsten")
+    expect(card?.headline).toBe("GLM-5 hielt 61.2% seiner OpenPlan-Nutzer von einer Woche zur nächsten")
   })
 })
 

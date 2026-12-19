@@ -4,7 +4,7 @@ mod parts;
 
 use std::rc::Rc;
 
-use opencode_ui::palette::Pal;
+use openplan_ui::palette::Pal;
 use rune::{El, Icon, KeyEvent, Tx, row};
 
 use self::parts::{
@@ -196,7 +196,7 @@ pub(super) fn queue_row<H: QueueHost + 'static>(
             icon_button::<H>(
                 p,
                 "undo",
-                opencode_i18n::t!("session.queue.undo"),
+                openplan_i18n::t!("session.queue.undo"),
                 &UNDO,
                 24.0,
                 16.0,
@@ -208,7 +208,7 @@ pub(super) fn queue_row<H: QueueHost + 'static>(
         let remove = icon_button::<H>(
             p,
             "remove",
-            opencode_i18n::t!("session.queue.remove"),
+            openplan_i18n::t!("session.queue.remove"),
             &XMARK,
             24.0,
             16.0,

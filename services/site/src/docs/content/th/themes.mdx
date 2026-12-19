@@ -1,12 +1,12 @@
 ---
 title: "ธีม"
-description: "สร้างธีมเทอร์มินัลของ OpenCode แบบกำหนดเองเป็นไฟล์ JSON พร้อมโหมดสว่างและมืด เฉดสี สีสถานะ และโทเคน"
+description: "สร้างธีมเทอร์มินัลของ OpenPlan แบบกำหนดเองเป็นไฟล์ JSON พร้อมโหมดสว่างและมืด เฉดสี สีสถานะ และโทเคน"
 ---
 
 เลือกธีมจาก UI เทอร์มินัลด้วยการกด `Ctrl+P` เลือก **Open settings** และเปิด **Theme** คุณยัง
 ตั้งได้โดยตรงในการกำหนดค่า CLI ส่วนกลาง
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "tokyonight",
@@ -15,17 +15,17 @@ description: "สร้างธีมเทอร์มินัลของ Op
 }
 ```
 
-ธีมเป็นของไคลเอนต์เทอร์มินัล วางการเลือกธีมใน `cli.json` ไม่ใช่ `opencode.json` ดู
+ธีมเป็นของไคลเอนต์เทอร์มินัล วางการเลือกธีมใน `cli.json` ไม่ใช่ `openplan.json` ดู
 [การตั้งค่า CLI](/cli/config)สำหรับตำแหน่งการกำหนดค่าและการตั้งค่าเทอร์มินัลอื่น
 
 ## โหมด
 
 ใช้ `system` เพื่อตามรูปลักษณ์ของเทอร์มินัล หรือล็อกธีมเป็นโหมดเดียว
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
-    "name": "opencode",
+    "name": "openplan",
     "mode": "dark"
   }
 }
@@ -37,13 +37,13 @@ description: "สร้างธีมเทอร์มินัลของ Op
 | `dark`   | ใช้ธีมมืดเสมอ                   |
 | `light`  | ใช้ธีมสว่างเสมอ                  |
 
-หากธีมกำหนดเองมีเพียงโหมดเดียว OpenCode จะใช้โหมดนั้นเมื่อขออีกโหมด
+หากธีมกำหนดเองมีเพียงโหมดเดียว OpenPlan จะใช้โหมดนั้นเมื่อขออีกโหมด
 
 ## ธีมในตัว
 
 เลือกธีมในตัวตามชื่อ
 
-```json title="~/.config/opencode/cli.json"
+```json title="~/.config/openplan/cli.json"
 {
   "theme": {
     "name": "catppuccin"
@@ -56,17 +56,17 @@ description: "สร้างธีมเทอร์มินัลของ Op
 - `aura`, `ayu`, `carbonfox`, `cobalt2`, `cursor`, `dracula`, `everforest`, `flexoki`
 - `catppuccin`, `catppuccin-frappe`, `catppuccin-macchiato`
 - `github`, `gruvbox`, `kanagawa`, `material`, `matrix`, `mercury`, `monokai`, `nightowl`, `nord`
-- `one-dark`, `opencode`, `opencode-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
+- `one-dark`, `openplan`, `openplan-classic`, `orng`, `lucent-orng`, `osaka-jade`, `palenight`, `rosepine`
 - `solarized`, `synthwave84`, `tokyonight`, `vercel`, `vesper`, `zenburn`
 
-ธีม `system` ใช้ได้เมื่อ OpenCode อ่านพาเลตต์ของเทอร์มินัลคุณได้
+ธีม `system` ใช้ได้เมื่อ OpenPlan อ่านพาเลตต์ของเทอร์มินัลคุณได้
 
 ## ไฟล์
 
 หากต้องการสร้างธีมส่วนกลางชื่อ `ocean` ให้ใช้เครื่องมือธีมสร้างไฟล์ที่สมบูรณ์ในไดเรกทอรีธีมส่วนกลาง
 โครงสร้างที่เกี่ยวข้องมีลักษณะดังนี้
 
-```json title="~/.config/opencode/themes/ocean.json (excerpt)"
+```json title="~/.config/openplan/themes/ocean.json (excerpt)"
 {
   "base": {
     "text": {
@@ -86,16 +86,16 @@ description: "สร้างธีมเทอร์มินัลของ Op
 
 | ขอบเขต   | ไดเรกทอรี                                  |
 | ------- | ------------------------------------------ |
-| ส่วนกลาง  | `~/.config/opencode/themes/`               |
-| โปรเจกต์ | `.opencode/themes/` ในต้นไม้โปรเจกต์    |
+| ส่วนกลาง  | `~/.config/openplan/themes/`               |
+| โปรเจกต์ | `.openplan/themes/` ในต้นไม้โปรเจกต์    |
 
-OpenCode อ่านเฉพาะไฟล์ `.json` ธีมที่อยู่ใกล้ไดเรกทอรีปัจจุบันกว่าจะแทนที่ธีมส่วนกลางหรือธีมแม่
+OpenPlan อ่านเฉพาะไฟล์ `.json` ธีมที่อยู่ใกล้ไดเรกทอรีปัจจุบันกว่าจะแทนที่ธีมส่วนกลางหรือธีมแม่
 ที่ชื่อเดียวกัน
 
 ## รูปแบบ
 
 ธีม V2 แต่ละธีมต้องมีโครงสร้างโทเคน `base` ครบหนึ่งชุดและพาเลตต์เฉดสี `light` หรือ `dark` อย่างน้อยหนึ่งชุด
-แต่ละโหมดสืบทอดค่าจาก base ในไฟล์เดียวกันเท่านั้น ไม่ได้สืบทอดจากธีมในตัวของ OpenCode หรือจากอีกโหมด ให้ใช้เครื่องมือธีมสร้าง base ให้ครบก่อนปรับแต่ง
+แต่ละโหมดสืบทอดค่าจาก base ในไฟล์เดียวกันเท่านั้น ไม่ได้สืบทอดจากธีมในตัวของ OpenPlan หรือจากอีกโหมด ให้ใช้เครื่องมือธีมสร้าง base ให้ครบก่อนปรับแต่ง
 
 ตัวอย่างด้านล่างแสดงเฉพาะส่วนที่เกี่ยวข้องกับแต่ละแนวคิด ไม่ใช่ไฟล์ธีมที่สมบูรณ์
 

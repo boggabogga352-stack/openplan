@@ -1,9 +1,9 @@
 ---
 title: "Enterprise"
-description: "Kontroller hvilke modeller, leverandører og integrasjoner folk i organisasjonen kan bruke i OpenCode."
+description: "Kontroller hvilke modeller, leverandører og integrasjoner folk i organisasjonen kan bruke i OpenPlan."
 ---
 
-Bruk [policyer](/policies) for å kontrollere hva OpenCode kan bruke på organisasjonens maskiner. Legg dem i administrert
+Bruk [policyer](/policies) for å kontrollere hva OpenPlan kan bruke på organisasjonens maskiner. Legg dem i administrert
 konfigurasjon, slik at brukere og prosjekter ikke kan endre dem.
 
 ## Rull ut
@@ -12,19 +12,19 @@ Legg policyene i systemkonfigurasjonsfilen:
 
 | Plattform | Fil                                                  |
 | ---------- | ---------------------------------------------------- |
-| macOS      | `/Library/Application Support/opencode/opencode.json` |
-| Linux      | `/etc/opencode/opencode.json`                        |
-| Windows    | `C:\ProgramData\opencode\opencode.json`              |
+| macOS      | `/Library/Application Support/openplan/openplan.json` |
+| Linux      | `/etc/openplan/openplan.json`                        |
+| Windows    | `C:\ProgramData\openplan\openplan.json`              |
 
-På macOS kan du også rulle dem ut med MDM som administrerte innstillinger for domenet `ai.opencode.managed`. På Windows
-ruller du dem i stedet ut med Intune eller Group Policy som strengverdien `Config` i `HKLM\SOFTWARE\Policies\opencode`:
-Bare administratorer kan endre den, mens alle brukere kan skrive til `C:\ProgramData\opencode` med mindre du begrenser
+På macOS kan du også rulle dem ut med MDM som administrerte innstillinger for domenet `ai.openplan.managed`. På Windows
+ruller du dem i stedet ut med Intune eller Group Policy som strengverdien `Config` i `HKLM\SOFTWARE\Policies\openplan`:
+Bare administratorer kan endre den, mens alle brukere kan skrive til `C:\ProgramData\openplan` med mindre du begrenser
 tillatelsene. Se [konfigurasjonsplasseringer](/config#locations).
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
-  "policies": [{ "action": "integration.use", "resource": "opencode", "effect": "deny" }],
+  "$schema": "https://openplan.ai/config.json",
+  "policies": [{ "action": "integration.use", "resource": "openplan", "effect": "deny" }],
 }
 ```
 
@@ -37,18 +37,18 @@ Blokker gratisnivået for bruk uten innlogging. Alt annet fungerer fortsatt, og 
 
 ```jsonc
 {
-  "policies": [{ "action": "integration.use", "resource": "opencode", "effect": "deny" }],
+  "policies": [{ "action": "integration.use", "resource": "openplan", "effect": "deny" }],
 }
 ```
 
-Gratisnivået er `opencode`-integrasjonen uten konto. Console-kontoer med innlogging identifiseres som `opencode#<account>`,
+Gratisnivået er `openplan`-integrasjonen uten konto. Console-kontoer med innlogging identifiseres som `openplan#<account>`,
 så regelen påvirker dem ikke.
 
 Et Console-arbeidsområde kan også tilby gratis modeller. Slik blokkerer du dem:
 
 - I ditt eget arbeidsområde slår du av **Free models** på Models-fanen i Console. Se
-  [OpenCode-modeller](/console/providers#opencode-models).
-- For å skjule gratis modeller i alle kontoer, angi `OPENCODE_DISABLE_FREE_MODELS=1` på OpenCode-tjenesten. Se
+  [OpenPlan-modeller](/console/providers#openplan-models).
+- For å skjule gratis modeller i alle kontoer, angi `OPENPLAN_DISABLE_FREE_MODELS=1` på OpenPlan-tjenesten. Se
   [gratis modeller](/models#free-models).
 
 ## Krev Console-arbeidsområdet ditt
@@ -59,16 +59,16 @@ Tillat bare organisasjonens Console-arbeidsområde. Ingenting annet kan kobles t
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
-    { "action": "integration.connect", "resource": "opencode", "effect": "allow" },
+    { "action": "integration.connect", "resource": "openplan", "effect": "allow" },
     { "action": "integration.use", "resource": "*", "effect": "deny" },
-    { "action": "integration.use", "resource": "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
+    { "action": "integration.use", "resource": "openplan#org_01M3CAP8H43Z49CER6NT0Y3ZF1", "effect": "allow" },
   ],
 }
 ```
 
-- `/connect` lister bare OpenCode Console, slik at folk kan logge inn.
+- `/connect` lister bare OpenPlan Console, slik at folk kan logge inn.
 - Bare arbeidsområdet ditt virker. Gratisnivået, personlige Console-kontoer, andre organisasjoner, API-nøkler fra miljøvariabler
-  og leverandører fra `opencode.json` blokkeres.
+  og leverandører fra `openplan.json` blokkeres.
 - Arbeidsområdets modeller, MCP-servere og nettsøk virker. Endre dem i Console uten å rulle ut policyen på nytt.
 
 Erstatt `org_01M3CAP8H43Z49CER6NT0Y3ZF1` med organisasjons-ID-en til arbeidsområdet ditt. For å blokkere gratis modeller i arbeidsområdet
@@ -82,7 +82,7 @@ Nekt alle leverandører, og tillat deretter de du godkjenner. Dette eksempelet t
 {
   "providers": {
     "company-ai": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@openplan/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ai.company.example/v1" },
     },
   },
@@ -97,21 +97,21 @@ En blokkert leverandør fjernes selv om noen har tilgangsopplysninger for den. S
 
 ## Lever konfigurasjon fra domenet ditt
 
-Send alle utviklernes OpenCode gjennom selskapets interne AI gateway uten OpenCode Console. Legg et manifest på
-`https://<company>/.well-known/opencode`, så logger hver utvikler inn én gang.
+Send alle utviklernes OpenPlan gjennom selskapets interne AI gateway uten OpenPlan Console. Legg et manifest på
+`https://<company>/.well-known/openplan`, så logger hver utvikler inn én gang.
 
 ```bash
-opencode auth login https://ai.company.example
+openplan auth login https://ai.company.example
 ```
 
-OpenCode henter manifestet, kjører innloggingskommandoen og lagrer utdataene fra kommandoen som utviklerens
+OpenPlan henter manifestet, kjører innloggingskommandoen og lagrer utdataene fra kommandoen som utviklerens
 tilgangsopplysninger. Så lenge utvikleren er logget inn, gjelder konfigurasjonen fra manifestet på maskinen.
 
 ### Manifest
 
 Lever manifestet som JSON med status 200.
 
-```json title="https://ai.company.example/.well-known/opencode"
+```json title="https://ai.company.example/.well-known/openplan"
 {
   "auth": {
     "command": ["company-ai", "token"],
@@ -121,7 +121,7 @@ Lever manifestet som JSON med status 200.
     "model": "company/coder"
   },
   "remote_config": {
-    "url": "https://ai.company.example/opencode.json",
+    "url": "https://ai.company.example/openplan.json",
     "headers": { "Authorization": "Bearer {env:COMPANY_AI_KEY}" }
   }
 }
@@ -131,24 +131,24 @@ Lever manifestet som JSON med status 200.
 | ----------------------- | ------------------------------------------------------------------------------------------------------- |
 | `auth.command`          | Obligatorisk. Programmet og argumentene som skriver ut utviklerens tilgangsopplysninger.                 |
 | `auth.env`              | Obligatorisk. Navnet som `{env:NAME}`-referanser bruker for tilgangsopplysningene.                       |
-| `config`                | OpenCode-konfigurasjon i samme format som `opencode.json`.                                              |
-| `remote_config.url`     | En URL som returnerer OpenCode-konfigurasjon, enten direkte eller som `{ "config": { ... } }`.           |
+| `config`                | OpenPlan-konfigurasjon i samme format som `openplan.json`.                                              |
+| `remote_config.url`     | En URL som returnerer OpenPlan-konfigurasjon, enten direkte eller som `{ "config": { ... } }`.           |
 | `remote_config.headers` | Headere som sendes med forespørselen.                                                                    |
 
 Når både `config` og `remote_config` er angitt, overstyrer den eksterne konfigurasjonen samsvarende innstillinger.
-Et manifest uten `auth` avvises, og `opencode auth login` mislykkes med `No authentication method found`.
+Et manifest uten `auth` avvises, og `openplan auth login` mislykkes med `No authentication method found`.
 
 Manifestet er offentlig, så alle kan lese `config`. De fleste oppsett trenger bare `config`, siden gateway-URL-en og
 policyene ikke er hemmelige, og `{env:NAME}` setter inn tilgangsopplysningene til hver utvikler. Bruk `remote_config`
 når selve konfigurasjonen er privat eller varierer mellom utviklere eller team, siden URL-en og headerne kan inneholde
 utviklerens tilgangsopplysninger.
 
-Manifestet og den eksterne konfigurasjonen endrer OpenCode-konfigurasjonen på alle maskiner som logger inn, og
+Manifestet og den eksterne konfigurasjonen endrer OpenPlan-konfigurasjonen på alle maskiner som logger inn, og
 `remote_config` kan sende tilgangsopplysningene til URL-en sin. Lever begge over HTTPS fra servere du kontrollerer.
 
 ### Tilgangsopplysninger
 
-OpenCode kjører `auth.command` direkte uten shell eller terminal, så kommandoen kan ikke be om inndata.
+OpenPlan kjører `auth.command` direkte uten shell eller terminal, så kommandoen kan ikke be om inndata.
 
 - Standardutdataene, med innledende og etterfølgende blanktegn fjernet, blir tilgangsopplysningene.
 - Standardfeil vises til utvikleren mens kommandoen kjører.
@@ -167,18 +167,18 @@ konfigurasjonene. Bruk dette for leverandørnøkkelen.
 }
 ```
 
-OpenCode lagrer tilgangsopplysningene én gang og kjører ikke kommandoen igjen. Når nøkkelen utløper, kjører utvikleren
-`opencode auth login` på nytt.
+OpenPlan lagrer tilgangsopplysningene én gang og kjører ikke kommandoen igjen. Når nøkkelen utløper, kjører utvikleren
+`openplan auth login` på nytt.
 
 ### Virkemåte
 
-- Konfigurasjonen gjelder bare mens utvikleren er logget inn. `opencode auth logout https://ai.company.example` fjerner
+- Konfigurasjonen gjelder bare mens utvikleren er logget inn. `openplan auth logout https://ai.company.example` fjerner
   den, og den kommer tilbake ved første vellykkede henting etter at utvikleren logger inn igjen. Uten en interaktiv
-  terminal må du også oppgi kontoens etikett eller ID-en til tilgangsopplysningen fra `opencode auth list`.
-- OpenCode henter den eksterne konfigurasjonen etter hver innlogging og henter manifestet og den eksterne konfigurasjonen
+  terminal må du også oppgi kontoens etikett eller ID-en til tilgangsopplysningen fra `openplan auth list`.
+- OpenPlan henter den eksterne konfigurasjonen etter hver innlogging og henter manifestet og den eksterne konfigurasjonen
   på nytt omtrent hvert 10. minutt.
-- Hvis en oppdatering mislykkes, fortsetter den siste konfigurasjonen OpenCode løste, å gjelde.
-- Hvis manifestet ikke kan nås, bruker OpenCode det sist hentede manifestet, selv etter en omstart.
+- Hvis en oppdatering mislykkes, fortsetter den siste konfigurasjonen OpenPlan løste, å gjelde.
+- Hvis manifestet ikke kan nås, bruker OpenPlan det sist hentede manifestet, selv etter en omstart.
 
 Innstillingene dine har lavere prioritet enn utviklerens egne, mens policyene dine har høyere prioritet.
 
@@ -188,7 +188,7 @@ Innstillingene dine har lavere prioritet enn utviklerens egne, mens policyene di
 Kombiner endpointet med administrerte policyer for å gjøre gatewayen til det eneste alternativet. Integrasjons-ID-en er
 URL-en utvikleren logger inn på.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
   "policies": [
     { "action": "integration.connect", "resource": "*", "effect": "deny" },
@@ -213,10 +213,10 @@ nøkler per utvikler fra ett sted.
 
 ### Eksempel
 
-Dette manifestet sender OpenCode gjennom selskapets interne OpenAI-kompatible gateway på `ai.company.example`.
+Dette manifestet sender OpenPlan gjennom selskapets interne OpenAI-kompatible gateway på `ai.company.example`.
 `company-ai token` står i stedet for ditt eget verktøy som logger utvikleren inn og skriver ut nøkkelen.
 
-```json title="https://ai.company.example/.well-known/opencode"
+```json title="https://ai.company.example/.well-known/openplan"
 {
   "auth": {
     "command": ["company-ai", "token"],
@@ -227,7 +227,7 @@ Dette manifestet sender OpenCode gjennom selskapets interne OpenAI-kompatible ga
     "providers": {
       "company": {
         "name": "Company AI",
-        "package": "@opencode/ai/providers/openai-compatible",
+        "package": "@openplan/ai/providers/openai-compatible",
         "settings": {
           "baseURL": "https://ai.company.example/v1",
           "apiKey": "{env:COMPANY_AI_KEY}"
@@ -257,9 +257,9 @@ La folk logge inn én gang med selskapets identitetsleverandør i stedet for å 
 eksterne MCP-servere som angir identiteten, sender tokenet dens med hver forespørsel, og gatewayen kontrollerer det.
 Alle OpenID Connect-leverandører fungerer. [Okta](#okta) nedenfor er et testet oppsett.
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -293,11 +293,11 @@ angi en identitet på dem.
   bruker den, tilbyr samme innlogging i `/mcps`.
 - Én innlogging dekker alle leverandører og MCP-servere som bruker identiteten. Hver av dem vises som tilkoblet med
   `alice@acme.com · Acme SSO`.
-- OpenCode fornyer tokenet før det utløper. Med `offline_access` trenger folk bare å logge inn igjen når
+- OpenPlan fornyer tokenet før det utløper. Med `offline_access` trenger folk bare å logge inn igjen når
   identitetsleverandøren ber dem om det.
 - Hvis innloggingen fjernes fra én av dem, logges brukeren ut av alle. Frem til noen logger inn igjen, mislykkes
   forespørsler med `Sign in to Acme SSO in /connect.`
-- Når OpenCode kjører over SSH, i en container eller på en ekstern server, lastes ikke siden etter innlogging. Kopier
+- Når OpenPlan kjører over SSH, i en container eller på en ekstern server, lastes ikke siden etter innlogging. Kopier
   URL-en og lim den inn i innloggingsprompten. Se [nettleser på en annen maskin](/mcp-servers#browser-on-another-machine).
 
 ### Identiteter
@@ -308,10 +308,10 @@ OpenID Connect ved hjelp av authorization code-flyten med PKCE.
 | Felt            | Formål                                                                                                             |
 | --------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `name`          | Obligatorisk. Vises i innloggingen, for eksempel **Sign in with Acme SSO**, og i meldinger.                        |
-| `issuer`        | Obligatorisk. Utstederens URL. OpenCode leser endpointene fra `/.well-known/openid-configuration`.                 |
+| `issuer`        | Obligatorisk. Utstederens URL. OpenPlan leser endpointene fra `/.well-known/openid-configuration`.                 |
 | `client_id`     | Obligatorisk. Klienten som er registrert hos identitetsleverandøren. Registrer en offentlig klient.                |
 | `client_secret` | Bare for identitetsleverandører som krever en.                                                                    |
-| `scope`         | Standardverdien er `openid`. Legg til `offline_access` slik at OpenCode kan fornye tokens.                         |
+| `scope`         | Standardverdien er `openid`. Legg til `offline_access` slik at OpenPlan kan fornye tokens.                         |
 | `token`         | `access` (standard) sender access tokenet, mens `id` sender ID-tokenet for gatewayer som kontrollerer ID-tokens.   |
 | `callback_port` | Porten for omdirigeringen `http://127.0.0.1:<port>/callback` når leverandøren krever en fast port.                 |
 | `redirect_uri`  | Den registrerte omdirigerings-URI-en når den ikke er `http://127.0.0.1:<port>/callback`.                           |
@@ -328,7 +328,7 @@ logger folk inn. Det krever ingen innlogging i `/connect`.
 ```
 
 Programmet skriver ut tokenet alene eller JSON med `token` og en valgfri `expires_at` (ISO 8601 eller Unix-sekunder).
-Det kjører uten shell på maskinen som kjører OpenCode. OpenCode beholder tokenet frem til `expires_at`, eller i
+Det kjører uten shell på maskinen som kjører OpenPlan. OpenPlan beholder tokenet frem til `expires_at`, eller i
 5 minutter uten denne verdien.
 
 ### Bruk en identitet
@@ -367,7 +367,7 @@ Bruk appens klient-ID som `client_id` og `openid profile email offline_access` s
 
 ## AI-gatewayer
 
-Send OpenCode gjennom selskapets AI gateway, og la hver utvikler nå den med sin egen innlogging. OpenCode støtter
+Send OpenPlan gjennom selskapets AI gateway, og la hver utvikler nå den med sin egen innlogging. OpenPlan støtter
 [LiteLLM](/providers#litellm) og [Kong AI Gateway](/providers#kong-ai-gateway) direkte, med grenser og funksjoner for
 modellene deres. LiteLLM viser også modellene hver person kan bruke. Andre OpenAI-kompatible gatewayer fungerer som
 [egendefinerte leverandører](/providers#gateways) som angir en identitet.
@@ -377,9 +377,9 @@ modellene deres. LiteLLM viser også modellene hver person kan bruke. Andre Open
 Med [selskapsinnlogging](#company-sign-in) kontrollerer LiteLLM tokenet til hver person, og gruppene deres avgjør hvilke
 modeller de kan bruke. Lever denne konfigurasjonen til alle maskiner:
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -425,7 +425,7 @@ curl https://ai.company.example/team/new \
   -d '{"team_id": "platform", "models": ["claude-sonnet-5-5", "gpt-6-astra"]}'
 ```
 
-- Etter innlogging viser OpenCode modellene til personens team. For en person i flere team viser LiteLLM modellene til
+- Etter innlogging viser OpenPlan modellene til personens team. For en person i flere team viser LiteLLM modellene til
   ett av dem, men forespørsler kan bruke modellene til alle personens team. En forespørsel om en modell som ingen av
   personens team har, mislykkes med LiteLLMs `team_model_access_denied`.
 - LiteLLM oppretter brukeren ved første bruk og registrerer forbruket for brukeren og teamet.
@@ -438,9 +438,9 @@ Dette oppsettet er testet med Kong Konnects AI Gateway 2.x og et selvadministrer
 [selskapsinnlogging](#company-sign-in) kontrollerer Kong tokenet til hver person, og gruppene deres kan avgjøre hvilke
 modeller de kan bruke. Lever denne konfigurasjonen til alle maskiner, med modellene gatewayen leverer:
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "identities": {
     "acme": {
       "type": "oidc",
@@ -514,10 +514,10 @@ I Konnect:
   tilhørende AI Consumer, modell, tokens og kostnad.
 - AI Gateway 2.x har ikke noe endpoint som lister modeller, så oppgi dem under `models` som ovenfor. Du kan også legge
   til en AI Agent av typen `http` som leverer `GET /v1/models` med en OpenAI-modelliste bak samme autentiseringsstrategi.
-  OpenCode viser da disse modellene etter innlogging. Listen filtreres ikke etter tilgang, så folk kan se modeller de
+  OpenPlan viser da disse modellene etter innlogging. Listen filtreres ikke etter tilgang, så folk kan se modeller de
   ikke kan bruke, og autentiseringsstrategien videresender som standard personens token til agentens oppstrømsserver.
 - For skript og CI kan en rute bruke en AI Auth Strategy av typen `key-auth` i stedet. I `/connect` skriver folk inn
-  nøkkelen, og OpenCode sender den i `apikey`-headeren som key-auth leser. Kong godtar den ikke som bearer token.
+  nøkkelen, og OpenPlan sender den i `apikey`-headeren som key-auth leser. Kong godtar den ikke som bearer token.
 
 ## Begrens MCP-servere og verktøy
 
@@ -540,9 +540,9 @@ Se [MCP-servere, skills og plugins](/policies#mcp-servers-skills-and-plugins) og
 
 Legg denne malen i systemkonfigurasjonsfilen (se [Rull ut](#deploy)).
 
-```jsonc title="/etc/opencode/opencode.json"
+```jsonc title="/etc/openplan/openplan.json"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "$schema": "https://openplan.ai/config.json",
   "policies": [
     { "action": "tool.use", "resource": "browser:*", "effect": "deny" },
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
@@ -574,16 +574,16 @@ Legg til disse reglene for også å kreve godkjenning fra personen for hver shel
 - `experimental.permission.save` slår av **Allow always** og ignorerer lagrede godkjenninger.
 - `experimental.tool.auto` gjør at alle shell-kommandoer spør om godkjenning, selv der reglene til en agent tillater dem.
 
-På Windows kan alle brukere som standard legge til filer i mapper under `C:\ProgramData`. En `opencode.jsonc`-fil eller
+På Windows kan alle brukere som standard legge til filer i mapper under `C:\ProgramData`. En `openplan.jsonc`-fil eller
 `plugins`-mappe som en bruker legger ved siden av filen din, ville blitt lastet som administrert konfigurasjon. Kjør
 disse kommandoene i en Command Prompt med utvidede rettigheter før du kopierer inn konfigurasjonen. De sletter mappen
 og alt en bruker har lagt i den (en kobling fjernes, men følges ikke), oppretter den på nytt og gir deretter SYSTEM og
 Administrators full kontroll og andre brukere lesetilgang. De velkjente SID-ene fungerer på alle Windows-språk.
 
 ```cmd
-rmdir /S /Q "C:\ProgramData\opencode" & mkdir "C:\ProgramData\opencode" ^
-  && icacls "C:\ProgramData\opencode" /setowner "*S-1-5-32-544" /Q ^
-  && icacls "C:\ProgramData\opencode" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)(F)" /grant:r "*S-1-5-32-544:(OI)(CI)(F)" /grant:r "*S-1-5-32-545:(OI)(CI)(RX)" /Q
+rmdir /S /Q "C:\ProgramData\openplan" & mkdir "C:\ProgramData\openplan" ^
+  && icacls "C:\ProgramData\openplan" /setowner "*S-1-5-32-544" /Q ^
+  && icacls "C:\ProgramData\openplan" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)(F)" /grant:r "*S-1-5-32-544:(OI)(CI)(F)" /grant:r "*S-1-5-32-545:(OI)(CI)(RX)" /Q
 ```
 
 Tillatelsene angis bare på en mappe som kommandoene nettopp opprettet. Hvis `mkdir` sier at mappen allerede finnes,
@@ -595,8 +595,8 @@ mappen selv.
 ### Ekstern tilgang
 
 Bakgrunnstjenesten lytter på `127.0.0.1` og krever et passord som den genererer ved første oppstart. Ekstern tilgang er
-av frem til noen kjører `opencode pair --remote` eller `opencode service set remote true`. Begge kommandoene gjør
-OpenCode tilgjengelig på internett via en OpenTunnel-adresse under `opentunnel.xyz`.
+av frem til noen kjører `openplan pair --remote` eller `openplan service set remote true`. Begge kommandoene gjør
+OpenPlan tilgjengelig på internett via en OpenTunnel-adresse under `opentunnel.xyz`.
 
 Legg til denne regelen i systemkonfigurasjonsfilen eller de administrerte MDM-innstillingene for å slå av ekstern tilgang
 (se [Rull ut](#deploy)):
@@ -607,27 +607,27 @@ Legg til denne regelen i systemkonfigurasjonsfilen eller de administrerte MDM-in
 }
 ```
 
-OpenCode avviser da paringslenker, enheter som allerede er paret, og tilkoblinger fra andre maskiner, og starter ikke
+OpenPlan avviser da paringslenker, enheter som allerede er paret, og tilkoblinger fra andre maskiner, og starter ikke
 tunnelen. CLI-en, desktop-appen og editorene på samme maskin fortsetter å fungere.
 
 Administrert konfigurasjon gjelder fra tjenesten starter, før den kobles til Console, og hindrer tunnelen i å starte.
 En policy for et Console-arbeidsområde lastes asynkront etter oppstart. Når den er lastet, blokkerer den paring, parede
 økter og tilkoblinger som ikke er loopback, men den hindrer ikke tunnelen i å starte etter en omstart. Bruk administrert
 konfigurasjon til dette. Etter at du har rullet ut eller endret en administrert regel, kjører du
-`opencode service restart` som hver bruker, slik at en tunnel som kjører, stoppes og åpne tilkoblinger lukkes.
+`openplan service restart` som hver bruker, slik at en tunnel som kjører, stoppes og åpne tilkoblinger lukkes.
 
 Eldre klienter ignorerer regelen, og tjenesteinnstillingene ligger i konfigurasjonskatalogen til hver bruker, der brukerne
 kan endre dem. Kjør også dette som hver bruker:
 
-1. Kjør `opencode service get remote`. Hvis den skriver ut `true`, kjører du `opencode service set remote false`.
-2. Kjør `opencode service get hostname`. Hvis den skriver ut en annen adresse enn `127.0.0.1`, kjører du
-   `opencode service unset hostname`. Under policyen avviser en tjeneste bundet til en nettverksadresse selv sine egne
+1. Kjør `openplan service get remote`. Hvis den skriver ut `true`, kjører du `openplan service set remote false`.
+2. Kjør `openplan service get hostname`. Hvis den skriver ut en annen adresse enn `127.0.0.1`, kjører du
+   `openplan service unset hostname`. Under policyen avviser en tjeneste bundet til en nettverksadresse selv sine egne
    lokale klienter.
 3. Blokker `opentunnel.xyz` og `*.opentunnel.xyz` i nettverks- eller endpointkontrollene dine. Dette gjelder selv om
    en bruker slår på ekstern tilgang igjen.
 
 Blokker andre tunneltjenester, som ngrok og Cloudflare Tunnel, på samme måte. De kan eksponere alle lokale porter,
-inkludert OpenCodes.
+inkludert OpenPlans.
 
 ### Console-arbeidsområde
 
@@ -648,7 +648,7 @@ Behold `mcp.use` i systemfilen for servere som er konfigurert på maskinen.
 - Et blokkert verktøykall mislykkes med `Blocked by configuration policy`, eller med
   `Blocked by <workspace>'s policy` når regelen kommer fra et Console-arbeidsområde. Be en agent i desktop-appen om å
   åpne en nettside for å kontrollere nettleserblokkeringen.
-- Kjør `opencode debug config` for å skrive ut alle konfigurasjonskildene OpenCode lastet, med tilhørende `policies`.
+- Kjør `openplan debug config` for å skrive ut alle konfigurasjonskildene OpenPlan lastet, med tilhørende `policies`.
 
 ## Versjoner
 

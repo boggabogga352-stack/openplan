@@ -5,7 +5,7 @@ use std::path::{Component, Path, PathBuf};
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use opencode_util::path::Flavor;
+use openplan_util::path::Flavor;
 
 const ATTACH_FILE_MAX_BYTES: u64 = 10 * 1024 * 1024;
 
@@ -77,7 +77,7 @@ fn resolve(flavor: Flavor, root: &Path, input: &str) -> PathBuf {
 
 /// `FSUtil.mimeType`: `mime-types`' `lookup`, else `application/octet-stream`.
 pub fn mime_type(path: &str) -> &'static str {
-    opencode_util::mime::mime_type(path)
+    openplan_util::mime::mime_type(path)
 }
 
 fn is_binary(bytes: &[u8]) -> bool {
@@ -140,7 +140,7 @@ mod tests {
     fn a_non_utf8_directory_reads_its_own_file() {
         use std::os::unix::ffi::OsStrExt;
         // A lossy directory name would be the second one, which holds another `notes.txt`.
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = openplan_util::temp::tempdir().unwrap();
         let selected = dir.path().join(std::ffi::OsStr::from_bytes(b"sample-\xff"));
         let other = dir.path().join("sample-\u{fffd}");
         for (directory, text) in [(&selected, "selected"), (&other, "other")] {
@@ -154,7 +154,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_fifo_fails_without_a_writer_and_a_symlink_attaches() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = openplan_util::temp::tempdir().unwrap();
         let root = dir.path().to_owned();
         assert!(std::process::Command::new("mkfifo").arg(root.join("attachment.txt")).status().unwrap().success());
         std::fs::write(root.join("context.txt"), "attached context").unwrap();
@@ -179,7 +179,7 @@ mod tests {
         let w = Flavor::Windows;
         assert_eq!(resolve(w, Path::new("C:\\w\\x"), "../a/./b.txt"), Path::new("C:\\w\\a\\b.txt"));
         assert_eq!(resolve(w, Path::new("C:\\w"), "D:/abs\\c"), Path::new("D:\\abs\\c"));
-        assert_eq!(opencode_util::mime::lookup(w, "C:\\a.b\\Makefile"), None);
-        assert_eq!(opencode_util::mime::lookup(w, "C:\\a\\b.png"), Some("image/png"));
+        assert_eq!(openplan_util::mime::lookup(w, "C:\\a.b\\Makefile"), None);
+        assert_eq!(openplan_util::mime::lookup(w, "C:\\a\\b.png"), Some("image/png"));
     }
 }

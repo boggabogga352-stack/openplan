@@ -16,17 +16,17 @@ use crate::images::budget::Pin;
 use crate::images::budget::VisibilityMode;
 use crate::images::{Fetch, Fetched, MediaGarbage};
 
-/// Idle grace period before `opencode-media` drains its thread-local mimalloc heap.
+/// Idle grace period before `openplan-media` drains its thread-local mimalloc heap.
 #[cfg(not(target_arch = "wasm32"))]
 const IDLE_COLLECT_DELAY: Duration = Duration::from_secs(2);
-/// Minimum interval between consecutive `rune::task::idle()` runs on `opencode-media`.
+/// Minimum interval between consecutive `rune::task::idle()` runs on `openplan-media`.
 #[cfg(not(target_arch = "wasm32"))]
 const IDLE_COLLECT_MIN_GAP: Duration = Duration::from_secs(30);
-/// Idle lifetime after which `opencode-media` exits back to `0` OS threads.
+/// Idle lifetime after which `openplan-media` exits back to `0` OS threads.
 #[cfg(not(target_arch = "wasm32"))]
 const IDLE_EXIT_DELAY: Duration = Duration::from_secs(30);
 
-/// Explicit idle-heap collection and 30 s retirement state machine for `opencode-media`.
+/// Explicit idle-heap collection and 30 s retirement state machine for `openplan-media`.
 #[cfg(not(target_arch = "wasm32"))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum MediaIdle {
@@ -88,7 +88,7 @@ enum QueueState {
 #[cfg(not(target_arch = "wasm32"))]
 type FetchQueue = (Mutex<QueueState>, Condvar);
 
-/// Owning handle for `opencode-media`'s LIFO queue; marks it `Closed` and wakes the worker on drop.
+/// Owning handle for `openplan-media`'s LIFO queue; marks it `Closed` and wakes the worker on drop.
 #[cfg(not(target_arch = "wasm32"))]
 struct FetcherQueue(Arc<FetchQueue>);
 
@@ -202,7 +202,7 @@ impl Media {
                 hash.to_owned(),
             );
             let wake = waker.cloned().unwrap_or_else(|| Arc::new(|| {}));
-            opencode_kit::async_task::spawn_async("opencode-media", async move {
+            openplan_kit::async_task::spawn_async("openplan-media", async move {
                 fetch_into_state_web(&fetch, hash, &state, &landed, &version, &visibility, &wake).await;
             })
             .ok();
@@ -261,7 +261,7 @@ impl Drop for MediaExitGuard<'_> {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn spawn_fetcher(queue: Arc<FetchQueue>, state: Arc<Mutex<FxHashMap<String, Fetched>>>, landed: Arc<AtomicBool>, version: Arc<AtomicU64>, fetch: Fetch, wake: Waker) -> bool {
-    std::thread::Builder::new().name("opencode-media".into()).spawn(move || {
+    std::thread::Builder::new().name("openplan-media".into()).spawn(move || {
         let _exit_guard = MediaExitGuard(&queue);
         let mut idle = MediaIdle::Clean { last: None, exit_at: rune::time::now() + IDLE_EXIT_DELAY };
         loop {
@@ -301,7 +301,7 @@ fn spawn_fetcher(queue: Arc<FetchQueue>, state: Arc<Mutex<FxHashMap<String, Fetc
 
 #[cfg(not(target_arch = "wasm32"))]
 fn fetch_into_state(fetch: &Fetch, hash: String, state: &Mutex<FxHashMap<String, Fetched>>, landed: &AtomicBool, version: &AtomicU64, wake: &Waker) {
-    let result = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| opencode_kit::async_task::block_on_fast(fetch(&hash)))) {
+    let result = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| openplan_kit::async_task::block_on_fast(fetch(&hash)))) {
         Ok(Ok(bytes)) => Fetched::Ready(bytes.into()),
         Ok(Err(e)) => Fetched::Failed(e),
         Err(_) => Fetched::Failed("image fetch panicked".into()),

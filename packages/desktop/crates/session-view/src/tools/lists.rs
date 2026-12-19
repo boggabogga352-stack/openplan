@@ -1,7 +1,7 @@
 //! Read, List, Glob, Grep, Webfetch, Web Search, Skill, and any other tool: their triggers and,
 //! where they have one, their results.
 
-use opencode_ui::virtual_key::{format_index_key, with_prefixed_key};
+use openplan_ui::virtual_key::{format_index_key, with_prefixed_key};
 use rune::{El, Span, Tx, col, el, icon, row, text};
 
 use super::{Call, Ctx, Display, Press, Trigger, body, busy, directory, disclosure, file_name, output, still, sub_key, trigger, trigger_inner};
@@ -27,7 +27,7 @@ pub(crate) fn column_layout<S: TimelineHost, R: Copy + PartialEq + 'static>(
     let pred = move |r: [f32; 4]| map((r[2] - sides).clamp(0.0, max_w));
     let hit = rune::memo::layout_with("timeline-area", pred).or_else(|| match s.timeline_frame() {
         Some(frame) => rune::memo::layout_with(frame, pred),
-        None => opencode_ui::virtual_key::with_prefixed_key("scroll-", session, |key| {
+        None => openplan_ui::virtual_key::with_prefixed_key("scroll-", session, |key| {
             rune::memo::layout_with(key, pred)
         }),
     });
@@ -53,15 +53,15 @@ pub fn read<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let d = Display::of(s, cx, c, false);
     let sum = c.summary();
     let t = Trigger {
-        title: opencode_i18n::t!("ui.tool.read").into(),
+        title: openplan_i18n::t!("ui.tool.read").into(),
         subtitle: sum.input.path().map(|x| file_name(x).to_owned()),
         args: read_args_summary(sum),
         ..Default::default()
     };
     let mut out = still(trigger(s, p, cx, c, d, t, Press::None, None));
-    if *c.status == opencode_kit::model::ToolStatus::Completed && !sum.loaded().is_empty() {
+    if *c.status == openplan_kit::model::ToolStatus::Completed && !sum.loaded().is_empty() {
         let loaded: Vec<&str> = sum.loaded().iter().map(|x| super::session_relative(s, cx.session, x)).collect();
-        out = out.gap(crate::style::ROW_GAP).child(loaded_item(s, p, opencode_i18n::t!("ui.tool.loaded"), &[(loaded.join(", "), false)], None).w_full());
+        out = out.gap(crate::style::ROW_GAP).child(loaded_item(s, p, openplan_i18n::t!("ui.tool.loaded"), &[(loaded.join(", "), false)], None).w_full());
     }
     out
 }
@@ -88,7 +88,7 @@ fn format_read_group_list(p: &Pal, calls: &[Call]) -> (String, Vec<Span>, f32) {
             args.push(Span::new(at, list.len()).color(p.muted));
         }
     }
-    let title_w = rune::text::measure(opencode_i18n::t!("ui.tool.read"), &[], UI, None).0;
+    let title_w = rune::text::measure(openplan_i18n::t!("ui.tool.read"), &[], UI, None).0;
     let needed_base = title_w + 8.0 + rune::text::measure(&list, &[], UI, None).0;
     (list, args, needed_base)
 }
@@ -106,7 +106,7 @@ fn read_group_row_face(p: &Pal, first_id: &str, title: El, list: String, args: V
         // The group's arrow turns to the line's start right to left (`message-part.css:1864`).
         let a = el().key("arrow").w(16.0).h(20.0).center().child(arrow(p, open).mirror_in_rtl());
         r.child(if open || crate::style::hover_none() { a } else { a.group_opacity(0.0, 1.0) })
-            .role("button").label_static(opencode_i18n::t!("ui.tool.read")).expanded(open)
+            .role("button").label_static(openplan_i18n::t!("ui.tool.read")).expanded(open)
             .radius(4.0).cursor(rune::Cursor::Pointer).focus_default(p)
     } else {
         r
@@ -136,7 +136,7 @@ pub(crate) fn read_group_in<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, calls: &[C
     let long = column_below(s, cx.session, inset + needed_base + action_w);
     let k = long.then(|| super::key(first.id));
     let open = k.as_deref().is_some_and(|key| s.expanded().contains(key));
-    let title = if pending { crate::working::shimmer(s, p, opencode_i18n::t!("ui.tool.read"), UI).key("title") } else { trigger_inner::static_title(p, opencode_i18n::t!("ui.tool.read"), UI) };
+    let title = if pending { crate::working::shimmer(s, p, openplan_i18n::t!("ui.tool.read"), UI).key("title") } else { trigger_inner::static_title(p, openplan_i18n::t!("ui.tool.read"), UI) };
     let mut r = read_group_row_face(p, first.id, title, list, args, [open, long]);
     if let Some(k) = k {
         r = r.on_press(crate::disclosure::toggle::<S>(k, format!("tool-{}", first.id)));
@@ -144,7 +144,7 @@ pub(crate) fn read_group_in<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, calls: &[C
     read_group_finish(r, code_act, open)
 }
 
-pub(super) fn read_args_summary(sum: &opencode_kit::model::ToolSummary) -> Vec<String> {
+pub(super) fn read_args_summary(sum: &openplan_kit::model::ToolSummary) -> Vec<String> {
     [("offset", sum.input.offset()), ("limit", sum.input.limit())]
         .into_iter()
         .filter_map(|(k, v)| v.map(|n| format!("{k}={n}")))
@@ -152,11 +152,11 @@ pub(super) fn read_args_summary(sum: &opencode_kit::model::ToolSummary) -> Vec<S
 }
 
 #[inline(never)]
-fn search_trigger(name: &str, sum: &opencode_kit::model::ToolSummary, subtitle: Option<String>) -> Trigger {
+fn search_trigger(name: &str, sum: &openplan_kit::model::ToolSummary, subtitle: Option<String>) -> Trigger {
     let (title, count) = match name {
-        "list" => (opencode_i18n::t!("ui.tool.list"), None),
-        "glob" => (opencode_i18n::t!("ui.tool.glob"), sum.meta_count()),
-        _ => (opencode_i18n::t!("ui.tool.grep"), sum.meta_matches()),
+        "list" => (openplan_i18n::t!("ui.tool.list"), None),
+        "glob" => (openplan_i18n::t!("ui.tool.glob"), sum.meta_count()),
+        _ => (openplan_i18n::t!("ui.tool.grep"), sum.meta_matches()),
     };
     let mut args = Vec::new();
     if name != "list" {
@@ -165,7 +165,7 @@ fn search_trigger(name: &str, sum: &opencode_kit::model::ToolSummary, subtitle: 
     if name == "grep" {
         args.extend(sum.include().map(|x| format!("include={x}")));
     }
-    let tag = count.filter(|n| *n > 0).map(|n| (opencode_i18n::plural!("ui.messagePart.context.matchCount", n), false));
+    let tag = count.filter(|n| *n > 0).map(|n| (openplan_i18n::plural!("ui.messagePart.context.matchCount", n), false));
     Trigger { title: title.into(), subtitle, args, tag, ..Default::default() }
 }
 
@@ -186,7 +186,7 @@ pub fn search<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
 pub fn webfetch<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let d = Display::of(s, cx, c, false);
     let url = c.summary().input.url().filter(|u| !u.is_empty()).filter(|_| d.phase != super::Phase::Pending);
-    let t = Trigger { title: opencode_i18n::t!("ui.tool.fetch").into(), link: url.map(|u| webfetch_link::<S>(p, u).key("subtitle")), ..Default::default() };
+    let t = Trigger { title: openplan_i18n::t!("ui.tool.fetch").into(), link: url.map(|u| webfetch_link::<S>(p, u).key("subtitle")), ..Default::default() };
     still(trigger(s, p, cx, c, d, t, Press::None, None))
 }
 
@@ -213,7 +213,7 @@ fn search_link_face(p: &Pal, url: &str) -> El {
     row().gap(8.0).center_y().shrink().min_w(0.0).radius(4.0).role("link").label(url.to_owned()).help(url.to_owned())
         .focus_default(p).hover_group_focus().hover_motion(INSTANT, INSTANT)
         .child(words)
-        .child(icon(&rune_theme_opencode::icons::OUTLINE_SQUARE_ARROW, 16.0).key("out").color(p.accent).group_opacity(0.0, 1.0))
+        .child(icon(&rune_theme_openplan::icons::OUTLINE_SQUARE_ARROW, 16.0).key("out").color(p.accent).group_opacity(0.0, 1.0))
 }
 
 /// A search result URL that opens in the browser (`ExaOutput`): accent text, underlined under
@@ -241,7 +241,7 @@ pub fn websearch<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let opens = !busy(c.status, cx.live) && (large || super::websearch_has_urls(c));
     let d = Display::of(s, cx, c, opens);
     // Named by what it did rather than the provider (`WebSearchTool`).
-    let t = Trigger { title: opencode_i18n::t!("ui.tool.searchWeb").into(), subtitle: c.summary().query().map(str::to_owned), ..Default::default() };
+    let t = Trigger { title: openplan_i18n::t!("ui.tool.searchWeb").into(), subtitle: c.summary().query().map(str::to_owned), ..Default::default() };
     let press = if opens { Press::Toggle(super::key(c.id)) } else { Press::None };
     disclosure(s, trigger(s, p, cx, c, d, t, press, None), d, || {
         let out = output(c);
@@ -271,7 +271,7 @@ fn extract_unique_urls(out: &str) -> Vec<&str> {
 
 #[inline(never)]
 fn websearch_more_face(p: &Pal, remaining: usize) -> El {
-    let more = opencode_i18n::plural!("ui.common.moreCount", remaining);
+    let more = openplan_i18n::plural!("ui.common.moreCount", remaining);
     el().key("more").role("button").label(more.clone()).radius(4.0).focus_default(p).hover_group_focus()
         .child(text(more).font(UI).color(p.faint).group_color(p.muted))
         .child(el().key("underline").pin(Some(0.0), None, Some(0.0), Some(1.0)).h(1.0).fill(p.muted).group_opacity(0.0, 1.0))
@@ -319,8 +319,8 @@ fn skill_empty_row(first_id: &str, title: El, code_act: Option<El>) -> El {
 #[inline(never)]
 fn skill_template_parts(count: usize) -> (&'static str, String) {
     // `ui.tool.loadedSkills` around its name: "Loaded" before it and "skill" or "skills" after.
-    let template = opencode_i18n::plural_text(opencode_i18n::plural_key!("ui.tool.loadedSkills"), count as u64);
-    let (before, after) = template.split_once("{{name}}").unwrap_or((opencode_i18n::t!("ui.tool.loaded"), ""));
+    let template = openplan_i18n::plural_text(openplan_i18n::plural_key!("ui.tool.loadedSkills"), count as u64);
+    let (before, after) = template.split_once("{{name}}").unwrap_or((openplan_i18n::t!("ui.tool.loaded"), ""));
     (before.trim(), after.replace("{{count}}", &count.to_string()))
 }
 
@@ -343,7 +343,7 @@ pub fn skill_group<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, calls: &[Call]) -> 
     let names: Vec<(String, bool)> = calls.iter().filter_map(|c| skill_name(c).map(|n| (n.to_owned(), busy(c.status, cx.live)))).collect();
     if names.is_empty() {
         let d = Display::of(s, cx, first, false);
-        let title = if d.busy() { crate::working::shimmer(s, p, opencode_i18n::t!("ui.tool.skill"), UI) } else { trigger_inner::static_title(p, opencode_i18n::t!("ui.tool.skill"), UI) };
+        let title = if d.busy() { crate::working::shimmer(s, p, openplan_i18n::t!("ui.tool.skill"), UI) } else { trigger_inner::static_title(p, openplan_i18n::t!("ui.tool.skill"), UI) };
         return skill_empty_row(first.id, title, code_act);
     }
     let (before, after) = skill_template_parts(names.len());
@@ -388,14 +388,14 @@ pub(super) fn loaded_item<S: TimelineHost>(s: &S, p: &Pal, label: &str, values: 
 }
 
 #[inline(never)]
-fn generic_trigger(name: &str, sum: &opencode_kit::model::ToolSummary) -> Trigger {
+fn generic_trigger(name: &str, sum: &openplan_kit::model::ToolSummary) -> Trigger {
     let subtitle = sum.generic_subtitle().map(str::to_owned);
     let args = sum
         .input
         .custom()
         .map(|ci| ci.generic_args.iter().map(ToString::to_string).collect())
         .unwrap_or_default();
-    Trigger { title: opencode_i18n::t!("ui.basicTool.called", tool = name).into(), subtitle, args, ..Default::default() }
+    Trigger { title: openplan_i18n::t!("ui.basicTool.called", tool = name).into(), subtitle, args, ..Default::default() }
 }
 
 /// Any other tool, an MCP server's: "Called `tool`", the first of its description, query, URL,

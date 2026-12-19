@@ -4,7 +4,7 @@
 #![forbid(unsafe_code)]
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_plugin_runtime::machines::LifeEvent;
+use openplan_plugin_runtime::machines::LifeEvent;
 use rune::Tx;
 
 #[cfg(not(target_arch = "wasm32"))]

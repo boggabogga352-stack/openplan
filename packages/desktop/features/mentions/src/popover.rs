@@ -4,11 +4,11 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_ui::palette::Pal;
-use opencode_ui::popover::{ComposerPopupRowRef, ComposerRowTrailRef};
-use opencode_ui::style::SESSION as SPEECH_BUBBLE;
+use openplan_ui::palette::Pal;
+use openplan_ui::popover::{ComposerPopupRowRef, ComposerRowTrailRef};
+use openplan_ui::style::SESSION as SPEECH_BUBBLE;
 use rune::{Color, Cx, El, Tx, icon};
-use rune_theme_opencode::icons as ic;
+use rune_theme_openplan::icons as ic;
 
 use crate::list::{self, Spec, popup_with};
 use crate::{AttachedItem, Item, Kind, MentionsHost, attachment, index};
@@ -27,8 +27,8 @@ fn row_icon(
         Kind::Session => icon(&SPEECH_BUBBLE, 16.0).color(ink),
         Kind::Agent => icon(&ic::BRAIN, 14.0).color(info),
         Kind::Skill => icon(&ic::POST_SKILL, 16.0).color(ink),
-        Kind::File => icon(rune_theme_opencode::file_icons::file(&item.label), 16.0).color(p.text),
-        Kind::Reference => icon(rune_theme_opencode::file_icons::folder(item.key.strip_prefix("reference:").unwrap_or(&item.label), false), 16.0).color(p.text),
+        Kind::File => icon(rune_theme_openplan::file_icons::file(&item.label), 16.0).color(p.text),
+        Kind::Reference => icon(rune_theme_openplan::file_icons::folder(item.key.strip_prefix("reference:").unwrap_or(&item.label), false), 16.0).color(p.text),
     }
 }
 
@@ -41,11 +41,11 @@ fn prepare_view(
     let att_count = items.iter().take_while(|i| i.kind == Kind::Attachment).count();
     let attachment_list = if att_count > 0 { host.mention_attachments() } else { Vec::new() };
     let section = (att_count > 0 && att_count < items.len())
-        .then(|| (opencode_i18n::t!("ui.promptInput.attachmentsSection").to_owned(), att_count));
+        .then(|| (openplan_i18n::t!("ui.promptInput.attachmentsSection").to_owned(), att_count));
     let spec = Spec {
         key: "mentions",
-        label: opencode_i18n::t!("rune.composer.mentions"),
-        empty: opencode_i18n::t!("ui.promptInput.noMatchingItems"),
+        label: openplan_i18n::t!("rune.composer.mentions"),
+        empty: openplan_i18n::t!("ui.promptInput.noMatchingItems"),
         width,
         boundary,
         search: None,
