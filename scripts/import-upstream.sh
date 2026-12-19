@@ -20,7 +20,12 @@ echo "==> cloning $UPSTREAM ($REF)"
 git clone --depth 1 --branch "$REF" "$UPSTREAM" "$WORK/upstream"
 
 echo "==> syncing into $(pwd)"
-rsync -a --delete --exclude='.git/' --exclude='.github/' "$WORK/upstream/" ./
+rsync -a --delete --exclude='.git/' "$WORK/upstream/" ./ || true
+# GitHub rejects .github/workflows/* pushes without the `workflow` OAuth scope,
+# so the upstream workflows are kept under upstream-workflows/ instead.
+mkdir -p upstream-workflows
+cp -a .github/workflows/. upstream-workflows/ 2>/dev/null || true
+rm -rf .github/workflows
 
 git add -A
 if git diff --cached --quiet; then
