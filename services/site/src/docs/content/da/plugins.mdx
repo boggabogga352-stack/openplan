@@ -123,7 +123,7 @@ Git-legitimationsoplysninger.
 ```sh
 openplan plugin add @acme/openplan-plugin@latest
 openplan plugin add github:acme/openplan-plugin
-openplan plugin add git+ssh://git@github.com/acme/opencode-plugin.git#main
+openplan plugin add git+ssh://git@github.com/acme/openplan-plugin.git#main
 openplan plugin add 'github:acme/plugins#main::path:packages/openplan-plugin'
 ```
 
@@ -145,7 +145,7 @@ openplan service restart
 ## Desktop
 
 Et plugin, der eksporterer `./gui-experimental`, tilføjer også paneler, kommandoer eller indstillinger til OpenPlan Desktop. Appen indlæser
-plugins fra den server, den kører, så konfigurer pluginnet i din globale `openplan.json(c)` for at bruge det i hvert vindue.
+plugins fra den server, den kører, så konfigur pluginnet i din globale `openplan.json(c)` for at bruge det i hvert vindue.
 
 ```jsonc title="~/.config/openplan/openplan.jsonc"
 {
