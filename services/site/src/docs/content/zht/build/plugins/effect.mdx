@@ -489,7 +489,7 @@ effect: (ctx) =>
           session.prompt({
             ...input.prompt,
             sessionID: input.sessionID,
-            text: `Review these changes for security issues.\\n\\n${input.prompt.text}`,
+            text: `Review these changes for security issues.\n\n${input.prompt.text}`,
             delivery: input.delivery,
           }).pipe(Effect.asVoid),
       })
