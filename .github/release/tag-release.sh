@@ -15,7 +15,7 @@ if ! dry_run; then
   export GIT_SSH_COMMAND="ssh -i $ssh_dir/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$ssh_dir/known_hosts"
   git remote set-url origin git@github.com:anomalyco/openplan.git
 fi
-# @openplan/pty is versioned separately, by process-daemon-v<version> tags.
+# @opencode/pty is versioned separately, by process-daemon-v<version> tags.
 git ls-files -z -- '*package.json' bun.lock ':!packages/process-daemon/**' ':!packages/desktop/**' | xargs -0 sed -i -E "s/\"version\": \"[^\"]+\"/\"version\": \"$OPENPLAN_VERSION\"/g"
 
 if [ -n "${OPENPLAN_RELEASE_NOTES:-}" ] && ! grep -qF -x "## $tag" CHANGELOG.md && ! grep -qF "## $tag " CHANGELOG.md; then

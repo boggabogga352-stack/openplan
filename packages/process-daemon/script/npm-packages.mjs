@@ -26,7 +26,7 @@ await mkdir(output, { recursive: true })
 
 for (const target of targets) {
   const suffix = [target.platform, target.arch, target.suffix].filter(Boolean).join("-")
-  const name = `@openplan/pty-${suffix}`
+  const name = `@opencode/pty-${suffix}`
   const directory = path.join(output, `openplan-pty-${suffix}`)
   const archive = path.join(dist, `openplan-pty-${manifest.version}-${target.target}.tar.gz`)
   const binary = target.platform === "win32" ? "openplan-pty.exe" : "openplan-pty"

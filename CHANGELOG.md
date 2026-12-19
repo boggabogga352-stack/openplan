@@ -302,7 +302,7 @@ Standard CLI builds (npm, Homebrew, AUR, the install script, and Desktop) still 
 - Add `automation.update` to edit automations in place without losing IDs or state, and replace the fixed 30-second code automation cap with an optional `timeout`. ([#69833](https://github.com/boggabogga352-stack/openplan/pull/69833), [#69595](https://github.com/boggabogga352-stack/openplan/pull/69595))
 - Improve project icon discovery (including `.icns` and Icon Composer SVGs) and show Google's Unpaid Services Terms during Google AI Ultra sign-in. ([#69569](https://github.com/boggabogga352-stack/openplan/pull/69569), [#69536](https://github.com/boggabogga352-stack/openplan/pull/69536))
 - Add opt-in experimental flags (off by default in releases): `idle_compaction`, `subagent_join`, `codemode_wait`, `codemode_shell_timeout`, `session_asset`, `media_blob`, and `identity_status`. ([#71266](https://github.com/boggabogga352-stack/openplan/pull/71266))
-- Update bundled `@openplan/pty` to `0.6.1`, freeing pipes and threads from exited commands. ([#70256](https://github.com/boggabogga352-stack/openplan/pull/70256))
+- Update bundled `@opencode/pty` to `0.6.1`, freeing pipes and threads from exited commands. ([#70256](https://github.com/boggabogga352-stack/openplan/pull/70256))
 
 #### Bug fixes
 

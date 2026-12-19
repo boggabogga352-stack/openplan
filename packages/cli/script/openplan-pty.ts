@@ -16,7 +16,7 @@ type Target = {
 }
 
 const core = createRequire(path.resolve(import.meta.dirname, "../../core/package.json"))
-const pty = createRequire(core.resolve("@openplan/pty/package.json"))
+const pty = createRequire(core.resolve("@opencode/pty/package.json"))
 
 export async function resolveOpenplanPty(target: Target): Promise<OpenplanPtyAsset | undefined> {
   if (target.platform !== "darwin" && target.platform !== "linux" && target.platform !== "win32") return undefined
@@ -26,7 +26,7 @@ export async function resolveOpenplanPty(target: Target): Promise<OpenplanPtyAss
     .filter(Boolean)
     .map((value) => (value === "glibc" ? "gnu" : value))
     .join("-")
-  const name = `@openplan/pty-${suffix}`
+  const name = `@opencode/pty-${suffix}`
   const local = process.env.OPENPLAN_PTY_BIN
   if (local && (target.platform !== process.platform || target.arch !== process.arch))
     throw new Error("OPENPLAN_PTY_BIN can only be embedded in a build for the current platform and architecture")

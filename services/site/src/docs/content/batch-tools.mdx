@@ -1,0 +1,379 @@
+---
+title: "Batch and parallel tools"
+description: "Run many reads, writes, edits, searches, patches, subagent tasks, or team tasks in one call, with bounded concurrency and per-item results."
+---
+
+A batch tool takes an ordered `items` array and performs one operation per item.
+Use one when you already know how many files, searches, or tasks you need: a
+single call replaces one model turn per item, and a failing item never aborts
+the rest.
+
+```text
+Read these five session files in one call and summarize how they connect.
+```
+
+Every batch tool returns the same output. Each entry has an `index`, an `ok`
+flag, and either `output` or `error`; the call also reports `succeeded` and
+`failed` counts. Items run with bounded concurrency, eight at a time unless the
+tool takes a `concurrency` field, and results are returned in submission order
+regardless of the order they finish in.
+
+A call with more than 64 items is rejected before any work starts, and nothing
+is read or written:
+
+```text
+Too many items: 80. Split the batch into groups of at most 64.
+```
+
+The result text starts with a header and then one line per item, so a partially
+failed batch is visible without inspecting the structured output:
+
+```text
+multi_read: 2 succeeded, 1 failed.
+- [0] ok: Read file README.md, lines 1-40
+- [1] failed: File not found: missing.ts
+- [2] ok: Read directory packages/core/src/tool/plugin, entries 1-12
+```
+
+## multi_read
+
+Reads several files or directories in one call. Each item behaves like the
+`read` tool: text comes back as one page of numbered lines, directories list
+their immediate entries, and `offset` and `limit` page through large files and
+folders.
+
+```json
+{
+  "items": [
+    {
+      "path": "packages/core/src/session.ts",
+      "offset": 1,
+      "limit": 120
+    },
+    {
+      "path": "packages/core/src/tool/plugin",
+      "limit": 200
+    },
+    {
+      "path": "README.md"
+    }
+  ]
+}
+```
+
+| Field    | Required | Behavior                                                      |
+| -------- | -------- | ------------------------------------------------------------- |
+| `path`   | Yes      | File or directory to read.                                    |
+| `offset` | No       | One-based line or directory entry to start from.              |
+| `limit`  | No       | Maximum lines or entries; defaults to and is capped at 2,000. |
+
+Permission: `read` with each item's resolved path.
+
+Notes:
+
+- Batches are text only. An item that resolves to an image or PDF fails with a
+  message pointing at the single `read` tool, so a batch never pulls dozens of
+  binaries into context. Skill URIs are not supported here either.
+- `limit: 0` fails that item; the limit must be positive.
+- Each page is still subject to the `read` limits of 2,000 lines and 50 KiB.
+
+## multi_write
+
+Writes several whole files in one call, creating or overwriting each one.
+Missing parent directories are created automatically, and an item reports
+whether its file was created or overwritten.
+
+```json
+{
+  "items": [
+    {
+      "path": "docs/batch-tools.md",
+      "content": "# Batch tools\n\nRun many file operations in one call.\n"
+    },
+    {
+      "path": "docs/index.md",
+      "content": "- [Batch tools](./batch-tools.md)\n"
+    }
+  ]
+}
+```
+
+| Field     | Required | Behavior                           |
+| --------- | -------- | ---------------------------------- |
+| `path`    | Yes      | File to create or overwrite.       |
+| `content` | Yes      | Complete new contents of the file. |
+
+Permission: `edit` with each item's resolved path.
+
+Notes:
+
+- The batch is not transactional. Files written before a failing item stay
+  written, and the summary reports each item separately.
+- Each item is a full-file write. Use `multi_edit` or `multi_patch` for partial
+  changes.
+
+## multi_edit
+
+Applies a batch of exact-text replacements, one per item, using the same
+matching and permission rules as `edit`. The old text must identify a unique
+location unless the item sets `replaceAll`.
+
+```json
+{
+  "items": [
+    {
+      "path": "src/server.ts",
+      "oldString": "const port = 3000",
+      "newString": "const port = 8080"
+    },
+    {
+      "path": "src/server.ts",
+      "oldString": "const host = \"localhost\"",
+      "newString": "const host = \"0.0.0.0\""
+    },
+    {
+      "path": "src/client.ts",
+      "oldString": "http://localhost:3000",
+      "newString": "http://localhost:8080",
+      "replaceAll": true
+    }
+  ]
+}
+```
+
+| Field        | Required | Behavior                                                                        |
+| ------------ | -------- | ------------------------------------------------------------------------------- |
+| `path`       | Yes      | File to edit.                                                                   |
+| `oldString`  | Yes      | Exact text to find, without any `read` line-number prefix.                      |
+| `newString`  | Yes      | Replacement text; must differ from `oldString`.                                 |
+| `replaceAll` | No       | Replace every occurrence instead of requiring exactly one. Defaults to `false`. |
+
+Permission: `edit` with each item's resolved path.
+
+Notes:
+
+- Items naming the same path apply in submission order against the file content
+  left by the previous item, so a later item sees an earlier item's change.
+  Items naming different paths apply concurrently.
+- A failing item does not stop the items after it, including later items on the
+  same path. Those apply to whatever the successful writes left behind.
+- Matching falls back before it fails: exact text first, then the same text
+  ignoring typographic quote, dash, and space variants, then the same lines
+  ignoring trailing whitespace. An `oldString` that matches more than once
+  fails the item unless `replaceAll` is `true`.
+- Line endings follow the file. An edit whose `oldString` and `newString` differ
+  only in `\r` is applied to the exact bytes, which is how to change them.
+
+## multi_search
+
+Runs many glob and grep searches in one call. Each item dispatches to the same
+ripgrep-backed implementation as the `glob` and `grep` tools, and paths come
+back relative to the working directory.
+
+```json
+{
+  "items": [
+    {
+      "type": "glob",
+      "pattern": "**/*.test.ts",
+      "path": "packages/core"
+    },
+    {
+      "type": "grep",
+      "pattern": "MAX_ITEMS",
+      "path": "packages/core/src",
+      "include": "*.ts"
+    },
+    {
+      "type": "grep",
+      "pattern": "concurrency",
+      "path": "packages/core/src/tool/batch.ts"
+    }
+  ]
+}
+```
+
+| Field     | Required | Behavior                                                                                                                                            |
+| --------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`    | Yes      | `glob` matches file paths; `grep` matches file contents.                                                                                            |
+| `pattern` | Yes      | Glob pattern for `glob`; regular expression or literal text for `grep`.                                                                             |
+| `path`    | No       | Search root relative to the working directory. `glob` needs a directory; `grep` accepts a directory or one file. Defaults to the working directory. |
+| `include` | No       | Glob filter for the files `grep` searches, such as `*.ts`. Ignored by `glob`.                                                                       |
+
+Permission: `glob` or `grep` with the item's `pattern` as its resource.
+
+Notes:
+
+- Per-item output is truncated, so a large batch cannot flood the context. A
+  search returns at most 100 results, the same default limit as `glob` and
+  `grep`; rendering keeps at most 200 lines with each line clipped after 400
+  characters and adds a truncation line when results were cut. Narrow the
+  pattern or path and search again instead of reading a truncated item as
+  complete.
+- `include` applies only to `grep`. A `glob` item with an `include` field
+  ignores it.
+- An invalid glob or regular expression fails only its own item.
+
+## multi_patch
+
+Applies a batch of patch documents, one per item, with the same grammar,
+validation, and permission behavior as `patch`.
+
+```json
+{
+  "items": [
+    {
+      "patch": "*** Begin Patch\n*** Update File: src/config.ts\n@@\n-export const timeout = 10\n+export const timeout = 30\n*** End Patch"
+    },
+    {
+      "patch": "*** Begin Patch\n*** Add File: src/config.test.ts\n+import { timeout } from \"./config\"\n+\n+test(\"timeout\", () => expect(timeout).toBe(30))\n*** End Patch"
+    }
+  ]
+}
+```
+
+| Field   | Required | Behavior                                                                                                                                                                            |
+| ------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `patch` | Yes      | One complete document from `*** Begin Patch` through `*** End Patch`, using `*** Add File:`, `*** Delete File:`, or `*** Update File:` with optional `*** Move to:` and `@@` hunks. |
+
+Permission: `edit` with every path the batch touches.
+
+Notes:
+
+- Items are not transactional. An item that fails after writing reports
+  `Completed before failure: <files>`; earlier items stay applied.
+- Within one item, every hunk is parsed and validated before anything is
+  written, but a write failure after that point leaves the files already
+  written in place.
+- Items that name the same file, including a move destination, apply in
+  submission order. Items naming different files apply concurrently.
+- Invalid grammar, a rejected hunk, and a denied permission each fail only
+  their own item.
+
+## multi_task
+
+Runs several subagents in parallel, one per item, and returns each subagent's
+final text. Each item spawns a fresh child session the way `subagent` does, then
+waits for that child to go idle.
+
+```json
+{
+  "items": [
+    {
+      "description": "Audit the batch tools",
+      "prompt": "Read packages/core/src/tool/batch.ts and the multi_* tools. Report any concurrency or error-handling bug with file and line references.",
+      "agent": "reviewer"
+    },
+    {
+      "description": "Map the team tool",
+      "prompt": "Read packages/core/src/tool/plugin/team.ts and summarize its task board states and transitions."
+    }
+  ],
+  "concurrency": 2
+}
+```
+
+| Field         | Required | Behavior                                                              |
+| ------------- | -------- | --------------------------------------------------------------------- |
+| `items`       | Yes      | Tasks to run, one subagent per item.                                  |
+| `concurrency` | No       | How many subagents run at once; defaults to 8 and is clamped to 1..8. |
+
+Each item takes:
+
+| Field         | Required | Behavior                                                               |
+| ------------- | -------- | ---------------------------------------------------------------------- |
+| `description` | Yes      | Short 3-5 word label, shown to the user and used as the session title. |
+| `prompt`      | Yes      | Complete task for that subagent. The child starts with fresh context.  |
+| `agent`       | No       | Subagent to run the item; defaults to `general`.                       |
+
+Permission: `subagent` with each item's agent ID.
+
+Notes:
+
+- Children do not inherit this conversation. Every detail the child needs must
+  be in its `prompt`.
+- `concurrency` is clamped, not rejected: `0` becomes 1, and anything above 8
+  becomes 8. Each running item is a live model call.
+- An item fails alone when its agent is unknown, cannot run as a subagent (for
+  example, `mode: primary`), is denied, or its child fails or is cancelled.
+- Nesting is limited by `experimental.subagent_depth`; at the limit the call
+  fails before any child starts.
+
+## team
+
+Runs a small team of named agents against a shared task board in the current
+session. `create` starts the team, `assign` puts work on the board, `run`
+executes the board's unblocked tasks as subagents, `status` renders the board,
+and `message` posts a note to a member or the whole team.
+
+```json
+{
+  "action": "create",
+  "members": [
+    { "name": "alice", "role": "researcher" },
+    { "name": "bob", "role": "reviewer", "agent": "reviewer" }
+  ]
+}
+```
+
+| Action    | Fields                                 | Behavior                                                                              |
+| --------- | -------------------------------------- | ------------------------------------------------------------------------------------- |
+| `create`  | `members`                              | Starts or replaces the team. Fails while any task is still running.                   |
+| `assign`  | `task`, `member`, optional `dependsOn` | Adds a pending task for a member; `dependsOn` names an existing task ID such as `t1`. |
+| `run`     | optional `id`                          | Runs every unblocked pending task, or only `id`, up to 4 at a time.                   |
+| `status`  | none                                   | Renders the board. Works even before a team exists.                                   |
+| `message` | `text`, optional `member`              | Posts a note on the board, addressed to one member or the whole team.                 |
+
+Each `members` entry has a unique `name`, a `role`, and an optional `agent` that
+defaults to `general`. Assigned tasks are numbered `t1`, `t2`, and so on, and
+move through `pending`, `running`, `completed`, `failed`, or `blocked`.
+
+```json
+{
+  "action": "assign",
+  "task": "List every call site of multi_read",
+  "member": "alice"
+}
+```
+
+```json
+{
+  "action": "run"
+}
+```
+
+The result includes the action, a one-line message, the rendered board, and a
+`results` array with `taskID`, `task`, `member`, `status` (`completed` or
+`failed`), and the child `sessionID`, `result`, or `error` when present.
+
+Notes:
+
+- Team state is per session and kept in memory. It is not written to disk, so a
+  restart loses the members, tasks, and messages.
+- `assign`, `run`, and `message` require an existing team; call `create` first.
+  `status` renders an empty board instead.
+- `run` waits for the tasks it started and returns their results in the same
+  call. Member sessions are not background continuations to prompt again; give
+  a member more work by assigning another task.
+- `run` skips a task whose dependency has not completed; run again once it has.
+  A task whose dependency failed or was blocked is marked `blocked` and is not
+  run by later calls.
+- An interrupted `run` marks its claimed tasks `failed` rather than leaving them
+  `running`, so the board stays usable.
+- Nesting is limited by `experimental.subagent_depth`, like `multi_task`.
+
+## Choosing between them
+
+| You want to                                   | Use            |
+| --------------------------------------------- | -------------- |
+| Read several files or directories             | `multi_read`   |
+| Create or overwrite several whole files       | `multi_write`  |
+| Make several exact-text changes               | `multi_edit`   |
+| Apply several multi-file patch documents      | `multi_patch`  |
+| Find paths or content across several patterns | `multi_search` |
+| Run independent work in parallel subagents    | `multi_task`   |
+| Split multi-step work across named members    | `team`         |
+
+For a single file, use `read`, `write`, `edit`, or `patch` directly; a batch of
+one adds bookkeeping without saving a turn. For a single search, `glob` and
+`grep` report the same results with less output processing.

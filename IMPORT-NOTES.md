@@ -90,3 +90,30 @@ static ones because no npm package or CI workflow exists for this copy yet.
 Screenshots that are raster captures of the running app (`screenshot.png`,
 `packages/desktop/docs/assets/app-hero-*.png`) still show the old UI text - they
 can only be refreshed by building and capturing the renamed app.
+
+## Backend: batch / parallel tool family
+
+New tools added under `packages/core/src/tool/plugin/`, all built on one shared
+runtime (`packages/core/src/tool/batch.ts`) and registered in
+`packages/core/src/plugin/internal.ts`:
+
+| Tool | What it does |
+| --- | --- |
+| `multi_read` | many files/directories in one page-per-item call |
+| `multi_write` | many files created/overwritten in one call |
+| `multi_edit` | many string-replacement edits, same-path items applied in submission order |
+| `multi_search` | many glob/grep queries, per-item output truncated |
+| `multi_patch` | many patch documents, same-path items ordered, non-transactional |
+| `multi_task` | many subagent tasks in parallel (concurrency clamped 1..8) |
+| `team` | shared task board for named members: create / assign / run / status / message |
+
+Shared properties: ordered `items` input, per-item success or failure (one bad
+item never aborts the batch), bounded concurrency (default 8), hard cap of
+`Batch.MAX_ITEMS` (64) items per call, and a `succeeded`/`failed` summary rendered
+back to the model.
+
+Also fixed while doing this: the external `@opencode/pty*` packages had been
+renamed in `bun.lock` and in two imports, which broke `bun install` and
+typecheck — restored. `packages/core/test/batch.test.ts` covers the batch
+runtime (order, isolation, concurrency, guard, summarisation). Docs page:
+`services/site/src/docs/content/batch-tools.mdx`.

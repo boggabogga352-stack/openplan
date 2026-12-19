@@ -1,5 +1,5 @@
 {
-  "name": "@openplan/pty",
+  "name": "@opencode/pty",
   "version": "0.6.1",
   "description": "Persistent PTY service for OpenPlan",
   "type": "module",

@@ -77,6 +77,7 @@ export const docsSections: DocsSection[] = [
           { title: "References", slug: "references" },
           { title: "Attachments", slug: "attachments" },
           { title: "Tools", slug: "tools" },
+          { title: "Batch and parallel tools", slug: "batch-tools" },
           { title: "MCP servers", slug: "mcp-servers" },
           { title: "Permissions", slug: "permissions" },
           { title: "Policies", slug: "policies" },

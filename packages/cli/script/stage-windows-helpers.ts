@@ -20,7 +20,7 @@ if (outdir === dir) throw new Error("--outdir must not be the package directory"
 process.chdir(dir)
 
 if (!process.argv.includes("--skip-install")) {
-  await $`bun install --no-save --os="win32" --cpu="*" @openplan/pty@${pkg.dependencies["@openplan/pty"]}`
+  await $`bun install --no-save --os="win32" --cpu="*" @opencode/pty@${pkg.dependencies["@opencode/pty"]}`
 }
 
 await rm(outdir, { recursive: true, force: true })

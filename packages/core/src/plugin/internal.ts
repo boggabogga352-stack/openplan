@@ -113,6 +113,13 @@ import { WebFetchTool } from "../tool/plugin/webfetch.js"
 import { WebSearchTool } from "../tool/plugin/websearch.js"
 import { WellKnown } from "../wellknown.js"
 import { WriteTool } from "../tool/plugin/write.js"
+import { MultiReadTool } from "../tool/plugin/multi-read.js"
+import { MultiWriteTool } from "../tool/plugin/multi-write.js"
+import { MultiEditTool } from "../tool/plugin/multi-edit.js"
+import { MultiSearchTool } from "../tool/plugin/multi-search.js"
+import { MultiPatchTool } from "../tool/plugin/multi-patch.js"
+import { MultiTaskTool } from "../tool/plugin/multi-task.js"
+import { TeamTool } from "../tool/plugin/team.js"
 import { AgentPlugin } from "./agent.js"
 import BrowserPlugin from "@openplan/plugin-browser"
 import { BrowserTunnelHost } from "@openplan/plugin-browser/experimental/tunnel-host"
@@ -274,6 +281,13 @@ const pre = [
   WebFetchTool.Plugin,
   WebSearchTool.Plugin,
   WriteTool.Plugin,
+  MultiReadTool.Plugin,
+  MultiWriteTool.Plugin,
+  MultiEditTool.Plugin,
+  MultiSearchTool.Plugin,
+  MultiPatchTool.Plugin,
+  MultiTaskTool.Plugin,
+  TeamTool.Plugin,
   WarmingPlugin.Plugin,
 ] as const satisfies readonly InternalPlugin[]
 

@@ -6,22 +6,15 @@ import { CodeMode, Namespace, Tool } from "@openplan/codemode"
 import type {
   Content,
   Context as ToolContext,
-  Error,
   Info,
   Metadata,
   Namespace as ToolNamespace,
   Result,
 } from "@openplan/schema/tool"
+import type { Durable as DurableExecute } from "@openplan/schema/tool"
 import { Identifier } from "@openplan/schema/identifier"
 import { TextBoundary } from "@openplan/util/text-boundary"
-import {
-  CallID,
-  durable as durableExecute,
-  type Durable as DurableExecute,
-  durablePhases,
-  Error as ToolError,
-  isIdempotent,
-} from "@openplan/schema/tool"
+import { CallID, durable, durablePhases, Error, isIdempotent } from "@openplan/schema/tool"
 import { Clock, Context, Deferred, Duration, Effect, Exit, Fiber, Option, Ref, Schema, Scope, Semaphore } from "effect"
 import type { SessionSchema } from "../session/schema.js"
 import { toSessionError } from "../session/to-session-error.js"
@@ -372,7 +365,7 @@ type RunData = typeof RunData.Type
 const RUN_STATE_FORMAT = "run-state/1"
 
 const lost = (runID: string) =>
-  new ToolError({
+  new Error({
     message: `Script ${runID} was lost: its saved state is gone or can't be resumed by this OpenPlan build.`,
   })
 
@@ -1024,11 +1017,11 @@ export const create = (options: {
         })
 
   // Start runs the program in this process; wait settles it, or resumes it from its snapshot in a fresh process.
-  const phases: DurableExecute<CodeMode.Input, typeof ExecuteOutput, RunData> = durableExecute({
+  const phases: DurableExecute<CodeMode.Input, typeof ExecuteOutput, RunData> = durable({
     start: ({ code }: CodeMode.Input, context) =>
       Effect.gen(function* () {
         if (options.mode.full && options.handoff?.active() === true)
-          return yield* new ToolError({ message: ServerHandoff.REFUSED })
+          return yield* new Error({ message: ServerHandoff.REFUSED })
         // Inside a Code Mode job the run is the job, so a handoff's snapshot is found again by its ID. Another
         // blocking job (a subagent, say) still gets a fresh run ID.
         const runID = (yield* CodeModeJobRun.RunID) ?? `cmr_${Identifier.ascending()}`

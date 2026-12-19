@@ -22,7 +22,7 @@ import { location, tempLocationLayer } from "./fixture/location"
 import { disabledPersistentPtyLayer } from "./fixture/persistent-pty"
 import { daemonShells, until } from "./fixture/shell-daemon"
 import { tmpdirScoped } from "./fixture/tmpdir"
-import { binaryPath } from "@openplan/pty"
+import { binaryPath } from "@opencode/pty"
 import { it } from "./lib/effect"
 
 const windows = process.platform === "win32"
