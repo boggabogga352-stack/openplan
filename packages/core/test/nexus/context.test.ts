@@ -149,7 +149,7 @@ describe("Nexus context packing", () => {
   })
 
   test("compresses a large section once, keeping one entry", () => {
-    const sections = [section("huge", `${`head `.repeat(400)}TAIL`, 1, { minTokens: 50 })]
+    const sections = [section("huge", `${"head ".repeat(400)}TAIL`, 1, { minTokens: 50 })]
 
     const result = packContext(sections, 100)
 
@@ -183,7 +183,7 @@ describe("Nexus context packing", () => {
   })
 
   test("never exceeds the requested compression budget", () => {
-    const text = `${`alpha `.repeat(500)}${`omega `.repeat(500)}`
+    const text = `${"alpha ".repeat(500)}${"omega ".repeat(500)}`
 
     for (const tokens of [1, 2, 5, 7, 10, 50, 100]) {
       const result = compressSection(section("s", text), tokens)
