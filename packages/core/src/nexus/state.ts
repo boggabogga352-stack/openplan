@@ -9,7 +9,7 @@
 export * as NexusState from "./state.js"
 
 import { Effect, Option, Schema } from "effect"
-import type { KV } from "../kv.js"
+import { KV } from "../kv.js"
 
 export const PREFIX = "nexus/"
 export const planKey = (sessionID: string) => `${PREFIX}plan/${sessionID}`
