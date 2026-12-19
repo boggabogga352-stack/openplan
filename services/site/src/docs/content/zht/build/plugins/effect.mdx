@@ -489,7 +489,7 @@ effect: (ctx) =>
           session.prompt({
             ...input.prompt,
             sessionID: input.sessionID,
-            text: `Review these changes for security issues.\n\n${input.prompt.text}`,
+            text: `Review these changes for security issues.\\n\\n${input.prompt.text}`,
             delivery: input.delivery,
           }).pipe(Effect.asVoid),
       })
@@ -1549,7 +1549,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@openplan/plugin": "latest"
   },
   "peerDependencies": {
     "effect": "^4.0.1"
