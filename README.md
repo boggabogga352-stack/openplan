@@ -7,11 +7,10 @@
     </picture>
   </a>
 </p>
-<p align="center">The open source AI coding agent.</p>
+<p align="center">A local-first AI coding agent for the terminal.</p>
 <p align="center">
-  <a href="https://openplan.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@openplan/cli"><img alt="npm" src="https://img.shields.io/badge/npm-@openplan%2Fcli-CB3837?style=flat-square&logo=npm&logoColor=white" /></a>
-  <a href="https://github.com/boggabogga352-stack/openplan/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/badge/version-2.6.4-242424?style=flat-square" /></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-242424?style=flat-square" /></a>
+  <a href="https://github.com/boggabogga352-stack/openplan/releases"><img alt="Releases" src="https://img.shields.io/badge/releases-GitHub-242424?style=flat-square" /></a>
 </p>
 
 <p align="center">
@@ -39,86 +38,133 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/boggabogga352-stack/openplan">
-    <picture>
-      <source srcset="services/site/public/v1/docs/assets/lander/openplan-banner-dark.png" media="(prefers-color-scheme: dark)">
-      <source srcset="services/site/public/v1/docs/assets/lander/openplan-banner-light.png" media="(prefers-color-scheme: light)">
-      <img src="services/site/public/v1/docs/assets/lander/openplan-banner-light.png" alt="OpenPlan" width="100%">
-    </picture>
-  </a>
-</p>
-
 ---
 
-### Installation
+## What this is
+
+OpenPlan is an AI coding agent that runs on your own machine. You point it at a
+directory, it reads files, runs commands, edits code, and keeps a transcript you
+can resume later. The terminal UI, the HTTP server, session storage, MCP servers,
+and the plugin host all live in this repository.
+
+It descends from the MIT-licensed [opencode](https://github.com/sst/opencode)
+codebase, renamed and rebuilt as OpenPlan. Credit for the original architecture
+belongs to that project and its contributors.
+
+There is no hosted service. No account to create, no cloud to sign into, and no
+installer served from a domain the project does not own. Everything below is
+either a file in this repo or an artifact attached to a GitHub release here.
+
+## Requirements
+
+- [Bun](https://bun.sh) 1.4.4 or newer. The repo pins exactly that version in
+  `package.json` and `bun.lock`.
+- `git` on `PATH`.
+- Node.js 22+ only if you want the Node build (`bun run --cwd packages/cli
+  build:node`) instead of the compiled binary.
+
+## Install
+
+### From a release
+
+Every release on the [releases page](https://github.com/boggabogga352-stack/openplan/releases)
+carries the same set of artifacts:
+
+| Asset                              | Platform                    |
+| ---------------------------------- | --------------------------- |
+| `openplan-linux-x64.tar.gz`        | Linux, glibc, x86-64        |
+| `OpenPlan-<version>-x64.AppImage`  | Linux, glibc, x86-64        |
+| `openplan-windows-x64.zip`         | Windows, x86-64 (`exe`)     |
+| `openplan-darwin-arm64.tar.gz`     | macOS, Apple silicon        |
+| `openplan-<version>-source.zip`    | Source, zipped              |
+| `openplan-<version>-source.tar.gz` | Source, tarball             |
+
+Unpack the archive and run `bin/openplan`. The AppImage is self-contained:
 
 ```bash
-# YOLO
-curl -fsSL https://openplan.ai/v2/install | bash
-
-# Package managers
-npm i -g @openplan/cli@latest      # or bun/pnpm/yarn
-brew install anomalyco/tap/openplan-v2 # macOS and Linux (recommended, always up to date)
-brew install openplan              # macOS and Linux (official brew formula, updated less)
-sudo pacman -S openplan            # Arch Linux (Stable)
-paru -S openplan-beta              # Arch Linux (Latest from AUR)
-mise use -g openplan               # Any OS
-nix run github:anomalyco/openplan  # Nix
+chmod +x OpenPlan-2.6.4-x64.AppImage
+./OpenPlan-2.6.4-x64.AppImage --help
 ```
 
-> [!TIP]
-> Remove versions older than 0.1.x before installing.
-
-### Desktop App (BETA)
-
-OpenPlan is also available as a desktop application. Download it from [openplan.ai/download](https://openplan.ai/download).
-
-| Platform              | Download                           |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `openplan-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `openplan-desktop-mac-x64.dmg`     |
-| Windows               | `openplan-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm`, or `.AppImage`     |
+### From source
 
 ```bash
-# macOS (Homebrew)
-brew install --cask openplan-desktop
+git clone https://github.com/boggabogga352-stack/openplan.git
+cd openplan
+bun install
+bun run --cwd packages/cli script/build.ts --single
+# binary: packages/cli/dist/cli-<os>-<arch>/bin/openplan
 ```
 
-To build OpenPlan (Rune) from source or try `dev` desktop builds, see [`packages/desktop`](./packages/desktop).
+`--single` builds for the machine you are on. Add `--skip-web-ui` when you do not
+have the desktop web bundle at `packages/desktop/target/web`; the CLI works
+without it. Cross-compiling is supported by passing `OPENPLAN_TARGET`, for
+example `OPENPLAN_TARGET=win32-x64`, but the platform's native helper packages
+must be installed first.
 
-#### Installation Directory
+You can also run straight from source without building:
 
-The install script installs OpenPlan to `$HOME/.openplan/bin`.
+```bash
+bun run dev          # TUI against a private server
+bun run dev:site     # the documentation site in services/site
+```
 
-### Agents
+## Run it
 
-OpenPlan includes two built-in agents you can switch between with the `Tab` key.
+```bash
+openplan --help              # every subcommand
+openplan auth login          # connect a model provider
+openplan serve               # start the HTTP API and web server
+openplan run "fix the failing test"
+openplan session list
+```
 
-- **build** - Default, full-access agent for development work
-- **plan** - Read-only agent for analysis and code exploration
-  - Denies file edits by default
-  - Asks permission before running bash commands
-  - Ideal for exploring unfamiliar codebases or planning changes
+Sessions, credentials, and config live under `~/.config/openplan`,
+`~/.local/share/openplan`, and `~/.local/state/openplan`. Set
+`OPENPLAN_CONFIG_DIR` to move the config directory.
 
-Also included is a **general** subagent for complex searches and multistep tasks.
-This is used internally and can be invoked using `@general` in messages.
+## Documentation
 
-Learn more about [agents](https://openplan.ai/docs/agents).
+The docs are Markdown/MDX in `services/site/src/docs`. Nothing is deployed
+publicly, so read them locally:
 
-### Documentation
+```bash
+bun run dev:site
+```
 
-For more info on how to configure OpenPlan, [**head over to our docs**](https://openplan.ai/docs).
+## Backend
 
-### Contributing
+The agent loop is split into two toolkits under `packages/core/src`:
 
-If you're interested in contributing to OpenPlan, please read our [contributing docs](./CONTRIBUTING.md) before submitting a pull request.
+- `autonomy/` — planning, scheduling, delegation contracts, verification,
+  review, recovery, journals, replay, context paging, the repo graph.
+- `engine/` — runtime machinery: cache, model router, circuit breaker, rate
+  limiter, retry, metrics, health, audit log, secret redaction, request
+  coalescing, work queue, retrieval index, chunker, token budget, diff
+  application, JSON guard, shell-risk classifier, cost ledger, A/B experiments,
+  evidence ledger, offline evaluation, resumable workflows.
 
-### Building on OpenPlan
+Both are dependency-free and deterministic, and neither imports the UI. Run
+their suites with:
 
-If you are working on a project that's related to OpenPlan and is using "openplan" as part of its name, for example "openplan-dashboard" or "openplan-mobile", please add a note to your README to clarify that it is not built by the OpenPlan team and is not affiliated with us in any way.
+```bash
+cd packages/core
+bun test test/autonomy-*.test.ts test/engine-*.test.ts
+```
 
----
+Type checking and linting from the repo root:
 
-**Join our community** [Discord](https://discord.gg/openplan) | [X.com](https://x.com/openplan)
+```bash
+bun run check        # oxlint + ast-grep rules + tsc project build
+bun run typecheck
+```
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. The short
+version: small commits, one concern each, and run `bun run check` before you push.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The original copyright notice from the opencode
+project is kept in that file and must stay there.
