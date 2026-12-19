@@ -1,0 +1,31 @@
+---
+title: "Effect-плагины"
+description: "Пишите серверные плагины с помощью API плагинов, нативного для Effect."
+---
+
+`@openplan/plugin/effect` — версия API плагинов OpenPlan, нативная для Effect. Его операции контекста возвращают
+Effect или Stream, обратные вызовы возвращают Effect, а время жизни плагина представлено `Scope`.
+
+OpenPlan предоставляет `effect` (включая экспортируемые подпути `effect/*`) и `@openplan/plugin` во время работы при загрузке
+плагинов и их зависимостей из `node_modules`. Устанавливайте их как peer/dev-зависимости для локальной проверки типов и тестирования,
+а не включайте в бандл плагина.
+
+```sh
+bun add --peer @openplan/plugin effect@4.0.1
+```
+
+Экспортируйте Effect-плагин из `.openplan/plugins/`, чтобы он загружался автоматически.
+
+```ts title=".openplan/plugins/concise/index.ts"
+import { Plugin } from "@openplan/plugin/effect"
+import { Effect } from "effect"
+
+export default Plugin.define({
+  id: "example",
+  effect: (ctx) =>
+    Effect.gen(function* () {
+      const storage = ctx.storage
+      yield* storage.set("loaded", true)
+    }),
+})
+```
