@@ -207,4 +207,152 @@ describe("SharedCache", () => {
       expect(loads.slow).toBe(1)
     }),
   )
+
+  it.effect("computes once for concurrent requests of the same key", () =>
+    Effect.gen(function* () {
+      const cache = yield* SharedCache.Service
+      const gate = yield* Deferred.make<void>()
+      const loads = { count: 0 }
+      const get = () =>
+        cache.get({
+          key: "shared",
+          load: Deferred.await(gate).pipe(
+            Effect.andThen(
+              Effect.sync(() => {
+                loads.count++
+                return loads.count
+              }),
+            ),
+          ),
+        })
+
+      const both = yield* Effect.all([get(), get()], { concurrency: "unbounded" }).pipe(
+        Effect.forkChild({ startImmediately: true }),
+      )
+      yield* Effect.yieldNow
+      yield* Deferred.succeed(gate, undefined)
+      expect(yield* Fiber.join(both)).toEqual([1, 1])
+      expect(loads.count).toBe(1)
+    }),
+  )
+
+  it.effect("counts hits for fresh and joined reads and misses for loads it starts", () =>
+    Effect.gen(function* () {
+      const cache = yield* SharedCache.Service
+      const gate = yield* Deferred.make<void>()
+      const load = Deferred.await(gate).pipe(Effect.as(1))
+
+      const both = yield* Effect.all(
+        [cache.get({ key: "stats", load }), cache.get({ key: "stats", load })],
+        { concurrency: "unbounded" },
+      ).pipe(Effect.forkChild({ startImmediately: true }))
+      yield* Effect.yieldNow
+      yield* Deferred.succeed(gate, undefined)
+      expect(yield* Fiber.join(both)).toEqual([1, 1])
+      expect(cache.stats()).toMatchObject({ hits: 1, misses: 1 })
+
+      expect(yield* cache.get({ key: "stats", load })).toBe(1)
+      expect(cache.stats()).toMatchObject({ hits: 2, misses: 1 })
+
+      expect(yield* cache.get({ key: "stats", force: true, load: Effect.succeed(2) })).toBe(2)
+      expect(cache.stats()).toMatchObject({ hits: 2, misses: 2 })
+    }),
+  )
+
+  it.effect("keeps at most capacity entries, evicting the least recently used idle key", () =>
+    Effect.gen(function* () {
+      const cache = yield* SharedCache.Service
+      const { capacity } = cache.stats()
+      const visit = (key: string, value: number) => cache.get({ key, load: Effect.succeed(value) })
+
+      yield* Effect.forEach(
+        Array.from({ length: capacity }, (_, index) => index),
+        (index) => visit(`key:${index}`, index),
+        { discard: true },
+      )
+      expect(cache.stats()).toMatchObject({ size: capacity, misses: capacity, evictions: 0 })
+
+      // Touch the oldest key so the next insert drops its neighbour instead.
+      expect(yield* visit("key:0", -1)).toBe(0)
+      expect(cache.stats()).toMatchObject({ hits: 1, misses: capacity })
+
+      expect(yield* visit("overflow", 42)).toBe(42)
+      expect(cache.stats()).toMatchObject({ size: capacity, misses: capacity + 1, evictions: 1 })
+
+      // `key:1` was the least recently used, so it is gone and this load runs again.
+      expect(yield* visit("key:1", -1)).toBe(-1)
+      expect(cache.stats()).toMatchObject({ size: capacity, misses: capacity + 2, evictions: 2 })
+
+      expect(yield* visit("key:0", -1)).toBe(0)
+      expect(cache.stats()).toMatchObject({ size: capacity, misses: capacity + 2, evictions: 2 })
+    }),
+  )
+
+  it.effect("invalidation cancels a running load and never caches its result", () =>
+    Effect.gen(function* () {
+      const cache = yield* SharedCache.Service
+      const gate = yield* Deferred.make<string>()
+      const loads = { count: 0 }
+      const running = yield* cache
+        .get({
+          key: "stale",
+          load: Deferred.await(gate).pipe(
+            Effect.andThen(
+              Effect.sync(() => {
+                loads.count++
+                return "stale"
+              }),
+            ),
+          ),
+        })
+        .pipe(Effect.forkChild({ startImmediately: true }))
+      yield* Effect.yieldNow
+
+      yield* cache.invalidate("stale")
+      // Repeating it, including while nothing is cached, is a no-op.
+      yield* cache.invalidate("stale")
+      yield* Deferred.succeed(gate, "stale")
+      expect(Exit.hasInterrupts(yield* Effect.exit(Fiber.join(running)))).toBe(true)
+
+      expect(yield* cache.get({ key: "stale", load: Effect.succeed("fresh") })).toBe("fresh")
+      expect(loads.count).toBe(0)
+      expect(yield* cache.get({ key: "stale", load: Effect.fail("offline").pipe(Effect.as("unused")) })).toBe("fresh")
+    }),
+  )
+
+  it.effect("clear drops every entry and cancels running loads idempotently", () =>
+    Effect.gen(function* () {
+      const cache = yield* SharedCache.Service
+      const gate = yield* Deferred.make<void>()
+      const loads = { count: 0 }
+      const get = (key: string) =>
+        cache
+          .get({
+            key,
+            load: Deferred.await(gate).pipe(
+              Effect.andThen(
+                Effect.sync(() => {
+                  loads.count++
+                  return key
+                }),
+              ),
+            ),
+          })
+          .pipe(Effect.forkChild({ startImmediately: true }))
+
+      const first = yield* get("a")
+      const second = yield* get("b")
+      yield* Effect.yieldNow
+      yield* cache.clear()
+      yield* cache.clear()
+      yield* Deferred.succeed(gate, undefined)
+      expect(Exit.hasInterrupts(yield* Effect.exit(Fiber.join(first)))).toBe(true)
+      expect(Exit.hasInterrupts(yield* Effect.exit(Fiber.join(second)))).toBe(true)
+      expect(cache.stats()).toMatchObject({ size: 0 })
+      expect(loads.count).toBe(0)
+
+      expect(yield* cache.get({ key: "a", load: Effect.succeed("reloaded") })).toBe("reloaded")
+      expect(cache.stats()).toMatchObject({ size: 1, misses: 3 })
+    }),
+  )
 })

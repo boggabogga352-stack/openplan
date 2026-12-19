@@ -33,6 +33,10 @@ import {
   type WireResponse,
 } from "./daemon.js"
 import { resolveBinary } from "#persistent-pty-binary"
+import type { Replay } from "./ring-buffer.js"
+
+export { DEFAULT_HISTORY_BYTES, OutputRingBuffer } from "./ring-buffer.js"
+export type { Dropped, Replay } from "./ring-buffer.js"
 
 export { Handoff } from "@openplan/schema/persistent-pty"
 export { available } from "#persistent-pty-binary"
@@ -41,6 +45,8 @@ export const Options = Schema.Struct({
   handoff: Schema.optional(Handoff),
   /** Parent of per-server daemon runtime directories; defaults to `<state>/pty`. */
   root: Schema.optional(Schema.String),
+  /** Recent output retained per terminal for late readers and reconnects; defaults to 1 MiB. */
+  historyBytes: Schema.optional(Schema.Int.check(Schema.isGreaterThan(0))),
 })
 export type Options = typeof Options.Type
 
@@ -156,6 +162,11 @@ export interface Interface {
   ) => Effect.Effect<void, NotFoundError | UnavailableError>
   readonly rename: (id: Pty.ID, title: string | null) => Effect.Effect<Info, NotFoundError | UnavailableError>
   readonly snapshot: (id: Pty.ID) => Effect.Effect<Snapshot, NotFoundError | UnavailableError>
+  /**
+   * Recent output this server retained for a terminal, from `from` on. Works without the daemon, so a late reader
+   * or a reconnecting client can replay what the daemon may no longer hold.
+   */
+  readonly history: (id: Pty.ID, from?: number) => Effect.Effect<Replay | null>
   readonly read: (sessionID: Session.ID, lines?: number) => Effect.Effect<ReadResult | null, UnavailableError>
   readonly remove: (id: Pty.ID) => Effect.Effect<void, NotFoundError | UnavailableError>
   readonly shutdown: () => Effect.Effect<void, UnavailableError>
@@ -199,6 +210,7 @@ const makeLayer = (options: Options = {}) =>
             throw error
           })),
         options.handoff,
+        { historyBytes: options.historyBytes },
       ).pipe(Effect.mapError(unavailable))
       const removing = new Set<Pty.ID>()
       // Controller activity selects a terminal; observer reads and pane visibility do not.
@@ -299,6 +311,11 @@ const makeLayer = (options: Options = {}) =>
           cursor: { x: response.cursor_x, y: response.cursor_y },
         }
       })
+
+      const history = (id: Pty.ID, from?: number) => {
+        const parsed = parseID(id)
+        return Effect.succeed(parsed === undefined ? null : (daemon.history(parsed, from) ?? null))
+      }
 
       const read = Effect.fnUntraced(function* (sessionID: Session.ID, lines?: number) {
         if (lines !== undefined && !Schema.is(ReadLines)(lines))
@@ -485,6 +502,7 @@ const makeLayer = (options: Options = {}) =>
         input,
         rename,
         snapshot,
+        history,
         read,
         remove,
         shutdown,

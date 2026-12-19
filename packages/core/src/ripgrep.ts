@@ -1,6 +1,6 @@
 export * as Ripgrep from "./ripgrep.js"
 
-import { Context, Effect, Fiber, Layer, Schema, Stream } from "effect"
+import { Context, Duration, Effect, Fiber, Layer, Schema, Stream } from "effect"
 import { ChildProcess } from "effect/process"
 import { Entry, Match } from "@openplan/schema/filesystem"
 import { makeLocationNode } from "@openplan/util/effect/app-node"
@@ -20,6 +20,9 @@ import { RipgrepBinary } from "./ripgrep/binary.js"
 const ERROR_BYTES = 8 * 1024
 export const MAX_SUBMATCHES = 100
 export const MAX_LINE_CHARS = 2_000
+export const MAX_RESULTS = 100_000
+export const DEFAULT_TIMEOUT = Duration.seconds(60)
+const KILL_AFTER = "1 second"
 
 // rg reports data that is not valid UTF-8 as base64 `bytes` instead of `text`.
 const RawData = Schema.Union([Schema.Struct({ text: Schema.String }), Schema.Struct({ bytes: Schema.String })])
@@ -77,10 +80,18 @@ export class Error extends Schema.TaggedError<Error>()("Ripgrep.Error", {
 
 export class InvalidGlobError extends Error {}
 
+export class TimeoutError extends Error {}
+
 export class InvalidPatternError extends Schema.TaggedError<InvalidPatternError>()("Ripgrep.InvalidPatternError", {
   pattern: Schema.String,
   message: Schema.String,
 }) {}
+
+export interface Truncation {
+  readonly returned: number
+  readonly requested: number
+  readonly reason: "limit" | "max-results"
+}
 
 export interface FindInput {
   readonly environment: Environment.Interface
@@ -91,7 +102,9 @@ export interface FindInput {
   readonly hidden?: boolean
   readonly follow?: boolean
   readonly signal?: AbortSignal
+  readonly timeout?: Duration.Input
   readonly onEntry?: (entry: Entry) => Effect.Effect<void>
+  readonly onTruncated?: (truncation: Truncation) => Effect.Effect<void>
 }
 
 export interface GlobInput {
@@ -102,6 +115,8 @@ export interface GlobInput {
   readonly hidden?: boolean
   readonly follow?: boolean
   readonly signal?: AbortSignal
+  readonly timeout?: Duration.Input
+  readonly onTruncated?: (truncation: Truncation) => Effect.Effect<void>
 }
 
 export interface GrepInput {
@@ -114,6 +129,8 @@ export interface GrepInput {
   readonly caseSensitive?: boolean
   readonly limit: number
   readonly signal?: AbortSignal
+  readonly timeout?: Duration.Input
+  readonly onTruncated?: (truncation: Truncation) => Effect.Effect<void>
 }
 
 export interface Interface {
@@ -145,10 +162,14 @@ const layer = Layer.effect(
       readonly args: string[]
       readonly limit: number
       readonly signal?: AbortSignal
+      readonly timeout?: Duration.Input
       readonly parse: (line: string) => Effect.Effect<A | undefined, Error>
       readonly pattern?: string
       readonly onItem?: (item: A) => Effect.Effect<void>
+      readonly onTruncated?: (truncation: Truncation) => Effect.Effect<void>
     }) => {
+      const requested = Math.max(0, input.limit)
+      const limit = Math.min(requested, MAX_RESULTS)
       const program = Effect.scoped(
         Effect.gen(function* () {
           const command = !input.environment.rg
@@ -159,7 +180,12 @@ const layer = Layer.effect(
                   Effect.mapError((cause) => failure(`Unable to resolve ripgrep on ${input.environment.id}`, cause)),
                 )
           const handle = yield* input.environment.spawner.spawn(
-            ChildProcess.make(command, input.args, { cwd: input.cwd, extendEnv: true, stdin: "ignore" }),
+            ChildProcess.make(command, input.args, {
+              cwd: input.cwd,
+              extendEnv: true,
+              stdin: "ignore",
+              forceKillAfter: KILL_AFTER,
+            }),
           )
           const stderrFiber = yield* collectStream(handle.stderr, ERROR_BYTES).pipe(
             Effect.map((output) => output.buffer.toString("utf8")),
@@ -172,14 +198,22 @@ const layer = Layer.effect(
             Stream.mapEffect(input.parse),
             Stream.filter((row): row is A => row !== undefined),
             Stream.tap((row) => {
-              if (!input.onItem || observed++ >= input.limit) return Effect.void
+              if (!input.onItem || observed++ >= limit) return Effect.void
               return input.onItem(row)
             }),
-            Stream.take(input.limit + 1),
+            Stream.take(limit + 1),
             Stream.runCollect,
           )
-          const truncated = rows.length > input.limit
-          if (truncated) return rows.slice(0, input.limit)
+          if (rows.length > limit) {
+            yield* handle.kill({ killSignal: "SIGTERM", forceKillAfter: KILL_AFTER }).pipe(Effect.ignore)
+            if (input.onTruncated)
+              yield* input.onTruncated({
+                returned: limit,
+                requested,
+                reason: requested > MAX_RESULTS ? "max-results" : "limit",
+              })
+            return rows.slice(0, limit)
+          }
 
           const code = yield* handle.exitCode
           const stderr = yield* Fiber.join(stderrFiber)
@@ -197,7 +231,21 @@ const layer = Layer.effect(
           return code === 1 ? [] : rows
         }),
       )
-      const abortable = input.signal ? program.pipe(Effect.raceFirst(waitForAbort(input.signal))) : program
+      const timeout = Duration.fromInputUnsafe(input.timeout ?? DEFAULT_TIMEOUT)
+      const timed = Number.isFinite(Duration.toMillis(timeout))
+        ? program.pipe(
+            Effect.timeoutOrElse({
+              duration: timeout,
+              orElse: () =>
+                Effect.fail(
+                  new TimeoutError({
+                    message: `Search timed out after ${Duration.format(timeout)}. Consider using a more specific path or pattern.`,
+                  }),
+                ),
+            }),
+          )
+        : program
+      const abortable = input.signal ? timed.pipe(Effect.raceFirst(waitForAbort(input.signal))) : timed
       return abortable.pipe(
         Effect.mapError((cause) =>
           cause instanceof Error || cause instanceof InvalidPatternError
@@ -214,6 +262,8 @@ const layer = Layer.effect(
           cwd: input.cwd,
           limit: input.limit,
           signal: input.signal,
+          timeout: input.timeout,
+          onTruncated: input.onTruncated,
           args: [
             "--no-config",
             "--files",
@@ -243,6 +293,8 @@ const layer = Layer.effect(
           cwd: input.cwd,
           limit: input.limit,
           signal: input.signal,
+          timeout: input.timeout,
+          onTruncated: input.onTruncated,
           args: [
             "--no-config",
             "--files",

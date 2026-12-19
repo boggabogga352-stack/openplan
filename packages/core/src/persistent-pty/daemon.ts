@@ -4,6 +4,7 @@ import net from "node:net"
 import path from "node:path"
 import { Cause, Data, Duration, Effect, Schema, Semaphore } from "effect"
 import type { Handoff } from "@openplan/schema/persistent-pty"
+import { DEFAULT_HISTORY_BYTES, OutputRingBuffer, type Replay } from "./ring-buffer.js"
 
 const ProtocolVersion = 9
 const MaxFrameBytes = 8 * 1024 * 1024
@@ -146,6 +147,13 @@ export type StreamEvent =
       readonly checkpoint: Uint8Array
     }
   | { readonly type: "exited"; readonly exitCode?: number; readonly finalOffset: number }
+  | {
+      /** Bytes the daemon no longer retains could not be recovered, so the stream skips from `offset`. */
+      readonly type: "output_gap"
+      readonly offset: number
+      readonly bytes: number
+      readonly chunks: number
+    }
   | { readonly type: "controller_changed"; readonly attachmentID?: string; readonly generation: number }
   | { readonly type: "title_changed"; readonly title: string }
   | { readonly type: "foreground_process_changed"; readonly process: string | null }
@@ -174,6 +182,22 @@ export type DaemonAttachment = {
   readonly detach: () => void
 }
 
+/** How a live subscription ended: the process exited, the caller detached, or its connection dropped. */
+type SubscriptionEnd = "exited" | "detached" | "closed"
+
+type LiveSubscription = DaemonAttachment & { readonly ended: Promise<SubscriptionEnd> }
+
+export type TransportOptions = {
+  /** Recent output retained per terminal for a reader that attaches late or reconnects. */
+  readonly historyBytes?: number
+  /** Re-subscribing after a dropped daemon connection: how many times, and the backoff range in milliseconds. */
+  readonly reconnect?: {
+    readonly attempts?: number
+    readonly delay?: number
+    readonly maxDelay?: number
+  }
+}
+
 /**
  * `connect`, `spawn`, `registration` and `protocol` mean the daemon could not be reached or started and the
  * request never ran. `response` means the request was sent but its reply was lost. `request` is the daemon's
@@ -193,6 +217,8 @@ export interface DaemonTransport {
   readonly shutdown: Effect.Effect<WireResponse | undefined, DaemonError>
   readonly handoff: Effect.Effect<Handoff | null, DaemonError>
   readonly subscribe: (id: number, input: SubscribeInput) => Effect.Effect<DaemonAttachment, DaemonError>
+  /** Recent output this server retained for a terminal, from `from` on; undefined when nothing was recorded. */
+  readonly history: (id: number, from?: number) => Replay | undefined
 }
 
 export const makeDaemonTransport = Effect.fn("PersistentPty.makeDaemonTransport")(function* (
@@ -200,13 +226,26 @@ export const makeDaemonTransport = Effect.fn("PersistentPty.makeDaemonTransport"
   initialID: string,
   binary: () => Promise<string> = () => Promise.resolve(process.env.OPENPLAN_PTY_BIN || "openplan-pty"),
   inherited?: Handoff,
+  options?: TransportOptions,
 ) {
   const startup = Semaphore.makeUnsafe(1)
+  // Follow loops outlive a single attachment but end with the transport, so that a dropped connection can resume.
+  const scope = yield* Effect.scope
   // Each daemon owns the runtime directory `<root>/<id>`.
   let id = initialID
   let registration: Registration | undefined
   let owner: Awaited<ReturnType<typeof openOwner>> | undefined
   let closed = false
+  const historyBytes = options?.historyBytes ?? DEFAULT_HISTORY_BYTES
+  // Recent output per terminal, shared by every subscription, so a late reader can replay what it missed.
+  const history = new Map<number, OutputRingBuffer>()
+  const tail = (terminalID: number) => {
+    const existing = history.get(terminalID)
+    if (existing) return existing
+    const created = new OutputRingBuffer(historyBytes)
+    history.set(terminalID, created)
+    return created
+  }
   // Set once a daemon we spawned turned out to speak another protocol.
   let incompatible: DaemonError | undefined
   yield* Effect.addFinalizer(() =>
@@ -376,7 +415,7 @@ export const makeDaemonTransport = Effect.fn("PersistentPty.makeDaemonTransport"
     withRegistration(shouldStart, (current) => oneShot(current, value))
 
   const request = Effect.fnUntraced(function* (value: object, shouldStart = false) {
-    return yield* attempt(value, shouldStart).pipe(
+    const response = yield* attempt(value, shouldStart).pipe(
       Effect.catch((error) => {
         if (error.kind === "registration") return attempt(value, shouldStart)
         if (error.kind !== "connect") return Effect.fail(error)
@@ -385,6 +424,10 @@ export const makeDaemonTransport = Effect.fn("PersistentPty.makeDaemonTransport"
         return attempt(value, true)
       }),
     )
+    // A terminated terminal is gone for good, so its retained output must not be replayed to the next reader.
+    const target = value as { op?: unknown; id?: unknown }
+    if (target.op === "terminate" && typeof target.id === "number") history.delete(target.id)
+    return response
   })
 
   const requestIfRunning = (value: object) =>
@@ -405,6 +448,7 @@ export const makeDaemonTransport = Effect.fn("PersistentPty.makeDaemonTransport"
   const shutdown = Effect.gen(function* () {
     const response = yield* requestIfRunning({ op: "shutdown" })
     registration = undefined
+    history.clear()
     if (!response) return undefined
     const deadline = Date.now() + 5_000
     while (Date.now() < deadline) {
@@ -445,13 +489,87 @@ export const makeDaemonTransport = Effect.fn("PersistentPty.makeDaemonTransport"
   )
 
   const subscribe = Effect.fn("PersistentPty.daemon.subscribe")(function* (terminalID: number, input: SubscribeInput) {
-    const attempt = withRegistration(false, (current) =>
-      Effect.tryPromise({
-        try: () => subscribePromise(current, terminalID, input),
-        catch: (cause) => (cause instanceof DaemonError ? cause : failure("connect", cause)),
-      }),
-    )
-    return yield* attempt.pipe(Effect.catch((error) => (error.kind === "registration" ? attempt : Effect.fail(error))))
+    const retained = tail(terminalID)
+    // Where the reader is: replayed bytes never repeat, even when the daemon resends an overlap.
+    const cursor = { value: input.cursor }
+    const state = { detached: false }
+
+    const open = (from: number, retries = 1): Effect.Effect<LiveSubscription, DaemonError> =>
+      withRegistration(false, (current) =>
+        Effect.tryPromise({
+          try: () => subscribePromise(current, terminalID, input, from, cursor, retained),
+          catch: (cause) => (cause instanceof DaemonError ? cause : failure("connect", cause)),
+        }),
+      ).pipe(
+        Effect.catch((error) =>
+          error.kind === "registration" && retries > 0 ? open(from, retries - 1) : Effect.fail(error),
+        ),
+      )
+
+    const first = yield* open(input.cursor)
+    cursor.value = Math.max(cursor.value, first.replay.endOffset)
+    // Keep what the daemon replayed, so a later reader can start here even if the daemon cannot replay it again.
+    retained.push(first.replay.availableOffset, first.replay.data)
+
+    // The daemon may drop a connection while the terminal keeps running. Its offset-addressed replay lets this
+    // subscription resume where the last one stopped instead of ending the caller's stream.
+    const follow = Effect.gen(function* () {
+      let live: LiveSubscription = first
+      let attempt = 0
+      while (true) {
+        const reason = yield* Effect.promise(() => live.ended)
+        if (state.detached) return
+        if (reason !== "closed") {
+          if (reason === "exited") input.onEnd()
+          return
+        }
+        const limit = options?.reconnect?.attempts ?? 10
+        const base = options?.reconnect?.delay ?? 50
+        const maxDelay = options?.reconnect?.maxDelay ?? 2_000
+        let next: LiveSubscription | undefined
+        while (next === undefined && !state.detached) {
+          if (attempt >= limit) {
+            input.onEnd()
+            return
+          }
+          yield* Effect.sleep(Math.min(base * 2 ** attempt, maxDelay))
+          if (state.detached) return
+          attempt++
+          // A daemon that answers that the terminal is gone will answer the same way again.
+          let permanent = false
+          next = yield* open(cursor.value).pipe(
+            Effect.catch((error) => {
+              permanent = error.kind !== "connect" && error.kind !== "registration" && error.kind !== "response"
+              return Effect.succeed(undefined)
+            }),
+          )
+          if (permanent) {
+            input.onEnd()
+            return
+          }
+        }
+        if (!next) return
+        if (state.detached) {
+          next.detach()
+          return
+        }
+        attempt = 0
+        replayMissed(input, cursor, retained, next.replay)
+        live = next
+        next.activate()
+      }
+    })
+
+    yield* follow.pipe(Effect.forkIn(scope, { startImmediately: true }))
+
+    const close = first.detach
+    return {
+      ...first,
+      detach: () => {
+        state.detached = true
+        close()
+      },
+    }
   })
 
   // A replacement must own its inherited daemon before the server becomes ready. Terminals are
@@ -480,7 +598,15 @@ export const makeDaemonTransport = Effect.fn("PersistentPty.makeDaemonTransport"
     )
   }
 
-  return { request, requestIfRunning, wait, shutdown, handoff, subscribe } satisfies DaemonTransport
+  return {
+    request,
+    requestIfRunning,
+    wait,
+    shutdown,
+    handoff,
+    subscribe,
+    history: (terminalID: number, from?: number) => history.get(terminalID)?.replay(from),
+  } satisfies DaemonTransport
 })
 
 async function openOwner(registration: Registration, ticket: string | undefined, signal: AbortSignal) {
@@ -586,7 +712,10 @@ async function subscribePromise(
   registration: Registration,
   id: number,
   input: SubscribeInput,
-): Promise<DaemonAttachment> {
+  from: number,
+  cursor: { value: number },
+  retained: OutputRingBuffer,
+): Promise<LiveSubscription> {
   const socket = net.createConnection(registration.socket)
   const frames = decoder(socket)
   try {
@@ -600,7 +729,7 @@ async function subscribePromise(
         request: {
           op: "subscribe",
           id,
-          offset: input.cursor,
+          offset: from,
           attachment_id: input.attachmentID,
           role: input.role,
           takeover: input.takeover ?? false,
@@ -613,17 +742,37 @@ async function subscribePromise(
     if (response.type === "error") throw responseError(response.message)
     if (response.type !== "attached") throw new Error(`unexpected openplan-pty response: ${response.type}`)
     let detached = false
+    let activated = false
+    let exited = false
+    let ended = false
+    let finish!: (reason: SubscriptionEnd) => void
+    const settled = new Promise<SubscriptionEnd>((resolve) => {
+      finish = (reason) => {
+        if (ended) return
+        ended = true
+        resolve(reason)
+      }
+    })
     const pump = async () => {
       try {
         for await (const frame of frames) {
           if (frame[0] === 0) {
             if (frame.length < 17) throw new Error("invalid openplan-pty output frame")
-            input.onEvent({
-              type: "output",
-              start: Number(frame.readBigUInt64BE(1)),
-              end: Number(frame.readBigUInt64BE(9)),
-              data: frame.subarray(17),
-            })
+            const start = Number(frame.readBigUInt64BE(1))
+            const end = Number(frame.readBigUInt64BE(9))
+            const data = frame.subarray(17)
+            retained.push(start, data)
+            // A replayed chunk may cover part of this one; the caller sees each byte once.
+            if (end > cursor.value) {
+              const offset = Math.max(start, cursor.value)
+              input.onEvent({
+                type: "output",
+                start: offset,
+                end,
+                data: offset === start ? data : data.subarray(offset - start),
+              })
+              cursor.value = end
+            }
             continue
           }
           const event = decode(frame)
@@ -645,6 +794,7 @@ async function subscribePromise(
           if (event.type === "foreground_process_changed")
             input.onEvent({ type: "foreground_process_changed", process: event.process })
           if (event.type === "exited") {
+            exited = true
             input.onEvent({
               type: "exited",
               exitCode: event.exit_code ?? undefined,
@@ -654,10 +804,10 @@ async function subscribePromise(
           }
         }
       } finally {
-        if (!detached) input.onEnd()
+        // The owner of the subscription decides whether a close ends the caller's stream or resumes it.
+        finish(detached ? "detached" : exited ? "exited" : "closed")
       }
     }
-    let activated = false
     return {
       terminal: response.process,
       role: response.role,
@@ -672,18 +822,68 @@ async function subscribePromise(
       activate() {
         if (activated || detached) return
         activated = true
-        void pump().catch(() => {})
+        void pump().catch(() => finish("closed"))
       },
       detach() {
         if (detached) return
         detached = true
         socket.destroy()
+        if (!activated) finish("detached")
       },
+      ended: settled,
     }
   } catch (error) {
     socket.destroy()
     throw error
   }
+}
+
+/**
+ * Hands a reconnecting reader the bytes it missed: first what this server retained itself (the daemon may have
+ * dropped them), then the daemon's own replay. Bytes that are gone from both are reported as one counted gap.
+ */
+function replayMissed(
+  input: SubscribeInput,
+  cursor: { value: number },
+  retained: OutputRingBuffer,
+  replay: DaemonAttachment["replay"],
+) {
+  // A daemon that no longer has the terminal starts its stream over; follow it rather than staying ahead forever.
+  if (replay.endOffset < cursor.value) cursor.value = replay.availableOffset
+  if (replay.truncated && cursor.value < replay.availableOffset) {
+    const local = retained.replay(cursor.value)
+    deliver(cursor, local.availableOffset, local.data, input)
+    if (cursor.value < replay.availableOffset) {
+      input.onEvent({
+        type: "output_gap",
+        offset: cursor.value,
+        bytes: replay.availableOffset - cursor.value,
+        chunks: local.dropped?.chunks ?? 0,
+      })
+      cursor.value = replay.availableOffset
+    }
+  }
+  retained.push(replay.availableOffset, replay.data)
+  deliver(cursor, replay.availableOffset, replay.data, input)
+  cursor.value = Math.max(cursor.value, replay.endOffset)
+}
+
+function deliver(
+  cursor: { value: number },
+  start: number,
+  data: Uint8Array,
+  input: SubscribeInput,
+) {
+  const end = start + data.byteLength
+  if (end <= cursor.value) return
+  const offset = Math.max(start, cursor.value)
+  input.onEvent({
+    type: "output",
+    start: offset,
+    end,
+    data: offset === start ? data : data.subarray(offset - start),
+  })
+  cursor.value = end
 }
 
 async function waitPromise(registration: Registration, id: number, signal: AbortSignal): Promise<Exited> {

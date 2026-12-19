@@ -9,6 +9,7 @@ import { KeyedMutex } from "../effect/keyed-mutex.js"
 import type { McpClient } from "./client.js"
 import { McpError } from "./errors.js"
 import type { McpTarget } from "./target.js"
+import { McpToolCache } from "./tool-cache.js"
 
 export type Failure = Extract<Mcp.Status, { readonly status: "failed" | "needs_auth" }>
 
@@ -90,6 +91,11 @@ export interface Input {
   readonly callbacks: (effect: Effect.Effect<void>) => unknown
   /** Runs recovery that a background request triggered. */
   readonly fork: (effect: Effect.Effect<void>) => unknown
+  /**
+   * Caches the tool list across repeated reads and reconnects. Shared by every connection this makes for one
+   * server, so a reconnect starts from a fresh listing and repeated reads within the TTL do not re-list.
+   */
+  readonly toolCache?: McpToolCache.Interface
   readonly events: Events
 }
 
@@ -163,6 +169,7 @@ export const invalid = (events: Events, error: McpError.InvalidConfigError): Con
 })
 
 export function make(input: Input): Connection {
+  const toolCache = input.toolCache ?? McpToolCache.makeUnsafe()
   let state: State = { _tag: "Idle" }
   const current = (): Connected | undefined => {
     switch (state._tag) {
@@ -259,7 +266,17 @@ export function make(input: Input): Connection {
     // Background refreshes (list-changed) can observe the expiry too; they do not retry, so
     // reconnect here for them. Foreground calls reconnect through `recovering`.
     client.onSessionExpired(() => input.fork(recover(client)))
-    client.onToolsChanged(() => live(refreshTools(client).pipe(Effect.andThen(input.events.changed("tools")))))
+    client.onToolsChanged(() =>
+      live(
+        toolCache.invalidate(input.spec.name).pipe(
+          Effect.andThen(refreshTools(client)),
+          Effect.andThen(input.events.changed("tools")),
+          Effect.tapError((error) =>
+            Effect.logWarning("mcp tool list refresh failed", { server: input.spec.name, error: error.message }),
+          ),
+        ),
+      ),
+    )
     client.onPromptsChanged(() => live(refreshPrompts(client)))
     // MCP Skills announces a changed skill list as a resource list change.
     client.onResourcesChanged(() => live(input.events.changed("resources").pipe(Effect.andThen(refreshSkills(client)))))
@@ -268,6 +285,8 @@ export function make(input: Input): Connection {
   const start: Effect.Effect<void> = Effect.suspend(() =>
     Effect.gen(function* () {
       yield* input.events.connecting
+      // A reconnect lists the server's tools again, even when a cached listing outlived the old connection.
+      yield* toolCache.invalidate(input.spec.name)
       const target = input.spec.target
       // The attempt owns its scope until a connection takes it over, and closes it on any other exit, interruption
       // included, before the outcome is reported.
@@ -287,6 +306,7 @@ export function make(input: Input): Connection {
               elicitation: input.elicitation,
               roots: !input.shared,
               events: true,
+              toolCache,
             }).pipe(
               Effect.flatMap(
                 (client): Effect.Effect<Opened, Error> =>
@@ -360,6 +380,7 @@ export function make(input: Input): Connection {
     if (!scope) return
     state = { _tag: "Idle" }
     yield* Scope.close(scope, Exit.void)
+    yield* toolCache.invalidate(input.spec.name)
     for (const kind of KINDS) yield* input.events.changed(kind)
   })
 

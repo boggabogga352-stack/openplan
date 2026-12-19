@@ -87,8 +87,109 @@ export type Error =
   | LockFailedError
   | CacheOperationError
 
+export type CacheStats = {
+  readonly hits: number
+  readonly misses: number
+  readonly evictions: number
+  readonly expirations: number
+  readonly invalidations: number
+  readonly size: number
+  readonly capacity: number
+}
+
+export type CacheOptions = {
+  readonly capacity?: number
+  /** Entries older than this expire on read. Omit to keep them until evicted. */
+  readonly ttl?: Duration.Input
+}
+
+export interface Cache<V> {
+  readonly get: (key: string) => Effect.Effect<V | undefined>
+  readonly set: (key: string, value: V) => Effect.Effect<void>
+  readonly remove: (key: string) => Effect.Effect<boolean>
+  /** Serves a cached value, or runs `compute` once and caches its result. */
+  readonly getOrCompute: (key: string, compute: Effect.Effect<V>) => Effect.Effect<V>
+  /** Drops every entry whose key starts with `prefix` and returns how many were dropped. */
+  readonly invalidate: (prefix: string) => Effect.Effect<number>
+  readonly clear: () => Effect.Effect<void>
+  readonly stats: () => Effect.Effect<CacheStats>
+}
+
+/**
+ * Bounded, least-recently-used cache with an optional time-to-live. Entries are
+ * ordered by insertion, so a read re-inserts its entry and capacity pressure
+ * always drops the oldest untouched key.
+ */
+export function makeCache<V>(options: CacheOptions = {}): Cache<V> {
+  const capacity = Math.max(1, options.capacity ?? 256)
+  const ttl = options.ttl === undefined ? Infinity : Duration.toMillis(options.ttl)
+  const entries = new Map<string, { readonly value: V; readonly expiresAt: number }>()
+  const counters = { hits: 0, misses: 0, evictions: 0, expirations: 0, invalidations: 0 }
+
+  const get = Effect.fnUntraced(function* (key: string) {
+    const entry = entries.get(key)
+    if (!entry) {
+      counters.misses++
+      return undefined
+    }
+    if (entry.expiresAt <= (yield* Clock.currentTimeMillis)) {
+      entries.delete(key)
+      counters.expirations++
+      counters.misses++
+      return undefined
+    }
+    entries.delete(key)
+    entries.set(key, entry)
+    counters.hits++
+    return entry.value
+  })
+
+  const set = Effect.fnUntraced(function* (key: string, value: V) {
+    const expiresAt = ttl === Infinity ? Infinity : (yield* Clock.currentTimeMillis) + ttl
+    entries.delete(key)
+    entries.set(key, { value, expiresAt })
+    while (entries.size > capacity) {
+      const oldest = entries.keys().next().value
+      if (oldest === undefined) break
+      entries.delete(oldest)
+      counters.evictions++
+    }
+  })
+
+  return {
+    get,
+    set,
+    remove: (key) => Effect.sync(() => entries.delete(key)),
+    getOrCompute: (key, compute) =>
+      get(key).pipe(
+        Effect.flatMap((value) =>
+          value === undefined
+            ? compute.pipe(Effect.flatMap((value) => set(key, value).pipe(Effect.map(() => value))))
+            : Effect.succeed(value),
+        ),
+      ),
+    invalidate: Effect.fnUntraced(function* (prefix: string) {
+      let removed = 0
+      for (const key of entries.keys()) {
+        if (!key.startsWith(prefix)) continue
+        entries.delete(key)
+        removed++
+      }
+      counters.invalidations += removed
+      return removed
+    }),
+    clear: () => Effect.sync(() => entries.clear()),
+    stats: () => Effect.sync(() => ({ ...counters, size: entries.size, capacity })),
+  }
+}
+
 export interface Interface {
   readonly ensure: (input: EnsureInput) => Effect.Effect<Result, Error>
+  // Optional so lightweight test doubles that only materialize checkouts stay valid.
+  /** Diagnostics for the derived checkout metadata cache. */
+  readonly stats?: () => Effect.Effect<CacheStats>
+  /** Drops cached metadata for every checkout whose path starts with `prefix`. */
+  readonly invalidate?: (prefix: string) => Effect.Effect<number>
 }
 
 export class Service extends Context.Service<Service, Interface>()("@openplan/RepositoryCache") {}
@@ -120,6 +221,12 @@ const layer = Layer.effect(
     const flock = yield* EffectFlock.Service
     const global = yield* Global.Service
     const kv = yield* KV.Service
+    // `head`/`branch` are derived from the checkout, so memoizing them briefly
+    // avoids repeating Git discovery when several readers ask for one checkout.
+    const checkouts = makeCache<{ readonly head?: string; readonly branch?: string }>({
+      capacity: 128,
+      ttl: Duration.seconds(30),
+    })
 
     return Service.of({
       ensure: Effect.fn("RepositoryCache.ensure")(function* (input) {
@@ -208,7 +315,17 @@ const layer = Layer.effect(
                 }
               }
 
-              const checkout = yield* git.repo.discover(AbsolutePath.make(localPath))
+              if (status !== "cached") yield* checkouts.remove(localPath)
+              const checkout = yield* checkouts.getOrCompute(
+                localPath,
+                Effect.gen(function* () {
+                  const discovered = yield* git.repo.discover(AbsolutePath.make(localPath))
+                  return {
+                    head: discovered ? yield* git.history.head(discovered) : undefined,
+                    branch: discovered ? yield* git.history.branch(discovered) : undefined,
+                  }
+                }),
+              )
 
               return {
                 repository,
@@ -216,8 +333,8 @@ const layer = Layer.effect(
                 remote: input.reference.remote,
                 localPath,
                 status,
-                head: checkout ? yield* git.history.head(checkout) : undefined,
-                branch: checkout ? yield* git.history.branch(checkout) : undefined,
+                head: checkout.head,
+                branch: checkout.branch,
               } satisfies Result
             }),
             key,
@@ -228,6 +345,8 @@ const layer = Layer.effect(
             ),
           )
       }),
+      stats: checkouts.stats,
+      invalidate: checkouts.invalidate,
     })
   }),
 )

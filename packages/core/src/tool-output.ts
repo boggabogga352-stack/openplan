@@ -111,7 +111,7 @@ const layer = Layer.effect(
               : `${joined}\n${item.text}`,
         "",
       )
-      const limits = state.get()
+      const limits = normalize(state.get())
       const totalLines = countLines(text)
       if (totalLines <= limits.maxLines && Buffer.byteLength(text, "utf-8") <= limits.maxBytes)
         return { ...result, metadata: { ...result.metadata, truncated: false } }
@@ -218,12 +218,20 @@ export function splitCharacter(bytes: Buffer, cut: number, running: boolean) {
 export function formatSize(bytes: number) {
   const kb = bytes / 1024
   if (kb < 1) return bytes === 1 ? "1 byte" : `${bytes} bytes`
-  return kb > 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.round(kb)} KB`
+  return kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.round(kb)} KB`
+}
+
+/** Limits as the non-negative whole numbers the preview math assumes; unusable values fall back to the defaults. */
+function normalize(limits: Limits): Limits {
+  const whole = (value: number, fallback: number) =>
+    Number.isFinite(value) ? Math.max(0, Math.floor(value)) : fallback
+  return { maxLines: whole(limits.maxLines, MAX_LINES), maxBytes: whole(limits.maxBytes, MAX_BYTES) }
 }
 
 /**
  * The start and end of an output too long for the limits, each up to half of both. `head` holds its first bytes and
- * `tail` its last ones from `tailFrom`.
+ * `tail` its last ones from `tailFrom`. Limits are clamped so a degenerate value cannot produce a preview that repeats
+ * or overruns the output.
  */
 export function keepEnds(
   head: Buffer,
@@ -233,10 +241,16 @@ export function keepEnds(
   maxBytes: number,
   maxLines: number,
 ) {
-  const headSize = Math.min(size, Math.ceil(maxBytes / 2))
-  const tailStart = Math.max(0, size - Math.floor(maxBytes / 2))
-  const start = head.subarray(0, startEnd(head, headSize, Math.ceil(maxLines / 2), headSize === size, tailStart))
-  const from = endStart(tail, tailStart - tailFrom, Math.floor(maxLines / 2))
+  const byteLimit = Number.isFinite(maxBytes) ? Math.max(0, Math.floor(maxBytes)) : 0
+  const lineLimit = Number.isFinite(maxLines) ? Math.max(0, Math.floor(maxLines)) : 0
+  const headSize = Math.min(size, Math.ceil(byteLimit / 2))
+  const tailStart = Math.max(0, size - Math.floor(byteLimit / 2))
+  const from = endStart(tail, tailStart - tailFrom, Math.floor(lineLimit / 2))
+  // The end begins here; the start may not run past it, which only overlapping limits could ask for.
+  const start = head.subarray(
+    0,
+    Math.min(startEnd(head, headSize, Math.ceil(lineLimit / 2), headSize === size, tailStart), tailFrom + from),
+  )
   const end = tail.subarray(from)
   // Whether the end starts inside a line, part of which was cut.
   const endCutsLine = end.length > 0 && tailFrom + from > 0 && tail[from - 1] !== 10

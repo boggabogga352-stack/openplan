@@ -153,8 +153,64 @@ export type MediaError =
   | UnresolvedProviderVariablesError
   | Integration.AuthorizationError
 
+/** The rule that can select a model, in the order they are tried. */
+export type ResolutionRule = "explicit" | "default" | "first-text"
+
+/** Why a considered model was not selected. */
+export type RejectionReason = "missing" | "not-chat" | "no-package" | "not-text" | "variant-unavailable"
+
+export interface RejectedCandidate {
+  readonly providerID: Provider.ID
+  readonly modelID: ID
+  readonly reason: RejectionReason
+  /** One line naming the model and the condition it failed, for logs and user-facing errors. */
+  readonly detail: string
+}
+
+export interface ResolutionAttempt {
+  readonly rule: ResolutionRule
+  readonly outcome: "selected" | "rejected" | "skipped"
+  /** One line: what the rule looked at and what it concluded. */
+  readonly detail: string
+  /** Candidates this rule considered and did not select, in a deterministic order. */
+  readonly rejected: readonly RejectedCandidate[]
+}
+
+/** The resolution chain: which rule matched, and every candidate the other rules rejected and why. */
+export interface Explanation {
+  readonly requested?: Ref
+  readonly attempts: readonly ResolutionAttempt[]
+  readonly selected?: { readonly providerID: Provider.ID; readonly modelID: ID }
+  /** One line: the matched rule, or every rule's reason when no model matched. */
+  readonly reason: string
+}
+
+/** No model matched; `reason` carries the whole resolution chain instead of a bare message. */
+export class NoModelMatchedError extends Schema.TaggedError<NoModelMatchedError>()(
+  "SessionRunnerModel.NoModelMatchedError",
+  {
+    requested: Schema.optional(Ref),
+    reason: Schema.String,
+  },
+) {
+  override get message() {
+    return this.requested
+      ? `No model matched ${this.requested.providerID}/${this.requested.id}: ${this.reason}`
+      : `No model matched: ${this.reason}`
+  }
+}
+
+/** The error for a caller to raise when `explain` or `resolve` finds no model: its message names each rule. */
+export const noModelMatched = (explanation: Explanation) =>
+  new NoModelMatchedError({
+    ...(explanation.requested === undefined ? {} : { requested: explanation.requested }),
+    reason: explanation.reason,
+  })
+
 export interface Interface {
   readonly resolve: (requested?: Ref) => Effect.Effect<Resolved | undefined, Error>
+  /** Reports the resolution chain without constructing the model, so a miss names every rule and rejected candidate. */
+  readonly explain: (requested?: Ref) => Effect.Effect<Explanation>
   /** The model used when nothing is selected: the configured default, or the first available text model. */
   readonly fallback: () => Effect.Effect<Info | undefined>
   readonly resolveModel: (model: Info, variant?: VariantID) => Effect.Effect<Resolved, Error>
@@ -576,6 +632,119 @@ export const resolveModel = (
 
 export const hasPackage = (model: Info) => Boolean(model.package)
 
+const MEDIA_TYPES = ["image", "video", "decision", "transcription", "speech"] as const
+
+const identity = (model: Pick<Info, "providerID" | "id">) => `${model.providerID}/${model.id}`
+
+// Code-unit comparison: unlike localeCompare it never depends on the host locale.
+const compare = (left: string, right: string) => (left < right ? -1 : left > right ? 1 : 0)
+
+// A total order: newest first, then provider and catalog id, so ties never depend on Map iteration order.
+const newerFirst = (left: Info, right: Info) =>
+  right.time.released - left.time.released || compare(left.providerID, right.providerID) || compare(left.id, right.id)
+
+export interface TextCandidates {
+  /** Every available model in a total order that does not depend on catalog or config key order. */
+  readonly ordered: readonly Info[]
+  /** The first available text model with a provider package, as `fallback` selects it. */
+  readonly pick: Info | undefined
+  /** Every available model that cannot be picked, with the condition it failed. */
+  readonly rejected: readonly RejectedCandidate[]
+}
+
+const textCandidateCache = new WeakMap<readonly Info[], TextCandidates>()
+
+// The catalog reorders a signed-out catalog of free models so a new launch becomes the default. That ranking is the
+// only reordering `fallback` must keep; it only applies when every model is a free OpenPlan model.
+const isFreeModel = (model: Info) =>
+  model.providerID === Provider.ID.openplan && !model.cost.some((cost) => cost.input > 0)
+
+const isReleaseOrder = (models: readonly Info[]) =>
+  models.every((model, index) => index === 0 || models[index - 1]!.time.released >= model.time.released)
+
+/**
+ * Deterministic analysis of the available chat models. Memoized by the snapshot array identity: a config
+ * revision produces a new array, so a cached analysis can never describe an older revision.
+ */
+export const textCandidates = (models: readonly Info[]): TextCandidates => {
+  const cached = textCandidateCache.get(models)
+  if (cached) return cached
+  const ordered = Object.freeze([...models].sort(newerFirst))
+  const rejected: RejectedCandidate[] = []
+  for (const model of ordered) {
+    if (!hasPackage(model))
+      rejected.push({
+        providerID: model.providerID,
+        modelID: model.id,
+        reason: "no-package",
+        detail: `"${identity(model)}" has no provider package`,
+      })
+    else if (!Model.supportsText(model))
+      rejected.push({
+        providerID: model.providerID,
+        modelID: model.id,
+        reason: "not-text",
+        detail: `"${identity(model)}" does not support text input and output`,
+      })
+  }
+  const eligible = ordered.filter((model) => hasPackage(model) && Model.supportsText(model))
+  const incoming = models.filter((model) => hasPackage(model) && Model.supportsText(model))
+  // Keep a free catalog's own ranking; otherwise the total order decides, including ties on release time.
+  const ranked = models.length > 0 && models.every(isFreeModel) && !isReleaseOrder(incoming)
+  const pick = ranked ? incoming[0] : eligible[0]
+  const result: TextCandidates = Object.freeze({ ordered, pick, rejected: Object.freeze(rejected) })
+  textCandidateCache.set(models, result)
+  return result
+}
+
+const summarizeRejections = (rejected: readonly RejectedCandidate[], limit = 5) => {
+  if (rejected.length === 0) return ""
+  const shown = rejected.slice(0, limit).map((candidate) => candidate.detail)
+  const rest = rejected.length - shown.length
+  return ` (${shown.join("; ")}${rest > 0 ? `; and ${rest} more` : ""})`
+}
+
+const variantProblem = (model: Info, variant: VariantID | undefined) => {
+  const id = variant === "default" ? undefined : variant
+  if (id === undefined || model.variants.some((item) => item.id === id)) return undefined
+  if (model.variants.length === 0) return "has no variants, so a variant cannot be selected"
+  const available = model.variants
+    .map((item) => String(item.id))
+    .sort(compare)
+    .join(", ")
+  return `has no variant "${id}" (available: ${available})`
+}
+
+const summarize = (attempts: readonly ResolutionAttempt[], selected: Explanation["selected"]) => {
+  if (selected !== undefined) {
+    const matched = attempts.find((attempt) => attempt.outcome === "selected")
+    return `matched ${matched?.rule ?? "unknown"}: ${selected.providerID}/${selected.modelID}`
+  }
+  return attempts.map((attempt) => `${attempt.rule}: ${attempt.detail}`).join("; ")
+}
+
+const explainWith = (
+  requested: Ref | undefined,
+  attempts: readonly ResolutionAttempt[],
+  selected: Info | undefined,
+): Explanation => {
+  const chain = Object.freeze(
+    attempts.map((attempt) =>
+      Object.freeze({
+        ...attempt,
+        rejected: Object.freeze([...attempt.rejected]),
+      }),
+    ),
+  )
+  const match = selected === undefined ? undefined : { providerID: selected.providerID, modelID: selected.id }
+  return Object.freeze({
+    ...(requested === undefined ? {} : { requested }),
+    attempts: chain,
+    ...(match === undefined ? {} : { selected: match }),
+    reason: summarize(chain, match),
+  })
+}
+
 /** Resolves catalog selections into runtime models for the current Location. */
 export const layer = Layer.effect(
   Service,
@@ -691,7 +860,122 @@ export const layer = Layer.effect(
     const fallback = Effect.fn("ModelResolver.fallback")(function* () {
       const model = yield* models.default()
       if (model && hasPackage(model)) return model
-      return (yield* models.available()).find((model) => hasPackage(model) && Model.supportsText(model))
+      return textCandidates(yield* models.available()).pick
+    })
+    const explain = Effect.fn("ModelResolver.explain")(function* (requested?: Ref) {
+      if (requested !== undefined) {
+        const found = yield* models.get(requested.providerID, requested.id)
+        if (found === undefined) {
+          // A ref can name another model type: those live outside the chat catalog `get` reads.
+          const rejected: RejectedCandidate[] = (yield* models.available([...MEDIA_TYPES]))
+            .filter((model) => model.providerID === requested.providerID && model.id === requested.id)
+            .map((model) => ({
+              providerID: model.providerID,
+              modelID: model.id,
+              reason: "not-chat" as const,
+              detail: `"${identity(model)}" is ${model.type === "image" ? "an" : "a"} ${model.type ?? "chat"} model, but session models must be chat models`,
+            }))
+            .sort((left, right) => compare(left.providerID, right.providerID) || compare(left.modelID, right.modelID))
+          if (rejected.length === 0)
+            rejected.push({
+              providerID: requested.providerID,
+              modelID: requested.id,
+              reason: "missing",
+              detail: `"${requested.providerID}/${requested.id}" is not an available model`,
+            })
+          return explainWith(
+            requested,
+            [
+              {
+                rule: "explicit",
+                outcome: "rejected",
+                detail: `"${requested.providerID}/${requested.id}" did not resolve${summarizeRejections(rejected)}`,
+                rejected,
+              },
+            ],
+            undefined,
+          )
+        }
+        const problem = variantProblem(found, requested.variant)
+        if (problem !== undefined) {
+          const rejected = [
+            {
+              providerID: found.providerID,
+              modelID: found.id,
+              reason: "variant-unavailable" as const,
+              detail: `"${identity(found)}" ${problem}`,
+            },
+          ]
+          return explainWith(
+            requested,
+            [
+              {
+                rule: "explicit",
+                outcome: "rejected",
+                detail: `"${identity(found)}" matched by the explicit ref but ${problem}`,
+                rejected,
+              },
+            ],
+            undefined,
+          )
+        }
+        return explainWith(
+          requested,
+          [
+            {
+              rule: "explicit",
+              outcome: "selected",
+              detail: `matched the explicit ref "${identity(found)}"${found.enabled ? "" : " (disabled, but an explicit ref still resolves)"}`,
+              rejected: [],
+            },
+          ],
+          found,
+        )
+      }
+      const attempts: ResolutionAttempt[] = []
+      const model = yield* models.default()
+      if (model === undefined) {
+        attempts.push({
+          rule: "default",
+          outcome: "skipped",
+          detail: "no configured default, recent session model, or enabled text model",
+          rejected: [],
+        })
+      } else if (!hasPackage(model)) {
+        const rejected = [
+          {
+            providerID: model.providerID,
+            modelID: model.id,
+            reason: "no-package" as const,
+            detail: `"${identity(model)}" has no provider package`,
+          },
+        ]
+        attempts.push({
+          rule: "default",
+          outcome: "rejected",
+          detail: `default model "${identity(model)}" cannot be built${summarizeRejections(rejected)}`,
+          rejected,
+        })
+      } else {
+        attempts.push({
+          rule: "default",
+          outcome: "selected",
+          detail: `matched the default model "${identity(model)}"`,
+          rejected: [],
+        })
+        return explainWith(undefined, attempts, model)
+      }
+      const analysis = textCandidates(yield* models.available())
+      attempts.push({
+        rule: "first-text",
+        outcome: analysis.pick === undefined ? "rejected" : "selected",
+        detail:
+          analysis.pick === undefined
+            ? `no available text model with a provider package${summarizeRejections(analysis.rejected)}`
+            : `matched the first available text model "${identity(analysis.pick)}"`,
+        rejected: analysis.rejected,
+      })
+      return explainWith(undefined, attempts, analysis.pick)
     })
     return Service.of({
       resolve: Effect.fn("ModelResolver.resolve")(function* (requested) {
@@ -699,6 +983,7 @@ export const layer = Layer.effect(
         if (!selected) return undefined
         return yield* load(selected, requested?.variant)
       }),
+      explain,
       fallback,
       resolveModel: load,
       resolveImage: Effect.fn("ModelResolver.resolveImage")(function* (ref) {

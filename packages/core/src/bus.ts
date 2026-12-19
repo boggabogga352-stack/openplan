@@ -21,6 +21,21 @@ import { AbsolutePath } from "@openplan/schema/schema"
 export type Subscriber<D extends Event.Definition = Event.Definition> = (event: Event.Payload<D>) => Effect.Effect<void>
 export type Unsubscribe = Effect.Effect<void>
 
+/**
+ * Per-subscriber delivery limits for the volatile channels.
+ *
+ * Delivery is isolated and bounded: each subscriber owns a FIFO queue, so a
+ * slow or failing consumer cannot block a publisher or starve the other
+ * subscribers. When the queue is full the newest event is dropped and counted
+ * instead of buffering without limit.
+ */
+export interface DeliveryOptions {
+  /** Events buffered for one subscriber before new events are dropped. Defaults to 1024. */
+  readonly capacity?: number
+  /** Called with the cumulative number of events dropped for this subscriber. */
+  readonly onDrop?: (dropped: number) => void
+}
+
 const isSession = Schema.is(SessionID)
 
 const cursor = (db: Database.Interface["db"], aggregateID: string) =>
@@ -168,12 +183,18 @@ export interface Subscribe {
    * With an ambient Location, delivery is restricted to that Location and global
    * events. Unlocated Session events use the Session's owner at publication time.
    * Session moves reach both the old and new Location, without changing the event.
+   *
+   * Delivery is buffered per subscription with `DeliveryOptions.capacity`; a
+   * consumer that falls behind drops (and counts) events instead of blocking the
+   * publisher or growing without limit.
    */
   (): Stream.Stream<Event.Payload>
-  <D extends Event.Definition>(definition: D): Stream.Stream<Event.Payload<D>>
+  <D extends Event.Definition>(definition: D, options?: DeliveryOptions): Stream.Stream<Event.Payload<D>>
   <const D extends readonly [Event.Definition, ...Event.Definition[]]>(
     definitions: D,
+    options?: DeliveryOptions,
   ): Stream.Stream<SubscribePayload<D>>
+  (options: DeliveryOptions): Stream.Stream<Event.Payload>
 }
 
 const isDefinition = (input: Event.Definition | readonly Event.Definition[]): input is Event.Definition =>
@@ -202,7 +223,7 @@ export interface Interface {
     readonly follow?: boolean
   }) => Stream.Stream<LogItem>
   /** @deprecated Use `subscribe()` and consume the returned stream. */
-  readonly listen: (listener: Subscriber) => Effect.Effect<Unsubscribe>
+  readonly listen: (listener: Subscriber, options?: DeliveryOptions) => Effect.Effect<Unsubscribe>
   /** Registers a projector run inside each event's commit; the returned effect unregisters it. */
   readonly project: <D extends Event.Definition>(definition: D, projector: Subscriber<D>) => Effect.Effect<Unsubscribe>
   readonly replay: (
@@ -234,13 +255,31 @@ export function configured(options?: Options) {
         // bus → location → project → bus and hit the node bindings in TDZ.
         const { Location } = yield* Effect.promise(() => import("./location.js"))
         const { SessionTable } = yield* Effect.promise(() => import("./session/sql.js"))
-        const pubsub = {
-          live: yield* PubSub.unbounded<Event.Payload>(),
-          durable: new Map<string, Set<PubSub.PubSub<void>>>(),
-          typed: new Map<string, Set<PubSub.PubSub<Event.Payload>>>(),
+        const DEFAULT_DELIVERY_CAPACITY = 1024
+        /** One bounded live channel per stream subscription. */
+        interface Channel {
+          readonly pubsub: PubSub.PubSub<Event.Payload>
+          readonly onDrop?: (dropped: number) => void
+          dropped: number
+          closed: boolean
         }
+        /** One bounded FIFO per `listen` subscriber, drained by whichever publisher finds it idle. */
+        interface Listener {
+          readonly subscriber: Subscriber
+          readonly capacity: number
+          readonly onDrop?: (dropped: number) => void
+          readonly queue: Event.Payload[]
+          draining: boolean
+          closed: boolean
+          dropped: number
+        }
+        const channels = {
+          live: new Set<Channel>(),
+          typed: new Map<string, Set<Channel>>(),
+        }
+        const wakes = new Map<string, Set<PubSub.PubSub<void>>>()
         const projectors = new Map<string, Subscriber[]>()
-        const listeners = new Array<Subscriber>()
+        const listeners = new Set<Listener>()
         const durableLocks = KeyedMutex.makeUnsafe<string>()
         const { db } = yield* Database.Service
         const logReadPageSize = options?.logReadPageSize ?? 512
@@ -249,6 +288,68 @@ export function configured(options?: Options) {
         // Keep routing separate from the public event, and retain its snapshot
         // while a slow subscriber drains events queued before a move or deletion.
         const routes = new WeakMap<Event.Payload, readonly Location.Ref[]>()
+
+        const capacityOf = (options?: DeliveryOptions) => Math.max(1, options?.capacity ?? DEFAULT_DELIVERY_CAPACITY)
+
+        // Drops are reported once per subscriber so a slow consumer is visible
+        // without letting its observer (or a full queue) reach the publisher.
+        const countDrop = (state: { dropped: number; readonly onDrop?: (dropped: number) => void }) => {
+          state.dropped += 1
+          if (!state.onDrop) return
+          try {
+            state.onDrop(state.dropped)
+          } catch {
+            // A drop observer must never take down the publisher.
+          }
+        }
+
+        const offer = (subscribers: Iterable<Channel>, event: Event.Payload) => {
+          // Snapshot: a drop callback may unsubscribe while we iterate.
+          for (const channel of [...subscribers]) {
+            if (channel.closed) continue
+            // Dropping publish: a full subscriber buffer drops this event and
+            // reports it, while the publisher keeps going.
+            if (PubSub.publishUnsafe(channel.pubsub, event)) continue
+            countDrop(channel)
+          }
+        }
+
+        const closeChannel = (channel: Channel) =>
+          Effect.sync(() => {
+            channel.closed = true
+          }).pipe(Effect.andThen(PubSub.shutdown(channel.pubsub)))
+
+        const makeChannel = Effect.fnUntraced(function* (
+          types: readonly string[] | undefined,
+          options?: DeliveryOptions,
+        ) {
+          const channel: Channel = {
+            pubsub: yield* PubSub.dropping<Event.Payload>(capacityOf(options)),
+            onDrop: options?.onDrop,
+            dropped: 0,
+            closed: false,
+          }
+          if (types === undefined) channels.live.add(channel)
+          else
+            for (const type of types) {
+              const subscribers = channels.typed.get(type) ?? new Set<Channel>()
+              subscribers.add(channel)
+              channels.typed.set(type, subscribers)
+            }
+          return channel
+        })
+
+        const releaseChannel = (channel: Channel, types: readonly string[] | undefined) =>
+          Effect.sync(() => {
+            channel.closed = true
+            if (types === undefined) channels.live.delete(channel)
+            else
+              for (const type of types) {
+                const subscribers = channels.typed.get(type)
+                subscribers?.delete(channel)
+                if (subscribers?.size === 0) channels.typed.delete(type)
+              }
+          }).pipe(Effect.andThen(PubSub.shutdown(channel.pubsub)))
 
         const isSessionEvent = (event: Event.Payload): event is SessionEvent.Event =>
           Object.hasOwn(SessionEvent.All.cases, event.type)
@@ -306,14 +407,13 @@ export function configured(options?: Options) {
 
         yield* Effect.addFinalizer(() =>
           Effect.gen(function* () {
-            yield* PubSub.shutdown(pubsub.live)
             yield* Effect.forEach(
-              pubsub.durable.values(),
-              (pubsubs) => Effect.forEach(pubsubs, PubSub.shutdown, { discard: true }),
+              new Set([...channels.live, ...[...channels.typed.values()].flatMap((subscribers) => [...subscribers])]),
+              closeChannel,
               { discard: true },
             )
             yield* Effect.forEach(
-              pubsub.typed.values(),
+              wakes.values(),
               (subscribers) => Effect.forEach(subscribers, PubSub.shutdown, { discard: true }),
               { discard: true },
             )
@@ -465,7 +565,7 @@ export function configured(options?: Options) {
                 if (committed) {
                   committed.route()
                   yield* Effect.forEach(
-                    pubsub.durable.get(committed.aggregateID) ?? [],
+                    wakes.get(committed.aggregateID) ?? [],
                     (wake) => PubSub.publish(wake, undefined),
                     { discard: true },
                   )
@@ -508,26 +608,63 @@ export function configured(options?: Options) {
           })
         }
 
-        const observe = (event: Event.Payload, observer: (event: Event.Payload) => Effect.Effect<void>) =>
-          Effect.suspend(() => observer(event)).pipe(
+        const reportListenerFailure = (event: Event.Payload, cause: unknown) =>
+          Effect.logError("Event listener failed", { eventID: event.id, eventType: event.type, cause })
+
+        const deliver = (listener: Listener, event: Event.Payload, isolate: boolean) => {
+          let result: Effect.Effect<void>
+          try {
+            result = listener.subscriber(event)
+          } catch (cause) {
+            // A handler that throws before returning an Effect is a subscriber bug,
+            // not a publish failure: record it and keep delivering to the others.
+            return reportListenerFailure(event, cause)
+          }
+          // Durable listeners are observers and already isolate their own failures;
+          // volatile listeners stay fail-fast for Effect-level defects (and interrupts).
+          if (!isolate) return result
+          return result.pipe(
             Effect.catchCauseIf(
               (cause) => !Cause.hasInterrupts(cause),
-              (cause) => Effect.logError("Event listener failed", { eventID: event.id, eventType: event.type, cause }),
+              (cause) => reportListenerFailure(event, cause),
             ),
           )
+        }
+
+        // Per-subscriber FIFO. An idle subscriber is drained inline so publishers
+        // observe delivery before returning; a busy subscriber queues (or drops)
+        // so another publisher never waits on it. Either way one subscriber keeps
+        // event order, and one slow or throwing subscriber cannot starve the rest.
+        const dispatch = (listener: Listener, event: Event.Payload, isolate: boolean) =>
+          Effect.gen(function* () {
+            if (listener.closed) return
+            if (listener.draining || listener.queue.length >= listener.capacity) {
+              if (listener.queue.length < listener.capacity) listener.queue.push(event)
+              else countDrop(listener)
+              return
+            }
+            listener.queue.push(event)
+            listener.draining = true
+            try {
+              let next = listener.queue.shift()
+              while (next !== undefined) {
+                yield* deliver(listener, next, isolate)
+                next = listener.queue.shift()
+              }
+            } finally {
+              listener.draining = false
+            }
+          })
 
         function notify(event: Event.Payload, isolateListeners: boolean) {
           return Effect.gen(function* () {
-            yield* Effect.forEach(
-              listeners,
-              (listener) => (isolateListeners ? observe(event, listener) : listener(event)),
-              { discard: true },
-            )
+            yield* Effect.forEach([...listeners], (listener) => dispatch(listener, event, isolateListeners), {
+              discard: true,
+              concurrency: "unbounded",
+            })
             // Type subscribers resume inline and may publish follow-up events, so live subscribers get this one first.
-            yield* PubSub.publish(pubsub.live, event)
-            const typed = pubsub.typed.get(event.type)
-            if (typed)
-              yield* Effect.forEach(typed, (subscriber) => PubSub.publish(subscriber, event), { discard: true })
+            offer(channels.live, event)
+            offer(channels.typed.get(event.type) ?? [], event)
           })
         }
 
@@ -662,13 +799,9 @@ export function configured(options?: Options) {
                     )
                     .pipe(Effect.catchIf(isSqlError, Effect.die))
                   committed.route()
-                  yield* Effect.forEach(
-                    pubsub.durable.get(aggregateID) ?? [],
-                    (wake) => PubSub.publish(wake, undefined),
-                    {
-                      discard: true,
-                    },
-                  )
+                  yield* Effect.forEach(wakes.get(aggregateID) ?? [], (wake) => PubSub.publish(wake, undefined), {
+                    discard: true,
+                  })
                   yield* Effect.forEach(committed.events, (event) => notify(event, true), { discard: true })
                   return committed.events as PublishResult<I>
                 }),
@@ -754,40 +887,48 @@ export function configured(options?: Options) {
             ),
           )
 
+        const isDelivery = (input: unknown): input is DeliveryOptions =>
+          typeof input === "object" && input !== null && !Array.isArray(input) && !("type" in input)
+
         function subscribe(): Stream.Stream<Event.Payload>
-        function subscribe<D extends Event.Definition>(definition: D): Stream.Stream<Event.Payload<D>>
+        function subscribe<D extends Event.Definition>(
+          definition: D,
+          options?: DeliveryOptions,
+        ): Stream.Stream<Event.Payload<D>>
         function subscribe<const D extends readonly [Event.Definition, ...Event.Definition[]]>(
           definitions: D,
+          options?: DeliveryOptions,
         ): Stream.Stream<SubscribePayload<D>>
-        function subscribe(input?: Event.Definition | readonly Event.Definition[]): Stream.Stream<Event.Payload> {
-          if (input === undefined) return streamLive()
-          const types = new Set((isDefinition(input) ? [input] : input).map((definition) => definition.type))
-          // One PubSub per subscription, registered under each type, keeps publish order across types.
-          return local(
+        function subscribe(options: DeliveryOptions): Stream.Stream<Event.Payload>
+        function subscribe(
+          input?: Event.Definition | readonly Event.Definition[] | DeliveryOptions,
+          options?: DeliveryOptions,
+        ): Stream.Stream<Event.Payload> {
+          const delivery = isDelivery(input) ? input : options
+          if (input === undefined || isDelivery(input)) return streamLive(delivery)
+          const types = (isDefinition(input) ? [input] : input).map((definition) => definition.type)
+          const channel = (types: readonly string[] | undefined): Stream.Stream<Event.Payload> =>
             Stream.unwrap(
-              Effect.acquireRelease(
-                PubSub.unbounded<Event.Payload>().pipe(
-                  Effect.tap((subscriber) =>
-                    Effect.sync(() => {
-                      for (const type of types)
-                        pubsub.typed.set(type, (pubsub.typed.get(type) ?? new Set()).add(subscriber))
-                    }),
-                  ),
-                ),
-                (subscriber) =>
-                  Effect.sync(() => {
-                    for (const type of types) {
-                      const subscribers = pubsub.typed.get(type)
-                      subscribers?.delete(subscriber)
-                      if (subscribers?.size === 0) pubsub.typed.delete(type)
-                    }
-                  }).pipe(Effect.andThen(PubSub.shutdown(subscriber))),
-              ).pipe(Effect.flatMap(PubSub.subscribe), Effect.map(Stream.fromSubscription)),
-            ),
-          )
+              Effect.acquireRelease(makeChannel(types, delivery), (channel) => releaseChannel(channel, types)).pipe(
+                Effect.flatMap((channel) => PubSub.subscribe(channel.pubsub)),
+                Effect.map(Stream.fromSubscription),
+              ),
+            )
+          // One bounded channel per subscription, registered under each type, keeps publish order across types.
+          return local(channel(types))
         }
 
-        const streamLive = (): Stream.Stream<Event.Payload> => local(Stream.fromPubSub(pubsub.live))
+        const streamLive = (options?: DeliveryOptions): Stream.Stream<Event.Payload> =>
+          local(
+            Stream.unwrap(
+              Effect.acquireRelease(makeChannel(undefined, options), (channel) =>
+                releaseChannel(channel, undefined),
+              ).pipe(
+                Effect.flatMap((channel) => PubSub.subscribe(channel.pubsub)),
+                Effect.map(Stream.fromSubscription),
+              ),
+            ),
+          )
 
         const readAfter = (
           aggregateID: string,
@@ -839,15 +980,15 @@ export function configured(options?: Options) {
             const subscription = yield* PubSub.subscribe(wake)
             yield* Effect.acquireRelease(
               Effect.sync(() => {
-                const wakes = pubsub.durable.get(aggregateID) ?? new Set()
-                wakes.add(wake)
-                pubsub.durable.set(aggregateID, wakes)
+                const subscribers = wakes.get(aggregateID) ?? new Set()
+                subscribers.add(wake)
+                wakes.set(aggregateID, subscribers)
               }),
               () =>
                 Effect.sync(() => {
-                  const wakes = pubsub.durable.get(aggregateID)
-                  wakes?.delete(wake)
-                  if (wakes?.size === 0) pubsub.durable.delete(aggregateID)
+                  const subscribers = wakes.get(aggregateID)
+                  subscribers?.delete(wake)
+                  if (subscribers?.size === 0) wakes.delete(aggregateID)
                 }).pipe(Effect.andThen(PubSub.shutdown(wake))),
             )
             return subscription
@@ -898,12 +1039,25 @@ export function configured(options?: Options) {
             }),
           )
 
-        const listen = (listener: Subscriber): Effect.Effect<Unsubscribe> =>
+        const listen = (listener: Subscriber, options?: DeliveryOptions): Effect.Effect<Unsubscribe> =>
           Effect.sync(() => {
-            listeners.push(listener)
+            const state: Listener = {
+              subscriber: listener,
+              capacity: capacityOf(options),
+              onDrop: options?.onDrop,
+              queue: [],
+              draining: false,
+              closed: false,
+              dropped: 0,
+            }
+            listeners.add(state)
+            // Identity-based and idempotent: unsubscribing twice is safe, and
+            // unsubscribing one registration never removes another.
             return Effect.sync(() => {
-              const index = listeners.indexOf(listener)
-              if (index >= 0) listeners.splice(index, 1)
+              if (state.closed) return
+              state.closed = true
+              state.queue.length = 0
+              listeners.delete(state)
             })
           })
 
@@ -919,7 +1073,10 @@ export function configured(options?: Options) {
             const registered: Subscriber = (event) => projector(event as Event.Payload<D>)
             list.push(registered)
             projectors.set(key, list)
+            let removed = false
             return Effect.sync(() => {
+              if (removed) return
+              removed = true
               const current = projectors.get(key)
               const index = current?.indexOf(registered) ?? -1
               if (index >= 0) current?.splice(index, 1)

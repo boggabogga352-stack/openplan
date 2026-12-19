@@ -37,6 +37,16 @@ export interface RestoreInput {
   readonly files: ReadonlyMap<RelativePath, ID>
 }
 
+/** Dedupe bookkeeping for one snapshot service; a payload is the content-addressed tree behind an ID. */
+export interface Stats {
+  /** Capture entries recorded, one per successful capture. */
+  readonly entries: number
+  /** Distinct payloads those entries reference. */
+  readonly payloads: number
+  /** Entries that referenced the previous entry's payload for the same target instead of adding one. */
+  readonly dedupes: number
+}
+
 export type Editor = {
   configure: (enabled: boolean) => void
 }
@@ -66,6 +76,17 @@ export interface Interface extends State.Transformable<Editor> {
    * absent from its selected tree is removed; paths outside the map are untouched.
    */
   readonly restore: (input: RestoreInput) => Effect.Effect<void, Error>
+
+  /**
+   * Report capture dedupe bookkeeping. Optional so hand-built service doubles stay valid.
+   */
+  readonly stats?: () => Effect.Effect<Stats>
+
+  /**
+   * Drop one capture entry and release its payload reference. The payload itself survives
+   * while another entry, or any caller holding the ID, still references it.
+   */
+  readonly release?: (id: ID) => Effect.Effect<void>
 }
 
 export class Service extends Context.Service<Service, Interface>()("@openplan/Snapshot") {}
@@ -77,6 +98,8 @@ const noop: Interface = {
   files: () => Effect.succeed([]),
   diff: () => Effect.succeed([]),
   restore: () => Effect.void,
+  stats: () => Effect.succeed({ entries: 0, payloads: 0, dedupes: 0 }),
+  release: () => Effect.void,
 }
 
 const layer = Layer.effect(
@@ -129,6 +152,7 @@ const layer = Layer.effect(
     })
 
     const enabled = () => location.vcs?.type === "git" && state.get().enabled
+    const dedupe = createDedupe()
 
     // A home folder or the filesystem root, opened as a Git worktree (a dotfiles repository), would be copied into the
     // store on every turn, the store's own files included. Such a folder isn't snapshotted.
@@ -165,14 +189,18 @@ const layer = Layer.effect(
       if (!enabled() || (yield* tooBroad)) return undefined
       return yield* Effect.gen(function* () {
         const repo = yield* repository
+        const scoped = yield* scope(repo.worktree)
+        const target = `${repo.snapshotRepository.gitDirectory}\u0000${scoped}`
         const tree = yield* git.tree.capture({
           repository: repo.snapshotRepository,
-          scopes: [yield* scope(repo.worktree)],
+          scopes: [scoped],
           ignores: repo.source,
           maximumUntrackedFileBytes: 2 * 1024 * 1024,
         })
         yield* packWhenDue(repo.snapshotRepository)
-        return ID.make(tree)
+        const id = ID.make(tree)
+        dedupe.record(target, id)
+        return id
       }).pipe(
         Effect.catch((cause) => Effect.logWarning("failed to capture snapshot", { cause }).pipe(Effect.as(undefined))),
       )
@@ -247,9 +275,61 @@ const layer = Layer.effect(
         .pipe(Effect.mapError((cause) => failure("restore", cause)))
     })
 
-    return Service.of({ transform: state.transform, reload: state.reload, capture, files, diff, restore })
+    return Service.of({
+      transform: state.transform,
+      reload: state.reload,
+      capture,
+      files,
+      diff,
+      restore,
+      stats: () => Effect.sync(dedupe.stats),
+      release: (id) => Effect.sync(() => dedupe.release(id)),
+    })
   }).pipe(Effect.withSpan("Snapshot.boot")),
 )
+
+interface Entry {
+  readonly target: string
+  readonly id: ID
+}
+
+/**
+ * Capture entries reference content-addressed payloads, so identical content for the
+ * same target is recorded as another reference instead of another payload. Git itself
+ * already shares the bytes; this keeps the reuse visible as a counter and lets an entry
+ * be dropped without disturbing the payload another entry still references.
+ */
+const createDedupe = () => {
+  const entries: Entry[] = []
+  const payloads = new Map<ID, number>()
+  const previous = new Map<string, ID>()
+  let dedupes = 0
+
+  const stats = (): Stats => ({ entries: entries.length, payloads: payloads.size, dedupes })
+
+  const record = (target: string, id: ID) => {
+    if (previous.get(target) === id) dedupes++
+    entries.push({ target, id })
+    payloads.set(id, (payloads.get(id) ?? 0) + 1)
+    previous.set(target, id)
+  }
+
+  const release = (id: ID) => {
+    const index = entries.findIndex((entry) => entry.id === id)
+    if (index < 0) return
+    const [removed] = entries.splice(index, 1)
+    if (!removed) return
+    const references = (payloads.get(removed.id) ?? 0) - 1
+    if (references > 0) payloads.set(removed.id, references)
+    else payloads.delete(removed.id)
+    if (previous.get(removed.target) !== removed.id) return
+    const surviving = entries.findLast((entry) => entry.target === removed.target)
+    if (surviving) previous.set(removed.target, surviving.id)
+    else previous.delete(removed.target)
+  }
+
+  return { record, release, stats }
+}
 
 export const node = makeLocationNode({
   service: Service,

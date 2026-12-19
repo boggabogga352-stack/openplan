@@ -151,3 +151,46 @@ Coverage: `batch.test.ts` (7), `batch-control.test.ts` (9),
 `tool-multi-search` (11), `tool-multi-patch` (9), `tool-multi-task` (9),
 `tool-team` (10), `tool-batch-registration` (7) — 87 cases, all green, plus the
 43-file tool suite (803 tests).
+
+## Backend hardening pass (22 modules)
+
+Twenty-two parallel agents improved runtime quality, speed and reliability. No UI
+files were touched (`packages/ui`, `packages/desktop`, `services/site` untouched).
+
+Reliability and correctness:
+- `model-retry.ts` — explicit terminal vs transient classification, jittered backoff
+  bounded by a total budget, provider `retry-after` honoured, decision reasons exposed
+- `model-resolver.ts` — deterministic candidate ordering, `explain()` reason chain,
+  memoised per config revision; failures name why nothing matched
+- `usage-limits.ts` — exact sliding window, `retry-after` metadata, per-key isolation
+- `blob-store.ts` — hash verification on read (corruption detected, not served),
+  atomic temp+rename writes, refcount/byte stats
+- `snapshot.ts` — content-addressed dedupe with entry refcounts and restore parity
+- `kv.ts` — per-entry TTL, atomic compare-and-set, bounded store with eviction
+- `persistent-pty` — output ring buffer with replay, counted drops, reconnect with
+  gap reporting instead of silent loss
+- `bus.ts` — per-subscriber bounded queues, isolation of throwing handlers, counted drops
+- `mcp/` — TTL tool-list cache with invalidation, unreachable servers error instead of
+  reporting an empty list
+- `server/range.ts` — multi-range, suffix, `If-Range`, 416 with `Content-Range`
+- `server/event-feed.ts` — per-subscriber backpressure, drop markers, heartbeats
+- `ai/tool-runtime.ts` — per-tool timeout, single retry for idempotent tools only,
+  structured failure metadata, slow-tool warnings
+
+Speed and memory:
+- `instruction-discovery.ts` — stat-fingerprint cache (no rescan on hit)
+- `repository-cache.ts`, `shared-cache.ts` — LRU/TTL bounds, single-flight loads, stats
+- `model-resolver.ts` — ~1400x faster repeated candidate analysis on a 600-model catalog
+- `tool-output.ts`, `util/execute-output.ts` — head+tail elision, byte-accurate, UTF-8 safe
+- `ripgrep.ts` — hard result ceiling, cancellation kills the child, search timeout
+- `filesystem/batch.ts` — bounded-concurrency stat/read batches, cycle-safe walk
+- `event-logger.ts` — per-kind rate limiting with suppression summaries
+- `server/request-tracing.ts` — request spans with queue/handler/serialize breakdown
+- `agent.ts` — revision-keyed registry memo, stable ordering, typo suggestions
+
+Also fixed: `packages/ai/script/examples.ts` still keyed the AI entry point by the old
+package name, which broke `packages/ai` typecheck after the rename.
+
+Tests: 22 new test files, 216 cases, all green; 269 existing tests across the touched
+modules re-run green; typecheck clean for core (2,306 files), server (1,797), ai (458),
+util (79).

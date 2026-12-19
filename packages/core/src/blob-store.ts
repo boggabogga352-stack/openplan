@@ -42,6 +42,20 @@ export class UnavailableError extends Schema.TaggedError<UnavailableError>()("Bl
   message: Schema.String,
 }) {}
 
+/**
+ * The file named by a blob's hash no longer holds those bytes: it was truncated, edited in place, or replaced. Its
+ * bytes are never handed out. It is a {@link NotFoundError} so callers that treat an unreadable blob as gone keep
+ * working, and `instanceof` tells the two apart.
+ */
+export class CorruptError extends NotFoundError {
+  readonly hash: Hash
+
+  constructor(props: { readonly id: string; readonly hash: Hash; readonly message: string }) {
+    super({ id: props.id, message: props.message })
+    this.hash = props.hash
+  }
+}
+
 /** The hex SHA-256 of some bytes, which names the file they are stored in. */
 export const Hash = Schema.String.check(Schema.isPattern(/^[0-9a-f]{64}$/u)).pipe(Schema.brand("BlobStore.Hash"))
 export type Hash = typeof Hash.Type
@@ -75,6 +89,29 @@ export interface Range {
   readonly length: number
 }
 
+/** A payload's on-disk size and how many blobs share it. */
+export interface Ref {
+  readonly hash: Hash
+  /** Rows naming these bytes. */
+  readonly blobs: number
+  /** Bytes of the one shared file, or the size the rows claim when the file is missing. */
+  readonly bytes: number
+}
+
+export interface Stats {
+  /** Rows, one per blob. */
+  readonly blobs: number
+  /** Distinct payloads the rows name; rows with the same bytes share one. */
+  readonly files: number
+  /** Bytes actually stored, counting a shared file once. */
+  readonly bytes: number
+  /** Bytes across every blob, counting shared bytes once per row. */
+  readonly logicalBytes: number
+  /** Distinct payload files that are gone, so their blobs can't be read. */
+  readonly missing: number
+  readonly refs: readonly Ref[]
+}
+
 export interface Interface {
   /** False where blobs can't be stored, such as a Durable Object with no local disk. */
   readonly supported: boolean
@@ -106,8 +143,10 @@ export interface Interface {
     { readonly data: readonly Info[]; readonly cursor: { readonly previous?: ListCursor; readonly next?: ListCursor } },
     InvalidCursorError
   >
-  /** The bytes, or the given range of them. */
+  /** The bytes, or the given range of them. The whole payload is checked against its hash before any byte is served. */
   readonly content: (id: ID, range?: Range) => Effect.Effect<Stream.Stream<Uint8Array>, NotFoundError>
+  /** How many blobs and payload files there are, how many bytes they take, and how many blobs share each payload. */
+  readonly stats: () => Effect.Effect<Stats>
   /** Replaces the name or metadata given; the bytes and what was read from them never change. */
   readonly update: (
     id: ID,
@@ -134,25 +173,96 @@ const layer = Layer.effect(
     // Windows won't delete or replace a read-only file, so it's made writable again first.
     const unlink = (target: string) =>
       fs.chmod(target, 0o600).pipe(Effect.ignore, Effect.andThen(fs.remove(target, { force: true })), Effect.ignore)
+    // The directory entry outlives the file it names, so after a rename it is flushed too. Best effort: some
+    // file systems refuse to open a directory, and the bytes themselves are already synced.
+    const syncDirectory = (target: string) =>
+      Effect.scoped(fs.open(target, { flag: "r" }).pipe(Effect.flatMap((handle) => handle.sync))).pipe(Effect.ignore)
     // A file already there has the same bytes, so the new one is dropped rather than renamed over it; that includes
-    // losing a race to another write of the same bytes.
-    const publish = (part: string, hash: Hash) =>
+    // losing a race to another write of the same bytes. A file there with the wrong size was truncated or replaced,
+    // so the freshly hashed copy takes its place instead of the corrupt one being trusted for dedupe.
+    const publish = (part: string, hash: Hash, bytes: number) =>
       Effect.gen(function* () {
-        if (yield* exists(file(hash))) return yield* unlink(part)
+        const target = file(hash)
+        const existing = yield* fs.stat(target).pipe(Effect.orElseSucceed(() => undefined))
+        if (existing !== undefined && existing.type === "File" && existing.size === BigInt(bytes)) {
+          yield* unlink(part)
+          return
+        }
+        if (existing !== undefined) yield* unlink(target)
         yield* fs.chmod(part, 0o400).pipe(Effect.ignore)
         yield* fs
-          .rename(part, file(hash))
+          .rename(part, target)
           .pipe(
             Effect.catch((error) =>
-              exists(file(hash)).pipe(Effect.flatMap((there) => (there ? unlink(part) : Effect.fail(error)))),
+              exists(target).pipe(Effect.flatMap((there) => (there ? unlink(part) : Effect.fail(error)))),
             ),
           )
+        yield* syncDirectory(directory)
       })
 
     const find = Effect.fnUntraced(function* (id: ID) {
       const row = yield* db.select().from(BlobV2Table).where(eq(BlobV2Table.id, id)).get().pipe(Effect.orDie)
       if (row === undefined) return yield* missing(id)
       return row
+    })
+
+    const corrupt = (row: Row, detail: string) =>
+      new CorruptError({ id: row.id, hash: row.hash, message: `Blob ${row.id} is corrupt: ${detail}` })
+
+    // Streams the file through the hash so a large payload is checked without holding it in memory.
+    const digest = Effect.fnUntraced(function* (target: string) {
+      const hash = createHash("sha256")
+      yield* fs.stream(target).pipe(Stream.runForEach((chunk) => Effect.sync(() => hash.update(chunk))))
+      return Hash.make(hash.digest("hex"))
+    })
+
+    // Bytes are content-addressed, so a file that doesn't hash to its name is damage: it is reported instead of
+    // being served, and the size and the hash both have to agree so a truncation can't pass as the payload.
+    const verify = Effect.fnUntraced(function* (row: Row) {
+      const target = file(row.hash)
+      const info = yield* fs.stat(target).pipe(Effect.orElseSucceed(() => undefined))
+      if (info === undefined) return yield* missing(row.id)
+      if (info.type !== "File") return yield* corrupt(row, "its path is not a regular file")
+      if (info.size !== BigInt(row.bytes))
+        return yield* corrupt(row, `its file is ${info.size} bytes but the blob is ${row.bytes}`)
+      const actual = yield* digest(target).pipe(
+        Effect.catch((error) => Effect.fail(corrupt(row, `its file could not be read: ${error.message}`))),
+      )
+      if (actual !== row.hash) return yield* corrupt(row, `its bytes hash to ${actual}, not ${row.hash}`)
+    })
+
+    const stats = Effect.fn("BlobStore.stats")(function* () {
+      const groups = yield* db
+        .select({
+          hash: BlobV2Table.hash,
+          blobs: sql<number>`count(*)`,
+          bytes: sql<number>`min(${BlobV2Table.bytes})`,
+        })
+        .from(BlobV2Table)
+        .groupBy(BlobV2Table.hash)
+        .orderBy(asc(BlobV2Table.hash))
+        .all()
+        .pipe(Effect.orDie)
+      const refs: Ref[] = []
+      let blobs = 0
+      let bytes = 0
+      let logicalBytes = 0
+      let missingFiles = 0
+      for (const group of groups) {
+        const count = Number(group.blobs)
+        const size = Number(group.bytes)
+        blobs += count
+        logicalBytes += count * size
+        const info = yield* fs.stat(file(group.hash)).pipe(Effect.orElseSucceed(() => undefined))
+        if (info === undefined || info.type !== "File") {
+          missingFiles += 1
+          refs.push({ hash: group.hash, blobs: count, bytes: size })
+          continue
+        }
+        bytes += Number(info.size)
+        refs.push({ hash: group.hash, blobs: count, bytes: Number(info.size) })
+      }
+      return { blobs, files: groups.length, bytes, logicalBytes, missing: missingFiles, refs }
     })
 
     const get = Effect.fn("BlobStore.get")(function* (id: ID) {
@@ -226,7 +336,7 @@ const layer = Layer.effect(
 
     const content = Effect.fn("BlobStore.content")(function* (id: ID, range?: Range) {
       const row = yield* find(id)
-      if (!(yield* exists(file(row.hash)))) return yield* missing(id)
+      yield* verify(row)
       return readFile(file(row.hash), range ?? { offset: 0, length: row.bytes }).pipe(Stream.orDie)
     })
 
@@ -288,7 +398,7 @@ const layer = Layer.effect(
       const written = yield* Effect.scoped(
         Effect.gen(function* () {
           yield* fs.makeDirectory(directory, { recursive: true }).pipe(Effect.mapError(unavailable))
-          const handle = yield* fs.open(part, { flag: "w", mode: 0o600 }).pipe(Effect.mapError(unavailable))
+          const handle = yield* fs.open(part, { flag: "wx", mode: 0o600 }).pipe(Effect.mapError(unavailable))
           const hash = createHash("sha256")
           const total = { bytes: 0 }
           yield* stream.pipe(
@@ -335,7 +445,7 @@ const layer = Layer.effect(
         .transaction((tx) =>
           Effect.gen(function* () {
             yield* tx.insert(BlobV2Table).values(row).run()
-            yield* publish(part, written.hash)
+            yield* publish(part, written.hash, written.bytes)
           }),
         )
         .pipe(Effect.mapError(unavailable))
@@ -344,20 +454,23 @@ const layer = Layer.effect(
 
     const stage = Effect.fn("BlobStore.stage")(function* (bytes: Bytes) {
       const hash = bytes.hash
-      // Files stored before they were made read-only become so here, before a session hands their path out.
-      if (yield* exists(file(hash))) return yield* fs.chmod(file(hash), 0o400).pipe(Effect.ignore)
+      const existing = yield* fs.stat(file(hash)).pipe(Effect.orElseSucceed(() => undefined))
+      // Files stored before they were made read-only become so here, before a session hands their path out. A file
+      // with the wrong size is damage and is replaced below by the bytes just hashed.
+      if (existing !== undefined && existing.type === "File" && existing.size === BigInt(bytes.data.length))
+        return yield* fs.chmod(file(hash), 0o400).pipe(Effect.ignore)
       const part = path.join(directory, ID.create() + ".part")
       const unavailable = (cause: unknown) =>
         new UnavailableError({ message: `Could not store blob bytes ${hash}: ${String(cause)}` })
       yield* Effect.scoped(
         Effect.gen(function* () {
           yield* fs.makeDirectory(directory, { recursive: true }).pipe(Effect.mapError(unavailable))
-          const handle = yield* fs.open(part, { flag: "w", mode: 0o600 }).pipe(Effect.mapError(unavailable))
+          const handle = yield* fs.open(part, { flag: "wx", mode: 0o600 }).pipe(Effect.mapError(unavailable))
           yield* handle.writeAll(bytes.data).pipe(Effect.mapError(unavailable))
           yield* handle.sync.pipe(Effect.mapError(unavailable))
         }),
       ).pipe(
-        Effect.andThen(publish(part, hash).pipe(Effect.mapError(unavailable))),
+        Effect.andThen(publish(part, hash, bytes.data.length).pipe(Effect.mapError(unavailable))),
         Effect.onError(() => unlink(part)),
       )
     })
@@ -403,7 +516,7 @@ const layer = Layer.effect(
         return store(id, stream, options).pipe(Effect.onError(() => unlink(path.join(directory, id + ".part"))))
       }).pipe(Effect.withSpan("BlobStore.write"))
 
-    return Service.of({ supported: true, path: file, stage, release, write, get, list, content, update, remove })
+    return Service.of({ supported: true, path: file, stage, release, write, get, list, content, stats, update, remove })
   }),
 )
 
@@ -440,6 +553,7 @@ export const unsupportedLayer = Layer.succeed(
     get: (id) => Effect.fail(new NotFoundError({ id, message: `Blob not found: ${id}` })),
     list: () => Effect.succeed({ data: [], cursor: {} }),
     content: (id) => Effect.fail(new NotFoundError({ id, message: `Blob not found: ${id}` })),
+    stats: () => Effect.succeed({ blobs: 0, files: 0, bytes: 0, logicalBytes: 0, missing: 0, refs: [] }),
     update: (id) => Effect.fail(new NotFoundError({ id, message: `Blob not found: ${id}` })),
     remove: (id) => Effect.fail(new NotFoundError({ id, message: `Blob not found: ${id}` })),
   }),

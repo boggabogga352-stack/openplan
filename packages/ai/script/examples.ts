@@ -84,7 +84,7 @@ export const renderReadme = (readme: string, map = snippets()) => {
 }
 
 const entryPoints = {
-  "@opencode/ai": "../src/index.ts",
+  "@openplan/ai": "../src/index.ts",
   "@openplan/ai/effect": "../src/effect.ts",
   "@openplan/ai/testing": "../src/testing.ts",
   "@openplan/ai/apis": "../src/apis.ts",

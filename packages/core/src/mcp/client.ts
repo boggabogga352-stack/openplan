@@ -55,6 +55,7 @@ import { isRecord } from "@openplan/util/record"
 import { codecFor } from "../tool/runtime.js"
 import { McpStdio } from "./stdio.js"
 import { McpTarget } from "./target.js"
+import { McpToolCache } from "./tool-cache.js"
 import { EventStreamRejectedError, EventStreamTerminatedError, reopen } from "./event-stream.js"
 import {
   ConnectError,
@@ -373,6 +374,11 @@ export interface ConnectOptions {
   readonly skills?: boolean
   /** Experimental: declares MCP Apps, so servers attach their interactive views to the tools they list. */
   readonly apps?: boolean
+  /**
+   * Serves `Connection.tools()` from a cached list while it is fresh, so repeated reads do not re-list. The
+   * owner invalidates it on list-changed and reconnect; without one every read lists.
+   */
+  readonly toolCache?: McpToolCache.Interface
 }
 
 /**
@@ -764,6 +770,61 @@ export const connect = Effect.fnUntraced(function* (options: ConnectOptions) {
     const skills =
       options.skills && advertised("resources") ? new SkillsClient(client, { skipInvalid: true }) : undefined
 
+    // Tool lists skip the SDK response cache: it re-stringifies every list, and on the first tools/call
+    // re-parses it and compiles an output validator for every listed tool. Each call passes its own
+    // checked definition instead, so modern Mcp-Param-* header mirroring still sees the input schema.
+    // Tools are relisted on connect, list_changed and a stale header declaration; the SDK cache never
+    // relisted an expired list before a call either.
+    const listTools = (): Effect.Effect<Tool[], Error> =>
+      advertised("tools")
+        ? read("list MCP tools", (signal) =>
+            client.listTools(undefined, { ...catalog, cacheMode: "bypass", signal }),
+          ).pipe(
+            // Our SDK patch leaves the listed tools unchecked, so one malformed tool doesn't fail the
+            // whole list; each is checked here and copied, dropping fields of the wrong type.
+            Effect.flatMap((result) => {
+              const skipped: Array<{ tool: unknown; reason: string }> = []
+              const tools = result.tools.flatMap((tool: unknown): Tool[] => {
+                const skip = (reason: string) => {
+                  skipped.push({ tool: isRecord(tool) ? tool.name : undefined, reason })
+                  return []
+                }
+                if (!isRecord(tool)) return skip("not an object")
+                if (typeof tool.name !== "string" || tool.name === "") return skip("name is not a non-empty string")
+                if (!isRecord(tool.inputSchema)) return skip("inputSchema is not an object")
+                if (tool.inputSchema.type !== undefined && tool.inputSchema.type !== "object")
+                  return skip('inputSchema type is not "object"')
+                // Match McpResilience.Saved's key order so switching to live tools preserves the prompt prefix.
+                // Providers reject malformed top-level fields. Leave nested schemas as sent.
+                const { type: _type, properties, required, ...rest } = tool.inputSchema
+                const schema: Types.Mutable<Tool["inputSchema"]> = { type: "object" }
+                if (isRecord(properties)) schema.properties = properties
+                if (Array.isArray(required) && required.every((key): key is string => typeof key === "string"))
+                  schema.required = required
+                return [
+                  {
+                    name: tool.name,
+                    title: typeof tool.title === "string" ? tool.title : undefined,
+                    description: typeof tool.description === "string" ? tool.description : undefined,
+                    inputSchema: { ...schema, ...rest },
+                    outputSchema: isRecord(tool.outputSchema) ? tool.outputSchema : undefined,
+                    annotations: isRecord(tool.annotations) ? tool.annotations : undefined,
+                    execution: isRecord(tool.execution) ? tool.execution : undefined,
+                    _meta: isRecord(tool._meta) ? tool._meta : undefined,
+                  },
+                ]
+              })
+              listed.clear()
+              for (const tool of tools) listed.set(tool.name, tool)
+              return Effect.forEach(
+                skipped,
+                (entry) => Effect.logWarning("skipping invalid MCP tool", { server, ...entry }),
+                { discard: true },
+              ).pipe(Effect.as(tools))
+            }),
+          )
+        : Effect.succeed([])
+
     // Annotated rather than `satisfies`: the inferred SDK types are cyclic, so declaration emit needs the named type.
     const connection: Connection = {
       modern: client.getProtocolEra() === "modern",
@@ -888,60 +949,8 @@ export const connect = Effect.fnUntraced(function* (options: ConnectOptions) {
               ),
           }
         : undefined,
-      // Tool lists skip the SDK response cache: it re-stringifies every list, and on the first tools/call
-      // re-parses it and compiles an output validator for every listed tool. Each call passes its own
-      // checked definition instead, so modern Mcp-Param-* header mirroring still sees the input schema.
-      // Tools are relisted on connect, list_changed and a stale header declaration; the SDK cache never
-      // relisted an expired list before a call either.
-      tools: () =>
-        advertised("tools")
-          ? read("list MCP tools", (signal) =>
-              client.listTools(undefined, { ...catalog, cacheMode: "bypass", signal }),
-            ).pipe(
-              // Our SDK patch leaves the listed tools unchecked, so one malformed tool doesn't fail the
-              // whole list; each is checked here and copied, dropping fields of the wrong type.
-              Effect.flatMap((result) => {
-                const skipped: Array<{ tool: unknown; reason: string }> = []
-                const tools = result.tools.flatMap((tool: unknown): Tool[] => {
-                  const skip = (reason: string) => {
-                    skipped.push({ tool: isRecord(tool) ? tool.name : undefined, reason })
-                    return []
-                  }
-                  if (!isRecord(tool)) return skip("not an object")
-                  if (typeof tool.name !== "string" || tool.name === "") return skip("name is not a non-empty string")
-                  if (!isRecord(tool.inputSchema)) return skip("inputSchema is not an object")
-                  if (tool.inputSchema.type !== undefined && tool.inputSchema.type !== "object")
-                    return skip('inputSchema type is not "object"')
-                  // Match McpResilience.Saved's key order so switching to live tools preserves the prompt prefix.
-                  // Providers reject malformed top-level fields. Leave nested schemas as sent.
-                  const { type: _type, properties, required, ...rest } = tool.inputSchema
-                  const schema: Types.Mutable<Tool["inputSchema"]> = { type: "object" }
-                  if (isRecord(properties)) schema.properties = properties
-                  if (Array.isArray(required) && required.every((key): key is string => typeof key === "string"))
-                    schema.required = required
-                  return [
-                    {
-                      name: tool.name,
-                      title: typeof tool.title === "string" ? tool.title : undefined,
-                      description: typeof tool.description === "string" ? tool.description : undefined,
-                      inputSchema: { ...schema, ...rest },
-                      outputSchema: isRecord(tool.outputSchema) ? tool.outputSchema : undefined,
-                      annotations: isRecord(tool.annotations) ? tool.annotations : undefined,
-                      execution: isRecord(tool.execution) ? tool.execution : undefined,
-                      _meta: isRecord(tool._meta) ? tool._meta : undefined,
-                    },
-                  ]
-                })
-                listed.clear()
-                for (const tool of tools) listed.set(tool.name, tool)
-                return Effect.forEach(
-                  skipped,
-                  (entry) => Effect.logWarning("skipping invalid MCP tool", { server, ...entry }),
-                  { discard: true },
-                ).pipe(Effect.as(tools))
-              }),
-            )
-          : Effect.succeed([]),
+      // A cache serves repeated reads; the owner invalidates it when the server or the list changes.
+      tools: () => (options.toolCache ? options.toolCache.get(server, listTools()) : listTools()),
       prompts: () =>
         advertised("prompts")
           ? read("list MCP prompts", (signal) => client.listPrompts(undefined, { ...catalog, signal })).pipe(
@@ -1006,7 +1015,11 @@ export const connect = Effect.fnUntraced(function* (options: ConnectOptions) {
         return call.pipe(
           Effect.catchIf(
             (error) => connection.modern && error instanceof ProtocolError && error.code === HEADER_MISMATCH,
-            () => connection.tools().pipe(Effect.andThen(call)),
+            () =>
+              (options.toolCache ? options.toolCache.invalidate(server) : Effect.void).pipe(
+                Effect.andThen(connection.tools()),
+                Effect.andThen(call),
+              ),
           ),
           Effect.mapError(failure),
           Effect.tapError((error) => Effect.logWarning("failed to call MCP tool", { server, error: error.message })),
