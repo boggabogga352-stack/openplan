@@ -47,7 +47,7 @@ export interface Decision {
 }
 
 /** Bound provider-requested delays so a hostile or buggy retry-after cannot stall a call for hours. */
-const RETRY_AFTER_MAX = Duration.toMillis("15 minutes")
+export const RETRY_AFTER_MAX = Duration.toMillis("15 minutes")
 
 /**
  * The longest one operation may spend retrying, including waits. Larger than a single maximum provider hint so that
