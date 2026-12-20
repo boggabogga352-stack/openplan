@@ -21,6 +21,7 @@ import { SubagentCompletion } from "../../session/subagent-completion.js"
 import { SubagentDepth } from "../../session/subagent-depth.js"
 import { SubagentJob } from "../../session/subagent-job.js"
 import { Batch } from "../batch.js"
+import { SubagentWait } from "../subagent-wait.js"
 
 export const name = "multi_task"
 
@@ -49,6 +50,9 @@ export const Input = Schema.Struct({
   }),
   concurrency: Schema.optional(Schema.Number).annotate({
     description: `How many subagents may run at once. The value is clamped to 1..${MAX_CONCURRENCY}; values below 1 or above ${MAX_CONCURRENCY} are raised or lowered to that range. Defaults to ${Batch.DEFAULT_CONCURRENCY}.`,
+  }),
+  timeoutMs: Schema.optional(Schema.Number).annotate({
+    description: `How long one subagent may run before it is stopped, in milliseconds, ${SubagentWait.MIN_TIMEOUT_MS / 1000}s to ${SubagentWait.MAX_TIMEOUT_MS / 1000}s. Defaults to ${SubagentWait.DEFAULT_TIMEOUT_MS / 1000}s.`,
   }),
 }).annotate({
   description: "Runs several subagents in parallel, one per item, and returns each subagent's final text.",
@@ -80,7 +84,12 @@ export const Plugin = {
     const permission = yield* Permission.Service
     const subagents = yield* SubagentJob.Service
 
-    const runItem = (item: ItemInput, context: Tool.Context, inherited: Model.Ref | undefined) =>
+    const runItem = (
+      item: ItemInput,
+      context: Tool.Context,
+      inherited: Model.Ref | undefined,
+      timeoutMs: number,
+    ) =>
       Effect.gen(function* () {
         const selected = item.agent ?? DEFAULT_AGENT
         const agent = yield* agents.resolve(selected)
@@ -140,14 +149,9 @@ export const Plugin = {
           description: item.description,
         })
 
-        // The child runs its own turn; this resolves once that execution goes idle.
-        yield* sessions
-          .wait(child.id)
-          .pipe(
-            Effect.mapError(
-              (error) => new ToolFailure({ message: `Subagent session not found: ${child.id}`, error }),
-            ),
-          )
+        // The child runs its own turn; this resolves once that execution goes idle, or stops the child when it
+        // overruns, so one stuck subagent cannot hold the whole batch.
+        yield* SubagentWait.untilIdle(sessions, child.id, timeoutMs)
 
         const [idle] = yield* sessions
           .messages({ sessionID: child.id, type: "idle", order: "desc", limit: 1 })
@@ -206,10 +210,11 @@ export const Plugin = {
                   : parent.model
 
               yield* Batch.guardSize(input.items.length)
+              const timeoutMs = SubagentWait.clamp(input.timeoutMs)
               const result = yield* Batch.run({
                 inputs: input.items,
                 concurrency: clampConcurrency(input.concurrency),
-                run: (item) => runItem(item, context, inherited),
+                run: (item) => runItem(item, context, inherited, timeoutMs),
               })
               return {
                 output: result,
