@@ -12,6 +12,7 @@ import { Environment } from "../../environment/index.js"
 import { FileAccess } from "../../file-access.js"
 import { Location } from "../../location.js"
 import { Model } from "../../model.js"
+import { Permission } from "../../permission.js"
 import { Session } from "../../session.js"
 import { SubagentDepth } from "../../session/subagent-depth.js"
 import { toolFailure } from "../runtime.js"
@@ -49,6 +50,8 @@ export const Plugin = {
     const config = yield* Config.Service
     const models = yield* Model.Service
     const fs = yield* FSUtil.Service
+    const access = yield* FileAccess.Service
+    const permission = yield* Permission.Service
     const environment = yield* Environment.Service
 
     // A prompt from another session reads like one from the user, so say where it came from and that it needs no reply.
@@ -102,6 +105,10 @@ export const Plugin = {
               )
               if (!(yield* fs.isDir(directory)))
                 return yield* new ToolFailure({ message: `Directory does not exist: ${directory}` })
+              // A session rooted outside the caller's own directory needs the same approval as any tool reaching
+              // outside the project, or a prompt-injected model could open a session anywhere on the host.
+              const target = yield* access.resolve({ path: directory, kind: "directory" })
+              yield* access.authorizeExternal([target], context)
               const agent = yield* agents.resolve(input.agent)
               if (agent === undefined || agent.hidden || agent.mode === "subagent")
                 return yield* new ToolFailure({ message: `Agent ${input.agent ?? "default"} can't run a session.` })
@@ -138,6 +145,14 @@ export const Plugin = {
             Effect.gen(function* () {
               const from = yield* caller(context.sessionID)
               const target = yield* sessions.get(input.sessionID)
+              // Injecting a user message drives another session's model, so it takes an approval of its own rather
+              // than relying on the caller having been asked about anything else.
+              yield* permission.assert({
+                action: "openplan.session.prompt",
+                resources: [target.id],
+                save: [target.id],
+                ...Permission.invocation(context),
+              })
               yield* sessions.prompt({
                 sessionID: target.id,
                 text: input.text,
