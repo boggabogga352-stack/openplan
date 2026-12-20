@@ -43,7 +43,7 @@ import {
   type PromiseTool,
   type Tool,
 } from "./tool.js"
-import { runTools } from "./tool-runtime.js"
+import { DEFAULT_TOOL_CONCURRENCY, runTools } from "./tool-runtime.js"
 import { addUsage, nextRequest, pendingCalls } from "./loop.js"
 import { foldTools } from "./tool-updates.js"
 
@@ -211,6 +211,14 @@ export type LLMLoopInput<
      * running them.
      */
     readonly until?: (state: { readonly steps: ReadonlyArray<TextResponse> }) => boolean
+    /**
+     * Most model calls the loop makes before it stops, counted from the first. A model that keeps calling tools
+     * otherwise loops until the caller aborts, the provider fails, or the context window overflows. Absent leaves
+     * the loop uncapped, as `until` does.
+     */
+    readonly maxSteps?: number
+    /** How many of a step's tool calls run at once; defaults to `DEFAULT_TOOL_CONCURRENCY`. */
+    readonly toolConcurrency?: number
   }
 
 /**
@@ -228,12 +236,17 @@ export const loop = <
   input: LLMLoopInput<Model, Tools, Choice>,
   options?: StreamOptions,
 ): Stream.Stream<StreamEvent, AIError, AI.Service> => {
-  const { tools, until, ...rest } = input
+  const { tools, until, maxSteps, toolConcurrency, ...rest } = input
   return Stream.unwrap(
     prepare({ ...rest, tools }).pipe(
       // Untyped callers may omit `tools`.
       Effect.map((built) =>
-        driveLoop({ tools: runnableTools(tools ?? [], input.messages ?? []), until, options }, built, [], undefined),
+        driveLoop(
+          { tools: runnableTools(tools ?? [], input.messages ?? []), until, maxSteps, toolConcurrency, options },
+          built,
+          [],
+          undefined,
+        ),
       ),
     ),
   )
@@ -325,6 +338,8 @@ const stepStream = (
 interface LoopContext {
   readonly tools: ReadonlyArray<AnyTool>
   readonly until: LLMLoopInput["until"]
+  readonly maxSteps: number | undefined
+  readonly toolConcurrency: number | undefined
   readonly options: StreamOptions | undefined
 }
 
@@ -338,10 +353,11 @@ const driveLoop = (
     const total = addUsage(usage, step.response.usage)
     const calls = pendingCalls(step.response, step.invalid)
     const done = [...steps, step.response]
-    if (calls.length === 0 || context.until?.({ steps: done }))
+    const capped = context.maxSteps !== undefined && done.length >= context.maxSteps
+    if (calls.length === 0 || capped || context.until?.({ steps: done }))
       return Stream.succeed({ ...step.finish, usage: total, message: step.response.message })
     return Stream.unwrap(
-      runTools(context.tools, calls).pipe(
+      runTools(context.tools, calls, context.toolConcurrency ?? DEFAULT_TOOL_CONCURRENCY).pipe(
         Effect.map((results) =>
           Stream.fromIterable(results.flatMap((result) => result.events)).pipe(
             Stream.concat(driveLoop(context, nextRequest(request, step.response, calls, results), done, total)),
