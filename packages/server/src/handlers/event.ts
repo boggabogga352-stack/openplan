@@ -25,9 +25,9 @@ export const EventHandler = HttpApiBuilder.group(Api, "server.event", (handlers)
               ),
             ),
         )
-        const heartbeat = Stream.tick("15 seconds").pipe(Stream.map(() => ": heartbeat\n\n"))
+        // The feed already merges its own keep-alive frames, so a second ticker here would only double them.
         return HttpServerResponse.stream(
-          output.pipe(Stream.merge(heartbeat, { haltStrategy: "left" }), Stream.encodeText),
+          output.pipe(Stream.encodeText),
           {
             contentType: "text/event-stream",
             headers: {
