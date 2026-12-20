@@ -46,7 +46,7 @@ const FNV_PRIME = 0x01000193
 
 const HEADING = /^#{1,6}(?:[ \t]+|$)/m
 const FENCE = /^[ \t]*(?:```|~~~)/m
-const DEFINITION = /^[ \t]*(?:(?:export|pub|async|static|default)\s+)*(?:function|class|def|impl|fn)(?:\s|\{|\(/m
+const DEFINITION = /^[ \t]*(?:(?:export|pub|async|static|default)\s+)*(?:function|class|def|impl|fn)(?:\s|\{|\()/m
 
 type Level = "block" | "blank" | "line" | "sentence" | "word"
 
