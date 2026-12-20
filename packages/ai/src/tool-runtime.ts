@@ -14,6 +14,12 @@ const isToolResultValue = Schema.is(ToolResultValue)
 /** Default duration above which a tool logs a slow-tool warning, in milliseconds. A tool's `slowThresholdMs` overrides it. */
 export const DEFAULT_SLOW_TOOL_THRESHOLD_MS = 10_000
 
+/**
+ * How many of a step's tool calls run at once by default. A model can emit dozens of calls in one step, and each one
+ * may hold a subprocess, a socket or a model call of its own, so the fan-out is bounded rather than unbounded.
+ */
+export const DEFAULT_TOOL_CONCURRENCY = 8
+
 // `Tool.idempotent(execute)` marks the handler itself, so a wrapped core tool keeps its declaration.
 const IDEMPOTENT = Symbol.for("@openplan/Tool/idempotent")
 
@@ -81,14 +87,18 @@ export interface PendingCall {
 }
 
 /** Run a step's tool calls concurrently, with results in call order. */
-export const runTools = (tools: ReadonlyArray<AnyTool>, calls: ReadonlyArray<PendingCall>) =>
+export const runTools = (
+  tools: ReadonlyArray<AnyTool>,
+  calls: ReadonlyArray<PendingCall>,
+  concurrency: number = DEFAULT_TOOL_CONCURRENCY,
+) =>
   Effect.forEach(
     calls,
     (item) =>
       item.error !== undefined
         ? Effect.succeed(failed(item.call, qualifiedName(item.call), item.error, undefined, 0))
         : dispatch(tools, item.call),
-    { concurrency: "unbounded" },
+    { concurrency: Math.max(1, Math.floor(concurrency)) },
   )
 
 const qualifiedName = (call: ToolCallPart) =>
