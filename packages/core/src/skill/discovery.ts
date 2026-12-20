@@ -1,7 +1,7 @@
 export * as SkillDiscovery from "./discovery.js"
 
 import path from "path"
-import { Context, Effect, Layer, Schedule, Schema } from "effect"
+import { Context, Duration, Effect, Layer, Schedule, Schema } from "effect"
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http"
 import { FSUtil } from "@openplan/util/fs-util"
 import { Global } from "@openplan/util/global"
@@ -12,6 +12,12 @@ import { Hash } from "@openplan/util/hash"
 
 const skillConcurrency = 4
 const fileConcurrency = 8
+
+/** How long one skill request may take before it is abandoned. A stalled host must not hold a pull open forever. */
+const REQUEST_TIMEOUT = Duration.seconds(30)
+
+/** Most bytes one skill file may hold. A hostile or broken source must not be able to exhaust memory. */
+const MAX_FILE_BYTES = 5 * 1024 * 1024
 
 export function isSafeSegment(value: string) {
   return (
@@ -79,8 +85,19 @@ const layer = Layer.effect(
       if (yield* fs.exists(destination).pipe(Effect.orDie)) return true
       return yield* HttpClientRequest.get(url).pipe(
         http.execute,
-        Effect.flatMap((response) => response.arrayBuffer),
-        Effect.flatMap((body) => fs.writeWithDirs(destination, new Uint8Array(body))),
+        Effect.flatMap((response) => {
+          const declared = Number(response.headers["content-length"])
+          if (Number.isFinite(declared) && declared > MAX_FILE_BYTES)
+            return Effect.fail(new Error(`Skill file is larger than ${MAX_FILE_BYTES} bytes: ${url}`))
+          return response.arrayBuffer.pipe(
+            Effect.flatMap((body) =>
+              body.byteLength > MAX_FILE_BYTES
+                ? Effect.fail(new Error(`Skill file is larger than ${MAX_FILE_BYTES} bytes: ${url}`))
+                : fs.writeWithDirs(destination, new Uint8Array(body)),
+            ),
+          )
+        }),
+        Effect.timeout(REQUEST_TIMEOUT),
         Effect.as(true),
         Effect.catch((error) =>
           Effect.logError("failed to download skill file", { url, error }).pipe(Effect.as(false)),
@@ -97,6 +114,7 @@ const layer = Layer.effect(
           HttpClientRequest.acceptJson,
           http.execute,
           Effect.flatMap(HttpClientResponse.schemaBodyJson(Index)),
+          Effect.timeout(REQUEST_TIMEOUT),
           Effect.catch((error) =>
             Effect.logError("failed to fetch skill index", { url: index, error }).pipe(Effect.as(undefined)),
           ),
