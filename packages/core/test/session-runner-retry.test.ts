@@ -115,6 +115,35 @@ describe("SessionRunnerRetry.policy", () => {
       expect(results).toEqual([...Array(10).fill(true), false])
     }),
   )
+
+  it.effect("caps a retry delay a plugin hook asks for", () =>
+    Effect.gen(function* () {
+      const policy = yield* SessionRunnerRetry.policy(SessionSchema.ID.make("ses_retry"))
+      const decision = yield* policy({
+        ...input(internal),
+        hook: (event) =>
+          Effect.sync(() => {
+            if (event.decision.retry) event.decision = { retry: true, delay: 24 * 60 * 60 * 1000 }
+          }),
+      })
+      if (!decision.retry) throw new Error("expected a retry decision")
+      expect(decision.delay).toBe(ModelRetry.RETRY_AFTER_MAX)
+    }),
+  )
+
+  it.effect("keeps a plugin hook's delay when it is under the cap", () =>
+    Effect.gen(function* () {
+      const policy = yield* SessionRunnerRetry.policy(SessionSchema.ID.make("ses_retry"))
+      const decision = yield* policy({
+        ...input(internal),
+        hook: (event) =>
+          Effect.sync(() => {
+            if (event.decision.retry) event.decision = { retry: true, delay: 1_234 }
+          }),
+      })
+      expect(decision).toMatchObject({ retry: true, delay: 1_234 })
+    }),
+  )
 })
 
 describe("ModelRetry.retryOneShot", () => {
