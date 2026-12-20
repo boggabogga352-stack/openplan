@@ -134,6 +134,12 @@ export interface Tool<
   readonly freeform?: Freeform
   /** See `ToolDefinition.async`. */
   readonly async?: boolean
+  /** Deadline for one attempt in milliseconds; absent or `0` leaves the tool untimed. */
+  readonly timeoutMs?: number
+  /** Whether a failed attempt may run once more; a non-idempotent tool never retries. */
+  readonly idempotent?: boolean
+  /** Duration in milliseconds above which a call logs a slow-tool warning; `0` disables it. */
+  readonly slowThresholdMs?: number
 }
 
 /** A tool from `@openplan/ai`: its `execute` returns a value or a Promise. */
@@ -196,6 +202,12 @@ export type ToolOptions<
   readonly async?: boolean
   readonly execute?: Execute
   readonly toModelOutput?: ToolToModelOutput<Input, Success>
+  /** Deadline for one attempt in milliseconds; absent or `0` leaves the tool untimed. */
+  readonly timeoutMs?: number
+  /** Whether a failed attempt may run once more; a non-idempotent tool never retries. */
+  readonly idempotent?: boolean
+  /** Duration in milliseconds above which a call logs a slow-tool warning; `0` disables it. */
+  readonly slowThresholdMs?: number
 } & { readonly output?: Input extends ToolOutputSchema ? Success : JsonSchema }
 
 /** Options for `tool` from `@openplan/ai`, whose `execute` returns a value or a Promise. */
@@ -262,6 +274,10 @@ export function build(
     toModelOutput: config.toModelOutput,
     freeform: config.freeform,
     async: config.async,
+    // Runtime hints are read by `ToolRuntime` off the tool object, so they have to survive construction.
+    ...(config.timeoutMs === undefined ? {} : { timeoutMs: config.timeoutMs }),
+    ...(config.idempotent === undefined ? {} : { idempotent: config.idempotent }),
+    ...(config.slowThresholdMs === undefined ? {} : { slowThresholdMs: config.slowThresholdMs }),
   }
   // Compiling now rejects an invalid `freeform` or a schema without JSON Schema when the tool is built.
   compiled(result)
