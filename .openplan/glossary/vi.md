@@ -4,7 +4,7 @@
 
 - PR #55925: https://github.com/boggabogga352-stack/openplan/pull/55925 (terminology fixes in this file)
 - PR #55922: https://github.com/boggabogga352-stack/openplan/pull/55922 (Vietnamese Console locale)
-- Existing Vietnamese copy on dev: `packages/desktop/crates/openplan-i18n/locales/{official,rune,intl,fill}/vi.json`, `packages/ui/src/i18n/vi.ts`, `README.vi.md`
+- Existing Vietnamese copy on dev: `packages/desktop/crates/openplan-i18n/locales/{official,rune,intl,fill}/vi.json`, `packages/ui/src/i18n/vi.ts`
 
 ## Do Not Translate (Locale Additions)
 
