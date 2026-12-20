@@ -66,12 +66,10 @@ export const makeBlob = Effect.gen(function* () {
           .some((tag) => tag.trim() === "*" || tag.trim().replace(/^w\//i, "") === etag)
       )
         return HttpServerResponse.empty({ status: 304, headers })
-      // If-Range takes only a strong match (RFC 9110 13.1.5); anything else serves the whole body.
-      const ifRange = request.headers["if-range"]
-      const range =
-        ifRange === undefined || ifRange.trim() === etag
-          ? ByteRange.parse(request.headers["range"], blob.bytes)
-          : undefined
+      // If-Range takes only a strong entity-tag match (RFC 9110 13.1.5); anything else serves the whole body.
+      const range = ByteRange.ifRangeMatches(request.headers["if-range"], { etag })
+        ? ByteRange.parse(request.headers["range"], blob.bytes)
+        : undefined
       if (range === "unsatisfiable")
         return HttpServerResponse.empty({
           status: 416,
