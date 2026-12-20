@@ -596,7 +596,12 @@ export const createStreamEventPublisher = (bus: Pick<Bus.Interface, "publish">, 
 
   const progress = Effect.fnUntraced(function* (id: string, update: Tool.Metadata) {
     const tool = tools.get(id)
-    if (!tool?.called || tool.settled) return yield* Effect.die(new Error(`Tool progress outside running call: ${id}`))
+    // A tool that reports progress after its call settled - a backgrounded shell, a provider callback arriving late -
+    // is late, not broken. Dropping the update keeps one stray event from failing the whole step as a defect.
+    if (!tool?.called || tool.settled) {
+      yield* Effect.logDebug(`Ignoring tool progress outside a running call: ${id}`)
+      return
+    }
     tool.progress = update
     LiveToolMetadata.set(assistantMessageID, id, update)
     yield* bus.publish(SessionEvent.Tool.Progress, {
