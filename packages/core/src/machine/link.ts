@@ -43,9 +43,12 @@ const toWelcomeName = (machine: string) => {
   const candidate = (/^[a-z]/.test(slug) ? slug : `w-${slug}`).slice(0, 63)
   return isValidWelcomeName(candidate) ? candidate : "workspace"
 }
-const PROLOGUE = text("openplan-link-v1")
-const HOME = text("openplan-link-v1/home:")
-const MACHINE = text("openplan-link-v1/machine:")
+// These three labels are wire constants: the prologue is mixed into the handshake hash and the other two are signed,
+// so a worker or client that uses different bytes cannot complete a handshake with this one. They keep the names the
+// protocol was published with, which is what every shipped worker and mobile client still uses.
+const PROLOGUE = text("opencode-link-v1")
+const HOME = text("opencode-link-v1/home:")
+const MACHINE = text("opencode-link-v1/machine:")
 const KEY = 32
 const SIGNATURE = 64
 const TAG = 16
