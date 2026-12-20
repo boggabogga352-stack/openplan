@@ -5,7 +5,8 @@
  *
  * Board state is deliberately kept in this file: a module-level Map keyed by the
  * invocation's session id holds each board together with the Semaphore that guards
- * it, so no new Effect service is registered. Entries live for the process lifetime.
+ * it, so no new Effect service is registered. Entries are bounded and evicted
+ * least-recently-used first, so a long-lived server does not accumulate boards.
  */
 export * as TeamTool from "./team.js"
 
@@ -20,6 +21,7 @@ import { Permission } from "../../permission.js"
 import { Session } from "../../session.js"
 import { SessionSchema } from "../../session/schema.js"
 import { SubagentDepth } from "../../session/subagent-depth.js"
+import { SubagentWait } from "../subagent-wait.js"
 
 export const name = "team"
 
@@ -28,6 +30,13 @@ const DEFAULT_AGENT = "general"
 
 /** Tasks one `run` executes at once. */
 const RUN_CONCURRENCY = 4
+
+/** Most tasks and messages one board keeps. A board is re-sent to the model on every call, so it has to stay bounded. */
+const MAX_TASKS = 64
+const MAX_MESSAGES = 40
+
+/** How long one member's subagent may run before it is stopped. */
+const DEFAULT_TASK_TIMEOUT_MS = SubagentWait.DEFAULT_TIMEOUT_MS
 
 const MemberInput = Schema.Struct({
   name: Schema.String.annotate({
@@ -64,6 +73,9 @@ const RunInput = Schema.Struct({
   action: Schema.Literal("run"),
   id: Schema.optionalKey(Schema.String).annotate({
     description: "Run only this task id instead of every unblocked task",
+  }),
+  timeoutMs: Schema.optionalKey(Schema.Number).annotate({
+    description: `How long one member's subagent may run, in milliseconds, ${SubagentWait.MIN_TIMEOUT_MS / 1000}s to ${SubagentWait.MAX_TIMEOUT_MS / 1000}s. Defaults to ${DEFAULT_TASK_TIMEOUT_MS / 1000}s.`,
   }),
 })
 
@@ -129,16 +141,37 @@ type TeamBoard = {
 type Team = {
   board: TeamBoard
   readonly lock: Semaphore.Semaphore
+  /** When this board was last read or written, for evicting boards nobody uses any more. */
+  lastUsed: number
 }
+
+/** Boards kept in memory at once. A board outlives its session, so without a cap a long-lived server grows forever. */
+const MAX_TEAMS = 64
 
 const teams = new Map<SessionSchema.ID, Team>()
 
+const teamOf = (sessionID: SessionSchema.ID): Team | undefined => {
+  const team = teams.get(sessionID)
+  if (team !== undefined) team.lastUsed = Date.now()
+  return team
+}
+
+/** Drop the least recently used boards that have nothing running, to make room for a new one. */
+const evict = () => {
+  const idle = [...teams.entries()]
+    .filter(([, team]) => !team.board.tasks.some((task) => task.status === "running"))
+    .sort((left, right) => left[1].lastUsed - right[1].lastUsed)
+  for (const [sessionID] of idle.slice(0, teams.size - MAX_TEAMS + 1)) teams.delete(sessionID)
+}
+
 const teamFor = (sessionID: SessionSchema.ID): Team => {
-  const existing = teams.get(sessionID)
+  const existing = teamOf(sessionID)
   if (existing !== undefined) return existing
+  if (teams.size >= MAX_TEAMS) evict()
   const created: Team = {
     board: { members: [], tasks: [], messages: [], nextTask: 1 },
     lock: Semaphore.makeUnsafe(1),
+    lastUsed: Date.now(),
   }
   teams.set(sessionID, created)
   return created
@@ -279,7 +312,11 @@ export const Plugin = {
 
     // Spawns one member subagent the way `subagent` does: a child session under this one,
     // prompted with the task, awaited until idle, then read for its final assistant text.
-    const runTask = (item: { task: TeamTask; member: MemberInput }, parent: SessionSchema.Info) =>
+    const runTask = (
+      item: { task: TeamTask; member: MemberInput },
+      parent: SessionSchema.Info,
+      timeoutMs: number,
+    ) =>
       Effect.gen(function* () {
         const agentID = item.member.agent ?? DEFAULT_AGENT
         const agent = yield* agents.resolve(agentID)
@@ -307,13 +344,7 @@ export const Plugin = {
               (error) => new ToolFailure({ message: `Unable to prompt subagent ${child.id}`, error }),
             ),
           )
-        yield* sessions
-          .wait(child.id)
-          .pipe(
-            Effect.mapError(
-              (error) => new ToolFailure({ message: `Subagent ${child.id} did not finish`, error }),
-            ),
-          )
+        yield* SubagentWait.untilIdle(sessions, child.id, timeoutMs)
         const replies = yield* sessions
           .messages({ sessionID: child.id, limit: 1, order: "desc", type: "assistant" })
           .pipe(
@@ -394,7 +425,7 @@ export const Plugin = {
       input: { task: string; member: string; dependsOn?: string },
     ) =>
       Effect.gen(function* () {
-        const team = teams.get(sessionID)
+        const team = teamOf(sessionID)
         if (team === undefined) return yield* noTeam()
         const task = input.task.trim()
         if (task === "") return yield* new ToolFailure({ message: "A task needs a description." })
@@ -410,6 +441,12 @@ export const Plugin = {
               })
             if (dependsOn !== undefined && !board.tasks.some((candidate) => candidate.id === dependsOn))
               return yield* new ToolFailure({ message: `Unknown task id: ${dependsOn}` })
+            // The whole board is re-sent on every call, so a board that grows without limit would grow the cost of
+            // every later call with it.
+            if (board.tasks.length >= MAX_TASKS)
+              return yield* new ToolFailure({
+                message: `This board already holds ${MAX_TASKS} tasks, which is its limit. Run or finish them, or start a new team with \`create\` and \`reset: true\`.`,
+              })
             const id = `t${board.nextTask++}`
             board.tasks.push({
               id,
@@ -433,10 +470,11 @@ export const Plugin = {
         )
       })
 
-    const runTeam = (sessionID: SessionSchema.ID, only?: string) =>
+    const runTeam = (sessionID: SessionSchema.ID, only?: string, requestedTimeoutMs?: number) =>
       Effect.gen(function* () {
-        const team = teams.get(sessionID)
+        const team = teamOf(sessionID)
         if (team === undefined) return yield* noTeam()
+        const timeoutMs = SubagentWait.clamp(requestedTimeoutMs, DEFAULT_TASK_TIMEOUT_MS)
         const parent = yield* sessions
           .get(sessionID)
           .pipe(
@@ -501,7 +539,7 @@ export const Plugin = {
         const results = yield* Effect.forEach(
           prepared.runnable,
           (item) =>
-            runTask(item, parent).pipe(
+            runTask(item, parent, timeoutMs).pipe(
               Effect.result,
               Effect.map(
                 (result): TaskResult =>
@@ -560,7 +598,7 @@ export const Plugin = {
       input: { text: string; member?: string },
     ) =>
       Effect.gen(function* () {
-        const team = teams.get(sessionID)
+        const team = teamOf(sessionID)
         if (team === undefined) return yield* noTeam()
         const text = input.text.trim()
         if (text === "") return yield* new ToolFailure({ message: "A message needs text." })
@@ -572,6 +610,8 @@ export const Plugin = {
               return yield* new ToolFailure({
                 message: `Unknown team member: ${to}. Members: ${board.members.map((member) => member.name).join(", ")}`,
               })
+            // The board is re-sent on every call, so old messages are dropped rather than growing it forever.
+            if (board.messages.length >= MAX_MESSAGES) board.messages.splice(0, board.messages.length - MAX_MESSAGES + 1)
             board.messages.push({ ...(to === undefined ? {} : { to }), text })
             const message = `Posted to ${to ?? "the whole team"}.`
             return {
@@ -584,7 +624,7 @@ export const Plugin = {
 
     const status = (sessionID: SessionSchema.ID) =>
       Effect.gen(function* () {
-        const team = teams.get(sessionID)
+        const team = teamOf(sessionID)
         if (team === undefined) {
           const board = render({ members: [], tasks: [], messages: [], nextTask: 1 })
           return { output: { action: "status" as const, message: board, board, results: [] }, content: board }
@@ -635,7 +675,7 @@ export const Plugin = {
                 case "assign":
                   return yield* assignTask(context.sessionID, input)
                 case "run":
-                  return yield* runTeam(context.sessionID, input.id)
+                  return yield* runTeam(context.sessionID, input.id, input.timeoutMs)
                 case "status":
                   return yield* status(context.sessionID)
                 case "message":
