@@ -134,7 +134,19 @@ export const Plugin = {
             const sessionID = input.sessionID ?? context.sessionID
             const title = input.title.trim()
             if (!title) return Effect.fail(new ToolFailure({ message: "Session title must not be empty" }))
-            return ctx.session.update({ sessionID, title }).pipe(
+            // Renaming the caller's own session is bookkeeping; renaming someone else's is not, so that takes an
+            // approval of its own.
+            const approval =
+              sessionID === context.sessionID
+                ? Effect.void
+                : permission.assert({
+                    action: "openplan.session.rename",
+                    resources: [sessionID],
+                    save: [sessionID],
+                    ...Permission.invocation(context),
+                  })
+            return approval.pipe(
+              Effect.andThen(ctx.session.update({ sessionID, title })),
               Effect.as({
                 output: { sessionID, title },
                 content: `Renamed session ${sessionID} to ${title}.`,
