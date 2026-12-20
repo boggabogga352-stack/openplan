@@ -352,7 +352,7 @@ it.effect("refuses a signature from another handshake, over the static key alone
         (bytes: Uint8Array) => paired.worker.sign(bytes.subarray(machineLabel, machineLabel + 32)),
         (bytes: Uint8Array) => paired.worker.sign(concat(HOME_LABEL, bytes.subarray(machineLabel))),
       ]) {
-        const link = yield* connect(options, { identity: { publicKey: paired.worker.publicKey, sign } })
+        const link = yield* connect({ ...options, identity: { publicKey: paired.worker.publicKey, sign } })
         refused(link.home)
         expect(link.sent.byHome).toHaveLength(1)
       }
