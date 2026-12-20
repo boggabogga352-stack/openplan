@@ -3,7 +3,11 @@ export * as PushCrypto from "./crypto.js"
 import { createCipheriv, createECDH, hkdfSync, randomBytes, type ECDH } from "node:crypto"
 import { Option } from "effect"
 
-export const context = "OpenPlan mobile notifications v2"
+/**
+ * The HKDF info and AAD prefix of the notification box. This is a wire constant shared with the mobile app: changing
+ * it makes every already-paired phone unable to decrypt a notification, so it keeps the name it shipped with.
+ */
+export const context = "OpenCode mobile notifications v2"
 
 export interface Agreement {
   readonly serverKey: string
