@@ -16,6 +16,12 @@ import {
 } from "./schema/index.js"
 import type { DispatchResult, PendingCall } from "./tool-runtime.js"
 
+/** How much of a malformed tool argument blob is echoed back to the model. */
+const MAX_INVALID_INPUT_ECHO = 500
+
+const echo = (raw: string) =>
+  raw.length <= MAX_INVALID_INPUT_ECHO ? raw : `${raw.slice(0, MAX_INVALID_INPUT_ECHO)}… (${raw.length} characters truncated)`
+
 /**
  * Client calls to answer after a step. A call whose input was not valid JSON carries the error the model gets back,
  * so it can retry. None are left when the step hits the output token limit, which may have cut its calls off.
@@ -26,12 +32,17 @@ export const pendingCalls = (
 ): ReadonlyArray<PendingCall> => {
   if (response.finish.reason === "length") return []
   const calls = Message.toolCalls(response.message).filter((call) => call.providerExecuted !== true)
+  // A protocol may report both a call and an input error for the same id; answering it twice makes providers that
+  // reject duplicate tool call ids fail the next request.
+  const seen = new Set(calls.map((call) => call.id))
   return [
     ...calls.map((call) => ({ call })),
-    ...invalid.map((event) => ({
-      call: invalidCall(event),
-      error: `Invalid tool arguments: the input is not valid JSON. Received: ${event.raw}`,
-    })),
+    ...invalid
+      .filter((event) => !seen.has(event.id))
+      .map((event) => ({
+        call: invalidCall(event),
+        error: `Invalid tool arguments: the input is not valid JSON. Received: ${echo(event.raw)}`,
+      })),
   ]
 }
 
