@@ -44,9 +44,10 @@ export const policy = (sessionID: SessionSchema.ID) =>
         }
         yield* input.hook(event)
         if (!event.decision.retry) return event.decision
+        // A hook's delay is capped like a provider's hint: a plugin must not be able to stall a session for hours.
         const normalized =
           Number.isFinite(event.decision.delay) && event.decision.delay >= 0
-            ? Math.ceil(event.decision.delay)
+            ? Math.min(Math.ceil(event.decision.delay), ModelRetry.RETRY_AFTER_MAX)
             : next.delay
         return { retry: true as const, attempt: next.attempt, delay: normalized }
       })
