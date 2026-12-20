@@ -143,5 +143,13 @@ function generateError(error: Generate.Error) {
         message: error.message,
         ...(error.service === undefined ? {} : { service: error.service }),
       })
+    default: {
+      // A new `Generate.Error` tag has to be mapped here: without this branch it would fall through as `undefined`
+      // and fail the request as a defect instead of a typed error. `never` makes the compiler point at this line.
+      const unhandled: never = error
+      return new ServiceUnavailableError({
+        message: `Unhandled generate error: ${(unhandled as { readonly _tag: string })._tag}`,
+      })
+    }
   }
 }
