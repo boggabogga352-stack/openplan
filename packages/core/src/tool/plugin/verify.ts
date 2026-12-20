@@ -94,8 +94,10 @@ const git = (process: AppProcess.Interface, directory: string, args: string[]) =
     })
     .pipe(Effect.catch(() => Effect.succeed(undefined)))
 
-const detectChanged = Effect.fn("VerifyTool.detectChanged")(function* (directory: string) {
-  const process = yield* AppProcess.Service
+const detectChanged = Effect.fn("VerifyTool.detectChanged")(function* (
+  process: AppProcess.Interface,
+  directory: string,
+) {
   const status = yield* git(process, directory, ["status", "--porcelain=v1", "-z"])
   if (status === undefined || status.exitCode !== 0) return []
   const raw = status.stdout.toString("utf8")
@@ -189,7 +191,7 @@ export const Plugin = {
                 .map((file) => file.trim())
                 .filter((file) => file !== "")
                 .filter((file) => !file.startsWith("-"))
-              const changed = requested.length === 0 ? yield* detectChanged(directory) : []
+              const changed = requested.length === 0 ? yield* detectChanged(process, directory) : []
               const testFiles = requested.length === 0 ? changed : requested
               const typeFiles = changed.length > 0 && changed.length <= MAX_TSC_FILES ? changed : []
               const commandFor = (check: Check) => {
